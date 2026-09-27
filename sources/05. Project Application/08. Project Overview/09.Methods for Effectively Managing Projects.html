@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 09: Các Phương Pháp Quản Lý Dự Án Hiệu Quả — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+  
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 920px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  /* Native Math Cards */
+  .math-card {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 20px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.25);
+  }
+  .math-card .title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 12px;
+  }
+  .math-card .formula {
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 1.22rem;
+    font-weight: 700;
+    color: #ffffff;
+    text-align: center;
+    padding: 14px 0;
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .math-card .var-list {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(110,231,183,0.3);
+    font-size: 0.92rem;
+    color: #a7f3d0;
+  }
+  .math-card .var-list div { margin-bottom: 6px; }
+
+  .fraction {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    padding: 0 4px;
+  }
+  .fraction .numerator {
+    border-bottom: 1.5px solid currentColor;
+    padding-bottom: 2px;
+  }
+  .fraction .denominator {
+    padding-top: 2px;
+  }
+
+  /* Tables */
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: var(--wood-dark);
+    color: #ffffff;
+    padding: 14px 16px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  /* Interactive Elements */
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin: 20px 0; }
+  
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 18px 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+  }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.1rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.92rem; color: #334155; margin: 0; }
+
+  /* Quizzes */
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) {
+    background: #f1f5f9;
+    border-color: var(--emerald);
+    color: var(--wood-dark);
+  }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+  
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Flashcards */
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard {
+    height: 220px;
+    perspective: 1000px;
+    cursor: pointer;
+  }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.15rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.95rem; line-height: 1.55; color: #ecfdf5; }
+
+  /* Action Checklist */
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Six Sigma Project Management &bull; Lesson 09</div>
+    <h1 class="hero-title">BÀI 09: CÁC PHƯƠNG PHÁP QUẢN LÝ DỰ ÁN HIỆU QUẢ</h1>
+    <div class="hero-title-en">09. Methods for Effectively Managing Projects</div>
+    <p class="hero-desc">Thấu suốt cơ chế khởi xướng dự án (Kích thích &rarr; Phản ứng), quản trị tiến độ DMAIC đa tầng (Doanh nghiệp, Vận hành, Quy trình), quy trình ký duyệt kép (Double Sign-off) để xác thực lợi ích tài chính và 5 phẩm chất lãnh đạo cốt lõi của Đai Đen.</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: THẤU SUỐT BẢN CHẤT & KHUNG LÝ THUYẾT -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 &bull; NỀN TẢNG LÝ THUYẾT SSMI</span>
+    <h2 class="section-heading">Cơ Chế Kích Thích &mdash; Phản Ứng &amp; 5 Pha Quản Trị Dự Án</h2>
+    <div class="section-subheading">Stimulus-Response Architecture, Multi-Tier Roll-up, and Leadership Excellence</div>
+
+    <div class="exec-summary">
+      <p style="margin:0 0 10px; font-weight:700; color:var(--wood-dark); font-size:1.05rem;">Tóm Tắt Điều Hành (Executive Summary):</p>
+      <ul>
+        <li><strong>Cơ Chế Kích Thích &mdash; Phản Ứng (Stimulus-Response Engine):</strong> Dự án Six Sigma không sinh ra ngẫu nhiên; nó hoạt động theo nguyên lý Nhân &mdash; Quả (Cause and Effect). <em>Kích thích (Stimulus)</em> là các tín hiệu báo động hoặc định hướng chiến lược; <em>Phản ứng (Response)</em> là hành động xác định và khởi xướng dự án DMAIC.</li>
+        <li><strong>Hai Nguồn Kích Thích Cốt Lõi:</strong>
+          <br>1. <em>Tiếng nói khách hàng (Voice of Customer - VOC):</em> Các chỉ số CSAT không thuận lợi, khiếu nại chất lượng &rarr; Tạo ra các "Dự án Cơ hội Mục tiêu" (Target of Opportunity) nhằm thu hẹp vực sâu giữa kỳ vọng và thực tế.
+          <br>2. <em>Mục tiêu Doanh nghiệp Phân tầng (Cascading Corporate Goals):</em> Chỉ tiêu tăng trưởng doanh thu hoặc cắt giảm chi phí được bổ nhỏ xuống từng phòng ban, đảm bảo mỗi thành viên có "phần bánh" đóng góp rõ ràng.</li>
+        <li><strong>Điều Lệ Là Bản Đồ Lộ Trình (Charter as the Roadmap):</strong> Kết quả của giai đoạn lập kế hoạch là bản Điều lệ dự án hoàn chỉnh, trao quyền thực thi cho Black Belt và Green Belt.</li>
+        <li><strong>Bắt Nhịp Tiến Độ DMAIC (Keeping a Pulse):</strong> Quản trị việc thực thi thông qua các buổi đánh giá cổng kiểm soát (Tollgate Reviews) tại từng pha: Define, Measure, Analyze, Improve, Control. Sử dụng phần mềm quản lý dự án để tổng hợp (roll-up) dữ liệu trực quan theo 3 cấp độ: Cấp độ Kinh doanh (Business), Cấp độ Vận hành (Operations), và Cấp độ Quy trình (Process).</li>
+        <li><strong>Quy Trình Ký Duyệt Nghiệm Thu (Formal Sign-off Protocol):</strong> Kiểm soát chặt chẽ bằng chữ ký kép của Bộ phận Kế toán/Tài chính (xác thực Hard Savings thực tế) và Chủ sở hữu Quy trình (Process Owner ký tiếp nhận vận hành).</li>
+        <li><strong>5 Phẩm Chất Vàng Của PM &amp; Black Belt:</strong> Tích cực (Positive), Tập trung (Focused), Linh hoạt (Flexible), Có tổ chức (Organized), và Chủ động (Proactive).</li>
+      </ul>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">1. Kiến Trúc 5 Pha Vòng Đời Dự Án Theo Chuẩn SSMI</h3>
+    <p>Tiến sĩ Mikel J. Harry mô tả vòng đời dự án như một hệ thống dòng chảy liên tục, từ khi tiếp nhận kích thích ban đầu cho đến khi chuyển giao lợi ích tài chính vững chắc vào bảng cân đối kế toán:</p>
+
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Giai Đoạn Quản Trị</th>
+            <th>Bản Chất &amp; Nguồn Lực Kích Hoạt</th>
+            <th>Sản Phẩm Đầu Ra Then Chốt</th>
+            <th>Trách Nhiệm Chính</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. Khởi Xướng (Initiate)</strong></td>
+            <td>Phản ứng lại kích thích từ khảo sát VOC hoặc mục tiêu chiến lược của công ty; xác định "vực sâu chênh lệch".</td>
+            <td>Ý tưởng dự án (Project Idea), Ước tính quy mô cơ hội P-U-R-E.</td>
+            <td>Champion &bull; Business Leader</td>
+          </tr>
+          <tr>
+            <td><strong>2. Lập Kế Hoạch (Plan)</strong></td>
+            <td>Chi tiết hóa phạm vi, thành lập đội ngũ, phân bổ thời gian và cam kết tài chính.</td>
+            <td>Bản Điều lệ Dự án (Project Charter) &bull; Kế hoạch tiến độ WBS/Gantt.</td>
+            <td>Black Belt &bull; Champion &bull; Process Owner</td>
+          </tr>
+          <tr>
+            <td><strong>3. Thực Thi (Execute)</strong></td>
+            <td>Triển khai tuần tự chu trình DMAIC; duy trì "nhịp đập" liên tục qua các cuộc rà soát cổng kiểm soát.</td>
+            <td>Dữ liệu chứng thực nguyên nhân gốc (Y = f(X)), giải pháp cải tiến đã pilot.</td>
+            <td>Black Belt &bull; Green Belt &bull; Team Members</td>
+          </tr>
+          <tr>
+            <td><strong>4. Kiểm Soát (Control)</strong></td>
+            <td>Thiết lập rào cản ngăn lỗi (Poka-Yoke), biểu đồ kiểm soát SPC và kế hoạch phản ứng bất thường (OCAP).</td>
+            <td>Control Plan hoàn chỉnh &bull; SOP đã sửa đổi &bull; Đào tạo vận hành.</td>
+            <td>Process Owner &bull; Black Belt</td>
+          </tr>
+          <tr>
+            <td><strong>5. Đóng Dự Án (Closeout)</strong></td>
+            <td>Kiểm toán dòng tiền thực tế sau 60-90 ngày; chuyển giao quyền sở hữu hoàn toàn và vinh danh đội ngũ.</td>
+            <td>Biên bản nghiệm thu kép (CFO + Process Owner Sign-off) &bull; Hard Savings Ledger.</td>
+            <td>Finance Controller &bull; Process Owner</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 5 Phẩm chất của Black Belt -->
+    <h3 style="color:var(--wood-dark); margin-top:32px;">2. Năm Phẩm Chất Lãnh Đạo Sống Còn Của Black Belt (5 Golden Leadership Traits)</h3>
+    <p>Tiến sĩ Mikel J. Harry khẳng định: <em>"Trong giai đoạn thực thi, một dự án có thành công hay không phụ thuộc phần lớn vào tính cách và phong thái lãnh đạo của Project Manager và Black Belt."</em></p>
+
+    <div class="grid-3">
+      <div class="trait-card">
+        <span class="trait-badge">TRAIT 1</span>
+        <h4 class="trait-title">Tích Cực (Positive)</h4>
+        <p class="trait-desc">Giữ vững niềm tin dựa trên dữ liệu; không nản lòng khi thử nghiệm ban đầu thất bại; truyền cảm hứng và năng lượng tích cực cho toàn đội.</p>
+      </div>
+
+      <div class="trait-card">
+        <span class="trait-badge">TRAIT 2</span>
+        <h4 class="trait-title">Tập Trung (Focused)</h4>
+        <p class="trait-desc">Bám sát phạm vi và mục tiêu SMART trong Điều lệ; kiên quyết loại bỏ các yêu cầu ngoài lề (Scope Creep) làm loãng nguồn lực dự án.</p>
+      </div>
+
+      <div class="trait-card">
+        <span class="trait-badge">TRAIT 3</span>
+        <h4 class="trait-title">Linh Hoạt (Flexible)</h4>
+        <p class="trait-desc">Sẵn sàng điều chỉnh chiến lược thử nghiệm và lịch trình khi hiện trường xuất hiện biến động bất khả kháng mà không đánh mất mục tiêu cốt lõi.</p>
+      </div>
+
+      <div class="trait-card">
+        <span class="trait-badge">TRAIT 4</span>
+        <h4 class="trait-title">Có Tổ Chức (Organized)</h4>
+        <p class="trait-desc">Lưu trữ dữ liệu bài bản, chuẩn bị tài liệu cổng kiểm soát minh bạch, quản lý tiến độ chặt chẽ theo từng mốc thời gian đã cam kết.</p>
+      </div>
+
+      <div class="trait-card">
+        <span class="trait-badge">TRAIT 5</span>
+        <h4 class="trait-title">Chủ Động (Proactive)</h4>
+        <p class="trait-desc">Dự báo trước các rủi ro kỹ thuật và xung đột văn hóa trước khi chúng bùng phát; chủ động tìm kiếm sự hỗ trợ từ Champion và Master Black Belt.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: PHÂN TÍCH CHUYÊN SÂU & MÔ HÌNH TOÁN HỌC -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; MÔ HÌNH ĐỊNH LƯỢNG &amp; QUẢN TRỊ ĐA TẦNG</span>
+    <h2 class="section-heading">Mô Hình Báo Cáo Đa Tầng &amp; Công Thức Quản Trị Giá Trị Đạt Được</h2>
+    <div class="section-subheading">Business, Operations, and Process (B-O-P) Level Visibility</div>
+
+    <p>Để duy trì "mạch đập" (keeping a pulse) của danh mục dự án trên toàn tập đoàn, hệ thống PMO Six Sigma tích hợp phần mềm để tổng hợp thông tin thành 3 tầng góc nhìn chiến lược:</p>
+
+    <!-- Math Model 1: Multi-Tier Rollup -->
+    <div class="math-card">
+      <div class="title">Mô Hình Toán Học 1: Tổng Hợp Dòng Tiền Tiết Kiệm Đa Tầng (Multi-Tier Hard Savings Roll-Up)</div>
+      <div class="formula">
+        HardSavings<sub>portfolio</sub> = &Sigma;<sub>i=1</sub><sup>M</sup> [ &Sigma;<sub>j=1</sub><sup>N<sub>i</sub></sup> ( S<sub>ij</sub> &times; CR<sub>ij</sub> ) ]
+      </div>
+      <div class="var-list">
+        <div>&bull; <strong>HardSavings<sub>portfolio</sub>:</strong> Tổng giá trị đóng góp tài chính ròng của danh mục dự án cấp Doanh nghiệp (Business Level).</div>
+        <div>&bull; <strong>S<sub>ij</sub>:</strong> Số tiền tiết kiệm thực tế (Hard Savings) cam kết của dự án j thuộc khối vận hành i (Operations Level).</div>
+        <div>&bull; <strong>CR<sub>ij</sub> (Completion Ratio):</strong> Tỷ lệ hoàn thành được chứng thực qua các cổng kiểm soát DMAIC của quy trình j (Process Level &mdash; từ 0.0 đến 1.0).</div>
+        <div>&bull; <em>Ý nghĩa quản trị:</em> Cho phép Tổng giám đốc (CEO/CFO) nhìn thấy bức tranh tài chính tổng thể mà vẫn có thể đào sâu (drill-down) xuống từng chỉ số thông số máy (Z<sub>st</sub>, C<sub>pk</sub>) tại cấp xưởng.</div>
+      </div>
+    </div>
+
+    <!-- Math Model 2: EVM for Six Sigma -->
+    <div class="math-card">
+      <div class="title">Mô Hình Toán Học 2: Đo Lường Hiệu Năng Tiến Độ DMAIC (Earned Value Metrics &bull; SPI &amp; CPI)</div>
+      <div class="formula">
+        SPI = <span class="fraction"><span class="numerator">EV</span><span class="denominator">PV</span></span> &nbsp;&bull;&nbsp; CPI = <span class="fraction"><span class="numerator">EV</span><span class="denominator">AC</span></span>
+      </div>
+      <div class="var-list">
+        <div>&bull; <strong>EV (Earned Value):</strong> Giá trị tiến độ đạt được dựa trên việc vượt qua các cổng Tollgate (Define = 20%, Measure = 40%, Analyze = 60%, Improve = 80%, Control = 100%).</div>
+        <div>&bull; <strong>PV (Planned Value):</strong> Giá trị kế hoạch tiến độ dự kiến tại thời điểm kiểm toán.</div>
+        <div>&bull; <strong>AC (Actual Cost):</strong> Chi phí thực tế đã giải ngân (giờ công đai đen, vật tư thử nghiệm DOE).</div>
+        <div>&bull; <em>Quy tắc cảnh báo sớm:</em> Nếu SPI &lt; 0.90 hoặc CPI &lt; 0.85, phần mềm PMO tự động gắn cờ đỏ cảnh báo Champion cần can thiệp giải tỏa điểm nghẽn ngay trong tuần!</div>
+      </div>
+    </div>
+
+    <!-- Math Model 3: Customer Gap Chasm Metric -->
+    <div class="math-card">
+      <div class="title">Mô Hình Toán Học 3: Chỉ Số Vực Sâu Khoảng Cách Kỳ Vọng (Customer Chasm Gap Metric)</div>
+      <div class="formula">
+        Gap<sub>VOC</sub> = | &mu;<sub>Customer Expectation</sub> &minus; &mu;<sub>Actual Performance</sub> | + 1.5 &times; &sigma;<sub>process</sub>
+      </div>
+      <div class="var-list">
+        <div>&bull; <strong>Gap<sub>VOC</sub>:</strong> Độ rộng vực sâu giữa điều khách hàng kỳ vọng và năng lực thực tế tổ chức đáp ứng.</div>
+        <div>&bull; <strong>1.5 &times; &sigma;<sub>process</sub>:</strong> Thành phần biến thiên nội tại làm gia tăng cảm nhận tiêu cực của khách hàng khi trải nghiệm dịch vụ/sản phẩm trồi sụt.</div>
+        <div>&bull; <em>Kết luận của Dr. Harry:</em> Dự án cơ hội (Target of Opportunity) có nhiệm vụ triệt tiêu cả khoảng cách trung bình |&mu;<sub>exp</sub> &minus; &mu;<sub>act</sub>| lẫn thu hẹp phương sai &sigma;<sub>process</sub> về mức 0.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: 8 SCENARIO-BASED QUIZZES -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 3 &bull; ĐÁNH GIÁ NĂNG LỰC TOÀN DIỆN</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt</h2>
+    <div class="section-subheading">8 kịch bản thực chiến phân tầng theo 3 cấp độ nhận thức Bloom</div>
+
+    <!-- CÂU 1 -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Nhận thức &amp; Khái niệm</span>
+      <div class="quiz-question">Câu 1: Theo Tiến sĩ Mikel J. Harry, cơ chế khởi xướng một dự án Six Sigma được mô tả theo quy luật nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-po09-1', 'Incorrect. Six Sigma projects are systematically triggered by measurable stimuli, never by random trial and error.', 'Sai. Dự án Six Sigma được kích hoạt bài bản từ các kích thích định lượng, không bao giờ dựa trên thử nghiệm ngẫu nhiên.')">A. Quy luật ngẫu nhiên và thử sai của nhân viên phòng thí nghiệm R&amp;D</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-po09-1', 'Correct! Dr. Harry defines project initiation as a Stimulus-Response mechanism governed by cause-and-effect. The stimulus is the VOC gap or corporate goal, and the response is the action of creating and executing a Six Sigma project.', 'Chính xác! Tiến sĩ Harry định nghĩa việc khởi xướng dự án là cơ chế Kích thích - Phản ứng tuân theo quy luật Nhân - Quả. Kích thích là khoảng cách VOC hoặc mục tiêu công ty, và Phản ứng là hành động tạo lập và triển khai dự án.')">B. Quy luật Kích thích &mdash; Phản ứng (Stimulus &mdash; Response) theo quan hệ Nhân &mdash; Quả (Cause-and-Effect)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-po09-1', 'Incorrect. Administrative quotas without stimulus lead to wasteful pet projects.', 'Sai. Chỉ tiêu hành chính không có kích thích thực tế sẽ dẫn đến các dự án hình thức lãng phí.')">C. Quy luật mệnh lệnh hành chính từ trên xuống bất kể tình trạng khách hàng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-po09-1', 'Incorrect. Democratic voting does not align with rigorous statistical problem identification.', 'Sai. Bỏ phiếu dân chủ không phù hợp với việc nhận diện điểm nghẽn bằng số liệu kỹ thuật.')">D. Quy luật bầu chọn dân chủ giữa các tổ trưởng sản xuất tại hiện trường</button>
+      </div>
+      <div id="fb-po09-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Nhận thức &amp; Khái niệm</span>
+      <div class="quiz-question">Câu 2: Hai bên BẮT BUỘC phải ký duyệt (sign-off) nghiệm thu trong giai đoạn Đóng dự án (Project Closeout) là những ai?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-po09-2', 'Incorrect. Black Belt cannot self-approve, and HR does not validate operational hard savings.', 'Sai. Đai đen không thể tự ký nghiệm thu cho mình và Nhân sự không xác thực dòng tiền.')">A. Black Belt trưởng nhóm và Trưởng phòng Nhân sự</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-po09-2', 'Correct! Project closeout requires sign-off from Accounting/Finance (confirming hard savings are real) and the Process Owner (confirming acceptance of the new standardized operating process).', 'Chính xác! Giai đoạn đóng dự án bắt buộc phải có chữ ký của Kế toán/Tài chính (xác thực tiền tiết kiệm là có thật) và Chủ sở hữu quy trình (Process Owner ký tiếp nhận quy trình chuẩn hóa mới).')">B. Bộ phận Kế toán / Tài chính (Accounting/Finance) và Chủ sở hữu Quy trình (Process Owner)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-po09-2', 'Incorrect. External suppliers and clients do not sign internal project closeout documents.', 'Sai. Nhà cung cấp và khách hàng không ký duyệt biên bản đóng dự án nội bộ của công ty.')">C. Nhà cung ứng vật tư bên ngoài và Đại diện khách hàng mua hàng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-po09-2', 'Incorrect. IT department only signs if the project was exclusively about software infrastructure.', 'Sai. Bộ phận IT chỉ ký nếu dự án liên quan thuần túy đến hạ tầng phần mềm.')">D. Quản trị viên hệ thống công nghệ thông tin và Giám đốc pháp chế</button>
+      </div>
+      <div id="fb-po09-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Phân tích &amp; Ứng dụng</span>
+      <div class="quiz-question">Câu 3: Sự khác biệt bản chất giữa dự án phát sinh từ "Tiếng nói khách hàng" (VOC survey) và dự án phát sinh từ "Mục tiêu chiến lược công ty phân tầng" (Cascading corporate goals) là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-po09-3', 'Incorrect. Both types can be executed by either Black Belts or Green Belts depending on scope.', 'Sai. Cả hai loại dự án đều có thể do BB hoặc GB đảm trách tùy quy mô.')">A. Dự án VOC do Green Belt làm, còn dự án chiến lược chỉ dành cho Master Black Belt</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-po09-3', 'Correct! A VOC survey trigger represents a tactical &quot;Target of Opportunity&quot; designed to bridge an immediate gap, whereas corporate goals cascade strategically across the entire organization to deliver broad growth or structural cost reduction.', 'Chính xác! Kích thích từ khảo sát VOC đại diện cho &quot;Mục tiêu cơ hội&quot; (Target of Opportunity) mang tính ứng phó thu hẹp khoảng cách tức thời, trong khi mục tiêu công ty phân tầng mang tính chiến lược dài hạn phủ khắp tổ chức vì tăng trưởng và cắt giảm chi phí cấu trúc.')">B. Dự án VOC là "Mục tiêu cơ hội" thu hẹp khoảng cách tức thời; dự án phân tầng mang tính chiến lược dài hạn phủ khắp các cấp tổ chức</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-po09-3', 'Incorrect. Both project types must generate audited financial value.', 'Sai. Mọi dự án Six Sigma đều phải mang lại giá trị tài chính đo lường được.')">C. Dự án VOC không cần đo lường tài chính, chỉ cần khách hàng gửi thư khen là đủ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-po09-3', 'Incorrect. Corporate goals are prioritized based on strategic impact, not speed.', 'Sai. Dự án phân tầng chiến lược đòi hỏi chiều sâu giải pháp chứ không chỉ chạy theo tốc độ.')">D. Dự án chiến lược luôn hoàn thành trong vòng 1 tuần, trong khi dự án VOC kéo dài 2 năm</button>
+      </div>
+      <div id="fb-po09-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Phân tích &amp; Ứng dụng</span>
+      <div class="quiz-question">Câu 4: Cụm từ "Duy trì mạch đập" (Maintain a pulse) trong giai đoạn thực thi dự án Six Sigma có ý nghĩa tác nghiệp cụ thể là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-po09-4', 'Incorrect. Micromanaging heart rates or daily surveillance is counterproductive.', 'Sai. Giám sát camera hoặc kiểm tra thể lực không liên quan đến phương pháp luận Six Sigma.')">A. Đeo thiết bị đo nhịp tim thông minh cho kỹ sư để kiểm tra mức độ căng thẳng hiện trường</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-po09-4', 'Correct! Maintaining a pulse means having structured tollgate reviews at each DMAIC stage (Define, Measure, Analyze, Improve, Control) to closely track real-time progress and eliminate roadblocks before they cause project failure.', 'Chính xác! Duy trì mạch đập nghĩa là tổ chức đánh giá cổng kiểm soát (Tollgate Reviews) có kỷ luật tại từng pha DMAIC để nắm bắt tiến độ thực tế, phát hiện nguy cơ sai lệch và hỗ trợ tháo gỡ điểm nghẽn kịp thời.')">B. Thiết lập các buổi đánh giá cổng kiểm soát (Tollgate Reviews) nghiêm ngặt tại từng pha D-M-A-I-C để bám sát tiến độ và xử lý vướng mắc</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-po09-4', 'Incorrect. Waiting until project end to check metrics is a recipe for fatal failure.', 'Sai. Chờ đến khi hết hạn mới kiểm tra kết quả là nguyên nhân dẫn đến thất bại dự án.')">C. Chỉ kiểm tra kết quả một lần duy nhất vào ngày cuối cùng trước khi đóng dự án</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-po09-4', 'Incorrect. Maintaining a pulse requires objective metrics, not superficial coffee chats.', 'Sai. Duy trì mạch đập cần các chỉ số thống kê minh bạch chứ không phải trò chuyện cảm tính.')">D. Tổ chức các buổi trò chuyện uống cà phê hàng ngày không ghi chép số liệu kỹ thuật</button>
+      </div>
+      <div id="fb-po09-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Phân tích &amp; Ứng dụng</span>
+      <div class="quiz-question">Câu 5: Trong 5 phẩm chất lãnh đạo của Black Belt được Dr. Harry nêu bật, phẩm chất "Linh hoạt" (Flexible) thể hiện rõ nhất trong trường hợp nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-po09-5', 'Incorrect. Giving up on statistical data to please a manager is a compromise of Six Sigma integrity, not flexibility.', 'Sai. Bỏ qua số liệu để chiều lòng sếp là đánh mất tính liêm chính khoa học, không phải linh hoạt.')">A. Sẵn sàng ký bừa vào biên bản chấp nhận lỗi kỹ thuật để làm hài lòng quản lý phân xưởng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-po09-5', 'Correct! Flexibility means adapting analytical methods, DOE matrix configurations, or schedules when shop-floor constraints emerge, without compromising scientific rigor or final project goals.', 'Chính xác! Linh hoạt là khả năng thích ứng linh hoạt trong việc điều chỉnh ma trận thử nghiệm DOE, công cụ phân tích hoặc sắp xếp lịch trình khi hiện trường phát sinh rào cản bất khả kháng, mà không từ bỏ tính chặt chẽ của số liệu.')">B. Thích ứng nhanh chóng để điều chỉnh phương pháp thử nghiệm DOE hoặc lịch trình khi dây chuyền có biến động bất khả kháng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-po09-5', 'Incorrect. Frequently changing project goals causes project wandering and failure.', 'Sai. Liên tục thay đổi mục tiêu theo tâm trạng là biểu hiện của sự tùy tiện, vô kỷ luật.')">C. Đổi mục tiêu SMART của dự án mỗi tuần một lần tùy theo cảm hứng của đội ngũ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-po09-5', 'Incorrect. Rigidly adhering to a failed plan when data proves otherwise is stubbornness, not leadership.', 'Sai. Khăng khăng ôm kế hoạch lỗi thời khi số liệu đã chứng minh sai là sự bảo thủ tai hại.')">D. Không bao giờ thay đổi bất kỳ dòng chữ nào trong kế hoạch dù điều kiện nhà máy đã thay đổi hoàn toàn</button>
+      </div>
+      <div id="fb-po09-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Chiến lược &amp; Đánh giá MBB</span>
+      <div class="quiz-question">Câu 6: Một phần mềm PMO Six Sigma cung cấp khả năng "Tổng hợp" (Roll-up) dữ liệu theo 3 cấp độ: Doanh nghiệp (Business), Vận hành (Operations), và Quy trình (Process). Master Black Belt sử dụng tính năng này thế nào để giải quyết xung đột mục tiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-po09-6', 'Incorrect. Roll-up software is designed for strategic alignment, not micro-punishment.', 'Sai. Hệ thống quản trị sinh ra để tạo sự đồng bộ mục tiêu chứ không phải soi mói phạt vặt.')">A. Dùng dữ liệu cấp quy trình để tự động phạt trừ lương các công nhân có năng suất thấp</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-po09-6', 'Correct! Roll-up architecture connects process-level metrics (Cp, Cpk, cycle time) to operational throughput, and ultimately translates them into corporate P&L hard dollars, ensuring every stakeholder sees direct value.', 'Chính xác! Kiến trúc Roll-up kết nối trực tiếp các thông số kỹ thuật cấp quy trình (Cp, Cpk, tỷ lệ lỗi) với năng suất vận hành của phân xưởng, và quy đổi thẳng thành giá trị đồng đô la trên báo cáo tài chính P&amp;L cấp tập đoàn.')">B. Liên kết các thông số kỹ thuật cấp quy trình (Cpk, PPM) với hiệu suất vận hành nhà máy và quy đổi thành dòng tiền P&amp;L cấp tập đoàn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-po09-6', 'Incorrect. Business executives need executive financial summaries, not raw machine sensor dumps.', 'Sai. Giám đốc điều hành cần số liệu tài chính tổng hợp chứ không cần bảng số liệu cảm biến thô.')">C. Ép toàn bộ ban giám đốc tập đoàn phải ngồi đọc từng bảng dữ liệu thô của máy tiện CNC</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-po09-6', 'Incorrect. Roll-up transparency integrates organizational silos rather than isolating them.', 'Sai. Tính năng tổng hợp giúp xóa bỏ ốc đảo phòng ban thay vì cô lập chúng.')">D. Tách biệt hoàn toàn số liệu tài chính khỏi quy trình để kỹ sư không cần quan tâm đến chi phí</button>
+      </div>
+      <div id="fb-po09-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Chiến lược &amp; Đánh giá MBB</span>
+      <div class="quiz-question">Câu 7: Giả sử một dự án Six Sigma có chỉ số SPI = 0.72 (Schedule Performance Index) tại cổng Review giai đoạn Analyze. Là Master Black Belt giám sát chương trình, hành động can thiệp chiến lược nào là chuẩn mực nhất?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-po09-7', 'Incorrect. Cutting phases destroys Six Sigma rigor and results in flawed solutions.', 'Sai. Đốt cháy giai đoạn bỏ qua Measure và Analyze sẽ biến dự án thành trò đoán mò rủi ro.')">A. Cho phép Black Belt bỏ qua bước phân tích nguyên nhân gốc và nhảy thẳng vào thử nghiệm giải pháp</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-po09-7', 'Correct! SPI = 0.72 indicates severe schedule delay. The MBB must conduct a root-cause review on project bottlenecks (e.g. data availability, lab access), clear organizational obstacles with the Champion, and re-baseline the critical path without sacrificing DMAIC rigor.', 'Chính xác! SPI = 0.72 thể hiện dự án đang trễ hạn nghiêm trọng (đạt dưới 72% kế hoạch). MBB phải cùng Champion rà soát điểm nghẽn hiện trường (thiếu quyền truy cập máy đo, dữ liệu trích xuất chậm), dọn dẹp chướng ngại vật và tái lập đường găng tiến độ mà không hy sinh tính chặt chẽ của DMAIC.')">B. Chủ trì rà soát tìm nguyên nhân gây trễ hạn (tắc nghẽn dữ liệu, thiết bị kiểm tra), yêu cầu Champion can thiệp gỡ vướng nguồn lực</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-po09-7', 'Incorrect. Immediately cancelling without diagnosing operational hurdles wastes prior investments.', 'Sai. Hủy bỏ ngay lập tức mà không tìm hiểu nguyên nhân sẽ gây lãng phí toàn bộ chi phí đã đầu tư.')">C. Ra quyết định khai trừ Black Belt khỏi chương trình đào tạo đai đen ngay lập tức</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-po09-7', 'Incorrect. Falsifying project software data to look green is unethical and disastrous.', 'Sai. Sửa ngày trên phần mềm để đối phó là hành vi gian lận phi đạo đức.')">D. Tự động lùi thời hạn trên phần mềm PMO thêm 6 tháng để chỉ số SPI trở lại màu xanh</button>
+      </div>
+      <div id="fb-po09-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Chiến lược &amp; Đánh giá MBB</span>
+      <div class="quiz-question">Câu 8: Tại sao việc thiếu chữ ký xác nhận của Bộ phận Kế toán / Tài chính (Finance Sign-off) tại giai đoạn Closeout lại có thể biến toàn bộ chương trình Six Sigma của tập đoàn thành một "thảm họa quan hệ cổ đông"?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-po09-8', 'Incorrect. Finance participation is about audited bottom-line integrity, not mere paperwork.', 'Sai. Vai trò của tài chính là bảo chứng cho tính trung thực của sổ sách chứ không chỉ là thủ tục hành chính.')">A. Vì bộ phận kế toán sẽ từ chối chi tiền thanh toán cà phê và nước uống cho đội dự án</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-po09-8', 'Correct! Without Finance audit, claimed savings become &quot;phantom savings&quot; or unverified paper gains. When audited financial results do not match inflated Six Sigma claims, executive and investor trust collapses, discrediting the entire deployment.', 'Chính xác! Nếu thiếu kiểm toán tài chính độc lập, số tiền tiết kiệm báo cáo chỉ là &quot;lợi nhuận ảo&quot; trên giấy. Khi báo cáo tài chính kiểm toán thực tế không tăng trưởng tương xứng với con số Six Sigma tự công bố, niềm tin của hội đồng quản trị và cổ đông sẽ sụp đổ hoàn toàn!')">B. Vì nếu không có kiểm toán độc lập, các con số tiết kiệm sẽ bị thổi phồng thành "lợi nhuận ảo", làm mất uy tín hoàn toàn trước HĐQT và nhà đầu tư</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-po09-8', 'Incorrect. Operations leaders can sign off operational handoff, but cannot audit fiscal ledger books.', 'Sai. Giám đốc sản xuất có thể nhận bàn giao quy trình nhưng không có thẩm quyền kiểm toán tài chính.')">C. Vì Giám đốc sản xuất có thể thay mặt kế toán trưởng ký duyệt tất cả các báo cáo dòng tiền</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-po09-8', 'Incorrect. Six Sigma principles apply universally across private and publicly traded entities.', 'Sai. Nguyên tắc kiểm toán tài chính áp dụng chặt chẽ cho mọi doanh nghiệp chuyên nghiệp.')">D. Vì luật kiểm toán quốc tế nghiêm cấm các kỹ sư Six Sigma được tiếp xúc với tiền tệ</button>
+      </div>
+      <div id="fb-po09-8" class="quiz-fb"></div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: FLASHCARDS 3D -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 4 &bull; ÔN TẬP TƯƠNG TÁC 3D</span>
+    <h2 class="section-heading">Flashcards: Quản Trị Dự Án Đẳng Cấp Black Belt</h2>
+    <div class="section-subheading">Chạm vào từng thẻ để lật xem góc nhìn Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <!-- Flashcard 1 -->
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Stimulus &mdash; Response là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Cơ chế Nhân &mdash; Quả: Kích thích (VOC hoặc Mục tiêu chiến lược công ty) tạo ra Phản ứng là hành động xác định và khởi xướng dự án Six Sigma.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Flashcard 2 -->
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Target of Opportunity?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Dự án cơ hội giải quyết khoảng cách tức thời nảy sinh từ một cuộc khảo sát khách hàng (VOC) bất lợi, thu hẹp vực sâu giữa kỳ vọng và thực tế.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Flashcard 3 -->
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">"Maintain a pulse" là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Duy trì nhịp đập quản trị: Tổ chức các cuộc đánh giá cổng kiểm soát (Tollgate Review) nghiêm ngặt tại từng pha Define, Measure, Analyze, Improve, Control.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Flashcard 4 -->
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Tổng hợp Đa tầng (Roll-up)?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Phần mềm PMO kết nối dữ liệu từ Cấp độ Quy trình (Process) &rarr; Cấp độ Vận hành (Operations) &rarr; Cấp độ Kinh doanh (Business P&amp;L) cho lãnh đạo.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Flashcard 5 -->
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">5 Phẩm chất Black Belt?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">1. Tích cực (Positive)<br>2. Tập trung (Focused)<br>3. Linh hoạt (Flexible)<br>4. Có tổ chức (Organized)<br>5. Chủ động (Proactive).</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước thiết lập nhịp đập quản trị dự án và cấu hình hệ thống báo cáo PMO</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1: Thiết Lập Lịch Trình Tollgate Review Cố Định (Establish Cadence):</strong> Khóa lịch rà soát cổng kiểm soát định kỳ cho từng pha DMAIC với Champion và Master Black Belt; không để dự án trôi quá 2 tuần mà không kiểm tra dữ liệu hiện trường.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2: Cấu Hình Bảng Điều Khiển Đa Tầng B-O-P (Configure PMO Roll-up):</strong> Nhập dữ liệu tiến độ và thông số quá trình vào phần mềm quản lý dự án để cấp quản lý phân xưởng và ban giám đốc có thể truy cập thời gian thực.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3: Thống Nhất Quy Trình Nghiệm Thu Kép Với Kế Toán (Engage Finance Early):</strong> Gặp đại diện Kế toán/Tài chính ngay từ giai đoạn Plan để chốt công thức tính Hard Savings và phương pháp kiểm toán dòng tiền trước khi nghiệm thu đóng dự án.</span>
+    </label>
+
+    <h3 style="color:var(--wood-dark); margin-top:32px; font-size:1.15rem;">Bảng Theo Dõi Nhịp Đập Quản Trị Dự Án Đa Tầng (Multi-Tier Governance Pulse Matrix)</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Cấp Độ Quản Trị</th>
+            <th>Đối Tượng Người Xem</th>
+            <th>Chỉ Số Giám Sát Cốt Lõi</th>
+            <th>Tần Suất Rà Soát</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Cấp Doanh Nghiệp (Business Level)</strong></td>
+            <td>CEO, CFO, Deployment Director</td>
+            <td>Tổng dòng tiền Hard Savings lũy kế, Tỷ lệ hoàn vốn ROI chương trình, Tỷ lệ dự án đúng hạn</td>
+            <td>Hàng tháng (Monthly Executive Review)</td>
+          </tr>
+          <tr>
+            <td><strong>Cấp Vận Hành (Operations Level)</strong></td>
+            <td>Giám đốc Nhà máy, Champion, Trưởng phòng Sản xuất</td>
+            <td>Sản lượng First Pass Yield, Năng suất tổng thể thiết bị OEE, Chi phí phế phẩm COPQ phân xưởng</td>
+            <td>Hàng tuần (Weekly Operations Tollgate)</td>
+          </tr>
+          <tr>
+            <td><strong>Cấp Quy Trình (Process Level)</strong></td>
+            <td>Black Belt, Green Belt, Process Owner, Kỹ thuật viên</td>
+            <td>Chỉ số năng lực C<sub>pk</sub>, Z<sub>st</sub>, Thông số kiểm soát then chốt (KPIVs), Biểu đồ kiểm soát SPC</td>
+            <td>Hàng ngày / Theo ca (Real-time Shop-floor Pulse)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+  
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

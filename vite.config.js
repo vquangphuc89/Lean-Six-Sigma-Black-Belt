@@ -18,7 +18,9 @@ export default defineConfig({
         manualChunks: {
           'vendor-react': ['react', 'react-dom'],
           'vendor-firebase': ['firebase/app', 'firebase/auth', 'firebase/firestore'],
-          'vendor-icons': ['lucide-react']
+          'vendor-icons': ['lucide-react'],
+          'data-curriculum': ['./src/data/curriculum.json'],
+          'data-flashcards': ['./src/data/flashcards.json']
         }
       }
     }

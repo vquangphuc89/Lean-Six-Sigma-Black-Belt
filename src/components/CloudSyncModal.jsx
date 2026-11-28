@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { forcePushToCloud, forcePullFromCloud, getSyncStatus } from '../services/storage';
 
-export default function CloudSyncModal({ user, studyData, syncInfo, onClose, onDataUpdated }) {
+export default function CloudSyncModal({ user, studyData, syncInfo, totalLessons = 298, onClose, onDataUpdated }) {
   const [loading, setLoading] = useState(false);
   const [actionMsg, setActionMsg] = useState(null);
   const [copied, setCopied] = useState(false);
@@ -261,7 +261,7 @@ export default function CloudSyncModal({ user, studyData, syncInfo, onClose, onD
               </div>
               <div style={{ marginTop: '10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <span style={{ color: '#cbd5e1', fontSize: '0.85rem' }}>Bài học hoàn thành:</span>
-                <strong style={{ color: '#38bdf8', fontSize: '1.05rem' }}>{localCompleted} / 228</strong>
+                <strong style={{ color: '#38bdf8', fontSize: '1.05rem' }}>{localCompleted} / {totalLessons}</strong>
               </div>
               <div style={{ marginTop: '6px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <span style={{ color: '#cbd5e1', fontSize: '0.85rem' }}>Đã thi trắc nghiệm:</span>
@@ -283,7 +283,7 @@ export default function CloudSyncModal({ user, studyData, syncInfo, onClose, onD
               <div style={{ marginTop: '10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <span style={{ color: '#cbd5e1', fontSize: '0.85rem' }}>Bài học đã ghi nhận:</span>
                 <strong style={{ color: '#34d399', fontSize: '1.05rem' }}>
-                  {isError ? 'Chưa kết nối' : `${syncInfo?.cloudLessonCount ?? localCompleted} / 228`}
+                  {isError ? 'Chưa kết nối' : `${syncInfo?.cloudLessonCount ?? localCompleted} / ${totalLessons}`}
                 </strong>
               </div>
               <div style={{ marginTop: '6px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>

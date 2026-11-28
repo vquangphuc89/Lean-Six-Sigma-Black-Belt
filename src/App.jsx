@@ -12,6 +12,9 @@ import {
   fetchCloudStudyData,
   subscribeToCloudStudyData,
   recordQuizResult,
+  toggleChecklistItem,
+  recordFlashcardReview,
+  saveProjectWorkbook,
   subscribeToSyncStatus,
   getSyncStatus,
   migrateGuestDataToUser
@@ -153,6 +156,21 @@ export default function App() {
 
   const handleRecordQuizResult = (lessonId, score, total) => {
     const updated = recordQuizResult(lessonId, score, total);
+    setStudyData({ ...updated });
+  };
+
+  const handleToggleChecklist = (lessonId, itemIdx, checked) => {
+    const updated = toggleChecklistItem(lessonId, itemIdx, checked);
+    setStudyData({ ...updated });
+  };
+
+  const handleRecordFlashcard = (cardId, status) => {
+    const updated = recordFlashcardReview(cardId, status);
+    setStudyData({ ...updated });
+  };
+
+  const handleSaveWorkbook = (fields) => {
+    const updated = saveProjectWorkbook(fields);
     setStudyData({ ...updated });
   };
 
@@ -450,6 +468,7 @@ export default function App() {
             onToggleComplete={handleToggleComplete}
             onToggleBookmark={handleToggleBookmark}
             onSaveNote={handleSaveNote}
+            onToggleChecklist={handleToggleChecklist}
             onNavigatePrev={handleNavigatePrev}
             onNavigateNext={handleNavigateNext}
             hasPrev={hasPrev}
@@ -465,6 +484,8 @@ export default function App() {
             studyData={studyData}
             onSelectLesson={handleSelectLesson}
             onRecordQuizResult={handleRecordQuizResult}
+            onRecordFlashcard={handleRecordFlashcard}
+            onSaveWorkbook={handleSaveWorkbook}
           />
         )}
       </div>
@@ -503,6 +524,7 @@ export default function App() {
           user={user}
           studyData={studyData}
           syncInfo={syncInfo}
+          totalLessons={totalLessons}
           onClose={() => setShowSyncModal(false)}
           onDataUpdated={(newData) => setStudyData({ ...newData })}
         />

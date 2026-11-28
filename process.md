@@ -103,12 +103,24 @@ Mỗi file bài học là **một tệp HTML độc lập (Single-file Self-cont
   </section>
   ```
 
-### Trụ Cột 2: Core Frameworks, Data Tables & Pure Math
+### Trụ Cột 2: Core Frameworks, Visual SVG, Pure Math / Governance Matrix & Tool Recipe
+> [!WARNING]
+> **Quy Chuẩn Phân Loại 2 Khuôn Mẫu (Dual-Archetype Rule — Cấm Bịa Công Thức Giả Toán Học):**
+> Không phải video nào của Dr. Mikel J. Harry cũng chứa phương trình toán học. Tuyệt đối **nghiêm cấm** tự chế ra các công thức "giả toán học" không có trong giáo trình chuẩn SSMI/ASQ rồi gán nhãn *"Kết luận của Dr. Harry"*. Mọi bài học phải chọn đúng 1 trong 2 khuôn mẫu sau cho Trụ cột 2:
+> * **Archetype A — Bài Định Lượng, Thống Kê & Kỹ Thuật** (*Yield, DPU/DPMO, Baseline, MSA/Gage R&R, Capability, Hypothesis Testing, ANOVA, Regression, DOE, SPC*):
+>   1. **Thẻ Công Thức Toán Học Thuần CSS (`.math-card`)** chính xác 100% chuẩn học thuật quốc tế + ví dụ bấm số từng bước.
+>   2. **Biểu Đồ Thống Kê Inline SVG Thuần (`<svg viewBox="...">`)**: Trực quan hóa đường cong phân phối chuẩn (Bell Curve), vùng đuôi lỗi Unilateral/Bilateral, độ dịch tâm $1.5\sigma$, biểu đồ kiểm soát SPC hoặc Pareto (không dùng ảnh mờ hay thư viện JS ngoài).
+>   3. **Hộp Công Cụ Thực Thi (Black Belt Tool Recipe)**: Chỉ rõ hàm **Excel** tương ứng (`=NORM.S.DIST`, `=NORM.S.INV`, `=EXP`, `=POISSON.DIST`...) và đường dẫn menu **Minitab** (`Stat > Quality Tools > ...`) kèm cách đọc chỉ số đầu ra (`p-value`, `Z.Bench`, `%Study Var`).
+> * **Archetype B — Bài Chiến Lược, Quản Trị Dự Án, Vai Trò Đai & Dòng Chảy Lean** (*Vision, Roles, Deployment, Project Charter, Tollgate Governance, Change Management*):
+>   1. **Ma Trận Quản Trị Chuẩn (`table.data-table`)**: Ma trận phân quyền **RACI**, Bảng tiêu chuẩn bằng chứng vượt cổng **DMAIC Tollgate Deliverables**, hoặc Biểu mẫu thực chiến (*Project Charter, SIPOC, VOC-to-CTQ, FMEA*).
+>   2. **Sơ Đồ Kiến Trúc / Quy Trình Inline SVG Thuần**: Minh họa luồng quản trị, phân tầng mục tiêu B-O-P hoặc lưu đồ quy trình.
+>   3. Không chèn công thức toán học tự chế khi nội dung gốc thuần quản trị.
+
 * **Bảng dữ liệu chuẩn (`table.data-table`):**
   * Header dốc màu rừng sâu (`linear-gradient(135deg, var(--wood-dark), var(--vi-green))`).
   * Có nhãn song ngữ: Dòng trên Tiếng Anh, dòng dưới Tiếng Việt in nghiêng (`.th-vi`, `.td-sub`).
   * Phân định rõ: Cấp bậc / Trách nhiệm / Tỷ lệ thời gian / Mục tiêu tài chính (Hard Savings).
-* **Thẻ Công Thức Toán Học Thuần CSS (`.math-card`):**
+* **Thẻ Công Thức Toán Học Thuần CSS (`.math-card` — dùng cho Archetype A):**
   ```html
   <div class="math-card">
     <div class="title">Phương Trình Năng Lực Quy Trình (Process Capability Equation)</div>
@@ -352,12 +364,23 @@ Khi tiếp nhận một bài học mới (Video, bài nói chuyện, tài liệu
   * **Lý do sống còn:** Khi bổ sung, cập nhật bài học mới vào bất kỳ thư mục nào (ví dụ thêm bài vào Module 04), số thứ tự của các bài học ở các thư mục khác (như Module 05) hoàn toàn không bị ảnh hưởng, không bị nhảy số hay xáo trộn.
 * **Chuẩn thẻ `<title>` trong HTML:** Bắt buộc có dạng: `<title>Bài [01..N]: [Tên bài học tiếng Việt] — Six Sigma Masterclass</title>`.
 
-### Quy Tắc 1: Chuẩn Hóa 8 Câu Hỏi Trắc Nghiệm Tình Huống ($N = 8$)
-* Mỗi bài học mới **bắt buộc có đúng 8 câu hỏi trắc nghiệm thực chiến**, được chia thành 3 tầng tư duy của Dr. Mikel J. Harry:
+### Quy Tắc 1: Chuẩn Hóa 8 Câu Hỏi Trắc Nghiệm Tình Huống ($N = 8$) & Chuẩn Kiểm Định MSA (Anti-Illusion of Competence)
+* Mỗi bài học mới **bắt buộc có đúng 8 câu hỏi trắc nghiệm thực chiến**, mỗi câu có **đủ 4 phương án A, B, C, D**, chia thành 3 tầng tư duy:
   - **Tầng 1 (2 câu):** Khái niệm nền tảng, thuật ngữ cốt lõi, ma trận thẩm quyền đai.
   - **Tầng 2 (3 câu):** Bài toán định lượng số liệu, bẫy đơn vị đo lường, tính toán quy đổi Hard Savings/COPQ/Yield/Sigma.
-  - **Tầng 3 (3 câu):** Giải quyết xung đột thực tế tại hiện trường (Gemba), bóc trần dữ liệu bị làm đẹp, quản trị sự thay đổi.
-* Số lượng 8 câu là mẫu số tiêu chuẩn ($N=8$) dùng chung cho thuật toán tính phần trăm tự động trên toàn hệ sinh thái.
+  - **Tầng 3 (3 câu):** Giải quyết xung đột thực tế tại hiện trường (Gemba), thẩm định báo cáo sai lệch, quản trị cổng Tollgate & chuyển giao bền vững.
+* **4 Tiêu Chuẩn MSA Bắt Buộc Để Đề Thi Đo Đúng Thực Lực Black Belt:**
+  1. **Cân Bằng Phân Bố Đáp Án Đúng (~25% A / B / C / D):**
+     * Trong 8 câu của một bài học, đáp án đúng phải rải đều qua cả 4 vị trí A, B, C, D (mỗi chữ cái ~2 lần). **Tuyệt đối cấm** đặt cả 8 câu đúng vào cùng 1 chữ cái (như 8/8 câu đều là A hoặc B).
+     * **Cấm phương án phụ thuộc vị trí** như *"Cả A và B đều đúng"*, *"Tất cả các đáp án trên"* vì `LessonReader.jsx` tự động trộn ngẫu nhiên thứ tự phương án A/B/C/D khi mở đề và khi bấm *Làm Lại Bài Thi*.
+  2. **Quy Tắc Đồng Đẳng Độ Dài (Iso-Length Rule: 80%–120%):**
+     * Độ dài ký tự của 3 phương án sai phải tương đương phương án đúng (dao động trong khoảng 80%–120% độ dài câu đúng). **Tuyệt đối cấm** viết đáp án đúng dài chi tiết 2–3 dòng trong khi các đáp án sai cụt lủn vài chữ làm lộ đáp án bằng mắt thường.
+  3. **Thiết Kế Phương Án Nhiễu Chuẩn Đề Thi Quốc Tế ASQ CSSBB (Cấm "Strawman Distractors"):**
+     * **Nghiêm cấm** viết các đáp án sai mang tính hài hước, vô lý hoặc phi đạo đức lộ liễu (ví dụ: *"đeo máy đo nhịp tim cho kỹ sư"*, *"kế toán cắt tiền cà phê"*, *"sửa khống số liệu để đi nghỉ mát"*).
+     * **Ở câu tính toán (Tầng 2):** 3 phương án sai phải là kết quả bấm máy từ **3 lỗi nhầm công thức phổ biến có thật** (ví dụ: quên nhân 2 cho dung sai hai phía Bilateral, quên nhân số cơ hội lỗi TOP, cộng/trừ ngược dấu độ dịch $1.5\sigma$, dùng phép trừ tuyến tính $1 - \text{DPU}$ thay vì hàm mũ Poisson $e^{-\text{DPU}}$).
+     * **Ở câu tình huống quản trị (Tầng 3):** 3 phương án sai phải là **những quyết định quản lý truyền thống nghe rất hợp lý** nhưng sai nguyên lý Six Sigma (ví dụ: tăng kiểm tra 100% cuối chuyền thay vì kiểm soát biến đầu vào, can nhiễu *Tampering* chỉnh máy khi điểm đo vẫn nằm trong giới hạn kiểm soát $\pm 3\sigma$, đóng dự án khi mới có chữ ký Finance mà chưa có chữ ký tiếp nhận của *Process Owner*, hoặc hạch toán công suất máy nhàn rỗi lý thuyết vào *Hard Savings*).
+  4. **Giải Thích Song Ngữ Bóc Trần Cái Bẫy (Trap Diagnosis):**
+     * Giải thích của phương án sai không chỉ ghi *"Sai rồi"*, mà phải chỉ rõ học viên vừa sập bẫy tư duy hoặc bẫy toán học nào (*Trap: Forgot to multiply by 2 for bilateral spec...*).
 
 ### Quy Tắc 2: Cấu Trúc HTML Markup Chuẩn Cho Cầu Nối Iframe Bridge
 Để Cầu nối 2 chiều (Iframe Bridge) trong `LessonReader.jsx` tự động bắt điểm, tính toán tỷ lệ và lưu trữ Cloud, mã nguồn HTML của bài học mới **phải sử dụng chính xác các class và thuộc tính sau**:
@@ -398,52 +421,58 @@ Mọi bài học mới khi được tích hợp vào hệ thống sẽ được 
 | **2** | **Hoàn thành** | **Làm đúng $\ge 80\%$**<br>(Từ 7/8 câu hoặc 8/8 câu) | 🟢 **Màu Xanh Lá**<br>`#10b981` / Emerald<br>`rgba(16, 185, 129, 0.18)` | ✅ `CheckCircle2` | • Viền thẻ bài màu xanh lục bảo.<br>• Huy hiệu góc trên: `✅ Hoàn thành (XX%)`.<br>• Tự động tích dấu hoàn thành bài học.<br>• Tự động tô xanh các đáp án đúng trong iframe.<br>• Nút thao tác: `Xem Lại / Thi Lại`. |
 | **3** | **Cần ôn lại** | **Làm đúng $< 80\%$**<br>(Nhỏ hơn 7/8 câu, tức $\le 6/8$ câu) | 🔴 **Màu Đỏ**<br>`#ef4444` / Red<br>`rgba(239, 68, 68, 0.15)` | ⚠️ `AlertCircle` | • Viền thẻ bài màu đỏ cảnh báo.<br>• Huy hiệu góc trên: `⚠️ Cần ôn lại (XX%)`.<br>• Ghi nhận vào KPI số lượng bài cần ôn luyện.<br>• Nút thao tác: `Ôn Luyện Lại` (mở lại để thi cải thiện điểm). |
 
-### Quy Tắc 4: Quy Trình Đóng Gói & Tích Hợp Bài Mới Vào Hệ Thống
-Sau khi tạo hoặc chỉnh sửa tệp bài học HTML mới, thực hiện chuẩn xác 3 bước sau:
-1. **Lưu tệp vào đúng thư mục phân hệ:** `sources/[Tên Phân Hệ]/[Tên Chuyên Đề]/[Số thứ tự].[Tên bài]_Done.html`.
-2. **Chạy lệnh đồng bộ & chỉ mục:**
+### Quy Tắc 4: Quy Trình Kiểm Định MSA, Đóng Gói & Định Danh Bền Vững
+Sau khi tạo hoặc chỉnh sửa tệp bài học HTML mới, thực hiện chuẩn xác 4 bước sau:
+1. **Lưu tệp vào đúng thư mục phân hệ (Hỗ trợ 3 loại học liệu):**
+   * **Bài học tiêu chuẩn (`lesson`):** `sources/[Tên Phân Hệ]/[Tên Chuyên Đề]/[Số thứ tự].[Tên bài].html`
+   * **Biểu mẫu & Playbook thực chiến (`playbook`):** `sources/[Tên Phân Hệ]/[Tên Chuyên Đề]/Playbooks & Templates/[Số thứ tự].[Tên Playbook].html` (không ép có quiz 8 câu; hệ thống tự động lưu trạng thái các ô checkbox).
+   * **Đề kiểm định tổng ôn (`review`):** `sources/[Tên Phân Hệ]/Quiz - [Tên Phân Hệ] Review.html` hoặc đặt ở cuối thư mục Chuyên đề.
+2. **Chạy cổng kiểm định chất lượng đề thi MSA:**
+   ```powershell
+   npm run audit-msa
+   ```
+   * Đảm bảo **0 bài học nào** bị trùng 100% đáp án vào 1 chữ cái và **0 ký tự thừa** trong nút đáp án (có thể chạy `npm run fix-msa` để cân bằng tự động).
+3. **Chạy lệnh đồng bộ chỉ mục, trích xuất Flashcards & kiểm tra Build:**
    ```powershell
    npm run build
    ```
-   * Script `scripts/generate-curriculum.js` sẽ tự động quét tệp mới, đếm số câu trắc nghiệm tình huống, cập nhật `src/data/curriculum.json` và đồng bộ vào thư mục `public/sources/`.
-   * Trình biên dịch Vite sẽ tạo bundle tối ưu và kiểm tra không có bất kỳ lỗi cú pháp nào.
-3. **Đẩy lên GitHub để tự động triển khai Vercel:**
+   * Script `scripts/generate-curriculum.js` tự động sinh **ID định danh bền vững theo đường dẫn** (`lss-[module]-[subtopic]-[slug]`) kèm ánh xạ tương thích ngược `legacyId`, giúp chèn bài mới vào bất kỳ Phân hệ nào cũng **không bao giờ làm nhảy hay mất tiến độ** các bài phía sau.
+   * Đồng thời trích xuất toàn bộ thẻ `.flashcard` sang `src/data/flashcards.json` phục vụ phân hệ **Ôn Tập Phản Xạ Ngắt Quãng (Spaced Repetition)** và kiểm tra bundle Vite đạt 0 lỗi.
+4. **Đẩy lên GitHub để tự động triển khai Vercel (khi người dùng yêu cầu):**
    ```powershell
    git add -A; git commit -m "feat: add new lesson [Tên bài học]"; git push
    ```
 
-### Quy Tắc 5: Kiến Trúc Đồng Bộ Đám Mây Đa Thiết Bị (Cloud Sync Engine)
+### Quy Tắc 5: Kiến Trúc Đồng Bộ Đám Mây & Chuyển Hóa Thực Chiến (Cloud Sync & Execution Engine)
 
-Hệ thống hỗ trợ học viên học tập liền mạch trên nhiều máy tính (máy công ty, laptop ở nhà, điện thoại) dựa trên nền tảng **Google Firebase Authentication** và **Cloud Firestore**:
+Hệ thống hỗ trợ học viên học tập và triển khai dự án liền mạch trên nhiều thiết bị dựa trên **Google Firebase Authentication** và **Cloud Firestore**:
 
 1. **Nguyên Tắc Hợp Nhất Dữ Liệu Hai Chiều (Bidirectional Deep Merge):**
-   * Khi người dùng mở một máy tính mới, hệ thống tải dữ liệu từ Firestore và hợp nhất sâu với bộ nhớ cục bộ (`LocalStorage`).
-   * Không bao giờ ghi đè làm mất bài học: Nếu Máy 1 học 2 bài, Máy 2 học 1 bài, khi đồng bộ cả 2 máy đều sẽ có đủ 3 bài học.
-   * Điểm trắc nghiệm giữ lại kết quả cao nhất và mới nhất.
+   * Hợp nhất sâu giữa `LocalStorage` và Cloud Firestore cho toàn bộ 6 miền dữ liệu: `completedLessons`, `quizScores` (giữ điểm cao nhất), `bookmarkedLessons`, `notes`, `checklists` (lưu từng ô tick Action Checklist/Playbook), `flashcardMastery` (mức độ thuộc thẻ Spaced Repetition) và `projectWorkbook` (Hồ sơ Dự án DMAIC thực tế của học viên).
+   * Tự động nâng cấp không mất dữ liệu từ định dạng khóa cũ (`lss-1..293`) sang khóa đường dẫn bền vững (`normalizeStudyData`).
 
 2. **Chuyển Đổi Tiến Độ Khách (Guest Auto-Migration):**
-   * Nếu người học làm bài trước khi đăng nhập, hệ thống tự động gộp toàn bộ tiến độ từ tài khoản Khách (`lss_study_data_guest`) sang tài khoản Google UID ngay khi đăng nhập thành công.
+   * Nếu người học làm bài, tick checklist hoặc ôn Flashcard trước khi đăng nhập, hệ thống tự động gộp toàn bộ tiến độ từ `lss_study_data_guest` sang tài khoản chính ngay khi đăng nhập.
 
-3. **Cấu Hình Firestore Security Rules Bắt Buộc Trên Firebase Console:**
-   * Mặc định khi tạo Firestore ở chế độ Production, Google sẽ chặn mọi quyền đọc/ghi (`allow read, write: if false;`).
-   * **Bắt buộc:** Vào **Firebase Console > Firestore Database > tab Rules**, dán đoạn mã sau và bấm **Publish**:
+3. **Cấu Hình Firestore Security Rules Chuẩn Bảo Mật Theo Từng UID (`firestore.rules`):**
    ```javascript
    rules_version = '2';
    service cloud.firestore {
      match /databases/{database}/documents {
-       match /{document=**} {
-         allow read, write: if request.auth != null;
+       match /study_data/{userId} {
+         allow read, write: if request.auth != null && request.auth.uid == userId;
+       }
+       match /users/{userId} {
+         allow read, write: if request.auth != null && request.auth.uid == userId;
        }
      }
    }
    ```
 
 4. **Trung Tâm Kiểm Soát & Chuẩn Đoán (Cloud Sync Center):**
-   * Huy hiệu trên thanh điều hướng phản ánh trung thực trạng thái:
-     * 🟢 `Cloud Synced`: Đã đồng bộ với Cloud Firestore thành công.
-     * 🔄 `Đang Đồng Bộ...`: Đang tải hoặc đẩy dữ liệu.
-     * 🔴 `⚠️ Lỗi Đồng Bộ Cloud`: Báo động khi Firestore bị từ chối quyền (kèm hướng dẫn sửa lỗi 30 giây).
-   * Cung cấp nút **`[⬆️ Đẩy Lên Cloud (Force Push)]`** và **`[⬇️ Tải Về Từ Cloud (Force Pull)]`** để người học chủ động ép đồng bộ dữ liệu giữa các máy tính bất kỳ lúc nào.
+   * Huy hiệu trên thanh điều hướng phản ánh trung thực trạng thái: 🟢 `Cloud Synced` | 🔄 `Đang Đồng Bộ...` | 🔴 `⚠️ Lỗi Đồng Bộ Cloud`.
+   * Cung cấp nút **`[⬆️ Đẩy Lên Cloud (Push)]`** và **`[⬇️ Tải Về Từ Cloud (Pull)]`** để chủ động đồng bộ giữa các thiết bị bất kỳ lúc nào.
+
 
 
 

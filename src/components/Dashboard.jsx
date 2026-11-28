@@ -52,7 +52,7 @@ export default function Dashboard({
   };
 
   // Tính toán số liệu
-  const totalLessons = curriculum.totalLessons || 228;
+  const totalLessons = curriculum.totalLessons || 298;
   const completedCount = Object.keys(studyData.completedLessons || {}).length;
   const progressPercent = Math.round((completedCount / totalLessons) * 100);
   const bookmarkedCount = Object.keys(studyData.bookmarkedLessons || {}).length;
@@ -226,7 +226,7 @@ export default function Dashboard({
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
           <div>
             <h2 style={{ fontSize: '1.4rem', fontWeight: '800', color: 'var(--text-primary)' }}>
-              Lộ Trình 4 Phân Hệ Black Belt (Executive Curriculum)
+              Lộ Trình {curriculum.totalModules} Phân Hệ Black Belt (Executive Curriculum)
             </h2>
             <p style={{ color: 'var(--emerald-mint)', fontSize: '0.88rem' }}>
               Kiến trúc chuyển đổi chuẩn hóa theo phương pháp luận SSMI & Dr. Mikel J. Harry

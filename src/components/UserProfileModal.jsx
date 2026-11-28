@@ -13,7 +13,7 @@ import {
   Clock,
   Star
 } from 'lucide-react';
-import { updateUserProfile, logout } from '../services/auth';
+import { updateUserProfile } from '../services/auth';
 
 export default function UserProfileModal({ user, studyData, onClose, onUserUpdated, onLogout }) {
   const [name, setName] = useState(user.name || '');
@@ -21,18 +21,17 @@ export default function UserProfileModal({ user, studyData, onClose, onUserUpdat
   const [company, setCompany] = useState(user.company || '');
   const [savedMsg, setSavedMsg] = useState(false);
 
-  const handleSave = (e) => {
+  const handleSave = async (e) => {
     e.preventDefault();
-    const updated = updateUserProfile({ name, beltTrack, company });
-    onUserUpdated(updated);
+    const updated = await updateUserProfile({ name, beltTrack, company });
+    if (updated) onUserUpdated(updated);
     setSavedMsg(true);
     setTimeout(() => setSavedMsg(false), 2000);
   };
 
-  const handleLogoutClick = () => {
+  const handleLogoutClick = async () => {
     if (window.confirm('Bạn có chắc chắn muốn đăng xuất khỏi tài khoản này?')) {
-      logout();
-      onLogout();
+      await onLogout();
       onClose();
     }
   };

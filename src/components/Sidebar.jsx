@@ -76,7 +76,7 @@ export default function Sidebar({
   const totalCompleted = Object.keys(studyData.completedLessons || {}).length;
   const totalBookmarked = Object.keys(studyData.bookmarkedLessons || {}).length;
   const totalTested = Object.keys(studyData.quizScores || {}).length;
-  const totalLessons = curriculum.totalLessons || 228;
+  const totalLessons = curriculum.totalLessons || 298;
   const progressPercent = Math.round((totalCompleted / totalLessons) * 100);
 
   return (
@@ -114,7 +114,7 @@ export default function Sidebar({
           <Search size={16} />
           <input 
             type="text" 
-            placeholder="Tìm kiếm trong 228 bài học..." 
+            placeholder={`Tìm kiếm trong ${totalLessons} học liệu...`} 
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />

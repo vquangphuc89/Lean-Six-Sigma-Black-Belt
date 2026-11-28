@@ -78,12 +78,14 @@ Ngoài ra hệ thống tự đếm số lượng theo `class`, dùng để hiể
 ### Bước 1 — Soạn & đặt file đúng vị trí
 Thêm/sửa file `.html` trong `sources/` theo đúng quy tắc ở Mục 2 và 3.
 
-### Bước 2 — Sinh lại mục lục (chạy 1 lệnh)
+### Bước 2 — Kiểm định chất lượng đề thi MSA & Sinh lại mục lục
 Mở terminal tại thư mục dự án, chạy:
 ```bash
+npm run audit-msa
 npm run index-curriculum
 ```
-Lệnh này quét lại toàn bộ `sources/`, copy sang `public/sources/`, và ghi lại `src/data/curriculum.json`. Terminal sẽ in ra tổng số Module/Chuyên đề/Bài học để bạn đối chiếu số lượng.
+* `npm run audit-msa` kiểm tra hệ thống trắc nghiệm không bị trùng đáp án 1 chữ cái và không dính ký tự thừa (nếu cần tự động cân bằng lại vị trí A/B/C/D, chạy `npm run fix-msa`).
+* `npm run index-curriculum` quét lại toàn bộ `sources/` (bao gồm bài học chuẩn, thư mục con `Playbooks & Templates`, và đề tổng ôn `Quiz - ... Review.html`), copy sang `public/sources/`, ghi lại `src/data/curriculum.json` (với ID đường dẫn bền vững không làm mất tiến độ khi chèn bài) và trích xuất toàn bộ thẻ sang `src/data/flashcards.json`.
 
 ### Bước 3 — Xem thử trên máy (Local Preview)
 ```bash

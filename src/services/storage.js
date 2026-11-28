@@ -1,8 +1,104 @@
+import curriculumData from '../data/curriculum.json';
 import { getCurrentUser } from './auth';
 import { db, isFirebaseConfigured } from './firebase';
 import { doc, getDoc, setDoc, onSnapshot } from 'firebase/firestore';
 
 const THEME_KEY = 'lss_app_theme';
+
+// Bản đồ ánh xạ tự động ID cũ (lss-1..293) sang ID định danh cố định theo đường dẫn
+const LEGACY_ID_MAP = (() => {
+  const map = {};
+  if (curriculumData?.modules) {
+    for (const mod of curriculumData.modules) {
+      for (const sub of mod.subtopics || []) {
+        for (const les of sub.lessons || []) {
+          if (les.legacyId && les.id && les.legacyId !== les.id) {
+            map[les.legacyId] = les.id;
+          }
+        }
+      }
+    }
+  }
+  return map;
+})();
+
+const FIRST_LESSON_ID =
+  curriculumData?.modules?.[0]?.subtopics?.[0]?.lessons?.[0]?.id || 'lss-1';
+
+const remapDictKeys = (dict, preferHigherQuiz = false) => {
+  if (!dict || typeof dict !== 'object') return {};
+  const result = {};
+  let migrated = false;
+  for (const [k, v] of Object.entries(dict)) {
+    const targetKey = LEGACY_ID_MAP[k] || k;
+    if (targetKey !== k) migrated = true;
+    if (preferHigherQuiz && result[targetKey]) {
+      if ((v?.percentage || 0) >= (result[targetKey]?.percentage || 0)) {
+        result[targetKey] = v;
+      }
+    } else if (result[targetKey] === undefined) {
+      result[targetKey] = v;
+    } else {
+      result[targetKey] = v;
+    }
+  }
+  return { result, migrated };
+};
+
+// Chuẩn hóa & tự động nâng cấp dữ liệu tiến độ cũ không mất dữ liệu
+export const normalizeStudyData = (rawObj) => {
+  const initial = getInitialData();
+  if (!rawObj || typeof rawObj !== 'object') return { data: initial, migrated: false };
+
+  const cMap = remapDictKeys(rawObj.completedLessons);
+  const bMap = remapDictKeys(rawObj.bookmarkedLessons);
+  const nMap = remapDictKeys(rawObj.notes);
+  const qMap = remapDictKeys(rawObj.quizScores, true);
+  const chkMap = remapDictKeys(rawObj.checklists);
+
+  const rawActive = rawObj.activeLessonId || FIRST_LESSON_ID;
+  const mappedActive = LEGACY_ID_MAP[rawActive] || rawActive;
+  const migrated =
+    cMap.migrated || bMap.migrated || nMap.migrated || qMap.migrated || chkMap.migrated || mappedActive !== rawActive;
+
+  return {
+    migrated,
+    data: {
+      ...initial,
+      ...rawObj,
+      completedLessons: cMap.result,
+      bookmarkedLessons: bMap.result,
+      notes: nMap.result,
+      quizScores: qMap.result,
+      checklists: chkMap.result,
+      flashcardMastery: rawObj.flashcardMastery || {},
+      projectWorkbook: {
+        ...initial.projectWorkbook,
+        ...(rawObj.projectWorkbook || {})
+      },
+      activeLessonId: mappedActive
+    }
+  };
+};
+
+const mergeQuizDictionaries = (dictA = {}, dictB = {}) => {
+  const merged = { ...dictA };
+  Object.entries(dictB).forEach(([lessonId, scoreObj]) => {
+    const existing = merged[lessonId];
+    if (!existing || (scoreObj?.percentage || 0) >= (existing?.percentage || 0)) {
+      merged[lessonId] = scoreObj;
+    }
+  });
+  return merged;
+};
+
+const mergeChecklists = (chkA = {}, chkB = {}) => {
+  const merged = { ...chkA };
+  Object.entries(chkB).forEach(([lessonId, items]) => {
+    merged[lessonId] = { ...(merged[lessonId] || {}), ...(items || {}) };
+  });
+  return merged;
+};
 
 const getStorageKey = (overrideUser) => {
   const user = overrideUser || getCurrentUser();
@@ -14,15 +110,26 @@ const getStorageKey = (overrideUser) => {
 
 // Dữ liệu mặc định ban đầu
 export const getInitialData = () => ({
-  completedLessons: {}, // { 'lss-1': '2026-09-19T...' }
-  bookmarkedLessons: {}, // { 'lss-1': true }
-  notes: {}, // { 'lss-1': 'Ghi chú cho bài học...' }
-  quizScores: {}, // { 'lss-1': { score: 8, total: 8, percentage: 100, timestamp: '...' } }
-  checklists: {},
+  completedLessons: {},
+  bookmarkedLessons: {},
+  notes: {},
+  quizScores: {},
+  checklists: {}, // { [lessonId]: { '0': true, '1': true } }
+  flashcardMastery: {}, // { [cardId]: { status: 'mastered'|'learning'|'again', updatedAt } }
+  projectWorkbook: {
+    projectTitle: '',
+    businessCase: '',
+    ctqMetric: '',
+    specLimits: '',
+    baselinePerf: '',
+    targetSavings: '',
+    stakeholders: '',
+    updatedAt: null
+  },
   studySeconds: 0,
   streak: 1,
   lastStudyDate: new Date().toISOString().split('T')[0],
-  activeLessonId: 'lss-1'
+  activeLessonId: FIRST_LESSON_ID
 });
 
 export const getStudyData = () => {
@@ -31,9 +138,10 @@ export const getStudyData = () => {
     const raw = localStorage.getItem(key);
     const initial = getInitialData();
     if (!raw) return initial;
-    const parsed = JSON.parse(raw);
-    
-    // Cập nhật streak nếu ngày học liên tiếp
+    const parsedRaw = JSON.parse(raw);
+    const { data: parsed, migrated } = normalizeStudyData(parsedRaw);
+
+    let shouldSave = migrated;
     const today = new Date().toISOString().split('T')[0];
     if (parsed.lastStudyDate !== today) {
       const lastDate = new Date(parsed.lastStudyDate);
@@ -45,9 +153,12 @@ export const getStudyData = () => {
         parsed.streak = 1;
       }
       parsed.lastStudyDate = today;
-      saveStudyData(parsed);
+      shouldSave = true;
     }
-    return { ...initial, ...parsed };
+    if (shouldSave) {
+      localStorage.setItem(key, JSON.stringify(parsed));
+    }
+    return parsed;
   } catch (e) {
     console.error('Lỗi khi đọc dữ liệu học tập:', e);
     return getInitialData();
@@ -56,7 +167,7 @@ export const getStudyData = () => {
 
 // Trạng thái đồng bộ toàn cục (Real-time Cloud Sync State)
 let currentSyncStatus = {
-  status: isFirebaseConfigured ? 'syncing' : 'offline', // 'synced' | 'syncing' | 'error' | 'offline'
+  status: isFirebaseConfigured ? 'syncing' : 'offline',
   lastSyncTime: null,
   error: null,
   cloudLessonCount: 0,
@@ -86,24 +197,31 @@ export const migrateGuestDataToUser = (user) => {
     const guestKey = 'lss_study_data_guest';
     const guestRaw = localStorage.getItem(guestKey);
     if (!guestRaw) return null;
-    const guestData = JSON.parse(guestRaw);
-    if (!guestData) return null;
+    const { data: guestData } = normalizeStudyData(JSON.parse(guestRaw));
 
-    const hasGuestProgress = Object.keys(guestData.completedLessons || {}).length > 0 || 
-                             Object.keys(guestData.quizScores || {}).length > 0;
+    const hasGuestProgress =
+      Object.keys(guestData.completedLessons || {}).length > 0 ||
+      Object.keys(guestData.quizScores || {}).length > 0 ||
+      Object.keys(guestData.checklists || {}).length > 0 ||
+      Object.keys(guestData.flashcardMastery || {}).length > 0;
     if (!hasGuestProgress) return null;
 
     const userKey = `lss_study_data_${user.id}`;
     const userRaw = localStorage.getItem(userKey);
-    const userData = userRaw ? JSON.parse(userRaw) : getInitialData();
+    const { data: userData } = userRaw ? normalizeStudyData(JSON.parse(userRaw)) : { data: getInitialData() };
 
     const merged = {
       ...getInitialData(),
       ...userData,
       completedLessons: { ...(userData.completedLessons || {}), ...(guestData.completedLessons || {}) },
-      quizScores: { ...(userData.quizScores || {}), ...(guestData.quizScores || {}) },
+      quizScores: mergeQuizDictionaries(userData.quizScores, guestData.quizScores),
       bookmarkedLessons: { ...(userData.bookmarkedLessons || {}), ...(guestData.bookmarkedLessons || {}) },
       notes: { ...(userData.notes || {}), ...(guestData.notes || {}) },
+      checklists: mergeChecklists(userData.checklists, guestData.checklists),
+      flashcardMastery: { ...(userData.flashcardMastery || {}), ...(guestData.flashcardMastery || {}) },
+      projectWorkbook: userData.projectWorkbook?.projectTitle
+        ? userData.projectWorkbook
+        : (guestData.projectWorkbook || userData.projectWorkbook),
       studySeconds: Math.max(userData.studySeconds || 0, guestData.studySeconds || 0),
       streak: Math.max(userData.streak || 1, guestData.streak || 1)
     };
@@ -144,12 +262,12 @@ export const syncStudyDataToCloud = async (data, immediate = false) => {
       };
       await setDoc(docRef, payload, { merge: true });
       const completedCount = Object.keys(data.completedLessons || {}).length;
-      updateSyncStatus({ 
-        status: 'synced', 
+      updateSyncStatus({
+        status: 'synced',
         lastSyncTime: new Date().toLocaleTimeString('vi-VN'),
         localLessonCount: completedCount,
         cloudLessonCount: completedCount,
-        error: null 
+        error: null
       });
       return { success: true };
     } catch (err) {
@@ -161,9 +279,9 @@ export const syncStudyDataToCloud = async (data, immediate = false) => {
       } else if (err.code === 'not-found') {
         errorMsg = 'Cơ sở dữ liệu Firestore chưa được tạo trên Firebase Console.';
       }
-      updateSyncStatus({ 
-        status: 'error', 
-        error: { code: errorCode, message: errorMsg } 
+      updateSyncStatus({
+        status: 'error',
+        error: { code: errorCode, message: errorMsg }
       });
       return { success: false, error: errorMsg, code: errorCode };
     }
@@ -187,7 +305,7 @@ export const saveStudyData = (data, options = { syncCloud: true, immediate: fals
   try {
     const key = getStorageKey();
     localStorage.setItem(key, JSON.stringify(data));
-    
+
     if (options.syncCloud) {
       syncStudyDataToCloud(data, options.immediate);
     }
@@ -212,25 +330,15 @@ export const fetchCloudStudyData = async (user) => {
     const localCount = Object.keys(localData.completedLessons || {}).length;
 
     if (snap.exists()) {
-      const cloudData = snap.data();
+      const { data: cloudData, migrated: cloudMigrated } = normalizeStudyData(snap.data());
       const cloudCount = Object.keys(cloudData.completedLessons || {}).length;
 
-      // Hợp nhất dữ liệu học tập giữa Cloud và Local: không bao giờ để mất bài học ở bất kỳ máy nào
       const mergedCompletedLessons = {
         ...(cloudData.completedLessons || {}),
         ...(localData.completedLessons || {})
       };
 
-      // Hợp nhất điểm thi quizScores: ưu tiên giữ điểm cao nhất
-      const mergedQuizScores = { ...(cloudData.quizScores || {}) };
-      if (localData.quizScores) {
-        Object.entries(localData.quizScores).forEach(([lessonId, localScore]) => {
-          const cloudScore = mergedQuizScores[lessonId];
-          if (!cloudScore || (localScore.percentage || 0) >= (cloudScore.percentage || 0)) {
-            mergedQuizScores[lessonId] = localScore;
-          }
-        });
-      }
+      const mergedQuizScores = mergeQuizDictionaries(cloudData.quizScores, localData.quizScores);
 
       const mergedData = {
         ...getInitialData(),
@@ -246,17 +354,28 @@ export const fetchCloudStudyData = async (user) => {
           ...(cloudData.notes || {}),
           ...(localData.notes || {})
         },
+        checklists: mergeChecklists(cloudData.checklists, localData.checklists),
+        flashcardMastery: {
+          ...(cloudData.flashcardMastery || {}),
+          ...(localData.flashcardMastery || {})
+        },
+        projectWorkbook:
+          (localData.projectWorkbook?.updatedAt || '') >= (cloudData.projectWorkbook?.updatedAt || '')
+            ? { ...(cloudData.projectWorkbook || {}), ...(localData.projectWorkbook || {}) }
+            : { ...(localData.projectWorkbook || {}), ...(cloudData.projectWorkbook || {}) },
         studySeconds: Math.max(localData.studySeconds || 0, cloudData.studySeconds || 0),
         streak: Math.max(localData.streak || 1, cloudData.streak || 1)
       };
 
       const finalCount = Object.keys(mergedData.completedLessons).length;
 
-      // Cập nhật lại LocalStorage
       saveStudyData(mergedData, { syncCloud: false });
 
-      // Nếu local có bài mới hơn cloud, cập nhật ngược lên cloud
-      if (finalCount > cloudCount || Object.keys(mergedQuizScores).length > Object.keys(cloudData.quizScores || {}).length) {
+      if (
+        cloudMigrated ||
+        finalCount > cloudCount ||
+        Object.keys(mergedQuizScores).length > Object.keys(cloudData.quizScores || {}).length
+      ) {
         await syncStudyDataToCloud(mergedData, true);
       } else {
         updateSyncStatus({
@@ -270,8 +389,7 @@ export const fetchCloudStudyData = async (user) => {
 
       return mergedData;
     } else {
-      // Dữ liệu chưa tồn tại trên Cloud: nếu máy tính hiện tại đã học bài, đẩy ngay lên Cloud
-      if (localCount > 0) {
+      if (localCount > 0 || Object.keys(localData.quizScores || {}).length > 0) {
         await syncStudyDataToCloud(localData, true);
       } else {
         updateSyncStatus({
@@ -301,13 +419,11 @@ export const fetchCloudStudyData = async (user) => {
   }
 };
 
-// Ép đẩy dữ liệu từ máy hiện tại lên Đám mây (Force Push)
 export const forcePushToCloud = async () => {
   const data = getStudyData();
   return await syncStudyDataToCloud(data, true);
 };
 
-// Ép tải lại dữ liệu mới nhất từ Đám mây về máy này (Force Pull)
 export const forcePullFromCloud = async () => {
   const user = getCurrentUser();
   if (!user || !user.id || user.id.startsWith('usr-default')) {
@@ -317,7 +433,6 @@ export const forcePullFromCloud = async () => {
   return { success: true, data: cloudData };
 };
 
-// Lắng nghe dữ liệu thời gian thực từ Firestore (Realtime Sync)
 export const subscribeToCloudStudyData = (userId, onDataUpdate) => {
   if (!isFirebaseConfigured || !db || !userId || userId.startsWith('usr-default')) {
     return () => {};
@@ -327,7 +442,7 @@ export const subscribeToCloudStudyData = (userId, onDataUpdate) => {
     const docRef = doc(db, 'study_data', userId);
     return onSnapshot(docRef, (docSnap) => {
       if (docSnap.exists()) {
-        const cloudData = docSnap.data();
+        const { data: cloudData } = normalizeStudyData(docSnap.data());
         const localData = getStudyData();
 
         const merged = {
@@ -338,10 +453,7 @@ export const subscribeToCloudStudyData = (userId, onDataUpdate) => {
             ...(localData.completedLessons || {}),
             ...(cloudData.completedLessons || {})
           },
-          quizScores: {
-            ...(localData.quizScores || {}),
-            ...(cloudData.quizScores || {})
-          },
+          quizScores: mergeQuizDictionaries(localData.quizScores, cloudData.quizScores),
           bookmarkedLessons: {
             ...(localData.bookmarkedLessons || {}),
             ...(cloudData.bookmarkedLessons || {})
@@ -350,6 +462,15 @@ export const subscribeToCloudStudyData = (userId, onDataUpdate) => {
             ...(localData.notes || {}),
             ...(cloudData.notes || {})
           },
+          checklists: mergeChecklists(localData.checklists, cloudData.checklists),
+          flashcardMastery: {
+            ...(localData.flashcardMastery || {}),
+            ...(cloudData.flashcardMastery || {})
+          },
+          projectWorkbook:
+            (cloudData.projectWorkbook?.updatedAt || '') > (localData.projectWorkbook?.updatedAt || '')
+              ? { ...(localData.projectWorkbook || {}), ...(cloudData.projectWorkbook || {}) }
+              : { ...(cloudData.projectWorkbook || {}), ...(localData.projectWorkbook || {}) },
           studySeconds: Math.max(localData.studySeconds || 0, cloudData.studySeconds || 0),
           streak: Math.max(localData.streak || 1, cloudData.streak || 1)
         };
@@ -411,6 +532,41 @@ export const toggleBookmarkLesson = (lessonId) => {
 export const saveLessonNote = (lessonId, noteText) => {
   const data = getStudyData();
   data.notes[lessonId] = noteText;
+  saveStudyData(data, { syncCloud: true, immediate: false });
+  return data;
+};
+
+export const toggleChecklistItem = (lessonId, itemIdx, checked) => {
+  const data = getStudyData();
+  if (!data.checklists) data.checklists = {};
+  if (!data.checklists[lessonId]) data.checklists[lessonId] = {};
+  if (checked) {
+    data.checklists[lessonId][String(itemIdx)] = true;
+  } else {
+    delete data.checklists[lessonId][String(itemIdx)];
+  }
+  saveStudyData(data, { syncCloud: true, immediate: false });
+  return data;
+};
+
+export const recordFlashcardReview = (cardId, status) => {
+  const data = getStudyData();
+  if (!data.flashcardMastery) data.flashcardMastery = {};
+  data.flashcardMastery[cardId] = {
+    status, // 'mastered' | 'learning' | 'again'
+    updatedAt: new Date().toISOString()
+  };
+  saveStudyData(data, { syncCloud: true, immediate: false });
+  return data;
+};
+
+export const saveProjectWorkbook = (workbookFields) => {
+  const data = getStudyData();
+  data.projectWorkbook = {
+    ...(data.projectWorkbook || {}),
+    ...workbookFields,
+    updatedAt: new Date().toISOString()
+  };
   saveStudyData(data, { syncCloud: true, immediate: false });
   return data;
 };
@@ -482,9 +638,10 @@ export const importDataFromJSON = (jsonString) => {
     if (!parsed || typeof parsed !== 'object') {
       throw new Error('Dữ liệu JSON không hợp lệ');
     }
-    const dataToSave = parsed.studyData ? parsed.studyData : parsed;
-    saveStudyData(dataToSave, { syncCloud: true, immediate: true });
-    return { success: true, data: dataToSave };
+    const rawStudy = parsed.studyData ? parsed.studyData : parsed;
+    const { data: normalized } = normalizeStudyData(rawStudy);
+    saveStudyData(normalized, { syncCloud: true, immediate: true });
+    return { success: true, data: normalized };
   } catch (err) {
     return { success: false, error: err.message };
   }

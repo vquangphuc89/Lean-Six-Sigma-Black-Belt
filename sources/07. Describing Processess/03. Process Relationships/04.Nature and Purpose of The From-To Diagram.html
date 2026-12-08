@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 04: Bản Chất &amp; Mục Đích Của Biểu Đồ From-To — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 940px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .math-card {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 20px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.25);
+  }
+  .math-card .title {
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--emerald-mint);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .math-equation {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-family: 'Cambria Math', Georgia, serif;
+    font-size: 1.22rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 8px 18px 14px 0;
+    line-height: 1.4;
+  }
+  .math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    padding: 0 8px;
+  }
+  .math-num {
+    border-bottom: 2px solid var(--emerald-mint);
+    padding-bottom: 4px;
+    color: #ffffff;
+    font-size: 1.08rem;
+  }
+  .math-den {
+    padding-top: 4px;
+    color: var(--emerald-mint);
+    font-size: 1.08rem;
+  }
+  .math-var { font-style: italic; color: #ffffff; }
+  .math-card .desc {
+    font-size: 0.92rem;
+    color: #d1fae5;
+    margin-top: 10px;
+    line-height: 1.6;
+    border-top: 1px dashed rgba(110,231,183,0.3);
+    padding-top: 10px;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+  .math-card .desc strong { color: #ffffff; }
+  .math-card .desc em { color: var(--emerald-mint); font-style: normal; font-weight: 600; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .exec-summary code, .pro-tip code, .data-table code, .case-box code, .vs-col code, .action-text code, .quiz-question code, .quiz-btn code {
+    background: rgba(6,78,59,0.1);
+    color: var(--wood-dark);
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.88rem;
+    font-weight: 700;
+  }
+  .tool-recipe code, .math-card code, .fc-back code {
+    background: rgba(255,255,255,0.14);
+    color: #fef08a;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.88rem;
+    font-weight: 700;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    text-align: center;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 12px 10px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi { display: block; color: #a7f3d0; font-style: italic; font-weight: 500; font-size: 0.75rem; margin-top: 2px; }
+  .data-table td {
+    padding: 10px 10px;
+    border: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: middle;
+  }
+  .data-table td.diag { background: #94a3b8; color: #f8fafc; font-weight: 700; }
+  .data-table td.fwd { background: #ecfdf5; color: #065f46; font-weight: 700; }
+  .data-table td.bwd { background: #fef2f2; color: #991b1b; font-weight: 700; }
+  .data-table td.oth { background: #fffbeb; color: #92400e; font-weight: 600; }
+  .data-table td.tot { background: #f0fdf4; color: var(--wood-dark); font-weight: 800; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 18px 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+  }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.08rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.92rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) {
+    background: #f1f5f9;
+    border-color: var(--emerald);
+    color: var(--wood-dark);
+  }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard {
+    height: 220px;
+    perspective: 1000px;
+    cursor: pointer;
+  }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.12rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.94rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Six Sigma Describing Processes &bull; Process Relationships &bull; Lesson 04</div>
+    <h1 class="hero-title">BÀI 04: BẢN CHẤT &amp; MỤC ĐÍCH CỦA BIỂU ĐỒ FROM-TO</h1>
+    <div class="hero-title-en">04. Nature and Purpose of The From-To Diagram</div>
+    <p class="hero-desc">Làm chủ Biểu đồ From-To (From-To Chart) &mdash; kỹ thuật dạng bảng biểu diễn dòng chảy hai chiều giống như bảng khoảng cách trên bản đồ đường bộ theo giáo trình chuẩn SSMI: xây dựng cả hai phiên bản (mã Dịch vụ và số đếm dòng chảy) trên 5 quy trình trọng yếu (01, 16, 23, 10, 19) của 18 dịch vụ, thêm cột/hàng <code>Other</code>, chặn đường chéo chính, đo lường dòng chảy ngược và sắp xếp tối ưu vị trí 5 quy trình theo chỉ số Tải-Khoảng cách.</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 &bull; TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Định Lượng Dòng Chảy Hai Chiều Bằng Biểu Đồ From-To</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Kỹ Thuật Dạng Bảng Kiểu &ldquo;Bản Đồ Khoảng Cách Đường Bộ&rdquo;:</strong> Biểu đồ From-To (<strong>From-To Chart</strong>) là một công cụ dạng ma trận hiển thị lưu lượng di chuyển giữa các quy trình theo <strong>cả hai hướng (bi-directional)</strong>: <em>cột dọc bên trái</em> liệt kê điểm khởi hành (<strong>From</strong>), còn <em>hàng ngang phía trên</em> liệt kê điểm đến (<strong>To</strong>).</li>
+        <li><strong>Nối Mạch Trực Tiếp Từ Top 5 Của Sơ Đồ Dòng Tần Suất:</strong> Ví dụ chuẩn SSMI (Slide 4) lấy trọn 5 quy trình tần suất cao nhất (<code>01, 16, 23, 10, 19</code>) phục vụ <strong>18 dịch vụ khác nhau</strong> (chỉ trừ G và K), đồng thời bổ sung hàng và cột <strong><code>Other</code></strong> để ghi nhận mọi lượt di chuyển ra/vào ngoài phạm vi ô 5 quy trình này.</li>
+        <li><strong>Quy Tắc Gạch Chặn Đường Chéo Chính &amp; Ô <code>Other &rarr; Other</code>:</strong> Vì không tồn tại di chuyển vật lý trong nội bộ cùng một trạm quy trình, ta gạch chặn các ô đường chéo (<code>01&rarr;01</code>, <code>16&rarr;16</code>, <code>23&rarr;23</code>, <code>10&rarr;10</code>, <code>19&rarr;19</code>) và gạch chặn luôn ô <code>Other &rarr; Other</code> do luồng hoàn toàn ngoài ô chưa nằm trong phạm vi quan tâm lúc này.</li>
+        <li><strong>Hai Phiên Bản Bổ Trợ Nhau:</strong> Phiên bản 1 hiển thị <strong>mã các Dịch vụ</strong> (ví dụ <code>16&rarr;01: M, R</code>; <code>01&rarr;10: A, F</code>) để truy vết đích danh từng dòng sản phẩm; Phiên bản 2 &mdash; <strong>phổ biến hơn trong thực chiến</strong> &mdash; hiển thị <strong>số lượng dòng chảy</strong> kèm tổng hàng/tổng cột bảo toàn (<code>12, 10, 9, 7, 7</code>; tổng = 45).</li>
+        <li><strong>Đích Đến Quản Trị &amp; Tài Chính P&amp;L:</strong> Dùng Biểu đồ From-To để <strong>sắp xếp lại thứ tự không gian của 5 quy trình</strong> sao cho đẩy lưu lượng lên <em>phía trên đường chéo</em> (dòng thuận) và nén sát gần đường chéo nhất, giúp cắt giảm trực tiếp số lượt chảy ngược (backflow), quãng đường vận chuyển NVA và chi phí nhân công/xe nâng.</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight)</div>
+      <p class="pro-tip-desc">Điểm khác biệt sống còn giữa Biểu đồ From-To với bảng khoảng cách đường bộ thông thường là tính <strong>Bất đối xứng có hướng (Asymmetry)</strong>: trên bản đồ đường bộ, Hà Nội &rarr; Đà Nẵng dài bằng Đà Nẵng &rarr; Hà Nội, nhưng trên xưởng sản xuất thì <code>From 16 &rarr; To 01</code> có <strong>2 lượt (M, R)</strong> trong khi <code>From 01 &rarr; To 16</code> chỉ có <strong>1 lượt (N)</strong>! Tuyệt đối không cộng gộp hai chiều thành bảng đối xứng tam giác, nếu không bạn sẽ mù hoàn toàn trước dòng chảy ngược (backflow)!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">Ba Năng Lực Chẩn Đoán Độc Tôn Của Biểu Đồ From-To</h3>
+    <div class="grid-3">
+      <div class="trait-card">
+        <span class="trait-badge">DIAGNOSTIC 1 &bull; BACKFLOW</span>
+        <h4 class="trait-title">Định Lượng Chính Xác Dòng Ngược</h4>
+        <p class="trait-desc">Mọi con số nằm <em>dưới đường chéo chính</em> đều là dòng chạy ngược so với thứ tự bố trí hiện tại &mdash; phơi bày ngay 9/16 (56,3%) luồng nội bộ đang ngược chiều!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">DIAGNOSTIC 2 &bull; CELL LEAKAGE</span>
+        <h4 class="trait-title">Đo Mức Độ Rò Rỉ Ra Khu Vực Other</h4>
+        <p class="trait-desc">Phát hiện ngay 29/45 (64,4%) luồng phải chạy ra/vào <code>Other</code>, cảnh báo sớm rằng 5 trạm Top 5 chưa thể đứng thành một ô khép kín biệt lập.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">DIAGNOSTIC 3 &bull; LOAD-DISTANCE</span>
+        <h4 class="trait-title">Tối Ưu Sắp Xếp Mặt Bằng Bằng Số</h4>
+        <p class="trait-desc">Đổi thứ tự hàng/cột giúp đẩy dòng chảy sát đường chéo và lên nửa trên, chứng minh giảm ngay 21,9% Tải-Khoảng cách và 33,3% dòng ngược.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: ARCHETYPE A - PURE MATH, HEATMAP + BI-DIRECTIONAL NETWORK SVG, DUAL TABLE & RECIPE -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; TOÁN HỌC MA TRẬN FROM-TO, BẢN ĐỒ DÒNG HAI CHIỀU &amp; TỐI ƯU SẮP XẾP</span>
+    <h2 class="section-heading">Giải Phẫu Định Lượng Ma Trận From-To 5 Quy Trình &times; 18 Dịch Vụ (Slide 4 SSMI)</h2>
+    <div class="section-subheading">Archetype A &bull; Bảo toàn dòng chảy (Row = Col = 45), Tỷ lệ dòng ngược 56,3%, Rò rỉ Other 64,4% &amp; Tối ưu Tải-Khoảng cách</div>
+
+    <p>Khi lập Biểu đồ From-To cho 5 quy trình trọng yếu (<code>01, 16, 23, 10, 19</code>), Black Belt sử dụng bốn chỉ số toán học chuẩn kỹ thuật công nghiệp dưới đây để vừa kiểm toán tính toàn vẹn số liệu vừa tìm ra thứ tự sắp xếp mặt bằng tối ưu nhất:</p>
+
+    <!-- PURE CSS MATH CARD -->
+    <div class="math-card">
+      <div class="title">Bộ Bốn Chỉ Số Định Lượng &amp; Tối Ưu Hóa Trên Biểu Đồ From-To Chuẩn IE / SSMI</div>
+      <div class="math-equation">
+        &Sigma;<sub>j</sub> <span class="math-var">f<sub>ij</sub></span> = &Sigma;<sub>j</sub> <span class="math-var">f<sub>ji</sub></span>
+        <span style="margin:0 10px; color:#6ee7b7;">|</span>
+        <span class="math-var">R<sub>back</sub></span> =
+        <div class="math-frac">
+          <span class="math-num">&Sigma;<sub>i &gt; j</sub> <span class="math-var">f<sub>ij</sub></span></span>
+          <span class="math-den"><span class="math-var">F<sub>internal</sub></span></span>
+        </div>
+        =
+        <div class="math-frac">
+          <span class="math-num">9</span>
+          <span class="math-den">16</span>
+        </div>
+        = 56,3%
+        <span style="margin:0 10px; color:#6ee7b7;">|</span>
+        <span class="math-var">R<sub>Other</sub></span> =
+        <div class="math-frac">
+          <span class="math-num">29</span>
+          <span class="math-den">45</span>
+        </div>
+        = 64,4%
+        <span style="margin:0 10px; color:#6ee7b7;">|</span>
+        <span class="math-var">LD</span> = &Sigma;<sub>i</sub> &Sigma;<sub>j</sub> (<span class="math-var">f<sub>ij</sub></span> &times; <span class="math-var">d<sub>ij</sub></span>)
+      </div>
+      <div class="desc">
+        <strong>Kiểm chứng trực tiếp trên Slide 4 SSMI:</strong> (1) <em>Bảo toàn dòng chảy</em>: Tổng hàng = Tổng cột cho mọi trạm (<code>01: 12=12</code>, <code>16: 10=10</code>, <code>23: 9=9</code>, <code>10: 7=7</code>, <code>19: 7=7</code>; tổng = <strong>45</strong>); (2) <em>Tỷ lệ dòng ngược nội bộ</em>: theo thứ tự <code>01&rarr;16&rarr;23&rarr;10&rarr;19</code> có <strong>7 dòng thuận</strong> (trên đường chéo) và <strong>9 dòng ngược</strong> (dưới đường chéo) &rarr; <strong>56,3%</strong> ngược chiều; (3) <em>Rò rỉ ngoại ô</em>: <strong>29/45 = 64,4%</strong> đi ra/vào <code>Other</code>; (4) <em>Sắp xếp tối ưu</em>: đổi sang thứ tự <strong>[10 &rarr; 23 &rarr; 16 &rarr; 01 &rarr; 19]</strong> giảm <strong>LD</strong> từ <em>32 bước-dòng</em> xuống <em>25 bước-dòng</em> (<strong>-21,9%</strong>) và giảm dòng ngược từ <em>9</em> xuống <em>6</em> (<strong>-33,3%</strong>)!
+      </div>
+    </div>
+
+    <!-- CUSTOM INLINE SVG: DUAL PANEL (HEATMAP MATRIX + BI-DIRECTIONAL FLOW NETWORK) -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Ma Trận Nhiệt From-To (Slide 4 SSMI) &amp; So Sánh Thứ Tự Cũ [01-16-23-10-19] Với Thứ Tự Tối Ưu [10-23-16-01-19]
+      </div>
+      <svg viewBox="0 0 980 410" width="100%" style="min-width:780px; display:block; margin:0 auto;" role="img" aria-label="SSMI From-To Matrix Heatmap showing Forward Above-Diagonal vs Backflow Below-Diagonal and Layout Rearrangement Improvement">
+        <defs>
+          <marker id="arrMintFT" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+          </marker>
+          <marker id="arrRedFT" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171"/>
+          </marker>
+        </defs>
+
+        <!-- LEFT PANEL: NUMERICAL FROM-TO HEATMAP (EXACT SLIDE 5 NUMBERS) -->
+        <rect x="14" y="14" width="468" height="382" rx="10" fill="#022c22" stroke="#34d399" stroke-width="1.4"/>
+        <text x="248" y="37" fill="#fef08a" font-size="11.2" font-weight="800" text-anchor="middle">1. MA TRẬN FROM-TO SỐ ĐẾM (5 QUY TRÌNH + OTHER)</text>
+        <text x="248" y="53" fill="#a7f3d0" font-size="9" text-anchor="middle">Xanh lá = Dòng thuận (7) &bull; Đỏ = Dòng ngược (9) &bull; Vàng = Rò rỉ Other (29)</text>
+
+        <!-- Matrix Origin: x=68, y=82, cellW=52, cellH=34 (7 cols: 01,16,23,10,19,Other,Tot; 7 rows) -->
+        <!-- TO Header Banner -->
+        <rect x="108" y="64" width="356" height="18" rx="3" fill="#047857"/>
+        <text x="286" y="77" fill="#ffffff" font-size="9" font-weight="800" text-anchor="middle">ĐIỂM ĐẾN (TO)</text>
+
+        <!-- Column Headers -->
+        <g font-size="9" font-weight="800" text-anchor="middle">
+          <rect x="108" y="84" width="48" height="24" fill="#065f46" stroke="#34d399" stroke-width="0.7"/><text x="132" y="100" fill="#ecfdf5">01</text>
+          <rect x="156" y="84" width="48" height="24" fill="#065f46" stroke="#34d399" stroke-width="0.7"/><text x="180" y="100" fill="#ecfdf5">16</text>
+          <rect x="204" y="84" width="48" height="24" fill="#065f46" stroke="#34d399" stroke-width="0.7"/><text x="228" y="100" fill="#ecfdf5">23</text>
+          <rect x="252" y="84" width="48" height="24" fill="#065f46" stroke="#34d399" stroke-width="0.7"/><text x="276" y="100" fill="#ecfdf5">10</text>
+          <rect x="300" y="84" width="48" height="24" fill="#065f46" stroke="#34d399" stroke-width="0.7"/><text x="324" y="100" fill="#ecfdf5">19</text>
+          <rect x="348" y="84" width="58" height="24" fill="#78350f" stroke="#fbbf24" stroke-width="0.7"/><text x="377" y="100" fill="#fef08a">Other</text>
+          <rect x="406" y="84" width="58" height="24" fill="#082f49" stroke="#38bdf8" stroke-width="0.7"/><text x="435" y="100" fill="#bae6fd">Total</text>
+        </g>
+
+        <!-- Vertical FROM Label -->
+        <rect x="28" y="108" width="24" height="204" rx="3" fill="#047857"/>
+        <text x="40" y="210" fill="#ffffff" font-size="9.5" font-weight="800" text-anchor="middle" transform="rotate(-90 40 210)">ĐIỂM ĐI (FROM)</text>
+
+        <!-- Row Labels (01, 16, 23, 10, 19, Other, Total) -->
+        <g font-size="9" font-weight="800" text-anchor="middle">
+          <rect x="54" y="108" width="54" height="34" fill="#065f46" stroke="#34d399" stroke-width="0.7"/><text x="81" y="129" fill="#ecfdf5">01</text>
+          <rect x="54" y="142" width="54" height="34" fill="#065f46" stroke="#34d399" stroke-width="0.7"/><text x="81" y="163" fill="#ecfdf5">16</text>
+          <rect x="54" y="176" width="54" height="34" fill="#065f46" stroke="#34d399" stroke-width="0.7"/><text x="81" y="197" fill="#ecfdf5">23</text>
+          <rect x="54" y="210" width="54" height="34" fill="#065f46" stroke="#34d399" stroke-width="0.7"/><text x="81" y="231" fill="#ecfdf5">10</text>
+          <rect x="54" y="244" width="54" height="34" fill="#065f46" stroke="#34d399" stroke-width="0.7"/><text x="81" y="265" fill="#ecfdf5">19</text>
+          <rect x="54" y="278" width="54" height="34" fill="#78350f" stroke="#fbbf24" stroke-width="0.7"/><text x="81" y="299" fill="#fef08a">Other</text>
+          <rect x="54" y="312" width="54" height="30" fill="#082f49" stroke="#38bdf8" stroke-width="0.7"/><text x="81" y="331" fill="#bae6fd">Total</text>
+        </g>
+
+        <!-- ROW 01 (y=108): [X, 1, 0, 2, 2, 7, 12] -->
+        <rect x="108" y="108" width="48" height="34" fill="#475569" stroke="#334155"/><text x="132" y="129" fill="#94a3b8" font-size="9" text-anchor="middle">&mdash;</text>
+        <rect x="156" y="108" width="48" height="34" fill="#059669" stroke="#34d399"/><text x="180" y="129" fill="#fff" font-size="10.5" font-weight="800" text-anchor="middle">1</text>
+        <rect x="204" y="108" width="48" height="34" fill="#042f2e" stroke="#134e4a"/>
+        <rect x="252" y="108" width="48" height="34" fill="#10b981" stroke="#6ee7b7"/><text x="276" y="129" fill="#fff" font-size="10.5" font-weight="800" text-anchor="middle">2</text>
+        <rect x="300" y="108" width="48" height="34" fill="#10b981" stroke="#6ee7b7"/><text x="324" y="129" fill="#fff" font-size="10.5" font-weight="800" text-anchor="middle">2</text>
+        <rect x="348" y="108" width="58" height="34" fill="#92400e" stroke="#fbbf24"/><text x="377" y="129" fill="#fef08a" font-size="10.5" font-weight="800" text-anchor="middle">7</text>
+        <rect x="406" y="108" width="58" height="34" fill="#0c4a6e" stroke="#38bdf8"/><text x="435" y="129" fill="#ffffff" font-size="10.5" font-weight="900" text-anchor="middle">12</text>
+
+        <!-- ROW 16 (y=142): [2, X, 2, 0, 0, 6, 10] -->
+        <rect x="108" y="142" width="48" height="34" fill="#dc2626" stroke="#fca5a5"/><text x="132" y="163" fill="#fff" font-size="10.5" font-weight="800" text-anchor="middle">2</text>
+        <rect x="156" y="142" width="48" height="34" fill="#475569" stroke="#334155"/><text x="180" y="163" fill="#94a3b8" font-size="9" text-anchor="middle">&mdash;</text>
+        <rect x="204" y="142" width="48" height="34" fill="#10b981" stroke="#6ee7b7"/><text x="228" y="163" fill="#fff" font-size="10.5" font-weight="800" text-anchor="middle">2</text>
+        <rect x="252" y="142" width="48" height="34" fill="#042f2e" stroke="#134e4a"/>
+        <rect x="300" y="142" width="48" height="34" fill="#042f2e" stroke="#134e4a"/>
+        <rect x="348" y="142" width="58" height="34" fill="#92400e" stroke="#fbbf24"/><text x="377" y="163" fill="#fef08a" font-size="10.5" font-weight="800" text-anchor="middle">6</text>
+        <rect x="406" y="142" width="58" height="34" fill="#0c4a6e" stroke="#38bdf8"/><text x="435" y="163" fill="#ffffff" font-size="10.5" font-weight="900" text-anchor="middle">10</text>
+
+        <!-- ROW 23 (y=176): [2, 1, X, 0, 0, 6, 9] -->
+        <rect x="108" y="176" width="48" height="34" fill="#dc2626" stroke="#fca5a5"/><text x="132" y="197" fill="#fff" font-size="10.5" font-weight="800" text-anchor="middle">2</text>
+        <rect x="156" y="176" width="48" height="34" fill="#b91c1c" stroke="#fca5a5"/><text x="180" y="197" fill="#fff" font-size="10.5" font-weight="800" text-anchor="middle">1</text>
+        <rect x="204" y="176" width="48" height="34" fill="#475569" stroke="#334155"/><text x="228" y="197" fill="#94a3b8" font-size="9" text-anchor="middle">&mdash;</text>
+        <rect x="252" y="176" width="48" height="34" fill="#042f2e" stroke="#134e4a"/>
+        <rect x="300" y="176" width="48" height="34" fill="#042f2e" stroke="#134e4a"/>
+        <rect x="348" y="176" width="58" height="34" fill="#92400e" stroke="#fbbf24"/><text x="377" y="197" fill="#fef08a" font-size="10.5" font-weight="800" text-anchor="middle">6</text>
+        <rect x="406" y="176" width="58" height="34" fill="#0c4a6e" stroke="#38bdf8"/><text x="435" y="197" fill="#ffffff" font-size="10.5" font-weight="900" text-anchor="middle">9</text>
+
+        <!-- ROW 10 (y=210): [0, 2, 1, X, 0, 4, 7] -->
+        <rect x="108" y="210" width="48" height="34" fill="#042f2e" stroke="#134e4a"/>
+        <rect x="156" y="210" width="48" height="34" fill="#dc2626" stroke="#fca5a5"/><text x="180" y="231" fill="#fff" font-size="10.5" font-weight="800" text-anchor="middle">2</text>
+        <rect x="204" y="210" width="48" height="34" fill="#b91c1c" stroke="#fca5a5"/><text x="228" y="231" fill="#fff" font-size="10.5" font-weight="800" text-anchor="middle">1</text>
+        <rect x="252" y="210" width="48" height="34" fill="#475569" stroke="#334155"/><text x="276" y="231" fill="#94a3b8" font-size="9" text-anchor="middle">&mdash;</text>
+        <rect x="300" y="210" width="48" height="34" fill="#042f2e" stroke="#134e4a"/>
+        <rect x="348" y="210" width="58" height="34" fill="#92400e" stroke="#fbbf24"/><text x="377" y="231" fill="#fef08a" font-size="10.5" font-weight="800" text-anchor="middle">4</text>
+        <rect x="406" y="210" width="58" height="34" fill="#0c4a6e" stroke="#38bdf8"/><text x="435" y="231" fill="#ffffff" font-size="10.5" font-weight="900" text-anchor="middle">7</text>
+
+        <!-- ROW 19 (y=244): [0, 1, 0, 0, X, 6, 7] -->
+        <rect x="108" y="244" width="48" height="34" fill="#042f2e" stroke="#134e4a"/>
+        <rect x="156" y="244" width="48" height="34" fill="#b91c1c" stroke="#fca5a5"/><text x="180" y="265" fill="#fff" font-size="10.5" font-weight="800" text-anchor="middle">1</text>
+        <rect x="204" y="244" width="48" height="34" fill="#042f2e" stroke="#134e4a"/>
+        <rect x="252" y="244" width="48" height="34" fill="#042f2e" stroke="#134e4a"/>
+        <rect x="300" y="244" width="48" height="34" fill="#475569" stroke="#334155"/><text x="324" y="265" fill="#94a3b8" font-size="9" text-anchor="middle">&mdash;</text>
+        <rect x="348" y="244" width="58" height="34" fill="#92400e" stroke="#fbbf24"/><text x="377" y="265" fill="#fef08a" font-size="10.5" font-weight="800" text-anchor="middle">6</text>
+        <rect x="406" y="244" width="58" height="34" fill="#0c4a6e" stroke="#38bdf8"/><text x="435" y="265" fill="#ffffff" font-size="10.5" font-weight="900" text-anchor="middle">7</text>
+
+        <!-- ROW OTHER (y=278): [8, 5, 6, 5, 5, BLOCKED, 29] -->
+        <rect x="108" y="278" width="48" height="34" fill="#92400e" stroke="#fbbf24"/><text x="132" y="299" fill="#fef08a" font-size="10.5" font-weight="800" text-anchor="middle">8</text>
+        <rect x="156" y="278" width="48" height="34" fill="#92400e" stroke="#fbbf24"/><text x="180" y="299" fill="#fef08a" font-size="10.5" font-weight="800" text-anchor="middle">5</text>
+        <rect x="204" y="278" width="48" height="34" fill="#92400e" stroke="#fbbf24"/><text x="228" y="299" fill="#fef08a" font-size="10.5" font-weight="800" text-anchor="middle">6</text>
+        <rect x="252" y="278" width="48" height="34" fill="#92400e" stroke="#fbbf24"/><text x="276" y="299" fill="#fef08a" font-size="10.5" font-weight="800" text-anchor="middle">5</text>
+        <rect x="300" y="278" width="48" height="34" fill="#92400e" stroke="#fbbf24"/><text x="324" y="299" fill="#fef08a" font-size="10.5" font-weight="800" text-anchor="middle">5</text>
+        <rect x="348" y="278" width="58" height="34" fill="#475569" stroke="#334155"/><text x="377" y="299" fill="#cbd5e1" font-size="8.2" font-weight="700" text-anchor="middle">Chặn</text>
+        <rect x="406" y="278" width="58" height="34" fill="#78350f" stroke="#fbbf24"/><text x="435" y="299" fill="#fef08a" font-size="10" font-weight="900" text-anchor="middle">29</text>
+
+        <!-- ROW TOTAL (y=312): [12, 10, 9, 7, 7, 29, 45] -->
+        <rect x="108" y="312" width="48" height="30" fill="#0c4a6e" stroke="#38bdf8"/><text x="132" y="331" fill="#ffffff" font-size="10.2" font-weight="900" text-anchor="middle">12</text>
+        <rect x="156" y="312" width="48" height="30" fill="#0c4a6e" stroke="#38bdf8"/><text x="180" y="331" fill="#ffffff" font-size="10.2" font-weight="900" text-anchor="middle">10</text>
+        <rect x="204" y="312" width="48" height="30" fill="#0c4a6e" stroke="#38bdf8"/><text x="228" y="331" fill="#ffffff" font-size="10.2" font-weight="900" text-anchor="middle">9</text>
+        <rect x="252" y="312" width="48" height="30" fill="#0c4a6e" stroke="#38bdf8"/><text x="276" y="331" fill="#ffffff" font-size="10.2" font-weight="900" text-anchor="middle">7</text>
+        <rect x="300" y="312" width="48" height="30" fill="#0c4a6e" stroke="#38bdf8"/><text x="324" y="331" fill="#ffffff" font-size="10.2" font-weight="900" text-anchor="middle">7</text>
+        <rect x="348" y="312" width="58" height="30" fill="#78350f" stroke="#fbbf24"/><text x="377" y="331" fill="#fef08a" font-size="10" font-weight="900" text-anchor="middle">29</text>
+        <rect x="406" y="312" width="58" height="30" fill="#059669" stroke="#6ee7b7"/><text x="435" y="331" fill="#ffffff" font-size="10" font-weight="900" text-anchor="middle">45</text>
+
+        <text x="248" y="366" fill="#a7f3d0" font-size="8.8" font-weight="700" text-anchor="middle">Kiểm định bảo toàn: Nội bộ = 16 (35,6%) | Ngoại biên Other = 29 (64,4%) | Tổng = 45</text>
+        <text x="248" y="382" fill="#cbd5e1" font-size="8.2" text-anchor="middle">Đường chéo chính (01-01..19-19) &amp; ô Other-Other được gạch chặn theo chuẩn SSMI</text>
+
+        <!-- RIGHT PANEL: LINEAR ARRANGEMENT BEFORE VS AFTER OPTIMIZATION -->
+        <rect x="498" y="14" width="468" height="382" rx="10" fill="#022c22" stroke="#fbbf24" stroke-width="1.6"/>
+        <text x="732" y="37" fill="#fef08a" font-size="11.2" font-weight="800" text-anchor="middle">2. ỨNG DỤNG SẮP XẾP 5 QUY TRÌNH THEO DÒNG CHẢY</text>
+        <text x="732" y="53" fill="#a7f3d0" font-size="9" text-anchor="middle">Đẩy luồng lên trên đường chéo &amp; sát trạm kề nhau để triệt tiêu Backflow</text>
+
+        <!-- TOP SUB-BOX: CURRENT ORDER [01 -> 16 -> 23 -> 10 -> 19] -->
+        <rect x="516" y="68" width="432" height="148" rx="8" fill="#450a0a" stroke="#ef4444" stroke-width="1.3"/>
+        <text x="732" y="88" fill="#fecaca" font-size="9.8" font-weight="800" text-anchor="middle">TRƯỚC TỐI ƯU: [01 &rarr; 16 &rarr; 23 &rarr; 10 &rarr; 19] (Thứ tự tần suất)</text>
+        <text x="732" y="103" fill="#fca5a5" font-size="8.6" text-anchor="middle">Thuận = 7 | Ngược = 9 (56,3%) | Tải-Khoảng cách LD = 32 bước-dòng</text>
+
+        <!-- Forward arcs above nodes (01=556, 16=644, 23=732, 10=820, 19=908; cy=152) -->
+        <path d="M 564 134 Q 600 118 636 134" fill="none" stroke="#34d399" stroke-width="1.6" marker-end="url(#arrMintFT)"/>
+        <text x="600" y="121" fill="#6ee7b7" font-size="8" font-weight="800" text-anchor="middle">1</text>
+        <path d="M 652 134 Q 688 118 724 134" fill="none" stroke="#34d399" stroke-width="2" marker-end="url(#arrMintFT)"/>
+        <text x="688" y="121" fill="#6ee7b7" font-size="8" font-weight="800" text-anchor="middle">2</text>
+        <path d="M 556 134 Q 688 104 820 134" fill="none" stroke="#34d399" stroke-width="1.8" marker-end="url(#arrMintFT)"/>
+        <text x="742" y="114" fill="#6ee7b7" font-size="8" font-weight="800" text-anchor="middle">01&rarr;10 (2) &bull; 01&rarr;19 (2)</text>
+
+        <!-- Nodes Row 1 -->
+        <circle cx="556" cy="152" r="17" fill="#065f46" stroke="#fef08a" stroke-width="1.6"/><text x="556" y="156" fill="#fff" font-size="10" font-weight="800" text-anchor="middle">01</text>
+        <circle cx="644" cy="152" r="17" fill="#065f46" stroke="#fef08a" stroke-width="1.6"/><text x="644" y="156" fill="#fff" font-size="10" font-weight="800" text-anchor="middle">16</text>
+        <circle cx="732" cy="152" r="17" fill="#065f46" stroke="#fef08a" stroke-width="1.6"/><text x="732" y="156" fill="#fff" font-size="10" font-weight="800" text-anchor="middle">23</text>
+        <circle cx="820" cy="152" r="17" fill="#065f46" stroke="#fef08a" stroke-width="1.6"/><text x="820" y="156" fill="#fff" font-size="10" font-weight="800" text-anchor="middle">10</text>
+        <circle cx="908" cy="152" r="17" fill="#065f46" stroke="#fef08a" stroke-width="1.6"/><text x="908" y="156" fill="#fff" font-size="10" font-weight="800" text-anchor="middle">19</text>
+
+        <!-- Backflow arcs below nodes (Red!) -->
+        <path d="M 636 170 Q 600 188 564 170" fill="none" stroke="#f87171" stroke-width="2" marker-end="url(#arrRedFT)"/>
+        <path d="M 724 170 Q 644 202 560 171" fill="none" stroke="#f87171" stroke-width="2" marker-end="url(#arrRedFT)"/>
+        <path d="M 812 170 Q 732 204 650 171" fill="none" stroke="#f87171" stroke-width="2" marker-end="url(#arrRedFT)"/>
+        <path d="M 900 170 Q 776 212 652 171" fill="none" stroke="#f87171" stroke-width="1.6" stroke-dasharray="3,2" marker-end="url(#arrRedFT)"/>
+        <text x="732" y="209" fill="#fecaca" font-size="8.2" font-weight="800" text-anchor="middle">6 cung chạy ngược cắt chéo dài: 16&rarr;01(2), 23&rarr;01(2), 23&rarr;16(1), 10&rarr;16(2), 10&rarr;23(1), 19&rarr;16(1)</text>
+
+        <!-- BOTTOM SUB-BOX: OPTIMIZED ORDER [10 -> 23 -> 16 -> 01 -> 19] -->
+        <rect x="516" y="232" width="432" height="148" rx="8" fill="#064e3b" stroke="#10b981" stroke-width="1.6"/>
+        <text x="732" y="252" fill="#fef08a" font-size="9.8" font-weight="800" text-anchor="middle">SAU TỐI ƯU FROM-TO: [10 &rarr; 23 &rarr; 16 &rarr; 01 &rarr; 19]</text>
+        <text x="732" y="267" fill="#6ee7b7" font-size="8.6" font-weight="700" text-anchor="middle">Thuận tăng 10 (+43%) | Ngược giảm còn 6 (-33,3%) | LD giảm còn 25 (-21,9%)</text>
+
+        <!-- Forward arcs above optimized nodes (10=556, 23=644, 16=732, 01=820, 19=908; cy=316) -->
+        <path d="M 564 298 Q 600 282 636 298" fill="none" stroke="#34d399" stroke-width="1.8" marker-end="url(#arrMintFT)"/>
+        <text x="600" y="286" fill="#6ee7b7" font-size="8" font-weight="800" text-anchor="middle">1</text>
+        <path d="M 652 298 Q 688 282 724 298" fill="none" stroke="#34d399" stroke-width="1.8" marker-end="url(#arrMintFT)"/>
+        <text x="688" y="286" fill="#6ee7b7" font-size="8" font-weight="800" text-anchor="middle">1</text>
+        <path d="M 740 298 Q 776 282 812 298" fill="none" stroke="#34d399" stroke-width="2.2" marker-end="url(#arrMintFT)"/>
+        <text x="776" y="286" fill="#6ee7b7" font-size="8" font-weight="800" text-anchor="middle">2</text>
+        <path d="M 828 298 Q 864 282 900 298" fill="none" stroke="#34d399" stroke-width="2.2" marker-end="url(#arrMintFT)"/>
+        <text x="864" y="286" fill="#6ee7b7" font-size="8" font-weight="800" text-anchor="middle">2</text>
+        <path d="M 562 296 Q 644 268 726 296" fill="none" stroke="#6ee7b7" stroke-width="1.8" marker-end="url(#arrMintFT)"/>
+        <path d="M 650 296 Q 732 268 814 296" fill="none" stroke="#6ee7b7" stroke-width="1.8" marker-end="url(#arrMintFT)"/>
+
+        <!-- Nodes Row 2 -->
+        <circle cx="556" cy="316" r="17" fill="#059669" stroke="#ffffff" stroke-width="1.8"/><text x="556" y="320" fill="#fff" font-size="10" font-weight="900" text-anchor="middle">10</text>
+        <circle cx="644" cy="316" r="17" fill="#059669" stroke="#ffffff" stroke-width="1.8"/><text x="644" y="320" fill="#fff" font-size="10" font-weight="900" text-anchor="middle">23</text>
+        <circle cx="732" cy="316" r="17" fill="#059669" stroke="#ffffff" stroke-width="1.8"/><text x="732" y="320" fill="#fff" font-size="10" font-weight="900" text-anchor="middle">16</text>
+        <circle cx="820" cy="316" r="17" fill="#059669" stroke="#ffffff" stroke-width="1.8"/><text x="820" y="320" fill="#fff" font-size="10" font-weight="900" text-anchor="middle">01</text>
+        <circle cx="908" cy="316" r="17" fill="#059669" stroke="#ffffff" stroke-width="1.8"/><text x="908" y="320" fill="#fff" font-size="10" font-weight="900" text-anchor="middle">19</text>
+
+        <!-- Remaining shorter backflows below Row 2 -->
+        <path d="M 724 334 Q 688 352 652 334" fill="none" stroke="#f87171" stroke-width="1.8" marker-end="url(#arrRedFT)"/>
+        <path d="M 812 334 Q 776 352 740 334" fill="none" stroke="#f87171" stroke-width="1.4" marker-end="url(#arrRedFT)"/>
+        <path d="M 814 334 Q 688 366 562 334" fill="none" stroke="#f87171" stroke-width="1.6" stroke-dasharray="3,2" marker-end="url(#arrRedFT)"/>
+        <text x="732" y="372" fill="#a7f3d0" font-size="8.4" font-weight="700" text-anchor="middle">Hầu hết cặp lưu lượng mạnh (23-16, 16-01, 01-19) đều đứng kề nhau cách đúng 1 bước!</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng Tổng Hợp Song Trùng Chuẩn SSMI (Slide 4): Mã Dịch Vụ &amp; Số Đếm Dòng Chảy</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>From &darr; / To &rarr;<span class="th-vi">Điểm đi / Điểm đến</span></th>
+            <th>01<span class="th-vi">Mã | Số</span></th>
+            <th>16<span class="th-vi">Mã | Số</span></th>
+            <th>23<span class="th-vi">Mã | Số</span></th>
+            <th>10<span class="th-vi">Mã | Số</span></th>
+            <th>19<span class="th-vi">Mã | Số</span></th>
+            <th>Other (Ngoài ô)<span class="th-vi">Mã | Số</span></th>
+            <th>Row Total<span class="th-vi">Tổng đi</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="font-weight:800; background:#ecfdf5;">01</td>
+            <td class="diag">Chặn</td>
+            <td class="fwd">N (<strong>1</strong>)</td>
+            <td>&mdash;</td>
+            <td class="fwd">A, F (<strong>2</strong>)</td>
+            <td class="fwd">L, O (<strong>2</strong>)</td>
+            <td class="oth">C, D, E, H, M, R, S (<strong>7</strong>)</td>
+            <td class="tot">12</td>
+          </tr>
+          <tr>
+            <td style="font-weight:800; background:#ecfdf5;">16</td>
+            <td class="bwd">M, R (<strong>2</strong>)</td>
+            <td class="diag">Chặn</td>
+            <td class="fwd">C, N (<strong>2</strong>)</td>
+            <td>&mdash;</td>
+            <td>&mdash;</td>
+            <td class="oth">A, B, H, L, Q, T (<strong>6</strong>)</td>
+            <td class="tot">10</td>
+          </tr>
+          <tr>
+            <td style="font-weight:800; background:#ecfdf5;">23</td>
+            <td class="bwd">D, O (<strong>2</strong>)</td>
+            <td class="bwd">T (<strong>1</strong>)</td>
+            <td class="diag">Chặn</td>
+            <td>&mdash;</td>
+            <td>&mdash;</td>
+            <td class="oth">A, C, F, I, J, N (<strong>6</strong>)</td>
+            <td class="tot">9</td>
+          </tr>
+          <tr>
+            <td style="font-weight:800; background:#ecfdf5;">10</td>
+            <td>&mdash;</td>
+            <td class="bwd">L, R (<strong>2</strong>)</td>
+            <td class="bwd">F (<strong>1</strong>)</td>
+            <td class="diag">Chặn</td>
+            <td>&mdash;</td>
+            <td class="oth">A, E, I, M (<strong>4</strong>)</td>
+            <td class="tot">7</td>
+          </tr>
+          <tr>
+            <td style="font-weight:800; background:#ecfdf5;">19</td>
+            <td>&mdash;</td>
+            <td class="bwd">M (<strong>1</strong>)</td>
+            <td>&mdash;</td>
+            <td>&mdash;</td>
+            <td class="diag">Chặn</td>
+            <td class="oth">C, I, L, O, P, Q (<strong>6</strong>)</td>
+            <td class="tot">7</td>
+          </tr>
+          <tr>
+            <td style="font-weight:800; background:#fffbeb; color:#92400e;">Other</td>
+            <td class="oth">A,C,E,F,H,L,N,S (<strong>8</strong>)</td>
+            <td class="oth">A,B,C,H,Q (<strong>5</strong>)</td>
+            <td class="oth">A,D,I,J,O,T (<strong>6</strong>)</td>
+            <td class="oth">E,I,L,M,R (<strong>5</strong>)</td>
+            <td class="oth">C,I,M,P,Q (<strong>5</strong>)</td>
+            <td class="diag">Chặn</td>
+            <td class="tot">29</td>
+          </tr>
+          <tr>
+            <td style="font-weight:800; background:#f0fdf4;">Col Total</td>
+            <td class="tot">12</td>
+            <td class="tot">10</td>
+            <td class="tot">9</td>
+            <td class="tot">7</td>
+            <td class="tot">7</td>
+            <td class="tot">29</td>
+            <td class="tot">45</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Công Thức Dựng &amp; Tối Ưu Biểu Đồ From-To Trên Excel (Black Belt Tool Recipe)</div>
+      <p><strong>1. Tách các cặp bước nối tiếp từ Bảng Định Tuyến Dịch Vụ:</strong> Lập bảng giao dịch 3 cột (<code>Service_ID</code>, <code>From_Proc</code>, <code>To_Proc</code>). Bất kỳ trạm nào không thuộc Top 5 (<code>01, 16, 23, 10, 19</code>) đều quy đổi nhãn về <code>Other</code>.</p>
+      <p><strong>2. Sinh tự động cả hai phiên bản From-To trong 30 giây:</strong><br>
+      &bull; <em>Bản Số Đếm (Numerical):</em> Dùng <code>=COUNTIFS($B$2:$B$200, $F2, $C$2:$C$200, G$1)</code> (hoặc <code>PivotTable</code> đặt <code>From_Proc</code> vào Rows, <code>To_Proc</code> vào Columns, <code>Count of Service_ID</code> vào Values).<br>
+      &bull; <em>Bản Mã Dịch Vụ (Service-Coded):</em> Trên Excel 365 dùng <code>=TEXTJOIN(" ", TRUE, FILTER($A$2:$A$200, ($B$2:$B$200=$F2)*($C$2:$C$200=G$1), ""))</code> để nhìn đích danh từng mã dịch vụ gây dòng ngược!</p>
+      <p><strong>3. Kiểm toán cân bằng &amp; Chạy tối ưu Tải-Khoảng cách:</strong> Tô xám đường chéo chính và ô <code>Other&rarr;Other</code>; kiểm tra <code>Row Total = Col Total</code>. Lập thêm ma trận khoảng cách <code>DistMatrix</code> ứng với từng phương án sắp xếp trạm và chạy <code>=SUMPRODUCT(FlowMatrix, DistMatrix)</code> &mdash; phương án nào có <strong>LD nhỏ nhất</strong> và <strong>tổng nửa dưới đường chéo nhỏ nhất</strong> sẽ thắng!</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; TÌNH HUỐNG THỰC CHIẾN &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Cắt Giảm 33% Dòng Chảy Ngược &amp; Tránh Bẫy &ldquo;Xây Ô Biệt Lập&rdquo; Nhờ Cột Other</h2>
+    <div class="section-subheading">Làm thế nào hai phiên bản Biểu đồ From-To bảo vệ doanh nghiệp khỏi những quyết định cải tạo nhà xưởng sai lầm?</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Nhà máy đóng gói dược phẩm rút ngắn 26% quãng đường xe đẩy chỉ bằng đổi thứ tự 5 phòng sạch theo From-To</h4>
+      <p><strong>Bối cảnh &amp; Khủng hoảng:</strong> Một nhà máy sản xuất dược phẩm có 5 phòng chức năng tần suất cao nhất (Cân chia, Phối trộn, Ép vỉ, Dán nhãn, Kiểm nghiệm nhanh) phục vụ 18 dòng thuốc khác nhau. Do xếp theo thứ tự tần suất giảm dần dọc hành lang chính, nhân viên đẩy xe bán thành phẩm liên tục đi ngược chiều nhau gây ùn tắc và 3 sự cố nhiễm chéo suýt xảy ra trong năm. Bộ phận Xây dựng đề xuất xây kín vách ngăn gom riêng 5 phòng này thành phân khu độc lập tách biệt hoàn toàn với 18 khu còn lại.</p>
+      <p><strong>Đột phá từ Biểu đồ From-To chuẩn SSMI:</strong> Master Black Belt lập đồng thời cả hai bảng From-To (Mã dòng thuốc và Số lượt di chuyển). Kết quả lập tức ngăn chặn 2 sai lầm lớn: (1) <strong>64% lượt di chuyển</strong> vẫn ra/vào cột <code>Other</code> (kho phụ liệu, phòng sấy, đóng thùng), nên nếu xây tường khép kín 5 phòng này sẽ tạo nút cổ chai nghẽn cửa nghiêm trọng; (2) Trong 16 lượt chuyển nội bộ giữa 5 phòng, có tới <strong>9 lượt (56%) nằm dưới đường chéo</strong>. Chỉ bằng việc sắp xếp lại vị trí 5 phòng theo thứ tự Tải-Khoảng cách tối ưu (mất đúng 2 ngày cuối tuần đổi dây chuyền không cần xây tường mới) và mở 2 cửa thông trực tiếp sang khu <code>Other</code>, nhà máy <strong>giảm 33% lượt đi ngược chiều</strong>, cắt giảm 26% tổng quãng đường vận chuyển (tương đương <strong>64.000 USD/năm Hard Savings</strong> tiền nhân công vận chuyển nội bộ) và chấm dứt hoàn toàn sự cố xung đột hành lang sạch.</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Lập Bảng Đối Xứng &amp; Quên Luồng Ngoại Ô</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Cộng gộp <code>A&rarr;B</code> và <code>B&rarr;A</code> thành bảng tam giác vô hướng giống bảng khoảng cách đường bộ, làm mù hoàn toàn trước Backflow.</li>
+          <li>Bỏ qua cột/hàng <code>Other</code> nên tưởng nhầm 5 quy trình Top 5 là một ô tự chủ 100%, dẫn tới xây dựng mặt bằng gây tắc nghẽn lối ra vào.</li>
+          <li>Chỉ giữ mỗi bảng số đếm mà không đối chiếu bảng mã dịch vụ khi cần truy tìm đúng sản phẩm gây chảy ngược.</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Chuẩn Mực Biểu Đồ From-To (SSMI Standard)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Giữ nguyên ma trận có hướng hai chiều (<code>From</code> cột trái &rarr; <code>To</code> hàng trên), gạch chặn đúng đường chéo chính và ô <code>Other&rarr;Other</code>.</li>
+          <li>Đo lường rạch ròi tỷ lệ rò rỉ <code>Other</code> (29/45 = 64,4%) và đối soát cân bằng <code>Row Total = Col Total</code>.</li>
+          <li>Kết hợp bản số đếm (tối ưu Tải-Khoảng cách &amp; đẩy luồng lên trên đường chéo) với bản mã dịch vụ (truy vết gốc dòng ngược).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định cấu trúc bảng From-To, quy tắc cột Other &amp; đường chéo, tính toán Backflow 56,3%, LD -21,9% và ứng dụng mặt bằng</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Bản Chất, Cách Đọc Trục &amp; Hai Phiên Bản Biểu Đồ From-To</span>
+      <div class="quiz-question">Câu 1: Theo bài giảng SSMI về Biểu đồ From-To (From-To Chart), mô tả nào sau đây chính xác nhất về phép ví von, cách bố trí trục dữ liệu và hai phiên bản biểu đồ được giới thiệu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr704-1', 'Trap: Reversing From/To axes and claiming one-way flow. The left column is departure (From), the top row is destination (To), and flows are tracked in both directions.', 'Bẫy đảo ngược trục và hiểu sai chiều: Cột dọc bên trái mới là điểm khởi hành (From), hàng ngang phía trên là điểm đến (To), và bảng theo dõi lưu lượng theo cả hai chiều.')">A. Giống bảng kế hoạch bảo trì theo tháng; cột trái liệt kê điểm đến, hàng trên liệt kê điểm đi và chỉ đo dòng chảy một chiều duy nhất</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr704-1', 'Trap: Confusing From-To versions with cost vs time charts. SSMI contrasts a Service-ID version with a numerical flow-count version, not currency vs minutes.', 'Bẫy nhầm hai phiên bản biểu đồ: Hai phiên bản chuẩn SSMI là bảng hiển thị mã Dịch vụ liên quan và bảng hiển thị số lượng dòng chảy (phổ biến hơn), không phải tiền tệ hay thời gian.')">B. Giống biểu đồ kiểm soát SPC; hai phiên bản khác nhau ở chỗ bảng thứ nhất tính bằng đơn vị tiền tệ còn bảng thứ hai tính bằng phút</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr704-1', 'Trap: Confusing a From-To Chart with a Swim Lane diagram or defect Check Sheet. From-To charts use a roadmap mileage matrix structure for process-to-process movement.', 'Bẫy nhầm sang Swim Lane: Biểu đồ From-To là ma trận dạng bảng kiểu khoảng cách bản đồ đường bộ đo chuyển động giữa các quy trình, không phải sơ đồ phân làn phòng ban.')">C. Giống lưu đồ bơi Swim Lane; cột dọc bên trái biểu diễn các phòng ban chịu trách nhiệm còn hàng ngang biểu diễn số lượng sản phẩm lỗi</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pr704-1', 'Correct! SSMI compares the From-To Chart to a roadmap mileage chart: left column = departure (From), top row = destination (To), tracking both directions, with the flow-count chart being more common.', 'Chính xác! Bài giảng ví Biểu đồ From-To như bảng khoảng cách trên bản đồ đường bộ: cột trái là điểm khởi hành (From), hàng trên là điểm đến (To) cho cả hai chiều, và bản số đếm phổ biến hơn.')">D. Giống biểu đồ khoảng cách trên bản đồ đường bộ; cột trái là điểm đi, hàng trên là điểm đến hai chiều, bản số đếm phổ biến hơn bản mã</button>
+      </div>
+      <div id="fb-pr704-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Vai Trò Của Cột/Hàng Other &amp; Quy Tắc Gạch Chặn Đường Chéo</span>
+      <div class="quiz-question">Câu 2: Trong ví dụ Biểu đồ From-To cho 5 quy trình (01, 16, 23, 10, 19), vì sao chuyên gia SSMI bổ sung cột/hàng <code>Other</code> và gạch chặn toàn bộ đường chéo chính cùng ô <code>Other &rarr; Other</code>?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr704-2', 'Trap: Confusing Other with scrap disposal. Other captures legitimate process movements entering or leaving the 5-process cell, not defective parts.', 'Bẫy nhầm cột Other với phế phẩm: Cột/hàng Other ghi nhận các lượt di chuyển hợp lệ ra hoặc vào các quy trình nằm ngoài ô 5 trạm, hoàn toàn không phải hàng lỗi loại bỏ.')">A. Cột Other ghi nhận sản phẩm phế phẩm loại bỏ, còn đường chéo bị chặn để ngăn nhân viên nhập trùng hai lần thời gian gia công của máy</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pr704-2', 'Correct! Other tracks movements outside the 5-process cell; diagonal cells (1-to-1, 16-to-16, etc.) are blocked because there is no movement within a single process, and Other-to-Other is blocked as outside current scope.', 'Chính xác! Other theo dõi các chuyển động bên ngoài ô; đường chéo chính (01-01, 16-16...) bị chặn vì không có chuyển động trong nội bộ một quy trình, còn Other-Other chưa thuộc phạm vi quan tâm.')">B. Other ghi nhận luồng ra vào bên ngoài ô 5 quy trình; đường chéo chặn vì không có di chuyển trong cùng quy trình và chưa xét Other-Other</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr704-2', 'Trap: Confusing Other with null Process 14. Other aggregates all 18 active processes outside the Top 5, and many services actually move between two outside processes.', 'Bẫy nhầm Other với Quy trình 14 bằng 0: Other đại diện cho 18 quy trình hoạt động khác ngoài Top 5; ô Other-Other thực tế có nhiều dịch vụ chạy nhưng ta chặn lại vì chưa phân tích lúc này.')">C. Other dùng để gộp tất cả các quy trình tần suất bằng không như Quy trình 14, còn ô Other-Other bị chặn vì không có dịch vụ nào dùng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr704-2', 'Trap: Inventing an automation rule and a 25-service threshold. Blocking the diagonal is purely geometric (no travel from a station to itself), and Other is needed whenever a subset of processes is analyzed.', 'Bẫy tự bịa ngưỡng 25 dịch vụ: Đường chéo luôn bị chặn dù thủ công hay tự động vì không thể di chuyển từ một trạm đến chính nó, còn cột Other cần dùng bất cứ khi nào ta trích tách một ô con.')">D. Đường chéo bị chặn vì các quy trình đó đã được tự động hóa hoàn toàn, còn cột Other chỉ tồn tại khi số lượng dịch vụ vượt quá 25 mã</button>
+      </div>
+      <div id="fb-pr704-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Định Lượng Độ Gắn Kết Nội Bộ vs Rò Rỉ Ngoại Biên (Other)</span>
+      <div class="quiz-question">Câu 3: Trên Biểu đồ From-To số đếm chuẩn SSMI của 5 quy trình (01, 16, 23, 10, 19), tổng dòng khởi hành bằng tổng dòng đến là <code>12 + 10 + 9 + 7 + 7 = 45 lượt</code>, trong đó tổng các ô giao dịch trực tiếp giữa 5 quy trình này bằng 16 lượt và tổng lượt đi ra/vào cột <code>Other</code> bằng 29 lượt. Tỷ lệ lưu thông nội bộ và tỷ lệ rò rỉ ngoại ô lần lượt là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr704-3', 'Trap: Swapping internal and external numbers. 29/45 (64.4%) is the external movement to/from Other, while only 16/45 (35.6%) stays directly inside the 5 processes.', 'Bẫy đảo ngược nội bộ và ngoại biên: Chính 29/45 (64,4%) mới là lượng luồng rời ô sang khu vực Other, còn lưu thông trực tiếp trong lõi 5 trạm chỉ đạt 16/45 (35,6%).')">A. Luồng lưu thông nội bộ chiếm 64,4% (29 trên 45) và chỉ có 35,6% (16 trên 45) phải rời khỏi phạm vi năm quy trình ra khu vực Other</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr704-3', 'Trap: Claiming flow imbalance. In Slide 4, total exits to Other (7+6+6+4+6 = 29) exactly equal total entries from Other (8+5+6+5+5 = 29), preserving conservation of flow.', 'Bẫy kiểm toán sai cân bằng: Tổng lượt đi ra Other (7+6+6+4+6 = 29) khớp tuyệt đối với tổng lượt từ Other đi vào (8+5+6+5+5 = 29), chứng minh bảng hoàn toàn bảo toàn dòng chảy.')">B. Luồng lưu thông nội bộ chiếm 35,6% (16 trên 45) nhưng tổng số lượt vào từ Other lại khác tổng lượt ra Other nên bảng không cân bằng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pr704-3', 'Correct! Internal direct flows = 16 / 45 = 35.6%, while external Other movements = 29 / 45 = 64.4% (balanced in = out = 29), proving these 5 stations alone are not yet a closed cell.', 'Chính xác! Luồng nội bộ = 16/45 = 35,6% và luồng ra/vào Other = 29/45 = 64,4% (cân bằng vào = ra = 29), chỉ rõ 5 quy trình Top 5 này chưa thể tạo thành một ô khép kín độc lập.')">C. Luồng lưu thông nội bộ chiếm 35,6% (16 trên 45) trong khi 64,4% (29 trên 45) phải ra vào khu vực Other, chứng tỏ 5 trạm chưa khép kín</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr704-3', 'Trap: Confusing the Frequency Flow Diagram 42% share (46/110) with internal From-To cohesion (16/45 = 35.6%). High process frequency does not automatically mean high internal containment.', 'Bẫy nhầm lẫn hai chỉ số khác nhau: 42% là tỷ trọng tần suất của Top 5 trên 110 bước ở Sơ đồ Tần suất, còn mức độ luồng chạy trực tiếp trong nội bộ 5 trạm trên From-To chỉ là 16/45 = 35,6%.')">D. Luồng lưu thông nội bộ chiếm 42,0% (19 trên 45) và 58,0% (26 trên 45) đi ra khu vực Other, khớp đúng tỷ lệ Pareto của Top 5 quy trình</button>
+      </div>
+      <div id="fb-pr704-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Đếm Dòng Thuận (Trên Đường Chéo) vs Dòng Ngược (Dưới Đường Chéo)</span>
+      <div class="quiz-question">Câu 4: Với thứ tự hàng/cột <code>01 &rarr; 16 &rarr; 23 &rarr; 10 &rarr; 19</code> trên Ma trận From-To SSMI, các ô phía trên đường chéo gồm <code>(01&rarr;16)=1</code>, <code>(01&rarr;10)=2</code>, <code>(01&rarr;19)=2</code>, <code>(16&rarr;23)=2</code>; các ô phía dưới đường chéo gồm <code>(16&rarr;01)=2</code>, <code>(23&rarr;01)=2</code>, <code>(23&rarr;16)=1</code>, <code>(10&rarr;16)=2</code>, <code>(10&rarr;23)=1</code>, <code>(19&rarr;16)=1</code>. Tổng dòng thuận, tổng dòng ngược và tỷ lệ dòng ngược nội bộ là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pr704-4', 'Correct! Above-diagonal forward flows = 1+2+2+2 = 7; below-diagonal backflows = 2+2+1+2+1+1 = 9; backflow ratio inside the 16 internal flows = 9 / 16 = 56.3%.', 'Chính xác! Tổng trên đường chéo (thuận) = 1+2+2+2 = 7; tổng dưới đường chéo (ngược) = 2+2+1+2+1+1 = 9; tỷ lệ chạy ngược trong 16 luồng nội bộ lên tới 9/16 = 56,3%!')">A. Có 7 dòng thuận trên đường chéo và 9 dòng ngược dưới đường chéo, nghĩa là 56,3% lưu lượng nội bộ đang phải chạy ngược chiều bố trí</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr704-4', 'Trap: Reversing above-diagonal and below-diagonal convention. Cells above the diagonal represent forward transitions (left to right = 7), whereas cells below represent backflows (9).', 'Bẫy đọc ngược đường chéo: Trong quy ước chuẩn From-To (From dọc, To ngang), nửa trên đường chéo mới là dòng thuận (7 lượt) còn nửa dưới đường chéo là dòng ngược (9 lượt).')">B. Có 9 dòng thuận trên đường chéo và 7 dòng ngược dưới đường chéo, nghĩa là chỉ 43,8% lưu lượng nội bộ đang phải chạy ngược chiều bố trí</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr704-4', 'Trap: Dividing internal backflows (9) by total flows including Other (45) instead of internal flows (16). Because Other has no left-to-right position inside the line, internal backflow ratio is 9/16 = 56.3%.', 'Bẫy sai mẫu số tỷ lệ ngược nội bộ: Khu vực Other nằm ngoài thứ tự tuyến 5 trạm nên không tính là thuận hay ngược nội bộ; tỷ lệ dòng ngược nội bộ phải chia cho 16 (9/16 = 56,3%), không phải 45.')">C. Có 7 dòng thuận trên đường chéo và 9 dòng ngược dưới đường chéo, nghĩa là chỉ 20,0% lưu lượng nội bộ (9 trên 45) chạy ngược chiều bố trí</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr704-4', 'Trap: Miscounting the matrix sums as 8 and 8. The From-To matrix is distinctly asymmetric: 7 forward vs 9 backward transitions.', 'Bẫy cộng sai và ngộ nhận đối xứng: Tổng nửa trên là 7 còn nửa dưới là 9 chứ không hề cân bằng 8&ndash;8; chính sự bất đối xứng này mở ra cơ hội sắp xếp lại mặt bằng.')">D. Có 8 dòng thuận trên đường chéo và 8 dòng ngược dưới đường chéo, nghĩa là dòng chảy hai chiều trong năm quy trình hoàn toàn đối xứng 50%</button>
+      </div>
+      <div id="fb-pr704-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính Toán Hiệu Quả Sắp Xếp Mặt Bằng Qua Tải-Khoảng Cách (LD) &amp; Giảm Backflow</span>
+      <div class="quiz-question">Câu 5: Khi xếp 5 quy trình thẳng hàng cách đều nhau theo thứ tự ban đầu <code>[01, 16, 23, 10, 19]</code>, tổng chỉ số Tải-Khoảng cách nội bộ đạt <strong>32 bước-dòng</strong> với <strong>9 lượt chạy ngược</strong>. Sau khi dùng Biểu đồ From-To đổi sang thứ tự tối ưu <code>[10, 23, 16, 01, 19]</code>, Tải-Khoảng cách giảm còn <strong>25 bước-dòng</strong> và dòng chạy ngược giảm còn <strong>6 lượt</strong>. Tỷ lệ % giảm Tải-Khoảng cách và tỷ lệ % giảm số lượt chạy ngược lần lượt là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr704-5', 'Trap: Dividing by the new post-improvement values (25 and 6) instead of the baseline pre-improvement values (32 and 9), artificially inflating both reduction percentages.', 'Bẫy chia cho mẫu số mới sau cải tiến: Mức giảm phần trăm luôn phải chia cho đường nền ban đầu (Baseline: 32 và 9), không được chia cho số mới (25 và 6) làm thổi phồng thành tích.')">A. Tải-Khoảng cách giảm 28,0% (7 trên 25) và số lượt chạy ngược giảm 50,0% (3 trên 6) nhờ tính theo mẫu số của mặt bằng mới sau cải tiến</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr704-5', 'Trap: Confusing absolute unit drops (7 step-flows and 3 backflows) with percentages. Always divide delta by baseline: 7/32 = 21.9% and 3/9 = 33.3%.', 'Bẫy nhầm mức giảm tuyệt đối với phần trăm: Giảm 7 bước-dòng trên nền 32 là 21,9% (không phải 7,0%), và giảm 3 dòng ngược trên nền 9 là 33,3% (không phải 3,0%).')">B. Tải-Khoảng cách giảm 7,0% tương ứng đúng 7 bước tiết kiệm được và số lượt chạy ngược giảm 3,0% tương ứng đúng 3 dòng chảy ngược giảm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr704-5', 'Trap: Using unrelated denominators (45 total flows and 16 internal flows) instead of the respective baselines (32 step-flows for LD and 9 initial backflows).', 'Bẫy chọn nhầm mẫu số kiểm toán: Độ giảm LD phải chia cho LD nền (32), còn độ giảm Backflow phải chia cho số Backflow nền (9), không chia cho 45 hay 16.')">C. Tải-Khoảng cách giảm 15,6% (7 trên 45) và số lượt chạy ngược giảm 18,8% (3 trên 16) do chia cho tổng toàn ma trận kể cả khu vực Other</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pr704-5', 'Correct! Load-Distance reduction = (32 - 25) / 32 = 7 / 32 = 21.9%; Backflow reduction = (9 - 6) / 9 = 3 / 9 = 33.3%, achieved purely by smarter sequence arrangement.', 'Chính xác! Tải-Khoảng cách giảm (32 - 25)/32 = 21,9% và số lượt chạy ngược giảm (9 - 6)/9 = 33,3% &mdash; hiệu quả tức thì chỉ nhờ sắp xếp đúng thứ tự 5 trạm từ dữ liệu From-To.')">D. Tải-Khoảng cách giảm 21,9% (7 trên 32) và số lượt chạy ngược giảm 33,3% (3 trên 9) nhờ sắp xếp lại thứ tự năm trạm theo bảng From-To</button>
+      </div>
+      <div id="fb-pr704-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Bẫy Bảng Đối Xứng (Symmetry Trap) Đánh Mất Hướng Dòng Chảy</span>
+      <div class="quiz-question">Câu 6: Nghe ví von Biểu đồ From-To giống bảng khoảng cách trên bản đồ đường bộ, một kỹ sư liền cộng gộp hai chiều ngược nhau (ví dụ gộp <code>01&rarr;16 = 1</code> và <code>16&rarr;01 = 2</code> thành một ô chung bằng <code>3</code> ở nửa trên bảng) rồi bỏ trống toàn bộ nửa dưới đường chéo. Sai lầm này gây ra điểm mù nào nghiêm trọng nhất?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr704-6', 'Trap: Undirected total distance actually remains unchanged when summing both directions (3 x d = 1d + 2d). What gets destroyed is directional flow and backflow visibility.', 'Bẫy hiểu nhầm hệ quả toán học: Cộng gộp hai chiều vẫn giữ nguyên tổng Tải-Khoảng cách (3 x d), nhưng thứ bị xóa sạch lại là dấu vết dòng chảy ngược (backflow) dưới đường chéo.')">A. Làm sai lệch tổng tải khoảng cách tuyệt đối giữa hai trạm kề nhau khiến nhóm không thể tính được quãng đường di chuyển hai chiều tổng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pr704-6', 'Correct! Collapsing asymmetric pairs into an undirected upper triangle destroys flow directionality, blinding the layout team to backflows and preventing one-way flow sequencing.', 'Chính xác! Cộng gộp hai chiều sẽ xóa sạch thông tin hướng di chuyển, khiến đội thiết kế không còn nhìn thấy đâu là dòng thuận, đâu là dòng chảy ngược (backflow) để sắp xếp chuyền một chiều.')">B. Xóa mất thông tin hướng dòng chảy nên không còn phân biệt được dòng thuận với dòng chảy ngược (backflow) để sắp xếp trạm một chiều</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr704-6', 'Trap: The Other column is independent of folding the 5x5 core, though collapsing From-Other and To-Other would also hide entry vs exit direction.', 'Bẫy chẩn đoán lệch trọng tâm: Cột Other không tự biến mất; vấn đề cốt lõi của việc bỏ nửa dưới đường chéo là xóa sổ bản chất có hướng (From &ne; To) của biểu đồ.')">C. Làm biến mất hoàn toàn toàn bộ 29 lượt giao dịch ở cột và hàng Other vì bảng tam giác trên không hỗ trợ biểu diễn luồng ngoại biên</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr704-6', 'Trap: Excel SUM functions work fine on blank cells. The damage is conceptual and operational &mdash; losing directional sequencing truth, not Excel formula errors.', 'Bẫy đổ lỗi cho Excel: Excel vẫn cộng tổng bình thường khi có ô trống, nhưng bạn đã đánh mất công cụ chẩn đoán dòng ngược quan trọng nhất của Biểu đồ From-To.')">D. Khiến công thức Excel không thể cộng được tổng hàng và tổng cột bằng 45 vì nửa dưới ma trận bị để trống hoàn toàn không có giá trị</button>
+      </div>
+      <div id="fb-pr704-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Phối Hợp Chiến Lược Giữa Phiên Bản Mã Dịch Vụ &amp; Phiên Bản Số Đếm</span>
+      <div class="quiz-question">Câu 7: Trong giáo trình SSMI, biểu đồ From-To thứ hai (hiển thị số đếm dòng chảy) được ghi nhận là phổ biến hơn biểu đồ thứ nhất (hiển thị danh sách mã dịch vụ như <code>M, R</code> hay <code>D, O</code>). Vậy trong thực chiến giải quyết nút thắt, Master Black Belt nên khai thác cả hai phiên bản này như thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr704-7', 'Trap: Executives need quantitative totals and distance metrics from the numerical chart; replacing numbers entirely with letter codes makes Load-Distance scoring impossible.', 'Bẫy cực đoan bỏ số đếm: Ban Giám đốc và CFO cần con số tổng hợp và Tải-Khoảng cách định lượng từ bản số đếm; thay toàn bộ bằng chữ cái mã dịch vụ sẽ mất sức mạnh tính toán.')">A. Phiên bản mã dịch vụ luôn thay thế hoàn toàn phiên bản số đếm ở mọi báo cáo điều hành vì CFO thích đọc chữ cái dịch vụ hơn con số</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr704-7', 'Trap: Diagonal cells (01-to-01, 16-to-16) are blocked out in BOTH From-To chart versions because there is no inter-process travel within a single process.', 'Bẫy hiểu sai đường chéo: Cả hai phiên bản Biểu đồ From-To đều gạch chặn toàn bộ các ô đường chéo chính vì không tồn tại sự di chuyển giữa một quy trình với chính nó.')">B. Phiên bản mã dịch vụ chỉ dùng để kiểm tra các ô đường chéo bị chặn như 01-01 hoặc 16-16 nhằm phát hiện lỗi tái chế nội bộ tại trạm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pr704-7', 'Correct! Use the numerical count chart for quantitative layout optimization and backflow scoring, and drill into the service-coded chart to pinpoint exactly which services (e.g., M, R or D, O) cause key backflows.', 'Chính xác! Bản số đếm dùng để tối ưu mặt bằng và tính Tải-Khoảng cách, còn bản mã dịch vụ dùng để truy đích danh các dịch vụ cụ thể (như M, R hay D, O) đang tạo dòng ngược để cải tiến định tuyến.')">C. Dùng bản số đếm để định lượng sắp xếp mặt bằng, nhưng tra bản mã dịch vụ khi cần truy đích danh dịch vụ (như M, R hay D, O) gây dòng ngược</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr704-7', 'Trap: A count of 2 tells you volume of transitions, never WHICH services caused them. Without the service-coded table you cannot investigate root routing causes.', 'Bẫy bỏ quên truy xuất nguồn gốc: Con số 2 trong ô 16&rarr;01 chỉ cho biết có 2 luồng ngược chứ không cho biết đó là Dịch vụ M và R; cần bản mã dịch vụ để truy tận gốc nguyên nhân.')">D. Không bao giờ cần tới phiên bản mã dịch vụ vì bài giảng khẳng định phiên bản số đếm phổ biến hơn nên đã chứa đầy đủ danh tính từng dịch vụ</button>
+      </div>
+      <div id="fb-pr704-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Can Thiệp Điều Hành Khi Ban Giám Đốc Muốn Xây Ô Biệt Lập Từ Top 5 Quy Trình</span>
+      <div class="quiz-question">Câu 8: Nhìn thấy 5 quy trình (01, 16, 23, 10, 19) chiếm tới 42% tần suất ở bài trước, Ban Giám đốc yêu cầu xây vách ngăn khép kín 5 trạm này thành một ô biệt lập ngay tuần tới. Tuy nhiên Biểu đồ From-To của bạn vừa chỉ ra cột/hàng <code>Other</code> chiếm tới 29 trên 45 lượt (64,4%). Master Black Belt cần khuyến nghị quyết sách nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pr704-8', 'Correct! With 64.4% (29/45) of transitions entering or exiting Other, walling off these 5 stations would strangle cross-cell flow; use Combination Flow Chart analysis to design cohesive multi-cell interfaces first.', 'Chính xác! Khi 64,4% luồng (29/45) vẫn phải đi ra/vào khu vực Other, xây ô khép kín sẽ gây tắc nghẽn nghiêm trọng; cần đánh giá ghép thêm trạm vệ tinh và chuyển sang Lưu đồ Kết hợp (Bài 05).')">A. Cảnh báo không xây ô khép kín vội vì 64,4% luồng (29/45) vẫn phải ra vào khu vực Other; cần ghép thêm các trạm vệ tinh hoặc dùng Combination Chart</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr704-8', 'Trap: Banning 18 services from reaching required processes outside the Top 5 breaks product completion and destroys customer fulfillment.', 'Bẫy hành chính phi thực tế: 18 dịch vụ đi qua khu vực Other vì công nghệ sản xuất bắt buộc phải qua các bước đó; cấm ra ngoài sẽ làm sản phẩm không thể hoàn thiện giao khách.')">B. Đồng ý xây tường khép kín ngay rồi cấm toàn bộ 18 dịch vụ đi qua khu vực Other để ép tỷ lệ lưu thông nội bộ trong 5 trạm đạt mức 100%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr704-8', 'Trap: Hiding the Other row and column fabricates a false 100% containment metric while leaving 29 real external trips colliding at the new wall.', 'Bẫy che giấu sự thật bằng cách xóa cột Other: Xóa cột Other chỉ tạo ảo giác 100% khép kín trên giấy, còn ngoài xưởng 29 lượt xe hàng vẫn kẹt cứng ngay cửa vách ngăn.')">C. Đề xuất xóa bỏ cột và hàng Other khỏi Biểu đồ From-To để chứng minh với Ban Giám đốc rằng 100% luồng giữa 5 quy trình đều nằm gọn bên trong</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr704-8', 'Trap: Building a 24x24 unclustered From-To matrix with Other-to-Other open creates visual overload instead of leveraging cellular Combination Flow Charts.', 'Bẫy phình ma trận 24x24 gây quá tải thị giác: Mở rộng tất cả 24 quy trình vào một bảng duy nhất sẽ làm rối mắt; giải pháp chuẩn SSMI là chuyển sang Lưu đồ Kết hợp chia 4 ô rõ ràng.')">D. Kiến nghị mở khối chặn ô Other-Other và đưa toàn bộ 19 quy trình còn lại vào chung một bảng From-To duy nhất trước khi sắp xếp 5 quy trình này</button>
+      </div>
+      <div id="fb-pr704-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Tinh Hoa Biểu Đồ From-To</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem phân tích chuẩn Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Bản chất &amp; cách đọc trục Biểu đồ From-To?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Kỹ thuật dạng bảng giống <strong>bảng khoảng cách bản đồ đường bộ</strong>: cột dọc bên trái là điểm khởi hành (<strong>From</strong>), hàng ngang phía trên là điểm đến (<strong>To</strong>), hiển thị lưu lượng theo cả hai hướng.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Tại sao phải chặn đường chéo &amp; Other&rarr;Other?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Không có chuyển động di chuyển trong nội bộ cùng một quy trình (<code>01&rarr;01</code>, <code>16&rarr;16</code>...), và ta chưa quan tâm tới các chuyển động hoàn toàn nằm ngoài ô (<code>Other&rarr;Other</code>) ở bước này.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Hai phiên bản Biểu đồ From-To khác nhau gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Bản 1 ghi <strong>mã Dịch vụ</strong> (ví dụ <code>M, R</code>; <code>A, F</code>) để truy vết gốc dòng ngược; Bản 2 ghi <strong>số lượng dòng chảy</strong> (phổ biến hơn) để tính bảo toàn, tỷ lệ ngược và sắp xếp mặt bằng.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Ý nghĩa nửa trên vs nửa dưới đường chéo?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Nửa <strong>trên đường chéo</strong> là dòng chạy thuận (7 lượt); nửa <strong>dưới đường chéo</strong> là dòng chảy ngược <em>Backflow</em> (9 lượt = 56,3%). Sắp xếp trạm tốt sẽ đẩy số liệu lên trên và áp sát đường chéo!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Cột Other = 29/45 (64,4%) cảnh báo điều gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Gần hai phần ba lượt chuyển của 5 quy trình lõi vẫn phải đi ra hoặc đi từ bên ngoài vào, cho thấy 5 trạm này chưa khép kín và cần thiết kế kết nối liên ô bằng <strong>Lưu đồ Kết hợp (Combination Flow Chart)</strong>.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước triển khai Biểu đồ From-To để sắp xếp lại vị trí trạm và cắt giảm dòng chảy ngược ngay tuần này</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1: Trích Xuất Cặp Chuyển Tiếp <code>(From, To)</code> Cho Top 5 Quy Trình:</strong> Từ Bảng Định Tuyến Dịch Vụ hiện trạng, lập danh sách các bước chuyển tiếp liên kề, gán mọi trạm ngoài Top 5 về nhãn <code>Other</code> và sinh đồng thời cả hai bảng From-To (Số đếm &amp; Mã dịch vụ) trên Excel.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2: Kiểm Toán Cân Bằng, Tỷ Lệ Dòng Ngược &amp; Tỷ Lệ Rò Rỉ Other:</strong> Gạch chặn đường chéo chính và ô <code>Other&rarr;Other</code>, xác minh <code>Row Total = Col Total</code>, sau đó tính % dòng dưới đường chéo (Backflow) và % rò rỉ ra <code>Other</code> để trình Ban Điều Hành trước khi phê duyệt mặt bằng.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3: Chạy Mô Phỏng Tải-Khoảng Cách <code>=SUMPRODUCT</code> Chọn Thứ Tự Trạm Tối Ưu:</strong> Thử nghiệm 3&ndash;4 phương án hoán vị thứ tự 5 trạm trên Excel để tìm phương án giảm mạnh nhất chỉ số Tải-Khoảng cách (LD) và số lượt chảy ngược, rồi mang kết quả sang dựng <strong>Lưu đồ Kết hợp (Bài 05)</strong>.</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

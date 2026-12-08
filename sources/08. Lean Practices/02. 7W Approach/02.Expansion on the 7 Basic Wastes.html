@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 02: Mở Rộng 7 Lãng Phí Sang MUDA 8W &amp; Bóc Tách TIMWOODS — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 940px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.94rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 14px 16px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 18px 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+  }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.08rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.92rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) {
+    background: #f1f5f9;
+    border-color: var(--emerald);
+    color: var(--wood-dark);
+  }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard {
+    height: 220px;
+    perspective: 1000px;
+    cursor: pointer;
+  }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.12rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.94rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Six Sigma Lean Practices &bull; 7W Approach &bull; Lesson 02</div>
+    <h1 class="hero-title">BÀI 02: MỞ RỘNG 7 LÃNG PHÍ SANG MUDA 8W &amp; BÓC TÁCH TIMWOODS</h1>
+    <div class="hero-title-en">Expansion on the 7 Basic Wastes</div>
+    <p class="hero-desc">Đào sâu bản chất 8 Lãng phí MUDA (TIMWOODS) cùng Alan Leduc: giải mã bẫy vận chuyển tự động (băng chuyền), phân tầng 3 loại tồn kho (WIP &ndash; Buffer &ndash; Safety Stock) và bài học lãi suất 25% thập niên 1980, di sản Frederick Taylor &amp; Frank Gilbreth về chuyển động, &ldquo;Mẹ của mọi Lãng phí&rdquo; (Over-Production), xử lý thừa nơi văn phòng và cuộc tranh luận sắc bén về Lãng phí thứ 8: Kỹ năng Con người (Skills).</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 &bull; TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Phẫu Thuật 8 Lãng Phí MUDA (TIMWOODS)</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Từ 7W Đến MUDA 8W &amp; Từ Khóa Ghi Nhớ TIMWOODS:</strong> Hầu hết các chuyên gia Lean bổ sung lãng phí thứ 8 là <strong>Skills</strong> (còn gọi là <em>Human Potential, Unused Creativity, Human Intellect</em>) vào 7 lãng phí gốc để tạo bộ 8 lãng phí <strong>TIMWOODS</strong>: <strong>T</strong>ransportation, <strong>I</strong>nventory, <strong>M</strong>otion, <strong>W</strong>aiting, <strong>O</strong>ver-Production, <strong>O</strong>ver-Processing, <strong>D</strong>efects và <strong>S</strong>kills.</li>
+        <li><strong>Bóc Trần 3 Bẫy Kinh Điển (Băng Chuyền &ndash; Tồn Kho Che Lỗi &ndash; Mẹ Của Mọi Lãng Phí):</strong> Vận chuyển tự động không người trông coi như <strong>băng chuyền (conveyors)</strong> vẫn là lãng phí vì tốn bảo trì và chăm sóc; <strong>Tồn kho</strong> (gồm WIP, Buffer Stock, Safety Stock) mang chi phí cơ hội dòng tiền và tác hại tồi tệ nhất là <em>che giấu các lãng phí khác</em>; còn <strong>Sản xuất thừa (Over-Production)</strong> chính là <strong>&ldquo;Mẹ của mọi Lãng phí&rdquo; (Mother of all Wastes)</strong>.</li>
+        <li><strong>Chuyển Động &amp; Chờ Đợi Dưới Góc Nhìn Lịch Sử &amp; Hiện Trường:</strong> Di sản của <strong>Frederick Taylor</strong> (<em>Cha đẻ Quản lý Khoa học</em>) và <strong>Frank &amp; Lillian Gilbreth</strong> (<em>&ldquo;The One Best Way to Do Work&rdquo;</em>) tối ưu chuyển động không chỉ để rút thời gian mà còn <strong>giảm mệt mỏi và tăng sự hài lòng của công nhân</strong>. Trong khi đó, cung cấp sẵn đúng vật tư &amp; công cụ tạo ra ranh giới giữa nhân viên <strong>thực sự làm việc (being busy)</strong> và <strong>tỏ vẻ bận rộn (looking busy)</strong>.</li>
+        <li><strong>Xử Lý Thừa (Over-Processing) Trong Khối Quản Trị &amp; Văn Phòng:</strong> Thước đo duy nhất là câu hỏi: <em>&ldquo;Khách hàng có sẵn sàng trả tiền nếu được chọn không?&rdquo;</em> Ký duyệt không cần thiết, bị CC hàng loạt email chỉ để bấm nút xóa, yêu cầu mua hàng nhiều tầng bản sao và <strong>báo cáo máy tính hàng tháng không ai đọc</strong> đều là xử lý thừa &mdash; <em>hãy thử ngừng gửi xem có ai nhận ra không!</em></li>
+        <li><strong>Cuộc Tranh Luận Học Thuật Về Lãng Phí Thứ 8 (Skills):</strong> Dù Tiến sĩ Mikel Harry không đưa vào 7W gốc và phe phản biện chỉ ra <em>Skills không thể vẽ lên Bản đồ Quy trình (Process Map)</em>, Alan Leduc kết luận việc không huy động trí tuệ nhân viên tuyến đầu &mdash; <strong>những người có năng lực nhất để nhận diện vấn đề và tạo giải pháp</strong> &mdash; vừa thể hiện sự phân tách quyền lực thiếu tôn trọng, vừa bỏ rơi thẳng tiền mặt trên bàn!</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight)</div>
+      <p class="pro-tip-desc">Hãy nhớ bài học lịch sử chấn động đầu thập niên 1980 tại Mỹ khi lãi suất vọt lên <strong>25%</strong>: những doanh nghiệp từng chi hàng triệu USD mua hệ thống lưu kho tự động (<strong>AS/RS</strong>) cuối thập niên 1970 đã bị dòng tiền bóp nghẹt và buộc phải cắt giảm tồn kho quyết liệt. Quá trình cắt giảm ban đầu rất đau đớn nhưng lập tức <strong>phơi bày mọi nút thắt ẩn giấu</strong> &mdash; và khi chuyển sang tồn kho tinh gọn qua <strong>Kanban</strong>, rất nhiều hệ thống AS/RS đắt đỏ từng tưởng là bắt buộc đã trở nên hoàn toàn thừa thãi!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">Ba Cú Đấm Phản Tư Duy Trong Mở Rộng 7W &rarr; 8W Của SSMI</h3>
+    <div class="grid-3">
+      <div class="trait-card">
+        <span class="trait-badge">INSIGHT 1 &bull; INVENTORY MASK</span>
+        <h4 class="trait-title">Tồn Kho Che Đậy Lãng Phí</h4>
+        <p class="trait-desc">Tách rạch ròi WIP, Buffer Stock và Safety Stock; hạ dần mực tồn kho (chuyển từ kho lớn sang Kanban) để ép lộ ra thời gian thay khuôn dài và lỗi máy móc.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">INSIGHT 2 &bull; AUTOMATED WASTE</span>
+        <h4 class="trait-title">Tự Động Hóa Rác Vẫn Là Rác</h4>
+        <p class="trait-desc">Theo dõi Vận chuyển bằng thuật toán Trọng lượng &times; Khoảng cách; không bao giờ đánh lừa bản thân rằng băng chuyền tự động hay AS/RS không tốn chi phí.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">INSIGHT 3 &bull; FRONTLINE INTELLECT</span>
+        <h4 class="trait-title">Khai Phóng Trí Tuệ Tuyến Đầu</h4>
+        <p class="trait-desc">Dù gọi là Lãng phí thứ 8 (Skills) hay nguyên lý quản trị tốt, người trực tiếp làm việc luôn là chuyên gia số 1 để phát hiện lỗi và kiến tạo giải pháp.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: CORE FRAMEWORKS, INLINE SVG, DEEP-DIVE TABLE & TOOL RECIPE -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; VÒNG XOÁY MUDA 8W (TIMWOODS) &amp; PHÂN TẦNG TỒN KHO</span>
+    <h2 class="section-heading">Sơ Đồ Hội Tụ MUDA 8 Lãng Phí (TIMWOODS) &amp; Ma Trận Kiểm Toán Sâu</h2>
+    <div class="section-subheading">SSMI Slide 2 MUDA Convergence Architecture, 3-Tier Inventory Taxonomy &amp; Skills Debate</div>
+
+    <p>Slide chính thức số 2 của SSMI trực quan hóa <strong>8 Lãng phí MUDA</strong> hội tụ vào thùng rác tiêu hủy lợi nhuận, với ô <strong>Skills</strong> tô đỏ nổi bật cùng châm ngôn vàng: <em>&ldquo;People doing the work are the ones most capable of identifying problems and developing solutions.&rdquo;</em> Sơ đồ dưới đây tái hiện trọn vẹn mô hình TIMWOODS kèm cơ chế vận hành sâu của từng lãng phí:</p>
+
+    <!-- CUSTOM INLINE SVG: TIMWOODS 8-WASTE MUDA CONVERGENCE WHEEL (SSMI SLIDE 2) -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Sơ Đồ Hội Tụ MUDA 8 Lãng Phí (TIMWOODS) &amp; Cơ Chế Sâu Chuẩn SSMI Slide 2
+      </div>
+      <svg viewBox="0 0 980 465" width="100%" style="min-width:740px; display:block; margin:0 auto;" role="img" aria-label="TIMWOODS 8 Wastes MUDA Convergence Diagram with Skills as the 8th Waste">
+        <defs>
+          <marker id="arrRed8w" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171"/>
+          </marker>
+          <marker id="arrGold8w" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+          </marker>
+        </defs>
+
+        <!-- TOP TITLE -->
+        <rect x="16" y="12" width="948" height="52" rx="10" fill="#082f49" stroke="#fbbf24" stroke-width="1.4"/>
+        <text x="490" y="33" fill="#fef08a" font-size="11.8" font-weight="900" text-anchor="middle">7W EXPANSION &mdash; MUDA 8 WASTES (T &bull; I &bull; M &bull; W &bull; O &bull; O &bull; D &bull; S)</text>
+        <text x="490" y="51" fill="#6ee7b7" font-size="9.6" font-weight="700" text-anchor="middle">&ldquo;People doing the work are the ones most capable of identifying problems and developing solutions.&rdquo; &mdash; SSMI</text>
+
+        <!-- LEFT 4 WASTES: T, I, M, W -->
+        <!-- T -->
+        <rect x="20" y="82" width="318" height="72" rx="8" fill="#064e3b" stroke="#6ee7b7" stroke-width="1.4"/>
+        <rect x="28" y="92" width="28" height="28" rx="6" fill="#059669"/>
+        <text x="42" y="111" fill="#fef08a" font-size="14" font-weight="900" text-anchor="middle">T</text>
+        <text x="66" y="106" fill="#ffffff" font-size="11" font-weight="800">TRANSPORTATION (Vận chuyển)</text>
+        <text x="66" y="124" fill="#d1fae5" font-size="9">Đo bằng thuật toán Trọng lượng &times; Khoảng cách</text>
+        <text x="66" y="140" fill="#fde68a" font-size="8.8">Bẫy: Băng chuyền tự động vẫn tốn bảo trì!</text>
+
+        <!-- I -->
+        <rect x="20" y="166" width="318" height="76" rx="8" fill="#064e3b" stroke="#fbbf24" stroke-width="1.5"/>
+        <rect x="28" y="176" width="28" height="28" rx="6" fill="#d97706"/>
+        <text x="42" y="195" fill="#ffffff" font-size="14" font-weight="900" text-anchor="middle">I</text>
+        <text x="66" y="190" fill="#fef08a" font-size="11" font-weight="800">INVENTORY (Tồn kho &mdash; 3 Phân loại)</text>
+        <text x="66" y="208" fill="#d1fae5" font-size="9">WIP &bull; Buffer Stock &bull; Safety Stock (Kho vs Kanban)</text>
+        <text x="66" y="224" fill="#fecaca" font-size="8.8" font-weight="700">Tác hại tệ nhất: Che giấu mọi lãng phí khác!</text>
+
+        <!-- M -->
+        <rect x="20" y="254" width="318" height="72" rx="8" fill="#064e3b" stroke="#6ee7b7" stroke-width="1.4"/>
+        <rect x="28" y="264" width="28" height="28" rx="6" fill="#059669"/>
+        <text x="42" y="283" fill="#fef08a" font-size="14" font-weight="900" text-anchor="middle">M</text>
+        <text x="66" y="278" fill="#ffffff" font-size="11" font-weight="800">MOTION (Chuyển động thừa)</text>
+        <text x="66" y="296" fill="#d1fae5" font-size="9">Frederick Taylor &amp; Frank/Lillian Gilbreth</text>
+        <text x="66" y="312" fill="#a7f3d0" font-size="8.8">Giảm mệt mỏi + Tăng lợi nhuận &amp; hài lòng NV</text>
+
+        <!-- W -->
+        <rect x="20" y="338" width="318" height="72" rx="8" fill="#064e3b" stroke="#6ee7b7" stroke-width="1.4"/>
+        <rect x="28" y="348" width="28" height="28" rx="6" fill="#059669"/>
+        <text x="42" y="367" fill="#fef08a" font-size="14" font-weight="900" text-anchor="middle">W</text>
+        <text x="66" y="362" fill="#ffffff" font-size="11" font-weight="800">WAITING (Chờ đợi)</text>
+        <text x="66" y="380" fill="#d1fae5" font-size="9">Đủ vật tư/dụng cụ đúng lúc &rarr; tăng năng suất</text>
+        <text x="66" y="396" fill="#fde68a" font-size="8.8">Ranh giới: Being Busy vs. Looking Busy</text>
+
+        <!-- CENTER HUB: MUDA CASH DRAIN BIN -->
+        <circle cx="490" cy="246" r="96" fill="#450a0a" stroke="#f87171" stroke-width="3"/>
+        <circle cx="490" cy="246" r="82" fill="#7f1d1d" stroke="#fbbf24" stroke-width="1.4" stroke-dasharray="5,4"/>
+        <text x="490" y="220" fill="#fef08a" font-size="18" font-weight="900" text-anchor="middle">MUDA</text>
+        <text x="490" y="242" fill="#ffffff" font-size="12" font-weight="800" text-anchor="middle">8 LÃNG PHÍ</text>
+        <text x="490" y="262" fill="#fecaca" font-size="9.5" font-weight="700" text-anchor="middle">Rút Máu Dòng Tiền</text>
+        <text x="490" y="278" fill="#fde68a" font-size="9" text-anchor="middle">Cash Flow &amp; EBITDA</text>
+        <text x="490" y="294" fill="#a7f3d0" font-size="8.8" font-weight="700" text-anchor="middle">TIMWOODS</text>
+
+        <!-- RIGHT 4 WASTES: O, O, D, S -->
+        <!-- O1 -->
+        <rect x="642" y="82" width="318" height="72" rx="8" fill="#78350f" stroke="#fbbf24" stroke-width="1.6"/>
+        <rect x="650" y="92" width="28" height="28" rx="6" fill="#b91c1c"/>
+        <text x="664" y="111" fill="#fef08a" font-size="14" font-weight="900" text-anchor="middle">O</text>
+        <text x="688" y="106" fill="#fef08a" font-size="11" font-weight="900">OVER-PRODUCTION (Sản xuất thừa)</text>
+        <text x="688" y="124" fill="#ffffff" font-size="9" font-weight="700">&ldquo;Mẹ của mọi Lãng phí&rdquo; (Mother of all Wastes)</text>
+        <text x="688" y="140" fill="#fde68a" font-size="8.8">Che đậy setup lâu &amp; tạo tồn kho dây chuyền</text>
+
+        <!-- O2 -->
+        <rect x="642" y="166" width="318" height="76" rx="8" fill="#064e3b" stroke="#6ee7b7" stroke-width="1.4"/>
+        <rect x="650" y="176" width="28" height="28" rx="6" fill="#059669"/>
+        <text x="664" y="195" fill="#fef08a" font-size="14" font-weight="900" text-anchor="middle">O</text>
+        <text x="688" y="190" fill="#ffffff" font-size="11" font-weight="800">OVER-PROCESSING (Xử lý thừa)</text>
+        <text x="688" y="208" fill="#d1fae5" font-size="9">Test: Khách có trả tiền nếu được chọn không?</text>
+        <text x="688" y="224" fill="#fde68a" font-size="8.8">Email CC thừa, ký duyệt rườm rà, báo cáo ế</text>
+
+        <!-- D -->
+        <rect x="642" y="254" width="318" height="72" rx="8" fill="#064e3b" stroke="#6ee7b7" stroke-width="1.4"/>
+        <rect x="650" y="264" width="28" height="28" rx="6" fill="#059669"/>
+        <text x="664" y="283" fill="#fef08a" font-size="14" font-weight="900" text-anchor="middle">D</text>
+        <text x="688" y="278" fill="#ffffff" font-size="11" font-weight="800">DEFECTS (Khuyết tật)</text>
+        <text x="688" y="296" fill="#d1fae5" font-size="9">Trọng tâm số 1 của phương pháp luận Six Sigma</text>
+        <text x="688" y="312" fill="#a7f3d0" font-size="8.8">Cắt giảm DPMO, phế phẩm &amp; tái gia công</text>
+
+        <!-- S (HIGHLIGHTED RED AS ON SLIDE 2) -->
+        <rect x="642" y="338" width="318" height="72" rx="8" fill="#991b1b" stroke="#fef08a" stroke-width="2"/>
+        <rect x="650" y="348" width="28" height="28" rx="6" fill="#fef08a"/>
+        <text x="664" y="367" fill="#7f1d1d" font-size="14" font-weight="900" text-anchor="middle">S</text>
+        <text x="688" y="362" fill="#fef08a" font-size="11" font-weight="900">SKILLS (Lãng phí thứ 8 &mdash; Con người)</text>
+        <text x="688" y="380" fill="#ffffff" font-size="9">Tiềm năng/Sáng tạo tuyến đầu chưa khai thác</text>
+        <text x="688" y="396" fill="#fecaca" font-size="8.8">Không hiện trên Process Map &bull; Bỏ tiền trên bàn!</text>
+
+        <!-- CONVERGING ARROWS -->
+        <line x1="338" y1="118" x2="410" y2="188" stroke="#f87171" stroke-width="2.2" marker-end="url(#arrRed8w)"/>
+        <line x1="338" y1="204" x2="396" y2="232" stroke="#fbbf24" stroke-width="2.2" marker-end="url(#arrGold8w)"/>
+        <line x1="338" y1="290" x2="396" y2="262" stroke="#f87171" stroke-width="2.2" marker-end="url(#arrRed8w)"/>
+        <line x1="338" y1="374" x2="410" y2="304" stroke="#f87171" stroke-width="2.2" marker-end="url(#arrRed8w)"/>
+
+        <line x1="642" y1="118" x2="570" y2="188" stroke="#fbbf24" stroke-width="2.4" marker-end="url(#arrGold8w)"/>
+        <line x1="642" y1="204" x2="584" y2="232" stroke="#f87171" stroke-width="2.2" marker-end="url(#arrRed8w)"/>
+        <line x1="642" y1="290" x2="584" y2="262" stroke="#f87171" stroke-width="2.2" marker-end="url(#arrRed8w)"/>
+        <line x1="642" y1="374" x2="570" y2="304" stroke="#fbbf24" stroke-width="2.4" marker-end="url(#arrGold8w)"/>
+
+        <!-- BOTTOM BAR -->
+        <rect x="16" y="424" width="948" height="30" rx="6" fill="#022c22" stroke="#10b981" stroke-width="1"/>
+        <text x="490" y="443" fill="#6ee7b7" font-size="9.8" font-weight="700" text-anchor="middle">Bài học 1980s (Lãi suất Mỹ 25%): Cắt tồn kho làm lộ nút thắt ẩn &rarr; Kanban thay thế kho tự động AS/RS đắt đỏ!</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng Giải Phẫu Sâu 8 Lãng Phí TIMWOODS &amp; 3 Tầng Tồn Kho Chuẩn Master Black Belt</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Ký Tự TIMWOODS</th>
+            <th>Cơ Chế Phân Tích Chuyên Sâu (SSMI)</th>
+            <th>Ngộ Nhận / Vỏ Bọc Nguy Hiểm</th>
+            <th>Biện Pháp Khắc Phục Tinh Gọn</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>T &mdash; Transportation</strong><br><em>Vận chuyển</em></td>
+            <td>Theo dõi bằng thuật toán <strong>Trọng lượng &times; Khoảng cách</strong> (trọng lượng quyết định phương tiện &amp; chi phí vận chuyển).</td>
+            <td>Nghĩ rằng vận chuyển không người lái như <strong>băng chuyền (conveyors)</strong> không phải lãng phí &mdash; thực tế tốn bảo trì và chăm sóc.</td>
+            <td>Bố trí sản xuất dạng tế bào (Cellular Layout) gom trạm liền kề để loại bỏ hẳn cả xe nâng lẫn băng chuyền dài.</td>
+          </tr>
+          <tr>
+            <td><strong>I &mdash; Inventory</strong><br><em>Tồn kho (3 loại)</em></td>
+            <td>Mọi vật tư/công việc vượt nhu cầu ngay lúc này: <strong>WIP</strong> (đang xử lý), <strong>Buffer Stock</strong> (chống biến động quy trình/giao hàng), <strong>Safety Stock</strong> (bảo hiểm hết hàng).</td>
+            <td>Chỉ thấy chi phí sàn mà quên <strong>chi phí cơ hội dòng tiền, tiền lãi vay</strong> và tác hại lớn nhất: <em>che giấu mọi yếu kém vận hành</em>.</td>
+            <td>Chuyển Buffer &amp; Safety Stock từ kho tập trung sang thẻ kéo <strong>Kanban</strong> có giới hạn; hạ dần mực tồn kho để xử lý từng nút thắt.</td>
+          </tr>
+          <tr>
+            <td><strong>M &mdash; Motion</strong><br><em>Chuyển động</em></td>
+            <td>Kế thừa nghiên cứu Thời gian &amp; Chuyển động của <strong>Frederick Taylor</strong> và <strong>Frank &amp; Lillian Gilbreth</strong> (<em>&ldquo;The One Best Way&rdquo;</em>).</td>
+            <td>Cho rằng nghiên cứu chuyển động chỉ nhằm ép công nhân làm nhanh hơn; thực tế còn giúp <strong>giảm mệt mỏi và tăng hài lòng lao động</strong>.</td>
+            <td>Áp dụng 5S tại trạm thao tác, đặt dụng cụ trong vùng với tay công thái học và loại bỏ thao tác xoay/cúi thừa.</td>
+          </tr>
+          <tr>
+            <td><strong>W &mdash; Waiting</strong><br><em>Chờ đợi</em></td>
+            <td>Tương quan trực tiếp giữa năng suất công nhân và năng lực người giám sát đảm bảo đúng vật tư, đúng dụng cụ ngay khi cần.</td>
+            <td>Nhầm lẫn giữa nhân viên <strong>bận rộn thực sự (being busy)</strong> với việc đi loanh quanh <strong>trông có vẻ bận rộn (looking busy)</strong>.</td>
+            <td>Cân bằng chuyền (Line Balancing), chuẩn bị kitting vật tư sẵn trước ca và rút ngắn thời gian thay khuôn (SMED).</td>
+          </tr>
+          <tr>
+            <td><strong>O &mdash; Over-Production</strong><br><em>Sản xuất thừa</em></td>
+            <td><strong>&ldquo;Mẹ của mọi Lãng phí&rdquo; (Mother of all Wastes)</strong> vì kéo theo đồng thời tồn kho, vận chuyển, chờ đợi và che lấp khuyết tật.</td>
+            <td>Lấy cớ thời gian setup dài hay vận chuyển lô lớn để bào chữa việc không chạy <strong>dòng chảy một chiếc (One-Piece Flow)</strong>.</td>
+            <td>Cắt giảm thời gian chuyển đổi khuôn (SMED) và kích hoạt sản xuất kéo (Pull) theo đúng tín hiệu nhu cầu thực.</td>
+          </tr>
+          <tr>
+            <td><strong>O &mdash; Over-Processing</strong><br><em>Xử lý thừa</em></td>
+            <td>Soi bằng tiêu chí VA vs. NVA: <em>&ldquo;Nếu khách hàng được lựa chọn, họ có chịu trả tiền cho bước này không?&rdquo;</em></td>
+            <td>Chấp nhận vô điều kiện các thủ tục văn phòng lâu đời: email CC tràn lan, ký duyệt 5 tầng cho đơn mua nhỏ, báo cáo tháng không ai đọc.</td>
+            <td>Chạy thử nghiệm <strong>&ldquo;Ngừng gửi báo cáo xem có ai hỏi không&rdquo;</strong>; cắt tầng phê duyệt thừa và tối giản luồng thông tin.</td>
+          </tr>
+          <tr>
+            <td><strong>D &mdash; Defects</strong><br><em>Khuyết tật</em></td>
+            <td>Trọng tâm cốt lõi của phương pháp luận Six Sigma nhằm kéo tỷ lệ lỗi tiến gần tới 3,4 DPMO.</td>
+            <td>Chấp nhận mức lỗi 2%&ndash;5% như chuẩn ngành và dùng kiểm tra cuối chuyền thay vì kiểm soát biến X đầu vào.</td>
+            <td>Triển khai DMAIC kiểm soát nguyên nhân gốc và lắp đặt cơ chế chống sai lỗi Poka-yoke ngay tại nguồn phát sinh.</td>
+          </tr>
+          <tr>
+            <td><strong>S &mdash; Skills (8W)</strong><br><em>Tiềm năng con người</em></td>
+            <td>Không huy động kiến thức, sáng tạo của người trực tiếp làm việc &mdash; những người hiểu quy trình sâu nhất.</td>
+            <td>Duy trì bức tường ngăn cách quyền lực giữa quản lý và công nhân; phớt lờ góp ý chỉ vì <em>Skills không hiện trên Process Map</em>.</td>
+            <td>Thiết lập cơ chế trao quyền tuyến đầu (Gemba Kaizen, Suggestion Card) để biến mỗi nhân viên thành một chuyên gia cải tiến.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Công Thức Kiểm Toán 8W (TIMWOODS) Toàn Diện Chuẩn Master Black Belt</div>
+      <p><strong>1. Bài kiểm tra &ldquo;Băng chuyền &amp; Lãi suất tồn kho&rdquo;:</strong> Kiểm tra toàn bộ hệ thống vận chuyển tự động (conveyor, AGV) cộng chi phí bảo trì vào cột <code>T</code>; tách tồn kho thành 3 giỏ <code>WIP / Buffer / Safety Stock</code> rồi nhân thêm chi phí cơ hội vốn (lãi suất vay + chi phí quản lý kho) vào cột <code>I</code>.</p>
+      <p><strong>2. Phép thử &ldquo;Scream Test&rdquo; diệt Over-Processing văn phòng:</strong> Liệt kê tất cả báo cáo định kỳ và vòng ký duyệt nội bộ không liên quan đến yêu cầu pháp lý/khách hàng; tạm dừng phát hành thử 1 chu kỳ (<em>&ldquo;Quit sending them and see if anybody notices&rdquo;</em>) &mdash; báo cáo nào không ai hỏi sau 30 ngày thì khai tử vĩnh viễn.</p>
+      <p><strong>3. Bù đắp điểm mù của Process Map cho Lãng phí thứ 8 (Skills):</strong> Vì <code>Skills</code> không lộ diện trên lưu đồ quy trình, bắt buộc tổ chức phiên lắng nghe 30 phút tại hiện trường hỏi trực tiếp công nhân: <em>&ldquo;Công đoạn nào khiến anh/chị vất vả, chờ đợi hoặc phải làm đi làm lại vô ích nhất mỗi ngày?&rdquo;</em></p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; TÌNH HUỐNG THỰC CHIẾN &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Hạ Mực Nước Tồn Kho &amp; Phép Thử Báo Cáo Ế: Giải Phóng 1,4 Triệu USD Dòng Tiền</h2>
+    <div class="section-subheading">Tại sao một nhà máy định chi 900.000 USD mua kho tự động AS/RS cuối cùng lại không cần mua và còn tiết kiệm thêm 210.000 USD/năm?</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Kho trung tâm chật cứng 4,2 triệu USD hàng đệm và văn phòng ngập trong 14 báo cáo thừa</h4>
+      <p><strong>Bối cảnh &amp; Khủng hoảng:</strong> Một công ty sản xuất phụ tùng công nghiệp phải vay hạn mức tín dụng lãi suất <strong>15%/năm</strong> để tài trợ cho <strong>4,2 triệu USD</strong> hàng tồn kho Buffer &amp; Safety Stock chất đầy kho trung tâm, và đang trình HĐQT phê duyệt đầu tư <strong>900.000 USD</strong> xây thêm hệ thống lưu kho truy xuất tự động (<strong>AS/RS</strong>). Đồng thời, khối văn phòng điều hành bị nghẽn đơn mua hàng tới 9 ngày vì yêu cầu 6 chữ ký phê duyệt và nhân viên tốn 180 giờ/tháng tạo 14 báo cáo ERP định kỳ gửi CC tới 25 quản lý.</p>
+      <p><strong>Đột phá bằng MUDA 8W (TIMWOODS):</strong> Master Black Belt lập tức ngăn kế hoạch mua AS/RS và áp dụng đúng phương pháp Alan Leduc: (1) Phân tách tồn kho thành WIP, Buffer và Safety Stock rồi chuyển dần sang thẻ kéo <strong>Kanban</strong> có nắp trần; việc hạ mực tồn kho ban đầu làm lộ ngay nguyên nhân gốc gây Over-Production là thời gian thay khuôn kéo dài 65 phút &mdash; công nhân tuyến đầu (<strong>Skills</strong>) hiến kế dùng bộ gá tháo lắp nhanh cắt thời gian thay khuôn xuống 14 phút, giúp giảm ngay <strong>1,4 triệu USD tồn kho dư thừa</strong> (tiết kiệm <strong>210.000 USD/năm</strong> tiền lãi vay và xóa hoàn toàn nhu cầu chi 900.000 USD mua AS/RS!); (2) Ở khối văn phòng, chạy phép thử ngừng gửi 14 báo cáo ERP trong 1 tháng: kết quả <strong>11/14 báo cáo không một ai phát hiện biến mất</strong> và cắt 6 chữ ký xuống còn 2 chữ ký theo hạn mức, rút thời gian duyệt đơn từ 9 ngày xuống 1 ngày!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Tự Động Hóa Lãng Phí &amp; Phớt Lờ Tuyến Đầu</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Đầu tư băng chuyền dài và kho tự động AS/RS để chứa núi tồn kho đệm mà không hề đặt câu hỏi tại sao lại sản xuất thừa.</li>
+          <li>Duy trì hàng chục báo cáo hàng tháng, chuỗi email CC dày đặc và nhiều tầng ký duyệt vì &ldquo;xưa nay vẫn làm thế&rdquo;.</li>
+          <li>Tách biệt quyền lực giữa phòng quản lý và công nhân xưởng, bỏ mặc trí tuệ tuyến đầu khiến giải pháp cải tiến xa rời thực tế.</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Kiểm Toán TIMWOODS Chuẩn SSMI &amp; Trao Quyền Skills</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Hạ mực tồn kho chuyển sang Kanban để phơi bày nút thắt gốc (thay khuôn lâu, lỗi máy) thay vì xây kho tự động che giấu lãng phí.</li>
+          <li>Áp dụng tiêu chí VA vs. NVA của khách hàng và mạnh tay chạy phép thử ngừng phát hành báo cáo thừa, xóa tầng ký duyệt vô ích.</li>
+          <li>Chủ động huy động tiềm năng con người tuyến đầu (Skills) vì người trực tiếp làm việc là chuyên gia giỏi nhất trong nhận diện và giải quyết lỗi.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định 8 lãng phí TIMWOODS, 3 tầng tồn kho, bẫy băng chuyền tự động, bài toán chi phí cơ hội lãi suất và tranh luận về lãng phí thứ 8 Skills</div>
+
+    <!-- CÂU 1 (Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Phân Loại 3 Loại Tồn Kho &amp; Tác Hại Tồi Tệ Nhất Của Inventory</span>
+      <div class="quiz-question">Câu 1: Theo bài giảng mở rộng 7W của Alan Leduc, tồn kho (Inventory) được phân thành 3 loại cơ bản nào và tác hại tồi tệ nhất của lãng phí tồn kho đối với hệ thống vận hành là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-lp0202-1', 'Correct! Alan Leduc classifies inventory into Work-in-Process (WIP), Buffer Stock, and Safety Stock, emphasizing that its worst effect is hiding other wastes and inefficiencies.', 'Chính xác! Bài giảng phân loại tồn kho thành Bán thành phẩm (WIP), Tồn kho đệm (Buffer Stock) và Tồn kho an toàn (Safety Stock), với tác hại tồi tệ nhất là che giấu các lãng phí và yếu kém khác.')">A. Gồm WIP, Buffer Stock và Safety Stock; tác hại tồi tệ nhất của tồn kho là che giấu các lãng phí và sự kém hiệu quả khác</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0202-1', 'Trap: Describing accounting shelf-life buckets instead of the exact Lean operational taxonomy (WIP, Buffer Stock, Safety Stock) and missing the hidden-waste effect.', 'Bẫy nhầm sang phân loại kế toán kho: Giáo trình SSMI phân định theo chức năng vận hành (WIP, Buffer Stock, Safety Stock) và nhấn mạnh tác hại lớn nhất là che giấu lãng phí.')">B. Gồm hàng nội địa, hàng nhập khẩu và hàng ký gửi; tác hại tồi tệ nhất của tồn kho là làm tăng phí bảo hiểm cháy nổ kho bãi</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0202-1', 'Trap: Confusing Kanban storage rules with waste types. Furthermore, slow physical counting is minor compared to masking systemic operational inefficiencies.', 'Bẫy đánh giá thấp tác hại của tồn kho: Kiểm kê lâu chỉ là hệ quả phụ; tác hại khủng khiếp nhất của tồn kho là che lấp các nút thắt và lãng phí gốc của toàn nhà máy.')">C. Gồm hàng thô, hàng bao bì và hàng trưng bày; tác hại tồi tệ nhất của tồn kho là kéo dài thời gian kiểm kê định kỳ cuối năm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0202-1', 'Trap: Calling inventory risk-free once stored in an automated AS/RS warehouse directly contradicts the 1980s US 25% interest rate lesson taught by Alan Leduc.', 'Bẫy ảo tưởng kho tự động: Lưu kho trong hệ thống AS/RS không hề biến tồn kho thành tài sản miễn phí mà vẫn giam chặt dòng tiền, phát sinh lãi vay và che giấu lỗi quy trình.')">D. Gồm hàng chuẩn, hàng lỗi và hàng bảo hành; tác hại tồi tệ nhất chỉ xuất hiện khi doanh nghiệp chưa đầu tư hệ thống kho AS/RS</button>
+      </div>
+      <div id="fb-lp0202-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Lãng Phí Thứ 8 (Skills) &amp; Lập Luận Phản Biện Chính Trong Giới Lean</span>
+      <div class="quiz-question">Câu 2: Trong bài giảng về mở rộng sang 8 lãng phí TIMWOODS, lập luận mạnh mẽ nhất mà một số chuyên gia đưa ra để KHÔNG xếp &ldquo;Skills&rdquo; (tiềm năng con người chưa khai thác) vào nhóm lãng phí quy trình như 7W gốc là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0202-2', 'Trap: Alan Leduc explicitly states frontline workers are the MOST capable of finding problems and solutions; no Lean expert argues operators lack improvement capability.', 'Bẫy đi ngược hoàn toàn tinh thần Lean: Người trực tiếp làm việc mới là đối tượng hiểu quy trình và có năng lực đề xuất giải pháp cải tiến tốt nhất trong toàn doanh nghiệp.')">A. Vì nhân viên tuyến đầu không có đủ năng lực kỹ thuật để phát hiện vấn đề hay đề xuất giải pháp cải tiến cho quy trình vận hành</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0202-2', 'Trap: Ignoring frontline talent actually leaves money on the table (real financial impact), so claiming zero P&amp;L effect is completely false.', 'Bẫy phủ nhận tác động tài chính: Bài giảng khẳng định bỏ qua trí tuệ nhân viên tuyến đầu khiến doanh nghiệp bỏ rơi thẳng tiền mặt trên bàn (leaves money on the table).')">B. Vì việc khai thác hay bỏ qua sáng kiến của công nhân hoàn toàn không tạo ra bất kỳ tác động nào đến lợi nhuận ròng doanh nghiệp</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0202-2', 'Trap: Skills fits neatly into TIMWOODS (T-I-M-W-O-O-D-S); the technical objection is about Process Map visibility, not spelling convenience.', 'Bẫy nhầm lý do chữ viết tắt: Từ Skills được chọn chính vì ghép mượt vào TIMWOODS; lý do phản biện học thuật nằm ở khả năng hiển thị trên Bản đồ Quy trình.')">C. Vì thuật ngữ Skills không thể ghép thành chữ cái viết tắt dễ nhớ cùng 7 loại lãng phí truyền thống của Taiichi Ohno tại Toyota</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-lp0202-2', 'Correct! Alan Leduc explicitly states that one of the strongest arguments against classifying Skills as a process waste is that it cannot be identified on a process map (unlike the original 7W).', 'Chính xác! Alan Leduc chỉ rõ một trong những lập luận mạnh nhất để không xếp Skills thành lãng phí quy trình là nó không thể được nhận diện trực tiếp trên Bản đồ Quy trình (Process Map).')">D. Vì khác với 7 lãng phí tập trung vào quy trình, lãng phí Kỹ năng (Skills) không thể nhận diện trực tiếp trên Bản đồ Quy trình</button>
+      </div>
+      <div id="fb-lp0202-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Bài Toán Chi Phí Cơ Hội Dòng Tiền &amp; Lãi Suất Tồn Kho (Bài Học Thập Niên 1980)</span>
+      <div class="quiz-question">Câu 3: Một doanh nghiệp sản xuất duy trì mức tồn kho đệm (Buffer &amp; Safety Stock) trị giá <strong>3.000.000 USD</strong> được tài trợ bằng hạn mức tín dụng ngân hàng lãi suất <strong>12%/năm</strong>, cộng thêm chi phí thuê mặt bằng và quản lý kho <strong>140.000 USD/năm</strong>. Khi áp dụng Kanban tinh gọn cắt giảm được <strong>40%</strong> lượng tồn kho dư thừa (giải phóng tiền mặt trả bớt nợ vay ngay) và cắt giảm được <strong>35%</strong> chi phí thuê/quản lý kho, tổng tiền mặt vốn lưu động giải phóng (One-time Cash Freed) và tiết kiệm chi phí vận hành/lãi vay hàng năm (Annual P&amp;L Savings) lần lượt là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0202-3', 'Trap: Applying 12% interest to the remaining 1,800,000 USD inventory (216,000 USD) instead of the 1,200,000 USD cut (144,000 USD) overstates annual savings to 265,000 USD.', 'Bẫy áp lãi suất lên phần tồn kho còn lại (1,8 triệu USD) thay vì phần tồn kho đã cắt giảm (1,2 triệu USD): Tiết kiệm lãi vay thực tế là 1,2 triệu x 12% = 144.000 USD.')">A. Giải phóng 1.200.000 USD vốn lưu động và tiết kiệm 265.000 USD mỗi năm gồm lãi vay trên phần kho còn lại cộng phí quản lý</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-lp0202-3', 'Correct! Cash freed = 3,000,000 x 40% = 1,200,000 USD. Annual interest saved = 1,200,000 x 12% = 144,000 USD. Warehouse/mgmt saved = 140,000 x 35% = 49,000 USD. Total annual savings = 193,000 USD.', 'Chính xác! Tiền mặt giải phóng = 3.000.000 x 40% = 1.200.000 USD. Tiết kiệm lãi vay = 1.200.000 x 12% = 144.000 USD; giảm phí kho = 140.000 x 35% = 49.000 USD. Tổng tiết kiệm năm = 193.000 USD.')">B. Giải phóng 1.200.000 USD vốn lưu động và tiết kiệm 193.000 USD mỗi năm gồm 144.000 USD lãi vay cộng 49.000 USD chi phí kho</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0202-3', 'Trap: Counting only interest savings (144,000 USD) while forgetting the 49,000 USD warehouse floor space and inventory management savings.', 'Bẫy quên cộng 49.000 USD tiết kiệm mặt bằng và quản lý kho (35% x 140.000 USD): Tổng lợi ích P&amp;L hàng năm phải cộng cả hai khoản thành 193.000 USD.')">C. Giải phóng 1.200.000 USD vốn lưu động và tiết kiệm 144.000 USD mỗi năm do chỉ tính riêng phần lãi vay ngân hàng được cắt giảm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0202-3', 'Trap: Using 40% for both reductions (40% x 140,000 = 56,000 USD) instead of the actual 35% warehouse cut (49,000 USD), inflating annual savings to 200,000 USD.', 'Bẫy áp nhầm tỷ lệ 40% cho cả chi phí quản lý kho thay vì đúng mức giảm 35% của đề bài (49.000 USD), khiến con số bị lệch lên 200.000 USD/năm.')">D. Giải phóng 1.200.000 USD vốn lưu động và tiết kiệm 200.000 USD mỗi năm do áp dụng chung tỷ lệ cắt giảm 40% cho cả hai khoản</button>
+      </div>
+      <div id="fb-lp0202-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Bài Toán Bẫy Vận Chuyển Tự Động (Conveyor) &amp; Thuật Toán Trọng Lượng &times; Khoảng Cách</span>
+      <div class="quiz-question">Câu 4: Một xưởng linh kiện lắp tuyến băng chuyền tự động dài 60 mét để nối hai phân xưởng thay vì di dời máy lại gần nhau. Nhóm kỹ thuật tuyên bố: &ldquo;Vận chuyển bằng băng chuyền không tốn công nhân đẩy xe nên chi phí lãng phí bằng 0!&rdquo; Kiểm toán thực tế cho thấy băng chuyền tốn điện năng <strong>450 USD/tháng</strong>, bảo trì và thay dây đai <strong>11.600 USD/năm</strong>, và chiếm <strong>300 feet vuông</strong> mặt bằng (đơn giá <strong>20 USD/feet vuông/năm</strong>). Tổng chi phí lãng phí ẩn thực tế mỗi năm của hệ thống &ldquo;vận chuyển không người lái&rdquo; này là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0202-4', 'Trap: Forgetting to annualize the 450 USD/month electricity cost (450 + 11,600 + 6,000 = 18,050 USD instead of 5,400 + 11,600 + 6,000 = 23,000 USD).', 'Bẫy quên nhân 12 tháng cho chi phí điện năng: 450 USD là tiền điện của 1 tháng (cả năm là 5.400 USD), cộng 11.600 USD bảo trì và 6.000 USD mặt bằng ra tổng 23.000 USD/năm.')">A. Tổng chi phí lãng phí ẩn mỗi năm là 18.050 USD sau khi cộng tiền điện một tháng với chi phí bảo trì và tiền thuê mặt bằng sàn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0202-4', 'Trap: Omitting floor space cost (300 x 20 = 6,000 USD) yields 17,000 USD, overlooking the physical space consumed by an unnecessary 60-meter conveyor.', 'Bẫy bỏ sót 6.000 USD chi phí mặt bằng sàn (300 x 20 USD): Tuyến băng chuyền dài 60 mét chiếm dụng mặt bằng thực tế phải trả tiền thuê mỗi năm.')">B. Tổng chi phí lãng phí ẩn mỗi năm là 17.000 USD do chỉ tính tổng chi phí điện năng cả năm cộng với chi phí bảo trì dây đai</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-lp0202-4', 'Correct! Power = 450 x 12 = 5,400 USD; Maintenance = 11,600 USD; Floor space = 300 x 20 = 6,000 USD. Total hidden Transportation waste = 23,000 USD/year — proving unattended conveyors are still waste!', 'Chính xác! Tiền điện = 450 x 12 = 5.400 USD; Bảo trì = 11.600 USD; Mặt bằng = 300 x 20 = 6.000 USD. Tổng chi phí lãng phí ẩn = 23.000 USD/năm &mdash; minh chứng băng chuyền tự động vẫn là lãng phí!')">C. Tổng chi phí lãng phí ẩn mỗi năm là 23.000 USD gồm 5.400 USD tiền điện, 11.600 USD bảo trì chăm sóc và 6.000 USD mặt bằng sàn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0202-4', 'Trap: Agreeing that unattended conveyors cost zero directly falls into the exact Transportation trap Alan Leduc explicitly warns practitioners against.', 'Bẫy rơi đúng cảnh báo của Alan Leduc: Cho rằng vận chuyển tự động không tốn công nhân thì lãng phí bằng 0 là ngộ nhận kinh điển vì thiết bị vẫn đốt tiền điện, bảo trì và mặt bằng.')">D. Tổng chi phí lãng phí ẩn bằng 0 USD vì băng chuyền chạy tự động hoàn toàn không tiêu tốn thời gian di chuyển của công nhân đứng máy</button>
+      </div>
+      <div id="fb-lp0202-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Bài Toán Xử Lý Thừa (Over-Processing) Từ Báo Cáo &amp; Email CC Nội Bộ</span>
+      <div class="quiz-question">Câu 5: Một công ty có <strong>20 trưởng bộ phận</strong> (chi phí bình quân <strong>50 USD/giờ</strong>). Mỗi tháng hệ thống tự động gửi <strong>12 báo cáo nội bộ</strong> (tốn 2,5 giờ/báo cáo của chuyên viên phân tích giá <strong>30 USD/giờ</strong> để tổng hợp) kèm chuỗi email CC làm mỗi trưởng bộ phận mất trung bình <strong>1,5 giờ/tháng</strong> mở đọc rồi bấm xóa. Khi áp dụng bài test của Alan Leduc (&ldquo;ngừng gửi thử xem có ai nhận ra không&rdquo;), công ty phát hiện <strong>10/12 báo cáo không ai cần dùng</strong> và cắt bỏ vĩnh viễn (giảm tương ứng 10/12 thời gian xử lý email CC của 20 quản lý). Tổng giá trị giờ công tiết kiệm hàng năm là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0202-5', 'Trap: Computing only analyst hours saved (10 x 2.5 x 30 x 12 = 9,000 USD) while completely missing the 15,000 USD in wasted manager email-CC time.', 'Bẫy bỏ quên thời gian của 20 trưởng bộ phận bị CC email: Chuyên viên tiết kiệm 9.000 USD/năm, nhưng thời gian 20 quản lý bị làm phiền mở xóa email còn tốn tới 15.000 USD/năm!')">A. Tổng giá trị giờ công tiết kiệm hàng năm là 9.000 USD vì chỉ tính thời gian tổng hợp báo cáo của chuyên viên phân tích dữ liệu</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-lp0202-5', 'Correct! Analyst savings = 10 reports x 2.5 hrs x 30 USD x 12 mos = 9,000 USD/yr. Manager CC savings = 20 mgrs x (1.5 x 10/12 = 1.25 hrs) x 50 USD x 12 mos = 15,000 USD/yr. Total = 24,000 USD/yr.', 'Chính xác! Chuyên viên = 10 x 2,5 x 30 x 12 = 9.000 USD/năm; 20 quản lý giảm 10/12 thời gian CC = 20 x 1,25 x 50 x 12 = 15.000 USD/năm. Tổng giá trị tiết kiệm = 24.000 USD/năm.')">B. Tổng giá trị giờ công tiết kiệm hàng năm là 24.000 USD gồm 9.000 USD giờ chuyên viên lập báo cáo và 15.000 USD giờ quản lý đọc xóa</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0202-5', 'Trap: Counting all 12 reports instead of the 10 eliminated reports (12 x 2.5 x 30 x 12 + 20 x 1.5 x 50 x 12 = 10,800 + 18,000 = 28,800 USD).', 'Bẫy tính trọn cả 12 báo cáo thay vì chỉ 10 báo cáo bị cắt bỏ: 2 báo cáo còn lại vẫn tạo giá trị thực nên không được tính vào phần tiết kiệm (28.800 USD là bị thổi phồng).')">C. Tổng giá trị giờ công tiết kiệm hàng năm là 28.800 USD khi tính cắt bỏ toàn bộ cả 12 báo cáo định kỳ lẫn toàn bộ email CC hàng tháng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0202-5', 'Trap: Reporting monthly savings (750 + 1,250 = 2,000 USD/month) instead of annualizing across 12 months (24,000 USD/year).', 'Bẫy quên nhân 12 tháng: 2.000 USD mới là tổng chi phí Over-Processing tiết kiệm được trong đúng 1 tháng; tính đủ cả năm tài chính con số đạt 24.000 USD.')">D. Tổng giá trị giờ công tiết kiệm hàng năm là 2.000 USD do cộng chi phí lập 10 báo cáo thừa với thời gian mở email của một tháng</button>
+      </div>
+      <div id="fb-lp0202-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Tại Sao &ldquo;Over-Production&rdquo; Được Gọi Là &ldquo;Mẹ Của Mọi Lãng Phí&rdquo;?</span>
+      <div class="quiz-question">Câu 6: Giám đốc Sản xuất bảo vệ quyết định chạy lô cực lớn gấp 3 lần đơn hàng hiện tại với lập luận: &ldquo;Thời gian thay khuôn máy ép mất tới 3 tiếng, nên ép dư sẵn 3 tháng bán dần sẽ giúp hạ giá thành đơn vị!&rdquo; Dựa trên bài giảng Alan Leduc về Over-Production, phản biện chuẩn Master Black Belt nào chỉ đúng gốc rễ sai lầm?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0202-6', 'Trap: Endorsing massive batch overproduction to amortize long setup times perpetuates the Mother of all Wastes and buries the factory in inventory and cash-flow drag.', 'Bẫy tán thành sản xuất thừa để che giấu thời gian thay khuôn dài: Cách làm này đẩy núi tồn kho lên cao, chôn vốn lưu động và giấu luôn bài toán cần rút ngắn thời gian setup.')">A. Ủng hộ chạy lô gấp 3 lần nhu cầu để phân bổ chi phí thay khuôn 3 giờ, đồng thời thuê thêm kho ngoài chứa lượng thành phẩm dư</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0202-6', 'Trap: Forcing instant one-piece flow without first cutting the 3-hour changeover time will paralyze plant capacity and alienate operations leadership.', 'Bẫy ép dòng chảy một chiếc khi chưa sửa thời gian thay khuôn: Nếu vẫn giữ nguyên 3 giờ thay khuôn mà ép chạy từng chiếc một, dây chuyền sẽ đứng máy 95% thời gian.')">B. Ra lệnh cấm ngay lập tức mọi lô sản xuất lớn hơn 1 chiếc mà không cần cải thiện thời gian thay khuôn 3 giờ của cụm máy ép hiện tại</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-lp0202-6', 'Correct! Alan Leduc explains Over-Production is the Mother of all Wastes and a cover-up for long set-up times; attack the 3-hour changeover root cause (SMED) so lot sizes shrink toward one-piece flow.', 'Chính xác! Alan Leduc chỉ rõ Over-Production là Mẹ của mọi Lãng phí và là vỏ bọc che đậy thời gian setup quá dài; phải tấn công rút ngắn 3 giờ thay khuôn (SMED) để hạ cỡ lô tiến tới One-Piece Flow.')">C. Chỉ rõ Sản xuất thừa đang làm vỏ bọc che đậy nút thắt thay khuôn 3 giờ; cần chạy dự án rút ngắn thời gian setup (SMED) để thu nhỏ cỡ lô</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0202-6', 'Trap: Shifting excess output into an automated AS/RS warehouse simply spends capital to hide Over-Production instead of eliminating the changeover waste.', 'Bẫy dùng công nghệ kho che lãng phí: Mua kho tự động AS/RS để cất hàng sản xuất thừa chỉ làm đội chi phí đầu tư trong khi nguyên nhân gốc là thời gian thay khuôn vẫn còn nguyên.')">D. Chấp nhận chạy lô lớn 3 tháng nhưng đầu tư thêm hệ thống kho tự động AS/RS để tối ưu tốc độ cất giữ và quản lý số hàng sản xuất thừa</button>
+      </div>
+      <div id="fb-lp0202-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Cân Bằng Lợi Nhuận &amp; Sức Khỏe Công Nhân Trong Nghiên Cứu Chuyển Động (Motion)</span>
+      <div class="quiz-question">Câu 7: Khi bạn triển khai phân tích lãng phí Chuyển động (Motion) tại dây chuyền lắp ráp thủ công, đại diện công đoàn phản đối gay gắt vì lo ngại công ty dùng nghiên cứu chuyển động để &ldquo;vắt kiệt sức công nhân làm nhanh như rô-bốt&rdquo;. Bạn dẫn chứng mục tiêu lịch sử chuẩn xác nào của Frank &amp; Lillian Gilbreth để thuyết phục công đoàn đồng hành?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-lp0202-7', 'Correct! Alan Leduc highlights that early Gilbreth motion studies aimed not just to save time but also to reduce worker fatigue, achieving BOTH higher profits and greater worker satisfaction.', 'Chính xác! Alan Leduc nhấn mạnh nghiên cứu thời gian &amp; chuyển động của Frank và Lillian Gilbreth không chỉ rút ngắn thời gian mà còn nhằm giảm mệt mỏi, nâng cao cả lợi nhuận lẫn sự hài lòng của công nhân.')">A. Khẳng định mục tiêu gốc của Frank &amp; Lillian Gilbreth là xóa thao tác thừa để giảm mệt mỏi, tăng cả lợi nhuận lẫn sự hài lòng công nhân</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0202-7', 'Trap: Admitting motion study is purely about forcing faster physical pace confirms union fears and contradicts Gilbreth ergonomic philosophy.', 'Bẫy tự châm ngòi xung đột: Ép công nhân vội vàng nhanh hơn chỉ làm tăng mệt mỏi và lỗi; tinh hoa của Gilbreth là làm việc thông minh nhẹ nhàng hơn bằng The One Best Way.')">B. Thừa nhận nghiên cứu chuyển động chỉ có mục tiêu duy nhất là ép tăng nhịp độ tay chân công nhân nhanh nhất có thể để đạt chỉ tiêu sản lượng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0202-7', 'Trap: Secretly filming workers without transparency destroys trust and violates the Skills principle of engaging frontline workers as improvement partners.', 'Bẫy giám sát lén lút: Quay phim bí mật biến cải tiến thành kiểm soát thù địch, phá hủy hoàn toàn niềm tin và khiến công nhân che giấu các điểm bất hợp lý thực tế.')">C. Tạm ngừng đối thoại với công đoàn và lén gắn camera ghi hình thao tác công nhân từ xa để kỹ sư tự thiết kế lại mặt bằng trạm làm việc</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0202-7', 'Trap: Removing Motion completely from the 8W audit sacrifices one of the highest-impact ergonomic and productivity wins on manual assembly lines.', 'Bẫy bỏ cuộc trước rào cản truyền thông: Chuyển động thừa là nguyên nhân trực tiếp gây đau mỏi cho chính công nhân; giải thích đúng lợi ích công thái học sẽ biến họ thành người ủng hộ mạnh nhất.')">D. Gạch bỏ hoàn toàn hạng mục lãng phí Chuyển động khỏi cuộc kiểm toán TIMWOODS để giữ hòa khí và chỉ tập trung vào giảm phế phẩm máy móc</button>
+      </div>
+      <div id="fb-lp0202-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Giải Quyết Khoảng Cách &ldquo;Being Busy vs. Looking Busy&rdquo; &amp; Lãng Phí Chờ Đợi</span>
+      <div class="quiz-question">Câu 8: Đi thực địa Gemba đầu ca sáng, bạn thấy 12 công nhân tổ cơ khí đang đi qua lại rất nhộn nhịp quanh xưởng nhưng sản lượng giờ đầu gần như bằng 0. Hỏi kỹ mới biết họ phải tự chạy đi tìm phôi, mượn thước cặp và chờ lệnh in bản vẽ từ phòng kế hoạch. Theo bài học giám sát thực tiễn của Alan Leduc, trách nhiệm gốc và hành động khắc phục thuộc về ai?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0202-8', 'Trap: Punishing operators for looking busy misdiagnoses a management material-readiness failure as worker laziness.', 'Bẫy đổ lỗi cho công nhân lười biếng: Công nhân muốn làm nhưng không có phôi và dụng cụ; phạt họ không hề giải quyết được nút thắt chuẩn bị vật tư trước ca.')">A. Lập biên bản kỷ luật 12 công nhân vì cố tình đi loanh quanh giả vờ bận rộn trong giờ làm việc thay vì đứng yên tại vị trí máy</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0202-8', 'Trap: Extending shift overtime merely pays 1.5x wage rates to absorb upstream Waiting waste without removing its root cause.', 'Bẫy dùng tăng ca che giấu lãng phí chờ đợi: Trả lương tăng ca để bù giờ mất buổi sáng vừa đốt thêm quỹ lương vừa làm công nhân kiệt sức mà nguyên nhân gốc vẫn y nguyên.')">B. Kéo dài thời gian tăng ca thêm 2 giờ mỗi tối để bù đắp phần sản lượng hụt trong giờ đầu ca sáng mà không cần sửa khâu cấp phát vật tư</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0202-8', 'Trap: Replacing experienced machinists while keeping broken material/tool staging will cause the exact same Waiting delay for every new hire.', 'Bẫy thay người mà giữ nguyên quy trình hỏng: Dù tuyển 12 thợ giỏi nhất thế giới về mà vẫn thiếu phôi, thiếu thước cặp và bản vẽ thì năng suất giờ đầu vẫn bằng 0.')">C. Yêu cầu phòng Nhân sự tuyển thay thế toàn bộ tổ cơ khí hiện tại bằng đội ngũ thợ mới có ý thức chủ động tự tìm kiếm dụng cụ nhanh hơn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-lp0202-8', 'Correct! Alan Leduc shares from his own supervision experience that productivity correlates directly with the supervisor ensuring right materials and tools are ready — separating being busy from looking busy.', 'Chính xác! Alan Leduc rút ra từ kinh nghiệm giám sát thực tế: trách nhiệm của quản lý là đảm bảo đúng vật tư, công cụ và bản vẽ sẵn sàng trước ca để biến &ldquo;trông bận rộn&rdquo; thành &ldquo;làm việc thực chất&rdquo;.')">D. Trách nhiệm thuộc hệ thống quản lý/giám sát: phải chuẩn bị sẵn bộ vật tư, dụng cụ và bản vẽ trước ca để xóa lãng phí Chờ đợi (Waiting)</button>
+      </div>
+      <div id="fb-lp0202-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Tinh Hoa MUDA 8W &amp; TIMWOODS</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem phân tích chuẩn Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">8 chữ cái TIMWOODS đại diện cho những lãng phí nào?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>T</strong>ransportation, <strong>I</strong>nventory, <strong>M</strong>otion, <strong>W</strong>aiting, <strong>O</strong>ver-Production, <strong>O</strong>ver-Processing, <strong>D</strong>efects và <strong>S</strong>kills (Lãng phí thứ 8: Tiềm năng con người).</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">3 loại Tồn kho (Inventory) &amp; tác hại lớn nhất của nó?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Gồm <strong>WIP</strong> (đang xử lý), <strong>Buffer Stock</strong> (chống biến động quy trình/giao hàng) và <strong>Safety Stock</strong> (bảo hiểm hết hàng). Tác hại tồi tệ nhất: <strong>che giấu mọi lãng phí khác</strong>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Tại sao băng chuyền tự động vẫn là lãng phí Transportation?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Vận chuyển được theo dõi bằng <strong>Trọng lượng &times; Khoảng cách</strong>; băng chuyền tự động dù không người trông coi vẫn không tạo giá trị và tốn chi phí bảo trì, chăm sóc, điện năng, mặt bằng.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Lãng phí nào là &ldquo;Mother of all Wastes&rdquo; &amp; phép thử Over-Processing?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>Over-Production</strong> là &ldquo;Mẹ của mọi Lãng phí&rdquo; vì bao trùm và che đậy mọi lãng phí khác. Phép thử <strong>Over-Processing</strong>: Khách có trả tiền nếu được chọn không? (Thử ngừng gửi báo cáo tháng!).</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Tại sao tranh luận về Skills là lãng phí thứ 8 lại đặc biệt?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Phe phản biện chỉ ra <strong>Skills không hiện trên Process Map</strong>. Tuy nhiên Alan Leduc nhấn mạnh: không huy động trí tuệ tuyến đầu là thất bại quản lý, thiếu tôn trọng con người và bỏ rơi tiền trên bàn!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước kích hoạt cuộc kiểm toán MUDA 8W (TIMWOODS) từ xưởng tới phòng điều hành</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1: Phân Tách 3 Tầng Tồn Kho &amp; Tính Chi Phí Cơ Hội Lãi Vay:</strong> Yêu cầu kho và tài chính bóc tách tổng tồn kho thành 3 giỏ (WIP &ndash; Buffer Stock &ndash; Safety Stock), tính chính xác tiền lãi vay đang bị giam giữ và lập lộ trình hạ mực tồn kho bằng thẻ Kanban.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2: Chạy Phép Thử Ngừng Báo Cáo Thừa &amp; Soát Vòng Ký Duyệt Văn Phòng:</strong> Lập danh sách mọi báo cáo định kỳ, chuỗi email CC và chữ ký duyệt đơn mua hàng không tạo giá trị cho khách; tạm ngừng gửi thử các báo cáo ít dùng để cắt triệt để Over-Processing.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3: Mở Phiên Lắng Nghe Tuyến Đầu Khai Phóng Lãng Phí Thứ 8 (Skills):</strong> Dành 30 phút trực tiếp tại Gemba hỏi nhân viên vận hành về điểm khiến họ mệt mỏi (Motion) hoặc phải chờ vật tư/dụng cụ (Waiting) nhiều nhất để chuyển ngay thành hành động cải tiến.</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

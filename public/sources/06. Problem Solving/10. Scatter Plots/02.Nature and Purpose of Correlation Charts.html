@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 02: Bản Chất &amp; Mục Đích Biểu Đồ Tương Quan (Correlation Charts) — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 940px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .math-card {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 20px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.25);
+  }
+  .math-card .title {
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--emerald-mint);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .math-equation {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-family: 'Cambria Math', Georgia, serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 8px 0 14px;
+    line-height: 1.4;
+  }
+  .math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    padding: 0 8px;
+  }
+  .math-num {
+    border-bottom: 2px solid var(--emerald-mint);
+    padding-bottom: 4px;
+    color: #ffffff;
+    font-size: 1.12rem;
+  }
+  .math-den {
+    padding-top: 4px;
+    color: var(--emerald-mint);
+    font-size: 1.12rem;
+  }
+  .math-var { font-style: italic; color: #ffffff; }
+  .math-card .desc {
+    font-size: 0.92rem;
+    color: #d1fae5;
+    margin-top: 10px;
+    line-height: 1.6;
+    border-top: 1px dashed rgba(110,231,183,0.3);
+    padding-top: 10px;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+  .math-card .desc strong { color: #ffffff; }
+  .math-card .desc em { color: var(--emerald-mint); font-style: normal; font-weight: 600; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.94rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 14px 16px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.78rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table td .td-sub {
+    display: block;
+    color: var(--vi-green-2);
+    font-style: italic;
+    font-size: 0.84rem;
+    margin-top: 2px;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 18px 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+  }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.08rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.92rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) {
+    background: #f1f5f9;
+    border-color: var(--emerald);
+    color: var(--wood-dark);
+  }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard {
+    height: 220px;
+    perspective: 1000px;
+    cursor: pointer;
+  }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.12rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.94rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Six Sigma Problem Solving &bull; Scatter Plots &bull; Lesson 02</div>
+    <h1 class="hero-title">BÀI 02: BẢN CHẤT &amp; MỤC ĐÍCH BIỂU ĐỒ TƯƠNG QUAN</h1>
+    <div class="hero-title-en">02. Nature and Purpose of Correlation Charts</div>
+    <p class="hero-desc">Chứng minh khoa học phương trình cốt lõi <strong>Y = f(X)</strong> theo chuẩn Tiến sĩ Mikel J. Harry &mdash; từ kỷ luật đo ghép cặp từng chu kỳ <em>(Nhiệt độ hàn X &ndash; Độ bền kéo mối hàn Y)</em>, xây dựng <strong>Đường phù hợp nhất (Line of Best Fit &mdash; OLS)</strong> tối thiểu hóa tổng bình phương phần dư <code>SSE</code>, đến dự báo trực tiếp đầu ra từ điểm <code>Temp As Is</code> bằng hệ số <code>r</code>, <code>R&sup2;</code> và quy tắc cấm ngoại suy quá ngưỡng.</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE SUMMARY -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 &bull; TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Để Dữ Liệu Tự Lên Tiếng Dự Báo</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Chứng Minh Khoa Học Hàm Truyền Y = f(X):</strong> Biểu đồ Tương quan (<em>Correlation Chart / Scatter Plot</em>) đặt biến đầu ra chất lượng <strong>Y (CTQ)</strong> trên trục tung (như <em>Độ bền kéo mối hàn</em> hay <em>Chất lượng sơn</em>) và biến đầu vào quy trình <strong>X (CTP)</strong> trên trục hoành (như <em>Nhiệt độ hàn</em>) để xác nhận bằng chứng định lượng rằng X thực sự gắn kết với Y.</li>
+        <li><strong>Kỷ Luật Đo Ghép Cặp Từng Chu Kỳ (Strict Paired Data):</strong> Trong ví dụ bo mạch PCB kinh điển của Tiến sĩ Harry, ở mỗi chu kỳ hàn bảng mạch, ta phải đo đúng <strong>nhiệt độ hàn X<sub>i</sub></strong> và kéo đo <strong>độ bền mối hàn Y<sub>i</sub> tương ứng của chính bo mạch đó</strong> &mdash; trộn chéo hoặc ghép hai cột không cùng đơn vị vật lý sẽ phá hỏng hoàn toàn tương quan.</li>
+        <li><strong>Đường Phù Hợp Nhất (Line of Best Fit &mdash; OLS):</strong> Xuyên qua <em>Vùng bao liên kết (Envelope of Association)</em> là đường thẳng hồi quy tối thiểu hóa tổng bình phương khoảng cách thẳng đứng (<em>Residuals</em>) từ mọi điểm dữ liệu đến đường thẳng (<code>SSE = &Sigma;(y<sub>i</sub> &minus; &ycirc;<sub>i</sub>)&sup2; &rarr; min</code>).</li>
+        <li><strong>Công Cụ Dự Báo Khách Quan Thay Thế Kinh Nghiệm Cảm Tính:</strong> Từ mức cài đặt hiện hành <strong>Temp As Is</strong> trên trục X, chiếu thẳng lên <em>Line of Best Fit</em> rồi gióng ngang sang trục Y lập tức dự báo được độ bền kéo kỳ vọng. Như Tiến sĩ Harry tuyên bố: <em>&ldquo;Để dữ liệu tự dự đoán giúp tôi &mdash; ngay cả người mới vào nhà máy hôm qua cũng hiểu thấu quy trình ngay khi có dữ liệu!&rdquo;</em></li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight)</div>
+      <p class="pro-tip-desc">Hai sai lầm chí mạng khi dùng <em>Line of Best Fit</em> ngoài nhà máy là: (1) <strong>Ngoại suy liều lĩnh (Blind Extrapolation)</strong> &mdash; thấy độ bền kéo tăng theo nhiệt độ trong vùng <code>220&ndash;255&deg;C</code> liền tính kéo lên <code>360&deg;C</code> khiến cháy hỏng bo mạch; và (2) <strong>Nhầm lẫn giữa <code>r</code> và <code>R&sup2;</code></strong> &mdash; thấy <code>r = 0,70</code> tưởng X giải thích được 70% biến thiên Y trong khi thực tế <code>R&sup2; = 49%</code>, tức vẫn còn tới <strong>51% biến thiên</strong> đang nằm ở các biến X khác chưa được khám phá!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">Ba Cột Trụ Định Lượng Của Một Biểu Đồ Tương Quan Chuẩn MBB</h3>
+    <div class="grid-3">
+      <div class="trait-card">
+        <span class="trait-badge">PILLAR A &bull; DIRECTION &amp; r</span>
+        <h4 class="trait-title">Độ Chặt &amp; Chiều Tương Quan (r)</h4>
+        <p class="trait-desc">Hệ số Pearson <code>r &isin; [&minus;1, +1]</code> đo độ chặt tuyến tính: dấu cho biết chiều đồng biến/nghịch biến, độ lớn <code>|r|</code> càng gần 1 thì vùng bao càng mảnh và dự báo càng chính xác.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">PILLAR B &bull; EXPLAINED R&sup2;</span>
+        <h4 class="trait-title">Tỷ Trọng Giải Thích (R&sup2;)</h4>
+        <p class="trait-desc">Hệ số xác định <code>R&sup2; = r&sup2;</code> cho biết bao nhiêu % phương sai của Y được X giải thích tuyến tính; phần dư <code>(1 &minus; R&sup2;)</code> cảnh báo còn bao nhiêu % biến thiên thuộc về các biến X ẩn khác.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">PILLAR C &bull; OLS FORECAST</span>
+        <h4 class="trait-title">Đường Hồi Quy Dự Báo (&ycirc;)</h4>
+        <p class="trait-desc">Phương trình <code>&ycirc; = b<sub>0</sub> + b<sub>1</sub>X</code> cho phép tính ngay sản lượng/độ bền dự kiến tại <em>Temp As Is</em> và mô phỏng điểm cài đặt mục tiêu nằm trong vùng dữ liệu đã kiểm chứng.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: PURE MATH, SVG, R/R2 MATRIX & TOOL RECIPE -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; PHƯƠNG TRÌNH OLS, ĐỒ THỊ SLIDE 2 &amp; THANG ĐO TƯƠNG QUAN</span>
+    <h2 class="section-heading">Toán Học Đường Phù Hợp Nhất (OLS) &amp; Hệ Số Tương Quan r / R&sup2;</h2>
+    <div class="section-subheading">Định lượng hóa hoàn chỉnh mô hình Nhiệt độ hàn (X) &rarr; Độ bền kéo mối hàn (Y) của Dr. Mikel J. Harry</div>
+
+    <div class="math-card">
+      <div class="title">Bộ Phương Trình Tương Quan Tuyến Tính &amp; Bình Phương Tối Thiểu (Pearson r, R&sup2; &amp; OLS Line of Best Fit)</div>
+      <div class="math-equation">
+        <span class="math-var">&ycirc;</span> = <span class="math-var">b</span><sub>0</sub> + <span class="math-var">b</span><sub>1</sub><span class="math-var">X</span>,
+        <span style="margin-left:10px;"><span class="math-var">b</span><sub>1</sub> = <span class="math-var">r</span> &middot;
+        <div class="math-frac">
+          <span class="math-num"><span class="math-var">s<sub>Y</sub></span></span>
+          <span class="math-den"><span class="math-var">s<sub>X</sub></span></span>
+        </div>,</span>
+        <span style="margin-left:8px;"><span class="math-var">b</span><sub>0</sub> = <span class="math-var">&#563;</span> &minus; <span class="math-var">b</span><sub>1</sub><span class="math-var">x&#772;</span></span>
+        <span style="margin:0 12px; color:var(--emerald-mint);">|</span>
+        <span class="math-var">SSE</span> = &Sigma;(<span class="math-var">y<sub>i</sub></span> &minus; <span class="math-var">&ycirc;<sub>i</sub></span>)<sup>2</sup> &rarr; min
+      </div>
+      <div class="desc">
+        Trong đó: <strong>e<sub>i</sub> = y<sub>i</sub> &minus; &ycirc;<sub>i</sub></strong> là phần dư thẳng đứng (<em>Vertical Residual</em>) từ điểm dữ liệu thứ <em>i</em> tới đường phù hợp nhất; phương pháp Bình phương tối thiểu (<em>Ordinary Least Squares &mdash; OLS</em>) bình phương mọi phần dư để sai số dương và âm không tự triệt tiêu nhau (luôn bảo đảm <code>&Sigma;e<sub>i</sub> = 0</code>) và tìm đúng đường làm <strong>SSE</strong> đạt cực tiểu; <strong>R&sup2; = r&sup2;</strong> là tỷ trọng biến thiên Y được giải thích.<br>
+        <strong>Ví dụ bấm số trên dây chuyền hàn bo mạch PCB (Slide 2):</strong> Cho 50 bo mạch ghép cặp có <em>x&#772; = 240&deg;C</em> (<em>s<sub>X</sub> = 10&deg;C</em>), <em>&#563; = 45,0 N</em> (<em>s<sub>Y</sub> = 6,0 N</em>) và <strong>r = +0,85</strong> (<strong>R&sup2; = 72,25%</strong>). Tính hệ số góc: <em>b<sub>1</sub> = 0,85 &times; (6,0 / 10,0) = 0,51 N/&deg;C</em>; tung độ gốc: <em>b<sub>0</sub> = 45,0 &minus; 0,51 &times; 240 = &minus;77,4 N</em> &rArr; <strong>&ycirc; = &minus;77,4 + 0,51X</strong>. Tại mức hiện tại <strong>Temp As Is = 230&deg;C</strong>, độ bền kéo dự báo chỉ đạt <strong>&ycirc; = &minus;77,4 + 0,51(230) = 39,9 N</strong> (thấp hơn ngưỡng LSL 42 N!). Dịch mục tiêu trong dải an toàn lên <strong>245&deg;C</strong> kéo độ bền lên <strong>47,55 N</strong>!
+      </div>
+    </div>
+
+    <p>Hình trực quan kép dưới đây tái hiện chính xác <strong>Slide 2 của Tiến sĩ Mikel J. Harry</strong> bên trái (trục <em>X: Temp</em>, trục <em>Y: Pull Strength</em>, vùng bao màu đỏ, đường phù hợp nhất màu xanh lục bảo kèm đoạn phần dư <code>e<sub>i</sub></code> và mũi tên chiếu <strong>Temp As Is &rarr; 39,9 N</strong>), đối chiếu bên phải với thang độ chặt của <code>r</code> và <code>R&sup2;</code>:</p>
+
+    <!-- CUSTOM INLINE SVG: LEFT = SLIDE 2 SOLDER JOINT PULL STRENGTH CORRELATION CHART | RIGHT = CORRELATION STRENGTH SCALE -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Biểu Đồ Tương Quan Chuẩn Slide 2 (Temp As Is &rarr; Pull Strength) &amp; Phổ Độ Chặt Hệ Số r / R&sup2;
+      </div>
+      <svg viewBox="0 0 980 400" width="100%" style="min-width:740px; display:block; margin:0 auto;" role="img" aria-label="Solder Joint Pull Strength vs Temperature Line of Best Fit and Correlation Strength Comparison">
+        <!-- LEFT PANEL: SLIDE 2 CORRELATION CHART (x: 14..596) -->
+        <rect x="14" y="14" width="582" height="372" rx="10" fill="#022c22" stroke="#34d399" stroke-width="1.5"/>
+        <text x="305" y="37" fill="#fef08a" font-size="11.5" font-weight="800" text-anchor="middle">BIỂU ĐỒ TƯƠNG QUAN SLIDE 2: PULL STRENGTH = f(TEMP)</text>
+
+        <!-- Axes: x=76..554 (Temp 215..265 => 50C across 478px => 9.56px/C), y=58..318 (Pull Strength 30..58N => 28N across 260px => 9.286px/N) -->
+        <line x1="76" y1="318" x2="554" y2="318" stroke="#34d399" stroke-width="1.6"/>
+        <line x1="76" y1="58" x2="76" y2="318" stroke="#34d399" stroke-width="1.6"/>
+
+        <!-- Y ticks: 35N(271.6), 42N LSL(206.6), 45N(178.7), 50N(132.3), 55N(85.9) -->
+        <text x="68" y="275" fill="#d1fae5" font-size="9" text-anchor="end">35 N</text>
+        <text x="68" y="210" fill="#fca5a5" font-size="9" font-weight="800" text-anchor="end">LSL 42</text>
+        <text x="68" y="182" fill="#d1fae5" font-size="9" text-anchor="end">45 N</text>
+        <text x="68" y="136" fill="#d1fae5" font-size="9" text-anchor="end">50 N</text>
+        <text x="68" y="89" fill="#d1fae5" font-size="9" text-anchor="end">55 N</text>
+        <text x="26" y="188" fill="#6ee7b7" font-size="10" font-weight="800" text-anchor="middle" transform="rotate(-90 26 188)">Y: Pull Strength (Độ bền kéo, N)</text>
+
+        <!-- LSL line -->
+        <line x1="76" y1="206.6" x2="554" y2="206.6" stroke="#ef4444" stroke-width="1" stroke-dasharray="4,4" opacity="0.65"/>
+
+        <!-- X ticks: 220(123.8), 230(219.4), 240(315.0), 245(362.8), 250(410.6), 260(506.2) -->
+        <text x="124" y="334" fill="#a7f3d0" font-size="9" text-anchor="middle">220&deg;C</text>
+        <text x="219" y="334" fill="#fca5a5" font-size="9.5" font-weight="800" text-anchor="middle">230&deg;C</text>
+        <text x="315" y="334" fill="#a7f3d0" font-size="9" text-anchor="middle">240&deg;C</text>
+        <text x="363" y="334" fill="#6ee7b7" font-size="9.5" font-weight="800" text-anchor="middle">245&deg;C</text>
+        <text x="411" y="334" fill="#a7f3d0" font-size="9" text-anchor="middle">250&deg;C</text>
+        <text x="506" y="334" fill="#a7f3d0" font-size="9" text-anchor="middle">260&deg;C</text>
+        <text x="315" y="352" fill="#6ee7b7" font-size="10" font-weight="800" text-anchor="middle">X: Soldering Temperature (Nhiệt độ hàn, &deg;C)</text>
+
+        <!-- Red Envelope of Association (matching Slide 2) -->
+        <ellipse cx="315" cy="179" rx="220" ry="42" transform="rotate(-26 315 179)" fill="rgba(239,68,68,0.10)" stroke="#ef4444" stroke-width="2.2"/>
+
+        <!-- Line of Best Fit: y_hat = -77.4 + 0.51X
+             At X=218: y_hat=33.78 -> (104.7, 282.9)
+             At X=230: y_hat=39.90 -> (219.4, 226.1)
+             At X=245: y_hat=47.55 -> (362.8, 155.0)
+             At X=262: y_hat=56.22 -> (525.3, 74.5) -->
+        <line x1="105" y1="283" x2="525" y2="75" stroke="#10b981" stroke-width="3.2"/>
+        <text x="478" y="68" fill="#6ee7b7" font-size="10" font-weight="800" text-anchor="middle">Line of Best Fit</text>
+        <text x="484" y="83" fill="#fef08a" font-size="9" font-weight="700" text-anchor="middle">&ycirc; = &minus;77,4 + 0,51X</text>
+
+        <!-- Residual bars e_i on 3 sample points -->
+        <line x1="276" y1="168" x2="276" y2="198" stroke="#38bdf8" stroke-width="1.6" stroke-dasharray="3,2"/>
+        <line x1="334" y1="196" x2="334" y2="169" stroke="#38bdf8" stroke-width="1.6" stroke-dasharray="3,2"/>
+        <line x1="428" y1="102" x2="428" y2="123" stroke="#38bdf8" stroke-width="1.6" stroke-dasharray="3,2"/>
+        <text x="292" y="177" fill="#7dd3fc" font-size="8.5" font-weight="700">e_i</text>
+
+        <!-- Scatter dots -->
+        <circle cx="136" cy="274" r="3.4" fill="#fde68a"/><circle cx="154" cy="252" r="3.4" fill="#fde68a"/>
+        <circle cx="168" cy="264" r="3.4" fill="#fde68a"/><circle cx="188" cy="236" r="3.4" fill="#fde68a"/>
+        <circle cx="204" cy="246" r="3.4" fill="#fde68a"/><circle cx="238" cy="204" r="3.4" fill="#fde68a"/>
+        <circle cx="256" cy="218" r="3.4" fill="#fde68a"/><circle cx="276" cy="168" r="3.8" fill="#38bdf8"/>
+        <circle cx="294" cy="202" r="3.4" fill="#fde68a"/><circle cx="315" cy="176" r="3.4" fill="#fde68a"/>
+        <circle cx="334" cy="196" r="3.8" fill="#38bdf8"/><circle cx="352" cy="150" r="3.4" fill="#fde68a"/>
+        <circle cx="384" cy="164" r="3.4" fill="#fde68a"/><circle cx="402" cy="128" r="3.4" fill="#fde68a"/>
+        <circle cx="428" cy="102" r="3.8" fill="#38bdf8"/><circle cx="452" cy="126" r="3.4" fill="#fde68a"/>
+        <circle cx="472" cy="96" r="3.4" fill="#fde68a"/><circle cx="496" cy="102" r="3.4" fill="#fde68a"/>
+
+        <!-- Red Projection Arrow: Temp As Is = 230C -> 39.9N (matching Slide 2 red arrows!) -->
+        <line x1="219.4" y1="318" x2="219.4" y2="232" stroke="#ef4444" stroke-width="2.6"/>
+        <polygon points="219.4,226 214.4,235 224.4,235" fill="#ef4444"/>
+        <line x1="219.4" y1="226.1" x2="82" y2="226.1" stroke="#ef4444" stroke-width="2.6"/>
+        <polygon points="76,226.1 85,221.1 85,231.1" fill="#ef4444"/>
+        <circle cx="219.4" cy="226.1" r="4.8" fill="#ef4444" stroke="#fef08a" stroke-width="1.5"/>
+        <text x="219" y="308" fill="#fca5a5" font-size="8.8" font-weight="800" text-anchor="middle">Temp As Is</text>
+        <text x="148" y="241" fill="#fecaca" font-size="9" font-weight="800" text-anchor="middle">&ycirc; = 39,9 N (&lt; LSL!)</text>
+
+        <!-- Emerald Target Projection: Temp Target = 245C -> 47.55N -->
+        <line x1="362.8" y1="318" x2="362.8" y2="155" stroke="#10b981" stroke-width="1.8" stroke-dasharray="5,3"/>
+        <line x1="362.8" y1="155" x2="76" y2="155" stroke="#10b981" stroke-width="1.8" stroke-dasharray="5,3"/>
+        <circle cx="362.8" cy="155" r="4.8" fill="#10b981" stroke="#fef08a" stroke-width="1.5"/>
+        <text x="148" y="148" fill="#6ee7b7" font-size="9" font-weight="800" text-anchor="middle">Mục tiêu: 47,55 N</text>
+
+        <rect x="30" y="359" width="548" height="20" rx="4" fill="#064e3b"/>
+        <text x="304" y="373" fill="#ecfdf5" font-size="9" font-weight="700" text-anchor="middle">r = +0,85 &bull; R&sup2; = 72,25% &bull; SSE = &Sigma;(y_i &minus; &ycirc;_i)&sup2; đạt cực tiểu &bull; Dự báo trực diện trong dải [220&ndash;260&deg;C]</text>
+
+        <!-- RIGHT PANEL: 3 CORRELATION STRENGTH LEVELS (x: 610..966) -->
+        <rect x="610" y="14" width="356" height="372" rx="10" fill="#064e3b" stroke="#fbbf24" stroke-width="1.6"/>
+        <text x="788" y="37" fill="#fef08a" font-size="11.5" font-weight="800" text-anchor="middle">SO SÁNH ĐỘ CHẶT VÙNG BAO (r &amp; R&sup2;)</text>
+
+        <!-- Box 1: Strong r = +0.92 -->
+        <rect x="626" y="50" width="324" height="100" rx="7" fill="#022c22" stroke="#10b981" stroke-width="1.3"/>
+        <text x="788" y="67" fill="#6ee7b7" font-size="10" font-weight="800" text-anchor="middle">1. TƯƠNG QUAN MẠNH (r = +0,92 &bull; R&sup2; = 84,6%)</text>
+        <line x1="658" y1="130" x2="914" y2="82" stroke="#10b981" stroke-width="2.2"/>
+        <ellipse cx="786" cy="106" rx="122" ry="12" transform="rotate(-10.5 786 106)" fill="rgba(16,185,129,0.16)" stroke="#34d399" stroke-width="1.1"/>
+        <circle cx="688" cy="126" r="2.8" fill="#fef08a"/><circle cx="722" cy="116" r="2.8" fill="#fef08a"/><circle cx="758" cy="112" r="2.8" fill="#fef08a"/>
+        <circle cx="792" cy="103" r="2.8" fill="#fef08a"/><circle cx="834" cy="99" r="2.8" fill="#fef08a"/><circle cx="876" cy="87" r="2.8" fill="#fef08a"/>
+        <text x="788" y="142" fill="#d1fae5" font-size="8.6" text-anchor="middle">Vùng bao mảnh, sai số phần dư nhỏ &rarr; Dự báo chính xác cao</text>
+
+        <!-- Box 2: Moderate r = +0.55 -->
+        <rect x="626" y="162" width="324" height="100" rx="7" fill="#022c22" stroke="#fbbf24" stroke-width="1.3"/>
+        <text x="788" y="179" fill="#fef08a" font-size="10" font-weight="800" text-anchor="middle">2. TRUNG BÌNH (r = +0,55 &bull; R&sup2; = 30,3%)</text>
+        <line x1="658" y1="234" x2="914" y2="202" stroke="#fbbf24" stroke-width="2" stroke-dasharray="4,3"/>
+        <ellipse cx="786" cy="218" rx="116" ry="26" transform="rotate(-7 786 218)" fill="rgba(251,191,36,0.12)" stroke="#fbbf24" stroke-width="1.1"/>
+        <circle cx="696" cy="212" r="2.8" fill="#fde68a"/><circle cx="718" cy="240" r="2.8" fill="#fde68a"/><circle cx="756" cy="202" r="2.8" fill="#fde68a"/>
+        <circle cx="794" cy="238" r="2.8" fill="#fde68a"/><circle cx="840" cy="196" r="2.8" fill="#fde68a"/><circle cx="878" cy="224" r="2.8" fill="#fde68a"/>
+        <text x="788" y="254" fill="#fde68a" font-size="8.6" text-anchor="middle">69,7% biến thiên còn ẩn &rarr; Phải tìm thêm các biến X khác!</text>
+
+        <!-- Box 3: Zero r = 0.02 -->
+        <rect x="626" y="274" width="324" height="100" rx="7" fill="#022c22" stroke="#ef4444" stroke-width="1.3"/>
+        <text x="788" y="291" fill="#fca5a5" font-size="10" font-weight="800" text-anchor="middle">3. KHÔNG TƯƠNG QUAN TUYẾN TÍNH (r &approx; 0 &bull; R&sup2; &approx; 0%)</text>
+        <line x1="658" y1="328" x2="914" y2="328" stroke="#ef4444" stroke-width="1.8" stroke-dasharray="4,3"/>
+        <circle cx="696" cy="310" r="2.8" fill="#fca5a5"/><circle cx="722" cy="346" r="2.8" fill="#fca5a5"/><circle cx="758" cy="318" r="2.8" fill="#fca5a5"/>
+        <circle cx="784" cy="348" r="2.8" fill="#fca5a5"/><circle cx="820" cy="306" r="2.8" fill="#fca5a5"/><circle cx="852" cy="342" r="2.8" fill="#fca5a5"/><circle cx="882" cy="316" r="2.8" fill="#fca5a5"/>
+        <text x="788" y="366" fill="#fecaca" font-size="8.6" text-anchor="middle">Đám mây phân tán tròn đều &rarr; Không thể dự báo tuyến tính Y từ X</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Thang Diễn Giải Hệ Số r &amp; R&sup2; Chuẩn Công Nghiệp Master Black Belt</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Khoảng Giá Trị |r|<span class="th-vi">Correlation Magnitude</span></th>
+            <th>Tỷ Trọng Giải Thích R&sup2;<span class="th-vi">Variance Explained</span></th>
+            <th>Nhiễu Còn Lại (1 &minus; R&sup2;)<span class="th-vi">Unexplained Variation</span></th>
+            <th>Kết Luận Kỹ Thuật &amp; Khả Năng Dự Báo<span class="th-vi">Engineering Predictive Verdict</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>|r| &ge; 0,85</strong><span class="td-sub">Rất mạnh (Very Strong)</span></td>
+            <td><strong>&ge; 72,3%</strong></td>
+            <td>&le; 27,7%</td>
+            <td>Vùng bao rất mảnh; biến X là đòn bẩy Vital Few, có thể dùng <code>&ycirc; = b<sub>0</sub> + b<sub>1</sub>X</code> dự báo chính xác trong dải đã đo.</td>
+          </tr>
+          <tr>
+            <td><strong>0,70 &le; |r| &lt; 0,85</strong><span class="td-sub">Mạnh (Strong)</span></td>
+            <td><strong>49,0% &ndash; 72,2%</strong></td>
+            <td>27,8% &ndash; 51,0%</td>
+            <td>Tương quan hữu ích cho kiểm soát quy trình; vẫn cần theo dõi thêm 1&ndash;2 biến phụ trợ để siết chặt độ chính xác.</td>
+          </tr>
+          <tr>
+            <td><strong>0,40 &le; |r| &lt; 0,70</strong><span class="td-sub">Trung bình (Moderate)</span></td>
+            <td><strong>16,0% &ndash; 48,9%</strong></td>
+            <td>51,1% &ndash; 84,0%</td>
+            <td>X có ảnh hưởng một phần nhưng phần lớn biến thiên Y vẫn do biến X khác chi phối; <strong>chưa đủ cơ sở khóa dự án!</strong></td>
+          </tr>
+          <tr>
+            <td><strong>|r| &lt; 0,40</strong><span class="td-sub">Yếu / Bằng 0 (Weak / None)</span></td>
+            <td><strong>&lt; 16,0%</strong></td>
+            <td>&gt; 84,0%</td>
+            <td>Hầu như không có quan hệ tuyến tính; nhưng trước khi loại biến X phải kiểm tra quan hệ <strong>phi tuyến (Đường cong móc câu)</strong> và <strong>Range Restriction</strong>!</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Black Belt Tool Recipe: Tính Nhanh r, R&sup2;, OLS &amp; Dự Báo (Excel / Minitab)</div>
+      <p><strong>1. Trên Microsoft Excel (5 hàm cốt tử cho Correlation Chart):</strong> Với cột A là <code>Temp_X</code> (<code>A2:A51</code>) và cột B là <code>Pull_Y</code> (<code>B2:B51</code>): tính tương quan <code>=CORREL($A$2:$A$51,$B$2:$B$51)</code>; hệ số xác định <code>=RSQ($B$2:$B$51,$A$2:$A$51)</code>; hệ số góc <code>=SLOPE($B$2:$B$51,$A$2:$A$51)</code>; tung độ gốc <code>=INTERCEPT($B$2:$B$51,$A$2:$A$51)</code>; dự báo trực tiếp tại 245&deg;C bằng <code>=FORECAST.LINEAR(245,$B$2:$B$51,$A$2:$A$51)</code>. (Chú ý: hàm <code>RSQ</code>, <code>SLOPE</code>, <code>INTERCEPT</code> luôn đặt <strong>known_y</strong> đứng trước <strong>known_x</strong>!).</p>
+      <p><strong>2. Trên Minitab (Fitted Line Plot &amp; Kiểm định p-value):</strong> Vào <code>Stat &gt; Basic Statistics &gt; Correlation</code> để lấy ma trận <code>r</code> và <code>p-value</code>; sau đó vào <code>Stat &gt; Regression &gt; Fitted Line Plot</code> (chọn <code>Linear</code>) để hiển thị ngay đường phù hợp nhất kèm phương trình, <code>R-Sq</code>, <code>R-Sq(adj)</code> và sai số chuẩn <code>S</code>. Luôn kiểm tra biểu đồ phần dư (<em>Residual Plots</em>) để bảo đảm phần dư rải ngẫu nhiên không có dạng cong.</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY HIỆN TRƯỜNG &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Đánh Bại Kinh Nghiệm Cảm Tính Trên Lò Hàn Bo Mạch PCB: 205.200 USD/Năm Hard Savings</h2>
+    <div class="section-subheading">Khi một Black Belt &ldquo;mới nhận việc hôm qua&rdquo; dùng dữ liệu ghép cặp đánh thắng định kiến 15 năm tại hiện trường</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Nhà máy lắp ráp điện tử EMS &mdash; Lỗi đứt mối hàn chân linh kiện (Pull Strength &lt; 42 N)</h4>
+      <p><strong>Xung đột tại hiện trường:</strong> Dây chuyền SMT sản xuất <strong>120.000 bo mạch/năm</strong> gặp tỷ lệ đứt mối hàn <strong>4,2%</strong> (5.040 bo/năm &times; 45 USD phế phẩm/sửa chữa = <strong>226.800 USD/năm COPQ</strong>). Nhóm giám sát lâu năm khẳng định theo kinh nghiệm 15 năm rằng nguyên nhân là &ldquo;nhựa thông (flux) của nhà cung cấp mới kém chất lượng&rdquo; và đòi đổi nhà cung cấp đắt hơn 18%.</p>
+      <p><strong>Để dữ liệu tự lên tiếng (Slide 2 Protocol):</strong> Một Black Belt mới chuyển sang dây chuyền đã bỏ qua mọi phỏng đoán và chạy phép đo ghép cặp nghiêm ngặt trên 50 bo mạch liên tiếp: ghi chính xác đỉnh nhiệt độ lò hàn vùng 5 (<code>X</code>) bằng cảm biến gắn trực tiếp trên từng bo rồi mang chính bo đó đi kéo đo lực đứt (<code>Y</code>). Biểu đồ Tương quan lộ diện kết quả sắc nét: <strong>r = +0,85</strong> (<code>R&sup2; = 72,25%</code>, <code>p &lt; 0,001</code>) với đường phù hợp nhất <code>&ycirc; = &minus;77,4 + 0,51X</code>. Khi chiếu cài đặt hiện hành <strong>Temp As Is = 230&deg;C</strong> lên đường hồi quy, lực kéo dự báo chỉ đạt <strong>39,9 N</strong> &mdash; rơi thẳng xuống dưới ngưỡng LSL 42 N!</p>
+      <p><strong>Kết quả kiểm toán tài chính:</strong> Thay vì đổi nhà cung cấp nhựa thông đắt đỏ, nhóm chỉ điều chỉnh nhiệt độ vùng 5 trong vùng kiểm chứng an toàn từ <code>230&deg;C</code> lên <code>245&deg;C</code> (kéo độ bền dự báo lên <strong>47,55 N</strong>). Tỷ lệ lỗi mối hàn lập tức rơi từ <strong>4,2% xuống 0,4%</strong>, cắt giảm <code>120.000 &times; 3,8% = 4.560 bo lỗi/năm</code> &times; 45 USD &rArr; <strong>205.200 USD/năm Hard Savings</strong> mà không tốn một đồng mua vật tư đắt hơn!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Tư Duy Đoán Mò &amp; Lạm Dụng Hồi Quy</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Ghép bừa cột nhiệt độ của Ca 1 với cột độ bền kéo của Ca 2 rồi kết luận sai rằng nhiệt độ không liên quan đến độ bền mối hàn.</li>
+          <li>Dùng đường thẳng hồi quy ngoại suy bừa bãi ra xa khỏi dải dữ liệu đã đo (như suy nhiệt độ hàn lên 360&deg;C gây cháy hỏng linh kiện).</li>
+          <li>Thấy <code>p &lt; 0,05</code> dù <code>R&sup2; = 20%</code> đã vội đóng dự án, bỏ mặc 80% biến động còn lại đang tiếp tục sinh phế phẩm hàng ngày.</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Chuẩn Mực Correlation Chart Của Master Black Belt</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Tuân thủ tuyệt đối kỷ luật <strong>dữ liệu ghép cặp (Paired Observations)</strong>: mỗi cặp (X<sub>i</sub>, Y<sub>i</sub>) bắt buộc đo trên cùng 1 sản phẩm/chu kỳ.</li>
+          <li>Chỉ dùng đường <em>Line of Best Fit</em> để nội suy và tối ưu bên trong dải X đã được kiểm chứng an toàn về vật lý quy trình.</li>
+          <li>Đánh giá đồng thời cả 3 chỉ số: ý nghĩa thống kê (<code>p &lt; 0,05</code>), ý nghĩa thực tiễn (<code>R&sup2;</code> đủ lớn) và phân tích phần dư <code>e<sub>i</sub></code>.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định năng lực thiết lập OLS Line of Best Fit, tính dự báo Temp As Is, giải mã r/R&sup2;, SSE và chống ngoại suy</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Quy Ước Trục &amp; Tiêu Chuẩn Toán Học Của Đường Phù Hợp Nhất</span>
+      <div class="quiz-question">Câu 1: Theo chuẩn SSMI của Tiến sĩ Mikel J. Harry (Slide 2) và phương pháp Bình phương tối thiểu (OLS), quy ước trục và bản chất toán học của <em>Đường phù hợp nhất (Line of Best Fit)</em> trên Biểu đồ Tương quan là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sp02-1', 'Incorrect. X (independent input/CTP) goes on the horizontal axis and Y (dependent output/CTQ) goes on the vertical axis; connecting only first and last points is NOT OLS.', 'Chưa chính xác. Bẫy đảo ngược hai trục X/Y và sai định nghĩa OLS: đường phù hợp nhất phải tối thiểu hóa tổng bình phương khoảng cách của MỌI điểm chứ không chỉ nối điểm đầu và điểm cuối.')">A. Đặt biến đầu vào X trên trục tung và đầu ra Y trên trục hoành; đường phù hợp nhất chỉ nối thẳng từ điểm đo đầu tiên đến điểm đo cuối cùng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sp02-1', 'Incorrect. Minimizing only the raw algebraic sum of residuals fails because positive and negative residuals cancel to zero for infinite wrong lines; OLS minimizes SQUARED vertical residuals.', 'Chưa chính xác. Nếu chỉ tối thiểu hóa tổng đại số không bình phương thì sai số âm và dương tự triệt tiêu về 0 ở vô số đường sai; OLS bắt buộc tối thiểu hóa tổng BÌNH PHƯƠNG phần dư.')">B. Đặt đầu ra Y trên trục tung và đầu vào X trên trục hoành; đường phù hợp nhất tối thiểu hóa tổng đại số chưa bình phương của mọi khoảng cách</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sp02-1', 'Incorrect. The Line of Best Fit does not need to pass through the origin (0, 0) nor maximize the spread of residuals; forcing zero intercept distorts process models like Pull Strength vs Temp.', 'Chưa chính xác. Đường phù hợp nhất không bắt buộc đi qua gốc tọa độ (0, 0) và càng không tối đa hóa phần dư; ép qua gốc tọa độ sẽ bóp méo hoàn toàn hàm vật lý của quy trình.')">C. Đặt đầu ra Y trên trục tung và đầu vào X trên trục hoành; đường phù hợp nhất bắt buộc đi qua gốc tọa độ (0, 0) và tối đa hóa độ rộng vùng bao</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-sp02-1', 'Correct! Y (dependent CTQ output) sits on the vertical axis, X (independent CTP input) on the horizontal axis, and the OLS Line of Best Fit minimizes the sum of squared vertical residuals SSE = Sum(y_i - y_hat_i)^2.', 'Chính xác! Trục tung là đầu ra Y (CTQ), trục hoành là đầu vào X (CTP), và Đường phù hợp nhất (OLS) tối thiểu hóa tổng bình phương các khoảng cách thẳng đứng (phần dư) từ mọi điểm tới đường thẳng.')">D. Đặt đầu ra Y trên trục tung và đầu vào X trên trục hoành; đường phù hợp nhất tối thiểu hóa tổng bình phương khoảng cách thẳng đứng từ mọi điểm</button>
+      </div>
+      <div id="fb-sp02-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Mục Đích Dự Báo Khách Quan &amp; Quy Tắc Đo Ghép Cặp</span>
+      <div class="quiz-question">Câu 2: Trong bài giảng về <em>Bản chất và Mục đích Biểu đồ Tương quan</em>, tại sao Tiến sĩ Mikel J. Harry nhấn mạnh: &ldquo;người mới nhận việc hôm qua vẫn có thể hiểu sâu và dự báo chính xác quy trình nhờ Scatter Plot&rdquo;?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sp02-2', 'Incorrect. Scatter plots never eliminate the need to collect empirical process measurements; they specifically depend on taking real paired (X_i, Y_i) data on the shop floor.', 'Chưa chính xác. Biểu đồ tương quan hoàn toàn không cho phép bỏ qua bước đo đạc hiện trường mà trái lại phụ thuộc tuyệt đối vào bộ dữ liệu ghép cặp thực đo từng chu kỳ.')">A. Vì biểu đồ tương quan giúp loại bỏ hoàn toàn bước thu thập dữ liệu hiện trường nhờ dùng sẵn hệ số tiêu chuẩn từ sách giáo khoa</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-sp02-2', 'Correct! Measuring paired (X_i, Y_i) on each cycle lets empirical data speak and predict Y from any setting like Temp As Is, replacing subjective guesswork and unverified tribal experience.', 'Chính xác! Thu thập dữ liệu ghép cặp (X_i, Y_i) theo từng chu kỳ cho phép dữ liệu khách quan tự dự báo Y từ mức cài đặt X (như Temp As Is), thay thế hoàn toàn sự đoán mò theo cảm tính cá nhân.')">B. Vì đo ghép cặp (X_i, Y_i) từng chu kỳ giúp dữ liệu khách quan tự dự báo đầu ra Y từ cài đặt X, thay thế hoàn toàn phỏng đoán cảm tính</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sp02-2', 'Incorrect. Correlation charts visualize and model bivariate relationships; they do not automatically reprogram PLC controllers or replace Process Owners.', 'Chưa chính xác. Biểu đồ tương quan là công cụ phân tích và dự báo hàm Y = f(X), không có chức năng tự động điều khiển máy PLC hay thay thế vai trò vận hành của Process Owner.')">C. Vì biểu đồ tương quan tự động kết nối điều khiển trực tiếp máy móc PLC trên chuyền mà không cần kỹ sư hay chủ quy trình phê duyệt</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sp02-2', 'Incorrect. A single scatter plot does not automatically prove absolute causation or eliminate all sources of variation simultaneously across a factory.', 'Chưa chính xác. Một biểu đồ phân tán chỉ lượng hóa mối liên kết thực nghiệm giữa một cặp X và Y chứ không tự động triệt tiêu mọi nguồn biến động khác trong toàn nhà máy.')">D. Vì chỉ cần vẽ một biểu đồ tương quan duy nhất là đủ chứng minh nhân quả tuyệt đối và triệt tiêu toàn bộ phế phẩm của mọi dây chuyền</button>
+      </div>
+      <div id="fb-sp02-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính Hệ Số Góc b<sub>1</sub>, Tung Độ Gốc b<sub>0</sub> &amp; Dự Báo Đầu Ra &ycirc;</span>
+      <div class="quiz-question">Câu 3: Trên quy trình hàn bo mạch PCB có trung bình nhiệt độ <code>x&#772; = 240&deg;C</code> (<code>s<sub>X</sub> = 10&deg;C</code>), trung bình độ bền kéo <code>&#563; = 45,0 N</code> (<code>s<sub>Y</sub> = 6,0 N</code>) và hệ số tương quan <code>r = +0,80</code>. Xác định hệ số góc <em>b<sub>1</sub></em>, tung độ gốc <em>b<sub>0</sub></em> của Đường phù hợp nhất và độ bền kéo dự báo <em>&ycirc;</em> tại cài đặt <code>X = 250&deg;C</code>?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sp02-3', 'Incorrect. Trap: Inverted the standard deviation ratio to s_X / s_Y (0.80 * 10/6 = 1.333) instead of the correct formula b_1 = r * (s_Y / s_X) = 0.80 * (6/10) = 0.48.', 'Chưa chính xác. Bẫy đảo ngược tỷ số độ lệch chuẩn thành s_X/s_Y (ra 1,333); công thức chuẩn phải là b_1 = r * (s_Y / s_X) = 0,80 * (6/10) = 0,48 N/độ C.')">A. Hệ số góc b_1 bằng 1,33 N/&deg;C; tung độ gốc b_0 bằng &minus;275,0 N và độ bền kéo dự báo tại 250&deg;C đạt 58,3 N</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sp02-3', 'Incorrect. Trap: Used Pearson r = 0.80 directly as the regression slope b_1 without scaling by (s_Y / s_X), inflating the forecast from 49.8 N to 53.0 N.', 'Chưa chính xác. Bẫy lấy thẳng hệ số r = 0,80 làm độ dốc b_1 mà quên nhân tỷ lệ đơn vị (s_Y / s_X) = 6/10 = 0,6, khiến dự báo vọt sai lên 53,0 N.')">B. Hệ số góc b_1 bằng 0,80 N/&deg;C; tung độ gốc b_0 bằng &minus;147,0 N và độ bền kéo dự báo tại 250&deg;C đạt 53,0 N</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-sp02-3', 'Correct! b_1 = 0.80 * (6.0 / 10.0) = 0.48 N/C; b_0 = 45.0 - 0.48 * 240 = -70.2 N; predicted strength at 250 C is y_hat = -70.2 + 0.48 * 250 = 49.8 N.', 'Chính xác! b_1 = 0,80 x (6,0 / 10,0) = 0,48 N/độ C; b_0 = 45,0 - 0,48 x 240 = -70,2 N; thay X = 250 vào được &ycirc; = -70,2 + 0,48 x 250 = 49,8 N.')">C. Hệ số góc b_1 bằng 0,48 N/&deg;C; tung độ gốc b_0 bằng &minus;70,2 N và độ bền kéo dự báo tại 250&deg;C đạt 49,8 N</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sp02-3', 'Incorrect. Trap: Substituted R-squared (0.64) instead of r (0.80) into b_1 = r * (s_Y / s_X), producing an underestimated slope 0.384 and forecast 48.84 N.', 'Chưa chính xác. Bẫy thay R&sup2; = 0,64 thay vì r = 0,80 vào công thức hệ số góc, làm độ dốc tụt sai xuống 0,384 và dự báo tụt còn 48,84 N.')">D. Hệ số góc b_1 bằng 0,384 N/&deg;C; tung độ gốc b_0 bằng &minus;47,16 N và độ bền kéo dự báo tại 250&deg;C đạt 48,84 N</button>
+      </div>
+      <div id="fb-sp02-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Phân Biệt r vs. R&sup2; &amp; Phần Biến Thiên Chưa Được Giải Thích</span>
+      <div class="quiz-question">Câu 4: Biểu đồ tương quan giữa nhiệt độ sấy sơn (X) và độ bám dính lớp phủ (Y) cho hệ số tương quan <strong>r = +0,70</strong>. Chính xác bao nhiêu phần trăm biến thiên của độ bám dính Y được giải thích tuyến tính bởi nhiệt độ sấy X, và bao nhiêu phần trăm biến thiên còn lại xuất phát từ các yếu tố khác hoặc nhiễu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-sp02-4', 'Correct! Coefficient of Determination R-squared = r^2 = 0.70^2 = 0.49 (49.0% explained linearly by X), leaving 1 - 0.49 = 51.0% unexplained variation driven by other X variables or noise.', 'Chính xác! Hệ số xác định R&sup2; = 0,70&sup2; = 0,49 (49,0% biến thiên Y được giải thích tuyến tính bởi X), nghĩa là vẫn còn tới 100% - 49% = 51,0% biến thiên do các biến X khác hoặc nhiễu.')">A. Giải thích được đúng 49,0% biến thiên của Y (R&sup2; = 0,70&sup2;) và còn lại tới 51,0% biến thiên xuất phát từ các yếu tố khác hoặc nhiễu</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sp02-4', 'Incorrect. Classic trap: Confusing Pearson r (0.70) with R-squared (0.49). You must square r to compute the proportion of variance explained.', 'Chưa chính xác. Cái bẫy phổ biến nhất của Black Belt: đọc thẳng r = 0,70 thành 70% phương sai được giải thích mà quên bình phương r lên thành R&sup2; = 49,0%.')">B. Giải thích được đúng 70,0% biến thiên của Y (theo đúng trị số r = 0,70) và chỉ còn lại 30,0% biến thiên xuất phát từ các yếu tố khác</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sp02-4', 'Incorrect. Trap: Taking square root of 0.70 (83.7%) goes in the reverse direction; R-squared squares r (0.70 * 0.70 = 49.0%), which is always smaller than |r|.', 'Chưa chính xác. Bẫy lấy căn bậc hai của 0,70 thành 83,7% thay vì bình phương 0,70&sup2; = 49,0%; vì |r| &lt; 1 nên R&sup2; luôn nhỏ hơn |r|.')">C. Giải thích được đúng 83,7% biến thiên của Y (lấy căn bậc hai của 0,70) và chỉ còn lại 16,3% biến thiên xuất phát từ các yếu tố khác</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sp02-4', 'Incorrect. Trap: Dividing r by 2 (35.0%) is mathematically invalid; explained variance equals r squared (0.70 * 0.70 = 49.0%), not r / 2.', 'Chưa chính xác. Bẫy chia đôi hệ số r thành 35,0% không có cơ sở toán học; công thức chuẩn của hệ số xác định là bình phương R&sup2; = r&sup2; = 49,0%.')">D. Giải thích được đúng 35,0% biến thiên của Y (chia đôi hệ số r = 0,70) và còn lại 65,0% biến thiên xuất phát từ các yếu tố khác hoặc nhiễu</button>
+      </div>
+      <div id="fb-sp02-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Kiểm Toán Phần Dư (Residuals) &amp; Tổng Bình Phương Phần Dư SSE</span>
+      <div class="quiz-question">Câu 5: Trên 4 mối hàn mẫu kiểm tra đường phù hợp nhất OLS, giá trị dự báo là <code>&ycirc; = [40, 44, 48, 52] N</code> và giá trị kéo thực đo tương ứng là <code>y = [43, 41, 47, 53] N</code>. Hãy tính bộ 4 phần dư <em>e<sub>i</sub> = y<sub>i</sub> &minus; &ycirc;<sub>i</sub></em>, tổng đại số <em>&Sigma;e<sub>i</sub></em> và tổng bình phương phần dư <em>SSE = &Sigma;e<sub>i</sub>&sup2;</em>?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sp02-5', 'Incorrect. Trap: Computing the Sum of Absolute Errors (3 + 3 + 1 + 1 = 8) instead of squaring each residual to obtain SSE = 9 + 9 + 1 + 1 = 20 N^2.', 'Chưa chính xác. Bẫy cộng trị tuyệt đối (3 + 3 + 1 + 1 = 8 N) thay vì bình phương từng phần dư lên: đúng phải là SSE = 3&sup2; + (-3)&sup2; + (-1)&sup2; + 1&sup2; = 20 N&sup2;.')">A. Bộ phần dư là [+3, &minus;3, &minus;1, +1]; tổng đại số &Sigma;e_i bằng 0 N và tổng bình phương phần dư SSE bằng 8 N&sup2;</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sp02-5', 'Incorrect. Trap: Squaring the sum (Sum(e_i))^2 = 0^2 = 0 instead of summing the squares Sum(e_i^2) = 20 N^2; positive and negative errors cancel if summed before squaring!', 'Chưa chính xác. Bẫy bình phương của tổng (&Sigma;e_i)&sup2; = 0&sup2; = 0 thay vì tổng các bình phương &Sigma;(e_i&sup2;) = 20 N&sup2; &mdash; chính vì sai số cộng lại triệt tiêu về 0 nên OLS mới phải bình phương từng phần dư trước!')">B. Bộ phần dư là [+3, &minus;3, &minus;1, +1]; tổng đại số &Sigma;e_i bằng 0 N và tổng bình phương phần dư SSE bằng 0 N&sup2;</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sp02-5', 'Incorrect. Trap: Squaring only positive residuals (3^2 + 1^2 = 10) and ignoring negative residuals ((-3)^2 + (-1)^2 = 10) cuts the true SSE in half.', 'Chưa chính xác. Bẫy bỏ quên các phần dư âm (-3 và -1) khi bình phương làm SSE tụt mất một nửa còn 10 N&sup2;; bình phương số âm luôn dương nên phải cộng đủ 9 + 9 + 1 + 1 = 20 N&sup2;.')">C. Bộ phần dư là [+3, &minus;3, &minus;1, +1]; tổng đại số &Sigma;e_i bằng +4 N và tổng bình phương phần dư SSE bằng 10 N&sup2;</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-sp02-5', 'Correct! Residuals are e = [+3, -3, -1, +1]. Algebraic sum is +3 - 3 - 1 + 1 = 0 N (exact OLS property), and SSE = 3^2 + (-3)^2 + (-1)^2 + 1^2 = 9 + 9 + 1 + 1 = 20 N^2.', 'Chính xác! Bốn phần dư lần lượt là [+3, -3, -1, +1]; tổng đại số &Sigma;e_i = 0 N (đặc tính bất biến của đường OLS) và tổng bình phương phần dư SSE = 9 + 9 + 1 + 1 = 20 N&sup2;.')">D. Bộ phần dư là [+3, &minus;3, &minus;1, +1]; tổng đại số &Sigma;e_i bằng 0 N và tổng bình phương phần dư SSE bằng 20 N&sup2;</button>
+      </div>
+      <div id="fb-sp02-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Kiểm Toán Lỗi Phá Vỡ Dữ Liệu Ghép Cặp (Unpaired Data Sabotage)</span>
+      <div class="quiz-question">Câu 6: Một kỹ thuật viên lấy 30 số đọc nhiệt độ lò của <strong>Ca Sáng</strong> xếp vào cột A và ghép ngang hàng với 30 kết quả kéo đứt mối hàn của <strong>Ca Chiều</strong> (trên 30 bo mạch hoàn toàn khác) vào cột B, rồi chạy <code>=CORREL()</code> ra <code>r = +0,04</code> và tuyên bố nhiệt độ không ảnh hưởng đến mối hàn. Master Black Belt chấn chỉnh thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sp02-6', 'Incorrect. Accepting r = 0.04 from mismatched shifts/boards validates completely meaningless noise and misses a vital process driver.', 'Chưa chính xác. Công nhận kết quả r = +0,04 từ hai cột đo trên các bo mạch hoàn toàn khác nhau sẽ khiến dự án bỏ lọt biến nhiệt độ tối quan trọng.')">A. Chấp nhận kết luận nhiệt độ không ảnh hưởng đến độ bền mối hàn vì cả hai cột đều đã lấy đủ cỡ mẫu thống kê tối thiểu n = 30</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-sp02-6', 'Correct! Correlation charts strictly require paired measurements (X_i, Y_i) taken on the EXACT same board/cycle. Pairing Shift 1 temps with Shift 2 boards destroys all real association; reject and re-collect paired data.', 'Chính xác! Biểu đồ tương quan bắt buộc dữ liệu ghép cặp (X_i, Y_i) đo trên ĐÚNG CÙNG MỘT bo mạch/chu kỳ. Ghép Ca Sáng với bo Ca Chiều làm r tan rã về 0; phải hủy bảng và đo ghép cặp lại từ đầu.')">B. Hủy toàn bộ phân tích vì vi phạm quy tắc ghép cặp (X_i, Y_i) trên cùng một bo mạch/chu kỳ; bắt buộc tổ chức đo ghép cặp đồng bộ lại</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sp02-6', 'Incorrect. Sorting both columns from smallest to largest fabricates a fake r near +1.00 out of unrelated measurements, which is severe statistical malpractice.', 'Chưa chính xác. Sắp xếp cả hai cột tăng dần rồi bấm CORREL sẽ chế tạo ra một hệ số r ảo sát +1,00 dù hai cột không hề liên quan gì nhau &mdash; lỗi thống kê cực kỳ nghiêm trọng.')">C. Sắp xếp cả hai cột nhiệt độ Ca Sáng và lực kéo Ca Chiều theo thứ tự từ nhỏ đến lớn trước khi vẽ lại biểu đồ để phục hồi tương quan</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sp02-6', 'Incorrect. Switching to Polynomial regression cannot rescue unlinked rows where X_i and Y_i belong to two completely different physical boards.', 'Chưa chính xác. Đổi sang đường cong bậc hai hoàn toàn không cứu được dữ liệu bị ghép lệch hàng giữa hai ca khác nhau; dữ liệu rác thì mô hình nào cũng ra kết quả vô nghĩa.')">D. Giữ nguyên bảng ghép hai ca nhưng đổi từ đường thẳng tuyến tính sang đường cong bậc hai trên Excel để tìm kiếm mối liên hệ phi tuyến</button>
+      </div>
+      <div id="fb-sp02-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Chặn Đứng Thảm Họa Ngoại Suy (Extrapolation Trap) Ngoài Dải Đo</span>
+      <div class="quiz-question">Câu 7: Từ phương trình <code>&ycirc; = &minus;77,4 + 0,51X</code> được kiểm chứng duy nhất trong dải nhiệt độ lò <code>220&deg;C &ndash; 255&deg;C</code>, Quản đốc xưởng phấn khích thay <code>X = 360&deg;C</code> vào công thức ra lực kéo dự báo <code>106,2 N</code> và đề xuất tăng lò lên 360&deg;C để tạo mối hàn &ldquo;siêu bền&rdquo;. Master Black Belt phản ứng ra sao?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sp02-7', 'Incorrect. Approving 360 C relies on reckless extrapolation far beyond 255 C; physical circuit boards burn, delaminate, and destroy chips well below 360 C.', 'Chưa chính xác. Cho phép nâng thẳng nhiệt độ lò lên 360 độ C vì tin vào công thức ngoại suy sẽ thiêu cháy lớp nền bo mạch PCB và làm hỏng toàn bộ linh kiện điện tử.')">A. Phê duyệt thử chạy lò ở 360&deg;C ngay trong ca tới vì phương trình tuyến tính đạt R&sup2; = 72% đã chứng minh nhiệt càng cao mối hàn càng bền</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sp02-7', 'Incorrect. Extrapolating half as far to 310 C is still far outside the validated [220, 255 C] experimental envelope and still violates safe thermal limits.', 'Chưa chính xác. Thỏa hiệp kéo lên 310 độ C vẫn là ngoại suy liều lĩnh vượt xa biên trên 255 độ C đã kiểm chứng và vẫn vượt ngưỡng chịu nhiệt an toàn của linh kiện.')">B. Thỏa hiệp cho phép nâng nhiệt độ lò lên mức giữa là 310&deg;C để đạt lực kéo khoảng 80 N mà vẫn tiết kiệm điện năng hơn mức 360&deg;C</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-sp02-7', 'Correct! Linear regression models are strictly valid ONLY within the observed range [220-255 C]. Extrapolating to 360 C ignores nonlinear thermal breakdown (delamination/burnt flux); block the change and optimize inside the validated window.', 'Chính xác! Đường phù hợp nhất chỉ có hiệu lực NỘI SUY trong dải đã đo [220-255 độ C]. Ngoại suy tới 360 độ C sẽ gặp đứt gãy vật lý (cháy nhựa thông, bong mạch); chặn ngay đề xuất và chỉ tối ưu trong vùng an toàn.')">C. Chặn đứng ngay đề xuất vì lỗi ngoại suy ngoài dải kiểm chứng [220&ndash;255&deg;C]; đường tuyến tính sẽ gãy vỡ do cháy mạch, chỉ tối ưu trong dải an toàn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sp02-7', 'Incorrect. Adding an extra 100 boards inside 220-255 C refines precision inside that range, but STILL never justifies extrapolating linearly to 360 C.', 'Chưa chính xác. Đo thêm 100 bo trong khoảng 220-255 độ C chỉ làm mịn đường thẳng trong vùng đó chứ không bao giờ chứng minh được quy luật tại 360 độ C.')">D. Chỉ yêu cầu Quản đốc đo thêm 100 bo mạch trong vùng 220&ndash;255&deg;C để củng cố đường thẳng rồi mới cho phép nâng lò lên thẳng 360&deg;C</button>
+      </div>
+      <div id="fb-sp02-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Ý Nghĩa Thống Kê (p &lt; 0,05) Đối Lập Với Ý Nghĩa Thực Tiễn (R&sup2; Thấp)</span>
+      <div class="quiz-question">Câu 8: Trên mẫu <code>n = 40</code> chi tiết, biểu đồ tương quan giữa Áp suất phun (X) và Độ dày lớp phủ (Y) cho <code>r = +0,45</code> (<code>R&sup2; = 20,25%</code>) nhưng có ý nghĩa thống kê <code>p-value = 0,004 &lt; 0,05</code>. Green Belt vội báo cáo &ldquo;đã tìm xong nguyên nhân gốc duy nhất, đề nghị chốt pha Analyze&rdquo;. Master Black Belt phê duyệt hay yêu cầu gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-sp02-8', 'Correct! Statistical significance (p = 0.004) only confirms r != 0, NOT mastery of the process: R-squared = 20.25% leaves 79.75% of Y variation unexplained! Keep Analyze open and screen additional X variables (viscosity, speed, temp).', 'Chính xác! p = 0,004 &lt; 0,05 chỉ chứng tỏ tương quan khác 0 về mặt thống kê, còn R&sup2; = 20,25% cho thấy tới 79,75% biến động Y vẫn chưa được giải thích! Giữ pha Analyze mở và sàng lọc tiếp các biến X khác.')">A. Từ chối đóng pha Analyze vì p = 0,004 chỉ chứng minh tương quan khác 0, còn tới 79,75% biến động Y chưa giải thích; phải sàng lọc thêm các X khác</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sp02-8', 'Incorrect. Closing Analyze on R-squared = 20.25% guarantees the Improve phase will fail to achieve breakthrough defect reduction because nearly 80% of variation remains untouched.', 'Chưa chính xác. Chốt pha Analyze chỉ với R&sup2; = 20,25% sẽ khiến pha Improve thất bại nặng nề vì gần 80% nguồn gây biến động độ dày sơn vẫn chưa hề được tìm ra.')">B. Phê duyệt đóng ngay pha Analyze vì p-value = 0,004 nhỏ hơn rất nhiều so với ngưỡng chuẩn 0,05 đã đủ chứng minh Áp suất phun là Vital Few duy nhất</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sp02-8', 'Incorrect. Dropping Pressure completely ignores a confirmed real factor (20.25% explained, p = 0.004); Pressure should be retained as ONE contributor alongside other vital X variables.', 'Chưa chính xác. Vứt bỏ hoàn toàn biến Áp suất phun là sai vì nó vẫn giải thích thực sự 20,25% biến thiên (p = 0,004); cần giữ nó lại đồng thời tìm bổ sung các biến X còn thiếu.')">C. Yêu cầu loại bỏ vĩnh viễn biến Áp suất phun khỏi mô hình dự án vì hệ số R&sup2; dưới 50% chứng tỏ biến này không hề có tác động vật lý lên độ dày</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sp02-8', 'Incorrect. Collecting 400 more samples will shrink p-value even further (e.g., 0.00001) without raising the underlying R-squared above ~20%!', 'Chưa chính xác. Tăng cỡ mẫu lên 400 điểm chỉ đẩy p-value nhỏ thêm nữa chứ không thể kéo R&sup2; từ 20% lên 85% nếu bản chất biến động nằm ở các biến X khác (độ nhớt, tốc độ băng tải).')">D. Yêu cầu nhóm tăng cỡ mẫu lên n = 400 chi tiết chỉ đo riêng hai biến Áp suất và Độ dày để đẩy giá trị R&sup2; từ 20,25% lên vượt ngưỡng 80%</button>
+      </div>
+      <div id="fb-sp02-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Nguyên Tắc Cốt Lõi Của Biểu Đồ Tương Quan</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem chuẩn định lượng Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Line of Best Fit tối thiểu hóa đại lượng nào?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Tối thiểu hóa Tổng bình phương các khoảng cách thẳng đứng (phần dư) từ mọi điểm tới đường thẳng: SSE = &Sigma;(y_i &minus; &ycirc;_i)&sup2; &rarr; min, đồng thời bảo đảm &Sigma;e_i = 0.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Công thức độ dốc b<sub>1</sub> từ r, s<sub>X</sub>, s<sub>Y</sub>?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">b_1 = r &times; (s_Y / s_X) và tung độ gốc b_0 = &#563; &minus; b_1 x&#772;. Luôn kiểm tra đơn vị: s_Y ở tử số, s_X ở mẫu số để ra đúng đơn vị [Đơn vị Y / Đơn vị X].</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Khác biệt giữa Pearson r và R&sup2;?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">r &isin; [&minus;1, +1] đo chiều và độ chặt tương quan tuyến tính; còn R&sup2; = r&sup2; &isin; [0%, 100%] đo chính xác tỷ lệ % phương sai của Y được giải thích tuyến tính bởi X (r = 0,70 &rArr; R&sup2; = 49%).</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Yêu cầu bắt buộc khi lấy mẫu Correlation Chart?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Dữ liệu ghép cặp nghiêm ngặt (Strict Paired Data): X_i (nhiệt độ) và Y_i (độ bền kéo) phải được đo trên ĐÚNG CÙNG MỘT sản phẩm hoặc chu kỳ quy trình, không bao giờ ghép lệch ca/lô.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Giới hạn an toàn khi dùng đường hồi quy dự báo?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Chỉ được NỘI SUY trong phạm vi X đã quan sát thực tế (Interpolation). Cấm ngoại suy xa khỏi vùng đo (Extrapolation) vì quy luật vật lý thường gãy khúc hoặc hư hại thiết bị.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước thiết lập mô hình dự báo Y = f(X) thay thế phán đoán cảm tính tại hiện trường</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1: Thu Thập Bộ 30&ndash;50 Cặp Dữ Liệu Ghép Đôi Nghiêm Ngặt (X<sub>i</sub>, Y<sub>i</sub>):</strong> Chọn 1 giả thuyết kinh nghiệm đang gây tranh cãi nhất tại xưởng, gắn mã định danh từng sản phẩm để đo đồng thời thông số máy X<sub>i</sub> và đầu ra CTQ Y<sub>i</sub> trên đúng cùng 1 đơn vị.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2: Dựng Đường Phù Hợp Nhất &amp; Soi Đủ Bộ 3 Chỉ Số (r, R&sup2;, p-value):</strong> Chạy <code>Stat &gt; Regression &gt; Fitted Line Plot</code> trên Minitab (hoặc <code>=CORREL</code>, <code>=RSQ</code>, <code>=SLOPE</code> trên Excel), chiếu mức cài đặt <em>As Is</em> lên đường hồi quy để tính khoảng cách tới ngưỡng LSL/USL.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3: Đóng Dấu Phạm Vi Nội Suy An Toàn Trên Mọi Bảng Dự Báo:</strong> Ghi rõ <code>[X_min, X_max]</code> đã kiểm chứng ngay bên cạnh phương trình <code>&ycirc; = b<sub>0</sub> + b<sub>1</sub>X</code> và từ chối mọi đề xuất chỉnh thông số vượt ra ngoài khung nội suy chưa qua thí nghiệm xác nhận.</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

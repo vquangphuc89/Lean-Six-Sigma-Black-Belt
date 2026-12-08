@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 07: Ứng Dụng Nâng Cao Của Phân Tích Pareto &amp; Mô Hình Thứ Hạng — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 940px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  /* Pure Native Math Card */
+  .math-card {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 20px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.25);
+  }
+  .math-card .title {
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--emerald-mint);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .math-equation {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-family: 'Cambria Math', Georgia, serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 8px 0 14px;
+    line-height: 1.4;
+  }
+  .math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    padding: 0 8px;
+  }
+  .math-num {
+    border-bottom: 2px solid var(--emerald-mint);
+    padding-bottom: 4px;
+    color: #ffffff;
+    font-size: 1.12rem;
+  }
+  .math-den {
+    padding-top: 4px;
+    color: var(--emerald-mint);
+    font-size: 1.12rem;
+  }
+  .math-var { font-style: italic; color: #ffffff; }
+  .math-card .desc {
+    font-size: 0.92rem;
+    color: #d1fae5;
+    margin-top: 10px;
+    line-height: 1.6;
+    border-top: 1px dashed rgba(110,231,183,0.3);
+    padding-top: 10px;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+  .math-card .desc strong { color: #ffffff; }
+  .math-card .desc em { color: var(--emerald-mint); font-style: normal; font-weight: 600; }
+  .math-card code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.94rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 14px 16px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.78rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table td .td-sub {
+    display: block;
+    color: var(--vi-green-2);
+    font-style: italic;
+    font-size: 0.84rem;
+    margin-top: 2px;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 18px 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+  }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.08rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.92rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) {
+    background: #f1f5f9;
+    border-color: var(--emerald);
+    color: var(--wood-dark);
+  }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard {
+    height: 220px;
+    perspective: 1000px;
+    cursor: pointer;
+  }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.12rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.94rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Six Sigma Problem Solving &bull; Pareto Charts &bull; Lesson 07</div>
+    <h1 class="hero-title">BÀI 07: ỨNG DỤNG NÂNG CAO CỦA PHÂN TÍCH PARETO &amp; MÔ HÌNH THỨ HẠNG</h1>
+    <div class="hero-title-en">07. Advanced Application of Pareto Analysis</div>
+    <p class="hero-desc">Vượt xa cách vẽ biểu đồ mô tả thông thường: làm chủ phương trình tạo <strong>Phân Phối Pareto Kỳ Vọng (Expected Pareto Distribution)</strong> không cần dữ liệu lịch sử chỉ dựa trên thứ hạng (<em>Ranks</em>) của Tiến sĩ Mikel J. Harry với hai hằng số vô hướng <strong>A = 100</strong> và <strong>B = 3,5</strong> &mdash; mở khóa năng lực kiểm định giả thuyết thống kê <em>Goodness-of-Fit</em> và dự báo phân bổ ngân sách COPQ ngay từ giai đoạn thiết kế DFSS.</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 &bull; TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Kiến Tạo Phân Phối Pareto Kỳ Vọng Từ Thứ Hạng</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Thiết Lập Phân Phối Pareto Không Cần Dữ Liệu Lịch Sử (Zero-Data Rank Modeling):</strong> Tiến sĩ Mikel J. Harry đặt câu hỏi đột phá: <em>&ldquo;Làm thế nào kiến tạo một phân phối Pareto hoàn hảo khi chưa hề có dữ liệu thực tế?&rdquo;</em> Câu trả lời là dựa hoàn toàn trên <strong>thứ hạng (Ranks: 1, 2, 3&hellip;, 20)</strong> kết hợp phương trình nghịch đảo lũy thừa <strong>M(r) = 1 / (A + r<sup>B</sup>)</strong> với hai hằng số vô hướng (<em>scalars</em>) chuẩn hóa là <strong>A = 100</strong> và <strong>B = 3,5</strong>.</li>
+        <li><strong>Phân Phối Pareto 80/20 Hoàn Hảo Bằng Toán Học (Exact 80.04% at Rank 4 of 20):</strong> Khi chuẩn hóa chỉ số <em>M(r)</em> trên tổng cộng dồn của 20 danh mục, đường tích lũy tăng phi tuyến và tiệm cận 100% khi số thứ hạng tiến tới vô cực. Đáng kinh ngạc nhất: đúng tại <strong>Hạng 4 trên tổng 20 danh mục (20% danh mục)</strong>, tổng trọng số tích lũy đạt chính xác <strong>80,04%</strong> (Hạng 1 = 26,34%, Hạng 2 = 23,90%, Hạng 3 = 18,13%, Hạng 4 = 11,67%) &mdash; tái tạo hoàn hảo định luật 80/20!</li>
+        <li><strong>Kiểm Định Thống Kê Độ Phù Hợp (Statistical Goodness-of-Fit Benchmark):</strong> Mục tiêu tối thượng của phân phối nhân tạo này là tạo ra <strong>Phân Phối Kỳ Vọng (Expected Pareto Distribution)</strong> làm thước chuẩn kiểm định thống kê (<em>Chi-Square Goodness-of-Fit</em>): liệu bộ dữ liệu lỗi thu thập ngoài nhà máy có thực sự tuân theo Quy luật Pareto 80/20 hay chỉ là nhiễu đồng nhất cần phân tầng lại?</li>
+        <li><strong>Đòn Bẩy Tài Chính Cho Dự Án Mới (Greenfield &amp; DFSS COPQ Prioritization):</strong> Trong các dây chuyền khởi chạy mới chưa có lịch sử phế phẩm, chuyên gia hiện trường chỉ cần xếp hạng rủi ro FMEA từ 1 đến 20 rồi áp trọng số từ mô hình của Dr. Harry để phân bổ trước <strong>80% ngân sách phòng ngừa lỗi</strong> vào đúng 4 chế độ hư hỏng đầu bảng trước khi kiểm định lại bằng dữ liệu chạy thử.</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight)</div>
+      <p class="pro-tip-desc">Hãy nhìn kỹ bí mật toán học nối liền cả 3 bài học 05, 06 và 07: Bộ dữ liệu chuẩn <em>N = 100 lỗi</em> ở Bài 05 &amp; 06 (<code>C = 26, D = 24, B = 18, K = 12, L = 7, O = 4, A = 3, J = 2, Other = 4</code>) thực chất chính là kết quả làm tròn nguyên của mô hình <strong>M(r) = 1 / (100 + r<sup>3,5</sup>)</strong> cho 20 thứ hạng (<code>26,34% &rarr; 26; 23,90% &rarr; 24; 18,13% &rarr; 18; 11,67% &rarr; 12; 7,01% &rarr; 7; ...; Hạng 9&ndash;20 cộng lại 4,36% &rarr; Other = 4</code>)! Nắm vững công thức gốc này giúp Black Belt chuyển từ &ldquo;đọc biểu đồ bằng mắt thường&rdquo; sang <strong>kiểm định giả thuyết thống kê chặt chẽ trước CFO và Ban Kỹ thuật</strong>!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">Ba Ứng Dụng Cấp Master Black Belt Của Mô Hình Pareto Theo Thứ Hạng</h3>
+    <div class="grid-3">
+      <div class="trait-card">
+        <span class="trait-badge">APP 1 &bull; EXPECTED MODEL</span>
+        <h4 class="trait-title">Tạo Đường Chuẩn Không Cần Dữ Liệu</h4>
+        <p class="trait-desc">Chỉ từ danh sách <em>K</em> thứ hạng và hai hằng số <code>A = 100, B = 3.5</code>, sinh tức thì phân phối chuẩn 80/20 làm nền tham chiếu lý thuyết trong Excel.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">APP 2 &bull; CHI-SQUARE TEST</span>
+        <h4 class="trait-title">Kiểm Định Độ Phù Hợp Pareto</h4>
+        <p class="trait-desc">So sánh số lỗi quan sát thực tế (<em>O<sub>i</sub></em>) với kỳ vọng lý thuyết (<em>E<sub>i</sub> = N &times; p(r<sub>i</sub>)</em>) để chứng minh bằng <em>p-value</em> xem quy trình có thật sự theo luật 80/20 hay không.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">APP 3 &bull; DFSS &amp; COPQ</span>
+        <h4 class="trait-title">Phân Bổ Rủi Ro Khi Chưa Có Lịch Sử</h4>
+        <p class="trait-desc">Áp trọng số kỳ vọng lên bảng xếp hạng rủi ro FMEA cho sản phẩm mới để khóa trước 80% quỹ phòng ngừa lỗi vào Top 20% hạng mục trọng yếu.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: CORE FRAMEWORKS, PURE MATH, DUAL-PANEL SVG, 20-RANK MODEL TABLE & TOOL RECIPE -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; PHƯƠNG TRÌNH THỨ HẠNG DR. HARRY, KIỂM ĐỊNH CHI-SQUARE &amp; BẢNG TÍNH 20 HẠNG</span>
+    <h2 class="section-heading">Hệ Phương Trình Tạo Phân Phối Pareto Kỳ Vọng &amp; Kiểm Định Độ Phù Hợp</h2>
+    <div class="section-subheading">Rank-Based Inverse Power Model (A = 100, B = 3.5) &amp; Chi-Square Goodness-of-Fit Rigor</div>
+
+    <div class="math-card">
+      <div class="title">1. Phương Trình Kiến Tạo Phân Phối Pareto Theo Thứ Hạng (Dr. Mikel J. Harry Rank Model)</div>
+      <div class="math-equation">
+        <span class="math-var">M</span>(<span class="math-var">r</span>) =
+        <div class="math-frac">
+          <span class="math-num">1</span>
+          <span class="math-den"><span class="math-var">A</span> + <span class="math-var">r</span><sup><span class="math-var">B</span></sup></span>
+        </div>
+        <span style="margin:0 10px; color:var(--emerald-mint);">&rArr;</span>
+        <span class="math-var">p</span>(<span class="math-var">r</span>) =
+        <div class="math-frac">
+          <span class="math-num"><span class="math-var">M</span>(<span class="math-var">r</span>)</span>
+          <span class="math-den">&Sigma;<sub>k=1..K</sub> <span class="math-var">M</span>(<span class="math-var">k</span>)</span>
+        </div>
+        &times; 100%
+        <span style="margin:0 10px; color:var(--emerald-mint);">&hArr;</span>
+        <code style="font-size:0.98rem;">=1/($C$6+B9^$D$6)</code>
+      </div>
+      <div class="desc">
+        Trong đó: <strong>r &isin; {1, 2, &hellip;, K}</strong> là thứ hạng (ô <code>B9:B28</code>, với <em>K = 20</em> danh mục); <strong>A = 100</strong> (ô <code>C6</code>) và <strong>B = 3,5</strong> (ô <code>D6</code>) là hai hằng số vô hướng hiệu chỉnh độ cong (<em>model scalar constants</em>).<br>
+        <strong>Kiểm chứng từng bước tại Hạng 4 (20% của 20 danh mục):</strong> Ta có <em>4<sup>3,5</sup> = 4<sup>3</sup> &times; &radic;4 = 64 &times; 2 = 128</em> &rArr; <em>M(4) = 1 / (100 + 128) = 1 / 228 = 0,004386</em>. Chia cho tổng <em>&Sigma; M(k) = 0,037585</em> thu được <em>p(4) = 11,67%</em>, đưa phần trăm tích lũy <em>Cum(4) = 26,34% + 23,90% + 18,13% + 11,67% = <strong>80,04%</strong></em>!
+      </div>
+    </div>
+
+    <div class="math-card">
+      <div class="title">2. Kiểm Định Thống Kê Độ Phù Hợp Pareto (Chi-Square Goodness-of-Fit Test)</div>
+      <div class="math-equation">
+        <span class="math-var">&chi;</span><sup>2</sup> =
+        &Sigma;<sub>i=1..g</sub>
+        <div class="math-frac">
+          <span class="math-num">(<span class="math-var">O<sub>i</sub></span> &minus; <span class="math-var">E<sub>i</sub></span>)<sup>2</sup></span>
+          <span class="math-den"><span class="math-var">E<sub>i</sub></span></span>
+        </div>
+        <span style="margin:0 12px; color:var(--emerald-mint);">với</span>
+        <span class="math-var">E<sub>i</sub></span> = <span class="math-var">N</span> &times; <span class="math-var">p</span>(<span class="math-var">r<sub>i</sub></span>),
+        <span style="margin-left:10px;"><span class="math-var">df</span> = <span class="math-var">g</span> &minus; 1</span>
+      </div>
+      <div class="desc">
+        <strong>Giả thuyết kiểm định:</strong> <em>H<sub>0</sub></em>: Dữ liệu lỗi thực tế tuân theo phân phối kỳ vọng Pareto 80/20; <em>H<sub>1</sub></em>: Dữ liệu thực tế sai khác có ý nghĩa thống kê khỏi phân phối Pareto kỳ vọng (gom đuôi sao cho mọi ô kỳ vọng <em>E<sub>i</sub> &ge; 5</em>).<br>
+        <strong>Quy tắc quyết định (&alpha; = 0,05):</strong> Nếu <strong>p-value &ge; 0,05</strong> (<em>&chi;<sup>2</sup> &le; &chi;<sup>2</sup><sub>crit</sub></em>) &rarr; Không đủ cơ sở bác bỏ <em>H<sub>0</sub></em> (dữ liệu khớp chuẩn Pareto 80/20). Nếu <strong>p-value &lt; 0,05</strong> (<em>&chi;<sup>2</sup> &gt; &chi;<sup>2</sup><sub>crit</sub></em>) &rarr; Bác bỏ <em>H<sub>0</sub></em>; nếu đường thực tế nằm bẹt dưới đường kỳ vọng, Black Belt phải phân tầng lại ngay thay vì ép chọn Top 4!
+      </div>
+    </div>
+
+    <p>Đồ thị SVG hai khung dưới đây trình diễn trọn vẹn phát kiến của Tiến sĩ Mikel J. Harry: bên trái là <strong>Phân Phối Pareto Kỳ Vọng Hoàn Hảo 20 Thứ Hạng</strong> (chạm chính xác <strong>80,04% tại Hạng 4</strong> và tiệm cận phi tuyến về 100%), bên phải là <strong>Kiểm Định Thực Chiến Goodness-of-Fit</strong> trên <em>N = 200 lỗi</em> đối chiếu Dây chuyền A (khớp Pareto) với Dây chuyền B (bẹt đồng nhất, bác bỏ <em>H<sub>0</sub></em>):</p>
+
+    <!-- CUSTOM INLINE SVG: LEFT = 20-RANK THEORETICAL PARETO | RIGHT = GOODNESS-OF-FIT COMPARISON -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-anchor:middle; text-align:center;">
+        Phân Phối Pareto Kỳ Vọng Từ Thứ Hạng M(r) = 1/(100 + r^3.5) &amp; Kiểm Định Chi-Square Goodness-of-Fit
+      </div>
+      <svg viewBox="0 0 980 390" width="100%" style="min-width:740px; display:block; margin:0 auto;" role="img" aria-label="Dr Harry Rank-Based Expected Pareto Distribution for 20 Categories and Chi-Square Goodness of Fit Test">
+        <!-- LEFT PANEL: 20-Rank Theoretical Pareto (x: 14..590) -->
+        <rect x="14" y="14" width="576" height="362" rx="10" fill="#022c22" stroke="#34d399" stroke-width="1.5"/>
+        <text x="302" y="38" fill="#fef08a" font-size="11.2" font-weight="800" text-anchor="middle">MÔ HÌNH PARETO HOÀN HẢO (20 THỨ HẠNG &bull; A = 100, B = 3,5)</text>
+
+        <!-- Plot Area Left: x=68..548 (width 480 => 20 ranks * 24px each), y=62..282 (height 220px: 0..100% => 2.2px/%) -->
+        <line x1="68" y1="282" x2="548" y2="282" stroke="#34d399" stroke-width="1.2"/>
+        <line x1="68" y1="62" x2="68" y2="282" stroke="#34d399" stroke-width="1.2"/>
+        <line x1="548" y1="62" x2="548" y2="282" stroke="#fbbf24" stroke-width="1.2"/>
+
+        <!-- Horizontal Gridlines (0%, 20%, 40%, 60%, 80%, 100%) -->
+        <line x1="68" y1="238" x2="548" y2="238" stroke="#065f46" stroke-width="0.9" stroke-dasharray="3,3"/>
+        <line x1="68" y1="194" x2="548" y2="194" stroke="#065f46" stroke-width="0.9" stroke-dasharray="3,3"/>
+        <line x1="68" y1="150" x2="548" y2="150" stroke="#065f46" stroke-width="0.9" stroke-dasharray="3,3"/>
+        <line x1="68" y1="106" x2="548" y2="106" stroke="#fbbf24" stroke-width="1.4" stroke-dasharray="5,3"/>
+        <line x1="68" y1="62" x2="548" y2="62" stroke="#34d399" stroke-width="1" stroke-dasharray="3,3"/>
+
+        <!-- Left Y labels (Contribution %) -->
+        <text x="60" y="286" fill="#d1fae5" font-size="9.5" text-anchor="end">0%</text>
+        <text x="60" y="242" fill="#d1fae5" font-size="9.5" text-anchor="end">20%</text>
+        <text x="60" y="198" fill="#d1fae5" font-size="9.5" text-anchor="end">40%</text>
+        <text x="60" y="154" fill="#d1fae5" font-size="9.5" text-anchor="end">60%</text>
+        <text x="60" y="110" fill="#fef08a" font-size="10" font-weight="800" text-anchor="end">80%</text>
+        <text x="60" y="66" fill="#fef08a" font-size="9.5" font-weight="700" text-anchor="end">100%</text>
+
+        <!-- Vital Few Shaded Zone (Ranks 1..4 = 96px wide, x=68..164) -->
+        <rect x="69" y="62" width="95" height="220" fill="rgba(251,191,36,0.12)"/>
+        <line x1="164" y1="62" x2="164" y2="282" stroke="#fbbf24" stroke-width="1.4" stroke-dasharray="4,3"/>
+
+        <!-- 20 Exact Relative Contribution Bars (scale: bar height = pct * 5px so 26.34% => 131.7px, scaled neatly inside 220px for visual clarity against Cum curve) -->
+        <!-- Using exact scale: 1% = 2.2px (same axis as cumulative % so bars & curve share exact 0..100% scale!)
+             R1: 26.34% -> h=57.9 y=224.1 | R2: 23.90% -> h=52.6 y=229.4 | R3: 18.13% -> h=39.9 y=242.1 | R4: 11.67% -> h=25.7 y=256.3
+             R5: 7.01% -> h=15.4 y=266.6 | R6: 4.23% -> h=9.3 y=272.7 | R7: 2.64% -> h=5.8 y=276.2 | R8: 1.72% -> h=3.8 y=278.2 | R9..20 tiny -->
+        <rect x="70" y="224" width="20" height="58" rx="1.5" fill="#10b981"/>
+        <rect x="94" y="229" width="20" height="53" rx="1.5" fill="#10b981"/>
+        <rect x="118" y="242" width="20" height="40" rx="1.5" fill="#059669"/>
+        <rect x="142" y="256" width="20" height="26" rx="1.5" fill="#059669"/>
+        <rect x="166" y="267" width="20" height="15" rx="1.5" fill="#0d9488"/>
+        <rect x="190" y="273" width="20" height="9" rx="1.5" fill="#0d9488"/>
+        <rect x="214" y="276" width="20" height="6" rx="1.5" fill="#0d9488"/>
+        <rect x="238" y="278" width="20" height="4" rx="1.5" fill="#0d9488"/>
+        <rect x="262" y="279" width="20" height="3" fill="#0f766e"/>
+        <rect x="286" y="280" width="20" height="2" fill="#0f766e"/>
+        <rect x="310" y="280.5" width="20" height="1.5" fill="#0f766e"/>
+        <rect x="334" y="281" width="20" height="1" fill="#0f766e"/>
+        <rect x="358" y="281" width="20" height="1" fill="#0f766e"/>
+        <rect x="382" y="281" width="20" height="1" fill="#0f766e"/>
+        <rect x="406" y="281.2" width="20" height="0.8" fill="#0f766e"/>
+        <rect x="430" y="281.2" width="20" height="0.8" fill="#0f766e"/>
+        <rect x="454" y="281.4" width="20" height="0.6" fill="#0f766e"/>
+        <rect x="478" y="281.4" width="20" height="0.6" fill="#0f766e"/>
+        <rect x="502" y="281.5" width="20" height="0.5" fill="#0f766e"/>
+        <rect x="526" y="281.5" width="20" height="0.5" fill="#0f766e"/>
+
+        <!-- Exact Nonlinear Cumulative Curve (x_center = 80 + (r-1)*24, y = 282 - cum*2.2)
+             R1(26.34): 80,224.1 | R2(50.24): 104,171.5 | R3(68.37): 128,131.6 | R4(80.04): 152,105.9
+             R5(87.05): 176,90.5 | R6(91.28): 200,81.2  | R7(93.92): 224,75.4  | R8(95.64): 248,71.6
+             R10(97.62): 296,67.2| R12(98.65): 344,65.0 | R15(99.44): 416,63.2 | R20(100): 536,62.0 -->
+        <polyline points="80,224.1 104,171.5 128,131.6 152,105.9 176,90.5 200,81.2 224,75.4 248,71.6 272,69.0 296,67.2 320,65.9 344,65.0 368,64.2 392,63.7 416,63.2 440,62.9 464,62.6 488,62.4 512,62.2 536,62.0"
+                  fill="none" stroke="#f97316" stroke-width="3" stroke-linejoin="round"/>
+
+        <!-- Key Highlight Dots -->
+        <circle cx="80" cy="224.1" r="4" fill="#fb923c" stroke="#fff" stroke-width="1.2"/>
+        <circle cx="104" cy="171.5" r="4" fill="#fb923c" stroke="#fff" stroke-width="1.2"/>
+        <circle cx="128" cy="131.6" r="4" fill="#fb923c" stroke="#fff" stroke-width="1.2"/>
+        <circle cx="152" cy="105.9" r="6" fill="#fbbf24" stroke="#ffffff" stroke-width="2"/>
+        <circle cx="296" cy="67.2" r="3.5" fill="#fb923c"/>
+        <circle cx="536" cy="62.0" r="4" fill="#fb923c" stroke="#fff" stroke-width="1.2"/>
+
+        <!-- Callout Badge at Rank 4 = 80.04% -->
+        <rect x="176" y="114" width="222" height="44" rx="6" fill="#78350f" stroke="#fbbf24" stroke-width="1.3"/>
+        <text x="287" y="132" fill="#fef08a" font-size="10.2" font-weight="800" text-anchor="middle">HẠNG 4 / 20 (20%) = 80,04%!</text>
+        <text x="287" y="148" fill="#fde68a" font-size="9.2" text-anchor="middle">Định luật Pareto 80/20 hoàn hảo không cần dữ liệu</text>
+        <line x1="158" y1="110" x2="176" y2="128" stroke="#fbbf24" stroke-width="1.4"/>
+
+        <!-- Asymptote Note -->
+        <text x="412" y="83" fill="#a7f3d0" font-size="9.2" font-weight="700" text-anchor="middle">Tiệm cận phi tuyến về 100% (r &rarr; &infin;)</text>
+
+        <!-- X-Axis Rank Labels -->
+        <text x="80" y="298" fill="#fef08a" font-size="9.5" font-weight="800" text-anchor="middle">1</text>
+        <text x="104" y="298" fill="#fef08a" font-size="9.5" font-weight="800" text-anchor="middle">2</text>
+        <text x="128" y="298" fill="#fef08a" font-size="9.5" font-weight="800" text-anchor="middle">3</text>
+        <text x="152" y="298" fill="#fef08a" font-size="9.5" font-weight="800" text-anchor="middle">4</text>
+        <text x="176" y="298" fill="#a7f3d0" font-size="9.5" text-anchor="middle">5</text>
+        <text x="248" y="298" fill="#a7f3d0" font-size="9.5" text-anchor="middle">8</text>
+        <text x="296" y="298" fill="#a7f3d0" font-size="9.5" text-anchor="middle">10</text>
+        <text x="416" y="298" fill="#a7f3d0" font-size="9.5" text-anchor="middle">15</text>
+        <text x="536" y="298" fill="#a7f3d0" font-size="9.5" text-anchor="middle">20</text>
+        <text x="308" y="318" fill="#6ee7b7" font-size="10.2" font-weight="700" text-anchor="middle">Thứ Hạng Danh Mục (Rank r = 1 &hellip; 20)</text>
+
+        <!-- Formula Strip Bottom Left -->
+        <rect x="44" y="330" width="516" height="34" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1"/>
+        <text x="302" y="351" fill="#ecfdf5" font-size="10" font-weight="700" text-anchor="middle">Hạng 1: 26,3% &bull; Hạng 2: 23,9% (Cum 50,2%) &bull; Hạng 3: 18,1% (Cum 68,4%) &bull; Hạng 4: 11,7% (Cum 80,0%)</text>
+
+        <!-- RIGHT PANEL: Goodness-of-Fit Hypothesis Test (x: 604..966) -->
+        <rect x="604" y="14" width="362" height="362" rx="10" fill="#064e3b" stroke="#fbbf24" stroke-width="1.6"/>
+        <text x="785" y="38" fill="#fef08a" font-size="11.2" font-weight="800" text-anchor="middle">KIỂM ĐỊNH ĐỘ PHÙ HỢP (GOODNESS-OF-FIT)</text>
+        <text x="785" y="54" fill="#d1fae5" font-size="9.3" text-anchor="middle">So sánh Dữ liệu Quan sát (O) vs. Kỳ vọng (E), N = 200</text>
+
+        <!-- Mini Plot Area Right: x=650..940 (6 bins: R1, R2, R3, R4, R5, R6-20), y=76..244 (height 168px: 0..100% => 1.68px/%) -->
+        <rect x="622" y="66" width="326" height="198" rx="8" fill="#022c22" stroke="#34d399" stroke-width="1.1"/>
+        <line x1="654" y1="234" x2="930" y2="234" stroke="#34d399" stroke-width="1"/>
+        <line x1="654" y1="84" x2="654" y2="234" stroke="#34d399" stroke-width="1"/>
+        <line x1="654" y1="114" x2="930" y2="114" stroke="#fbbf24" stroke-width="1" stroke-dasharray="4,3"/>
+        <text x="648" y="238" fill="#d1fae5" font-size="8.5" text-anchor="end">0%</text>
+        <text x="648" y="118" fill="#fef08a" font-size="8.5" font-weight="700" text-anchor="end">80%</text>
+        <text x="648" y="88" fill="#d1fae5" font-size="8.5" text-anchor="end">100%</text>
+
+        <!-- Expected Pareto Curve (Gold Dashed): x = 676, 722, 768, 814, 860, 906; y = 234 - cum*1.5
+             R1(26.3%): 194.5 | R2(50.2%): 158.7 | R3(68.4%): 131.4 | R4(80.0%): 114.0 | R5(87.1%): 103.4 | R6-20(100%): 84.0 -->
+        <polyline points="676,194.5 722,158.7 768,131.4 814,114.0 860,103.4 906,84.0"
+                  fill="none" stroke="#fbbf24" stroke-width="3" stroke-dasharray="6,3"/>
+
+        <!-- Observed Line A (True Pareto: O=[54,46,38,22,15,25], Cum=27%, 50%, 69%, 80%, 87.5%, 100%) -> Emerald solid -->
+        <polyline points="676,193.5 722,159.0 768,130.5 814,114.0 860,102.8 906,84.0"
+                  fill="none" stroke="#34d399" stroke-width="2.2"/>
+        <circle cx="676" cy="193.5" r="3.5" fill="#34d399"/>
+        <circle cx="722" cy="159.0" r="3.5" fill="#34d399"/>
+        <circle cx="768" cy="130.5" r="3.5" fill="#34d399"/>
+        <circle cx="814" cy="114.0" r="4" fill="#34d399"/>
+
+        <!-- Observed Line B (Flat/Uniform: O=[38,36,34,32,30,30], Cum=19%, 37%, 54%, 70%, 85%, 100%) -> Red solid -->
+        <polyline points="676,205.5 722,178.5 768,153.0 814,129.0 860,106.5 906,84.0"
+                  fill="none" stroke="#f87171" stroke-width="2.6"/>
+        <circle cx="676" cy="205.5" r="3.5" fill="#ef4444"/>
+        <circle cx="722" cy="178.5" r="3.5" fill="#ef4444"/>
+        <circle cx="768" cy="153.0" r="3.5" fill="#ef4444"/>
+        <circle cx="814" cy="129.0" r="4" fill="#ef4444"/>
+
+        <!-- X labels Mini -->
+        <text x="676" y="250" fill="#a7f3d0" font-size="8.5" text-anchor="middle">R1</text>
+        <text x="722" y="250" fill="#a7f3d0" font-size="8.5" text-anchor="middle">R2</text>
+        <text x="768" y="250" fill="#a7f3d0" font-size="8.5" text-anchor="middle">R3</text>
+        <text x="814" y="250" fill="#fef08a" font-size="8.5" font-weight="800" text-anchor="middle">R4</text>
+        <text x="860" y="250" fill="#a7f3d0" font-size="8.5" text-anchor="middle">R5</text>
+        <text x="906" y="250" fill="#cbd5e1" font-size="8.5" text-anchor="middle">R6-20</text>
+
+        <!-- Result Verdict Cards -->
+        <rect x="622" y="274" width="326" height="42" rx="6" fill="#022c22" stroke="#10b981" stroke-width="1.2"/>
+        <text x="634" y="292" fill="#6ee7b7" font-size="9.5" font-weight="800">CHUYỀN A (Khớp chuẩn): &chi;&sup2; = 0,36 &lt; 11,07 (p = 0,996)</text>
+        <text x="634" y="308" fill="#d1fae5" font-size="8.8">&rarr; Chấp nhận H0: Tuân chặt luật 80/20 &bull; Đánh thẳng R1&ndash;R4!</text>
+
+        <rect x="622" y="324" width="326" height="42" rx="6" fill="#450a0a" stroke="#ef4444" stroke-width="1.2"/>
+        <text x="634" y="342" fill="#fca5a5" font-size="9.5" font-weight="800">CHUYỀN B (Bẹt/Nhiễu): &chi;&sup2; = 29,22 &gt; 11,07 (p &lt; 0,0001)</text>
+        <text x="634" y="358" fill="#fecaca" font-size="8.8">&rarr; Bác bỏ H0: Không theo Pareto &bull; Phải phân tầng lại ngay!</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng Tham Chiếu Chính Xác Mô Hình Thứ Hạng Dr. Mikel J. Harry (K = 20, A = 100, B = 3,5)</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Thứ Hạng (Rank r)<span class="th-vi">Column B (B9:B28)</span></th>
+            <th>r<sup>3,5</sup> &amp; Mẫu Số (100 + r<sup>3,5</sup>)<span class="th-vi">Denominator Term</span></th>
+            <th>Chỉ Số M(r) = 1/(100 + r<sup>3,5</sup>)<span class="th-vi">Column C Raw Metric</span></th>
+            <th>Đóng Góp p(r)<span class="th-vi">Relative %</span></th>
+            <th>Tích Lũy Cum(r)<span class="th-vi">Cumulative %</span></th>
+            <th>Liên Kết Bộ Dữ Liệu SSMI (N = 100)<span class="th-vi">Slides 4 &amp; 5 Match</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Rank 1</strong></td>
+            <td>1,00 &rarr; <strong>101,00</strong></td>
+            <td>0,009901</td>
+            <td><strong>26,34%</strong></td>
+            <td><strong>26,34%</strong></td>
+            <td>Loại C = <strong>26 lỗi</strong> (26% &bull; Vital Few)</td>
+          </tr>
+          <tr>
+            <td><strong>Rank 2</strong></td>
+            <td>11,31 &rarr; <strong>111,31</strong></td>
+            <td>0,008984</td>
+            <td><strong>23,90%</strong></td>
+            <td><strong>50,24%</strong></td>
+            <td>Loại D = <strong>24 lỗi</strong> (Cum 50% &bull; Vital Few)</td>
+          </tr>
+          <tr>
+            <td><strong>Rank 3</strong></td>
+            <td>46,77 &rarr; <strong>146,77</strong></td>
+            <td>0,006814</td>
+            <td><strong>18,13%</strong></td>
+            <td><strong>68,37%</strong></td>
+            <td>Loại B = <strong>18 lỗi</strong> (Cum 68% &bull; Vital Few)</td>
+          </tr>
+          <tr style="background:#fefce8;">
+            <td><strong>Rank 4 (20% mốc cắt)</strong></td>
+            <td>128,00 &rarr; <strong>228,00</strong></td>
+            <td>0,004386</td>
+            <td><strong>11,67%</strong></td>
+            <td><strong style="color:#b45309;">80,04% (ĐỈNH 80/20!)</strong></td>
+            <td>Loại K = <strong>12 lỗi</strong> (Cum <strong>80%</strong> &bull; Chốt Vital Few)</td>
+          </tr>
+          <tr>
+            <td><strong>Rank 5</strong></td>
+            <td>279,51 &rarr; <strong>379,51</strong></td>
+            <td>0,002635</td>
+            <td>7,01%</td>
+            <td>87,05%</td>
+            <td>Loại L = 7 lỗi (Cum 87% &bull; Trivial Many)</td>
+          </tr>
+          <tr>
+            <td><strong>Rank 6</strong></td>
+            <td>529,09 &rarr; <strong>629,09</strong></td>
+            <td>0,001590</td>
+            <td>4,23%</td>
+            <td>91,28%</td>
+            <td>Loại O = 4 lỗi (Cum 91%)</td>
+          </tr>
+          <tr>
+            <td><strong>Rank 7</strong></td>
+            <td>907,49 &rarr; <strong>1.007,49</strong></td>
+            <td>0,000993</td>
+            <td>2,64%</td>
+            <td>93,92%</td>
+            <td>Loại A = 3 lỗi (Cum 94%)</td>
+          </tr>
+          <tr>
+            <td><strong>Rank 8</strong></td>
+            <td>1.448,15 &rarr; <strong>1.548,15</strong></td>
+            <td>0,000646</td>
+            <td>1,72%</td>
+            <td>95,64%</td>
+            <td>Loại J = 2 lỗi (Cum 96%)</td>
+          </tr>
+          <tr>
+            <td><strong>Ranks 9 &ndash; 20 (12 hạng)</strong></td>
+            <td>2.187 &hellip; 35.777</td>
+            <td>Tổng phần đuôi: 0,001636</td>
+            <td>4,36% (mỗi hạng &le; 1,16%)</td>
+            <td><strong>100,00%</strong></td>
+            <td>Gộp vào nhóm <strong>Other = 4 lỗi</strong> (Cum 100%)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- BLACK BELT TOOL RECIPE -->
+    <div class="tool-recipe">
+      <div class="recipe-title">🧪 Black Belt Tool Recipe: Xây Mô Hình Kỳ Vọng &amp; Chạy Kiểm Định Chi-Square (Excel &amp; Minitab)</div>
+      <p><strong>1. Trên Microsoft Excel (Tái tạo bảng tính gốc của Dr. Mikel J. Harry):</strong> Đặt hằng số <code>A = 100</code> tại ô <code>C6</code> và <code>B = 3.5</code> tại ô <code>D6</code>. Nhập thứ hạng <code>1..20</code> tại <code>B9:B28</code>. Tại <code>C9</code> nhập <code>=1/($C$6+B9^$D$6)</code>; tại <code>D9</code> nhập <code>=C9/SUM($C$9:$C$28)</code> (phần trăm đóng góp); tại <code>E9</code> nhập <code>=SUM($D$9:D9)</code> (tích lũy). Để kiểm định <em>Chi-Square Goodness-of-Fit</em> trên <em>g</em> nhóm (gom đuôi sao cho mọi <em>E<sub>i</sub> &ge; 5</em>), tính <em>E<sub>i</sub></em> bằng <code>=N*p_i</code> rồi dùng hàm <code>=CHISQ.TEST(O_range, E_range)</code> để lấy trực tiếp <strong>p-value</strong>!</p>
+      <p><strong>2. Trên Minitab (Chi-Square Goodness-of-Fit Test):</strong> Nhập cột <code>Observed_Counts</code> (<em>O<sub>i</sub></em>) và cột tỷ lệ kỳ vọng từ mô hình <code>Expected_Proportions</code> (<em>p<sub>i</sub></em>). Vào <code>Stat &gt; Tables &gt; Chi-Square Goodness-of-Fit Test (One Variable)</code> &rarr; chọn <code>Observed counts</code>, tích <code>Specific proportions</code> rồi trỏ vào cột <code>Expected_Proportions</code>. Minitab sẽ trả về bảng đóng góp <em>Chi-Sq</em> cho từng thứ hạng và <strong>p-value</strong> tổng thể (<code>p &ge; 0.05</code> khẳng định dữ liệu tuân chặt quy luật Pareto; <code>p &lt; 0.05</code> chỉ rõ hạng mục nào lệch chuẩn nhất).</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY DFSS KHÔNG DỮ LIỆU &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Khởi Chạy Nhà Máy Mới (Zero Data) &amp; Kiểm Định Độ Phù Hợp Sau Pilot</h2>
+    <div class="section-subheading">Ứng dụng mô hình thứ hạng của Dr. Harry để khóa trước 400.200 USD rủi ro COPQ trước ngày mở chuyền</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Dây chuyền lắp ráp thiết bị y tế mới (Greenfield DFSS) &mdash; Từ 0 dữ liệu đến kiểm định Chi-Square</h4>
+      <p><strong>Giai đoạn 1 &mdash; Tiền khởi chạy (Zero Historical Defect Data):</strong> Trước khi lắp đặt dây chuyền sản xuất bơm tiêm điện y tế thế hệ mới, Giám đốc Tài chính ước tính rủi ro <strong>COPQ tiềm ẩn năm đầu khoảng 500.000 USD</strong> trải trên <strong>20 chế độ lỗi (Failure Modes)</strong> nhận diện trong FMEA nhưng nhà máy <em>chưa có bất kỳ bản ghi số lỗi lịch sử nào</em>. Master Black Belt tổ chức nhóm chuyên gia kỹ thuật xếp thứ hạng rủi ro từ <code>r = 1</code> đến <code>r = 20</code>, sau đó áp dụng chính xác mô hình <strong>M(r) = 1 / (100 + r<sup>3,5</sup>)</strong> của Tiến sĩ Mikel J. Harry. Kết quả kỳ vọng chỉ ra <strong>4 chế độ lỗi đầu bảng (20% danh mục)</strong> sẽ gánh xấp xỉ <strong>80,04% rủi ro = 400.200 USD</strong> (riêng Hạng 1 chiếm 26,34% = <strong>131.700 USD</strong>), giúp đội DFSS rót tập trung 80% ngân sách thiết kế chống lỗi Poka-Yoke vào đúng 4 công đoạn then chốt trước ngày bấm nút chạy máy.</p>
+      <p><strong>Giai đoạn 2 &mdash; Kiểm chứng Pilot bằng Chi-Square Goodness-of-Fit (N = 200 lỗi chạy thử):</strong> Sau 6 tuần chạy thử, 200 lỗi thực tế được gom thành 6 nhóm (Hạng 1&ndash;5 và Hạng 6&ndash;20 gộp lại) so sánh với kỳ vọng <code>E = [52,69; 47,80; 36,26; 23,34; 14,02; 25,89]</code>. Ở <strong>Dây chuyền A</strong>, dữ liệu thực tế là <code>O = [54, 46, 38, 22, 15, 25]</code> cho <strong>&chi;<sup>2</sup> = 0,361 &lt; 11,07 (p = 0,996)</strong> &rarr; xác nhận hoàn hảo mô hình Pareto 80/20 và giữ nguyên trọng tâm kiểm soát. Ngược lại ở <strong>Dây chuyền B</strong>, dữ liệu <code>O = [38, 36, 34, 32, 30, 30]</code> cho <strong>&chi;<sup>2</sup> = 29,223 &gt; 11,07 (p &lt; 0,0001)</strong> &rarr; bác bỏ mạnh giả thuyết Pareto, thúc đẩy Black Belt phân tầng lại theo ca làm việc và phát hiện lỗi hệ thống từ phần mềm hiệu chuẩn chung của toàn bộ ca đêm!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Đoán Mò Bằng Mắt &amp; Bó Tay Khi Thiếu Dữ Liệu (Eyeball Trap)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Chờ nhà máy chạy lỗ hàng tháng trời để gom đủ số liệu lịch sử rồi mới bắt đầu sắp xếp ưu tiên phòng ngừa rủi ro.</li>
+          <li>Nhìn bằng mắt thấy 4 cột đầu cộng lại 51% rồi vẫn tuyên bố &ldquo;dữ liệu tuân theo định luật Pareto&rdquo; mà không kiểm định thống kê.</li>
+          <li>Tùy tiện thay đổi hằng số mũ <em>B</em> trong mô hình toán học cho vừa ý chủ quan thay vì giữ chuẩn đối chiếu 80/20 khách quan.</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Mô Hình Hóa &amp; Kiểm Định Thống Kê (MBB Parametric Rigor)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Kiến tạo ngay <strong>Expected Pareto Distribution</strong> từ thứ hạng (<em>A = 100, B = 3,5</em>) để định tuyến nguồn lực phòng ngừa từ ngày đầu tiên.</li>
+          <li>Chạy kiểm định <strong>Chi-Square Goodness-of-Fit</strong> so sánh thực tế <em>O<sub>i</sub></em> với kỳ vọng <em>E<sub>i</sub></em> để ra phán quyết bằng <em>p-value</em> minh bạch.</li>
+          <li>Kết hợp kiểm định độ phù hợp với <strong>Phân tầng lại (Re-stratification)</strong> và <strong>Cost-Weighted COPQ</strong> ngay khi bác bỏ giả thuyết Pareto.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định năng lực vận dụng phương trình thứ hạng Dr. Harry, kiểm định Chi-Square và hoạch định COPQ khi thiếu dữ liệu</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Cơ Sở Thiết Lập Phân Phối Pareto Không Cần Dữ Liệu</span>
+      <div class="quiz-question">Câu 1: Trong phiên đào tạo nâng cao về phân tích Pareto, Tiến sĩ Mikel J. Harry trả lời câu hỏi &ldquo;Làm thế nào thiết lập một phân phối Pareto khi không có dữ liệu lịch sử?&rdquo; bằng phương pháp cốt lõi nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr07-1', 'Incorrect. Random uniform numbers generate a flat uniform distribution, not a nonlinear 80/20 Pareto curve.', 'Chưa chính xác. Sinh số ngẫu nhiên phân phối đều sẽ tạo ra biểu đồ phẳng đồng nhất (Flat), hoàn toàn trái ngược với đường cong lũy thừa Pareto.')">A. Tạo bảng số liệu bằng hàm sinh số ngẫu nhiên phân phối đều trong Excel rồi sắp xếp lại từ lớn đến nhỏ theo từng lần chạy</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr07-1', 'Incorrect. Copying another industry dataset blindly ignores your own category count K and lacks a parametric mathematical rank equation.', 'Chưa chính xác. Sao chép bảng lỗi của ngành công nghiệp khác không dựa trên quy luật thứ hạng toán học và không hiệu chỉnh được theo số lượng danh mục K.')">B. Sao chép trực tiếp bảng số lượng lỗi lịch sử từ một nhà máy cùng ngành trên báo cáo đại chúng rồi giữ nguyên làm dữ liệu mẫu</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pr07-1', 'Correct! Dr. Harry builds a theoretical Pareto distribution purely from Ranks (1, 2, 3...) transformed via M(r) = 1/(A + r^B) using scalar constants A = 100 and B = 3.5, then normalized into relative and cumulative percentages.', 'Chính xác! Tiến sĩ Harry kiến tạo phân phối Pareto thuần túy từ Thứ hạng (Ranks 1, 2, 3...) đưa qua phương trình nghịch đảo M(r) = 1/(A + r^B) với hai hằng số vô hướng A = 100, B = 3,5 rồi chuẩn hóa tỷ lệ tích lũy.')">C. Dựa trên chuỗi Thứ hạng (Ranks) đưa qua phương trình nghịch đảo lũy thừa có hai hằng số vô hướng A và B rồi chuẩn hóa tỷ lệ tích lũy</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr07-1', 'Incorrect. Dividing 100% evenly across categories creates an equal flat share (5% each for 20 items), which violates the 80/20 Pareto law.', 'Chưa chính xác. Chia đều 100% cho tổng số danh mục (mỗi mục 5% cho 20 hạng mục) tạo ra đường thẳng tuyến tính 45 độ chứ không phải phân phối Pareto.')">D. Chia đều 100% tổng trọng số cho số lượng danh mục rồi cộng thêm sai số chuẩn phân phối chuẩn để tạo độ chênh lệch nhân tạo</button>
+      </div>
+      <div id="fb-pr07-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Mục Đích Thống Kê Của Phân Phối Pareto Kỳ Vọng</span>
+      <div class="quiz-question">Câu 2: Theo Tiến sĩ Mikel J. Harry, giá trị thống kê nâng cao quan trọng nhất của việc tạo ra một phân phối Pareto nhân tạo (<em>Expected Pareto Distribution</em>) từ thứ hạng là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pr07-2', 'Correct! Dr. Harry states that creating an artificial Expected Pareto distribution lets us statistically test empirical defect data to determine whether it truly fits the Pareto law.', 'Chính xác! Tiến sĩ Harry giải thích rằng phân phối nhân tạo này đóng vai trò mô hình kỳ vọng (Expected Pareto Distribution) để ta kiểm định thống kê xem dữ liệu lỗi thực tế có thực sự phù hợp với quy luật Pareto hay không.')">A. Làm mô hình chuẩn kỳ vọng (Expected Distribution) để kiểm định thống kê xem dữ liệu lỗi thực tế có thực sự phù hợp với quy luật Pareto không</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr07-2', 'Incorrect. Theoretical models NEVER replace collecting real Gemba data in Measure/Analyze; they benchmark real data statistically.', 'Chưa chính xác. Mô hình lý thuyết tuyệt đối không bao giờ dùng để thay thế vĩnh viễn việc thu thập dữ liệu thật ngoài hiện trường mà chỉ dùng để đối chiếu kiểm định.')">B. Dùng để thay thế vĩnh viễn việc thu thập dữ liệu thực tế ngoài hiện trường nhằm cắt giảm hoàn toàn chi phí ghi nhận phiếu Check Sheet</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr07-2', 'Incorrect. Expected Pareto models analyze discrete category concentration, not continuous process capability ratios like Cp and Cpk.', 'Chưa chính xác. Phân phối Pareto kỳ vọng kiểm định độ tập trung danh mục lỗi rời rạc chứ không phải công thức tính chỉ số năng lực quy trình liên tục Cp/Cpk.')">C. Dùng để tính trực tiếp chỉ số năng lực quy trình Cp và Cpk cho dữ liệu liên tục khi máy đo chưa hoàn tất kiểm định hệ thống đo MSA</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr07-2', 'Incorrect. The formula produces a smooth theoretical curve to test real counts against, NOT to overwrite or alter real factory records.', 'Chưa chính xác. Không bao giờ được dùng mô hình nhân tạo để ghi đè làm đẹp số liệu thực tế; nó chỉ đóng vai trò giả thuyết chuẩn E_i trong kiểm định độ phù hợp.')">D. Dùng để làm mượt và ghi đè trực tiếp lên các số đếm thực tế bị nhiễu nhằm giúp báo cáo Tollgate luôn khớp tròn tỷ lệ 80/20 hoàn hảo</button>
+      </div>
+      <div id="fb-pr07-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính Chính Xác Chỉ Số Mô Hình M(4) &amp; Đóng Góp Hạng 4</span>
+      <div class="quiz-question">Câu 3: Áp dụng đúng phương trình của Tiến sĩ Mikel J. Harry <code>M(r) = 1 / (A + r^B)</code> với hằng số <strong>A = 100</strong>, <strong>B = 3,5</strong> trên 20 thứ hạng (tổng <em>&Sigma; M(k) = 0,037585</em>; tích lũy Hạng 1&ndash;3 đã đạt <em>68,37%</em>). Biết <em>4<sup>3,5</sup> = 128</em>, hãy tính chính xác giá trị <strong>M(4)</strong>, phần trăm đóng góp <strong>p(4)</strong> và tích lũy <strong>Cum(4)</strong> tại Hạng 4?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr07-3', 'Incorrect. Trap: Multiplying 4 * 3.5 = 14 instead of raising 4^3.5 = 128 yields M(4) = 1/114 = 0.008772 and wrong p(4) = 23.34%.', 'Chưa chính xác. Bẫy phép nhân thay cho lũy thừa: lấy 4 x 3,5 = 14 thay vì 4^3,5 = 128 dẫn tới mẫu số sai 114 và tỷ lệ sai 23,34%.')">A. M(4) = 1 / 114 = 0,008772; phần trăm đóng góp p(4) = 23,34% và tổng tích lũy Cum(4) nhảy vọt lên 91,71%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr07-3', 'Incorrect. Trap: Computing 1 / (100 + 4)^3.5 puts parentheses around (A + r) before the exponent, yielding an almost-zero 8.7e-8.', 'Chưa chính xác. Bẫy ngoặc lũy thừa: tính 1 / (100 + 4)^3,5 làm mẫu số phình lên hơn 11 triệu, sai bản chất công thức 1 / (A + r^B) của Dr. Harry.')">B. M(4) = 1 / (104^3,5) = 0,00000009; phần trăm đóng góp p(4) xấp xỉ 0,01% và tổng tích lũy Cum(4) dừng tại 68,38%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr07-3', 'Incorrect. Trap: Taking 1/100 + 128 = 128.01 forgets that the reciprocal applies to the entire denominator (A + r^B).', 'Chưa chính xác. Bẫy tách phân số: tính (1/100) + 128 = 128,01 đã quên rằng phép nghịch đảo áp dụng lên toàn bộ mẫu số (100 + r^3,5).')">C. M(4) = (1 / 100) + 128 = 128,01; phần trăm đóng góp p(4) = 18,13% và tổng tích lũy Cum(4) đạt mức 86,50%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pr07-3', 'Correct! M(4) = 1 / (100 + 4^3.5) = 1 / (100 + 128) = 1 / 228 = 0.004386; p(4) = 0.004386 / 0.037585 = 11.67%; Cum(4) = 68.37% + 11.67% = 80.04% (exact 80/20 law!).', 'Chính xác! M(4) = 1 / (100 + 128) = 1 / 228 = 0,004386; chia tổng 0,037585 cho p(4) = 11,67%; cộng dồn 68,37% + 11,67% = 80,04% khớp trọn vẹn luật Pareto 80/20!')">D. M(4) = 1 / 228 = 0,004386; phần trăm đóng góp p(4) = 11,67% và tổng tích lũy Cum(4) chạm đúng mốc chuẩn 80,04%</button>
+      </div>
+      <div id="fb-pr07-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Kiểm Định Chi-Square Goodness-of-Fit Với Mô Hình Kỳ Vọng</span>
+      <div class="quiz-question">Câu 4: Kiểm định <strong>N = 200 lỗi</strong> thực tế chia thành 5 nhóm (Hạng 1, 2, 3, 4 và Đuôi 5&ndash;20) theo tỷ lệ kỳ vọng Pareto chuẩn (26%, 24%, 18%, 12%, 20% &rArr; <strong>E = [52, 48, 36, 24, 40]</strong>). Dữ liệu quan sát thực tế phân bố đều đúng <strong>O = [40, 40, 40, 40, 40]</strong>. Biết ngưỡng tới hạn ở <em>df = 4, &alpha; = 0,05</em> là <strong>&chi;<sup>2</sup><sub>crit</sub> = 9,49</strong>. Tính giá trị <strong>&chi;<sup>2</sup></strong> và kết luận kiểm định?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr07-4', 'Incorrect. Trap: Summing raw differences (O - E) without squaring cancels out to zero (-12 - 8 + 4 + 16 + 0 = 0), invalidating the Chi-Square statistic.', 'Chưa chính xác. Bẫy quên bình phương: cộng thẳng hiệu (O - E) luôn triệt tiêu về 0 (-12 - 8 + 4 + 16 + 0 = 0); công thức Chi-Square bắt buộc bình phương rồi chia cho E_i.')">A. Giá trị &chi;&sup2; = 0,00 &lt; 9,49 do tổng các độ lệch (O &minus; E) triệt tiêu nhau, nên chấp nhận giả thuyết H0 rằng dữ liệu tuân theo Pareto</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pr07-4', 'Correct! Chi^2 = 144/52 + 64/48 + 16/36 + 256/24 + 0/40 = 2.77 + 1.33 + 0.44 + 10.67 + 0 = 15.21 > 9.49 (p = 0.0043 < 0.05). Reject H0: empirical data does NOT follow the 80/20 Pareto model!', 'Chính xác! &chi;&sup2; = 144/52 + 64/48 + 16/36 + 256/24 + 0/40 = 2,77 + 1,33 + 0,44 + 10,67 + 0 = 15,21 &gt; 9,49 (p &lt; 0,05). Bác bỏ H0: dữ liệu thực tế bẹt đều, không tuân theo luật Pareto 80/20!')">B. Giá trị &chi;&sup2; = 15,21 &gt; 9,49 (p &lt; 0,05) nên bác bỏ giả thuyết H0, kết luận dữ liệu phân bố phẳng không tuân theo mô hình Pareto 80/20</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr07-4', 'Incorrect. Trap: Dividing (O - E)^2 by Observed O_i = 40 instead of Expected E_i yields (144+64+16+256)/40 = 12.00, using the wrong denominator.', 'Chưa chính xác. Bẫy mẫu số: chia (O - E)^2 cho số quan sát O_i = 40 (ra 12,00) là sai công thức chuẩn; mẫu số Chi-Square bắt buộc là số kỳ vọng E_i.')">C. Giá trị &chi;&sup2; = 12,00 &gt; 9,49 (do chia bình phương độ lệch cho số quan sát O = 40), nhưng vẫn chấp nhận H0 vì độ lệch nhỏ hơn 20%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr07-4', 'Incorrect. Trap: Computing Chi^2 using N = 100 (7.61) instead of N = 200 halves the true test statistic (15.21) and causes a Type II error.', 'Chưa chính xác. Bẫy cỡ mẫu N = 100: tính với E = [26, 24, 18, 12, 20] chỉ ra 7,61 làm giảm một nửa giá trị thống kê thực tế (15,21), gây sai lầm loại II.')">D. Giá trị &chi;&sup2; = 7,61 &lt; 9,49 (p &gt; 0,05) nên không bác bỏ giả thuyết H0, kết luận bộ dữ liệu thực tế hoàn toàn khớp quy luật Pareto</button>
+      </div>
+      <div id="fb-pr07-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Dự Báo Phân Bổ Ngân Sách Rủi Ro COPQ Khi Chưa Có Dữ Liệu</span>
+      <div class="quiz-question">Câu 5: Một nhà máy mới ước tính tổng rủi ro <strong>COPQ năm đầu bằng 500.000 USD</strong> phân bổ trên 20 chế độ lỗi FMEA đã xếp hạng từ 1 đến 20 (chưa có dữ liệu lịch sử). Áp dụng trọng số chuẩn từ mô hình thứ hạng của Dr. Mikel J. Harry (<em>Hạng 1 = 26,34%; Tổng Top 4 Hạng 1&ndash;4 = 80,04%</em>), giá trị COPQ kỳ vọng tập trung vào <strong>nhóm Top 4 Vital Few</strong> và riêng <strong>Hạng 1</strong> là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pr07-5', 'Correct! Top 4 expected COPQ = 80.04% * USD 500,000 = USD 400,200; Rank 1 alone = 26.34% * USD 500,000 = USD 131,700, enabling disciplined upfront preventive budgeting.', 'Chính xác! Rủi ro COPQ kỳ vọng ở Top 4 đạt 80,04% x 500.000 = 400.200 USD, trong đó riêng chế độ lỗi Hạng 1 đã chiếm 26,34% x 500.000 = 131.700 USD.')">A. Nhóm Top 4 Vital Few chiếm kỳ vọng 400.200 USD, trong đó riêng chế độ lỗi đứng Hạng 1 chiếm 131.700 USD</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr07-5', 'Incorrect. Trap: Uniform weighting assigns 5% per mode (USD 25,000 for Rank 1 and USD 100,000 for Top 4), severely underestimating Vital Few risk concentration.', 'Chưa chính xác. Bẫy chia đều tuyến tính: chia mỗi lỗi 5% (Top 4 = 100.000 USD, Hạng 1 = 25.000 USD) bỏ qua hoàn toàn hiệu ứng tập trung phi tuyến 80/20.')">B. Nhóm Top 4 Vital Few chiếm kỳ vọng 100.000 USD, trong đó riêng chế độ lỗi đứng Hạng 1 chiếm đúng 25.000 USD</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr07-5', 'Incorrect. Arithmetic error: 26.34% of USD 500,000 is USD 131,700 (not USD 263,400, which mistakenly multiplies by USD 1,000,000 instead of USD 500,000).', 'Chưa chính xác. Sai hệ số nhân: 26,34% của 500.000 USD là 131.700 USD chứ không phải 263.400 USD (con số đó tương ứng với quỹ rủi ro 1 triệu USD).')">C. Nhóm Top 4 Vital Few chiếm kỳ vọng 400.200 USD, trong đó riêng chế độ lỗi đứng Hạng 1 chiếm tới 263.400 USD</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr07-5', 'Incorrect. Trap: 68.37% * USD 500,000 = USD 341,850 covers only Top 3 categories (Ranks 1-3), omitting Rank 4 (11.67% = USD 58,350).', 'Chưa chính xác. Bẫy tính thiếu Hạng 4: con số 341.850 USD (68,37%) mới cộng 3 hạng đầu, quên cộng thêm Hạng 4 (11,67% = 58.350 USD) để hoàn tất mốc 80,04%.')">D. Nhóm Top 4 Vital Few chiếm kỳ vọng 341.850 USD, trong đó riêng chế độ lỗi đứng Hạng 1 chiếm đúng 131.700 USD</button>
+      </div>
+      <div id="fb-pr07-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Bẫy Tự Ý Chỉnh Hằng Số Vô Hướng A, B Của Mô Hình</span>
+      <div class="quiz-question">Câu 6: Trong tệp Excel mô hình thứ hạng 20 danh mục (<em>A = 100</em>), một kỹ sư tự ý hạ số mũ <strong>B từ 3,5 xuống 2,0</strong> khiến tổng trọng số kỳ vọng của 4 hạng mục đầu tụt từ <strong>80,04% xuống 34,97%</strong>, rồi báo cáo rằng &ldquo;quy trình của nhà máy không có hiệu ứng 80/20&rdquo;. Master Black Belt chỉ ra lỗi phương pháp luận nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr07-6', 'Incorrect. Constant B is a mathematical shape scalar controlling decay steepness, NOT an empirical factory defect average.', 'Chưa chính xác. Hằng số B không phải số đo trung bình thực nghiệm từ nhà máy mà là tham số hiệu chỉnh độ dốc suy giảm của đường chuẩn lý thuyết.')">A. Kỹ sư đã làm đúng quy trình vì cần hạ số mũ B xuống 2,0 mỗi khi tổng số lỗi thực tế ngoài xưởng thấp hơn 100 đơn vị mẫu</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr07-6', 'Incorrect. Constant A = 100 and B = 3.5 work together to calibrate the 80/20 curve for K = 20; changing A to 0 creates an extreme 99% spike at Rank 1-4.', 'Chưa chính xác. Đặt A = 0 khiến Hạng 1 chiếm tới 88,8% còn Top 4 vọt lên 99,2%, phá vỡ luôn đường chuẩn 80/20 đã hiệu chuẩn cho 20 hạng mục.')">B. Lỗi nằm ở hằng số A quá lớn nên cần đặt lại A = 0 và giữ B = 2,0 để mô hình tự phục hồi đúng tỷ lệ 80% tại Hạng 4</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pr07-6', 'Correct! Scalar B governs the steepness of the theoretical benchmark curve; arbitrarily altering B distorts the benchmark model itself rather than testing real plant data against the calibrated 80/20 expectation.', 'Chính xác! Hằng số B điều khiển độ dốc của chính thước chuẩn lý thuyết; tự ý hạ B xuống 2,0 làm bẹt đường chuẩn kỳ vọng chứ không hề phản ánh bản chất dữ liệu nhà máy — phải giữ chuẩn 80/20 rồi mới kiểm định dữ liệu thật.')">C. Hằng số B chỉ chỉnh độ dốc thước chuẩn lý thuyết; tự ý đổi B làm méo đường chuẩn chứ không phản ánh dữ liệu thực tế nhà máy</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr07-6', 'Incorrect. You never change the number of real process categories K artificially just to compensate for an arbitrary exponent tweak.', 'Chưa chính xác. Không được tùy tiện xóa bớt danh mục lỗi thực tế của quy trình từ 20 xuống còn 8 chỉ để bù đắp cho việc chỉnh sai số mũ B.')">D. Khi hạ B xuống 2,0, kỹ sư bắt buộc phải xóa bớt 12 danh mục lỗi thực tế để danh sách chỉ còn 8 hạng mục thì báo cáo mới hợp lệ</button>
+      </div>
+      <div id="fb-pr07-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Ứng Dụng Greenfield DFSS Khi Chưa Có Dữ Liệu Lịch Sử</span>
+      <div class="quiz-question">Câu 7: Ban giám đốc sắp mở dây chuyền sản xuất pin xe điện mới (chưa từng sản xuất thương mại nên <strong>hoàn toàn chưa có lịch sử số lỗi</strong>). CFO yêu cầu bản kế hoạch phân bổ ngân sách phòng ngừa phế phẩm ngay trong tuần này trên 20 rủi ro thiết kế đã xác định. Lộ trình nào thể hiện đẳng cấp Master Black Belt?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr07-7', 'Incorrect. Spreading prevention budget equally (5% across 20 risks) starves the highest-severity failure modes of critical Poka-Yoke protection.', 'Chưa chính xác. Rải đều 5% ngân sách cho cả 20 rủi ro khiến các chế độ lỗi nguy hiểm nhất bị thiếu hụt nguồn lực chống sai sót trước ngày khởi chạy.')">A. Chia đều ngân sách phòng ngừa bằng nhau (5% cho mỗi rủi ro trong 20 hạng mục) để đảm bảo công bằng tuyệt đối cho mọi công đoạn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr07-7', 'Incorrect. Refusing to prioritize until 6 months of commercial scrap accumulates wastes massive launch COPQ that upfront rank modeling prevents.', 'Chưa chính xác. Chờ nhà máy chạy thương mại phát sinh phế phẩm suốt 6 tháng mới bắt đầu lập ưu tiên sẽ khiến doanh nghiệp hứng chịu thiệt hại COPQ khổng lồ.')">B. Từ chối lập thứ tự ưu tiên vì nguyên tắc Six Sigma cấm phân tích Pareto khi chưa thu thập đủ ít nhất 6 tháng dữ liệu sản xuất thật</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr07-7', 'Incorrect. Fabricating artificial defect counts and presenting them as real pilot measurements violates statistical ethics and misleads the CFO.', 'Chưa chính xác. Tự bịa ra các con số đếm lỗi giả rồi gắn nhãn dữ liệu chạy thử để báo cáo CFO là vi phạm nghiêm trọng đạo đức nghề nghiệp Black Belt.')">C. Tự giả lập bộ số đếm phế phẩm ngẫu nhiên cho 20 rủi ro rồi trình bày như kết quả đo thực nghiệm để nhanh chóng chốt ngân sách với CFO</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pr07-7', 'Correct! Have cross-functional SMEs rank the 20 FMEA risks (r = 1..20), apply Dr. Harry rank-based Expected Pareto M(r) = 1/(A + r^B) to prioritize Top-4 (80%) preventive controls upfront, then validate via Chi-Square once pilot counts arrive.', 'Chính xác! Huy động chuyên gia xếp hạng rủi ro FMEA (r = 1..20), áp mô hình Pareto kỳ vọng M(r) = 1/(A + r^B) để dồn 80% nguồn lực phòng ngừa vào Top 4 ngay từ đầu, rồi kiểm định cập nhật bằng Chi-Square ngay khi có dữ liệu chạy thử Pilot.')">D. Xếp hạng 20 rủi ro FMEA, áp mô hình Pareto kỳ vọng M(r) = 1/(A + r^B) ưu tiên Top 4 trước rồi kiểm định Chi-Square khi có dữ liệu thử</button>
+      </div>
+      <div id="fb-pr07-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Phán Quyết Cổng Tollgate Khi Dữ Liệu Bác Bỏ Mô Hình Pareto</span>
+      <div class="quiz-question">Câu 8: Tại buổi duyệt cổng pha Analyze, một Green Belt nhìn bằng mắt thường vào 20 danh mục lỗi (Top 4 chỉ cộng lại 51%) nhưng vẫn xin khóa phạm vi Charter đánh vào 4 loại lỗi đó. Khi bạn chạy kiểm định <em>Chi-Square Goodness-of-Fit</em> đối chiếu với mô hình kỳ vọng của Dr. Harry, kết quả trả về <strong>&chi;<sup>2</sup> = 29,22 (p &lt; 0,0001)</strong>. Phán quyết chuẩn xác của Master Black Belt là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr07-8', 'Incorrect. p < 0.0001 means REJECTING the null hypothesis of Pareto fit, NOT confirming that the dataset obeys the 80/20 law.', 'Chưa chính xác. Bẫy ngược p-value: trong kiểm định Goodness-of-Fit, p &lt; 0,0001 nghĩa là bác bỏ mạnh giả thuyết dữ liệu khớp với mô hình Pareto 80/20, không phải xác nhận khớp.')">A. Thông qua ngay Project Charter vì giá trị p &lt; 0,0001 chứng minh có ý nghĩa thống kê rất cao rằng 4 lỗi đầu chính là Vital Few chuẩn 80/20</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pr07-8', 'Correct! p < 0.0001 strongly rejects Pareto 80/20 conformity (Top 4 = 51% shows a dispersed/flat profile); hold the Charter freeze and require re-stratification (by shift, machine, supplier) or Cost-Weighted COPQ Pareto until a true Vital Few emerges.', 'Chính xác! p &lt; 0,0001 bác bỏ mạnh sự phù hợp với luật Pareto 80/20 (Top 4 chỉ chiếm 51% cho thấy dữ liệu phân tán bẹt); tạm dừng khóa Charter và yêu cầu phân tầng lại theo Ca/Máy/Nhà cung cấp hoặc đánh giá lại theo COPQ để tìm Vital Few thực sự.')">B. Bác bỏ nhận định khớp Pareto, tạm dừng khóa Charter và yêu cầu phân tầng lại theo Ca, Máy, Nhà cung cấp hoặc COPQ để tìm Vital Few thật</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr07-8', 'Incorrect. Expanding scope to attack 14 categories at once creates a massive unfocused project (&ldquo;boiling the ocean&rdquo;) instead of finding the true stratification variable.', 'Chưa chính xác. Nới rộng phạm vi đánh tràn lan 14 hạng mục cùng lúc biến dự án thành bài toán &ldquo;đun sôi đại dương&rdquo; bất khả thi thay vì đổi chiều phân tầng.')">C. Chấp nhận phân bố phẳng này làm hiện trạng cố định và mở rộng phạm vi Project Charter lên 14 hạng mục đầu để cộng đủ đúng ngưỡng 80%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr07-8', 'Incorrect. Dropping the bottom 10 categories artificially inflates Top 4 percentage without solving the underlying non-Pareto dispersion.', 'Chưa chính xác. Xóa bớt 10 danh mục đuôi để kéo giả tạo tỷ lệ của Top 4 lên 80% là hành vi thao túng số liệu bị cấm tuyệt đối trong kiểm toán Six Sigma.')">D. Yêu cầu Green Belt lọc bỏ bớt 10 danh mục lỗi nhỏ nhất ở phía đuôi bảng để tự động nâng tỷ trọng của 4 lỗi đầu từ 51% lên trên 80%</button>
+      </div>
+      <div id="fb-pr07-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Tinh Hoa Phân Tích Pareto Nâng Cao</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem công thức và tư duy Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Phương trình Pareto theo Thứ hạng của Dr. Harry?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">M(r) = 1 / (A + r^B) với A = 100 và B = 3,5 (Excel: =1/($C$6+B9^$D$6)). Chuẩn hóa M(r) trên tổng &Sigma; M(k) cho tỷ lệ đóng góp kỳ vọng p(r) mà không cần dữ liệu lịch sử.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Con số kỳ diệu tại Hạng 4 / 20 danh mục?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Tại r = 4 (20% của 20 danh mục): 4^3,5 = 128 &rArr; M(4) = 1/228 = 0,004386 &rArr; p(4) = 11,67% và Cum(4) = 80,04% &mdash; tái hiện chuẩn xác Quy luật Pareto 80/20!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Bản chất của đường cong tích lũy khi r &rarr; &infin;?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Đường cong tăng phi tuyến rất dốc ở những thứ hạng đầu tiên rồi dần uốn cong tiệm cận (asymptotically approaching) về mốc 100% khi số lượng thứ hạng tiến ra vô cực.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Đọc p-value trong Chi-Square Goodness-of-Fit?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">p &ge; 0,05: không bác bỏ H0 (dữ liệu thực tế khớp mô hình Pareto 80/20). p &lt; 0,05: bác bỏ H0 (dữ liệu sai lệch khỏi Pareto chuẩn &rarr; kiểm tra Flat Pareto và phân tầng lại).</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Ứng dụng thực chiến khi chưa có dữ liệu (DFSS)?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Xếp hạng 1..K các chế độ lỗi FMEA bằng đội ngũ SME, áp trọng số mô hình Dr. Harry để rót trước 80% ngân sách phòng ngừa COPQ vào Top 20%, rồi kiểm định cập nhật ngay khi chạy Pilot.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước nâng tầm biểu đồ Pareto thành công cụ kiểm định giả thuyết và dự báo rủi ro chuẩn MBB</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1: Dựng Bảng Tính &ldquo;Expected Pareto Benchmark&rdquo; Trên Excel (5 Phút):</strong> Khởi tạo ngay sheet chuẩn gồm ô <code>C6 = 100</code>, <code>D6 = 3.5</code>, dãy thứ hạng <code>1..20</code> và công thức <code>=1/($C$6+B9^$D$6)</code> để đối chiếu trực quan đường cong thực tế của dự án với đường chuẩn 80,04% tại Hạng 4.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2: Chạy Kiểm Định <code>=CHISQ.TEST(O_range, E_range)</code> Trước Kỳ Duyệt Cổng Analyze:</strong> Gom đuôi đảm bảo mọi ô kỳ vọng <em>E<sub>i</sub> &ge; 5</em> rồi chạy kiểm định Chi-Square; nếu <em>p-value &lt; 0,05</em> do biểu đồ phẳng, chủ động phân tầng lại theo Ca, Máy, Nhà cung cấp hoặc COPQ trước khi trình Sponsor.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3: Áp Dụng Mô Hình Thứ Hạng Cho Dự Án Khởi Chạy Mới (DFSS / NPI):</strong> Với sản phẩm mới chưa có dữ liệu phế phẩm lịch sử, hướng dẫn nhóm kỹ sư xếp hạng rủi ro FMEA từ 1 đến 20 và trình CFO kế hoạch tập trung 80% ngân sách chống lỗi Poka-Yoke vào Top 4 chế độ lỗi đầu bảng.</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

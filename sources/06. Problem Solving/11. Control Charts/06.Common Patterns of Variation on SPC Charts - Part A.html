@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 06: Nhận Diện Mẫu Biến Động Trên Biểu Đồ SPC (Phần A) — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 940px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  /* Pure Native Math Card */
+  .math-card {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 20px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.25);
+  }
+  .math-card .title {
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--emerald-mint);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .math-equation {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-family: 'Cambria Math', Georgia, serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 8px 0 14px;
+    line-height: 1.4;
+  }
+  .math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    padding: 0 8px;
+  }
+  .math-num {
+    border-bottom: 2px solid var(--emerald-mint);
+    padding-bottom: 4px;
+    color: #ffffff;
+    font-size: 1.12rem;
+  }
+  .math-den {
+    padding-top: 4px;
+    color: var(--emerald-mint);
+    font-size: 1.12rem;
+  }
+  .math-var { font-style: italic; color: #ffffff; }
+  .math-card .desc {
+    font-size: 0.92rem;
+    color: #d1fae5;
+    margin-top: 10px;
+    line-height: 1.6;
+    border-top: 1px dashed rgba(110,231,183,0.3);
+    padding-top: 10px;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+  .math-card .desc strong { color: #ffffff; }
+  .math-card .desc em { color: var(--emerald-mint); font-style: normal; font-weight: 600; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.94rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 14px 16px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.78rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table td .td-sub {
+    display: block;
+    color: var(--vi-green-2);
+    font-style: italic;
+    font-size: 0.84rem;
+    margin-top: 2px;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 18px 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+  }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.08rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.92rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) {
+    background: #f1f5f9;
+    border-color: var(--emerald);
+    color: var(--wood-dark);
+  }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard {
+    height: 220px;
+    perspective: 1000px;
+    cursor: pointer;
+  }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.12rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.94rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Six Sigma Problem Solving &bull; Control Charts &bull; Lesson 06</div>
+    <h1 class="hero-title">BÀI 06: NHẬN DIỆN MẪU BIẾN ĐỘNG TRÊN BIỂU ĐỒ SPC (PHẦN A)</h1>
+    <div class="hero-title-en">06. Common Patterns of Variation on SPC Charts - Part A</div>
+    <p class="hero-desc">Giải mã hệ thống tín hiệu mất kiểm soát trên biểu đồ SPC theo học thuyết của Tiến sĩ Mikel J. Harry &mdash; từ điểm vượt vùng xanh &plusmn;3&sigma;, phân phối hai đỉnh (<em>Bimodal Distribution</em>) do dịch chuyển tâm, đến chu kỳ (<em>Cycles</em>), trôi dạt (<em>Drifts</em>) và quy luật truy vết hàm nhân quả <em>Y = f(X)</em> giúp thu hẹp độ rộng phân phối, nâng vọt năng lực quy trình và giải phóng dòng tiền mà không cần đầu tư máy mới.</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 &bull; TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Giải Mã Tín Hiệu Y = f(X) Trên Biểu Đồ SPC</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Vùng Xanh &plusmn;3&sigma; vs. Điểm Mất Kiểm Soát (Out-of-Control Points):</strong> Mọi dữ liệu rơi ngẫu nhiên trong vùng xanh (&plusmn;3&sigma;) chỉ phản ánh <em>biến động tự nhiên (Common Cause / Random Variation)</em>. Ngay khi quy trình nhảy vọt ra ngoài giới hạn và duy trì ở mức mới, hệ thống đã đánh mất trạng thái ổn định thống kê.</li>
+        <li><strong>Bản Chất Phân Phối Hai Đỉnh (Bimodal Distribution):</strong> Nếu ép gộp toàn bộ các điểm trước và sau cú nhảy dịch chuyển về trục tung, ta thu được một <strong>phân phối hai đỉnh (Two Humps)</strong> &mdash; bằng chứng không thể chối cãi rằng giá trị trung bình tổng thể (<em>Universe Average</em>) đã thay đổi.</li>
+        <li><strong>Quy Luật Truy Vết Nhân Quả Y = f(X) (Knob-Matching Law):</strong> Tiến sĩ Mikel J. Harry chỉ rõ: nếu đặc tính CTQ đầu ra <em>Y</em> xuất hiện <strong>chu kỳ (Cycle)</strong> hoặc <strong>dịch chuyển (Shift)</strong>, hãy săn tìm đúng &ldquo;núm vặn&rdquo; đầu vào trọng yếu <em>X</em> (<em>Vital Few Knob</em>) cũng đang dao động theo đúng chu kỳ hoặc dịch chuyển cùng thời điểm đó!</li>
+        <li><strong>Phân Biệt Dịch Chuyển Đột Ngột (Shift) &amp; Trôi Dạt Từ Từ (Drift/Trend):</strong> Không phải mọi biến cố đều nhảy bậc thang ngay lập tức; nhiều quy trình vừa dao động chu kỳ nhỏ vừa <em>trôi dạt (Drift)</em> chậm rãi ngay bên trong vùng xanh do mòn dao, bám cặn hoặc lão hóa nhiệt.</li>
+        <li><strong>Đòn Bẩy Tài Chính &mdash; Thu Hẹp Phân Phối (Narrowing the Distribution):</strong> Loại bỏ được các cú <em>Shift</em> và <em>Drift</em> giúp ép phân phối tổng thể từ <strong>rộng bẹt (Wide/Bimodal)</strong> co gọn về <strong>hẹp sắc (Narrow)</strong> nằm gọn trong vùng xanh, lập tức nâng cao năng lực quy trình (<em>C<sub>pk</sub> / P<sub>pk</sub></em>) và kéo tỷ lệ đạt <em>Yield</em> tăng vọt với chi phí CapEx gần bằng không.</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight)</div>
+      <p class="pro-tip-desc">Sai lầm tốn kém hàng trăm nghìn USD phổ biến nhất tại các nhà máy là <strong>chỉ vẽ Histogram tĩnh mà bỏ qua trục thời gian SPC</strong>: khi thấy phân phối sản phẩm rộng bẹt hoặc hai đỉnh vượt giới hạn dung sai khách hàng, ban giám đốc lập tức kết luận &ldquo;máy cũ thiếu chính xác&rdquo; và duyệt mua thiết bị mới! Thực tế 70% trường hợp máy vẫn có độ chính xác ngắn hạn cực tốt &mdash; chỉ cần vẽ biểu đồ SPC theo thời gian, cắt đứt cú <em>Shift</em> hoặc <em>Cycle</em> của biến đầu vào <em>X</em> là phân phối tự động co hẹp ngay lập tức!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">Ba Lăng Kính Chẩn Đoán Mẫu Biến Động SPC (Slide 6 &mdash; Dr. Mikel J. Harry)</h3>
+    <div class="grid-3">
+      <div class="trait-card">
+        <span class="trait-badge">LENS 1 &bull; OUT-OF-CONTROL &amp; BIMODAL</span>
+        <h4 class="trait-title">Cú Nhảy Vượt Vùng Xanh &amp; Hai Đỉnh</h4>
+        <p class="trait-desc">Một cú dịch chuyển làm tách quy trình thành hai phân phối con ghép lại thành hình hai đỉnh, phóng đại độ lệch chuẩn tổng thể dù bản chất máy không đổi.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">LENS 2 &bull; CYCLES, SHIFTS &amp; DRIFTS</span>
+        <h4 class="trait-title">Tín Hiệu Phi Ngẫu Nhiên Đa Tầng</h4>
+        <p class="trait-desc">Ngoài điểm đơn lẻ vượt &plusmn;3&sigma;, biểu đồ SPC giúp phát hiện <em>Chu kỳ lặp lại</em>, <em>Dịch chuyển cộng hưởng chu kỳ</em> và <em>Trôi dạt tiến triển</em> ngay trước khi sinh phế phẩm.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">LENS 3 &bull; Y = f(X) KNOB HUNTING</span>
+        <h4 class="trait-title">Khóa Dấu Vân Tay Thời Gian Của Biến X</h4>
+        <p class="trait-desc">Mọi hình thái trên đồ thị đầu ra <em>Y</em> (nhịp chu kỳ 8 giờ, cú nhảy lúc 14h00) đều phản chiếu chính xác hành vi của núm vặn nguyên nhân gốc <em>X</em> ngoài hiện trường.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: CORE FRAMEWORKS, PURE MATH, 4-PANEL SVG, DIAGNOSTIC MATRIX & TOOL RECIPE -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; ĐỊNH LƯỢNG PHÂN RÃ PHƯƠNG SAI, ĐỒ HỌA 4 MẪU HÌNH &amp; TRUY VẾT Y = f(X)</span>
+    <h2 class="section-heading">Toán Học Thu Hẹp Phân Phối Khi Triệt Tiêu Shift &amp; Ma Trận Tín Hiệu SPC</h2>
+    <div class="section-subheading">Getting rid of shifts &amp; drifts narrows the distribution &mdash; chứng minh toán học cho cú nhảy năng lực quy trình</div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình Phân Rã Phương Sai Dưới Cú Dịch Chuyển Tâm (Bimodal Shift Variance Decomposition)</div>
+      <div class="math-equation">
+        <span class="math-var">&sigma;<sub>overall</sub></span> = &radic;<span style="border-top:2px solid var(--emerald-mint); padding:2px 6px 0;"><span class="math-var">&sigma;<sub>within</sub><sup>2</sup></span> +
+        <span style="font-size:1.35rem;">(</span>
+        <div class="math-frac">
+          <span class="math-num">&Delta;</span>
+          <span class="math-den">2</span>
+        </div>
+        <span style="font-size:1.35rem;">)</span><sup>2</sup></span>
+        <span style="margin:0 14px; color:var(--emerald-mint);">|</span>
+        <div class="math-frac">
+          <span class="math-num"><span class="math-var">C<sub>p (Sau xử lý Shift)</sub></span></span>
+          <span class="math-den"><span class="math-var">P<sub>p (Khi có Shift)</sub></span></span>
+        </div>
+        =
+        <div class="math-frac">
+          <span class="math-num"><span class="math-var">&sigma;<sub>overall</sub></span></span>
+          <span class="math-den"><span class="math-var">&sigma;<sub>within</sub></span></span>
+        </div>
+      </div>
+      <div class="desc">
+        Trong đó: <strong>&sigma;<sub>within</sub></strong> là độ lệch chuẩn nội tại ngắn hạn trong vùng xanh (<em>inherent precision</em>); <strong>&Delta; = |&mu;<sub>2</sub> &minus; &mu;<sub>1</sub>|</strong> là biên độ dịch chuyển tâm giữa hai chế độ vận hành (tỷ trọng 50%/50%); <strong>&sigma;<sub>overall</sub></strong> là độ lệch chuẩn tổng thể của phân phối hai đỉnh sau khi gộp dữ liệu.<br>
+        <strong>Ví dụ bấm số thực chiến:</strong> Một máy CNC có độ ổn định nội tại tuyệt vời <em>&sigma;<sub>within</sub> = 2,0 &mu;m</em> và dung sai thiết kế <em>USL &minus; LSL = 20 &mu;m</em> (<em>C<sub>p</sub> = 20 / (6 &times; 2,0) = 1,67</em>). Nếu tâm gia công bị dịch chuyển <em>&Delta; = 8,0 &mu;m</em> giữa hai ca, phân phối gộp thành hai đỉnh với <em>&sigma;<sub>overall</sub> = &radic;(2,0<sup>2</sup> + 4,0<sup>2</sup>) = &radic;20 = 4,47 &mu;m</em>, kéo tụt <em>P<sub>p</sub></em> xuống chỉ còn <em>20 / (6 &times; 4,47) = 0,75</em>! Triệt tiêu duy nhất cú Shift đó lập tức nâng năng lực tăng <strong>2,24 lần</strong> (từ 0,75 lên 1,67) mà không tốn một đồng thay máy!
+      </div>
+    </div>
+
+    <p>Sơ đồ 4 khung trực quan dưới đây tái hiện trung thực cấu trúc <strong>Slide 6 (Varying Patterns of SPC Charts)</strong> của Tiến sĩ Mikel J. Harry, đối chiếu đồng thời: (1) <em>Điểm vượt vùng xanh &plusmn;3&sigma;</em>, (2) <em>Chu kỳ kết hợp Dịch chuyển</em>, (3) <em>Xu hướng Trôi dạt (Drift)</em>, và (4) <em>Cơ chế hình thành &amp; triệt tiêu Phân phối hai đỉnh (Bimodal Collapse)</em>:</p>
+
+    <!-- CUSTOM INLINE SVG: 4-QUADRANT RECREATION OF SLIDE 6 + Y = f(X) BIMODAL COLLAPSE -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Tứ Giác Nhận Diện Mẫu Biến Động SPC (Slide 6 &mdash; Dr. Mikel J. Harry) &amp; Cơ Chế Co Hẹp Phân Phối Hai Đỉnh
+      </div>
+      <svg viewBox="0 0 980 430" width="100%" style="min-width:740px; display:block; margin:0 auto;" role="img" aria-label="Four Common Patterns of Variation on SPC Charts: Out of Control Points, Cycles plus Shift, Shifts and Drifts, and Bimodal Underlying Distribution Collapse">
+        <!-- QUADRANT 1 (Top-Left): OUT OF CONTROL POINTS -->
+        <rect x="14" y="14" width="468" height="194" rx="10" fill="#022c22" stroke="#34d399" stroke-width="1.5"/>
+        <text x="248" y="36" fill="#fef08a" font-size="11.5" font-weight="800" text-anchor="middle">1. ĐIỂM MẤT KIỂM SOÁT (OUT OF CONTROL POINTS)</text>
+        <!-- Green Zone ±3σ -->
+        <rect x="52" y="96" width="404" height="78" fill="rgba(16,185,129,0.22)"/>
+        <line x1="52" y1="96" x2="456" y2="96" stroke="#f87171" stroke-width="1.4" stroke-dasharray="4,3"/>
+        <line x1="52" y1="135" x2="456" y2="135" stroke="#6ee7b7" stroke-width="1.1" stroke-dasharray="7,4"/>
+        <line x1="52" y1="174" x2="456" y2="174" stroke="#f87171" stroke-width="1.4" stroke-dasharray="4,3"/>
+        <line x1="52" y1="50" x2="52" y2="188" stroke="#34d399" stroke-width="1.5"/>
+        <line x1="52" y1="188" x2="462" y2="188" stroke="#34d399" stroke-width="1.5"/>
+        <text x="46" y="99" fill="#fca5a5" font-size="9" text-anchor="end">+3&sigma;</text>
+        <text x="46" y="138" fill="#a7f3d0" font-size="9" text-anchor="end">CL</text>
+        <text x="46" y="177" fill="#fca5a5" font-size="9" text-anchor="end">-3&sigma;</text>
+        <!-- Data polyline: points 1-5 inside green, points 6-9 jumped above UCL, then returning -->
+        <polyline points="82,158 118,144 154,114 190,148 226,162 266,68 302,84 338,79 374,87 408,140 442,108"
+                  fill="none" stroke="#ffffff" stroke-width="2.2"/>
+        <circle cx="82" cy="158" r="4" fill="#10b981"/>
+        <circle cx="118" cy="144" r="4" fill="#10b981"/>
+        <circle cx="154" cy="114" r="4" fill="#10b981"/>
+        <circle cx="190" cy="148" r="4" fill="#10b981"/>
+        <circle cx="226" cy="162" r="4" fill="#10b981"/>
+        <circle cx="266" cy="68" r="5.5" fill="#ef4444" stroke="#fef08a" stroke-width="1.8"/>
+        <circle cx="302" cy="84" r="5" fill="#ef4444" stroke="#fef08a" stroke-width="1.4"/>
+        <circle cx="338" cy="79" r="5" fill="#ef4444" stroke="#fef08a" stroke-width="1.4"/>
+        <circle cx="374" cy="87" r="5" fill="#ef4444" stroke="#fef08a" stroke-width="1.4"/>
+        <circle cx="408" cy="140" r="4" fill="#10b981"/>
+        <circle cx="442" cy="108" r="4" fill="#10b981"/>
+        <!-- Red arrow pointing to jump -->
+        <line x1="210" y1="50" x2="254" y2="64" stroke="#ef4444" stroke-width="2.4"/>
+        <polygon points="258,66 247,68 251,58" fill="#ef4444"/>
+        <text x="148" y="68" fill="#fca5a5" font-size="9.5" font-weight="800" text-anchor="middle">Vượt UCL (+3&sigma;)!</text>
+        <text x="150" y="199" fill="#6ee7b7" font-size="9" text-anchor="middle">Vùng Xanh = Biến động ngẫu nhiên</text>
+
+        <!-- QUADRANT 2 (Top-Right): PATTERNS (CYCLES + SHIFT) -->
+        <rect x="498" y="14" width="468" height="194" rx="10" fill="#022c22" stroke="#34d399" stroke-width="1.5"/>
+        <text x="732" y="36" fill="#fef08a" font-size="11.5" font-weight="800" text-anchor="middle">2. CHU KỲ KẾT HỢP DỊCH CHUYỂN (CYCLES + SHIFT)</text>
+        <rect x="536" y="96" width="404" height="78" fill="rgba(16,185,129,0.22)"/>
+        <line x1="536" y1="96" x2="940" y2="96" stroke="#f87171" stroke-width="1.4" stroke-dasharray="4,3"/>
+        <line x1="536" y1="135" x2="940" y2="135" stroke="#6ee7b7" stroke-width="1.1" stroke-dasharray="7,4"/>
+        <line x1="536" y1="174" x2="940" y2="174" stroke="#f87171" stroke-width="1.4" stroke-dasharray="4,3"/>
+        <line x1="536" y1="50" x2="536" y2="188" stroke="#34d399" stroke-width="1.5"/>
+        <line x1="536" y1="188" x2="946" y2="188" stroke="#34d399" stroke-width="1.5"/>
+        <!-- Cycle 1 in green zone, then Shift + Cycle 2 above UCL -->
+        <polyline points="566,158 602,142 638,112 674,146 710,162 752,70 786,84 820,76 854,84 888,71 922,82"
+                  fill="none" stroke="#ffffff" stroke-width="2.2"/>
+        <circle cx="566" cy="158" r="3.8" fill="#10b981"/>
+        <circle cx="602" cy="142" r="3.8" fill="#10b981"/>
+        <circle cx="638" cy="112" r="3.8" fill="#10b981"/>
+        <circle cx="674" cy="146" r="3.8" fill="#10b981"/>
+        <circle cx="710" cy="162" r="3.8" fill="#10b981"/>
+        <circle cx="752" cy="70" r="4.2" fill="#fbbf24"/>
+        <circle cx="786" cy="84" r="4.2" fill="#fbbf24"/>
+        <circle cx="820" cy="76" r="4.2" fill="#fbbf24"/>
+        <circle cx="854" cy="84" r="4.2" fill="#fbbf24"/>
+        <circle cx="888" cy="71" r="4.2" fill="#fbbf24"/>
+        <circle cx="922" cy="82" r="4.2" fill="#fbbf24"/>
+        <!-- Two red highlight ellipses matching Slide 6 -->
+        <ellipse cx="638" cy="138" rx="92" ry="38" fill="none" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5,3"/>
+        <ellipse cx="836" cy="77" rx="102" ry="26" fill="none" stroke="#ef4444" stroke-width="2.2"/>
+        <text x="638" y="199" fill="#fef08a" font-size="9" font-weight="700" text-anchor="middle">Chu kỳ ban đầu (Chế độ 1)</text>
+        <text x="836" y="199" fill="#fca5a5" font-size="9" font-weight="800" text-anchor="middle">Dịch chuyển lên + Chu kỳ mới (Chế độ 2)</text>
+
+        <!-- QUADRANT 3 (Bottom-Left): SHIFTS AND DRIFTS -->
+        <rect x="14" y="222" width="468" height="194" rx="10" fill="#022c22" stroke="#34d399" stroke-width="1.5"/>
+        <text x="248" y="244" fill="#fef08a" font-size="11.5" font-weight="800" text-anchor="middle">3. DỊCH CHUYỂN &amp; TRÔI DẠT TỪ TỪ (SHIFTS &amp; DRIFTS)</text>
+        <rect x="52" y="264" width="404" height="106" fill="rgba(16,185,129,0.20)"/>
+        <line x1="52" y1="264" x2="456" y2="264" stroke="#f87171" stroke-width="1.4" stroke-dasharray="4,3"/>
+        <line x1="52" y1="317" x2="456" y2="317" stroke="#6ee7b7" stroke-width="1.1" stroke-dasharray="7,4"/>
+        <line x1="52" y1="370" x2="456" y2="370" stroke="#f87171" stroke-width="1.4" stroke-dasharray="4,3"/>
+        <line x1="52" y1="256" x2="52" y2="386" stroke="#34d399" stroke-width="1.5"/>
+        <line x1="52" y1="386" x2="462" y2="386" stroke="#34d399" stroke-width="1.5"/>
+        <!-- Drifting wave inside green limits -->
+        <polyline points="74,358 108,322 142,338 176,308 210,330 244,296 278,324 312,286 346,312 380,276 414,294 442,272"
+                  fill="none" stroke="#d1fae5" stroke-width="2"/>
+        <circle cx="74" cy="358" r="3.8" fill="#fbbf24"/>
+        <circle cx="108" cy="322" r="3.8" fill="#fbbf24"/>
+        <circle cx="142" cy="338" r="3.8" fill="#fbbf24"/>
+        <circle cx="176" cy="308" r="3.8" fill="#fbbf24"/>
+        <circle cx="210" cy="330" r="3.8" fill="#fbbf24"/>
+        <circle cx="244" cy="296" r="3.8" fill="#fbbf24"/>
+        <circle cx="278" cy="324" r="3.8" fill="#fbbf24"/>
+        <circle cx="312" cy="286" r="3.8" fill="#fbbf24"/>
+        <circle cx="346" cy="312" r="3.8" fill="#fbbf24"/>
+        <circle cx="380" cy="276" r="3.8" fill="#ef4444"/>
+        <circle cx="414" cy="294" r="3.8" fill="#ef4444"/>
+        <circle cx="442" cy="272" r="3.8" fill="#ef4444"/>
+        <!-- Bold upward drift arrow matching Slide 6 -->
+        <line x1="70" y1="348" x2="430" y2="278" stroke="#ef4444" stroke-width="3.2"/>
+        <polygon points="438,276 425,273 428,284" fill="#ef4444"/>
+        <text x="254" y="405" fill="#fecaca" font-size="9.5" font-weight="700" text-anchor="middle">Chưa phá UCL nhưng xu hướng trôi dạt báo hiệu mòn dao / lão hóa X!</text>
+
+        <!-- QUADRANT 4 (Bottom-Right): UNDERLYING BIMODAL DISTRIBUTION & COLLAPSE -->
+        <rect x="498" y="222" width="468" height="194" rx="10" fill="#064e3b" stroke="#fbbf24" stroke-width="1.6"/>
+        <text x="732" y="244" fill="#fef08a" font-size="11.5" font-weight="800" text-anchor="middle">4. PHÂN PHỐI HAI ĐỈNH (BIMODAL) &amp; THU HẸP VỀ 1 ĐỈNH</text>
+        <!-- Left histogram: Green Regime 1 -->
+        <line x1="520" y1="364" x2="770" y2="364" stroke="#d1fae5" stroke-width="1.5"/>
+        <rect x="528" y="336" width="20" height="28" fill="#10b981" stroke="#022c22"/>
+        <rect x="548" y="302" width="20" height="62" fill="#10b981" stroke="#022c22"/>
+        <rect x="568" y="266" width="20" height="98" fill="#34d399" stroke="#022c22"/>
+        <rect x="588" y="302" width="20" height="62" fill="#10b981" stroke="#022c22"/>
+        <rect x="608" y="336" width="20" height="28" fill="#10b981" stroke="#022c22"/>
+        <!-- Right histogram: Shifted Red Regime 2 -->
+        <rect x="656" y="336" width="20" height="28" fill="#ef4444" opacity="0.85" stroke="#022c22"/>
+        <rect x="676" y="302" width="20" height="62" fill="#ef4444" opacity="0.85" stroke="#022c22"/>
+        <rect x="696" y="266" width="20" height="98" fill="#f87171" opacity="0.9" stroke="#022c22"/>
+        <rect x="716" y="302" width="20" height="62" fill="#ef4444" opacity="0.85" stroke="#022c22"/>
+        <rect x="736" y="336" width="20" height="28" fill="#ef4444" opacity="0.85" stroke="#022c22"/>
+        <!-- Delta bracket between peaks -->
+        <line x1="578" y1="260" x2="706" y2="260" stroke="#fef08a" stroke-width="1.6"/>
+        <text x="642" y="256" fill="#fef08a" font-size="9.5" font-weight="800" text-anchor="middle">Dịch tâm &Delta;</text>
+        <text x="642" y="381" fill="#fca5a5" font-size="9.2" font-weight="800" text-anchor="middle">Bimodal = &sigma; tổng thể phình rộng!</text>
+
+        <!-- Arrow showing collapse after fixing Shift X -->
+        <line x1="776" y1="318" x2="816" y2="318" stroke="#fef08a" stroke-width="2.6"/>
+        <polygon points="822,318 812,312 812,324" fill="#fef08a"/>
+        <text x="796" y="308" fill="#fef08a" font-size="8.5" font-weight="800" text-anchor="middle">Khóa X</text>
+
+        <!-- Collapsed Single Narrow Distribution -->
+        <rect x="828" y="260" width="124" height="122" rx="8" fill="#022c22" stroke="#10b981" stroke-width="1.5"/>
+        <line x1="838" y1="354" x2="942" y2="354" stroke="#6ee7b7" stroke-width="1.2"/>
+        <path d="M 852,354 C 866,354 876,274 890,274 C 904,274 914,354 928,354 Z" fill="rgba(16,185,129,0.55)" stroke="#6ee7b7" stroke-width="2"/>
+        <text x="890" y="372" fill="#6ee7b7" font-size="9" font-weight="800" text-anchor="middle">1 Đỉnh Hẹp (Cpk cao!)</text>
+        <text x="732" y="405" fill="#d1fae5" font-size="9.5" font-weight="700" text-anchor="middle">Loại bỏ Shift &amp; Drift &rarr; Co hẹp phân phối &rarr; Tăng Yield &amp; EBITDA!</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Ma Trận Truy Vết 5 Mẫu Tín Hiệu SPC &rarr; Núm Vặn Đầu Vào Y = f(X)</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Mẫu Biến Động Trên Y<span class="th-vi">Observed SPC Pattern on CTQ</span></th>
+            <th>Dấu Hiệu Đồ Họa<span class="th-vi">Chart Visual Signature</span></th>
+            <th>Tác Động Lên Phân Phối<span class="th-vi">Marginal Distribution Effect</span></th>
+            <th>Núm Vặn X Điển Hình (Y = f(X))<span class="th-vi">Matching Vital-Few Input Knob X</span></th>
+            <th>Phản Ứng Chuẩn Black Belt<span class="th-vi">Prescribed MBB Action</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. Điểm Đột Biến (Freak / Outlier)</strong><span class="td-sub">Single Point Beyond &plusmn;3&sigma;</span></td>
+            <td>1 điểm vọt hẳn ra ngoài UCL hoặc LCL rồi lập tức quay lại vùng xanh.</td>
+            <td>Tạo đuôi ngoại lai kéo lệch trung bình và làm sai lệch chỉ số <em>P<sub>pk</sub></em>.</td>
+            <td>Lỗi đo lường/nhập liệu, sự cố cúp điện tức thời, phôi khuyết tật cá biệt.</td>
+            <td>Kiểm tra sổ nhật ký thời điểm xảy ra sự cố, xác minh phép đo trước khi loại nguyên nhân đặc biệt.</td>
+          </tr>
+          <tr>
+            <td><strong>2. Dịch Chuyển Bậc Thang (Step Shift)</strong><span class="td-sub">Sustained Mean Shift</span></td>
+            <td>Chuỗi điểm đột ngột nhảy sang mặt bằng mới và duy trì ổn định ở đó.</td>
+            <td>Ép gộp dữ liệu tạo thành <strong>Phân phối hai đỉnh (Bimodal)</strong> phình rộng.</td>
+            <td>Đổi lô nguyên liệu nhà cung cấp, đổi ca/thợ vận hành, thay đổi thông số cài đặt máy.</td>
+            <td>Khóa mốc thời điểm xảy ra bước nhảy, đối chiếu nhật ký <em>4M1E</em> và chuẩn hóa SOP cài đặt.</td>
+          </tr>
+          <tr>
+            <td><strong>3. Chu Kỳ Tuần Hoàn (Cycles)</strong><span class="td-sub">Periodic Wave / Sine Pattern</span></td>
+            <td>Các điểm lên xuống nhịp nhàng theo chu kỳ giờ, ca, ngày hoặc mùa.</td>
+            <td>Tạo phân phối bẹt dày (<em>Platykurtic / Wide</em>) dù độ rộng tức thời rất nhỏ.</td>
+            <td>Dao động nhiệt độ/độ ẩm ngày-đêm, chu kỳ nạp liệu bồn, xoay ca kíp sáng-tối, mệt mỏi nhân sự.</td>
+            <td>Đo chu kỳ bước sóng (T giờ/ngày) rồi săn đúng biến <em>X</em> có cùng chu kỳ T để khóa ổn định.</td>
+          </tr>
+          <tr>
+            <td><strong>4. Trôi Dạt Tiến Triển (Drift / Trend)</strong><span class="td-sub">Gradual Unidirectional Move</span></td>
+            <td>Đường dữ liệu nghiêng dần đều lên trên hoặc xuống dưới ngay cả khi còn trong &plusmn;3&sigma;.</td>
+            <td>Độ rộng tổng thể nở to dần theo thời gian và sớm vượt USL hoặc LSL.</td>
+            <td>Mòn dao cắt CNC, cạn dần nồng độ hóa chất bể mạ, lão hóa gioăng nhiệt hoặc bám bụi lọc khí.</td>
+            <td>Thiết lập lịch bảo trì phòng ngừa (TPM) / thay dao định kỳ dựa trên tốc độ trôi dạt thực đo.</td>
+          </tr>
+          <tr>
+            <td><strong>5. Dịch Chuyển + Chu Kỳ Kép</strong><span class="td-sub">Combined Shift + Cycle</span></td>
+            <td>Vừa dao động hình sin vừa nhảy bậc lên vùng ngoài kiểm soát (như Slide 6).</td>
+            <td>Phân phối tách hai đỉnh rộng, tỷ lệ phế phẩm DPMO tăng bùng phát cực nhanh.</td>
+            <td>Tồn tại đồng thời 2 biến <em>X</em>: một biến gây bước nhảy (đổi lô) và một biến chu kỳ (nhiệt lò).</td>
+            <td>Dùng <em>Multi-Vari / Stratification</em> tách riêng hai biến <em>X</em>, triệt tiêu Shift lớn trước rồi xử lý Cycle.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- BLACK BELT TOOL RECIPE -->
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Black Belt Tool Recipe: Chẩn Đoán Bimodal &amp; Định Lượng Khoảng Cách &sigma;<sub>overall</sub> vs. &sigma;<sub>within</sub> (Excel / Minitab)</div>
+      <p><strong>1. Trên Microsoft Excel (Đo lường cú phình phương sai do Shift trong 60 giây):</strong> Với cột A chứa dữ liệu CTQ theo đúng thứ tự thời gian (<code>A2:A101</code>), tính độ lệch chuẩn tổng thể bị nhiễu Shift bằng <code>=STDEV.S(A2:A101)</code>. Tạo cột B tính biên độ trượt <code>=ABS(A3-A2)</code> và ước lượng độ lệch chuẩn nội tại ngắn hạn không dính Shift bằng <code>=AVERAGE(B3:B101)/1.128</code>. Nếu tỷ số <code>STDEV.S / Sigma_within &gt; 1.25</code>, quy trình chắc chắn đang chứa <strong>Shift, Drift hoặc Cycle</strong>!</p>
+      <p><strong>2. Trên Minitab (Soi song song SPC theo thời gian &amp; Histogram hai đỉnh):</strong> Vào <code>Stat &gt; Quality Tools &gt; Capability Sixpack &gt; Normal</code> (nhập cột CTQ và USL/LSL). Minitab tự động hiển thị cùng lúc biểu đồ kiểm soát theo thời gian (soi <em>Shift/Cycle/Drift</em>) ở bên trái và biểu đồ Histogram (soi <em>Bimodal</em>) kèm bảng đối chiếu <code>StDev (Within)</code> vs. <code>StDev (Overall)</code> ở bên phải &mdash; vạch trần tức khắc cơ hội cải thiện năng lực không cần CapEx!</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY BIMODAL &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Bóc Trần Phân Phối Hai Đỉnh Trên Trục CNC &amp; Cứu Nguy 350.000 USD Vốn CapEx</h2>
+    <div class="section-subheading">Tại sao cùng một máy tiện CNC, góc nhìn Histogram tĩnh đòi mua máy mới còn biểu đồ SPC mở khóa 184.000 USD/năm?</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Xưởng gia công trục truyền động chính xác &mdash; Đường kính danh định 50,00 &plusmn; 0,10 mm</h4>
+      <p><strong>Hiện trạng báo cáo ban đầu:</strong> Phòng QC xuất biểu đồ Histogram gộp 200 chi tiết sản xuất trong tuần và báo động phân phối bị <em>bẹt rộng hình hai đỉnh (Bimodal)</em>, có <strong>&sigma;<sub>overall</sub> = 0,0447 mm</strong> và <strong>P<sub>p</sub> = 0,75</strong> (phế phẩm vọt lên 4,8%, đốt <strong>184.000 USD/năm</strong>). Quản đốc sản xuất lập tức trình tờ trình xin duyệt <strong>350.000 USD</strong> mua máy tiện CNC Nhật Bản mới vì cho rằng máy cũ đã rơ trục chính.</p>
+      <p><strong>Chẩn đoán Master Black Belt theo quy luật Y = f(X):</strong> Thay vì ký duyệt CapEx, Master Black Belt yêu cầu trải 200 điểm đó ra trên biểu đồ SPC theo trình tự thời gian. Kết quả phơi bày sự thật gây sốc: trong từng ca làm việc, độ lệch chuẩn nội tại chỉ là <strong>&sigma;<sub>within</sub> = 0,020 mm</strong> (năng lực nội tại <em>C<sub>p</sub> = 0,20 / (6 &times; 0,020) = 1,67</em> &mdash; đạt chuẩn 5-Sigma!), nhưng cứ đúng 22h00 khi giao ca Đêm, giá trị trung bình nhảy bậc tăng <strong>&Delta; = 0,080 mm</strong> (từ 49,96 mm lên 50,04 mm), tạo ra đúng <em>&sigma;<sub>overall</sub> = &radic;(0,020<sup>2</sup> + 0,040<sup>2</sup>) = 0,0447 mm</em>!</p>
+      <p><strong>Hành động &amp; Kết quả P&amp;L:</strong> Truy ngược đúng mốc 22h00 tìm biến <em>X</em> cùng nhảy bậc, nhóm phát hiện thợ ca Đêm có thói quen tắt van tuần hoàn nước làm mát Chiller để bớt tiếng ồn, làm phôi giãn nở nhiệt đúng +0,08 mm! Chỉ cần lắp công tắc khóa liên động (<em>Poka-Yoke</em>) trị giá <strong>1.200 USD</strong>, cú Shift biến mất hoàn toàn, phân phối hai đỉnh lập tức co hẹp về 1 đỉnh duy nhất (<em>&sigma; = 0,020 mm</em>, <em>P<sub>p</sub> = 1,67</em>), thu hồi <strong>184.000 USD/năm Hard Savings</strong> và tiết kiệm trọn vẹn <strong>350.000 USD CapEx</strong>!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Tư Duy Tĩnh &amp; Phản Ứng Sai Lệch (Static Histogram Trap)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Chỉ nhìn Histogram gộp chung cả tuần thấy <em>P<sub>p</sub></em> thấp liền đổ lỗi máy móc cũ và xin tiền mua thiết bị mới tốn kém.</li>
+          <li>Nhầm lẫn giữa <em>Trôi dạt (Drift)</em> và <em>Biến động ngẫu nhiên</em>: thấy điểm vẫn nằm trong vùng xanh &plusmn;3&sigma; nên bỏ qua tới khi nổ phế phẩm.</li>
+          <li>Đứng trước một chu kỳ lặp lại của CTQ <em>Y</em> nhưng lại họp động não tản mạn hàng chục nguyên nhân không liên quan tới nhịp chu kỳ đó.</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Tư Duy Động Học Chuẩn MBB (Time-Ordered SPC + Y = f(X))</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Luôn trải dữ liệu theo thứ tự thời gian trên SPC để tách rạch ròi <em>&sigma;<sub>within</sub></em> (năng lực thực của máy) khỏi phần phình do <em>Shift/Drift/Cycle</em>.</li>
+          <li>Phát hiện sớm các tín hiệu phi ngẫu nhiên (<em>Drift, Cycle, Shift</em>) ngay cả khi chưa vượt &plusmn;3&sigma; để chặn phế phẩm từ gốc.</li>
+          <li>Áp dụng triệt để quy luật <strong>Y = f(X)</strong>: dùng hình dạng và mốc thời gian của mẫu biến động trên <em>Y</em> làm &ldquo;radar&rdquo; khóa đúng núm vặn <em>X</em>.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định năng lực giải mã phân phối hai đỉnh, tính toán phương sai dịch chuyển &amp; truy vết Y = f(X) tại Gemba</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Bản Chất Phân Phối Hai Đỉnh (Bimodal Distribution)</span>
+      <div class="quiz-question">Câu 1: Trong bài giảng của Tiến sĩ Mikel J. Harry, khi một quy trình đột ngột nhảy ra khỏi vùng xanh &plusmn;3&sigma; sang mặt bằng mới rồi ta ép gộp toàn bộ các điểm dữ liệu về trục tung tạo thành một <em>phân phối hai đỉnh (Bimodal Distribution)</em>, hiện tượng này khẳng định điều gì về mặt thống kê?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc06-1', 'Incorrect. A bimodal distribution proves the process is NOT stable; common-cause random variation produces a single unimodal bell curve.', 'Chưa chính xác. Biến động ngẫu nhiên chỉ tạo ra phân phối đơn đỉnh ổn định; hình thái hai đỉnh khẳng định quy trình đã mất ổn định.')">A. Quy trình đang duy trì trạng thái kiểm soát thống kê hoàn hảo và toàn bộ dữ liệu chỉ chịu tác động của biến động ngẫu nhiên</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-cc06-1', 'Correct! Dr. Harry explains that a bimodal distribution (two humps) signifies the universe average and underlying distribution have shifted, proving the process is unstable.', 'Chính xác! Tiến sĩ Harry nhấn mạnh: phân phối hai đỉnh chứng tỏ giá trị trung bình tổng thể (Universe Average) đã thay đổi sang chế độ mới và quy trình không còn ổn định.')">B. Giá trị trung bình tổng thể và phân phối nền của quy trình đã bị dịch chuyển sang trạng thái mới, chứng tỏ quy trình không ổn định</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc06-1', 'Incorrect. Bimodal peaks do not indicate superior capability; combining two shifted regimes widens overall spread and severely degrades Ppk.', 'Chưa chính xác. Hai đỉnh không hề phản ánh năng lực vượt trội; trái lại việc ghép hai chế độ lệch tâm làm phình rộng độ lệch chuẩn và phá hỏng năng lực quy trình.')">C. Thiết bị đang vận hành ở mức năng lực vượt chuẩn 6-Sigma vì dữ liệu tập trung thành hai cụm sắc nét tách biệt khỏi giới hạn lỗi</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc06-1', 'Incorrect. Changing chart scaling never creates two genuine modal peaks; a bimodal histogram reflects a real physical shift in the underlying population.', 'Chưa chính xác. Việc co giãn tỷ lệ trục đồ thị không thể sinh ra hai đỉnh tách biệt; hai đỉnh phản ánh sự chuyển dịch thực sự của tổng thể quy trình.')">D. Thang đo trục tung trên biểu đồ kiểm soát đã bị thiết lập quá rộng nên hệ thống phần mềm tự động tách dữ liệu thành hai nhóm ảo</button>
+      </div>
+      <div id="fb-cc06-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Quy Luật Truy Vết Nhân Quả Y = f(X)</span>
+      <div class="quiz-question">Câu 2: Tiến sĩ Mikel J. Harry liên kết các mẫu biến động trên biểu đồ SPC với phương trình nền tảng <em>Y = f(X)</em> như thế nào để hướng dẫn Black Belt tìm ra nguyên nhân gốc rễ cải thiện năng lực quy trình?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc06-2', 'Incorrect. Turning all input knobs simultaneously causes severe tampering and destroys experimental visibility into which vital-few X drives Y.', 'Chưa chính xác. Vặn đồng loạt tất cả núm điều chỉnh gây can nhiễu nghiêm trọng (Tampering) và xóa sạch dấu vết truy tìm biến nguyên nhân X thực sự.')">A. Ngay khi thấy tín hiệu lạ trên CTQ đầu ra Y, cần xoay điều chỉnh đồng loạt tất cả các núm máy để triệt tiêu nhanh dao động trên biểu đồ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc06-2', 'Incorrect. SPC patterns on Y are diagnostic clues pointing back to X, NOT proof that X variables are unrelated or random.', 'Chưa chính xác. Mẫu hình trên đầu ra Y không chứng minh biến X là ngẫu nhiên; ngược lại chính hình thái lặp lại trên Y là đầu mối truy ngược biến X.')">B. Khi đầu ra Y xuất hiện chu kỳ hay dịch chuyển, điều đó chứng tỏ mọi biến đầu vào X đều vận hành hoàn toàn độc lập và ngẫu nhiên</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc06-2', 'Incorrect. Widening control limits masks special causes rather than resolving the underlying vital-few input variable X causing the shift.', 'Chưa chính xác. Nới rộng giới hạn kiểm soát chỉ che giấu tín hiệu bất thường chứ không tìm ra hay xử lý núm vặn đầu vào X gây dịch chuyển.')">C. Thay vì tìm kiếm biến đầu vào X, cần nới rộng vùng xanh kiểm soát lên mức &plusmn;6&sigma; để hấp thụ trọn vẹn các chu kỳ của biến Y</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-cc06-2', 'Correct! Dr. Harry teaches the exact knob-matching rule: if CTQ Y moves in a cycle or executes a shift, hunt for the vital-few input knob X that exhibits the matching cycle or shift.', 'Chính xác! Tiến sĩ Harry khẳng định: nếu CTQ đầu ra Y dao động theo chu kỳ hoặc dịch chuyển bậc thang, hãy săn tìm đúng núm vặn đầu vào trọng yếu X cũng có chu kỳ hoặc cú dịch chuyển tương ứng.')">D. Nếu CTQ đầu ra Y hiển thị một chu kỳ hay cú dịch chuyển, hãy truy tìm đúng núm điều chỉnh đầu vào trọng yếu X cũng có chu kỳ hay dịch chuyển đó</button>
+      </div>
+      <div id="fb-cc06-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính Toán Phình Rộng Độ Lệch Chuẩn Do Dịch Chuyển Tâm</span>
+      <div class="quiz-question">Câu 3: Một quy trình phủ sơn có độ lệch chuẩn ngắn hạn ổn định trong vùng xanh là <strong>&sigma;<sub>within</sub> = 3,0 &mu;m</strong>. Giữa kỳ sản xuất, do thay đổi lô dung môi (tỷ trọng 50% sản lượng trước và 50% sau), giá trị trung bình đột ngột dịch chuyển một khoảng <strong>&Delta; = 8,0 &mu;m</strong> tạo ra phân phối hai đỉnh. Độ lệch chuẩn tổng thể <strong>&sigma;<sub>overall</sub></strong> của toàn bộ tập dữ liệu gộp là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-cc06-3', 'Correct! For an equal-split step shift of magnitude Delta = 8.0, sigma_overall = sqrt(sigma_within^2 + (Delta/2)^2) = sqrt(3^2 + 4^2) = sqrt(25) = 5.0 um.', 'Chính xác! Áp dụng công thức phân rã phương sai cho bước nhảy chia đều 50/50: sigma_overall = căn(3^2 + (8/2)^2) = căn(9 + 16) = căn(25) = 5,0 micromet.')">A. 5,0 &mu;m &mdash; tính theo phân rã phương sai căn bậc hai của tổng (3,0<sup>2</sup> + (8,0 / 2)<sup>2</sup>), tức căn bậc hai của 25</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc06-3', 'Incorrect. Trap: Adding standard deviations linearly (3.0 + 4.0 = 7.0) violates the variance additivity law; variances add in quadrature, not raw sigmas.', 'Chưa chính xác. Bẫy cộng thẳng độ lệch chuẩn: 3,0 + 4,0 = 7,0 sai quy luật cộng phương sai (phải cộng bình phương phương sai rồi lấy căn bậc hai).')">B. 7,0 &mu;m &mdash; tính bằng cách cộng tuyến tính trực tiếp độ lệch chuẩn nội tại 3,0 &mu;m với nửa biên độ dịch chuyển 4,0 &mu;m</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc06-3', 'Incorrect. Trap: Using full Delta = 8.0 instead of half-shift Delta/2 = 4.0 gives sqrt(3^2 + 8^2) = 8.54, overstating shift variance by 4x.', 'Chưa chính xác. Bẫy quên chia đôi biên độ bước nhảy: lấy nguyên 8,0 thay vì Delta/2 = 4,0 tạo ra căn(9 + 64) = 8,54 làm phóng đại phương sai dịch chuyển gấp 4 lần.')">C. 8,54 &mu;m &mdash; tính theo căn bậc hai của tổng (3,0<sup>2</sup> + 8,0<sup>2</sup>) do sử dụng toàn bộ độ lớn bước nhảy 8,0 &mu;m chưa chia đôi</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc06-3', 'Incorrect. Trap: Assuming sigma_overall remains 3.0 ignores the between-regime variance (Delta/2)^2 = 16 contributed by the bimodal step shift.', 'Chưa chính xác. Bẫy bỏ qua phương sai dịch chuyển: độ lệch chuẩn tổng thể không thể giữ nguyên 3,0 &mu;m vì hai cụm dữ liệu đã bị tách tâm cách nhau tới 8,0 &mu;m.')">D. 3,0 &mu;m &mdash; giữ nguyên bằng độ lệch chuẩn nội tại vì dịch chuyển giá trị trung bình không làm đổi độ rộng phân phối gộp</button>
+      </div>
+      <div id="fb-cc06-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Định Lượng Khôi Phục Năng Lực Quy Trình Sau Khi Xóa Shift</span>
+      <div class="quiz-question">Câu 4: Tiếp tục từ hệ thống có dung sai khách hàng <strong>USL &minus; LSL = 30 &mu;m</strong>, hiện tại đang chịu phân phối hai đỉnh với <strong>&sigma;<sub>overall</sub> = 5,0 &mu;m</strong>. Sau khi đội Black Belt truy tìm biến <em>X</em> và triệt tiêu hoàn toàn cú dịch chuyển, phân phối co hẹp đúng về độ lệch chuẩn nội tại <strong>&sigma;<sub>within</sub> = 3,0 &mu;m</strong>. Năng lực quy trình tăng từ mức nào lên mức nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc06-4', 'Incorrect. Trap: Inverting the ratio gives 0.60 instead of 1.67; reducing sigma from 5.0 to 3.0 INCREASES capability from 1.00 to 1.67.', 'Chưa chính xác. Bẫy đảo ngược tỷ số: thu hẹp độ lệch chuẩn từ 5,0 xuống 3,0 phải làm TĂNG năng lực quy trình chứ không thể tụt từ 1,00 xuống 0,60.')">A. Năng lực quy trình giảm từ P<sub>p</sub> = 1,00 xuống còn C<sub>p</sub> = 0,60 do tỷ lệ thu hẹp độ lệch chuẩn là 3,0 chia cho 5,0</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc06-4', 'Incorrect. Trap: Dividing tolerance 30 by 4*sigma instead of 6*sigma yields 1.50 and 2.50; process capability Cp always uses 6*sigma in the denominator.', 'Chưa chính xác. Bẫy nhầm mẫu số 4&sigma;: công thức năng lực quy trình luôn chia cho 6&sigma; (30 / 30 = 1,00 và 30 / 18 = 1,67), không chia cho 4&sigma;.')">B. Năng lực quy trình tăng từ P<sub>p</sub> = 1,50 lên C<sub>p</sub> = 2,50 vì công thức năng lực lấy dung sai 30 &mu;m chia cho 4 lần độ lệch chuẩn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-cc06-4', 'Correct! Before removing the shift: Pp = 30 / (6 * 5.0) = 1.00. After collapsing the bimodal shift to sigma_within = 3.0: Cp = 30 / (6 * 3.0) = 1.67 (+67% capability recovery).', 'Chính xác! Trước khi xóa Shift: Pp = 30 / (6 x 5,0) = 1,00. Sau khi co hẹp về sigma_within = 3,0: Cp = 30 / (6 x 3,0) = 1,67 (tăng vọt 67% năng lực quy trình!).')">C. Năng lực quy trình tăng từ P<sub>p</sub> = 1,00 lên C<sub>p</sub> = 1,67 (tăng 67%) do mẫu số 6&sigma; co gọn từ 30 &mu;m xuống còn 18 &mu;m</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc06-4', 'Incorrect. Trap: Adding an arbitrary 0.33 boost (1.00 to 1.33) ignores the exact mathematical ratio sigma_overall / sigma_within = 5.0 / 3.0 = 1.67.', 'Chưa chính xác. Ước lượng cảm tính tăng lên 1,33 đã bỏ qua tỷ lệ toán học chính xác 5,0 / 3,0 = 1,67 khi phân phối hai đỉnh co gọn hoàn toàn.')">D. Năng lực quy trình tăng từ P<sub>p</sub> = 1,00 lên C<sub>p</sub> = 1,33 vì triệt tiêu dịch chuyển chỉ giúp nâng năng lực thêm tối đa 33%</button>
+      </div>
+      <div id="fb-cc06-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Quy Đổi Hiệu Quả Xóa Shift + Cycle Sang Hard Savings P&amp;L</span>
+      <div class="quiz-question">Câu 5: Một dây chuyền sản xuất <strong>120.000 sản phẩm/năm</strong> hiện chịu tỷ lệ phế phẩm <strong>4,5%</strong> do mẫu biến động <em>Shift + Cycle</em> đẩy đuôi phân phối vượt USL, chi phí hủy phế phẩm kiểm toán bởi CFO là <strong>25 USD/sản phẩm</strong>. Sau khi khóa biến <em>X</em> loại bỏ Shift &amp; Cycle, tỷ lệ phế phẩm giảm xuống mức nền <strong>0,5%</strong>. Khoản tiết kiệm dòng tiền thực (<em>Hard Savings</em>) mỗi năm là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc06-5', 'Incorrect. Trap: Multiplying 4.5% * 120,000 * USD 25 = USD 135,000 represents TOTAL baseline scrap, forgetting that 0.5% residual scrap (USD 15,000) still remains.', 'Chưa chính xác. Bẫy quên trừ phế phẩm tồn dư: 4,5% x 120.000 x 25 = 135.000 USD là tổng thiệt hại ban đầu, chưa trừ đi 0,5% phế phẩm còn lại (15.000 USD).')">A. 135.000 USD/năm &mdash; tính từ toàn bộ 4,5% tỷ lệ phế phẩm ban đầu nhân với 120.000 sản phẩm và đơn giá 25 USD mỗi sản phẩm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-cc06-5', 'Correct! Net scrap reduction = 4.5% - 0.5% = 4.0%. Units saved = 0.04 * 120,000 = 4,800 units/year. Annual Hard Savings = 4,800 * USD 25 = USD 120,000/year.', 'Chính xác! Mức giảm phế phẩm ròng = 4,5% - 0,5% = 4,0%, tương đương cứu được 4.800 sản phẩm/năm x 25 USD = 120.000 USD/năm Hard Savings kiểm toán được.')">B. 120.000 USD/năm &mdash; tương ứng mức giảm ròng 4,0% phế phẩm (4.800 sản phẩm cứu được mỗi năm nhân với chi phí hủy 25 USD)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc06-5', 'Incorrect. Trap: USD 10,000 is the MONTHLY Hard Savings (USD 120,000 / 12 months), not the annualized figure requested in the question.', 'Chưa chính xác. Bẫy đơn vị thời gian: 10.000 USD là mức tiết kiệm theo THÁNG (120.000 / 12), không phải tổng Hard Savings cả NĂM như đề bài hỏi.')">C. 10.000 USD/năm &mdash; tương ứng bình quân 400 sản phẩm phế phẩm được cắt giảm sau cải tiến nhân với chi phí phế phẩm 25 USD</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc06-5', 'Incorrect. Trap: Using 2.0% instead of 4.0% halves the true Hard Savings to USD 60,000; 4.5% minus 0.5% equals a full 4.0 percentage-point drop.', 'Chưa chính xác. Bẫy chia đôi mức giảm: chênh lệch giữa 4,5% và 0,5% là đúng 4,0 điểm phần trăm (4.800 sản phẩm), không phải 2,0% (60.000 USD).')">D. 60.000 USD/năm &mdash; do chỉ tính 50% phần chênh lệch phế phẩm (2.400 sản phẩm mỗi năm nhân với đơn giá phế phẩm 25 USD)</button>
+      </div>
+      <div id="fb-cc06-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Chặn Lãng Phí CapEx Khi Đối Mặt Phân Phối Hai Đỉnh</span>
+      <div class="quiz-question">Câu 6: Tại cuộc họp duyệt ngân sách quý, Trưởng phòng Kỹ thuật đưa ra một biểu đồ Histogram gộp dữ liệu cả tháng cho thấy độ lệch chuẩn rất lớn (hai đỉnh mờ nhạt, <em>P<sub>pk</sub> = 0,68</em>) và đề nghị phê duyệt khẩn <strong>350.000 USD</strong> thay thế máy gia công chính. Là Master Black Belt thẩm định dự án, bạn quyết định hành động nào đầu tiên?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc06-6', 'Incorrect. Approving USD 350,000 CapEx based solely on a static histogram risks buying a brand-new machine that will suffer the exact same shift/cycle if the input X is untouched.', 'Chưa chính xác. Duyệt ngay 350.000 USD chỉ dựa trên Histogram tĩnh cực kỳ rủi ro: nếu nguyên nhân là Shift do đổi ca hay nguyên liệu, mua máy mới vẫn sẽ lặp lại y hệt lỗi cũ!')">A. Phê duyệt ngay tờ trình mua máy mới trị giá 350.000 USD vì chỉ số P<sub>pk</sub> = 0,68 trên Histogram đã chứng minh thiết bị cũ hết khấu hao</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc06-6', 'Incorrect. Adding 100% end-of-line inspection raises appraisal COPQ and fails to diagnose whether the bimodal spread comes from machine precision or an assignable shift.', 'Chưa chính xác. Bổ sung kiểm tra 100% cuối chuyền chỉ làm phình chi phí kiểm định mà không hề giải mã xem máy kém hay đang dính cú Shift theo thời gian.')">B. Từ chối mua máy nhưng yêu cầu bổ sung đội QC kiểm tra 100% toàn bộ sản phẩm đầu ra để chặn lọt các chi tiết vượt ngưỡng dung sai</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc06-6', 'Incorrect. Asking the customer to relax tolerances destroys market competitiveness before you have even checked whether an internal shift is inflating your spread.', 'Chưa chính xác. Vội vàng đàm phán nới lỏng dung sai khách hàng làm giảm uy tín thương hiệu khi nội bộ còn chưa kiểm tra xem mình có đang tự gây ra cú dịch chuyển hay không.')">C. Đề nghị phòng Kinh doanh đàm phán với khách hàng xin nới rộng giới hạn dung sai thêm 40% để biểu đồ Histogram đạt chuẩn P<sub>pk</sub> &ge; 1,0</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-cc06-6', 'Correct! Freeze CapEx immediately and plot the exact same data in time order on an SPC chart to separate within-process precision from shifts, drifts, or cycles before spending a dollar.', 'Chính xác! Tạm dừng duyệt CapEx ngay lập tức và vẽ lại chính bộ dữ liệu đó trên biểu đồ SPC theo trình tự thời gian để kiểm tra Shift/Drift/Cycle trước khi chi bất kỳ đồng vốn nào.')">D. Tạm hoãn phê duyệt CapEx và yêu cầu trải dữ liệu lên biểu đồ SPC theo thời gian để tách biệt độ chính xác nội tại khỏi các cú Shift hoặc Cycle</button>
+      </div>
+      <div id="fb-cc06-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Phân Biệt Can Nhiễu (Tampering) vs. Tín Hiệu Trôi Dạt (Drift) Trong Vùng Xanh</span>
+      <div class="quiz-question">Câu 7: Trên biểu đồ SPC giám sát kích thước phay CNC, 9 điểm đo liên tiếp trong 9 giờ qua đều nằm gọn bên trong vùng xanh &plusmn;3&sigma;, nhưng lại <strong>tăng dần đều một chiều (Drift)</strong> tiến sát về giới hạn UCL. Kỹ thuật viên nói: &ldquo;Vẫn ở trong vùng xanh, tuyệt đối không được đụng vào để tránh Tampering!&rdquo;. Nhận định chuẩn Master Black Belt là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-cc06-7', 'Correct! Random noise inside the green zone must NOT be tampered with, but a sustained 9-point unidirectional drift is a classic non-random signal (e.g., progressive tool wear) requiring planned root-cause intervention.', 'Chính xác! Chỉ những dao động NGẪU NHIÊN trong vùng xanh mới cấm can nhiễu; còn chuỗi 9 điểm trôi dạt một chiều là tín hiệu phi ngẫu nhiên rõ rệt (như mòn dao cắt) đòi hỏi kiểm tra và bảo trì chủ động.')">A. Nhầm lẫn nguyên lý: chỉ cấm can nhiễu với biến động ngẫu nhiên; còn chuỗi 9 điểm trôi dạt một chiều là tín hiệu phi ngẫu nhiên cần kiểm tra mòn dao ngay</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc06-7', 'Incorrect. Waiting until a point breaches +3 sigma allows progressive tool wear to cross USL and generate avoidable scrap when SPC already gave an early warning.', 'Chưa chính xác. Chờ tới khi điểm vọt khỏi +3&sigma; mới hành động là vứt bỏ sức mạnh cảnh báo sớm của SPC, để mặc quá trình mòn dao tạo ra phế phẩm đáng lẽ tránh được.')">B. Hoàn toàn đồng tình với kỹ thuật viên: chỉ được phép kiểm tra máy khi có ít nhất một điểm vượt hẳn ra ngoài đường giới hạn kiểm soát UCL</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc06-7', 'Incorrect. Recomputing and shifting the centerline upward normalizes an assignable tool-wear drift instead of correcting the degrading physical input X.', 'Chưa chính xác. Tính lại đường tâm cao hơn để ôm theo chuỗi trôi dạt là hành vi hợp thức hóa sự xuống cấp của thiết bị thay vì xử lý nguyên nhân gốc.')">C. Yêu cầu phần mềm tự động tính lại đường trung tâm CL cao hơn theo 9 điểm gần nhất để biểu đồ trông cân đối trở lại và duy trì sản xuất</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc06-7', 'Incorrect. Blindly adjusting the offset after every single point creates over-adjustment tampering; you must diagnose the drift mechanism (e.g., tool wear schedule) rather than tweaking blindly.', 'Chưa chính xác. Đứng chỉnh bù dao sau từng điểm đo đơn lẻ sẽ biến quy trình thành can nhiễu hỗn loạn; phải chẩn đoán nguyên nhân trôi dạt và thiết lập chu kỳ thay dao chuẩn.')">D. Chỉ đạo công nhân điều chỉnh bù tọa độ máy ngược chiều sau từng sản phẩm đơn lẻ để ép mọi điểm đo dính sát tuyệt đối vào đường trung tâm</button>
+      </div>
+      <div id="fb-cc06-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Ứng Dụng Y = f(X) Để Thu Hẹp Điều Tra Chu Kỳ 24 Giờ</span>
+      <div class="quiz-question">Câu 8: Biểu đồ SPC cho độ dày lớp keo phủ linh kiện hiển thị một <strong>chu kỳ hình sin cực kỳ đều đặn lặp lại đúng mỗi 24 giờ</strong> (mỏng nhất lúc 14h00 chiều, dày nhất lúc 03h00 sáng). Nhóm dự án liệt kê 18 giả thuyết từ độ cứng khung máy đến năng lực đào tạo nhân sự mới. Master Black Belt áp dụng tư duy <em>Y = f(X)</em> để thu hẹp cuộc điều tra như thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc06-8', 'Incorrect. Running a massive 18-factor DOE wastes weeks and budget when the 24-hour cyclic fingerprint immediately eliminates non-cyclic static factors like frame rigidity.', 'Chưa chính xác. Chạy thực nghiệm DOE đồng loạt cho cả 18 biến vừa tốn kém vừa lãng phí thời gian vì các yếu tố tĩnh (như độ cứng khung máy) không thể tạo ra sóng hình sin 24 giờ.')">A. Thiết kế ngay thí nghiệm DOE toàn phần cho đủ 18 yếu tố đầu vào nhằm đảm bảo tính khách quan toán học và không bỏ sót bất kỳ biến nào</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc06-8', 'Incorrect. Retraining operators addresses human skill variation, not a precise 24-hour sinusoidal cycle peaking at 03:00 AM and troughing at 14:00 PM across all operators.', 'Chưa chính xác. Đào tạo lại toàn bộ công nhân không thể giải quyết một chu kỳ hình sin đều đặn theo đúng khung giờ 14h00 &ndash; 03h00 xuyên suốt mọi nhân sự vận hành.')">B. Tổ chức đào tạo chuẩn hóa lại kỹ năng vận hành cho toàn bộ công nhân cả ba ca vì yếu tố con người luôn chiếm tỷ trọng lỗi cao nhất</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-cc06-8', 'Correct! Using Dr. Harry&rsquo;s Y = f(X) pattern-matching law, eliminate static variables and immediately investigate only input knobs X that also cycle on a 24-hour period (e.g., ambient HVAC temperature/humidity altering glue viscosity).', 'Chính xác! Áp dụng quy luật khớp mẫu Y = f(X) của Tiến sĩ Harry: loại bỏ ngay các biến tĩnh, chỉ khoanh vùng những biến X cũng dao động đúng chu kỳ 24 giờ (như nhiệt độ/độ ẩm xưởng làm biến thiên độ nhớt keo).')">C. Loại bỏ các biến tĩnh và lập tức khoanh vùng kiểm tra những biến X cũng có chu kỳ 24 giờ như nhiệt độ, độ ẩm nhà xưởng tác động lên độ nhớt keo</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc06-8', 'Incorrect. Increasing sampling frequency to every 5 minutes merely plots the same 24-hour sine wave with higher resolution without identifying the driving variable X.', 'Chưa chính xác. Tăng dày tần suất lấy mẫu lên 5 phút/lần chỉ vẽ ra đúng làn sóng 24 giờ đó nét hơn chứ không hề chạm tới biến nguyên nhân X tạo ra độ nhớt thay đổi.')">D. Tăng tần suất lấy mẫu từ mỗi giờ lên mỗi 5 phút một lần trong hai tuần tiếp theo để làm mịn đường cong hình sin trên biểu đồ kiểm soát</button>
+      </div>
+      <div id="fb-cc06-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Nguyên Lý Nhận Diện Mẫu Biến Động SPC (Phần A)</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem chuẩn chẩn đoán Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Phân phối hai đỉnh (Bimodal) trên SPC báo hiệu điều gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Báo hiệu giá trị trung bình tổng thể (Universe Average) đã bị dịch chuyển sang chế độ mới; quy trình KHÔNG ổn định và độ lệch chuẩn tổng thể đang bị phình rộng giả tạo.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Quy luật truy vết Y = f(X) của Dr. Harry vận hành ra sao?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Nếu đặc tính đầu ra CTQ (Y) có Chu kỳ hoặc Dịch chuyển, hãy tìm đúng &ldquo;núm vặn&rdquo; đầu vào trọng yếu (Vital Few X) cũng đang có Chu kỳ hoặc Dịch chuyển trùng khớp thời điểm đó.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Loại bỏ Shift &amp; Drift tác động gì lên phân phối quy trình?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Ép phân phối tổng thể co gọn từ trạng thái Rộng / Hai đỉnh về Một đỉnh hẹp nằm trong vùng xanh &plusmn;3&sigma;, giúp năng lực Cpk/Ppk và tỷ lệ đạt Yield tăng vọt không cần mua máy mới.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Khác biệt giữa Step Shift và Drift trên biểu đồ SPC?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Step Shift là cú nhảy bậc đột ngột (đổi lô, đổi ca, đổi cài đặt); Drift là sự trôi dạt từ từ theo một hướng (mòn dao, bám cặn, lão hóa nhiệt) dễ phát hiện sớm trước khi phá &plusmn;3&sigma;.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Công thức độ lệch chuẩn tổng thể khi có bước nhảy &Delta; (50/50)?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">&sigma;<sub>overall</sub> = &radic;(&sigma;<sub>within</sub><sup>2</sup> + (&Delta; / 2)<sup>2</sup>). Vì phương sai cộng theo bình phương, chỉ một cú dịch chuyển &Delta; vừa phải cũng làm phình rộng tổng phân phối và đánh sập P<sub>p</sub>.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước kích hoạt radar nhận diện Shift, Drift &amp; Cycle bảo vệ dòng tiền dự án</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1: Đối Chiếu Song Song Histogram Tĩnh &amp; Biểu Đồ SPC Theo Thời Gian:</strong> Chọn 1 CTQ đang có <em>P<sub>pk</sub> &lt; 1,0</em> tại xưởng, vẽ ngay <code>Capability Sixpack</code> trong Minitab (hoặc tính <code>STDEV.S / (MR-bar/1.128)</code> trong Excel) để kiểm chứng xem hệ thống có đang ẩn giấu phân phối hai đỉnh (<em>Bimodal</em>) do <em>Shift</em> hay không trước khi duyệt bất kỳ khoản CapEx nào.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2: Lập Bảng Dấu Vân Tay Thời Gian Y = f(X) Cho Mọi Mẫu Hình Bất Thường:</strong> Mỗi khi thấy một cú <em>Shift</em>, <em>Cycle</em> hay <em>Drift</em> trên biểu đồ SPC, ghi chính xác khung giờ/chu kỳ lặp lại và đối chiếu ngay với nhật ký đổi ca, đổi lô nguyên liệu, bảo trì dao cụ và biến thiên nhiệt độ nhà xưởng.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3: Quy Đổi Cơ Hội Thu Hẹp Phân Phối Thành Hard Savings Trình CFO:</strong> Tính toán tỷ lệ khôi phục năng lực khi triệt tiêu cú <em>Shift</em> (<em>&sigma;<sub>overall</sub> &rarr; &sigma;<sub>within</sub></em>), ước lượng số sản phẩm phế phẩm tiết kiệm được mỗi năm và đưa thẳng vào <em>Project Charter</em> để xin bảo trợ triển khai <em>Poka-Yoke</em>.</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

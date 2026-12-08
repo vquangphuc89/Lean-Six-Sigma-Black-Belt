@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 03: Trực Quan Hóa &amp; Thiết Kế Biểu Đồ Xương Cá Đa Tầng — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 940px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.94rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 14px 16px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 18px 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+  }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.08rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.92rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) {
+    background: #f1f5f9;
+    border-color: var(--emerald);
+    color: var(--wood-dark);
+  }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard {
+    height: 220px;
+    perspective: 1000px;
+    cursor: pointer;
+  }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.12rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.94rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Six Sigma Problem Solving &bull; 6M Approach &bull; Lesson 03</div>
+    <h1 class="hero-title">BÀI 03: TRỰC QUAN HÓA &amp; THIẾT KẾ BIỂU ĐỒ XƯƠNG CÁ ĐA TẦNG</h1>
+    <div class="hero-title-en">03. Visualization of a Fishbone Diagram</div>
+    <p class="hero-desc">Thấu suốt nghệ thuật trực quan hóa Biểu đồ Xương cá chuẩn thực chiến từ hai ví dụ kinh điển của Tiến sĩ Mikel J. Harry &mdash; mô hình chuỗi hiệu ứng Domino &ldquo;Poor Gas Mileage&rdquo; tùy biến linh hoạt 4/6 chữ M, kiến trúc phân cấp đa tầng Primary &ndash; Secondary &ndash; Tertiary, công cụ phần mềm tự động hóa và cầu nối sàng lọc từ giả thuyết sang kiểm chứng dữ liệu.</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 &bull; TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Nghệ Thuật Trực Quan Hóa Chuỗi Domino Nhân Quả</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Tính Linh Hoạt Thực Dụng Của 6M (Chọn Đúng M Phù Hợp Bối Cảnh):</strong> Trong ví dụ kinh điển <strong>&ldquo;Poor Gas Mileage&rdquo;</strong> (Tiêu hao nhiên liệu kém), Tiến sĩ Mikel J. Harry chỉ rõ đội phân tích đã chủ động chọn <strong>4 trong 6 chữ M</strong> sát nhất với bài toán gồm <em>Machinery, Methods, Manpower</em> và <em>Materials</em> &mdash; chứng minh 6M là khung linh hoạt phục vụ tư duy, không phải thủ tục bắt buộc phải điền cho đủ 6 ô rỗng.</li>
+        <li><strong>Cơ Chế &ldquo;Chuỗi Quân Domino&rdquo; (Series of Dominoes):</strong> Trực quan hóa Xương cá biến một mớ giả thuyết hỗn độn thành chuỗi nhân quả móc nối mạch lạc như những quân domino xô đổ nhau &mdash; ví dụ: <em>Poor design (Thiết kế kém) &rarr; Difficult air stems (Van khí khó bơm) &rarr; Underinflated tires (Lốp non hơi) &rarr; Poor Gas Mileage</em>; hay <em>Radio too loud / Poor hearing &rarr; Can&rsquo;t hear engine &rarr; Use wrong gear</em>.</li>
+        <li><strong>Kiến Trúc Phân Cấp Đa Tầng (Primary &rarr; Secondary &rarr; Tertiary):</strong> Biểu đồ chuẩn hóa luôn phô bày trực quan rõ ràng 3 cấp độ nhánh trở lên đổ vào trục hoành chứa <em>Effect</em>: <strong>Nguyên nhân Sơ cấp (Primary Cause)</strong> ở xương sườn lớn, <strong>Thứ cấp (Secondary)</strong> ở nhánh ngang và <strong>Cấp ba (Tertiary)</strong> ở nhánh chéo sâu hơn.</li>
+        <li><strong>Số Hóa Bằng Phần Mềm Chuyên Dụng (Software Automation):</strong> Tiến sĩ Harry nhấn mạnh các công cụ phần mềm (như <em>Minitab &rarr; Stat &gt; Quality Tools &gt; Cause-and-Effect</em>, Visio, Excel) giúp tự động dựng gọn toàn bộ cấu trúc xương cá sạch đẹp, dễ chỉnh sửa, lưu vết phiên bản và trình bày minh bạch trong hồ sơ cổng Tollgate.</li>
+        <li><strong>Đòn Bẩy Hậu Trực Quan Hóa &amp; Khóa Dòng Tiền P&amp;L:</strong> Một biểu đồ Xương cá đa tầng chỉ sinh ra tiền mặt trên sổ cái P&amp;L khi đi qua cầu nối 3 bước: <strong>Sàng lọc ưu tiên (Multi-voting / C&amp;E Matrix) &rarr; Thu thập dữ liệu kiểm chứng (Scatter / Stratification / ANOVA) &rarr; Khóa chặt biến X sống còn</strong>.</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight)</div>
+      <p class="pro-tip-desc">Hãy nhìn thật kỹ một chi tiết đắt giá trên biểu đồ &ldquo;Poor Gas Mileage&rdquo; của Tiến sĩ Harry: yếu tố <em>thiếu tiền bảo dưỡng / thay dầu (No Money / No Budget)</em> xuất hiện lặp lại đồng thời dưới cả nhánh <em>Manpower &rarr; Poor maintenance</em> lẫn <em>Materials &rarr; No oil change</em>! Trong thực tiễn Black Belt, bất kỳ nguyên nhân cấp ba (Tertiary) nào xuất hiện lặp lại trên <strong>2 xương sườn khác nhau trở lên</strong> chính là &ldquo;ứng viên vàng&rdquo; (High-Leverage Root Cause) cần được ưu tiên kiểm chứng dữ liệu đầu tiên!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">Ba Tiêu Chuẩn Thẩm Định Bản Vẽ Xương Cá Đạt Chuẩn Ban Điều Hành</h3>
+    <div class="grid-3">
+      <div class="trait-card">
+        <span class="trait-badge">TIÊU CHUẨN 1 &bull; TÍNH TRỰC QUAN</span>
+        <h4 class="trait-title">Đọc Hiểu Trong 15 Giây</h4>
+        <p class="trait-desc">Trục hoành rõ nét, các nhánh Primary &ndash; Secondary &ndash; Tertiary phân tầng không chồng chéo chữ, nhìn vào thấy ngay mạch domino nhân quả.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">TIÊU CHUẨN 2 &bull; DẤU HIỆU LẶP NHÁNH</span>
+        <h4 class="trait-title">Phát Hiện Nguyên Nhân Hội Tụ</h4>
+        <p class="trait-desc">Khoanh tròn hoặc tô màu nổi bật các nguyên nhân cấp sâu xuất hiện lặp lại ở nhiều nhánh khác nhau để ưu tiên đưa vào kế hoạch thu thập dữ liệu.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">TIÊU CHUẨN 3 &bull; SỐ HÓA &amp; ĐỒNG BỘ</span>
+        <h4 class="trait-title">Tài Liệu Sống Qua Cổng DMAIC</h4>
+        <p class="trait-desc">Dùng phần mềm (Minitab/Visio) lưu giữ Fishbone như &ldquo;tài liệu sống&rdquo;: đánh dấu xanh nhánh đã kiểm chứng đúng, gạch mờ nhánh dữ liệu đã bác bỏ.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: CORE FRAMEWORKS, DUAL INLINE SVG & VISUALIZATION STANDARDS TABLE -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; HAI MÔ HÌNH TRỰC QUAN KINH ĐIỂN &amp; CHUẨN PHẦN MỀM</span>
+    <h2 class="section-heading">Giải Mã Ví Dụ &ldquo;Poor Gas Mileage&rdquo; &amp; Kiến Trúc Primary &ndash; Secondary &ndash; Tertiary</h2>
+    <div class="section-subheading">Từ chuỗi quân domino trực quan của Tiến sĩ Harry đến quy trình số hóa và kiểm chứng dữ liệu Black Belt</div>
+
+    <p>Hai sơ đồ SVG dưới đây tái hiện trọn vẹn cặp minh họa gốc trong bài giảng của Tiến sĩ Mikel J. Harry: (Trên) ví dụ thực tế <strong>&ldquo;Poor Gas Mileage&rdquo;</strong> chọn 4 trong 6 chữ M với các chuỗi domino đan cài; và (Dưới) cấu trúc tổng quát <strong>Primary &ndash; Secondary &ndash; Tertiary</strong> nối liền sang cổng Sàng lọc &amp; Kiểm chứng dữ liệu:</p>
+
+    <!-- CUSTOM INLINE SVG: PANEL 1 (POOR GAS MILEAGE 4M DOMINO) + PANEL 2 (PRIMARY-SECONDARY-TERTIARY) -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Minh Họa 1: Biểu Đồ Xương Cá 4M &ldquo;Poor Gas Mileage&rdquo; (Chuỗi Domino Nhân Quả Của Dr. Mikel J. Harry)
+      </div>
+      <svg viewBox="0 0 980 390" width="100%" style="min-width:740px; display:block; margin:0 auto;" role="img" aria-label="Poor Gas Mileage 4M Fishbone Diagram showing domino cause chains">
+        <defs>
+          <marker id="arr-pg-main" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+          </marker>
+          <marker id="arr-pg-sub" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#6ee7b7"/>
+          </marker>
+        </defs>
+
+        <!-- Main horizontal spine -->
+        <line x1="28" y1="195" x2="758" y2="195" stroke="#fbbf24" stroke-width="5" marker-end="url(#arr-pg-main)"/>
+
+        <!-- Effect Box -->
+        <rect x="768" y="162" width="196" height="66" rx="10" fill="#450a0a" stroke="#ef4444" stroke-width="2.4"/>
+        <text x="866" y="189" fill="#fecaca" font-size="12.5" font-weight="800" text-anchor="middle">POOR GAS MILEAGE</text>
+        <text x="866" y="210" fill="#fee2e2" font-size="10" text-anchor="middle">(Tiêu hao nhiên liệu kém)</text>
+
+        <!-- TOP LEFT RIB: METHODS -->
+        <rect x="200" y="14" width="144" height="28" rx="6" fill="#065f46" stroke="#34d399" stroke-width="1.5"/>
+        <text x="272" y="32" fill="#fef08a" font-size="11.5" font-weight="800" text-anchor="middle">METHODS</text>
+        <line x1="272" y1="42" x2="342" y2="195" stroke="#6ee7b7" stroke-width="2.8" marker-end="url(#arr-pg-sub)"/>
+
+        <!-- Methods Branch 1: Drive too fast <- Impatience <- Always late -->
+        <line x1="116" y1="88" x2="293" y2="88" stroke="#ffffff" stroke-width="1.8"/>
+        <text x="195" y="81" fill="#ffffff" font-size="10.2" font-weight="700" text-anchor="middle">Drive too fast (Lái quá nhanh)</text>
+        <line x1="168" y1="142" x2="200" y2="88" stroke="#6ee7b7" stroke-width="1.5"/>
+        <text x="158" y="126" fill="#d1fae5" font-size="9.2" text-anchor="end">Impatience</text>
+        <line x1="68" y1="128" x2="176" y2="128" stroke="#a7f3d0" stroke-width="1.3"/>
+        <text x="115" y="122" fill="#a7f3d0" font-size="8.9" text-anchor="middle">Always late</text>
+
+        <!-- Methods Branch 2: Use wrong gear <- Can't hear engine <- Radio too loud / Poor hearing -->
+        <line x1="316" y1="138" x2="486" y2="138" stroke="#ffffff" stroke-width="1.8"/>
+        <text x="415" y="153" fill="#ffffff" font-size="10.2" font-weight="700" text-anchor="middle">Use wrong gear (Đi sai số)</text>
+        <line x1="418" y1="54" x2="368" y2="138" stroke="#6ee7b7" stroke-width="1.6"/>
+        <text x="372" y="70" fill="#fef08a" font-size="9.2" font-weight="700" text-anchor="middle">Can&rsquo;t hear engine</text>
+        <line x1="400" y1="84" x2="516" y2="84" stroke="#a7f3d0" stroke-width="1.3"/>
+        <text x="462" y="78" fill="#d1fae5" font-size="9.1" text-anchor="middle">Radio too loud</text>
+        <line x1="384" y1="110" x2="496" y2="110" stroke="#a7f3d0" stroke-width="1.3"/>
+        <text x="444" y="104" fill="#d1fae5" font-size="9.1" text-anchor="middle">Poor hearing</text>
+
+        <!-- TOP RIGHT RIB: MACHINERY -->
+        <rect x="540" y="14" width="144" height="28" rx="6" fill="#082f49" stroke="#fbbf24" stroke-width="1.6"/>
+        <text x="612" y="32" fill="#fef08a" font-size="11.5" font-weight="800" text-anchor="middle">MACHINERY</text>
+        <line x1="612" y1="42" x2="682" y2="195" stroke="#fbbf24" stroke-width="2.8" marker-end="url(#arr-pg-sub)"/>
+
+        <!-- Machinery Branch: Underinflated tires <- Difficult air stems <- Poor design -->
+        <line x1="650" y1="126" x2="884" y2="126" stroke="#ffffff" stroke-width="1.8"/>
+        <text x="772" y="142" fill="#ffffff" font-size="10.2" font-weight="700" text-anchor="middle">Underinflated tires (Lốp non hơi)</text>
+        <line x1="782" y1="48" x2="726" y2="126" stroke="#fbbf24" stroke-width="1.6"/>
+        <text x="776" y="42" fill="#fef08a" font-size="9.3" font-weight="700" text-anchor="middle">Difficult air stems (Van khó bơm)</text>
+        <line x1="752" y1="86" x2="896" y2="86" stroke="#fde68a" stroke-width="1.4"/>
+        <text x="830" y="80" fill="#fde68a" font-size="9.3" font-weight="700" text-anchor="middle">Poor design (Thiết kế kém)</text>
+
+        <!-- BOTTOM LEFT RIB: MANPOWER -->
+        <rect x="196" y="350" width="144" height="28" rx="6" fill="#065f46" stroke="#34d399" stroke-width="1.5"/>
+        <text x="268" y="368" fill="#fef08a" font-size="11.5" font-weight="800" text-anchor="middle">MANPOWER</text>
+        <line x1="268" y1="350" x2="342" y2="195" stroke="#6ee7b7" stroke-width="2.8" marker-end="url(#arr-pg-sub)"/>
+
+        <!-- Manpower Branch 1: Poor maintenance <- No budget / No awareness -->
+        <line x1="88" y1="248" x2="317" y2="248" stroke="#ffffff" stroke-width="1.8"/>
+        <text x="198" y="241" fill="#ffffff" font-size="10.2" font-weight="700" text-anchor="middle">Poor maintenance (Bảo dưỡng kém)</text>
+        <line x1="122" y1="316" x2="156" y2="248" stroke="#f87171" stroke-width="1.6"/>
+        <text x="116" y="330" fill="#fecaca" font-size="9.2" font-weight="700" text-anchor="middle">No budget*</text>
+        <line x1="196" y1="316" x2="230" y2="248" stroke="#a7f3d0" stroke-width="1.4"/>
+        <text x="196" y="330" fill="#d1fae5" font-size="9.2" text-anchor="middle">No awareness</text>
+
+        <!-- Manpower Branch 2: Poor driving habits <- Poor training / "When in Rome" -->
+        <line x1="291" y1="302" x2="492" y2="302" stroke="#ffffff" stroke-width="1.8"/>
+        <text x="394" y="318" fill="#ffffff" font-size="10.2" font-weight="700" text-anchor="middle">Poor driving habits (Thói quen lái xấu)</text>
+        <line x1="354" y1="302" x2="386" y2="242" stroke="#a7f3d0" stroke-width="1.4"/>
+        <text x="390" y="236" fill="#d1fae5" font-size="9.1" text-anchor="middle">Poor training</text>
+        <line x1="428" y1="302" x2="462" y2="242" stroke="#a7f3d0" stroke-width="1.4"/>
+        <text x="466" y="236" fill="#d1fae5" font-size="9.1" text-anchor="middle">&ldquo;When in Rome&rdquo;</text>
+
+        <!-- BOTTOM RIGHT RIB: MATERIALS -->
+        <rect x="536" y="350" width="144" height="28" rx="6" fill="#065f46" stroke="#34d399" stroke-width="1.5"/>
+        <text x="608" y="368" fill="#fef08a" font-size="11.5" font-weight="800" text-anchor="middle">MATERIALS</text>
+        <line x1="608" y1="350" x2="682" y2="195" stroke="#6ee7b7" stroke-width="2.8" marker-end="url(#arr-pg-sub)"/>
+
+        <!-- Materials Branch: Improper lubrication <- Wrong oil / No oil change <- No budget -->
+        <line x1="650" y1="262" x2="886" y2="262" stroke="#ffffff" stroke-width="1.8"/>
+        <text x="772" y="254" fill="#ffffff" font-size="10.2" font-weight="700" text-anchor="middle">Improper lubrication (Bôi trơn sai)</text>
+        <line x1="696" y1="330" x2="730" y2="262" stroke="#a7f3d0" stroke-width="1.4"/>
+        <text x="702" y="344" fill="#d1fae5" font-size="9.2" text-anchor="middle">Wrong oil</text>
+        <line x1="780" y1="330" x2="814" y2="262" stroke="#6ee7b7" stroke-width="1.6"/>
+        <text x="786" y="344" fill="#d1fae5" font-size="9.2" text-anchor="middle">No oil change</text>
+        <line x1="796" y1="298" x2="898" y2="298" stroke="#f87171" stroke-width="1.6"/>
+        <text x="854" y="292" fill="#fecaca" font-size="9.2" font-weight="700" text-anchor="middle">No budget*</text>
+      </svg>
+
+      <!-- PANEL 2: GENERIC PRIMARY -> SECONDARY -> TERTIARY + VERIFICATION PIPELINE -->
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin:24px 0 12px; text-align:center;">
+        Minh Họa 2: Phân Cấp Tổng Quát (Primary &rarr; Secondary &rarr; Tertiary) &amp; Cầu Nối Kiểm Chứng Dữ Liệu
+      </div>
+      <svg viewBox="0 0 980 180" width="100%" style="min-width:740px; display:block; margin:0 auto;" role="img" aria-label="Generic Primary Secondary Tertiary Fishbone Hierarchy and Post-Fishbone Verification Pipeline">
+        <defs>
+          <marker id="arr-pipe" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+          </marker>
+        </defs>
+
+        <!-- Step 1: Primary -->
+        <rect x="16" y="24" width="182" height="128" rx="10" fill="#065f46" stroke="#34d399" stroke-width="1.5"/>
+        <text x="107" y="48" fill="#fef08a" font-size="11" font-weight="800" text-anchor="middle">CẤP 1: PRIMARY</text>
+        <text x="107" y="68" fill="#ffffff" font-size="10" text-anchor="middle">Xương sườn chính (M)</text>
+        <text x="107" y="92" fill="#d1fae5" font-size="9.4" text-anchor="middle">VD: Machinery,</text>
+        <text x="107" y="108" fill="#d1fae5" font-size="9.4" text-anchor="middle">Methods, Manpower,</text>
+        <text x="107" y="124" fill="#d1fae5" font-size="9.4" text-anchor="middle">Materials...</text>
+
+        <line x1="198" y1="88" x2="226" y2="88" stroke="#fbbf24" stroke-width="2.2" marker-end="url(#arr-pipe)"/>
+
+        <!-- Step 2: Secondary -->
+        <rect x="234" y="24" width="194" height="128" rx="10" fill="#065f46" stroke="#34d399" stroke-width="1.5"/>
+        <text x="331" y="48" fill="#fef08a" font-size="11" font-weight="800" text-anchor="middle">CẤP 2: SECONDARY</text>
+        <text x="331" y="68" fill="#ffffff" font-size="10" text-anchor="middle">Nhánh ngang (X1)</text>
+        <text x="331" y="92" fill="#d1fae5" font-size="9.4" text-anchor="middle">VD: Underinflated tires,</text>
+        <text x="331" y="108" fill="#d1fae5" font-size="9.4" text-anchor="middle">Use wrong gear,</text>
+        <text x="331" y="124" fill="#d1fae5" font-size="9.4" text-anchor="middle">Improper lubrication</text>
+
+        <line x1="428" y1="88" x2="456" y2="88" stroke="#fbbf24" stroke-width="2.2" marker-end="url(#arr-pipe)"/>
+
+        <!-- Step 3: Tertiary -->
+        <rect x="464" y="24" width="214" height="128" rx="10" fill="#082f49" stroke="#fbbf24" stroke-width="1.8"/>
+        <text x="571" y="48" fill="#fef08a" font-size="11" font-weight="800" text-anchor="middle">CẤP 3+: TERTIARY (X2/X3)</text>
+        <text x="571" y="68" fill="#ffffff" font-size="10" text-anchor="middle">Nhánh sâu hành động được</text>
+        <text x="571" y="92" fill="#fde68a" font-size="9.4" text-anchor="middle">VD: Difficult air stems &larr; Poor design,</text>
+        <text x="571" y="108" fill="#fde68a" font-size="9.4" text-anchor="middle">Radio too loud, No budget*</text>
+        <text x="571" y="132" fill="#6ee7b7" font-size="9.1" font-weight="700" text-anchor="middle">*Lặp lại ở nhiều nhánh = Ưu tiên #1</text>
+
+        <line x1="678" y1="88" x2="706" y2="88" stroke="#fbbf24" stroke-width="2.2" marker-end="url(#arr-pipe)"/>
+
+        <!-- Step 4: Prioritize & Verify -->
+        <rect x="714" y="24" width="250" height="128" rx="10" fill="#022c22" stroke="#10b981" stroke-width="2"/>
+        <text x="839" y="48" fill="#6ee7b7" font-size="11" font-weight="800" text-anchor="middle">HẬU FISHBONE: KIỂM CHỨNG</text>
+        <text x="839" y="72" fill="#ffffff" font-size="9.8" text-anchor="middle">1. Số hóa bằng Minitab / Visio</text>
+        <text x="839" y="94" fill="#d1fae5" font-size="9.8" text-anchor="middle">2. Sàng lọc (Multi-voting / C&amp;E Matrix)</text>
+        <text x="839" y="116" fill="#fef08a" font-size="9.8" font-weight="700" text-anchor="middle">3. Chứng minh bằng dữ liệu thực tế</text>
+        <text x="839" y="136" fill="#a7f3d0" font-size="9.2" text-anchor="middle">(Scatter / Stratification / ANOVA)</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng So Sánh Công Cụ Trực Quan Hóa &amp; Phần Mềm Dựng Biểu Đồ Xương Cá</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Phương Tiện Trực Quan Hóa</th>
+            <th>Ưu Thế Vượt Trội Trong Dự Án</th>
+            <th>Hạn Chế Cần Lưu Ý</th>
+            <th>Thời Điểm Black Belt Nên Chọn</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Bảng Trắng &amp; Giấy Dán (Sticky Notes)</strong><br><em>Gemba Wall Workshop</em></td>
+            <td>Tương tác trực diện cực mạnh, dễ di chuyển nhánh khi nhóm đổi ý và khuyến khích công nhân vận hành tham gia tự nhiên.</td>
+            <td>Khó lưu trữ dài hạn, dễ bị xóa nhầm hoặc rách giấy, mất công gõ lại sang hồ sơ trình bày ban giám đốc.</td>
+            <td>Buổi động não đầu tiên trực tiếp tại phân xưởng với đội liên chức năng đa cấp bậc.</td>
+          </tr>
+          <tr>
+            <td><strong>Minitab Statistical Software</strong><br><em>Stat &gt; Quality Tools &gt; Cause-and-Effect</em></td>
+            <td>Tự động sinh biểu đồ chuẩn xác từ bảng cột dữ liệu, đồng bộ tức thì với bộ phân tích thống kê và xuất thẳng sang báo cáo Tollgate.</td>
+            <td>Khá hạn chế về độ sâu quá nhiều nhánh rẽ lồng nhau (Tertiary/Quaternary) nếu không tinh gọn ngôn từ.</td>
+            <td>Chuẩn hóa hồ sơ dự án Green/Black Belt chính thức cần đồng nhất định dạng với các biểu đồ SPC, Pareto, ANOVA.</td>
+          </tr>
+          <tr>
+            <td><strong>Visio / Lucidchart / Miro</strong><br><em>Digital Diagramming &amp; Hybrid Board</em></td>
+            <td>Hiển thị tuyệt đẹp cấu trúc đa tầng 3&ndash;5 cấp, hỗ trợ làm việc nhóm từ xa nhiều nhà máy và tô màu trạng thái kiểm chứng giả thuyết.</td>
+            <td>Nếu người dẫn dắt thao tác chậm có thể làm giảm nhịp độ dòng chảy ý tưởng trong buổi họp trực tiếp.</td>
+            <td>Dự án đa nhà máy (Multi-site), quy trình dịch vụ phức tạp nhiều tầng domino và báo cáo C-Suite.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; PHÂN TÍCH TÌNH HUỐNG &amp; ĐỐI CHIẾU THỰC CHIẾN</span>
+    <h2 class="section-heading">Sức Mạnh Của Tùy Biến M &amp; Phát Hiện &ldquo;Điểm Hội Tụ Domino&rdquo; Trong Logistics</h2>
+    <div class="section-subheading">Vận dụng bài học từ biểu đồ &ldquo;Poor Gas Mileage&rdquo; để cắt giảm 290.000 USD chi phí nhiên liệu đội xe</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Đội xe tải 85 chiếc vượt định mức nhiên liệu 18% (tổn thất 290.000 USD/năm)</h4>
+      <p><strong>Bối cảnh sai lầm (Vẽ Xương cá cố định 6 ô cạn cợt):</strong> Một công ty vận tải lạnh cố ép vẽ đủ 6 chữ M theo mẫu tải trên mạng với 2 nhánh rất gượng ép và nông cạn ở <em>Money</em> và <em>Mother Nature</em>, trong khi dừng mọi nhánh chính ở cấp 2 (&ldquo;Tài xế chạy nhanh&rdquo;, &ldquo;Xe cũ&rdquo;). Ban điều hành vội phạt tiền tài xế chạy quá tốc độ nhưng chi phí dầu chỉ giảm đúng 2%.</p>
+      <p><strong>Bước ngoặt trực quan hóa chuẩn Dr. Harry (4M Domino + Hội tụ nhánh):</strong> Black Belt tinh gọn lại đúng <strong>4 chữ M cốt lõi</strong> (<em>Machinery, Methods, Manpower, Materials</em>) trên nền tảng phần mềm số hóa, rồi yêu cầu chẻ sâu đến cấp <strong>Tertiary</strong>. Chuỗi domino phơi bày sự thật gây bất ngờ: dưới nhánh <em>Machinery</em> là <em>Lốp non hơi &larr; Van đôi bánh sau khó luồn vòi bơm</em>; dưới nhánh <em>Methods</em> là <em>Chạy tăng tốc gấp &larr; Phải bù giờ vì kho xuất hàng chậm 45 phút</em>; và dưới cả <em>Manpower</em> lẫn <em>Materials</em> đều lặp lại cùng một nút thắt <strong>&ldquo;Lịch bảo dưỡng và thay nhớt bị dời liên tục do thiếu xe dự phòng&rdquo;</strong>. Sửa khâu xuất kho chậm, lắp đầu nối van bơm nhanh và khóa cứng lịch bảo dưỡng định kỳ kéo mức tiêu hao nhiên liệu giảm 14,5%, thu hồi ròng 290.000 USD/năm trên báo cáo P&amp;L.</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Vẽ Xương Cá Máy Móc &amp; Cụt Tầng (Static Clutter)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Ép điền cho đủ 6 chữ M ngay cả khi 2 nhánh không liên quan, làm loãng sự tập trung khỏi các chuỗi nguyên nhân cốt lõi.</li>
+          <li>Chữ viết chen chúc lộn xộn trên bảng chụp ảnh mờ, chỉ dừng ở cấp Secondary mà không nhìn thấy dây chuyền domino Tertiary.</li>
+          <li>Vẽ xong cất vào thư mục hồ sơ, không đánh dấu các nguyên nhân lặp lại giữa các nhánh và không nối sang bước kiểm chứng dữ liệu.</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Trực Quan Hóa Domino Đa Tầng Chuẩn SSMI</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Tùy biến linh hoạt số nhánh M phù hợp nhất với bài toán (ví dụ 4M trong &ldquo;Poor Gas Mileage&rdquo;) để giữ độ sắc bén tối đa.</li>
+          <li>Phân cấp rành mạch Primary &rarr; Secondary &rarr; Tertiary bằng phần mềm số hóa, giúp mắt thường quét ra ngay chuỗi domino và điểm hội tụ.</li>
+          <li>Quản trị Xương cá như tài liệu sống: tô màu theo kết quả kiểm chứng dữ liệu thực tế cho tới khi khóa sạch biến gốc X.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định năng lực thiết kế trực quan Biểu đồ Xương cá đa tầng, chuỗi Domino và quy trình hậu Fishbone</div>
+
+    <!-- CÂU 1 (Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Tính Linh Hoạt Tùy Biến 6M Qua Ví Dụ &ldquo;Poor Gas Mileage&rdquo;</span>
+      <div class="quiz-question">Câu 1: Trong ví dụ trực quan &ldquo;Poor Gas Mileage&rdquo; của Tiến sĩ Mikel J. Harry, việc biểu đồ chỉ sử dụng 4 trong 6 chữ M (Machinery, Methods, Manpower, Materials) thể hiện nguyên tắc thực hành nào của phương pháp 6M?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-6m03-1', 'Incorrect. Money and Mother Nature remain essential elements of Dr. Harry&rsquo;s 6M toolkit; they were simply omitted in that specific example because the team focused on four primary ribs.', 'Chưa chính xác. Money và Mother Nature vẫn là hai thành phần chuẩn của hệ 6M; trong ví dụ cụ thể này nhóm chỉ chọn lọc bốn xương sườn phù hợp nhất chứ không phải loại bỏ vĩnh viễn.')">A. Hai chữ M là Money và Mother Nature đã bị loại bỏ vĩnh viễn khỏi hệ thống giáo trình SSMI vì không còn phù hợp với ngành công nghiệp hiện đại</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-6m03-1', 'Incorrect. Limiting every Fishbone diagram strictly to four ribs regardless of problem context would create blind spots whenever environmental or measurement causes matter.', 'Chưa chính xác. Ép mọi biểu đồ Xương cá chỉ được vẽ tối đa bốn xương sườn là quy tắc cứng nhắc sai lầm, dễ bỏ sót yếu tố môi trường hay đo lường ở các dự án khác.')">B. Mọi Biểu đồ Xương cá trong thực tế đều bắt buộc cắt giảm xuống tối đa bốn xương sườn chính nhằm tránh làm rối mắt ban điều hành khi xem báo cáo</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-6m03-1', 'Correct! The 6M framework is flexible and pragmatic: teams tailor and select the most relevant M categories for the specific problem context rather than mechanically forcing irrelevant empty ribs.', 'Chính xác! Khung 6M mang tính linh hoạt thực dụng: đội dự án tùy biến chọn đúng những chữ M phù hợp nhất với bối cảnh bài toán thay vì điền rập khuôn các nhánh không liên quan.')">C. Khung 6M có tính linh hoạt thực dụng, cho phép đội phân tích tùy biến chọn các nhóm M sát nhất với bối cảnh bài toán thay vì áp dụng máy móc cứng nhắc</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-6m03-1', 'Incorrect. Specialized Fishbone software supports 4, 6, 7, or custom ribs effortlessly; choosing 4Ms was a deliberate problem-framing choice, not a software limitation.', 'Chưa chính xác. Phần mềm vẽ Xương cá hỗ trợ linh hoạt từ 4 đến 8 nhánh chính dễ dàng; việc chọn 4M là chủ đích chuyên môn theo bài toán chứ không do giới hạn phần mềm.')">D. Phần mềm vẽ Biểu đồ Xương cá tự động chỉ hỗ trợ hiển thị tối đa bốn nhánh chính trên một trang in nên tác giả buộc phải cắt bớt hai chữ M còn lại</button>
+      </div>
+      <div id="fb-6m03-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Cấu Trúc Phân Cấp Đa Tầng Primary &ndash; Secondary &ndash; Tertiary</span>
+      <div class="quiz-question">Câu 2: Trên chuỗi domino dưới nhánh &ldquo;Machinery&rdquo; của biểu đồ &ldquo;Poor Gas Mileage&rdquo; (<em>Machinery &larr; Underinflated tires &larr; Difficult air stems &larr; Poor design</em>), yếu tố nào giữ vai trò nguyên nhân cấp sâu nhất (Tertiary/Root candidate) cần tác động để giải quyết tận gốc?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-6m03-2', 'Incorrect. Poor Gas Mileage is the top-level Effect (Y) sitting on the right of the horizontal axis, not an underlying input cause to manipulate directly.', 'Chưa chính xác. Poor Gas Mileage là Hậu quả/Triệu chứng Y nằm ở đầu trục hoành bên phải, không phải nguyên nhân gốc đầu vào để tác động trực tiếp.')">A. Poor Gas Mileage (Tiêu hao nhiên liệu kém) đóng vai trò là kết quả hiển thị nằm tại đầu mũi tên trục hoành bên phải của biểu đồ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-6m03-2', 'Incorrect. Machinery is the broad Primary category rib (Level 1), too high-level to specify an actionable engineering intervention.', 'Chưa chính xác. Machinery là xương sườn phân loại Sơ cấp (Primary &mdash; cấp 1), còn quá khái quát để định hình một hành động thiết kế kỹ thuật cụ thể.')">B. Machinery (Máy móc thiết bị) đóng vai trò là xương sườn phân loại sơ cấp nối thẳng vào trục xương sống chính của biểu đồ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-6m03-2', 'Incorrect. Underinflated tires is a Secondary cause; merely pumping tires repeatedly without fixing the awkward air-stem design lets the problem recur.', 'Chưa chính xác. Lốp non hơi mới là nguyên nhân Thứ cấp (Secondary); chỉ bơm lại lốp mà không sửa lỗi thiết kế van khí thì tình trạng non hơi sẽ sớm tái diễn.')">C. Underinflated tires (Lốp xe non hơi) đóng vai trò là nhánh thứ cấp nằm ngang giao trực tiếp với xương sườn máy móc</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-6m03-2', 'Correct! Tracing the domino chain back to Difficult air stems caused by Poor design exposes the deepest actionable engineering root cause (Tertiary level) that prevents underinflation permanently.', 'Chính xác! Lần theo chuỗi domino tới van khí khó thao tác bắt nguồn từ thiết kế kém (Poor design) chạm đúng nguyên nhân sâu nhất có thể cải tiến kỹ thuật dứt điểm.')">D. Poor design (Thiết kế van khí kém gây khó bơm) nằm ở tầng nhánh sâu nhất của chuỗi domino, giải quyết tận gốc nguyên nhân lốp non hơi</button>
+      </div>
+      <div id="fb-6m03-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Giải Mã Chuỗi Domino &ldquo;Use Wrong Gear&rdquo;</span>
+      <div class="quiz-question">Câu 3: Trong nhánh &ldquo;Methods&rdquo; của ví dụ &ldquo;Poor Gas Mileage&rdquo;, nguyên nhân &ldquo;Use wrong gear&rdquo; (Đi sai số) được truy về &ldquo;Can&rsquo;t hear engine&rdquo; (Không nghe thấy tiếng động cơ), rồi tách thành hai nhánh con &ldquo;Radio too loud&rdquo; và &ldquo;Poor hearing&rdquo;. Điều này chứng minh đặc tính cấu trúc nào của Biểu đồ Xương cá?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-6m03-3', 'Correct! A single Secondary or Tertiary cause can be triggered by multiple distinct upstream contributors (branching fan-in), each requiring a different verification test and tailored countermeasure.', 'Chính xác! Một nguyên nhân trung gian có thể cùng lúc bắt nguồn từ nhiều nhánh nguyên nhân sâu tách biệt (phân nhánh hội tụ), mỗi nhánh lại đòi hỏi cách kiểm chứng và giải pháp khắc phục hoàn toàn khác nhau.')">A. Một nguyên nhân trung gian có thể đồng thời bắt nguồn từ nhiều nhánh nguyên nhân sâu tách biệt, mỗi nhánh cần cách kiểm chứng và giải pháp khắc phục riêng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-6m03-3', 'Incorrect. Hearing loss and loud radio are independent plausible contributors; a Fishbone diagram intentionally accommodates parallel causal paths rather than forcing one linear line.', 'Chưa chính xác. Bật radio quá to và thính giác kém là hai yếu tố đóng góp độc lập hoàn toàn hợp lý; Biểu đồ Xương cá chủ đích thể hiện các nhánh song song chứ không ép thành một đường thẳng duy nhất.')">B. Nhánh này bị vẽ sai chuẩn vì theo quy tắc phân cấp xương cá mỗi nguyên nhân thứ cấp chỉ được phép gắn với duy nhất một nguyên nhân cấp ba</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-6m03-3', 'Incorrect. Visual placement on a Fishbone does not automatically assign equal statistical weight (50/50); empirical data must determine which contributor actually dominates.', 'Chưa chính xác. Hai nhánh vẽ song song trên Xương cá tuyệt đối không đồng nghĩa chúng có tỷ trọng ảnh hưởng 50/50; chỉ dữ liệu kiểm chứng mới định lượng được mức độ tác động thực tế.')">C. Hai yếu tố Radio quá to và Thính giác kém tự động có tỷ trọng ảnh hưởng đúng bằng nhau năm mươi phần trăm lên mức tiêu hao nhiên liệu của phương tiện</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-6m03-3', 'Incorrect. Replacing the engine does not address loud radio habits or operator hearing; tracing deep branches prevents misdirected capital spending.', 'Chưa chính xác. Truy sâu tới nhánh radio quá to hay thính giác kém cho thấy giải pháp nằm ở thói quen hoặc đồng hồ báo tua máy, không phải chi tiền thay động cơ mới.')">D. Khi xuất hiện từ hai nhánh nguyên nhân cấp ba trở lên thì đội dự án bắt buộc phải thay mới toàn bộ động cơ vì giải pháp hành vi không còn hiệu lực</button>
+      </div>
+      <div id="fb-6m03-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tín Hiệu &ldquo;Nguyên Nhân Lặp Nhánh&rdquo; Khi Đọc Xương Cá</span>
+      <div class="quiz-question">Câu 4: Khi quan sát kỹ toàn bộ biểu đồ &ldquo;Poor Gas Mileage&rdquo;, ta thấy yếu tố thiếu ngân sách (No Money / No Budget) xuất hiện ở cả nhánh &ldquo;Manpower &rarr; Poor maintenance&rdquo; lẫn nhánh &ldquo;Materials &rarr; No oil change&rdquo;. Với tư cách Black Belt, dấu hiệu lặp lại này gợi ý chiến lược ưu tiên nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-6m03-4', 'Incorrect. Deleting a recurring root cause from one rib to make the chart &ldquo;tidy&rdquo; erases one of the strongest diagnostic clues that a single systemic factor drives multiple failure modes.', 'Chưa chính xác. Xóa bớt yếu tố lặp lại đi để biểu đồ trông gọn hơn là tự tay xóa mất manh mối đắt giá nhất về một nguyên nhân hệ thống đang chi phối nhiều cơ chế lỗi cùng lúc.')">A. Xóa bớt một trong hai nhánh trùng lặp đi để tránh dư thừa thông tin, đảm bảo mỗi từ khóa chỉ xuất hiện đúng một lần duy nhất trên toàn bộ bản vẽ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-6m03-4', 'Correct! A deep cause appearing across multiple independent M ribs is a classic high-leverage systemic root-cause signal that deserves top priority in data verification and root-cause intervention.', 'Chính xác! Một nguyên nhân tầng sâu lặp lại xuyên suốt nhiều xương sườn độc lập là dấu hiệu kinh điển của nguyên nhân hệ thống đòn bẩy cao, cần ưu tiên hàng đầu khi kiểm chứng dữ liệu và xử lý.')">B. Đánh dấu nổi bật đây là tín hiệu nguyên nhân hệ thống đòn bẩy cao đang chi phối nhiều cơ chế lỗi cùng lúc để ưu tiên kiểm chứng dữ liệu đầu tiên</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-6m03-4', 'Incorrect. Merging Manpower and Materials into a single unnamed category destroys the structural clarity of the diagram without prioritizing verification.', 'Chưa chính xác. Gộp chung hai xương sườn Manpower và Materials lại thành một nhánh lớn sẽ phá vỡ cấu trúc phân loại rõ ràng của biểu đồ mà chưa hề giải quyết thứ tự kiểm chứng.')">C. Gộp chung toàn bộ xương sườn Manpower và Materials lại thành một nhánh tổng hợp duy nhất rồi chia đều ngân sách thử nghiệm cho cả hai nhóm đó</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-6m03-4', 'Incorrect. Repeated appearance on a brainstorming chart signals strong team hypothesis convergence, NOT automatic statistical proof without actual financial/process data.', 'Chưa chính xác. Xuất hiện lặp lại trên bảng động não là tín hiệu ưu tiên kiểm chứng cực mạnh, nhưng chưa phải bằng chứng thống kê chính thức nếu chưa đối chiếu dữ liệu thực tế.')">D. Kết luận ngay đây là nguyên nhân gốc duy nhất đã được chứng minh một trăm phần trăm về mặt thống kê và bỏ qua hoàn toàn bước thu thập dữ liệu đo kiểm</button>
+      </div>
+      <div id="fb-6m03-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Chọn Công Cụ Phần Mềm &amp; Quản Trị Tài Liệu Sống</span>
+      <div class="quiz-question">Câu 5: Một dự án Black Belt triển khai đồng thời tại 3 nhà máy vừa hoàn tất phiên động não 6M trên bảng trắng với 55 nhánh đến cấp Tertiary. Tại sao bước số hóa ngay bằng phần mềm (như Minitab hoặc Visio/Miro) mà Tiến sĩ Harry đề cập lại đặc biệt quan trọng?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-6m03-5', 'Incorrect. Cause-and-Effect diagramming software structures and visualizes your team&rsquo;s inputs; it does not automatically calculate p-values or run ANOVA without separate quantitative datasets.', 'Chưa chính xác. Phần mềm vẽ Xương cá chỉ trực quan hóa cấu trúc giả thuyết đầu vào của đội; nó không tự động chạy kiểm định ANOVA hay tính p-value nếu bạn không thu thập dữ liệu định lượng riêng.')">A. Bởi vì phần mềm vẽ Biểu đồ Xương cá sẽ tự động chạy kiểm định giả thuyết ANOVA và xuất ra chỉ số p-value cho toàn bộ năm mươi lăm nhánh mà không cần đo mẫu</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-6m03-5', 'Correct! Digitizing the Fishbone in dedicated software creates a clean, version-controlled living document that multi-site teams can update, color-code by verification status, and audit cleanly at Tollgates.', 'Chính xác! Số hóa Xương cá trên phần mềm chuyên dụng biến bản vẽ thành tài liệu sống sạch đẹp, quản lý được phiên bản đa nhà máy, tô màu trạng thái kiểm chứng giả thuyết và kiểm toán rõ ràng tại các cổng Tollgate.')">B. Biến biểu đồ thành tài liệu sống chuẩn hóa, đồng bộ đa nhà máy, dễ dàng cập nhật và tô màu phân biệt nhánh đã chứng minh đúng hay đã bác bỏ qua các cổng Tollgate</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-6m03-5', 'Incorrect. Replacing initial Gemba whiteboard collaboration completely with solo software entry often reduces frontline engagement during raw idea generation.', 'Chưa chính xác. Số hóa nhằm bảo toàn và mở rộng kết quả sau phiên động não hiện trường, chứ không có nghĩa phải cấm hoàn toàn việc họp bảng trắng tương tác cùng công nhân.')">C. Nhằm mục đích loại bỏ hoàn toàn các buổi họp nhóm hiện trường với công nhân từ nay về sau để Black Belt tự ngồi nhập danh sách nguyên nhân trên máy tính</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-6m03-5', 'Incorrect. Software cannot turn subjective guesses into facts; its value lies in visual clarity, standardization, version tracking, and collaborative sharing.', 'Chưa chính xác. Việc đưa giả thuyết lên phần mềm đồ họa đẹp mắt không làm thay đổi tính khách quan dữ liệu của giả thuyết nếu thiếu bước đo lường kiểm chứng.')">D. Nhằm tự động chuyển hóa các ý kiến suy đoán chủ quan trên bảng trắng thành bằng chứng thống kê chuẩn quốc tế đủ điều kiện xin giải ngân vốn đầu tư</button>
+      </div>
+      <div id="fb-6m03-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Giải Quyết Biểu Đồ &ldquo;Mạng Nhện Quá Tải&rdquo; Trước Hội Đồng</span>
+      <div class="quiz-question">Câu 6: Trước kỳ báo cáo cổng Analyze cho Ban Giám đốc, đội dự án tạo ra một Biểu đồ Xương cá khổng lồ chứa 110 nhánh chữ li ti chằng chịt trên một trang slide duy nhất khiến không ai đọc nổi chuỗi nhân quả. Master Black Belt hướng dẫn tinh chỉnh trực quan thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-6m03-6', 'Incorrect. Randomly deleting 80 causes to make the font larger risks throwing away the true root cause before any structured screening or data validation occurs.', 'Chưa chính xác. Xóa ngẫu nhiên tám mươi nguyên nhân chỉ để phóng to cỡ chữ có nguy cơ vứt bỏ đúng nguyên nhân gốc cốt lõi trước khi sàng lọc có phương pháp.')">A. Xóa ngẫu nhiên khoảng tám mươi nhánh nguyên nhân phụ để giữ lại đúng ba mươi ô chữ thật to trên một trang chiếu giúp ban lãnh đạo dễ đọc hơn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-6m03-6', 'Incorrect. Keeping an unreadable 110-branch spaghetti slide and handing out printed magnifying notes signals poor executive communication and undermines Champion confidence.', 'Chưa chính xác. Giữ nguyên trang slide một trăm mười nhánh rối rắm không thể đọc nổi sẽ làm mất sự tập trung của C-Suite và giảm uy tín điều hành của đội dự án.')">B. Giữ nguyên trang chiếu đầy đủ một trăm mười nhánh để chứng minh công sức nghiên cứu đồ sộ rồi gửi kèm bản in phóng đại khổ lớn sau buổi họp</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-6m03-6', 'Correct! Keep the full 110-branch Fishbone in the appendix/software file, split complex major ribs into focused sub-Fishbones if needed, and present an executive summary view highlighting the screened top vital-few causal chains and their verification plan.', 'Chính xác! Lưu bản đầy đủ 110 nhánh trong phụ lục phần mềm, tách riêng các xương sườn quá lớn thành tiểu-Fishbone nếu cần, còn trên slide điều hành chỉ hiển thị phiên bản tinh gọn làm nổi bật các chuỗi domino trọng tâm đã sàng lọc kèm kế hoạch kiểm chứng.')">C. Lưu bản đầy đủ trong phụ lục phần mềm, tách nhánh lớn thành tiểu-Fishbone và trình chiếu bản tóm lược các chuỗi domino ưu tiên kèm kế hoạch kiểm chứng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-6m03-6', 'Incorrect. Dropping the Fishbone entirely and presenting only a financial spreadsheet hides the causal logic connecting process inputs to P&amp;L savings.', 'Chưa chính xác. Bỏ hẳn Biểu đồ Xương cá khỏi báo cáo cổng Analyze làm đứt gãy mạch logic chứng minh mối liên hệ từ các biến quy trình X sang lợi ích P&amp;L.')">D. Loại bỏ hoàn toàn Biểu đồ Xương cá khỏi bộ tài liệu cổng Analyze và thay thế bằng một bảng dự toán tài chính thuần túy để tiết kiệm thời gian họp</button>
+      </div>
+      <div id="fb-6m03-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Chuyển Nhịp Từ Trực Quan Hóa Sang Sàng Lọc &amp; Kiểm Chứng</span>
+      <div class="quiz-question">Câu 7: Đội dự án đã hoàn thiện một Biểu đồ Xương cá đa tầng cực kỳ sắc nét trên phần mềm với 38 nguyên nhân cấp Tertiary trải đều trên 5 chữ M. Nguồn lực phòng thí nghiệm chỉ đủ kiểm thử tối đa 5 biến trong tháng tới. Chuỗi bước kế tiếp chuẩn mực nhất của Black Belt là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-6m03-7', 'Incorrect. Letting the highest-paid manager pick five causes unilaterally invites HiPPO bias and ignores cross-functional expertise and convergence signals on the chart.', 'Chưa chính xác. Để một quản lý cấp cao tự chỉ định năm nguyên nhân theo cảm tính cá nhân sẽ rơi vào thiên kiến quyền lực (HiPPO), bỏ qua trí tuệ tập thể và các tín hiệu hội tụ.')">A. Mời vị lãnh đạo có chức vụ cao nhất trong phòng họp tự chọn nhanh năm nguyên nhân theo trực giác kinh nghiệm để tiết kiệm thời gian thảo luận</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-6m03-7', 'Incorrect. Testing all 38 variables sequentially over eight months destroys project velocity and stalls P&amp;L recovery when structured screening can isolate the vital few immediately.', 'Chưa chính xác. Cố chạy kiểm thử dàn trải toàn bộ ba mươi tám biến trong suốt tám tháng sẽ làm tê liệt tốc độ dự án và để tổn thất COPQ tiếp tục chảy máu mỗi ngày.')">B. Xin lùi hạn đóng dự án thêm tám tháng để lần lượt chạy kiểm thử thực nghiệm từng biến một trong cả ba mươi tám nhánh cấp ba cho thật đầy đủ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-6m03-7', 'Incorrect. Picking only the five cheapest tweaks regardless of expected impact on Y chases trivial many causes while leaving the vital few defects untouched.', 'Chưa chính xác. Chỉ chọn năm mục dễ sửa và rẻ tiền nhất mà không đánh giá mức độ ảnh hưởng lên biến Y sẽ rơi vào bẫy xử lý &ldquo;đa số tầm thường&rdquo;, không tạo ra đột phá chất lượng.')">C. Chọn ngay năm nguyên nhân tốn ít tiền nhất để sửa đồng loạt trước mà không cần đánh giá mức độ ảnh hưởng tiềm năng hay chạy kiểm chứng dữ liệu</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-6m03-7', 'Correct! Screen the 38 tertiary candidates systematically using Multi-voting or a Cause-and-Effect (C&amp;E) Matrix/FMEA (paying attention to recurring branches), then execute a disciplined Data Collection Plan on the top five Xs.', 'Chính xác! Sàng lọc có hệ thống ba mươi tám ứng viên bằng Multi-voting hoặc Ma trận C&amp;E/FMEA (chú ý các nhánh lặp lại), khóa năm biến X tác động cao nhất rồi triển khai Kế hoạch Thu thập Dữ liệu kiểm chứng.')">D. Sàng lọc có hệ thống 38 nhánh qua Multi-voting hoặc Ma trận C&amp;E/FMEA (lưu ý các nhánh hội tụ lặp lại), khóa 5 biến X trọng yếu rồi chạy kế hoạch đo kiểm chứng</button>
+      </div>
+      <div id="fb-6m03-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Cập Nhật &ldquo;Tài Liệu Sống&rdquo; Khi Dữ Liệu Bác Bỏ Giả Thuyết</span>
+      <div class="quiz-question">Câu 8: Sau khi kiểm chứng dữ liệu thực tế cho 5 nhánh ưu tiên trên Biểu đồ Xương cá, kết quả Scatter Plot và Stratification chứng minh 3 nhánh trong số đó hoàn toàn không tương quan với lỗi Y. Black Belt nên quản trị phần trực quan của Biểu đồ Xương cá ra sao?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-6m03-8', 'Correct! Maintain the Fishbone as an auditable living document: visually mark the three disproven branches as &ldquo;Ruled Out by Data&rdquo; (with evidence links) and highlight the two confirmed Xs so future teams never waste budget re-testing disproven theories.', 'Chính xác! Duy trì Biểu đồ Xương cá như tài liệu sống có thể kiểm toán: đánh dấu trực quan ba nhánh đã bị dữ liệu bác bỏ (kèm dẫn chứng) và tô nổi hai nhánh xác thực đúng để ngăn doanh nghiệp tái lãng phí tiền thử lại sau này.')">A. Giữ nguyên lịch sử trên bản vẽ số hóa: đánh dấu trạng thái &ldquo;Đã bác bỏ bằng dữ liệu&rdquo; cho 3 nhánh đó và tô nổi 2 nhánh xác thực đúng làm tài sản tri thức tổ chức</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-6m03-8', 'Incorrect. Silently erasing disproven branches destroys organizational memory, causing future project teams to waste months re-investigating the exact same dead ends.', 'Chưa chính xác. Âm thầm xóa sạch ba nhánh bị bác bỏ khỏi biểu đồ làm mất trí nhớ tổ chức, khiến các nhóm dự án sau này lại tốn tiền và thời gian đi thử lại đúng ngõ cụt cũ.')">B. Âm thầm xóa sạch ba nhánh đã bị bác bỏ khỏi tệp phần mềm để biểu đồ Xương cá cuối cùng chỉ còn hiển thị những nhận định chính xác ngay từ ban đầu</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-6m03-8', 'Incorrect. Keeping disproven causes in the Improvement action plan wastes engineering capital and creates unnecessary process complexity for zero P&amp;L return.', 'Chưa chính xác. Vẫn đưa cả ba nhánh đã bị dữ liệu bác bỏ vào kế hoạch cải tiến chỉ vì &ldquo;lỡ vẽ lên biểu đồ rồi&rdquo; sẽ gây lãng phí vốn đầu tư mà không mang lại đồng lợi nhuận nào.')">C. Vẫn giữ cả ba nhánh đó trong kế hoạch hành động cải tiến để thực hiện đồng thời với hai nhánh đúng nhằm phòng ngừa rủi ro và làm đẹp tỷ lệ hoàn thành</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-6m03-8', 'Incorrect. Discarding the Fishbone diagram once quantitative analysis begins breaks traceability between Define/Measure/Analyze deliverables at final Tollgate review.', 'Chưa chính xác. Bỏ hẳn tệp Biểu đồ Xương cá khi chuyển sang phân tích định lượng làm đứt mạch truy xuất nguồn gốc giữa các pha DMAIC tại kỳ kiểm toán cuối dự án.')">D. Lưu trữ khóa cứng bản nháp Biểu đồ Xương cá ban đầu và không bao giờ mở ra cập nhật lại nữa kể từ khi đội dự án bước sang giai đoạn thu thập dữ liệu</button>
+      </div>
+      <div id="fb-6m03-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Khái Niệm Cốt Tử Về Trực Quan Hóa Xương Cá</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem phân tích chuẩn Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Tại sao &ldquo;Poor Gas Mileage&rdquo; chỉ dùng 4M?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Chứng minh tính linh hoạt của 6M: đội phân tích chủ động chọn 4 nhánh sát nhất (Machinery, Methods, Manpower, Materials) thay vì điền máy móc các nhánh rỗng.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Chuỗi &ldquo;Series of Dominoes&rdquo; là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Cách móc nối nhân quả liên hoàn trên nhánh Xương cá: ví dụ Poor design &rarr; Difficult air stems &rarr; Underinflated tires &rarr; Poor Gas Mileage.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Phân cấp Primary &ndash; Secondary &ndash; Tertiary?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Primary = Xương sườn nhóm lớn (M); Secondary = Nhánh ngang cấp 1 (X<sub>1</sub>); Tertiary = Nhánh chéo sâu cấp 2&ndash;3 (X<sub>2</sub>/X<sub>3</sub>) chỉ ra cơ chế hành động cụ thể.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Tín hiệu &ldquo;Nhánh Lặp Lại&rdquo; báo hiệu gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Khi một nguyên nhân cấp sâu (như thiếu ngân sách bảo dưỡng) xuất hiện lặp lại ở từ 2 xương sườn khác nhau, đó là ứng viên đòn bẩy cao cần kiểm chứng ưu tiên số 1.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Vai trò phần mềm &amp; Tài liệu sống?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Dùng Minitab/Visio/Miro số hóa Fishbone để quản lý phiên bản đa nhà máy, tô màu nhánh đã chứng minh đúng và nhánh đã bị dữ liệu bác bỏ làm tri thức chuẩn tổ chức.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước nâng chuẩn trực quan hóa Biểu đồ Xương cá thành vũ khí ra quyết định C-Suite</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1: Số Hóa Bản Vẽ Xương Cá Đang Chạy Bằng Minitab Hoặc Visio/Miro:</strong> Chuyển toàn bộ ảnh chụp bảng trắng sang bản vẽ số phân tầng rõ Primary &ndash; Secondary &ndash; Tertiary, tùy biến đúng số chữ M phù hợp bối cảnh thay vì giữ nhánh trống.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2: Quét &amp; Tô Sáng Các &ldquo;Điểm Hội Tụ Domino&rdquo; (Recurring Tertiary Causes):</strong> Đánh dấu màu vàng mọi nguyên nhân cấp ba xuất hiện từ 2 lần trở lên trên các xương sườn khác nhau và đưa ngay vào danh sách sàng lọc C&amp;E Matrix / Multi-voting.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3: Áp Dụng Quy Ước Màu Trạng Thái Kiểm Chứng Cho Hồ Sơ Tollgate:</strong> Thiết lập 3 màu trực quan ngay trên file Xương cá (Xám = Chưa kiểm chứng, Đỏ gạch ngang = Dữ liệu đã bác bỏ, Xanh đậm = Đã chứng minh tác động lên Y) để trình bày mạch lạc trong 60 giây trước Champion và CFO.</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

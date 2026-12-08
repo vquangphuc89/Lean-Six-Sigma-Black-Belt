@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 05: Xây Dựng &amp; Diễn Giải Biểu Đồ Kiểm Soát SPC — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 940px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .math-card {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 20px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.25);
+  }
+  .math-card .title {
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--emerald-mint);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .math-equation {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-family: 'Cambria Math', Georgia, serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 8px 0 14px;
+    line-height: 1.4;
+  }
+  .math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    padding: 0 8px;
+  }
+  .math-num {
+    border-bottom: 2px solid var(--emerald-mint);
+    padding-bottom: 4px;
+    color: #ffffff;
+    font-size: 1.12rem;
+  }
+  .math-den {
+    padding-top: 4px;
+    color: var(--emerald-mint);
+    font-size: 1.12rem;
+  }
+  .math-var { font-style: italic; color: #ffffff; }
+  .math-card .desc {
+    font-size: 0.92rem;
+    color: #d1fae5;
+    margin-top: 10px;
+    line-height: 1.6;
+    border-top: 1px dashed rgba(110,231,183,0.3);
+    padding-top: 10px;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+  .math-card .desc strong { color: #ffffff; }
+  .math-card .desc em { color: var(--emerald-mint); font-style: normal; font-weight: 600; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.94rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 14px 16px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.78rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table td .td-sub {
+    display: block;
+    color: var(--vi-green-2);
+    font-style: italic;
+    font-size: 0.84rem;
+    margin-top: 2px;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 18px 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+  }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.08rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.92rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) {
+    background: #f1f5f9;
+    border-color: var(--emerald);
+    color: var(--wood-dark);
+  }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard {
+    height: 220px;
+    perspective: 1000px;
+    cursor: pointer;
+  }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.12rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.94rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Six Sigma Problem Solving &bull; Control Charts &bull; Lesson 05</div>
+    <h1 class="hero-title">BÀI 05: XÂY DỰNG &amp; DIỄN GIẢI BIỂU ĐỒ KIỂM SOÁT SPC</h1>
+    <div class="hero-title-en">05. Construction and Interpretation of SPC Charts</div>
+    <p class="hero-desc">Làm chủ trọn vẹn quy trình 4 bước xây dựng <strong>Biểu đồ Kiểm soát Cá thể (Individuals Chart)</strong> và định lý xác suất kết hợp kinh điển trên Slide 5 của Tiến sĩ Mikel J. Harry &mdash; từ chứng minh độ tin cậy <strong>99,9998%</strong> khi gặp 2 điểm liên tiếp trong Vùng Đỏ, phân biệt <strong>Dịch chuyển Tâm (&Delta;&mu;)</strong> với <strong>Giãn rộng Phân tán (&Delta;&sigma;)</strong>, đến khẩu quyết sắt: <em>Green Zone &mdash; Don&rsquo;t Adjust &rarr; Red Zone &mdash; Adjust!</em></p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 &bull; TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Quy Tắc Xây Dựng &ndash; Điều Chỉnh Biểu Đồ SPC</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Quy Trình 4 Bước Xây Dựng Biểu Đồ Cá Thể (I-Chart Construction):</strong> (1) Thiết lập <strong>trục hoành = Thời gian (Time)</strong> và <strong>trục tung = Biến CTQ</strong>; (2) Đo chuỗi giá trị theo đúng thứ tự thời gian và nối thành <em>Line Chart</em>; (3) Tính <strong>Trung bình (X&#772;)</strong> và <strong>Độ lệch chuẩn ngắn hạn (&sigma;&#770; = MR&#772; / 1,128)</strong> (tương đương dồn ngang tạo Histogram phân phối biên); (4) Kẻ ngang hai đường <strong>UCL (+3&sigma;)</strong> và <strong>LCL (&minus;3&sigma;)</strong> &rArr; hoàn tất <em>Control Chart for Individuals</em>!</li>
+        <li><strong>Chứng Minh Độ Tin Cậy 99,9998% Trên Slide 5:</strong> Dưới giả định Nhiễu Trắng ổn định, xác suất 1 điểm vượt lên Vùng Đỏ trên (&gt; +3&sigma;) chỉ là <strong>0,00135</strong>. Xác suất để <strong>2 điểm liên tiếp cùng rơi vào Vùng Đỏ trên</strong> chỉ bằng <strong>(0,00135)<sup>2</sup> = 0,0000018225</strong> (gần như bằng 0)! Do đó độ tin cậy để khẳng định quy trình đã thực sự biến đổi đạt <strong>1 &minus; (0,00135)<sup>2</sup> = 99,9998%</strong>!</li>
+        <li><strong>Hai Cơ Chế Vật Lý Khi Điểm Rơi Vào Vùng Đỏ:</strong> Tiến sĩ Mikel J. Harry chỉ rõ khi nhận được tín hiệu Vùng Đỏ, quy trình chắc chắn đã thay đổi theo một trong hai dạng (hoặc cả hai): <strong>(1) Dịch chuyển vị trí tâm (Position Shifted &mdash; &Delta;&mu;)</strong> hoặc <strong>(2) Giãn rộng độ phân tán (Spread Widened &mdash; &Delta;&sigma;)</strong>. Black Belt phải kiểm tra song song <em>MR-Chart</em> để tránh chỉnh sai cơ chế!</li>
+        <li><strong>Khẩu Quyết Tác Chiến &ldquo;Green Zone &ndash; Don&rsquo;t Adjust &rarr; Red Zone &ndash; Adjust&rdquo;:</strong> Nếu điểm đo vẫn ở <strong>Vùng Xanh</strong> (dù nhìn thoáng qua có vẻ hơi nhích lên nhưng chưa vi phạm <em>Zone Tests</em>), <strong>tuyệt đối không chỉnh máy &mdash; để quy trình chạy tự nhiên!</strong> Ngược lại, ngay cả khi chỉ có <strong>1 điểm duy nhất</strong> vượt ra ngoài &plusmn;3&sigma; (độ tin cậy <strong>99,73%</strong> đã mất kiểm soát), lập tức kích hoạt <strong>OCAP</strong> điều chỉnh quy trình!</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight)</div>
+      <p class="pro-tip-desc">Tại hiện trường, khi một điểm bắn vọt lên trên đường <strong>UCL (+3&sigma;)</strong>, phản xạ tự nhiên của thợ kỹ thuật là lập tức vặn giảm tâm máy xuống. <strong>Đừng bao giờ vặn chỉnh tâm máy trước khi liếc sang biểu đồ Biên độ trượt (MR-Chart)!</strong> Nếu MR-Chart ổn định &rarr; đó là <em>Dịch chuyển Tâm (&Delta;&mu;)</em>, chỉnh tâm là chuẩn xác. Nhưng nếu MR-Chart cũng vọt vượt <em>UCL<sub>MR</sub></em> &rarr; đó là <em>Giãn rộng Phân tán (&Delta;&sigma;)</em> do bạc đạn rơ hoặc kẹp phôi lỏng; nếu vặn hạ tâm lúc này, nửa dưới của phân phối phình to sẽ lập tức đâm thủng LCL tạo ra phế phẩm ở cả hai đầu!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">Ba Cấp Độ Bằng Chứng Thống Kê Khi Diễn Giải Biểu Đồ SPC</h3>
+    <div class="grid-3">
+      <div class="trait-card">
+        <span class="trait-badge">LEVEL 1 &bull; GREEN ZONE</span>
+        <h4 class="trait-title">Vùng Xanh &mdash; Không Chỉnh Máy</h4>
+        <p class="trait-desc">Điểm 1&ndash;2&ndash;3 nằm trong &plusmn;3&sigma; và không vi phạm Zone Tests &rarr; xác suất 99,73% quy trình vẫn ổn định và cân tâm. Kiên quyết <em>Hands Off</em>!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">LEVEL 2 &bull; 1 RED POINT</span>
+        <h4 class="trait-title">1 Điểm Vượt &plusmn;3&sigma; (99,73% Tin Cậy)</h4>
+        <p class="trait-desc">Xác suất ngẫu nhiên hai phía chỉ 0,0027 &rarr; đã đủ căn cứ khoa học kết luận mất kiểm soát và kích hoạt ngay <em>OCAP</em> mà không chờ điểm thứ hai!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">LEVEL 3 &bull; 2 RED POINTS</span>
+        <h4 class="trait-title">2 Điểm Đỏ Liên Tiếp (99,9998% Tin Cậy)</h4>
+        <p class="trait-desc">Xác suất ngẫu nhiên chỉ (0,00135)&sup2; = 0,0000018225 &rarr; bằng chứng tuyệt đối quy trình đã <em>Dịch tâm (&Delta;&mu;)</em> hoặc <em>Giãn rộng (&Delta;&sigma;)</em>!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: CORE FRAMEWORKS, PURE MATH, SLIDE 5 SVG, PHASE I vs PHASE II TABLE & TOOL RECIPE -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; CÔNG THỨC DỰNG I-CHART, XÁC SUẤT KẾT HỢP (0,00135)<sup>2</sup> &amp; QUY TRÌNH PHASE I &ndash; II</span>
+    <h2 class="section-heading">Toán Học Xây Dựng Biểu Đồ Cá Thể &amp; Độ Tin Cậy Quyết Định 99,9998%</h2>
+    <div class="section-subheading">Decision &ndash; Adjust or Not to Adjust... &mdash; từ bảng số liệu thô đến hành động OCAP không sai sót</div>
+
+    <div class="math-card">
+      <div class="title">Cặp Phương Trình Xây Dựng I-Chart Chuẩn Shewhart &amp; Độ Tin Cậy Tín Hiệu Vùng Đỏ (Slide 5)</div>
+      <div class="math-equation">
+        <span class="math-var">UCL / LCL</span> = <span class="math-var">X&#772;</span> &plusmn; 3
+        <div class="math-frac">
+          <span class="math-num"><span class="math-var">MR&#772;</span></span>
+          <span class="math-den">1,128</span>
+        </div>
+        = <span class="math-var">X&#772;</span> &plusmn; 2,66<span class="math-var">MR&#772;</span>
+        <span style="margin:0 12px; color:var(--emerald-mint);">|</span>
+        <span class="math-var">P</span>(2 Đỏ trên) = (0,00135)<sup>2</sup> = 0,0000018225
+        <span style="margin:0 12px; color:var(--emerald-mint);">|</span>
+        <span class="math-var">Conf.</span> = [1 &minus; (0,00135)<sup>2</sup>] &times; 100% = 99,9998%
+      </div>
+      <div class="desc">
+        Trong đó: <strong>MR&#772; = &Sigma;|X<sub>i</sub> &minus; X<sub>i&minus;1</sub>| / (n &minus; 1)</strong> là biên độ trượt trung bình của <em>n &minus; 1</em> cặp điểm kề nhau; hằng số <strong>2,66 = 3 / 1,128</strong> (và <em>UCL<sub>MR</sub> = D<sub>4</sub> &times; MR&#772; = 3,267 &times; MR&#772;</em> kiểm soát độ phân tán); <strong>P(2 Đỏ trên)</strong> áp dụng quy tắc nhân xác suất hai biến cố độc lập.<br>
+        <strong>Ví dụ dựng tay nhanh trên 5 điểm mẫu (100; 103; 101; 98; 98 mm):</strong> <em>X&#772; = 500 / 5 = 100,00 mm</em>; 4 khoảng trượt là <em>|103&minus;100|=3, |101&minus;103|=2, |98&minus;101|=3, |98&minus;98|=0</em> &rArr; <strong>MR&#772; = 8 / 4 = 2,00 mm</strong> &rArr; <strong>LCL = 100,00 &minus; 2,66(2,00) = 94,68 mm</strong> và <strong>UCL = 100,00 + 2,66(2,00) = 105,32 mm</strong>!
+      </div>
+    </div>
+
+    <p>Hình trực quan kép dưới đây tái hiện chính xác <strong>Slide 5 của Tiến sĩ Mikel J. Harry</strong> bên trái (trục <em>CTQ vs. Time 1..5</em>, phân phối Xanh nền và phân phối Đỏ đã dịch chuyển, vòng tròn Xanh điểm 1&ndash;2&ndash;3 <em>Don&rsquo;t Adjust</em> đối lập vòng tròn Đỏ điểm 4&ndash;5 <em>Adjust</em>) và <strong>Thang Quyết Định Độ Tin Cậy &amp; Chẩn Đoán OCAP</strong> bên phải:</p>
+
+    <!-- CUSTOM INLINE SVG: LEFT = SLIDE 5 EXACT CTQ vs TIME + 2-POINT RED CONFIDENCE | RIGHT = DECISION & OCAP LADDER -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Quyết Định: Điều Chỉnh Hay Không Điều Chỉnh? (Slide 5 &bull; Dr. Mikel J. Harry) &amp; Nhánh Chẩn Đoán OCAP
+      </div>
+      <svg viewBox="0 0 980 400" width="100%" style="min-width:740px; display:block; margin:0 auto;" role="img" aria-label="Slide 5 Construction and Interpretation chart with 99.9998 percent confidence for 2 sequential red points and OCAP Mean Shift vs Spread Widening diagnostic ladder">
+        <!-- LEFT PANEL: Exact Slide 5 CTQ vs Time Chart (x: 14..534) -->
+        <rect x="14" y="14" width="520" height="372" rx="10" fill="#022c22" stroke="#34d399" stroke-width="1.5"/>
+        <text x="274" y="38" fill="#fef08a" font-size="11.2" font-weight="800" text-anchor="middle">1. XÂY DỰNG I-CHART &amp; TÍN HIỆU 2 ĐIỂM ĐỎ (SLIDE 5)</text>
+
+        <!-- Zones inside plot (x: 192..508, y: 66..328) -->
+        <!-- Upper Red Zone (y: 66..136) -->
+        <rect x="192" y="66" width="316" height="70" fill="rgba(239,68,68,0.30)"/>
+        <!-- Green Safe Zone (y: 136..278, CL at y=207) -->
+        <rect x="192" y="136" width="316" height="142" fill="rgba(16,185,129,0.22)"/>
+        <!-- Lower Red Zone (y: 278..328) -->
+        <rect x="192" y="278" width="316" height="50" fill="rgba(239,68,68,0.30)"/>
+
+        <!-- Sideways Green Baseline Normal Curve (centered y=207, spanning y=136..278) -->
+        <path d="M 192,278 C 190,250 56,232 56,207 C 56,182 190,164 192,136 Z" fill="rgba(16,185,129,0.58)" stroke="#6ee7b7" stroke-width="2.4"/>
+        <text x="142" y="211" fill="#ffffff" font-size="10.2" font-weight="900" text-anchor="middle">99,73%</text>
+
+        <!-- Sideways Upper Shifted Curve (centered y=101, spanning y=46..156) -->
+        <path d="M 192,156 C 190,134 62,120 62,101 C 62,82 190,68 192,46" fill="rgba(248,113,113,0.25)" stroke="#fca5a5" stroke-width="2.2" stroke-dasharray="5,3"/>
+        <text x="100" y="96" fill="#fca5a5" font-size="8.6" font-weight="800" text-anchor="middle">ĐÃ DỊCH /</text>
+        <text x="100" y="108" fill="#fecaca" font-size="8.6" font-weight="800" text-anchor="middle">GIÃN RỘNG!</text>
+
+        <!-- UCL (+3s), CL, LCL (-3s) -->
+        <line x1="88" y1="136" x2="508" y2="136" stroke="#38bdf8" stroke-width="2.4"/>
+        <line x1="192" y1="207" x2="508" y2="207" stroke="#fef08a" stroke-width="1.5" stroke-dasharray="6,4"/>
+        <line x1="88" y1="278" x2="508" y2="278" stroke="#38bdf8" stroke-width="2.4"/>
+
+        <!-- Axes -->
+        <line x1="192" y1="54" x2="192" y2="328" stroke="#ffffff" stroke-width="2.4"/>
+        <line x1="192" y1="328" x2="514" y2="328" stroke="#ffffff" stroke-width="2.4"/>
+        <text x="200" y="61" fill="#fef08a" font-size="10.5" font-weight="900">CTQ</text>
+        <text x="512" y="346" fill="#fef08a" font-size="10.2" font-weight="800" text-anchor="end">Time</text>
+
+        <!-- Sigma Labels -->
+        <text x="82" y="140" fill="#7dd3fc" font-size="10.5" font-weight="900" text-anchor="end">UCL (+3&sigma;)</text>
+        <text x="82" y="282" fill="#7dd3fc" font-size="10.5" font-weight="900" text-anchor="end">LCL (&minus;3&sigma;)</text>
+
+        <!-- Polyline Points 1..5 -->
+        <polyline points="236,246 290,174 344,228 398,100 452,106" fill="none" stroke="#ffffff" stroke-width="2.4"/>
+
+        <!-- Green Circle around Points 1, 2, 3 -->
+        <ellipse cx="290" cy="212" rx="70" ry="52" fill="none" stroke="#34d399" stroke-width="2.2"/>
+        <!-- Red Circle around Points 4, 5 -->
+        <ellipse cx="425" cy="103" rx="50" ry="22" fill="rgba(239,68,68,0.22)" stroke="#ef4444" stroke-width="2.4"/>
+
+        <!-- Dots -->
+        <circle cx="236" cy="246" r="5" fill="#10b981" stroke="#ffffff" stroke-width="1.4"/>
+        <circle cx="290" cy="174" r="5" fill="#10b981" stroke="#ffffff" stroke-width="1.4"/>
+        <circle cx="344" cy="228" r="5" fill="#10b981" stroke="#ffffff" stroke-width="1.4"/>
+        <circle cx="398" cy="100" r="5.8" fill="#ef4444" stroke="#fef08a" stroke-width="1.8"/>
+        <circle cx="452" cy="106" r="5.8" fill="#ef4444" stroke="#fef08a" stroke-width="1.8"/>
+
+        <!-- X Ticks 1..5 -->
+        <text x="236" y="346" fill="#d1fae5" font-size="10.5" font-weight="700" text-anchor="middle">1</text>
+        <text x="290" y="346" fill="#d1fae5" font-size="10.5" font-weight="700" text-anchor="middle">2</text>
+        <text x="344" y="346" fill="#d1fae5" font-size="10.5" font-weight="700" text-anchor="middle">3</text>
+        <text x="398" y="346" fill="#fca5a5" font-size="10.5" font-weight="800" text-anchor="middle">4</text>
+        <text x="452" y="346" fill="#fca5a5" font-size="10.5" font-weight="800" text-anchor="middle">5</text>
+
+        <!-- Bottom Golden Rule Banner -->
+        <rect x="28" y="355" width="492" height="24" rx="5" fill="#064e3b" stroke="#fbbf24" stroke-width="1.2"/>
+        <text x="274" y="371" fill="#ffffff" font-size="10" font-weight="900" text-anchor="middle">GREEN ZONE &mdash; DON&rsquo;T ADJUST  &rArr;  RED ZONE &mdash; ADJUST (OCAP)!</text>
+
+        <!-- RIGHT PANEL: Confidence Proof + OCAP Diagnostic Fork (x: 548..966) -->
+        <rect x="548" y="14" width="418" height="372" rx="10" fill="#064e3b" stroke="#fbbf24" stroke-width="1.6"/>
+        <text x="757" y="38" fill="#fef08a" font-size="11.2" font-weight="800" text-anchor="middle">2. CHỨNG MINH ĐỘ TIN CẬY &amp; PHÂN NHÁNH OCAP</text>
+
+        <!-- Proof Box 1: 1 Red Point -->
+        <rect x="566" y="52" width="382" height="62" rx="7" fill="#022c22" stroke="#38bdf8" stroke-width="1.3"/>
+        <text x="580" y="72" fill="#7dd3fc" font-size="10.2" font-weight="800">MỨC 1: CHỈ 1 ĐIỂM VƯỢT NGOÀI &plusmn;3&sigma;</text>
+        <text x="580" y="90" fill="#ecfdf5" font-size="9.4">P(Ngẫu nhiên 2 phía) = 0,0027 &rArr; Độ tin cậy = <tspan fill="#fef08a" font-weight="900">99,73%</tspan></text>
+        <text x="580" y="105" fill="#a7f3d0" font-size="8.7">&rarr; Đã đủ căn cứ kết luận Mất Kiểm Soát &amp; kích hoạt OCAP ngay!</text>
+
+        <!-- Proof Box 2: 2 Sequential Red Points (Exact Slide 5) -->
+        <rect x="566" y="124" width="382" height="82" rx="7" fill="#022c22" stroke="#ef4444" stroke-width="1.8"/>
+        <text x="580" y="144" fill="#fca5a5" font-size="10.4" font-weight="900">MỨC 2: 2 ĐIỂM ĐỎ LIÊN TIẾP CÙNG PHÍA (SLIDE 5)</text>
+        <text x="580" y="164" fill="#fecaca" font-size="10.2" font-weight="800">P(2 Đỏ) = (0,00135)&sup2; = 0,0000018225</text>
+        <text x="580" y="182" fill="#6ee7b7" font-size="10.2" font-weight="900">Độ tin cậy = 1 &minus; (0,00135)&sup2; = 99,9998%</text>
+        <text x="580" y="198" fill="#fef08a" font-size="8.7">Xác nhận gần như tuyệt đối quy trình đã biến đổi vật lý!</text>
+
+        <!-- Diagnostic Fork Arrow -->
+        <polygon points="757,220 750,210 764,210" fill="#fbbf24"/>
+        <text x="757" y="236" fill="#fef08a" font-size="9.8" font-weight="800" text-anchor="middle">KIỂM TRA KÈM MR-CHART ĐỂ CHỌN ĐÚNG CƠ CHẾ SỬA:</text>
+
+        <!-- Branch A: Mean Shift -->
+        <rect x="566" y="248" width="184" height="122" rx="7" fill="#022c22" stroke="#10b981" stroke-width="1.5"/>
+        <text x="658" y="268" fill="#6ee7b7" font-size="10" font-weight="900" text-anchor="middle">A. DỊCH TÂM (&Delta;&mu;)</text>
+        <text x="658" y="284" fill="#a7f3d0" font-size="8.6" font-weight="700" text-anchor="middle">(MR-Chart Ổn Định)</text>
+        <text x="576" y="304" fill="#d1fae5" font-size="8.6">&bull; Phân phối giữ nguyên bề rộng</text>
+        <text x="576" y="320" fill="#d1fae5" font-size="8.6">&bull; Nguyên nhân: Đổi lô, trượt gá,</text>
+        <text x="576" y="334" fill="#d1fae5" font-size="8.6">  cài đặt lệch nhiệt/áp suất</text>
+        <text x="658" y="356" fill="#fef08a" font-size="8.8" font-weight="800" text-anchor="middle">&rArr; Chỉnh lại Tâm (Re-center)</text>
+
+        <!-- Branch B: Spread Widening -->
+        <rect x="764" y="248" width="184" height="122" rx="7" fill="#022c22" stroke="#f97316" stroke-width="1.5"/>
+        <text x="856" y="268" fill="#fdba74" font-size="10" font-weight="900" text-anchor="middle">B. GIÃN PHÂN TÁN (&Delta;&sigma;)</text>
+        <text x="856" y="284" fill="#fca5a5" font-size="8.6" font-weight="700" text-anchor="middle">(MR-Chart Vượt UCL_MR)</text>
+        <text x="774" y="304" fill="#fed7aa" font-size="8.6">&bull; Đường cong bị phình rộng ra</text>
+        <text x="774" y="320" fill="#fed7aa" font-size="8.6">&bull; Nguyên nhân: Rơ bạc đạn, lỏng</text>
+        <text x="774" y="334" fill="#fed7aa" font-size="8.6">  kẹp, nguyên liệu không đồng đều</text>
+        <text x="856" y="356" fill="#fca5a5" font-size="8.8" font-weight="800" text-anchor="middle">&rArr; Cấm chỉnh tâm! Sửa cơ khí!</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Lộ Trình Xây Dựng &amp; Vận Hành Biểu Đồ SPC Chuẩn Quốc Tế (Phase I vs. Phase II)</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Giai Đoạn Triển Khai<span class="th-vi">Deployment Phase</span></th>
+            <th>Mục Tiêu Cốt Lõi<span class="th-vi">Primary Objective</span></th>
+            <th>Yêu Cầu Cỡ Mẫu &amp; Tính Toán<span class="th-vi">Sample &amp; Limit Protocol</span></th>
+            <th>Tiêu Chuẩn Hoàn Thành Cổng<span class="th-vi">MBB Exit Criteria</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Phase I: Thiết Lập Giới Hạn Thử Nghiệm</strong><span class="td-sub">Retrospective Trial Limits</span></td>
+            <td>Khám phá quá khứ, làm sạch tín hiệu đặc biệt để cô lập phân phối Nhiễu Trắng chuẩn.</td>
+            <td>Tối thiểu <strong>25&ndash;30 quan sát cá thể</strong> (hoặc 20&ndash;25 nhóm con); tính <em>X&#772;, MR&#772;, UCL/LCL</em> sơ bộ.</td>
+            <td>Điều tra mọi điểm ngoài rào; chỉ loại điểm có bằng chứng nguyên nhân đặc biệt đã khắc phục rồi tính lại giới hạn sạch.</td>
+          </tr>
+          <tr>
+            <td><strong>Phase II: Giám Sát Thời Gian Thực</strong><span class="td-sub">Real-Time Process Control</span></td>
+            <td>Khóa cứng bộ giới hạn đã kiểm chứng để kiểm soát sản xuất hàng ngày theo thời gian thực.</td>
+            <td><strong>Đóng băng (Freeze) UCL/CL/LCL</strong> từ Phase I; vẽ điểm mới liên tục theo trình tự thời gian.</td>
+            <td>Áp dụng nghiêm kỷ luật <em>Green Zone &ndash; Don&rsquo;t Adjust</em> và <em>Red Zone + Zone Tests &ndash; Thực thi OCAP tức thì</em>.</td>
+          </tr>
+          <tr>
+            <td><strong>Cập Nhật Giới Hạn (Recalculation)</strong><span class="td-sub">Controlled Re-baselining</span></td>
+            <td>Phản ánh bước nhảy năng lực thực sự sau dự án cải tiến DMAIC thành công.</td>
+            <td>Chỉ tính lại giới hạn khi có thay đổi hệ thống được phê duyệt (thiết bị mới, DOE giảm &sigma; thực sự).</td>
+            <td><strong>Nghiêm cấm</strong> để phần mềm tự động tính lại UCL/LCL mỗi ngày vì sẽ che giấu hoàn toàn sự trôi tâm quy trình!</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- BLACK BELT TOOL RECIPE -->
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Black Belt Tool Recipe: Xây Dựng I-MR Chart Chuẩn Phase I &rarr; Phase II (Excel / Minitab)</div>
+      <p><strong>1. Trên Microsoft Excel (Tự lập công thức I-MR Chart 30 điểm):</strong> Cột <code>A</code>: Thứ tự thời gian <code>1..30</code>; Cột <code>B</code>: Giá trị CTQ; Cột <code>C3:C31</code>: Biên độ trượt <code>=ABS(B3-B2)</code>. Tính <code>CL = AVERAGE($B$2:$B$31)</code>, <code>MR_bar = AVERAGE($C$3:$C$31)</code>, <code>UCL_I = CL + 2.66*MR_bar</code>, <code>LCL_I = CL - 2.66*MR_bar</code>, và <code>UCL_MR = 3.267*MR_bar</code> (<code>LCL_MR = 0</code>). Chạy kiểm tra xác suất 2 điểm Đỏ liên tiếp bằng <code>=(1-NORM.S.DIST(3,TRUE))^2</code> và độ tin cậy <code>=1-(1-NORM.S.DIST(3,TRUE))^2</code>.</p>
+      <p><strong>2. Trên Minitab (Đóng băng giới hạn Phase II &amp; Tách giai đoạn Before/After):</strong> Vào <code>Stat &gt; Control Charts &gt; Variables Charts for Individuals &gt; I-MR</code> &rarr; nhấn <code>I-MR Options &gt; Parameters</code> để nhập cố định <code>Mean</code> và <code>Standard Deviation</code> đã chốt ở Phase I (khóa cứng giới hạn!). Để chứng minh hiệu quả sau dự án DMAIC, chọn thẻ <code>Stages</code> và đưa biến <code>Phase (Before/After)</code> vào để Minitab vẽ rõ hai bộ giới hạn nối tiếp nhau!</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY BÁN DẪN WIRE-BONDING &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Bắt Sống Cú Dịch Tâm Bằng I-MR Chart: Giải Cứu Lô Chip 167.860 USD</h2>
+    <div class="section-subheading">Từ điểm đo 7,35 gf (vẫn trên LSL = 6,0 gf) đến độ tin cậy 99,9998% chặn đứng thảm họa lỗi dây nối bán dẫn</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Công đoạn nối dây vàng vi mạch bán dẫn (Semiconductor Wire-Bonding Pull Test)</h4>
+      <p><strong>Thiết lập Phase I chuẩn xác (n = 30 mẫu nền):</strong> Biến CTQ là lực kéo đứt mối nối dây vàng (<em>Pull Force, đơn vị gf</em>), giới hạn tối thiểu khách hàng <strong>LSL = 6,0 gf</strong>. Dữ liệu nền 30 mẫu ổn định cho <em>X&#772; = 10,00 gf</em> và <em>MR&#772; = 0,9024 gf</em> &rArr; <strong>&sigma;&#770; = 0,9024 / 1,128 = 0,80 gf</strong>. Bộ giới hạn kiểm soát đóng băng cho Phase II: <strong>LCL = 7,60 gf</strong>, <strong>CL = 10,00 gf</strong>, <strong>UCL = 12,40 gf</strong>, và giới hạn biến thiên <strong>UCL<sub>MR</sub> = 3,267 &times; 0,9024 = 2,95 gf</strong>.</p>
+      <p><strong>Tình huống A (Vùng Xanh &mdash; Chặn Tampering):</strong> Ba mẫu đầu ca đo <em>9,60 gf &rarr; 10,80 gf &rarr; 9,20 gf</em>. Kỹ sư trẻ thấy lực kéo tụt từ 10,80 xuống 9,20 liền định tăng công suất sóng siêu âm. Black Belt chặn ngay: cả 3 điểm đều nằm gọn trong <strong>Vùng Xanh (7,60&ndash;12,40 gf)</strong> &rarr; <em>Green Zone &mdash; Don&rsquo;t Adjust!</em><br>
+      <strong>Tình huống B (Vùng Đỏ &mdash; Giải cứu 167.860 USD):</strong> Đến mẫu 4 và mẫu 5, lực kéo bất ngờ tụt xuống <strong>7,35 gf</strong> rồi <strong>7,10 gf</strong> &mdash; hai điểm liên tiếp đâm thủng <em>LCL = 7,60 gf</em>! Dù cả hai vẫn cao hơn <em>LSL = 6,0 gf</em>, quy tắc Slide 5 khẳng định độ tin cậy <strong>1 &minus; (0,00135)<sup>2</sup> = 99,9998%</strong> máy đã biến đổi! Kiểm tra nhanh <em>MR = |7,10 &minus; 7,35| = 0,25 gf &lt; UCL<sub>MR</sub> (2,95 gf)</em> xác nhận ngay đây là <strong>Dịch chuyển Tâm (&Delta;&mu;)</strong> do mòn đầu kim Capillary chứ không phải lỏng trục cơ khí. Dừng máy thay đầu kim mới chỉ mất 12 phút (chi phí <strong>140 USD</strong>), cứu nguyên lô 4.000 chip trị giá <strong>168.000 USD</strong> khỏi nguy cơ bong dây ngoài thị trường &rArr; <strong>Net Cost Avoidance = 167.860 USD chỉ trong 1 lần bắt tín hiệu!</strong></p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Dựng &amp; Đọc Biểu Đồ Theo Cảm Tính (Ad-Hoc SPC)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Thấy 2&ndash;3 điểm trong Vùng Xanh hơi đi lên hoặc đi xuống liền lo lắng vặn chỉnh máy (<em>Tampering</em>).</li>
+          <li>Ngược lại, thấy điểm đầu tiên vượt &plusmn;3&sigma; lại chần chừ &ldquo;chờ thêm điểm thứ 2 cho chắc&rdquo;, bỏ lỡ thời điểm vàng ngăn phế phẩm.</li>
+          <li>Thấy điểm đỏ liền vội vặn chỉnh tâm máy mà không kiểm tra <em>MR-Chart</em> xem nguyên nhân là Dịch tâm (&Delta;&mu;) hay Giãn phân tán (&Delta;&sigma;).</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Kỷ Luật Dựng &amp; Diễn Giải Chuẩn SSMI (Phase I &rarr; Phase II)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Đóng băng bộ giới hạn sạch <em>X&#772; &plusmn; 2,66&middot;MR&#772;</em> từ Phase I; giữ tuyệt đối nguyên tắc <strong>Green Zone &ndash; Don&rsquo;t Adjust</strong> trừ khi có Zone Tests.</li>
+          <li>Kích hoạt ngay <strong>OCAP</strong> từ điểm Đỏ đầu tiên (độ tin cậy 99,73%); nếu có 2 điểm Đỏ liên tiếp (99,9998%) lập tức cách ly lô nghi ngờ.</li>
+          <li>Luôn đọc cặp <strong>I-Chart + MR-Chart</strong> cùng lúc để chẩn đoán chính xác giữa <em>Dịch tâm (&Delta;&mu;)</em> và <em>Giãn phân tán (&Delta;&sigma;)</em>.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định trình tự xây dựng I-Chart, chứng minh xác suất (0,00135)<sup>2</sup>, tính tay UCL/LCL và kỷ luật đọc cặp I-MR</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Trình Tự 4 Bước Xây Dựng Biểu Đồ Kiểm Soát Cá Thể (I-Chart)</span>
+      <div class="quiz-question">Câu 1: Theo hướng dẫn trực tiếp của Tiến sĩ Mikel J. Harry trong Bài 05, trình tự đúng để xây dựng một <em>Biểu đồ Kiểm soát cho Giá trị Cá thể (Control Chart for Individuals)</em> từ đầu là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc05-1', 'Incorrect. Control charts NEVER sort CTQ values from largest to smallest (that destroys time order and mimics a Pareto chart); chronological order on the X-axis is mandatory.', 'Chưa chính xác. Biểu đồ kiểm soát tuyệt đối không sắp xếp số liệu từ lớn đến nhỏ (làm mất trình tự thời gian như Pareto); trục hoành bắt buộc phải là trục Thời gian liên tục.')">A. Sắp xếp các phép đo CTQ từ lớn đến nhỏ &rarr; vẽ cột đứng &rarr; tính phần trăm tích lũy &rarr; kẻ ngang mốc 80% và mốc dung sai USL</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-cc05-1', 'Correct! Dr. Harry builds the I-Chart step by step: X-axis = Time and Y-axis = CTQ -> connect chronological measurements into a Line Chart -> compute Mean and Sigma (sideways histogram) -> project +/-3 sigma horizontal UCL/LCL lines.', 'Chính xác! Tiến sĩ Harry dựng I-Chart đúng 4 bước: trục X = Thời gian, trục Y = CTQ -> nối các điểm thành biểu đồ đường -> tính Mean và Sigma (dồn ngang tạo phân phối biên) -> kẻ ngang hai giới hạn +/-3 sigma.')">B. Gán trục X = Thời gian, trục Y = CTQ &rarr; nối điểm đo thành Line Chart &rarr; tính Mean và Sigma (phân phối biên) &rarr; kẻ ngang hai đường &plusmn;3&sigma;</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc05-1', 'Incorrect. You never start by copying customer USL/LSL onto the chart and deleting points outside them; control limits derive from process Mean and Sigma.', 'Chưa chính xác. Không bao giờ lấy USL/LSL kẻ trước rồi xóa các điểm đo ngoài rào; giới hạn kiểm soát phải tính trực tiếp từ trung bình và độ lệch chuẩn tự nhiên của quy trình.')">C. Kẻ sẵn hai đường dung sai USL/LSL của khách hàng &rarr; xóa bỏ mọi phép đo vượt rào &rarr; lấy giá trị lớn nhất và nhỏ nhất làm đường biên</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc05-1', 'Incorrect. Plotting Time on the Y-axis and pooling data without connecting points in sequence fails to build a standard time-ordered Shewhart control chart.', 'Chưa chính xác. Đặt Thời gian lên trục tung và chỉ vẽ chấm rời rạc không kẻ trung bình hay biên +/-3 sigma không tạo ra biểu đồ kiểm soát chuẩn Shewhart.')">D. Gán trục Y = Thời gian, trục X = CTQ &rarr; chấm rời rạc từng điểm đo không nối đường &rarr; kẻ hai đường song song tại vị trí &plusmn;1&sigma;</button>
+      </div>
+      <div id="fb-cc05-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Hai Biến Đổi Vật Lý Của Quy Trình Khi Xuất Hiện Điểm Vùng Đỏ</span>
+      <div class="quiz-question">Câu 2: Trong Bài 05, khi xuất hiện các điểm rơi vào Vùng Đỏ ngoài &plusmn;3&sigma;, Tiến sĩ Mikel J. Harry chỉ rõ quy trình đã thay đổi theo <strong>hai khả năng vật lý</strong> nào, và quy tắc quyết định tối hậu trên Slide 5 là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc05-2', 'Incorrect. Control chart red points reflect process mean shift or spread widening, NOT customer spec widening, and you NEVER adjust inside the Green Zone.', 'Chưa chính xác. Điểm đỏ phản ánh sự dịch tâm hoặc giãn phân tán của quy trình (không phải khách hàng đổi dung sai), và quy tắc vàng là KHÔNG điều chỉnh trong Vùng Xanh.')">A. Khách hàng đã thay đổi dung sai hoặc giá nguyên liệu tăng; quy tắc là Vùng Xanh chỉnh nhẹ còn Vùng Đỏ dừng nhà máy hoàn toàn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc05-2', 'Incorrect. Dr. Harry explicitly warns against adjusting in the Green Zone; reversing Green and Red rules causes catastrophic Tampering and defect escapes.', 'Chưa chính xác. Bẫy đảo ngược khẩu quyết Slide 5: trong Vùng Xanh tuyệt đối KHÔNG điều chỉnh (Don&rsquo;t Adjust), chỉ điều chỉnh khi có tín hiệu Vùng Đỏ (Adjust).')">B. Phân phối đã co hẹp lại hoặc ngừng biến thiên ngẫu nhiên; quy tắc là Vùng Xanh điều chỉnh liên tục còn Vùng Đỏ để tự hồi phục</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc05-2', 'Incorrect. Red points signal a Shift in Mean OR Widening of Spread, NOT simply an increase in production volume or sample count.', 'Chưa chính xác. Điểm đỏ báo hiệu tâm quy trình bị dịch chuyển hoặc độ phân tán bị giãn rộng, không phải do tăng sản lượng hay đổi số lượng mẫu trên đồ thị.')">C. Sản lượng ca làm việc tăng đột biến hoặc số mẫu đo chưa đủ lớn; quy tắc là phải đợi đủ 30 ngày mới được phép điều chỉnh thiết bị</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-cc05-2', 'Correct! Dr. Harry explicitly identifies both mechanisms &mdash; the process has either shifted in position (mean) OR widened in spread (variance) &mdash; governed by the Slide 5 rule: Green Zone = Don&rsquo;t Adjust, Red Zone = Adjust!', 'Chính xác! Tiến sĩ Harry nêu rõ hai khả năng: phân phối đã dịch chuyển vị trí tâm (shifted) HOẶC giãn rộng độ phân tán (widened), đi kèm khẩu quyết Slide 5: Vùng Xanh không điều chỉnh, Vùng Đỏ mới điều chỉnh!')">D. Phân phối đã dịch chuyển vị trí tâm (shifted) hoặc giãn rộng độ phân tán (widened); quy tắc là Vùng Xanh không chỉnh &rarr; Vùng Đỏ điều chỉnh</button>
+      </div>
+      <div id="fb-cc05-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính Toán Xác Suất Kết Hợp &amp; Độ Tin Cậy Cho 2 Điểm Đỏ Liên Tiếp (Slide 5)</span>
+      <div class="quiz-question">Câu 3: Biết xác suất để một sản phẩm ngẫu nhiên rơi vào Vùng Đỏ phía trên (&gt; +3&sigma;) là <strong>0,00135</strong>. Nếu quy trình hoàn toàn ổn định, xác suất xuất hiện <strong>2 điểm liên tiếp cùng nằm trong Vùng Đỏ phía trên</strong> và <strong>Độ tin cậy thống kê</strong> rằng quy trình đã thực sự biến đổi lần lượt bằng bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-cc05-3', 'Correct! Independent multiplication gives P = 0.00135^2 = 0.0000018225, yielding statistical confidence = 1 - 0.0000018225 = 0.9999981775 (~99.9998%) that the process has changed!', 'Chính xác! Nhân hai biến cố độc lập cho P = (0,00135)^2 = 0,0000018225, suy ra độ tin cậy quy trình đã thay đổi bằng 1 - 0,0000018225 = 99,9998% (khớp tuyệt đối Slide 5)!')">A. Xác suất bằng 0,0000018225 (tức 0,00135 bình phương) và Độ tin cậy đạt 99,9998% (bằng 1 trừ 0,0000018225)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc05-3', 'Incorrect. Trap: Adding 0.00135 + 0.00135 = 0.00270 calculates the OR probability (upper OR lower tail for 1 point), NOT the AND probability for 2 consecutive points!', 'Chưa chính xác. Bẫy cộng thay vì nhân: lấy 0,00135 + 0,00135 = 0,00270 là xác suất một điểm rơi đuôi trên HOẶC đuôi dưới, không phải hai điểm liên tiếp cùng rơi Vùng Đỏ trên!')">B. Xác suất bằng 0,00270 (lấy 0,00135 cộng 0,00135) và Độ tin cậy đạt 99,73% (bằng 1 trừ 0,00270)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc05-3', 'Incorrect. Trap: Squaring two-tail 0.0027^2 = 0.00000729 computes 2 consecutive points outside EITHER side, not both specifically in the SAME upper red zone (0.00135^2).', 'Chưa chính xác. Bẫy bình phương hai đuôi: (0,0027)^2 = 0,00000729 là xác suất 2 điểm vượt bất kỳ bên nào, còn cùng nằm ở Vùng Đỏ phía trên phải lấy (0,00135)^2 = 0,0000018225.')">C. Xác suất bằng 0,00000729 (tức 0,0027 bình phương) và Độ tin cậy đạt 99,9993% (bằng 1 trừ 0,00000729)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc05-3', 'Incorrect. Trap: Dividing 0.00135 by 2 (= 0.000675) is mathematically invalid; consecutive independent events multiply their probabilities (p * p = p^2).', 'Chưa chính xác. Bẫy chia đôi: chia 0,00135 cho 2 (= 0,000675) là sai quy tắc xác suất; hai sự kiện độc lập xảy ra liên tiếp phải nhân xác suất với nhau (p x p).')">D. Xác suất bằng 0,000675 (lấy 0,00135 chia cho 2) và Độ tin cậy đạt 99,93% (bằng 1 trừ 0,000675)</button>
+      </div>
+      <div id="fb-cc05-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tự Tính Tay Bộ Giới Hạn I-Chart Từ 5 Điểm Đo Liên Tiếp</span>
+      <div class="quiz-question">Câu 4: Thu thập chuỗi 5 phép đo kích thước CTQ liên tiếp theo đúng trình tự thời gian: <strong>100; 103; 101; 98; 98 (mm)</strong>. Sử dụng công thức chuẩn I-Chart (<strong>X&#772; &plusmn; 2,66 &times; MR&#772;</strong>, với <em>d<sub>2</sub> = 1,128</em>), giá trị <strong>MR&#772;</strong>, <strong>LCL</strong> và <strong>UCL</strong> lần lượt là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc05-4', 'Incorrect. Trap: Dividing the MR sum (3 + 2 + 3 + 0 = 8) by n = 5 instead of n - 1 = 4 pairs gives MR-bar = 1.60 and falsely narrows limits to 95.74 - 104.26 mm.', 'Chưa chính xác. Bẫy chia nhầm cho n = 5: với 5 điểm đo chỉ có đúng n - 1 = 4 khoảng trượt (3, 2, 3, 0), nên MR ngang = 8 / 4 = 2,00 mm chứ không phải 8 / 5 = 1,60 mm!')">A. MR&#772; = 1,60 mm (chia tổng 8 cho 5 điểm), suy ra LCL = 95,74 mm và UCL = 104,26 mm (tính theo X&#772; &plusmn; 2,66&middot;MR&#772;)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc05-4', 'Incorrect. Trap: Multiplying 3 * MR-bar = 6.00 forgets to divide MR-bar by d2 = 1.128 (3 / 1.128 = 2.66, giving 5.32 mm, not 6.00 mm).', 'Chưa chính xác. Bẫy nhân thẳng 3 x MR ngang: quên chia hệ số d2 = 1,128 nên lấy 100 cộng trừ 6,00 (= 94,00 đến 106,00 mm) thay vì 2,66 x 2,00 = 5,32 mm.')">B. MR&#772; = 2,00 mm (chia tổng 8 cho 4 cặp), suy ra LCL = 94,00 mm và UCL = 106,00 mm (tính theo X&#772; &plusmn; 3&middot;MR&#772;)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-cc05-4', 'Correct! Mean = 500/5 = 100.00 mm. The 4 moving ranges are |103-100|=3, |101-103|=2, |98-101|=3, |98-98|=0 -> MR-bar = 8/4 = 2.00 mm -> 2.66 * 2.00 = 5.32 mm -> LCL = 94.68 mm, UCL = 105.32 mm!', 'Chính xác! X ngang = 100,00 mm; 4 khoảng trượt là 3, 2, 3, 0 cho MR ngang = 8 / 4 = 2,00 mm; nhân 2,66 x 2,00 = 5,32 mm suy ra LCL = 94,68 mm và UCL = 105,32 mm!')">C. MR&#772; = 2,00 mm (chia tổng 8 cho 4 cặp), suy ra LCL = 94,68 mm và UCL = 105,32 mm (tính theo X&#772; &plusmn; 2,66&middot;MR&#772;)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc05-4', 'Incorrect. Trap: 100 +/- 3.55 = 96.45 to 103.55 mm uses +/-2 sigma (2 * 2.00 / 1.128 = 3.55 mm) instead of +/-3 sigma (5.32 mm).', 'Chưa chính xác. Bẫy dùng +/-2 sigma: khoảng 96,45 đến 103,55 mm ứng với 100 cộng trừ 2 x 1,773 (= 3,55 mm), không phải chuẩn +/-3 sigma (= 5,32 mm).')">D. MR&#772; = 2,00 mm (chia tổng 8 cho 4 cặp), suy ra LCL = 96,45 mm và UCL = 103,55 mm (tính theo biên &plusmn;2&sigma;&#770;)</button>
+      </div>
+      <div id="fb-cc05-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Mở Rộng Định Lý Xác Suất Kết Hợp Cho Quy Tắc Vùng A (&gt; +2&sigma;)</span>
+      <div class="quiz-question">Câu 5: Dưới phân phối chuẩn ổn định, xác suất để 1 điểm đơn lẻ vượt quá ngưỡng <strong>+2&sigma;</strong> (đuôi trên một phía) là <strong>0,02275</strong>. Áp dụng đúng logic xác suất kết hợp của Bài 05, xác suất ngẫu nhiên để xuất hiện <strong>2 điểm liên tiếp đều vượt quá +2&sigma;</strong> và <strong>Độ tin cậy quy trình đã dịch chuyển</strong> là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc05-5', 'Incorrect. Trap: 0.0455 (= 2 * 0.02275) adds the two tails for 1 point instead of squaring 0.02275 for 2 consecutive independent points.', 'Chưa chính xác. Bẫy cộng đôi: 0,0455 (= 2 x 0,02275) là xác suất hai đuôi của 1 điểm, không phải tích xác suất của 2 điểm liên tiếp cùng vượt +2 sigma.')">A. Xác suất bằng 0,0455 (nhân đôi 0,02275) và Độ tin cậy đạt 95,45% (bằng 1 trừ 0,0455)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-cc05-5', 'Correct! By independent multiplication, P(2 consecutive > +2 sigma) = 0.02275^2 = 0.0005176 (~0.000518), giving 1 - 0.000518 = 99.95% confidence &mdash; the exact statistical foundation behind Zone A testing!', 'Chính xác! Theo quy tắc nhân độc lập: P = (0,02275)^2 = 0,000518, cho độ tin cậy 1 - 0,000518 = 99,95% &mdash; chính là nền tảng toán học đằng sau phép kiểm tra Vùng A (Zone Tests)!')">B. Xác suất bằng 0,000518 (tức 0,02275 bình phương) và Độ tin cậy đạt 99,95% (bằng 1 trừ 0,000518)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc05-5', 'Incorrect. Trap: 0.00207 = 0.0455^2 squares the two-tail probability instead of the same-side upper-tail probability 0.02275^2.', 'Chưa chính xác. Bẫy bình phương hai đuôi: (0,0455)^2 = 0,00207 tính cho 2 điểm bất kỳ ngoài +/-2 sigma, còn cùng vượt phía trên +2 sigma phải là (0,02275)^2 = 0,000518.')">C. Xác suất bằng 0,002070 (tức 0,0455 bình phương) và Độ tin cậy đạt 99,79% (bằng 1 trừ 0,002070)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc05-5', 'Incorrect. Trap: 0.00000182 is 0.00135^2 for two consecutive points beyond +3 sigma, NOT beyond +2 sigma (0.02275^2).', 'Chưa chính xác. Bẫy nhầm ngưỡng +3 sigma: con số 0,00000182 là (0,00135)^2 dành cho ngưỡng +3 sigma, không phải ngưỡng +2 sigma (0,02275^2 = 0,000518).')">D. Xác suất bằng 0,00000182 (tức 0,00135 bình phương) và Độ tin cậy đạt 99,9998% (bằng 1 trừ 0,00000182)</button>
+      </div>
+      <div id="fb-cc05-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Kỷ Luật &ldquo;Green Zone &ndash; Don&rsquo;t Adjust&rdquo; Trước Cảm Giác Xu Hướng Giả</span>
+      <div class="quiz-question">Câu 6: Trên màn hình I-Chart tại xưởng, 3 điểm đo gần nhất lần lượt là <em>CL &minus; 0,5&sigma;</em>, <em>CL + 0,3&sigma;</em> và <em>CL + 1,1&sigma;</em> &mdash; tất cả đều nằm hoàn toàn trong Vùng Xanh và không thỏa mãn quy tắc Zone Test nào (xu hướng đòi hỏi tối thiểu 6 điểm tăng liên tiếp). Kỹ sư trực ca muốn vặn giảm áp suất ngay vì <em>&ldquo;nhìn có vẻ đang đi lên!&rdquo;</em> Chỉ đạo của Master Black Belt theo đúng Bài 05 là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-cc05-6', 'Correct! Dr. Harry specifically addresses this illusion in Lesson 05: even if 2-3 green-zone points look slightly rising, without a formal Zone Test violation, probability holds the process is stable &mdash; DO NOT adjust; let it run!', 'Chính xác! Tiến sĩ Harry cảnh báo trực tiếp ảo giác này trong Bài 05: dù 3 điểm Vùng Xanh trông có vẻ nhích lên nhưng chưa vi phạm Zone Test, xác suất khẳng định máy vẫn ổn định &mdash; cấm chỉnh, để quy trình chạy tự nhiên!')">A. Cấm vặn chỉnh máy: 3 điểm trong Vùng Xanh chưa vi phạm Zone Test nên xác suất xác nhận máy vẫn ổn định &mdash; giữ nguyên cho quy trình chạy</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc05-6', 'Incorrect. Preemptively dialing down pressure inside the Green Zone without a statistical signal is textbook Tampering, which destabilizes the process.', 'Chưa chính xác. Chủ động vặn giảm áp suất khi điểm đo còn an toàn trong Vùng Xanh chính là hành vi Tampering kinh điển, làm phình to độ lệch chuẩn thay vì phòng ngừa.')">B. Cho phép vặn giảm áp suất xuống 0,5&sigma; để phòng ngừa sớm trước khi điểm thứ tư có khả năng leo lên chạm vào đường UCL</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc05-6', 'Incorrect. Shutting down a healthy production line for full maintenance based on 3 normal Green-Zone points wastes massive OEE capacity.', 'Chưa chính xác. Dừng toàn bộ dây chuyền để bảo trì khi mới thấy 3 điểm hoàn toàn bình thường trong Vùng Xanh là phản ứng quá mức gây tổn thất lớn năng suất OEE.')">C. Dừng ngay dây chuyền trong 30 phút để đội bảo trì kiểm tra lại toàn bộ van điều áp và hiệu chuẩn lại cảm biến đo lực</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc05-6', 'Incorrect. Raising CL and UCL immediately after 3 points destroys frozen Phase II control limits and blinds the chart to real shifts.', 'Chưa chính xác. Tự ý cập nhật lại đường tâm CL và UCL sau 3 điểm phá vỡ hoàn toàn giới hạn Phase II đã đóng băng và làm mất chuẩn tham chiếu theo thời gian.')">D. Tính lại ngay đường tâm CL và đường UCL mới bao gồm cả 3 điểm vừa tăng để đồ thị luôn cân đối ở chính giữa màn hình</button>
+      </div>
+      <div id="fb-cc05-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Chẩn Đoán Cặp I-MR: Phân Biệt Dịch Tâm (&Delta;&mu;) vs. Giãn Phân Tán (&Delta;&sigma;)</span>
+      <div class="quiz-question">Câu 7: Một máy phay CNC vừa xuất hiện điểm đo vượt lên trên <strong>UCL (+3,4&sigma;)</strong> trên biểu đồ I-Chart. Kỹ thuật viên lập tức mở bảng điều khiển định hạ bù dao xuống <em>&minus;3,4&sigma;</em>. Tuy nhiên khi liếc xuống <strong>biểu đồ MR-Chart</strong> đi kèm, bạn thấy điểm biên độ trượt cũng vừa phóng vọt vượt xa <strong>UCL<sub>MR</sub></strong>! Master Black Belt hành động như thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc05-7', 'Incorrect. Shifting tool offset down when the MR-Chart is out of control (widened spread) does NOT shrink variance and immediately drives the lower tail below LCL!', 'Chưa chính xác. Vặn hạ bù dao khi MR-Chart đang vọt ngoài tầm kiểm soát (phân phối giãn rộng) không làm co hẹp biến thiên mà sẽ đẩy nửa dưới đâm thủng LCL tạo lỗi hai đầu!')">A. Đồng ý cho kỹ thuật viên hạ ngay bù dao xuống &minus;3,4&sigma; để kéo điểm đo kế tiếp quay về nằm gọn gần đường tâm CL</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc05-7', 'Incorrect. An out-of-control MR-Chart is NEVER a harmless minor alert; spread inflation invalidates I-Chart limits and must always be diagnosed FIRST!', 'Chưa chính xác. MR-Chart mất kiểm soát không bao giờ là cảnh báo phụ; sự giãn rộng độ phân tán phá hỏng luôn giới hạn I-Chart nên bắt buộc phải kiểm tra xử lý trước tiên!')">B. Bỏ qua cảnh báo trên MR-Chart vì biểu đồ biên độ trượt chỉ mang tính tham khảo phụ trợ, chỉ cần tập trung chỉnh lại tâm I-Chart là đủ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-cc05-7', 'Correct! An out-of-control MR-Chart signals Spread Widening (variance inflation, e.g., loose fixture/bearing), NOT a simple mean shift; halt any offset adjustment and inspect mechanical looseness or batch mixing first!', 'Chính xác! MR-Chart vượt UCL_MR báo hiệu Giãn rộng Phân tán (như lỏng đồ gá, rơ trục hoặc trộn vật liệu) chứ không phải Dịch tâm đơn thuần; chặn ngay thao tác bù dao và kiểm tra cơ khí trước!')">C. Chặn ngay thao tác vặn bù dao: MR-Chart vượt UCL<sub>MR</sub> báo hiệu Giãn rộng Phân tán (&Delta;&sigma;) &rarr; phải dừng kiểm tra rơ cơ khí/lỏng gá kẹp trước</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc05-7', 'Incorrect. Raising tool offset upward would push the upper tail even further above UCL while leaving the mechanical variance failure completely unfixed.', 'Chưa chính xác. Nâng bù dao lên thêm sẽ đẩy sản phẩm lao sâu hơn vào Vùng Đỏ trên mà vẫn bỏ mặc nguyên nhân giãn rộng phương sai cơ khí chưa được khắc phục.')">D. Yêu cầu kỹ thuật viên nâng bù dao lên thêm +1,5&sigma; để cân bằng lại biên độ dao động đang phình rộng trên biểu đồ MR</button>
+      </div>
+      <div id="fb-cc05-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Chặn Quy Định &ldquo;Chờ Đủ 2 Điểm Đỏ Liên Tiếp Mới Dừng Máy&rdquo;</span>
+      <div class="quiz-question">Câu 8: Sau khi xem Slide 5 về độ tin cậy 99,9998% của 2 điểm Đỏ liên tiếp, Quản đốc đề xuất sửa quy trình OCAP: <em>&ldquo;Từ tuần sau, nếu chỉ có 1 điểm vượt UCL/LCL thì cứ bỏ qua cho máy chạy tiếp; chỉ khi nào xuất hiện 2 điểm Đỏ liên tiếp mới dừng kiểm tra!&rdquo;</em> Master Black Belt bác bỏ dựa trên luận điểm quyết định nào của Tiến sĩ Mikel J. Harry?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc05-8', 'Incorrect. Waiting for 2 consecutive Red points does NOT speed up detection; it increases Type II delay (ARL1 skyrockets) and lets defective parts ship between points 1 and 2.', 'Chưa chính xác. Chờ đủ 2 điểm Đỏ không hề tăng tốc độ phát hiện; ngược lại nó kéo dài độ trễ ARL1 làm hàng loạt sản phẩm lỗi tràn ra giữa hai lần lấy mẫu.')">A. Đồng thuận đề xuất này vì chờ đủ 2 điểm Đỏ liên tiếp giúp đạt độ tin cậy 99,9998% mà không làm tăng nguy cơ lọt sản phẩm lỗi</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc05-8', 'Incorrect. 1 single point beyond +/-3 sigma carries 99.73% confidence (not 50%), which already overwhelmingly justifies immediate OCAP investigation.', 'Chưa chính xác. Một điểm vượt ngoài +/-3 sigma mang độ tin cậy tới 99,73% (không phải 50/50), đã thừa đủ bằng chứng thống kê để kích hoạt điều tra OCAP tức thì.')">B. Chấp nhận bỏ qua 1 điểm Đỏ đơn lẻ vì xác suất để một điểm rơi ngoài &plusmn;3&sigma; do ngẫu nhiên lên tới gần 50%, không đáng tin cậy</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc05-8', 'Incorrect. Narrowing limits to +/-2 sigma while waiting for 2 points breaks Shewhart standard rules; the correct rule is immediate OCAP on 1 point beyond +/-3 sigma.', 'Chưa chính xác. Siết biên về +/-2 sigma rồi chờ 2 điểm không phải chuẩn Shewhart; kỷ luật gốc là giữ biên +/-3 sigma và phản ứng OCAP ngay từ điểm Đỏ đầu tiên.')">C. Chỉ chấp nhận quy định chờ 2 điểm Đỏ liên tiếp với điều kiện phải siết chặt hai đường giới hạn kiểm soát từ &plusmn;3&sigma; vào còn &plusmn;2&sigma;</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-cc05-8', 'Correct! Dr. Harry concludes Lesson 05 decisively: even ONE single point outside +/-3 sigma carries 99.73% confidence that the process is out of control (far greater odds of OOC than IC) &mdash; trigger OCAP immediately on point 1!', 'Chính xác! Tiến sĩ Harry chốt dứt khoát ở cuối Bài 05: chỉ cần ĐÚNG 1 ĐIỂM vượt ngoài +/-3 sigma đã đạt độ tin cậy 99,73% rằng quy trình mất kiểm soát; buộc phải chạy OCAP ngay từ điểm Đỏ đầu tiên!')">D. Bác bỏ dứt khoát: chỉ 1 điểm vượt &plusmn;3&sigma; đã đạt độ tin cậy 99,73% mất kiểm soát; chờ điểm thứ 2 sẽ làm tăng vọt rủi ro lọt phế phẩm</button>
+      </div>
+      <div id="fb-cc05-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Công Thức &amp; Khẩu Quyết Dựng Biểu Đồ SPC</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem chuẩn chẩn đoán Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Công thức dựng nhanh UCL / LCL cho Biểu đồ Cá thể (I-Chart)?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">UCL = X&#772; + 2,66 &times; MR&#772; và LCL = X&#772; &minus; 2,66 &times; MR&#772; (vì &sigma;&#770; = MR&#772; / 1,128 nên 3 / 1,128 = 2,66; kèm UCL_MR = 3,267 &times; MR&#772;).</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Xác suất &amp; Độ tin cậy của 2 điểm liên tiếp ở Vùng Đỏ trên (Slide 5)?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">P(2 điểm Đỏ trên) = (0,00135)&sup2; = 0,0000018225 &rArr; Độ tin cậy quy trình đã biến đổi = 1 &minus; 0,0000018225 = 99,9998%!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Khẩu quyết 1 dòng của Slide 5 về Vùng Xanh và Vùng Đỏ?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">&ldquo;Green Zone &mdash; Don&rsquo;t Adjust &rarr; Red Zone &mdash; Adjust!&rdquo; Giữ nguyên quy trình khi điểm ở Vùng Xanh (không vi phạm Zone Tests), và thực thi OCAP ngay từ 1 điểm Đỏ đầu tiên (99,73% tin cậy).</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Hai cơ chế vật lý nào gây ra điểm Vùng Đỏ và cách phân biệt?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">(1) Dịch chuyển tâm (&Delta;&mu;: MR-Chart ổn định &rarr; chỉnh tâm) hoặc (2) Giãn rộng phân tán (&Delta;&sigma;: MR-Chart vượt UCL_MR &rarr; cấm chỉnh tâm, sửa rơ cơ khí/nguyên liệu trước!).</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Sự khác biệt sống còn giữa Phase I và Phase II khi dựng Control Chart?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Phase I (25&ndash;30 mẫu): Tính giới hạn thử nghiệm, lọc sạch tín hiệu đặc biệt để cô lập Nhiễu Trắng. Phase II: ĐÓNG BĂNG (Freeze) bộ giới hạn sạch để giám sát thời gian thực, không tính lại tùy tiện!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước triển khai cặp biểu đồ I-MR khóa cứng Phase II và giáo án OCAP ngay tại hiện trường</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1: Dựng Trọn Bộ Biểu Đồ I-MR Chuẩn Phase I Cho 1 Công Đoạn Trọng Yếu Nhất:</strong> Thu thập 30 mẫu liên tiếp theo thời gian, tính <code>X_bar</code>, <code>MR_bar</code>, <code>UCL/LCL (&plusmn;2.66*MR_bar)</code> và <code>UCL_MR (3.267*MR_bar)</code>, loại sạch nguyên nhân đặc biệt đã xác minh rồi khóa cứng giới hạn sang Phase II.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2: Soạn Kế Hoạch Phản Ứng OCAP Hai Nhánh (&Delta;&mu; vs. &Delta;&sigma;) Dán Ngay Tại Máy:</strong> Ghi rõ bước 1 kiểm tra <em>MR-Chart</em> trước khi chạm vào bất kỳ nút chỉnh tâm nào; khóa quy tắc kích hoạt ngay từ <strong>1 điểm Đỏ đầu tiên</strong> (99,73% tin cậy) và cấm chỉnh máy trong Vùng Xanh.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3: Khóa Quyền &ldquo;Tự Động Tính Lại Giới Hạn&rdquo; Trong Phần Mềm / File Excel Xưởng:</strong> Kiểm tra các biểu mẫu SPC hiện hành; tắt chức năng tự động mở rộng vùng <code>AVERAGE/STDEV</code> hàng ngày để giới hạn Phase II luôn cố định làm thước đo trung thực phát hiện cú trôi tâm quy trình.</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

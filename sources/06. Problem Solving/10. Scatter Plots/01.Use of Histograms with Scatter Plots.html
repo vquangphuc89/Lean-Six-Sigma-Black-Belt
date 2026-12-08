@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 01: Kết Hợp Histogram Với Scatter Plot (Chẩn Đoán Kép) — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 940px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .math-card {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 20px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.25);
+  }
+  .math-card .title {
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--emerald-mint);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .math-equation {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-family: 'Cambria Math', Georgia, serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 8px 0 14px;
+    line-height: 1.4;
+  }
+  .math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    padding: 0 8px;
+  }
+  .math-num {
+    border-bottom: 2px solid var(--emerald-mint);
+    padding-bottom: 4px;
+    color: #ffffff;
+    font-size: 1.12rem;
+  }
+  .math-den {
+    padding-top: 4px;
+    color: var(--emerald-mint);
+    font-size: 1.12rem;
+  }
+  .math-var { font-style: italic; color: #ffffff; }
+  .math-card .desc {
+    font-size: 0.92rem;
+    color: #d1fae5;
+    margin-top: 10px;
+    line-height: 1.6;
+    border-top: 1px dashed rgba(110,231,183,0.3);
+    padding-top: 10px;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+  .math-card .desc strong { color: #ffffff; }
+  .math-card .desc em { color: var(--emerald-mint); font-style: normal; font-weight: 600; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.94rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 14px 16px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.78rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table td .td-sub {
+    display: block;
+    color: var(--vi-green-2);
+    font-style: italic;
+    font-size: 0.84rem;
+    margin-top: 2px;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 18px 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+  }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.08rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.92rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) {
+    background: #f1f5f9;
+    border-color: var(--emerald);
+    color: var(--wood-dark);
+  }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard {
+    height: 220px;
+    perspective: 1000px;
+    cursor: pointer;
+  }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.12rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.94rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Six Sigma Problem Solving &bull; Scatter Plots &bull; Lesson 01</div>
+    <h1 class="hero-title">BÀI 01: KẾT HỢP HISTOGRAM VỚI SCATTER PLOT (CHẨN ĐOÁN KÉP)</h1>
+    <div class="hero-title-en">01. Use of Histograms with Scatter Plots</div>
+    <p class="hero-desc">Khai mở kỹ thuật <strong>Chẩn đoán Kép (Double Diagnostics)</strong> của Tiến sĩ Mikel J. Harry bằng cách ghép <strong>Biểu đồ Phân tán (Scatter Plot)</strong> cùng hai <strong>Phân phối Biên (X Margin &amp; Y Margin Histograms)</strong> &mdash; giúp Black Belt vừa đọc rõ vùng bao tương quan <em>Y = f(X)</em>, vừa bắt gọn tức thì các bẫy phân phối hai đỉnh (Bimodal), điểm đòn bẩy ngoại lai (Leverage Outliers), dữ liệu bị cắt xén (Truncation) và co hẹp dải đo (Range Restriction).</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE SUMMARY -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 &bull; TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Kiến Trúc Chẩn Đoán Kép (Double Diagnostics)</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Cơ Chế Hình Thành Phân Phối Biên (X Margin &amp; Y Margin):</strong> Xuất phát từ đám mây điểm trên Scatter Plot (<em>Y</em> theo <em>X</em>) được bọc trong <strong>Vùng bao liên kết (Envelope of Association)</strong>, Tiến sĩ Mikel J. Harry chiếu dồn toàn bộ các điểm theo phương ngang sang trục <em>Y</em> để dựng <strong>Histogram biên Y (Y Margin)</strong> và chiếu dồn theo phương dọc xuống trục <em>X</em> để dựng <strong>Histogram biên X (X Margin)</strong>.</li>
+        <li><strong>Năng Lực Chẩn Đoán Kép (Double Diagnostics):</strong> Thay vì chỉ nhìn đơn lẻ một góc độ, đồ thị biên (<em>Marginal Plot</em>) trả lời đồng thời hai câu hỏi sống còn cho hàm truyền <strong>Y = f(X)</strong>: (1) Mức độ và chiều hướng liên kết giữa <em>Y</em> và <em>X</em> chặt chẽ ra sao? và (2) Bản thân từng biến <em>X</em> và <em>Y</em> đang phân phối theo hình thái nào?</li>
+        <li><strong>Lớp Khiên Chống Hệ Số Tương Quan Ảo:</strong> Một hệ số <code>r = +0,85</code> đẹp mắt trên bảng tính có thể hoàn toàn là ảo giác nếu <strong>X Margin &amp; Y Margin</strong> hiện hai đỉnh tách rời (trộn lẫn 2 máy/2 lô chưa phân tầng) hoặc xuất hiện 1 cột lẻ loi tận rìa trục (điểm ngoại lai đòn bẩy do gõ sai số liệu).</li>
+        <li><strong>Phát Hiện Cắt Xén Kiểm Tra &amp; Co Hẹp Dải Vận Hành:</strong> Khi <em>Y Margin</em> bị cắt vách thẳng đứng đúng ngay giới hạn LSL/USL, nhà cung cấp đang lọc bỏ sản phẩm hỏng trước khi đo; ngược lại, khi <em>X Margin</em> bị bó hẹp quá chặt quanh tâm cài đặt, tương quan thật giữa <em>X</em> và <em>Y</em> sẽ bị che mờ thành <code>r &approx; 0</code>.</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight)</div>
+      <p class="pro-tip-desc">Trong thực chiến Six Sigma, <strong>tuyệt đối không bao giờ chỉ đọc con số <code>=CORREL()</code> trần trụi mà không bật biểu đồ Marginal Plot!</strong> Trên Minitab, chỉ cần đúng một lệnh <code>Graph &gt; Marginal Plot &gt; With Histograms</code> là toàn bộ bức tranh <em>Scatter + X Margin + Y Margin</em> hiện lên trong 2 giây. Nó giúp bạn phát hiện tức thì liệu mối tương quan đang đến từ vật lý quy trình thật hay chỉ do gộp nhầm 2 dây chuyền máy khác nhau, bảo vệ doanh nghiệp khỏi những quyết định chỉnh máy sai lầm hàng trăm nghìn USD.</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">Ba Giá Trị Độc Quyền Của Biểu Đồ Marginal Plot (Scatter + Histograms)</h3>
+    <div class="grid-3">
+      <div class="trait-card">
+        <span class="trait-badge">VIEW 1 &bull; ENVELOPE</span>
+        <h4 class="trait-title">Đọc Nhanh Vùng Bao Liên Kết</h4>
+        <p class="trait-desc">Vùng bao (<em>Envelope of Association</em>) hẹp và dốc lên xác nhận quan hệ dương chặt (X tăng kéo Y tăng); vùng bao phình tròn báo hiệu nhiễu lớn hoặc thiếu biến X chính.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">VIEW 2 &bull; Y &amp; X MARGINS</span>
+        <h4 class="trait-title">Soi Hình Thái Hai Biến Độc Lập</h4>
+        <p class="trait-desc">Hai biểu đồ Histogram áp sát hai trục tố cáo ngay lập tức phân phối lệch (Skewed), hai đỉnh (Bimodal) hoặc vết cắt vách tường do sàng lọc 100% trước khi giao hàng.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">VIEW 3 &bull; LEVERAGE AUDIT</span>
+        <h4 class="trait-title">Vạch Trần Điểm Ngoại Lai Đòn Bẩy</h4>
+        <p class="trait-desc">Một điểm gõ nhầm thập phân nằm tách biệt trên X Margin và Y Margin đủ sức thổi phồng <code>r</code> từ 0,10 lên 0,80 &mdash; Marginal Plot làm nó lộ sáng ngay lập tức.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: PURE MATH, SVG, DIAGNOSTIC MATRIX & TOOL RECIPE -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; TOÁN HỌC CHIẾU BIÊN, ĐỒ THỊ SLIDE 1 &amp; CHẨN ĐOÁN SAI LỆCH</span>
+    <h2 class="section-heading">Định Luật Chiếu Phân Phối Biên &amp; Ảnh Hưởng Lên Hệ Số Tương Quan</h2>
+    <div class="section-subheading">Từ phép chiếu từng khoảng chia (Strata) trên Slide 1 đến công thức Hiệp phương sai và Độ nhạy của r</div>
+
+    <div class="math-card">
+      <div class="title">Định Luật Bảo Toàn Tần Suất Biên &amp; Liên Kết Độ Lệch Chuẩn Biên Với Pearson r</div>
+      <div class="math-equation">
+        <span class="math-var">n<sub>X</sub></span>(<span class="math-var">i</span>) = &Sigma;<sub>j</sub> <span class="math-var">n<sub>ij</sub></span>,
+        <span style="margin-left:10px;"><span class="math-var">n<sub>Y</sub></span>(<span class="math-var">j</span>) = &Sigma;<sub>i</sub> <span class="math-var">n<sub>ij</sub></span></span>
+        <span style="margin:0 14px; color:var(--emerald-mint);">|</span>
+        <span class="math-var">r</span> =
+        <div class="math-frac">
+          <span class="math-num">Cov(<span class="math-var">X</span>, <span class="math-var">Y</span>)</span>
+          <span class="math-den"><span class="math-var">s<sub>X</sub></span> &middot; <span class="math-var">s<sub>Y</sub></span></span>
+        </div>
+        <span style="margin:0 12px; color:var(--emerald-mint);">&rArr;</span>
+        <span class="math-var">R</span><sup>2</sup> = <span class="math-var">r</span><sup>2</sup>
+      </div>
+      <div class="desc">
+        Trong đó: <strong>n<sub>ij</sub></strong> là số điểm dữ liệu rơi vào ô giao cắt khoảng thứ <em>i</em> của X và khoảng thứ <em>j</em> của Y; tổng cột <strong>n<sub>X</sub>(i)</strong> tạo nên chiều cao cột thứ <em>i</em> trên <strong>X Margin</strong>, còn tổng hàng <strong>n<sub>Y</sub>(j)</strong> tạo nên chiều dài cột thứ <em>j</em> trên <strong>Y Margin</strong> (cả hai đều cộng đủ tổng mẫu <em>N</em>); <strong>s<sub>X</sub></strong> và <strong>s<sub>Y</sub></strong> là độ lệch chuẩn biên của X và Y.<br>
+        <strong>Ví dụ định lượng kiểm chứng:</strong> Xét quy trình ép nhiệt đo được <em>Cov(X, Y) = 24,0</em> với độ lệch chuẩn biên <em>s<sub>X</sub> = 5,0</em> và <em>s<sub>Y</sub> = 6,0</em> &rArr; <strong>r = 24,0 / (5,0 &times; 6,0) = 24 / 30 = +0,80</strong> và <strong>R&sup2; = 0,80&sup2; = 64,0%</strong> biến thiên của Y được giải thích tuyến tính bởi X. Lưu ý sống còn: vì <em>s<sub>X</sub></em> nằm ở mẫu số và ảnh hưởng trực tiếp tới <em>Cov(X, Y)</em>, nếu <strong>X Margin</strong> bị bó hẹp nhân tạo (<em>Range Restriction</em>) hoặc bị trộn 2 cụm tách xa (<em>Bimodal Mixture</em>), giá trị <code>r</code> sẽ bị bóp méo nghiêm trọng!
+      </div>
+    </div>
+
+    <p>Đồ thị kép dưới đây tái hiện trung thực mô hình <strong>Chẩn đoán Kép (Double Diagnostics)</strong> trên Slide 1 của Tiến sĩ Mikel J. Harry bên trái (Vùng bao liên kết màu xanh + phép chiếu ngang ra <em>Y Margin</em> và chiếu dọc ra <em>X Margin</em>), đặt cạnh hai căn bệnh chết người bên phải mà chỉ <strong>Marginal Plot</strong> mới bắt sống được ngay lập tức:</p>
+
+    <!-- CUSTOM INLINE SVG: LEFT = SLIDE 1 DOUBLE DIAGNOSTICS MARGINAL PLOT | RIGHT = BIMODAL FAKE-R VS RANGE RESTRICTION -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Chẩn Đoán Kép Chuẩn Slide 1 (Scatter + X/Y Margins) &amp; Hai Cái Bẫy Chỉ Marginal Plot Mới Vạch Trần
+      </div>
+      <svg viewBox="0 0 980 410" width="100%" style="min-width:740px; display:block; margin:0 auto;" role="img" aria-label="Scatter Plot with Marginal Histograms Double Diagnostics and Bimodal vs Range Restriction Traps">
+        <!-- LEFT PANEL: SLIDE 1 DOUBLE DIAGNOSTICS (x: 14..590) -->
+        <rect x="14" y="14" width="576" height="382" rx="10" fill="#022c22" stroke="#34d399" stroke-width="1.5"/>
+        <text x="302" y="37" fill="#fef08a" font-size="11.5" font-weight="800" text-anchor="middle">CHẨN ĐOÁN KÉP (SLIDE 1): SCATTER PLOT + Y MARGIN &amp; X MARGIN</text>
+
+        <!-- Y Margin Area (Left side, x: 46..158, y: 58..276) -->
+        <line x1="160" y1="58" x2="160" y2="278" stroke="#38bdf8" stroke-width="2"/>
+        <text x="34" y="168" fill="#7dd3fc" font-size="10" font-weight="800" text-anchor="middle" transform="rotate(-90 34 168)">Y MARGIN (Histogram của Y)</text>
+        <!-- Horizontal Bars protruding left from x=160 -->
+        <rect x="134" y="66" width="26" height="22" fill="#38bdf8" opacity="0.72" stroke="#bae6fd" stroke-width="0.9"/>
+        <rect x="108" y="92" width="52" height="22" fill="#38bdf8" opacity="0.80" stroke="#bae6fd" stroke-width="0.9"/>
+        <rect x="78" y="118" width="82" height="22" fill="#38bdf8" opacity="0.88" stroke="#bae6fd" stroke-width="0.9"/>
+        <rect x="58" y="144" width="102" height="24" fill="#0284c7" stroke="#fef08a" stroke-width="1.2"/>
+        <rect x="74" y="172" width="86" height="22" fill="#38bdf8" opacity="0.88" stroke="#bae6fd" stroke-width="0.9"/>
+        <rect x="104" y="198" width="56" height="22" fill="#38bdf8" opacity="0.80" stroke="#bae6fd" stroke-width="0.9"/>
+        <rect x="130" y="224" width="30" height="22" fill="#38bdf8" opacity="0.72" stroke="#bae6fd" stroke-width="0.9"/>
+        <rect x="144" y="250" width="16" height="20" fill="#38bdf8" opacity="0.65" stroke="#bae6fd" stroke-width="0.9"/>
+
+        <!-- Center Scatter Plot Axes (x: 160..548, y: 58..278) -->
+        <line x1="160" y1="278" x2="554" y2="278" stroke="#f472b6" stroke-width="2"/>
+        <text x="160" y="51" fill="#ffffff" font-size="11" font-weight="800" text-anchor="middle">Y</text>
+        <text x="564" y="282" fill="#ffffff" font-size="11" font-weight="800">X</text>
+
+        <!-- Projection slice guides (matching Slide 1 blue horizontal & pink vertical strata lines!) -->
+        <line x1="160" y1="144" x2="544" y2="144" stroke="#38bdf8" stroke-width="1" stroke-dasharray="4,3"/>
+        <line x1="160" y1="168" x2="544" y2="168" stroke="#38bdf8" stroke-width="1" stroke-dasharray="4,3"/>
+        <line x1="340" y1="62" x2="340" y2="372" stroke="#f472b6" stroke-width="1" stroke-dasharray="4,3"/>
+        <line x1="372" y1="62" x2="372" y2="372" stroke="#f472b6" stroke-width="1" stroke-dasharray="4,3"/>
+
+        <!-- Green Envelope of Association -->
+        <ellipse cx="356" cy="168" rx="180" ry="44" transform="rotate(-27 356 168)" fill="rgba(16,185,129,0.14)" stroke="#10b981" stroke-width="2.4"/>
+
+        <!-- Scatter points inside envelope -->
+        <circle cx="212" cy="248" r="3.6" fill="#fef08a"/><circle cx="228" cy="232" r="3.6" fill="#fef08a"/>
+        <circle cx="236" cy="252" r="3.6" fill="#fef08a"/><circle cx="250" cy="224" r="3.6" fill="#fef08a"/>
+        <circle cx="262" cy="206" r="3.6" fill="#fef08a"/><circle cx="274" cy="228" r="3.6" fill="#fef08a"/>
+        <circle cx="288" cy="194" r="3.6" fill="#fef08a"/><circle cx="298" cy="212" r="3.6" fill="#fef08a"/>
+        <circle cx="312" cy="176" r="3.6" fill="#fef08a"/><circle cx="322" cy="196" r="3.6" fill="#fef08a"/>
+        <circle cx="334" cy="162" r="3.6" fill="#fef08a"/><circle cx="348" cy="156" r="3.8" fill="#ffffff"/>
+        <circle cx="356" cy="176" r="3.8" fill="#ffffff"/><circle cx="364" cy="152" r="3.8" fill="#ffffff"/>
+        <circle cx="378" cy="164" r="3.6" fill="#fef08a"/><circle cx="390" cy="142" r="3.6" fill="#fef08a"/>
+        <circle cx="404" cy="154" r="3.6" fill="#fef08a"/><circle cx="418" cy="124" r="3.6" fill="#fef08a"/>
+        <circle cx="430" cy="138" r="3.6" fill="#fef08a"/><circle cx="444" cy="112" r="3.6" fill="#fef08a"/>
+        <circle cx="458" cy="122" r="3.6" fill="#fef08a"/><circle cx="470" cy="96" r="3.6" fill="#fef08a"/>
+        <circle cx="484" cy="108" r="3.6" fill="#fef08a"/><circle cx="496" cy="84" r="3.6" fill="#fef08a"/>
+
+        <!-- Envelope Callout -->
+        <text x="488" y="218" fill="#6ee7b7" font-size="10" font-weight="800" text-anchor="middle">Envelope of Association</text>
+        <text x="488" y="233" fill="#a7f3d0" font-size="9" text-anchor="middle">Y = f(X) &bull; Quan hệ dương</text>
+        <text x="488" y="246" fill="#d1fae5" font-size="8.6" text-anchor="middle">(X tăng kéo Y tăng)</text>
+
+        <!-- X Margin Area (Bottom, x: 184..534, y: 278..372) -->
+        <rect x="200" y="278" width="32" height="22" fill="#f472b6" opacity="0.72" stroke="#fbcfe8" stroke-width="0.9"/>
+        <rect x="235" y="278" width="32" height="38" fill="#f472b6" opacity="0.80" stroke="#fbcfe8" stroke-width="0.9"/>
+        <rect x="270" y="278" width="32" height="54" fill="#f472b6" opacity="0.86" stroke="#fbcfe8" stroke-width="0.9"/>
+        <rect x="305" y="278" width="32" height="68" fill="#f472b6" opacity="0.90" stroke="#fbcfe8" stroke-width="0.9"/>
+        <rect x="340" y="278" width="32" height="84" fill="#db2777" stroke="#fef08a" stroke-width="1.2"/>
+        <rect x="375" y="278" width="32" height="66" fill="#f472b6" opacity="0.90" stroke="#fbcfe8" stroke-width="0.9"/>
+        <rect x="410" y="278" width="32" height="50" fill="#f472b6" opacity="0.86" stroke="#fbcfe8" stroke-width="0.9"/>
+        <rect x="445" y="278" width="32" height="34" fill="#f472b6" opacity="0.80" stroke="#fbcfe8" stroke-width="0.9"/>
+        <rect x="480" y="278" width="32" height="20" fill="#f472b6" opacity="0.72" stroke="#fbcfe8" stroke-width="0.9"/>
+        <text x="356" y="384" fill="#f9a8d4" font-size="10" font-weight="800" text-anchor="middle">X MARGIN (Histogram phân phối biên của X &mdash; Đơn đỉnh đối xứng)</text>
+
+        <!-- RIGHT PANEL: 2 TRAPS EXPOSED BY MARGINAL PLOTS (x: 604..966) -->
+        <rect x="604" y="14" width="362" height="382" rx="10" fill="#064e3b" stroke="#fbbf24" stroke-width="1.6"/>
+        <text x="785" y="37" fill="#fef08a" font-size="11.5" font-weight="800" text-anchor="middle">2 BẪY CHẾT NGƯỜI MARGINAL PLOT BẮT SỐNG</text>
+
+        <!-- Trap 1: Bimodal Mixture Fake Correlation -->
+        <rect x="620" y="50" width="330" height="160" rx="8" fill="#022c22" stroke="#ef4444" stroke-width="1.3"/>
+        <text x="785" y="68" fill="#fca5a5" font-size="10" font-weight="800" text-anchor="middle">1. BẪY HAI ĐỈNH (BIMODAL MIXTURE &rarr; r ẢO = +0,91)</text>
+        <line x1="666" y1="168" x2="928" y2="168" stroke="#fca5a5" stroke-width="1"/>
+        <line x1="666" y1="80" x2="666" y2="168" stroke="#fca5a5" stroke-width="1"/>
+        <!-- Cluster 1 (bottom-left) -->
+        <ellipse cx="728" cy="146" rx="26" ry="15" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" stroke-width="1.2"/>
+        <circle cx="716" cy="148" r="2.8" fill="#38bdf8"/><circle cx="724" cy="140" r="2.8" fill="#38bdf8"/><circle cx="732" cy="152" r="2.8" fill="#38bdf8"/><circle cx="740" cy="144" r="2.8" fill="#38bdf8"/>
+        <!-- Cluster 2 (top-right) -->
+        <ellipse cx="868" cy="104" rx="26" ry="15" fill="rgba(251,191,36,0.22)" stroke="#fbbf24" stroke-width="1.2"/>
+        <circle cx="856" cy="106" r="2.8" fill="#fbbf24"/><circle cx="864" cy="98" r="2.8" fill="#fbbf24"/><circle cx="872" cy="110" r="2.8" fill="#fbbf24"/><circle cx="880" cy="102" r="2.8" fill="#fbbf24"/>
+        <!-- Fake dashed regression connecting two clusters -->
+        <line x1="704" y1="154" x2="892" y2="96" stroke="#ef4444" stroke-width="1.8" stroke-dasharray="5,3"/>
+        <!-- Mini Bimodal X Margin bars below axis -->
+        <rect x="712" y="168" width="32" height="16" fill="#38bdf8" opacity="0.85"/>
+        <rect x="852" y="168" width="32" height="16" fill="#fbbf24" opacity="0.85"/>
+        <text x="785" y="201" fill="#fecaca" font-size="8.8" text-anchor="middle">X &amp; Y Margin tách 2 đỉnh &rArr; Trộn 2 máy (nội bộ r &approx; 0)!</text>
+
+        <!-- Trap 2: Range Restriction / Truncation -->
+        <rect x="620" y="222" width="330" height="160" rx="8" fill="#022c22" stroke="#f97316" stroke-width="1.3"/>
+        <text x="785" y="240" fill="#fdba74" font-size="10" font-weight="800" text-anchor="middle">2. CO HẸP DẢI X (RANGE RESTRICTION &rarr; CHE MỜ r)</text>
+        <line x1="666" y1="340" x2="928" y2="340" stroke="#fdba74" stroke-width="1"/>
+        <line x1="666" y1="252" x2="666" y2="340" stroke="#fdba74" stroke-width="1"/>
+        <!-- True full trend faint -->
+        <line x1="680" y1="332" x2="914" y2="262" stroke="#64748b" stroke-width="1.3" stroke-dasharray="4,3"/>
+        <!-- Narrow operating window box -->
+        <rect x="774" y="254" width="46" height="86" fill="rgba(249,115,22,0.16)" stroke="#f97316" stroke-width="1.2"/>
+        <circle cx="786" cy="294" r="2.8" fill="#fb923c"/><circle cx="794" cy="306" r="2.8" fill="#fb923c"/><circle cx="800" cy="288" r="2.8" fill="#fb923c"/><circle cx="808" cy="300" r="2.8" fill="#fb923c"/><circle cx="792" cy="298" r="2.8" fill="#fb923c"/>
+        <!-- Tall narrow X Margin spike -->
+        <rect x="784" y="340" width="26" height="18" fill="#f97316"/>
+        <text x="785" y="373" fill="#fed7aa" font-size="8.8" text-anchor="middle">X Margin bó quá hẹp &rArr; Tương quan thật bị biến thành r = 0,11!</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Ma Trận Chẩn Đoán 5 Dạng Đồ Thị Biên (Marginal Plot Diagnostic Matrix)</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Tín Hiệu Trên X/Y Margin<span class="th-vi">Marginal Histogram Signature</span></th>
+            <th>Tác Động Sai Lệch Lên Scatter &amp; r<span class="th-vi">Distortion on Scatter &amp; r</span></th>
+            <th>Nguyên Nhân Gốc Thống Kê<span class="th-vi">Underlying Data Pathology</span></th>
+            <th>Hành Động Bắt Buộc Của Black Belt<span class="th-vi">Prescribed MBB Action</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. Cả Hai Biên Đơn Đỉnh Chuẩn</strong><span class="td-sub">Symmetric Unimodal Margins</span></td>
+            <td>Vùng bao liên kết liền mạch, <code>r</code> và độ dốc phản ánh trung thực quan hệ vật lý.</td>
+            <td>Dữ liệu đồng nhất từ một quy trình ổn định và dải biến thiên X đủ rộng.</td>
+            <td>Tiến thẳng sang khớp phương trình hồi quy tuyến tính hoặc bậc hai để dự báo Y.</td>
+          </tr>
+          <tr>
+            <td><strong>2. X hoặc Y Margin Có Hai Đỉnh</strong><span class="td-sub">Bimodal Marginal Histograms</span></td>
+            <td>Tạo tương quan ảo cực cao (<code>r &gt; 0,85</code>) giữa 2 cụm dù trong mỗi cụm <code>r &approx; 0</code>.</td>
+            <td>Trộn lẫn 2 máy, 2 nhà cung cấp hoặc 2 ca sản xuất chưa được phân tầng.</td>
+            <td>Phân tầng ngay 4W (tô màu từng nhóm trên Scatter Plot) và tính <code>r</code> riêng cho từng luồng.</td>
+          </tr>
+          <tr>
+            <td><strong>3. Một Cột Lẻ Loi Tận Rìa Biên</strong><span class="td-sub">Isolated Extreme Leverage Bar</span></td>
+            <td>Một điểm đơn lẻ kéo phồng hoặc đổi dấu hoàn toàn hệ số <code>r</code> của toàn bộ 40 điểm còn lại.</td>
+            <td>Lỗi nhập liệu (thiếu dấu phẩy thập phân), cảm biến nhiễu đột biến hoặc sự cố đặc biệt.</td>
+            <td>Kiểm toán hồ sơ gốc của điểm đó; chạy so sánh <code>r</code> có và không có điểm đòn bẩy trước khi kết luận.</td>
+          </tr>
+          <tr>
+            <td><strong>4. Y Margin Cắt Vách Đứng Tại LSL/USL</strong><span class="td-sub">Cliff-Edge Truncated Y Margin</span></td>
+            <td>Làm phẳng độ dốc hồi quy và che giấu phần đuôi sản phẩm lỗi thực tế.</td>
+            <td>Bộ phận QC/Nhà cung cấp đã sàng lọc 100% loại bỏ hàng hỏng trước khi gửi dữ liệu.</td>
+            <td>Yêu cầu lấy mẫu thô trực tiếp tại cửa máy trước trạm lọc 100% để đo năng lực quy trình thật.</td>
+          </tr>
+          <tr>
+            <td><strong>5. X Margin Quá Hẹp (Cột Cao Nhọn)</strong><span class="td-sub">Range-Restricted X Margin</span></td>
+            <td>Che mờ biến nguyên nhân Vital Few khiến <code>r</code> tụt xuống sát 0 dù quan hệ vật lý rất mạnh.</td>
+            <td>Vận hành giữ chặt thông số X trong dải hẹp của dữ liệu lịch sử (Passive Data).</td>
+            <td>Tuyệt đối không loại bỏ X; thiết kế thí nghiệm chủ động (DOE) mở rộng dải X an toàn để kiểm chứng.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Black Belt Tool Recipe: Dựng Biểu Đồ Chẩn Đoán Kép Marginal Plot (Excel / Minitab)</div>
+      <p><strong>1. Trên Microsoft Excel (Tạo Scatter + Tần suất biên X/Y):</strong> Bôi đen hai cột cặp số liệu <code>X</code> và <code>Y</code> &rarr; <code>Insert &gt; Scatter</code> để lấy vùng bao liên kết; dùng <code>=CORREL($A$2:$A$51,$B$2:$B$51)</code>, <code>=STDEV.S($A$2:$A$51)</code> và hàm mảng <code>=FREQUENCY($A$2:$A$51,Bins_X)</code> / <code>=FREQUENCY($B$2:$B$51,Bins_Y)</code> (hoặc <code>Insert &gt; Statistic Chart &gt; Histogram</code>) để đặt 2 phân phối biên cạnh Scatter Plot soi độ lệch và tính 2 đỉnh.</p>
+      <p><strong>2. Trên Minitab (Chuẩn 1 cú nhấp chuột cho Double Diagnostics):</strong> Vào <code>Graph &gt; Marginal Plot</code> &rarr; chọn biểu tượng <strong>With Histograms</strong> &rarr; nhập biến đầu ra CTQ vào <code>Y variable</code>, biến đầu vào CTP vào <code>X variable</code>. Minitab tự động vẽ chuẩn biểu đồ Scatter ở giữa kèm <em>X Margin</em> ở trên và <em>Y Margin</em> bên phải &mdash; đúng trọn triết lý Chẩn đoán Kép của Tiến sĩ Mikel J. Harry!</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY HIỆN TRƯỜNG &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Bóc Trần Tương Quan Ảo <code>r = +0,84</code> Trên Dây Chuyền Hàn Dây Bán Dẫn</h2>
+    <div class="section-subheading">Cách biểu đồ Marginal Plot chặn đứng thảm họa nứt wafer trị giá 340.000 USD và thu về 195.000 USD/năm</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Nhà máy đóng gói chip bán dẫn &mdash; Công suất siêu âm (X, mW) vs. Lực kéo mối hàn dây (Y, gram)</h4>
+      <p><strong>Bẫy tương quan trên bảng tính:</strong> Nhóm kỹ sư đo 60 mối hàn vàng trên dây chuyền Wire-Bonding, bấm hàm <code>=CORREL()</code> trong Excel thấy <strong>r = +0,84 (R&sup2; = 70,6%)</strong>. Tin chắc rằng tăng công suất siêu âm sẽ làm mối hàn bền hơn mạnh mẽ, nhóm đề xuất tăng đồng loạt công suất siêu âm thêm +25% trên toàn bộ dàn máy Bonder.</p>
+      <p><strong>Cú phanh gấp nhờ Chẩn đoán Kép (Marginal Plot):</strong> Trước khi phê duyệt lệnh chỉnh máy, Master Black Belt chạy <code>Graph &gt; Marginal Plot &gt; With Histograms</code> trên Minitab. Ngay lập tức, cả <strong>X Margin</strong> lẫn <strong>Y Margin</strong> đều hiện rõ hình thái <strong>hai đỉnh tách rời hoàn toàn (Bimodal)</strong>! Khi tô màu phân tầng theo mã máy, sự thật phơi bày:<br>
+      &bull; <strong>Máy Bonder #1 (đầu phát cũ):</strong> 30 điểm tập trung quanh cụm thấp (<code>X &approx; 100 mW</code>, <code>Y &approx; 50 g</code>) với tương quan nội bộ chỉ <strong>r<sub>1</sub> = +0,05</strong>.<br>
+      &bull; <strong>Máy Bonder #2 (đầu phát mới):</strong> 30 điểm tập trung quanh cụm cao (<code>X &approx; 150 mW</code>, <code>Y &approx; 80 g</code>) với tương quan nội bộ <strong>r<sub>2</sub> = &minus;0,04</strong>.<br>
+      Đường thẳng nối hai cụm máy tách rời đã tạo nên con số ảo <code>r = +0,84</code>! Nếu tăng công suất +25% trên đầu phát đã lão hóa của Máy #1 sẽ gây nứt đế silicon (Cratered Die) phá hủy lô wafer trị giá <strong>340.000 USD</strong>.</p>
+      <p><strong>Kết quả kiểm toán tài chính:</strong> Đội kỹ thuật dừng lệnh tăng công suất và thay đúng đầu phát siêu âm (Transducer) xuống cấp trên Máy #1, đưa lực kéo đồng bộ lên chuẩn 80 g, loại bỏ hoàn toàn phế phẩm hàn yếu và thu về <strong>195.000 USD/năm Hard Savings</strong>!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Đọc Tương Quan Mù Phân Phối (Single-Lens Trap)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Chỉ nhìn một con số <code>r</code> duy nhất từ Excel mà không vẽ Scatter Plot kèm hai phân phối biên X Margin và Y Margin.</li>
+          <li>Tin vào hệ số <code>r = 0,85</code> sinh ra bởi 2 cụm máy gộp chung hoặc 1 điểm gõ sai thập phân rồi vội vàng chỉnh thông số toàn xưởng.</li>
+          <li>Loại bỏ vĩnh viễn biến đầu vào X quan trọng chỉ vì dữ liệu lịch sử có X Margin quá hẹp khiến <code>r</code> tụt gần về 0.</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Chẩn Đoán Kép Chuẩn Master Black Belt (Double Diagnostics)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Luôn chạy <strong>Marginal Plot (Scatter + X/Y Histograms)</strong> để soi đồng thời vùng bao liên kết và hình thái phân phối của cả X lẫn Y.</li>
+          <li>Thấy <em>Bimodal Margin</em> lập tức phân tầng 4W; thấy cột lẻ loi ở rìa lập tức kiểm toán điểm ngoại lai đòn bẩy trước khi chốt kết luận.</li>
+          <li>Phát hiện <em>Truncated Y Margin</em> (sàng lọc 100%) hoặc <em>Narrow X Margin</em> để yêu cầu lấy mẫu thô đúng hiện trường hoặc thiết kế DOE.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định năng lực chiếu phân phối biên, tính toán r/R&sup2;, vạch trần bẫy hai đỉnh, cắt xén dữ liệu và co hẹp dải X</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Bản Chất Phân Phối Biên &amp; Chẩn Đoán Kép (Double Diagnostics)</span>
+      <div class="quiz-question">Câu 1: Theo bài giảng của Tiến sĩ Mikel J. Harry (Slide 1), việc chiếu dồn các điểm của Scatter Plot lên trục X và trục Y tạo thành <em>X Margin</em> và <em>Y Margin</em> mang lại năng lực <strong>Chẩn đoán Kép (Double Diagnostics)</strong> cụ thể là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-sp01-1', 'Correct! Dr. Harry explains that pairing X and Y marginal histograms with a scatter plot provides Double Diagnostics: inspecting both the bivariate association Y = f(X) and how X and Y distribute individually.', 'Chính xác! Tiến sĩ Harry nhấn mạnh Chẩn đoán Kép cho phép đánh giá đồng thời hai góc nhìn: mối liên kết tương quan giữa Y và X (Y = f(X)) và hình thái phân phối riêng của từng biến X và Y.')">A. Quan sát đồng thời mối liên kết hai biến Y = f(X) trên biểu đồ phân tán và hình thái phân phối riêng của từng biến X và Y</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sp01-1', 'Incorrect. Marginal plots diagnose association and univariate shapes; they do not track chronological time order like a Run Chart or SPC Control Chart.', 'Chưa chính xác. Đồ thị biên không dùng để theo dõi diễn biến theo trục thời gian tuần tự và không tự động sinh ra giới hạn kiểm soát SPC.')">B. Theo dõi đồng thời thứ tự biến thiên theo thời gian thực của quy trình và tự động tính toán giới hạn kiểm soát trên dưới +/- 3 sigma</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sp01-1', 'Incorrect. Marginal histograms show frequency distributions of X and Y; they do not replace controlled experiments (DOE) to prove strict physical causation.', 'Chưa chính xác. Hai biểu đồ biên giúp kiểm tra hình thái phân phối X và Y chứ không biến tương quan quan sát thành bằng chứng nhân quả thay thế cho thí nghiệm DOE.')">C. Biến mọi mối liên kết quan sát được giữa X và Y thành bằng chứng nhân quả tuyệt đối mà không cần chạy thí nghiệm kiểm chứng DOE</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sp01-1', 'Incorrect. Marginal histograms preserve all N data points in intervals rather than trimming outliers to inflate the correlation coefficient.', 'Chưa chính xác. Phép chiếu biên giữ nguyên toàn bộ N điểm dữ liệu vào các khoảng chia để kiểm toán phân phối, tuyệt đối không dùng để cắt bỏ dữ liệu làm đẹp hệ số r.')">D. Tự động cắt bỏ các điểm đo nằm ở hai đuôi xa của trục X và trục Y nhằm tối đa hóa giá trị hệ số tương quan tuyến tính báo cáo</button>
+      </div>
+      <div id="fb-sp01-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Vùng Bao Liên Kết (Envelope of Association) &amp; Quan Hệ Dương</span>
+      <div class="quiz-question">Câu 2: Trên biểu đồ Scatter Plot ở Slide 1, đường viền hình bầu dục mà Tiến sĩ Mikel J. Harry vẽ bọc quanh đám mây dữ liệu được gọi là gì và dấu hiệu nào khẳng định <em>Quan hệ Dương (Positive Relationship)</em>?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sp01-2', 'Incorrect. Specification limits are rectangular customer tolerance boundaries, not an elliptical data envelope, and a positive relationship slopes upward, not downward.', 'Chưa chính xác. Giới hạn dung sai khách hàng là các đường thẳng ngang/dọc chứ không phải vùng bao hình bầu dục, và quan hệ dương phải có hướng dốc lên chứ không dốc xuống.')">A. Đường giới hạn dung sai khách hàng (Spec Envelope), trong đó quan hệ dương thể hiện qua đám mây dốc xuống khi X tăng dần</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sp01-2', 'Incorrect. An elliptical envelope wrapping the cloud shows bivariate dispersion, not a cumulative Pareto curve, and a flat horizontal cloud indicates zero linear relationship.', 'Chưa chính xác. Đường bao đám mây điểm không phải đường cong tích lũy Pareto, và vùng bao nằm ngang phẳng báo hiệu không có tương quan tuyến tính giữa X và Y.')">B. Đường cong tích lũy Pareto (Cumulative Envelope), trong đó quan hệ dương thể hiện qua đám mây nằm ngang song song với trục X</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-sp01-2', 'Correct! Dr. Harry names this boundary the Envelope of Association (capturing variation around the relationship), and a positive relationship slopes upward from bottom-left to top-right (as X increases, Y tends to increase).', 'Chính xác! Tiến sĩ Harry gọi đó là Vùng bao liên kết (Envelope of Association) bao trọn dải biến thiên, và quan hệ dương thể hiện qua vùng bao nghiêng dốc lên từ trái sang phải (X tăng kéo Y tăng).')">C. Vùng bao liên kết (Envelope of Association) bao trọn dải biến thiên, trong đó quan hệ dương nghiêng dốc lên khi X tăng kéo Y tăng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sp01-2', 'Incorrect. A circular/spherical cloud indicates little or no linear association (r near 0), whereas a tight elongated upward-tilted ellipse indicates strong positive association.', 'Chưa chính xác. Vùng bao phình tròn đều cho thấy hai biến gần như độc lập (r gần 0); quan hệ dương mạnh phải có vùng bao thuôn hẹp và nghiêng dốc lên từ trái sang phải.')">D. Vùng kiểm soát trung vị (Median Envelope), trong đó quan hệ dương mạnh nhất khi đám mây phình thành hình tròn đối xứng quanh tâm</button>
+      </div>
+      <div id="fb-sp01-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính Toán Tần Suất Phép Chiếu Biên Từ Bảng Giao Cắt 3&times;3</span>
+      <div class="quiz-question">Câu 3: Chia biểu đồ Scatter Plot của <strong>N = 50 chi tiết</strong> thành lưới 3 khoảng X (<em>Thấp, Trung, Cao</em>) &times; 3 khoảng Y (<em>Thấp, Trung, Cao</em>) cho bảng tần suất ô theo từng hàng Y như sau: Hàng <strong>Y Thấp</strong> = <code>[10, 4, 1]</code>; Hàng <strong>Y Trung</strong> = <code>[5, 14, 3]</code>; Hàng <strong>Y Cao</strong> = <code>[0, 3, 10]</code>. Bộ chiều cao 3 cột của <em>Y Margin</em> và <em>X Margin</em> lần lượt là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sp01-3', 'Incorrect. Trap: Swapped X Margin and Y Margin vectors! Row sums give Y Margin (15, 22, 13) while column sums give X Margin (15, 21, 14).', 'Chưa chính xác. Bẫy đảo ngược hai phân phối biên: tổng từng hàng mới là Y Margin (15, 22, 13), còn tổng từng cột mới là X Margin (15, 21, 14).')">A. Phân phối biên Y Margin là (15, 21, 14) theo tổng từng cột và phân phối biên X Margin là (15, 22, 13) theo tổng từng hàng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-sp01-3', 'Correct! Pushing rows horizontally gives Y Margin = (10+4+1=15, 5+14+3=22, 0+3+10=13; sum=50). Pushing columns vertically gives X Margin = (10+5+0=15, 4+14+3=21, 1+3+10=14; sum=50).', 'Chính xác! Chiếu ngang cộng từng hàng cho Y Margin = (15, 22, 13); chiếu dọc cộng từng cột cho X Margin = (15, 21, 14), cả hai phân phối biên đều bảo toàn tổng N = 50 chi tiết.')">B. Phân phối biên Y Margin là (15, 22, 13) theo tổng từng hàng và phân phối biên X Margin là (15, 21, 14) theo tổng từng cột</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sp01-3', 'Incorrect. Trap: Taking only the main diagonal cells (10, 14, 10) drops 16 off-diagonal observations (sum = 34 instead of N = 50), violating marginal conservation.', 'Chưa chính xác. Bẫy chỉ lấy đường chéo chính (10, 14, 10) làm mất 16 điểm dữ liệu ngoài đường chéo (tổng chỉ còn 34 thay vì bảo toàn đủ N = 50).')">C. Phân phối biên Y Margin là (10, 14, 10) theo đường chéo chính và phân phối biên X Margin là (10, 14, 10) bỏ các ô lệch trục</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sp01-3', 'Incorrect. Arithmetic error: Row 1 sums to 10+4+1 = 15 (not 14), Row 3 sums to 0+3+10 = 13 (not 14), and Col 2 sums to 4+14+3 = 21 (not 22).', 'Chưa chính xác. Lỗi cộng nhầm các ô giao cắt: hàng Y Thấp có 10+4+1 = 15, hàng Y Cao có 0+3+10 = 13 và cột X Trung có 4+14+3 = 21.')">D. Phân phối biên Y Margin là (14, 22, 14) theo tổng từng hàng và phân phối biên X Margin là (15, 22, 13) theo tổng từng cột</button>
+      </div>
+      <div id="fb-sp01-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính Hệ Số Tương Quan r &amp; Hệ Số Xác Định R&sup2; Từ Phân Phối Biên</span>
+      <div class="quiz-question">Câu 4: Dữ liệu ghép cặp của một quy trình phủ sơn cho Hiệp phương sai mẫu <code>Cov(X, Y) = 24,0</code>; từ hai Histogram biên tính được độ lệch chuẩn <code>s<sub>X</sub> = 5,0</code> và <code>s<sub>Y</sub> = 6,0</code> (cả hai đều đơn đỉnh chuẩn). Giá trị hệ số tương quan tuyến tính <em>r</em> và tỷ lệ phần trăm biến thiên <em>R&sup2;</em> của Y được giải thích bởi X là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sp01-4', 'Incorrect. Trap: Swapping r and R-squared! r = 24/(5*6) = 0.80, and R-squared = 0.80^2 = 0.64 (64%), NOT r = 0.64 and R-squared = 80%.', 'Chưa chính xác. Bẫy tráo đổi giữa r và R&sup2;: đúng phải là r = 24/(5x6) = +0,80 và sau khi bình phương lên mới ra R&sup2; = 0,80&sup2; = 64,0%.')">A. Hệ số tương quan tuyến tính r bằng +0,64 và tỷ lệ biến thiên R&sup2; của Y được giải thích bởi biến X bằng đúng 80,0%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sp01-4', 'Incorrect. Trap: Treating r = 0.80 directly as 80% variance explained forgets to square r (R-squared = r^2 = 0.80^2 = 64.0%, leaving 36.0% unexplained).', 'Chưa chính xác. Bẫy quên bình phương hệ số r: r = +0,80 không có nghĩa là giải thích được 80% biến thiên Y mà phải bình phương lên thành R&sup2; = 64,0%.')">B. Hệ số tương quan tuyến tính r bằng +0,80 và tỷ lệ biến thiên R&sup2; của Y được giải thích bởi biến X bằng đúng 80,0%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sp01-4', 'Incorrect. Trap: Dividing Cov(X,Y) by s_X^2 (24/25 = 0.96) calculates the regression slope b_1, NOT the dimensionless Pearson correlation r = Cov/(s_X * s_Y) = 0.80.', 'Chưa chính xác. Bẫy chia cho phương sai s_X&sup2; (24/25 = 0,96): công thức đó tính hệ số góc hồi quy b_1, còn Pearson r bắt buộc chia cho tích (s_X x s_Y) = 30.')">C. Hệ số tương quan tuyến tính r bằng +0,96 (chia cho s_X&sup2;) và tỷ lệ biến thiên R&sup2; của Y được giải thích bởi X bằng 92,2%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-sp01-4', 'Correct! r = Cov(X,Y) / (s_X * s_Y) = 24.0 / (5.0 * 6.0) = 24 / 30 = +0.80. Squaring r yields R-squared = 0.80^2 = 0.64, meaning 64.0% of Y variation is explained linearly by X.', 'Chính xác! r = 24,0 / (5,0 x 6,0) = 24 / 30 = +0,80; bình phương lên được R&sup2; = 0,80&sup2; = 0,64, tức 64,0% biến thiên của Y được giải thích tuyến tính bởi X.')">D. Hệ số tương quan tuyến tính r bằng +0,80 và tỷ lệ biến thiên R&sup2; của Y được giải thích bởi biến X bằng đúng 64,0%</button>
+      </div>
+      <div id="fb-sp01-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Định Lượng Mức Độ Ảo Giác Của Bẫy Hai Đỉnh (Bimodal Mixture)</span>
+      <div class="quiz-question">Câu 5: Khi gộp chung 30 mối hàn từ Máy 1 và 30 mối hàn từ Máy 2 (tạo X/Y Margin hai đỉnh rõ rệt), bảng tính báo <strong>r<sub>gộp</sub> = +0,91</strong>. Nhưng khi tách riêng từng máy theo phân tầng, Máy 1 chỉ có <strong>r<sub>1</sub> = +0,05</strong> và Máy 2 chỉ có <strong>r<sub>2</sub> = &minus;0,04</strong>. Tỷ lệ biến thiên <em>R&sup2;</em> tưởng như được giải thích trên số gộp so với tỷ lệ giải thích thật tối đa trong nội bộ từng máy là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-sp01-5', 'Correct! Pooled R-squared = 0.91^2 = 82.81% (an artifact of mixing two shifted machines), whereas true within-machine linear explanation is at most 0.05^2 = 0.25% (virtually zero!).', 'Chính xác! Số gộp tạo ảo giác R&sup2; = 0,91&sup2; = 82,81% biến thiên được giải thích, trong khi thực tế nội bộ từng máy chỉ đạt tối đa 0,05&sup2; = 0,25% (hầu như bằng 0)!')">A. Số gộp tạo ảo giác giải thích tới 82,81% biến thiên Y, nhưng thực chất bên trong từng máy chỉ giải thích tối đa 0,25% biến thiên</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sp01-5', 'Incorrect. Trap: Reading r directly as a percentage (91% vs 5%) confuses Pearson r with Coefficient of Determination R-squared = r^2.', 'Chưa chính xác. Bẫy đọc thẳng hệ số r thành phần trăm phương sai giải thích (91% và 5%): bắt buộc phải bình phương r để ra R&sup2; (82,81% và 0,25%).')">B. Số gộp tạo ảo giác giải thích tới 91,00% biến thiên Y, nhưng thực chất bên trong từng máy chỉ giải thích tối đa 5,00% biến thiên</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sp01-5', 'Incorrect. Trap: Taking the arithmetic average of r_1 and r_2 gives 0.005 (0.5%) without squaring; the maximum within-machine R-squared is 0.05^2 = 0.25%.', 'Chưa chính xác. Bẫy cộng trung bình đại số (+0,05 và -0,04) rồi đổi ra phần trăm mà không bình phương hệ số tương quan của từng luồng.')">C. Số gộp tạo ảo giác giải thích tới 82,81% biến thiên Y, nhưng thực chất bên trong từng máy chỉ giải thích tối đa 4,50% biến thiên</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sp01-5', 'Incorrect. Trap: Taking square root of 0.91 (95.4%) instead of squaring 0.91 (82.81%) moves in the wrong direction mathematically.', 'Chưa chính xác. Bẫy lấy căn bậc hai của 0,91 thành 95,4% thay vì bình phương 0,91&sup2; = 82,81% để tính hệ số xác định R&sup2;.')">D. Số gộp tạo ảo giác giải thích tới 95,39% biến thiên Y, nhưng thực chất bên trong từng máy chỉ giải thích tối đa 9,00% biến thiên</button>
+      </div>
+      <div id="fb-sp01-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Kiểm Toán Điểm Ngoại Lai Đòn Bẩy (Leverage Outlier) Qua Đồ Thị Biên</span>
+      <div class="quiz-question">Câu 6: Kỹ sư quy trình trình bày báo cáo <code>r = +0,78</code> từ 35 chu kỳ sấy keo và xin đầu tư nâng cấp lò sấy. Khi mở Minitab Marginal Plot, Master Black Belt thấy 34 điểm tụ thành đám mây tròn vô định (<code>r = +0,09</code>) kèm đúng <strong>1 cột đơn độc tách xa hẳn ở rìa phải X Margin và đỉnh trên Y Margin</strong> (lệch gấp 10 lần bình thường). Bước xử lý chuẩn MBB là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sp01-6', 'Incorrect. Approving an oven upgrade based on r = 0.78 driven by a single suspicious 10x leverage outlier risks spending huge CapEx on a typo.', 'Chưa chính xác. Duyệt nâng cấp lò sấy ngay dựa trên hệ số r = +0,78 bị thổi phồng bởi đúng 1 điểm dị biệt gấp 10 lần có nguy cơ ném tiền vào một lỗi gõ nhầm dấu thập phân.')">A. Phê duyệt ngay dự án nâng cấp lò sấy vì hệ số r = +0,78 trên toàn bộ 35 điểm đã chứng minh rõ ràng tác động mạnh của nhiệt độ sấy</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sp01-6', 'Incorrect. Deleting the outlier silently without investigating its physical/log origin violates data integrity and misses either a typo fix or a genuine breakthrough setting.', 'Chưa chính xác. Xóa âm thầm điểm ngoại lai mà không kiểm tra nhật ký lò gốc là sai kỷ luật kiểm toán: phải xác minh đó là lỗi gõ nhầm hay một chế độ vật lý thật sự.')">B. Xóa âm thầm ngay điểm nằm xa nhất trên bảng Excel mà không cần đối chiếu hồ sơ lò rồi lập tức tuyên bố nhiệt độ hoàn toàn vô hại</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-sp01-6', 'Correct! Always audit the raw log of an isolated leverage outlier first (checking for decimal-point typos or unrecorded setup errors), and compare r with and without that point before authorizing CapEx.', 'Chính xác! Phải dừng duyệt chi, kiểm toán ngay sổ nhật ký gốc của điểm đòn bẩy đơn độc đó (kiểm tra lỗi gõ nhầm dấu phẩy 21,5 thành 215 hay sự cố đặc biệt) và đối chiếu hệ số r có/không có điểm này.')">C. Dừng duyệt chi, kiểm toán nhật ký gốc của điểm đòn bẩy đơn độc (lỗi gõ nhầm thập phân hay sự cố thật) và đánh giá r khi loại bỏ lỗi đo</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sp01-6', 'Incorrect. Converting the Scatter Plot to a Pie Chart discards continuous paired relationships completely and solves nothing about the leverage outlier.', 'Chưa chính xác. Chuyển dữ liệu định lượng liên tục sang biểu đồ tròn Pie Chart làm mất sạch cấu trúc tương quan hai biến và không hề kiểm chứng được nguồn gốc điểm ngoại lai.')">D. Giữ nguyên tất cả 35 điểm đo nhưng chuyển toàn bộ sang biểu đồ tròn Pie Chart để che bớt sự tách biệt của điểm ngoại lai trên báo cáo</button>
+      </div>
+      <div id="fb-sp01-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Bắt Sống Hiện Tượng Sàng Lọc 100% Qua Vết Cắt Vách Đứng Trên Y Margin</span>
+      <div class="quiz-question">Câu 7: Khi thẩm định dữ liệu năng lực của nhà cung cấp lò xo, Black Belt vẽ Marginal Plot giữa lực nén (Y) và đường kính dây (X): <em>X Margin</em> có hình chuông chuẩn tắc rất đẹp, nhưng <em>Y Margin</em> lại bị <strong>cắt phăng thẳng đứng như vách tường ngay đúng mức giới hạn dưới LSL = 10,0 N</strong> (không có bất kỳ cột nào dưới 10,0 N). Chẩn đoán chính xác của Black Belt là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sp01-7', 'Incorrect. Natural manufacturing variation never stops abruptly like a razor wall right at the customer LSL; a vertical cliff right at LSL is the fingerprint of 100% sorting/censoring.', 'Chưa chính xác. Biến động tự nhiên của sản xuất không bao giờ tự dừng sắc lẹm như bức tường ngay đúng mốc LSL của khách hàng; đó là dấu vân tay kinh điển của việc lọc bỏ hàng hỏng.')">A. Nhà cung cấp đạt trình độ Six Sigma hoàn hảo khiến quy trình tự nhiên không bao giờ tạo ra sản phẩm thấp hơn giới hạn 10,0 N</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-sp01-7', 'Correct! A vertical cliff right at LSL = 10.0 N on Y Margin exposes 100% post-production screening/truncation of non-conforming units before data reporting, hiding true defect rate and biasing the regression slope.', 'Chính xác! Vách cắt thẳng đứng ngay tại LSL = 10,0 N trên Y Margin tố cáo nhà cung cấp đã sàng lọc 100% loại bỏ sản phẩm lỗi trước khi gửi dữ liệu, làm sai lệch cả tỷ lệ lỗi lẫn độ dốc tương quan.')">B. Nhà cung cấp đã sàng lọc 100% loại bỏ các sản phẩm dưới LSL trước khi báo cáo, làm che giấu phế phẩm thật và bóp méo độ dốc tương quan</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sp01-7', 'Incorrect. Decreasing the number of histogram bins to 3 hides the cliff edge visually instead of confronting the underlying sampling/sorting dishonesty.', 'Chưa chính xác. Giảm số khoảng chia Histogram xuống 3 cột chỉ làm mờ vết cắt vách tường trên đồ thị chứ không giải quyết được vấn đề dữ liệu bị sàng lọc thiên lệch.')">C. Biểu đồ bị lỗi hiển thị do số khoảng chia Histogram quá dày; chỉ cần gộp lại còn đúng 3 cột lớn là phân phối Y sẽ tự tròn đẹp trở lại</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sp01-7', 'Incorrect. A cliff-edge cut right at LSL points to inspection sorting of output Y, not bimodal raw material lots in X (since X Margin is stated to be a clean symmetric bell).', 'Chưa chính xác. Đề bài đã chỉ rõ X Margin là hình chuông chuẩn tắc đối xứng nên không phải lỗi trộn 2 lô nguyên liệu X; vết cắt sắc tại LSL nằm ở khâu sàng lọc đầu ra Y.')">D. Quy trình nhà cung cấp đang trộn lẫn hai lô nguyên liệu thép khác nhau dẫn tới mất cân bằng nghiêm trọng trên biến đầu vào đường kính dây X</button>
+      </div>
+      <div id="fb-sp01-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Hóa Giải Bẫy Co Hẹp Dải X (Range Restriction) Trong Dữ Liệu Lịch Sử</span>
+      <div class="quiz-question">Câu 8: Một kỹ sư trích dữ liệu vận hành bình thường suốt 1 tháng của lò tôi thép (nơi bộ điều khiển tự động giữ chặt nhiệt độ X trong khoảng siêu hẹp <code>850 &plusmn; 1&deg;C</code>), vẽ Scatter Plot với độ cứng Y thấy <code>r = +0,11</code> và kết luận &ldquo;Nhiệt độ lò không ảnh hưởng đến độ cứng&rdquo;. Quan sát thấy <strong>X Margin co nhọn như một cây kim hẹp</strong>, Master Black Belt phản biện thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sp01-8', 'Incorrect. Accepting r = 0.11 from range-restricted historical data falsely dismisses a critical physical CTQ driver (heat-treat temperature) from the project.', 'Chưa chính xác. Chấp nhận ngay r = +0,11 trên dữ liệu bị bó hẹp dải X sẽ loại oan biến nhiệt độ tối quan trọng ra khỏi pha Analyze của dự án Six Sigma.')">A. Đồng ý loại vĩnh viễn biến Nhiệt độ lò khỏi danh sách nguyên nhân gốc vì dữ liệu thực tế cả tháng đã chứng minh r = +0,11 là quá nhỏ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sp01-8', 'Incorrect. Doubling the number of samples inside the exact same ultra-narrow 850 +/- 1 C window still cannot expose the slope of Y across broader temperature variation.', 'Chưa chính xác. Lấy thêm gấp đôi số mẫu nhưng vẫn bị khóa cứng trong khe 850 +/- 1 độ C hoàn toàn không giải quyết được bệnh co hẹp dải biến thiên của biến X.')">B. Yêu cầu kỹ sư thu thập thêm 3 tháng dữ liệu vận hành bình thường nữa trong đúng khung 850 &plusmn; 1&deg;C để tăng cỡ mẫu cho hệ số r tăng lên</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sp01-8', 'Incorrect. Swapping X and Y axes leaves Pearson r mathematically identical (r_XY = r_YX = +0.11) and does not fix Range Restriction.', 'Chưa chính xác. Đổi trục X sang trục Y hoàn toàn không làm thay đổi hệ số tương quan Pearson r (vì r có tính đối xứng r_XY = r_YX = +0,11).')">C. Đổi ngược Độ cứng lên trục hoành X và Nhiệt độ sang trục tung Y rồi bấm lại hàm CORREL để giải phóng mối tương quan bị ẩn giấu</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-sp01-8', 'Correct! An ultra-narrow X Margin proves Range Restriction in passive operational logs, which masks even strong physical drivers; keep Temperature in scope and run a safe controlled trial / DOE across a wider X range.', 'Chính xác! X Margin co nhọn thành cây kim chứng tỏ dữ liệu lịch sử đang bị Co hẹp dải X (Range Restriction) làm che mờ tác động thật; không được loại biến Nhiệt độ mà phải chạy thử nghiệm có kiểm soát (DOE) mở rộng dải X an toàn.')">D. Bác bỏ kết luận do lỗi Co hẹp dải X (Range Restriction) lộ rõ trên X Margin; giữ lại Nhiệt độ và chạy thử nghiệm có kiểm soát mở rộng dải X</button>
+      </div>
+      <div id="fb-sp01-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Nguyên Lý Của Biểu Đồ Marginal Plot (Chẩn Đoán Kép)</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem chuẩn chẩn đoán Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Phân phối biên (Marginal Distribution) là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Là biểu đồ Histogram riêng của biến X (X Margin) và của biến Y (Y Margin) tạo thành bằng cách chiếu dồn toàn bộ điểm trên Scatter Plot vào các khoảng chia dọc theo từng trục.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Chẩn đoán Kép (Double Diagnostics) soi gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Soi đồng thời 2 góc nhìn trên một khung hình: (1) Mối liên kết hai biến Y = f(X) qua vùng bao Scatter; và (2) Hình thái phân phối độc lập của từng biến X và Y qua 2 Histogram biên.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Vùng bao liên kết (Envelope of Association)?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Đường bao hình bầu dục ôm trọn đám mây điểm trên Scatter Plot: càng thuôn hẹp và nghiêng dốc chứng tỏ tương quan càng chặt; dốc lên là quan hệ dương (X tăng kéo Y tăng).</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Bimodal X/Y Margin cảnh báo bẫy gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Cảnh báo dữ liệu đang trộn lẫn 2 quần thể tách biệt (2 máy, 2 lô vật tư, 2 ca) có thể tạo ra hệ số tương quan gộp ảo cực cao (r &gt; 0,85) dù nội bộ từng nhóm có r &approx; 0!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Lệnh Minitab vẽ nhanh Marginal Plot?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Graph &gt; Marginal Plot &gt; With Histograms &mdash; lập tức hiển thị Scatter Plot ở giữa kèm X Margin và Y Margin để kiểm tra Bimodal, Leverage Outliers, Truncation và Range Restriction.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước áp dụng Chẩn đoán Kép để bảo vệ độ chính xác của mọi phân tích tương quan trong dự án</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1: Nâng Cấp Toàn Bộ Scatter Plot Dự Án Lên Marginal Plot:</strong> Chạy lại các cặp biến CTQ &ndash; CTP trọng yếu bằng <code>Graph &gt; Marginal Plot &gt; With Histograms</code> (Minitab) hoặc bổ sung <code>=FREQUENCY()</code> Histogram biên trong Excel trước khi báo cáo hệ số <code>r</code>.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2: Soát Xét 3 Dấu Hiệu Bất Thường Trên Hai Phân Phối Biên:</strong> Kiểm tra kỹ xem X/Y Margin có bị <em>2 đỉnh (Bimodal)</em>, có <em>cột lẻ loi tận rìa (Leverage Outlier)</em> hay bị <em>cắt vách đứng ngay tại LSL/USL (Sàng lọc 100%)</em> hay không trước khi ký duyệt hành động chỉnh máy.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3: Chặn Lỗi Loại Oan Biến Do Range Restriction:</strong> Rà soát mọi biến X từng bị loại vì <code>|r| &lt; 0,30</code> trên dữ liệu lịch sử &mdash; nếu thấy <em>X Margin</em> bị bó hẹp sát tâm vận hành, đưa biến đó trở lại danh sách thí nghiệm mở rộng dải đo (DOE).</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 01: Bản Chất &amp; Mục Đích Của Sơ Đồ SIPOC (Phần A) — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 940px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 13px 14px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 18px 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+  }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.08rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.92rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) {
+    background: #f1f5f9;
+    border-color: var(--emerald);
+    color: var(--wood-dark);
+  }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard {
+    height: 220px;
+    perspective: 1000px;
+    cursor: pointer;
+  }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.1rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.93rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Six Sigma Describing Processes &bull; Process SIPOC Diagrams &bull; Lesson 01</div>
+    <h1 class="hero-title">BÀI 01: BẢN CHẤT &amp; MỤC ĐÍCH CỦA SƠ ĐỒ SIPOC (PHẦN A)</h1>
+    <div class="hero-title-en">01. Nature and Purpose of SIPOC Diagrams - Part A</div>
+    <p class="hero-desc">Giải mã kiến trúc 5 trụ cột của Sơ đồ SIPOC (Suppliers &ndash; Inputs &ndash; Process &ndash; Outputs &ndash; Customers) theo học thuyết Tiến sĩ Mikel J. Harry: cách khóa biên giới quy trình và đặc tả giới hạn USL/LSL của đầu ra, vận dụng linh hoạt hai hướng tư duy Diễn dịch (Deductive) và Quy nạp (Inductive), cùng Ma trận mở rộng 5&times;5 (SIPOC &times; Who/What/When/Where/How) để mở khóa bài toán cải tiến thực chiến.</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 &bull; TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Kiến Trúc Tổ Chức Cải Tiến Bằng Sơ Đồ SIPOC</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Cấu Trúc 5 Yếu Tố Cốt Lõi Của SIPOC:</strong> Theo Tiến sĩ Mikel J. Harry, SIPOC là khung tổ chức tinh gọn nhất để bắt đầu mọi dự án cải tiến, định danh chính xác 5 mắt xích: <strong>S (Suppliers)</strong> &ndash; Nhà cung cấp quy trình, <strong>I (Inputs)</strong> &ndash; Đầu vào quy trình (các biến <em>Critical X</em>), <strong>P (Process)</strong> &ndash; Quy trình trọng tâm mà đội dự án đang nhắm tới, <strong>O (Outputs)</strong> &ndash; Đầu ra quy trình phải tạo lập, và <strong>C (Customers)</strong> &ndash; Khách hàng tiếp nhận đầu ra đó.</li>
+        <li><strong>Đặc Tả Đầu Ra Bằng Giới Hạn Kỹ Thuật (USL / LSL):</strong> Khi xâu chuỗi các bước quy trình (Hoạt động 1 &rarr; 2 &rarr; 3 &rarr; tạo Đầu ra), Tiến sĩ Harry nhấn mạnh không bao giờ được ghi tên đầu ra chung chung; mọi đầu ra <strong>O</strong> phải được mô tả kỹ lưỡng bằng <strong>Giới hạn đặc tả trên (USL), Giới hạn đặc tả dưới (LSL)</strong> và các kỳ vọng hiệu suất (<em>Performance Expectations</em>) đo lường được.</li>
+        <li><strong>Hai Chiều Lập Luận Diễn Dịch (Deductive) &amp; Quy Nạp (Inductive):</strong> Black Belt có thể triển khai SIPOC theo hai lối bổ trợ nhau: <strong>Diễn dịch (Tổng quát &rarr; Cụ thể)</strong> bắt đầu từ <em>Khách hàng &rarr; Đầu ra thỏa mãn nhu cầu &rarr; Quy trình &rarr; Đầu vào (Critical X) &rarr; Nhà cung cấp</em>; hoặc <strong>Quy nạp (Cụ thể &rarr; Tổng quát)</strong> bắt đầu ngay từ <em>Quy trình (P) &rarr; Đầu ra (O) &rarr; Khách hàng (C)</em> và truy ngược đầu vào.</li>
+        <li><strong>Ma Trận Khai Sâu 5&times;5 (SIPOC &times; Who / What / When / Where / How):</strong> Để chuyển hóa SIPOC từ danh sách liệt kê tĩnh thành công cụ giải quyết vấn đề sắc bén, Tiến sĩ Harry ma trận hóa cả 5 dòng <code>S-I-P-O-C</code> với 5 câu hỏi vận hành: <strong>Ai (Who), Cái gì (What), Khi nào (When), Ở đâu (Where), Như thế nào (How)</strong> &mdash; chẳng hạn nhà cung cấp nào phải vào dây chuyền vào đúng thời điểm nào và tại trạm nào.</li>
+        <li><strong>Đòn Bẩy Tài Chính P&amp;L Ngay Tại Pha Define:</strong> Một sơ đồ SIPOC đạt chuẩn khóa chặt phạm vi dự án (chặn đứng căn bệnh phình phạm vi <em>Scope Creep</em>), đồng bộ kỳ vọng USL/LSL giữa các khối chức năng và bóc tách ngay các điểm đứt gãy cung ứng làm phát sinh phế phẩm và chi phí chất lượng kém (COPQ).</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight)</div>
+      <p class="pro-tip-desc">Sai lầm phổ biến nhất của các nhóm Green Belt là biến SIPOC thành <strong>một bảng liệt kê 5 cột hời hợt chỉ ghi danh từ</strong> (như &ldquo;Kho &rarr; Vật tư &rarr; Sản xuất &rarr; Sản phẩm &rarr; Khách hàng&rdquo;) rồi bỏ xó trong hồ sơ Define! Hãy áp dụng ngay <strong>Ma trận 5&times;5 của Tiến sĩ Harry</strong> và buộc từng ô Đầu ra (O) phải đính kèm con số USL/LSL cụ thể &mdash; ngay lập tức hơn 50% tranh cãi đổ lỗi giữa Sản xuất, Mua hàng và QA sẽ tự bộc lộ thành dữ liệu kiểm toán được.</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">Ba Năng Lực Chiến Lược Của Sơ Đồ SIPOC Chuẩn SSMI</h3>
+    <div class="grid-3">
+      <div class="trait-card">
+        <span class="trait-badge">CAPABILITY 1 &bull; BOUNDARY LOCK</span>
+        <h4 class="trait-title">Khóa Chặt Ranh Giới &amp; Phạm Vi</h4>
+        <p class="trait-desc">Xác định chính xác điểm bắt đầu và điểm kết thúc của quy trình P mà đội đang tập trung, ngăn chặn dự án lan man sang 3&ndash;4 phòng ban ngoài tầm kiểm soát.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">CAPABILITY 2 &bull; SPEC DISCIPLINE</span>
+        <h4 class="trait-title">Gắn Chặt Yêu Cầu USL/LSL Vào Đầu Ra</h4>
+        <p class="trait-desc">Chuyển hóa đầu ra mơ hồ thành chuẩn mực hiệu suất có giới hạn trên/dưới rõ ràng, tạo nền tảng đo lường tỷ lệ lỗi DPMO và chi phí COPQ ở pha Measure.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">CAPABILITY 3 &bull; 5W1H GRANULARITY</span>
+        <h4 class="trait-title">Đào Sâu Chi Tiết Qua Ma Trận 5&times;5</h4>
+        <p class="trait-desc">Kết hợp SIPOC với 5 cột Who &ndash; What &ndash; When &ndash; Where &ndash; How giúp làm rõ thời điểm và vị trí nhà cung cấp cùng đầu vào X phải hội tụ vào quy trình.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: CORE FRAMEWORKS, INLINE SVG, GOVERNANCE MATRIX & TOOL RECIPE -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; KIẾN TRÚC SIPOC, HAI LỐI LẬP LUẬN &amp; MA TRẬN 5&times;5</span>
+    <h2 class="section-heading">Cấu Trúc Sơ Đồ SIPOC Chuẩn SSMI &amp; Ma Trận Khai Sâu 5W (Who&ndash;What&ndash;When&ndash;Where&ndash;How)</h2>
+    <div class="section-subheading">Deductive vs. Inductive Reasoning Paths, Output Specification Bounds &amp; 5&times;5 Operational Governance</div>
+
+    <p>Trên trang trình chiếu chuẩn của SSMI (<em>Nature and Purpose of SIPOC Diagrams &ndash; Part A</em>), Tiến sĩ Mikel J. Harry liên kết đồng thời 3 lớp cấu trúc: <strong>(1) Chuỗi 5 yếu tố SIPOC</strong> kèm 2 mũi tên đỏ chỉ hướng tư duy <em>#1. DEDUCTIVE (General &rarr; Specific)</em> và <em>#1. INDUCTIVE (Specific &rarr; General tại bước P)</em>; <strong>(2) Chuỗi thao tác 1 &rarr; 2 &rarr; 3 dẫn tới mô tả chi tiết Đầu ra (USL/LSL)</strong>; và <strong>(3) Lưới Ma trận 5&times;5</strong> đối chiếu S-I-P-O-C với 5 trục câu hỏi <em>Who, What, When, Where, How</em>:</p>
+
+    <!-- CUSTOM INLINE SVG: SLIDE 1 SIPOC ARCHITECTURE + DEDUCTIVE/INDUCTIVE + 1-2-3 OUTPUT + 5x5 MATRIX -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Kiến Trúc Sơ Đồ SIPOC Chuẩn SSMI: Hai Hướng Tư Duy Diễn Dịch / Quy Nạp &amp; Ma Trận 5&times;5 (Dr. Mikel J. Harry)
+      </div>
+      <svg viewBox="0 0 980 460" width="100%" style="min-width:760px; display:block; margin:0 auto;" role="img" aria-label="SIPOC Architecture with Deductive and Inductive Reasoning, Process Steps 1-2-3 to Output Specs, and 5x5 Matrix">
+        <defs>
+          <marker id="arrMint1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#6ee7b7"/>
+          </marker>
+          <marker id="arrGold1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+          </marker>
+          <marker id="arrRed1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171"/>
+          </marker>
+        </defs>
+
+        <!-- LEFT PANEL: 5-TIER SIPOC + DEDUCTIVE / INDUCTIVE ARROWS -->
+        <rect x="16" y="14" width="640" height="236" rx="10" fill="#022c22" stroke="#34d399" stroke-width="1.4"/>
+        <text x="336" y="36" fill="#fef08a" font-size="11.5" font-weight="800" text-anchor="middle">1. NĂM TRỤ CỘT SIPOC &amp; HAI LỐI TIẾP CẬN LẬP LUẬN (DEDUCTIVE VS. INDUCTIVE)</text>
+
+        <!-- Deductive Callout (Top-Right inside Left Panel) -->
+        <rect x="430" y="48" width="212" height="36" rx="6" fill="#7f1d1d" stroke="#f87171" stroke-width="1.3"/>
+        <text x="536" y="63" fill="#fecaca" font-size="9.6" font-weight="800" text-anchor="middle">#1. DEDUCTIVE (General &rarr; Specific)</text>
+        <text x="536" y="77" fill="#ffffff" font-size="8.8" text-anchor="middle">C &rarr; O &rarr; P &rarr; I (Critical X) &rarr; S</text>
+
+        <!-- Inductive Callout (Left side pointing to P) -->
+        <rect x="28" y="128" width="166" height="40" rx="6" fill="#92400e" stroke="#fbbf24" stroke-width="1.3"/>
+        <text x="111" y="144" fill="#fef08a" font-size="9.5" font-weight="800" text-anchor="middle">#1. INDUCTIVE (Specific &rarr; General)</text>
+        <text x="111" y="159" fill="#ffffff" font-size="8.8" text-anchor="middle">Khởi đầu tại P &rarr; O &rarr; C</text>
+        <line x1="194" y1="148" x2="220" y2="148" stroke="#fbbf24" stroke-width="2.2" marker-end="url(#arrGold1)"/>
+
+        <!-- Staggered SIPOC Bars matching Slide 1 geometry -->
+        <!-- S -->
+        <rect x="226" y="48" width="194" height="34" rx="6" fill="#065f46" stroke="#6ee7b7" stroke-width="1.3"/>
+        <text x="240" y="69" fill="#fef08a" font-size="13" font-weight="900">S</text>
+        <text x="258" y="69" fill="#ffffff" font-size="10.2" font-weight="700">Suppliers of your process</text>
+
+        <!-- I -->
+        <rect x="226" y="88" width="224" height="34" rx="6" fill="#065f46" stroke="#6ee7b7" stroke-width="1.3"/>
+        <text x="240" y="109" fill="#fef08a" font-size="13" font-weight="900">I</text>
+        <text x="258" y="109" fill="#ffffff" font-size="10.2" font-weight="700">Inputs to process (Critical X)</text>
+
+        <!-- P (Highlighted center focus) -->
+        <rect x="226" y="128" width="268" height="38" rx="6" fill="#047857" stroke="#fbbf24" stroke-width="2"/>
+        <text x="240" y="151" fill="#fef08a" font-size="13.5" font-weight="900">P</text>
+        <text x="258" y="151" fill="#ffffff" font-size="10.5" font-weight="800">Process your team focuses on</text>
+
+        <!-- O -->
+        <rect x="226" y="172" width="320" height="32" rx="6" fill="#065f46" stroke="#6ee7b7" stroke-width="1.3"/>
+        <text x="240" y="192" fill="#fef08a" font-size="13" font-weight="900">O</text>
+        <text x="258" y="192" fill="#ffffff" font-size="10.2" font-weight="700">Outputs (USL, LSL &amp; Performance Specs)</text>
+
+        <!-- C -->
+        <rect x="226" y="210" width="368" height="32" rx="6" fill="#082f49" stroke="#38bdf8" stroke-width="1.5"/>
+        <text x="240" y="230" fill="#7dd3fc" font-size="13" font-weight="900">C</text>
+        <text x="258" y="230" fill="#ffffff" font-size="10.2" font-weight="700">Customers receiving &amp; judging process outputs</text>
+
+        <!-- Vertical Deductive Arrow linking C up to S -->
+        <line x1="618" y1="226" x2="618" y2="92" stroke="#f87171" stroke-width="2.2" stroke-dasharray="5,3" marker-end="url(#arrRed1)"/>
+        <text x="632" y="160" fill="#fca5a5" font-size="9" font-weight="800" transform="rotate(-90 632 160)" text-anchor="middle">DEDUCTIVE FLOW</text>
+
+        <!-- RIGHT PANEL: PROCESS STEPS 1 -> 2 -> 3 -> DESCRIBE OUTPUT (USL/LSL) -->
+        <rect x="672" y="14" width="292" height="236" rx="10" fill="#082f49" stroke="#fbbf24" stroke-width="1.4"/>
+        <text x="818" y="36" fill="#fef08a" font-size="11" font-weight="800" text-anchor="middle">2. CHUỖI THAO TÁC &amp; ĐẶC TẢ ĐẦU RA</text>
+
+        <circle cx="742" cy="70" r="18" fill="#10b981" stroke="#ecfdf5" stroke-width="2"/>
+        <text x="742" y="74" fill="#ffffff" font-size="12" font-weight="900" text-anchor="middle">1</text>
+        <text x="772" y="74" fill="#d1fae5" font-size="10" font-weight="700">Operation 1 (X1)</text>
+        <line x1="742" y1="88" x2="742" y2="108" stroke="#6ee7b7" stroke-width="2" marker-end="url(#arrMint1)"/>
+
+        <circle cx="742" cy="128" r="18" fill="#10b981" stroke="#ecfdf5" stroke-width="2"/>
+        <text x="742" y="132" fill="#ffffff" font-size="12" font-weight="900" text-anchor="middle">2</text>
+        <text x="772" y="132" fill="#d1fae5" font-size="10" font-weight="700">Operation 2 (X2)</text>
+        <line x1="742" y1="146" x2="742" y2="166" stroke="#6ee7b7" stroke-width="2" marker-end="url(#arrMint1)"/>
+
+        <circle cx="742" cy="186" r="18" fill="#10b981" stroke="#ecfdf5" stroke-width="2"/>
+        <text x="742" y="190" fill="#ffffff" font-size="12" font-weight="900" text-anchor="middle">3</text>
+        <text x="772" y="190" fill="#d1fae5" font-size="10" font-weight="700">Operation 3 (X3)</text>
+
+        <line x1="762" y1="186" x2="808" y2="212" stroke="#fbbf24" stroke-width="2.2" marker-end="url(#arrGold1)"/>
+        <rect x="812" y="198" width="142" height="44" rx="7" fill="#d97706" stroke="#fef08a" stroke-width="1.8"/>
+        <text x="883" y="216" fill="#ffffff" font-size="10" font-weight="900" text-anchor="middle">DESCRIBE OUTPUT</text>
+        <text x="883" y="232" fill="#fef9c3" font-size="8.8" font-weight="700" text-anchor="middle">USL &bull; LSL &bull; Spec Target</text>
+
+        <!-- BOTTOM PANEL: 5x5 SIPOC x WHO / WHAT / WHEN / WHERE / HOW MATRIX -->
+        <rect x="16" y="264" width="948" height="184" rx="10" fill="#022c22" stroke="#6ee7b7" stroke-width="1.4"/>
+        <text x="490" y="286" fill="#6ee7b7" font-size="11.5" font-weight="800" text-anchor="middle">3. MA TRẬN MỞ RỘNG 5&times;5 CỦA TIẾN SĨ HARRY: SIPOC &times; (WHO / WHAT / WHEN / WHERE / HOW)</text>
+
+        <!-- Header Row -->
+        <rect x="34" y="298" width="110" height="26" fill="#065f46" stroke="#34d399" stroke-width="1"/>
+        <text x="89" y="315" fill="#fef08a" font-size="10" font-weight="800" text-anchor="middle">YẾU TỐ SIPOC</text>
+        <rect x="144" y="298" width="160" height="26" fill="#047857" stroke="#34d399" stroke-width="1"/>
+        <text x="224" y="315" fill="#ffffff" font-size="10" font-weight="800" text-anchor="middle">WHO (Ai?)</text>
+        <rect x="304" y="298" width="160" height="26" fill="#047857" stroke="#34d399" stroke-width="1"/>
+        <text x="384" y="315" fill="#ffffff" font-size="10" font-weight="800" text-anchor="middle">WHAT (Cái gì?)</text>
+        <rect x="464" y="298" width="160" height="26" fill="#047857" stroke="#34d399" stroke-width="1"/>
+        <text x="544" y="315" fill="#ffffff" font-size="10" font-weight="800" text-anchor="middle">WHEN (Khi nào?)</text>
+        <rect x="624" y="298" width="160" height="26" fill="#047857" stroke="#34d399" stroke-width="1"/>
+        <text x="704" y="315" fill="#ffffff" font-size="10" font-weight="800" text-anchor="middle">WHERE (Ở đâu?)</text>
+        <rect x="784" y="298" width="162" height="26" fill="#047857" stroke="#34d399" stroke-width="1"/>
+        <text x="865" y="315" fill="#ffffff" font-size="10" font-weight="800" text-anchor="middle">HOW (Như thế nào?)</text>
+
+        <!-- Row S -->
+        <rect x="34" y="324" width="110" height="22" fill="#064e3b" stroke="#34d399" stroke-width="0.9"/>
+        <text x="89" y="339" fill="#fef08a" font-size="9.5" font-weight="800" text-anchor="middle">S &bull; Suppliers</text>
+        <rect x="144" y="324" width="160" height="22" fill="#022c22" stroke="#34d399" stroke-width="0.8"/>
+        <text x="224" y="338" fill="#d1fae5" font-size="8.7" text-anchor="middle">Nhà cung cấp nội/ngoại bộ?</text>
+        <rect x="304" y="324" width="160" height="22" fill="#022c22" stroke="#34d399" stroke-width="0.8"/>
+        <text x="384" y="338" fill="#d1fae5" font-size="8.7" text-anchor="middle">Cấp hạng mục/dịch vụ nào?</text>
+        <rect x="464" y="324" width="160" height="22" fill="#022c22" stroke="#34d399" stroke-width="0.8"/>
+        <text x="544" y="338" fill="#fef08a" font-size="8.7" text-anchor="middle">Khi nào phải kết nối (online)?</text>
+        <rect x="624" y="324" width="160" height="22" fill="#022c22" stroke="#34d399" stroke-width="0.8"/>
+        <text x="704" y="338" fill="#fef08a" font-size="8.7" text-anchor="middle">Tại điểm nào của quy trình?</text>
+        <rect x="784" y="324" width="162" height="22" fill="#022c22" stroke="#34d399" stroke-width="0.8"/>
+        <text x="865" y="338" fill="#d1fae5" font-size="8.7" text-anchor="middle">Phương thức giao/kích hoạt?</text>
+
+        <!-- Row I -->
+        <rect x="34" y="346" width="110" height="22" fill="#064e3b" stroke="#34d399" stroke-width="0.9"/>
+        <text x="89" y="361" fill="#fef08a" font-size="9.5" font-weight="800" text-anchor="middle">I &bull; Inputs (X)</text>
+        <rect x="144" y="346" width="160" height="22" fill="#022c22" stroke="#34d399" stroke-width="0.8"/>
+        <text x="224" y="360" fill="#d1fae5" font-size="8.7" text-anchor="middle">Ai quản lý &amp; tiếp nhận X?</text>
+        <rect x="304" y="346" width="160" height="22" fill="#022c22" stroke="#34d399" stroke-width="0.8"/>
+        <text x="384" y="360" fill="#d1fae5" font-size="8.7" text-anchor="middle">Nguyên liệu, dữ liệu, thông số?</text>
+        <rect x="464" y="346" width="160" height="22" fill="#022c22" stroke="#34d399" stroke-width="0.8"/>
+        <text x="544" y="360" fill="#fef08a" font-size="8.7" text-anchor="middle">Khi nào X phải sẵn sàng?</text>
+        <rect x="624" y="346" width="160" height="22" fill="#022c22" stroke="#34d399" stroke-width="0.8"/>
+        <text x="704" y="360" fill="#d1fae5" font-size="8.7" text-anchor="middle">Cổng nạp đầu vào tại đâu?</text>
+        <rect x="784" y="346" width="162" height="22" fill="#022c22" stroke="#34d399" stroke-width="0.8"/>
+        <text x="865" y="360" fill="#d1fae5" font-size="8.7" text-anchor="middle">Định dạng &amp; tiêu chuẩn nạp?</text>
+
+        <!-- Row P -->
+        <rect x="34" y="368" width="110" height="22" fill="#047857" stroke="#fbbf24" stroke-width="1"/>
+        <text x="89" y="383" fill="#ffffff" font-size="9.5" font-weight="800" text-anchor="middle">P &bull; Process</text>
+        <rect x="144" y="368" width="160" height="22" fill="#064e3b" stroke="#34d399" stroke-width="0.8"/>
+        <text x="224" y="382" fill="#ecfdf5" font-size="8.7" text-anchor="middle">Chủ quy trình &amp; người vận hành?</text>
+        <rect x="304" y="368" width="160" height="22" fill="#064e3b" stroke="#34d399" stroke-width="0.8"/>
+        <text x="384" y="382" fill="#ecfdf5" font-size="8.7" text-anchor="middle">3&ndash;7 bước cốt lõi chuyển hóa?</text>
+        <rect x="464" y="368" width="160" height="22" fill="#064e3b" stroke="#34d399" stroke-width="0.8"/>
+        <text x="544" y="382" fill="#ecfdf5" font-size="8.7" text-anchor="middle">Nhịp ca kíp &amp; thời lượng?</text>
+        <rect x="624" y="368" width="160" height="22" fill="#064e3b" stroke="#34d399" stroke-width="0.8"/>
+        <text x="704" y="382" fill="#ecfdf5" font-size="8.7" text-anchor="middle">Dây chuyền / phân xưởng nào?</text>
+        <rect x="784" y="368" width="162" height="22" fill="#064e3b" stroke="#34d399" stroke-width="0.8"/>
+        <text x="865" y="382" fill="#ecfdf5" font-size="8.7" text-anchor="middle">SOP, thiết bị &amp; kiểm soát?</text>
+
+        <!-- Row O -->
+        <rect x="34" y="390" width="110" height="22" fill="#064e3b" stroke="#34d399" stroke-width="0.9"/>
+        <text x="89" y="405" fill="#fef08a" font-size="9.5" font-weight="800" text-anchor="middle">O &bull; Outputs (Y)</text>
+        <rect x="144" y="390" width="160" height="22" fill="#022c22" stroke="#34d399" stroke-width="0.8"/>
+        <text x="224" y="404" fill="#d1fae5" font-size="8.7" text-anchor="middle">Ai ký nghiệm thu đầu ra Y?</text>
+        <rect x="304" y="390" width="160" height="22" fill="#022c22" stroke="#34d399" stroke-width="0.8"/>
+        <text x="384" y="404" fill="#fef08a" font-size="8.7" text-anchor="middle">Sản phẩm/dịch vụ &amp; USL/LSL?</text>
+        <rect x="464" y="390" width="160" height="22" fill="#022c22" stroke="#34d399" stroke-width="0.8"/>
+        <text x="544" y="404" fill="#d1fae5" font-size="8.7" text-anchor="middle">Hạn giao (SLA / Lead Time)?</text>
+        <rect x="624" y="390" width="160" height="22" fill="#022c22" stroke="#34d399" stroke-width="0.8"/>
+        <text x="704" y="404" fill="#d1fae5" font-size="8.7" text-anchor="middle">Điểm bàn giao / xuất xưởng?</text>
+        <rect x="784" y="390" width="162" height="22" fill="#022c22" stroke="#34d399" stroke-width="0.8"/>
+        <text x="865" y="404" fill="#d1fae5" font-size="8.7" text-anchor="middle">Cách đo &amp; tiêu chí đạt chuẩn?</text>
+
+        <!-- Row C -->
+        <rect x="34" y="412" width="110" height="22" fill="#082f49" stroke="#38bdf8" stroke-width="0.9"/>
+        <text x="89" y="427" fill="#7dd3fc" font-size="9.5" font-weight="800" text-anchor="middle">C &bull; Customers</text>
+        <rect x="144" y="412" width="160" height="22" fill="#022c22" stroke="#34d399" stroke-width="0.8"/>
+        <text x="224" y="426" fill="#d1fae5" font-size="8.7" text-anchor="middle">Khách hàng nội bộ/bên ngoài?</text>
+        <rect x="304" y="412" width="160" height="22" fill="#022c22" stroke="#34d399" stroke-width="0.8"/>
+        <text x="384" y="426" fill="#d1fae5" font-size="8.7" text-anchor="middle">Yêu cầu CTQ sống còn là gì?</text>
+        <rect x="464" y="412" width="160" height="22" fill="#022c22" stroke="#34d399" stroke-width="0.8"/>
+        <text x="544" y="426" fill="#d1fae5" font-size="8.7" text-anchor="middle">Chu kỳ sử dụng &amp; phản hồi?</text>
+        <rect x="624" y="412" width="160" height="22" fill="#022c22" stroke="#34d399" stroke-width="0.8"/>
+        <text x="704" y="426" fill="#d1fae5" font-size="8.7" text-anchor="middle">Địa điểm nhận &amp; tiêu thụ?</text>
+        <rect x="784" y="412" width="162" height="22" fill="#022c22" stroke="#34d399" stroke-width="0.8"/>
+        <text x="865" y="426" fill="#d1fae5" font-size="8.7" text-anchor="middle">Cách khách hàng đánh giá Y?</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng Ma Trận Quản Trị Hai Hướng Xây Dựng SIPOC &amp; Đặc Tả Kiểm Toán</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Tiêu Chí Quản Trị</th>
+            <th>Tiếp Cận Diễn Dịch (Deductive)<br><span style="font-weight:400; font-style:italic; font-size:0.84rem;">Tổng quát &rarr; Cụ thể</span></th>
+            <th>Tiếp Cận Quy Nạp (Inductive)<br><span style="font-weight:400; font-style:italic; font-size:0.84rem;">Cụ thể &rarr; Tổng quát</span></th>
+            <th>Trọng Tâm Kiểm Toán MBB &amp; P&amp;L</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Điểm Khởi Hành</strong><br><em>Starting Anchor</em></td>
+            <td>Bắt đầu từ <strong>Khách hàng (C)</strong> và nhu cầu thị trường/nội bộ, rồi lần ngược sang <strong>O &rarr; P &rarr; I &rarr; S</strong>.</td>
+            <td>Bắt đầu ngay từ <strong>Quy trình mục tiêu (P)</strong> (Bước 1 &rarr; 2 &rarr; 3), mô tả <strong>O</strong> rồi định danh <strong>C</strong>, sau đó truy ngược <strong>I &amp; S</strong>.</td>
+            <td>Không cứng nhắc 1 lối; chọn hướng phù hợp với giai đoạn bài toán nhưng phải khép kín đủ cả 5 mắt xích.</td>
+          </tr>
+          <tr>
+            <td><strong>Đầu Ra &amp; Giới Hạn</strong><br><em>Output Specification</em></td>
+            <td>Chuyển hóa nhu cầu khách hàng (VOC) thành giới hạn kỹ thuật <strong>USL / LSL</strong> và kỳ vọng hiệu suất của đầu ra O.</td>
+            <td>Kiểm tra xem đầu ra hiện hữu từ bước 1&ndash;2&ndash;3 đã có <strong>USL / LSL</strong> hay đang vận hành theo cảm tính nội bộ.</td>
+            <td>Mọi đầu ra thiếu USL/LSL đều không thể định nghĩa &ldquo;lỗi&rdquo; (Defect) và không thể tính DPMO hay COPQ.</td>
+          </tr>
+          <tr>
+            <td><strong>Truy Vết Biến Đầu Vào</strong><br><em>Critical X Discovery</em></td>
+            <td>Gắn từng biến đầu vào trọng yếu (<em>Critical X</em>) vào đúng bước thao tác và định danh nhà cung cấp của biến X đó.</td>
+            <td>Gom các đầu vào hiện trường đang nạp vào từng công đoạn để rà soát biến X nào gây lệch tâm hoặc biến động lớn.</td>
+            <td>Kết nối trực tiếp danh sách đầu vào (I) sang Ma trận Nhân quả (C&amp;E Matrix) và FMEA ở pha Measure.</td>
+          </tr>
+          <tr>
+            <td><strong>Lớp Ma Trận 5&times;5</strong><br><em>5W Operational Detail</em></td>
+            <td>Dùng 5 cột <strong>Who / What / When / Where / How</strong> để chuyển yêu cầu vĩ mô thành SLA cung ứng cụ thể.</td>
+            <td>Dùng 5 cột <strong>Who / What / When / Where / How</strong> để phát hiện thiếu hụt thời điểm (When) hoặc vị trí (Where) bàn giao.</td>
+            <td>Đủ 25 ô chuẩn giúp loại bỏ vùng xám trách nhiệm và chấm dứt chờ đợi hoặc giao sai vị trí tại hiện trường.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- PRACTICAL EXCEL / VISIO / MINITAB WORKSPACE RECIPE -->
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Công Thức Triển Khai Sơ Đồ SIPOC &amp; Ma Trận 5&times;5 Chuẩn MBB (Excel / Minitab Workspace / Visio)</div>
+      <p><strong>1. Khởi tạo khung 5 cột + 2 cột đặc tả bắt buộc trên Excel / Minitab Workspace:</strong> Ngoài 5 cột <code>S &ndash; I &ndash; P &ndash; O &ndash; C</code> (mục <code>P</code> giới hạn chặt ở mức 3&ndash;7 bước vĩ mô), bắt buộc chèn thêm 2 cột kiểm toán liền kề: <code>Input_Requirements (X Specs)</code> và <code>Output_Requirements (USL/LSL &amp; SLA)</code>. Trong <code>Minitab Workspace</code>, mở đường dẫn <code>Insert &gt; Process Maps &gt; SIPOC</code> để liên kết trực tiếp sang Process Map chi tiết.</p>
+      <p><strong>2. Chạy kiểm toán độ phủ Ma trận 5&times;5 trên Sheet thứ hai:</strong> Thiết lập bảng 5 dòng (<code>S, I, P, O, C</code>) &times; 5 cột (<code>Who, What, When, Where, How</code>) gồm đúng 25 ô tại vùng <code>B2:F6</code>. Dùng hàm kiểm tra tự động <code>=COUNTA(B2:F6)/25</code> để đảm bảo tỷ lệ hoàn thiện thông tin vận hành đạt <code>100%</code> trước cổng Tollgate pha Define, đặc biệt rà soát các ô <code>When</code> và <code>Where</code> của dòng <code>Suppliers</code> và <code>Inputs</code>.</p>
+      <p><strong>3. Khóa chữ ký ranh giới với Sponsor &amp; Process Owner:</strong> Đóng khung rõ điểm <em>Trigger Start</em> (sự kiện kích hoạt bước 1) và <em>End Point</em> (đầu ra O bàn giao cho C) ngay phía dưới mục <code>P</code> để làm bằng chứng chống <em>Scope Creep</em> xuyên suốt toàn bộ dự án DMAIC.</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; TÌNH HUỐNG THỰC CHIẾN &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Cứu Nguy Dây Chuyền Đóng Gói Dược Phẩm Nhờ Đặc Tả USL/LSL &amp; Ma Trận 5&times;5 SIPOC</h2>
+    <div class="section-subheading">Tại sao một sơ đồ SIPOC thiếu giới hạn đặc tả và thiếu trục When/Where lại khiến dự án cải tiến giậm chân tại chỗ?</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Xưởng đóng vỉ dược phẩm tốn 135.000 USD/năm vì giao nhầm thời điểm và thiếu chuẩn đầu ra</h4>
+      <p><strong>Bối cảnh &amp; Khủng hoảng:</strong> Một nhà máy dược phẩm ghi nhận tỷ lệ lô đóng vỉ bị trả lại từ kho thành phẩm lên tới 9,4% do lỗi độ ẩm màng nhôm và sai lệch nhiệt độ hàn mép, kéo theo chi phí tái đóng gói và phạt giao trễ tăng vọt. Đội dự án ban đầu đã vẽ một bảng SIPOC 5 cột đơn sơ chỉ liệt kê chung chung &ldquo;Kho nguyên liệu &rarr; Màng nhôm &rarr; Đóng vỉ &rarr; Hộp thuốc &rarr; Khách hàng&rdquo; nên suốt 3 tuần không tìm được điểm tắc trách nhiệm giữa Kho, Sản xuất và QA.</p>
+      <p><strong>Đột phá từ SIPOC Đặc Tả + Ma Trận 5&times;5 (Dr. Harry):</strong> Master Black Belt yêu cầu dựng lại SIPOC theo lối <strong>Diễn dịch (C &rarr; O &rarr; P &rarr; I &rarr; S)</strong> gắn chặt giới hạn kỹ thuật đầu ra (lực bóc vỉ <code>LSL = 6,5 N</code>, <code>USL = 9,5 N</code>; độ kín khí đạt 100%) và khai sâu đủ 25 ô <strong>Who &ndash; What &ndash; When &ndash; Where &ndash; How</strong>. Ô <em>When &amp; Where</em> của dòng <strong>Suppliers/Inputs</strong> lập tức phơi bày sự thật: kho xuất cuộn màng nhôm sang phòng đệm xưởng đóng gói <strong>trước ca chạy 14 giờ</strong> ở khu vực không kiểm soát ẩm, khiến màng hút ẩm vượt chuẩn trước khi vào máy. Khi thiết lập lại quy tắc nạp màng đúng <em>When</em> (trước tối đa 30 phút) và đúng <em>Where</em> (tủ điều ẩm sát trạm 1), tỷ lệ lỗi vỉ rơi từ 9,4% xuống <strong>0,7%</strong>, ghi nhận <strong>135.000 USD Hard Savings/năm</strong> được CFO xác nhận trực tiếp trên sổ chi phí nguyên liệu phế phẩm và tăng ca.</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ SIPOC Hình Thức (5-Column Laundry List)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Chỉ liệt kê tên phòng ban và danh từ chung chung mà không khai báo giới hạn đặc tả <strong>USL/LSL</strong> hay kỳ vọng hiệu suất cho đầu ra O.</li>
+          <li>Nhồi nhét 20&ndash;30 bước tác nghiệp chi tiết vào cột P, làm mất hoàn toàn góc nhìn ranh giới vĩ mô của dự án.</li>
+          <li>Bỏ qua câu hỏi <em>When, Where, How</em> đối với Nhà cung cấp và Đầu vào, dẫn đến mù mờ về thời điểm và vị trí phát sinh biến thiên.</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Sơ Đồ SIPOC Kỷ Luật SSMI (Dr. Harry Standard)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Khóa chặt quy trình P ở 3&ndash;7 bước cốt lõi và mô tả kỹ lưỡng mọi đầu ra O bằng thông số <strong>USL, LSL</strong> và kỳ vọng khách hàng C.</li>
+          <li>Vận dụng rõ ràng hướng <strong>Diễn dịch</strong> (từ C ngược về S) hoặc <strong>Quy nạp</strong> (từ P sang O&ndash;C) tùy ngữ cảnh dự án.</li>
+          <li>Mở rộng Ma trận <strong>5&times;5 (SIPOC &times; Who/What/When/Where/How)</strong> để truy vết chính xác từng biến <em>Critical X</em> và trách nhiệm cung ứng.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định kiến trúc SIPOC, đặc tả USL/LSL, lập luận Diễn dịch/Quy nạp, Ma trận 5&times;5 và bài toán P&amp;L thực chiến</div>
+
+    <!-- CÂU 1 (Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Bản Chất 5 Yếu Tố SIPOC &amp; Đặc Tả Đầu Ra</span>
+      <div class="quiz-question">Câu 1: Theo Tiến sĩ Mikel J. Harry, cụm chữ viết tắt SIPOC đại diện cho 5 thành phần nào và yêu cầu bắt buộc nhất khi mô tả yếu tố Đầu ra (O) của quy trình là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-si01-1', 'Trap: Inventing wrong acronym definitions. SIPOC never stands for Strategy-Inventory-Plan-Order-Cost, and output specifications must be defined in measurable USL/LSL terms rather than general financial targets.', 'Bẫy sai nghĩa chữ viết tắt: SIPOC không đại diện cho Chiến lược hay Tồn kho, và đầu ra O không thể chỉ mô tả bằng mục tiêu doanh thu chung chung mà phải có giới hạn kỹ thuật đo lường được.')">A. Strategy, Inventory, Plan, Order, Cost; đồng thời đầu ra O chỉ cần mô tả ngắn gọn bằng tổng doanh thu kế hoạch năm của bộ phận kinh doanh</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-si01-1', 'Correct! Dr. Harry defines SIPOC as Suppliers, Inputs, Process, Outputs, and Customers, and insists that every Output must be thoroughly described via USL, LSL, and clear performance expectations.', 'Chính xác! Tiến sĩ Harry định nghĩa SIPOC là Nhà cung cấp, Đầu vào, Quy trình, Đầu ra, Khách hàng, và bắt buộc mô tả kỹ lưỡng Đầu ra O bằng giới hạn USL/LSL cùng kỳ vọng hiệu suất cụ thể.')">B. Suppliers, Inputs, Process, Outputs, Customers; đồng thời đầu ra O phải được đặc tả kỹ lưỡng bằng giới hạn USL, LSL và kỳ vọng hiệu suất</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-si01-1', 'Trap: Confusing SIPOC with an IT security or software architecture model. SIPOC is a universal process improvement boundary framework focused on measurable process outputs and customer expectations.', 'Bẫy nhầm với khung quản trị phần mềm: SIPOC là công cụ xác lập ranh giới quy trình tổng quát cho mọi ngành, không giới hạn ở hệ thống dữ liệu và đầu ra bắt buộc gắn chuẩn kỹ thuật USL/LSL.')">C. Systems, Interfaces, Protocols, Operations, Controls; đồng thời đầu ra O chỉ cần liệt kê tên tập tin báo cáo lưu trữ trên máy chủ công ty</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-si01-1', 'Trap: Missing the technical specification discipline. Listing only a product name without USL/LSL limits prevents teams from operationally defining a defect during the Measure phase.', 'Bẫy thiếu chuẩn hóa thông số đầu ra: Dù ghi đúng 5 chữ cái nhưng chỉ nêu tên sản phẩm mà bỏ qua USL/LSL và kỳ vọng hiệu suất sẽ khiến nhóm không thể định nghĩa thế nào là sản phẩm lỗi.')">D. Suppliers, Inputs, Process, Outputs, Customers; đồng thời đầu ra O chỉ nên ghi tên danh mục sản phẩm chung để tránh ràng buộc kỹ thuật sớm</button>
+      </div>
+      <div id="fb-si01-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Hai Lối Lập Luận Diễn Dịch (Deductive) &amp; Quy Nạp (Inductive)</span>
+      <div class="quiz-question">Câu 2: Tiến sĩ Mikel J. Harry phân biệt cách xây dựng sơ đồ SIPOC theo lối Diễn dịch (Deductive) và lối Quy nạp (Inductive) dựa trên trình tự xuất phát như thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-si01-2', 'Trap: Reversing Deductive and Inductive definitions. Deductive moves from General to Specific (starting from Customers down to Suppliers/Xs), whereas Inductive moves from Specific to General (starting at Process).', 'Bẫy đảo ngược định nghĩa: Diễn dịch luôn đi từ Tổng quát đến Cụ thể (từ Khách hàng ngược về biến X và Nhà cung cấp), còn Quy nạp mới xuất phát cụ thể từ Quy trình rồi mở rộng ra Đầu ra và Khách hàng.')">A. Diễn dịch đi từ cụ thể đến tổng quát bắt đầu tại Nhà cung cấp, còn Quy nạp đi từ tổng quát đến cụ thể bắt đầu từ nhu cầu Khách hàng cuối</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-si01-2', 'Trap: Artificial industry split. Both Deductive and Inductive SIPOC approaches apply equally to manufacturing and service environments depending on whether you start from Customer needs or an existing Process.', 'Bẫy phân chia sai theo ngành nghề: Cả hai lối Diễn dịch và Quy nạp đều áp dụng linh hoạt cho sản xuất lẫn dịch vụ, khác biệt nằm ở chiều tư duy từ Tổng quát đến Cụ thể hay ngược lại.')">B. Diễn dịch chỉ áp dụng cho dây chuyền sản xuất cơ khí có bản vẽ sẵn, còn Quy nạp chỉ dùng riêng cho các quy trình văn phòng hoặc chăm sóc khách hàng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-si01-2', 'Trap: Confusing Inductive reasoning with skipping Customer definition. Even when starting inductively at Process P, Dr. Harry explicitly moves next to Outputs and then Customers.', 'Bẫy hiểu nhầm Quy nạp là bỏ qua Khách hàng: Ngay cả khi khởi đầu theo lối Quy nạp tại bước Quy trình P, Tiến sĩ Harry vẫn yêu cầu xác định rõ Đầu ra O và cuối cùng là Khách hàng C.')">C. Diễn dịch bắt buộc thu thập đủ 5 cột từ Nhà cung cấp đến Khách hàng, còn Quy nạp chỉ dừng ở cột Quy trình và Đầu vào mà không cần xem Khách hàng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-si01-2', 'Correct! Dr. Harry teaches Deductive (General to Specific): Customers -> Outputs -> Process -> Inputs (Critical Xs) -> Suppliers; and Inductive (Specific to General): start with Process -> Outputs -> Customers.', 'Chính xác! Diễn dịch đi từ Tổng quát đến Cụ thể (Khách hàng &rarr; Đầu ra &rarr; Quy trình &rarr; Đầu vào X &rarr; Nhà cung cấp), còn Quy nạp đi từ Cụ thể đến Tổng quát (xác định Quy trình P trước &rarr; Đầu ra O &rarr; Khách hàng C).')">D. Diễn dịch đi từ tổng quát đến cụ thể (Khách hàng &rarr; Đầu ra &rarr; Quy trình &rarr; Đầu vào X &rarr; Nhà cung cấp), còn Quy nạp đi từ Quy trình &rarr; Đầu ra &rarr; Khách hàng</button>
+      </div>
+      <div id="fb-si01-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Kiểm Toán Độ Phủ Ma Trận 5&times;5 (SIPOC &times; 5W)</span>
+      <div class="quiz-question">Câu 3: Một nhóm Black Belt xây dựng Ma trận mở rộng 5&times;5 (5 dòng S-I-P-O-C đối chiếu 5 cột Who, What, When, Where, How) cho dây chuyền ép nhựa. Kiểm toán cho thấy nhóm đã điền đầy đủ 100% các cột Who, What, How cho cả 5 dòng, nhưng bỏ trống hoàn toàn 2 cột When và Where ở hai dòng Suppliers (S) và Inputs (I), còn các ô khác đã điền đủ. Tỷ lệ hoàn thiện Ma trận 5&times;5 hiện tại là bao nhiêu và lỗ hổng vận hành trực tiếp là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-si01-3', 'Correct! Total cells = 5 x 5 = 25. Missing cells = 2 columns (When, Where) x 2 rows (S, I) = 4 cells. Filled = 21/25 = 84%, leaving blind spots on when and where suppliers/inputs come online.', 'Chính xác! Tổng số ô là 5 x 5 = 25 ô; thiếu 2 cột (When, Where) trên 2 dòng (S, I) là 4 ô trống nên độ phủ đạt 21/25 = 84%, gây mù mờ thời điểm và vị trí nạp đầu vào cùng nhà cung cấp.')">A. Độ phủ đạt 84% (21/25 ô hoàn thiện) và nhóm đang để hổng hoàn toàn thông tin thời điểm kết nối cùng vị trí nạp nhà cung cấp và đầu vào</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-si01-3', 'Trap: Miscounting missing columns across all 5 rows instead of only 2 rows. Subtracting 10 cells gives 15/25 = 60%, which overstates the actual gap.', 'Bẫy tính nhầm số dòng bỏ trống: Chỉ 2 dòng S và I bị trống hai cột When và Where (tức 4 ô trống chứ không phải 10 ô), nên tỷ lệ 60% là sai phép đếm trên tổng 25 ô ma trận.')">B. Độ phủ đạt 60% (15/25 ô hoàn thiện) do tính cả hai cột When và Where bị thiếu xuyên suốt toàn bộ 5 dòng từ nhà cung cấp tới khách hàng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-si01-3', 'Trap: Confusing percentage of blank cells (4/25 = 16%) with completeness or dividing by 20 instead of 25 (16/20 = 80%).', 'Bẫy chia sai mẫu số tổng ô: Ma trận SIPOC mở rộng có 5 dòng nhân 5 cột bằng đúng 25 ô tiêu chuẩn, không phải 20 ô, nên tính ra 80% do bỏ sót dòng quy trình là sai phương pháp.')">C. Độ phủ đạt 80% (16/20 ô hoàn thiện) vì ma trận 5W chuẩn chỉ kiểm toán 4 dòng ngoại vi S-I-O-C và bỏ qua hoàn toàn dòng quy trình trung tâm P</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-si01-3', 'Trap: Under-counting blank cells by treating When/Where on two rows as only 2 cells (23/25 = 92%) instead of 2 x 2 = 4 distinct cells.', 'Bẫy đếm gộp 2 cột thành 1 ô: Hai cột When và Where bị trống trên cả hai dòng Suppliers và Inputs tạo thành 4 ô khuyết độc lập, không phải 2 ô, nên con số 92% là đánh giá quá lạc quan.')">D. Độ phủ đạt 92% (23/25 ô hoàn thiện) vì 2 cột When và Where trên cùng một cặp dòng cung ứng được tính gộp thành chỉ 2 ô thông tin khuyết</button>
+      </div>
+      <div id="fb-si01-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Ràng Buộc USL/LSL Đầu Ra &amp; Truy Vết Lỗi Từ Đầu Vào X</span>
+      <div class="quiz-question">Câu 4: Trên sơ đồ SIPOC của xưởng cắt laser, Đầu ra O được đặc tả chiều dài chi tiết có LSL = 99,5 mm và USL = 100,5 mm. Dữ liệu đo 500 chi tiết phát hiện 35 chi tiết nằm ngoài dải USL/LSL, trong đó 28 chi tiết lỗi bắt nguồn trực tiếp từ phôi đầu vào (Input X) của Nhà cung cấp B bị cong vênh vượt chuẩn. Tỷ lệ phế phẩm tổng của Đầu ra O và tỷ trọng lỗi do biến X từ Nhà cung cấp B lần lượt là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-si01-4', 'Trap: Dividing supplier defects by total output (28/500 = 5.6%) as the share of defects instead of dividing by total defects (28/35 = 80%).', 'Bẫy nhầm mẫu số tỷ trọng lỗi: Con số 28/500 = 5,6% là tỷ lệ lỗi của riêng Nhà cung cấp B trên tổng lô, không phải tỷ trọng đóng góp của họ trong tổng 35 chi tiết phế phẩm hiện có.')">A. Tỷ lệ phế phẩm tổng của đầu ra O là 7,0% trên tổng lô đo và tỷ trọng đóng góp lỗi từ đầu vào X của Nhà cung cấp B chỉ chiếm đúng 5,6%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-si01-4', 'Trap: Counting only supplier-caused defects (28/500 = 5.6%) as total Output defect rate while ignoring the remaining 7 internal process defects.', 'Bẫy bỏ sót lỗi nội bộ quy trình: Tổng số chi tiết ngoài dải USL/LSL của Đầu ra O là 35/500 = 7,0%, không thể chỉ lấy 28 chi tiết do phôi đầu vào để báo cáo tỷ lệ lỗi tổng.')">B. Tỷ lệ phế phẩm tổng của đầu ra O là 5,6% trên tổng lô đo và tỷ trọng đóng góp lỗi từ đầu vào X của Nhà cung cấp B chiếm tới mức 85,0%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-si01-4', 'Correct! Total Output defect rate = 35 / 500 = 7.0%. Share of defects driven by Supplier B input X = 28 / 35 = 80.0%, proving why SIPOC must bind Input X specs to Output USL/LSL.', 'Chính xác! Tỷ lệ lỗi tổng đầu ra O = 35/500 = 7,0%, và tỷ trọng do phôi đầu vào X của Nhà cung cấp B = 28/35 = 80,0%, chứng minh sức mạnh truy vết trực tiếp từ O về I và S trên SIPOC.')">C. Tỷ lệ phế phẩm tổng của đầu ra O là 7,0% trên tổng lô đo và tỷ trọng đóng góp lỗi từ đầu vào X của Nhà cung cấp B chiếm đúng mức 80,0%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-si01-4', 'Trap: Subtracting supplier defects from total defects (7/500 = 1.4% and 7/35 = 20%) and inverting the attribution between internal process and supplier.', 'Bẫy đảo ngược tỷ trọng nội bộ và nhà cung cấp: Tỷ lệ 20,0% (7/35) là phần lỗi phát sinh nội tại trong công đoạn cắt, không phải tỷ trọng lỗi đến từ đầu vào phôi cong của Nhà cung cấp B.')">D. Tỷ lệ phế phẩm tổng của đầu ra O là 1,4% trên tổng lô đo và tỷ trọng đóng góp lỗi từ đầu vào X của Nhà cung cấp B chỉ ở mức 20,0%</button>
+      </div>
+      <div id="fb-si01-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Quy Đổi P&amp;L Hard Savings Từ Xử Lý Lỗ Hổng When/Where Của SIPOC</span>
+      <div class="quiz-question">Câu 5: Nhờ bổ sung cột When và Where trong Ma trận 5&times;5 SIPOC, nhà máy điện tử phát hiện nhà cung cấp bảng mạch giao hàng trễ cửa sổ nạp trạm 1 bình quân 15 lần/tháng, mỗi lần làm dừng chuyền phát sinh chi phí nhân công tăng ca và giao gấp trực tiếp 450 USD. Khi chuẩn hóa lịch nạp đúng When/Where giúp cắt giảm 80% số lần dừng chuyền (tức giảm 12 lần/tháng), mức Hard Savings quy đổi năm là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-si01-5', 'Trap: Calculating 100% elimination (15 x 450 x 12 = 81,000 USD) instead of the actual verified 80% reduction (12 events/month).', 'Bẫy tính lạc quan 100% loại bỏ hoàn toàn: Dự án chỉ giảm 80% (tức 12 lần/tháng chứ không phải toàn bộ 15 lần), nên con số 81.000 USD đã thổi phồng thêm 16.200 USD vượt thực tế kiểm toán.')">A. Tiết kiệm cứng đạt 81.000 USD mỗi năm dựa trên việc loại bỏ toàn bộ 15 lần dừng chuyền phát sinh chi phí trực tiếp mỗi tháng trong 12 tháng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-si01-5', 'Trap: Reporting monthly savings (12 x 450 = 5,400 USD) or quarterly savings (16,200 USD) instead of annualized 12-month Hard Savings.', 'Bẫy nhầm chu kỳ quy đổi tài chính: Con số 16.200 USD chỉ tương ứng mức tiết kiệm của 1 quý (3 tháng) hoặc phần chi phí 20% lỗi còn sót lại cả năm, không phải Hard Savings 12 tháng của dự án.')">B. Tiết kiệm cứng đạt 16.200 USD mỗi năm do chỉ tính khoản chi phí còn dư lại của 3 lần dừng chuyền mỗi tháng sau cải tiến lịch giao hàng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-si01-5', 'Trap: Misapplying 60% instead of 80% (9 x 450 x 12 = 48,600 USD), understating verified P&amp;L impact by 25%.', 'Bẫy bấm nhầm hệ số cắt giảm: Lấy 9 lần/tháng (tức 60%) nhân 450 USD nhân 12 tháng ra 48.600 USD đã làm thiếu 3 lần dừng chuyền tiết kiệm thật mỗi tháng so với tỷ lệ 80% đã xác nhận.')">C. Tiết kiệm cứng đạt 48.600 USD mỗi năm do chỉ tính mức cắt giảm tương đương 9 lần dừng chuyền mỗi tháng với đơn giá chi phí trực tiếp 450 USD</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-si01-5', 'Correct! Reduced stoppages = 15 x 80% = 12/month. Monthly Hard Savings = 12 x 450 = 5,400 USD. Annualized Hard Savings = 5,400 x 12 = 64,800 USD/year verified on overtime and expedite invoices.', 'Chính xác! Số lần giảm = 15 x 80% = 12 lần/tháng; tiết kiệm cứng mỗi tháng = 12 x 450 = 5.400 USD; quy đổi 12 tháng đạt 64.800 USD/năm kiểm toán trực tiếp trên hóa đơn tăng ca và giao gấp.')">D. Tiết kiệm cứng đạt 64.800 USD mỗi năm vì cắt giảm 12 lần dừng chuyền mỗi tháng nhân chi phí trực tiếp 450 USD trong trọn vẹn 12 tháng</button>
+      </div>
+      <div id="fb-si01-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Chống Phình Phạm Vi (Scope Creep) Trong Cột Process Của SIPOC</span>
+      <div class="quiz-question">Câu 6: Trong buổi họp khởi động pha Define, nhóm Green Belt vẽ cột Process (P) của SIPOC phình ra tới 28 bước tác nghiệp vi mô kéo dài từ khâu đàm phán mua hàng đến bảo hành sau bán hàng, nhưng lại để trống hoàn toàn các giới hạn USL/LSL của Đầu ra O. Master Black Belt cần chấn chỉnh theo chuẩn SSMI như thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-si01-6', 'Correct! SIPOC is a high-level scope-setting diagram (3 to 7 core steps in P) with crisp start/end boundaries and explicit Output specs (USL/LSL); micro-steps belong in the detailed Process Map later.', 'Chính xác! Cột P của SIPOC phải cô đọng ở 3&ndash;7 bước vĩ mô để khóa ranh giới dự án, bắt buộc bổ sung giới hạn USL/LSL cho Đầu ra O, còn 28 bước vi mô sẽ tách sang Bản đồ quy trình chi tiết.')">A. Rút gọn cột P về đúng 3 đến 7 bước vĩ mô với điểm đầu cuối rõ ràng, bổ sung ngay USL/LSL cho Đầu ra O rồi mới vẽ bản đồ chi tiết sau</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-si01-6', 'Trap: Confusing SIPOC with a detailed Flowchart. Keeping 28 micro-steps inside SIPOC causes immediate scope creep and buries the project boundary in operational noise.', 'Bẫy nhầm SIPOC với lưu đồ vi mô: Giữ nguyên 28 bước trải dài từ mua hàng tới bảo hành sẽ kéo phình phạm vi dự án khiến nhóm kiệt sức và không bao giờ chốt nổi ranh giới ở cổng Define.')">B. Giữ nguyên toàn bộ 28 bước chi tiết trong cột P để tránh bỏ sót bất kỳ bộ phận nào, đồng thời lùi việc xác định USL/LSL sang tận pha Control</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-si01-6', 'Trap: Removing Suppliers and Customers breaks the core purpose of SIPOC. Without S and C, the team loses visibility into external input variation and customer CTQ expectations.', 'Bẫy xóa nhầm bản chất công cụ: Cắt bỏ cột Nhà cung cấp S và Khách hàng C sẽ biến SIPOC thành danh sách thao tác nội bộ mù mờ, đánh mất hoàn toàn liên kết với đầu vào X và kỳ vọng khách hàng.')">C. Xóa bỏ hẳn hai cột Nhà cung cấp S và Khách hàng C khỏi bảng SIPOC nhằm thu gọn kích thước trang giấy và tập trung viết tiếp đủ 28 bước nhỏ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-si01-6', 'Trap: Outsourcing boundary definition to external vendors or IT removes Champion/Team accountability for owning project scope and output requirements.', 'Bẫy đẩy trách nhiệm ra bên ngoài: Ranh giới dự án và giới hạn USL/LSL phải do đội dự án cùng Champion chốt theo tiếng nói khách hàng, không thể giao phó cho bộ phận CNTT tự quy định thay.')">D. Chuyển toàn bộ bảng 28 bước sang phòng CNTT để tự động số hóa thành quy trình chuẩn, sau đó mặc định lấy dữ liệu trung bình lịch sử làm USL/LSL</button>
+      </div>
+      <div id="fb-si01-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Tranh Luận Giữa Khởi Đầu Diễn Dịch Và Quy Nạp Khi Khủng Hoảng Khách Hàng</span>
+      <div class="quiz-question">Câu 7: Khách hàng lớn nhất của công ty vừa cảnh báo sẽ cắt hợp đồng vì tỷ lệ giao hàng đúng hẹn và sai lỗi bao bì vượt ngưỡng cam kết. Tuy nhiên, Trưởng xưởng khăng khăng chỉ muốn bắt đầu SIPOC bằng cách liệt kê danh sách máy móc và nhà cung cấp hiện hữu trước rồi mới hỏi khách hàng sau. Master Black Belt nên điều phối hướng lập luận nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-si01-7', 'Trap: Inside-out bias during a customer crisis. Starting from existing machines and vendor lists risks optimizing internal metrics that ignore the specific CTQs triggering contract cancellation.', 'Bẫy tư duy từ trong ra ngoài: Khi khách hàng sắp cắt hợp đồng, nếu chỉ nhìn vào máy móc và nhà cung cấp sẵn có trước, đội dự án rất dễ tối ưu nhầm chỉ tiêu nội bộ mà bỏ lỡ đúng nỗi đau của khách hàng.')">A. Đồng ý xuất phát từ danh sách máy móc và nhà cung cấp hiện hữu trước để giữ nhịp sản xuất ổn định, rồi mới khảo sát khách hàng vào cuối dự án</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-si01-7', 'Trap: Skipping SIPOC completely under urgency removes scope discipline and leads to chaotic trial-and-error firefighting across disconnected departments.', 'Bẫy bỏ công cụ vì áp lực tiến độ: Ngưng lập SIPOC để nhảy thẳng vào chữa cháy từng lỗi rời rạc sẽ khiến các phòng ban tiếp tục đổ lỗi vòng quanh mà không khóa được biến X gốc gây mất khách hàng.')">B. Tạm hủy việc lập sơ đồ SIPOC vì tình huống đang khẩn cấp, thay vào đó yêu cầu xưởng lập tức tăng ca kiểm tra ngoại quan 100% cho mọi lô hàng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-si01-7', 'Correct! In a customer-driven crisis, Deductive reasoning (General to Specific: Customers -> Outputs with exact SLA/USL -> Process -> Critical Inputs X -> Suppliers) ensures every downstream action targets customer retention.', 'Chính xác! Khi đối mặt khủng hoảng khách hàng, lối Diễn dịch (C &rarr; O kèm chuẩn giao hẹn/bao bì &rarr; P &rarr; I &rarr; S) buộc toàn đội bám sát đúng nhu cầu sống còn của khách hàng trước khi truy tìm biến X gốc.')">C. Dẫn dắt đội dùng lối Diễn dịch đi từ Khách hàng C và đặc tả Đầu ra O đang bị khiếu nại trước, rồi mới lần ngược về Quy trình P, Đầu vào X và S</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-si01-7', 'Trap: Separating Customer specs from Process mapping into two isolated teams recreates departmental silos and breaks the unified end-to-end SIPOC linkage.', 'Bẫy chia cắt silo nội bộ: Tách nhóm kinh doanh tự làm mục C-O còn nhóm xưởng tự làm mục S-I-P mà không khớp nối sẽ tạo ra hai bản đồ rời rạc, làm trầm trọng thêm đứt gãy thông tin.')">D. Chia đôi dự án để phòng Kinh doanh tự viết cột C-O độc lập còn xưởng tự lập cột S-I-P riêng biệt nhằm tiết kiệm thời gian họp liên phòng ban</button>
+      </div>
+      <div id="fb-si01-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Xung Đột Thẩm Quyền Khi Điền Cột When/Where Cho Nhà Cung Cấp</span>
+      <div class="quiz-question">Câu 8: Khi triển khai Ma trận 5&times;5 SIPOC, Trưởng phòng Mua hàng phản đối việc ghi rõ các ô &ldquo;Khi nào (When)&rdquo;, &ldquo;Ở đâu (Where)&rdquo; và &ldquo;Như thế nào (How)&rdquo; cho Nhà cung cấp và Đầu vào, cho rằng Nhà cung cấp là đối tác bên ngoài nên nằm ngoài quyền kiểm soát của đội Six Sigma. Cách xử lý chuẩn mực của Master Black Belt là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-si01-8', 'Trap: Leaving supplier timing and location unspecified hides major upstream X variation (late arrival, wrong staging point) that directly degrades Output Y.', 'Bẫy bỏ trống biến đầu vào ngoại vi: Xóa bỏ 3 cột When/Where/How của Nhà cung cấp để giữ hòa khí sẽ làm mù hoàn toàn các sai lệch về thời điểm và điều kiện giao nhận vốn đang gây lỗi trực tiếp.')">A. Nhượng bộ gạch bỏ 3 cột When, Where và How ở hai dòng Nhà cung cấp và Đầu vào để giữ sự đồng thuận với phòng Mua hàng trong pha Define</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-si01-8', 'Correct! Dr. Harry specifically asks When, Where, and How suppliers and inputs must be brought online relative to the process; documenting these facts exposes interface gaps and enables SLA alignment with Procurement.', 'Chính xác! Tiến sĩ Harry chỉ rõ cần khai báo Khi nào, Ở đâu và Như thế nào nhà cung cấp cùng đầu vào được đưa vào quy trình; minh bạch hóa điểm giao thoa này giúp phối hợp Mua hàng siết chặt SLA đầu vào.')">B. Giải thích rằng ghi rõ When/Where/How không phải để chỉ đạo nội bộ nhà cung cấp mà để minh bạch giao diện nạp đầu vào X và chuẩn hóa SLA phối hợp</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-si01-8', 'Trap: Bypassing Procurement to unilaterally terminate vendor contracts violates corporate governance and destroys cross-functional Sponsor trust before data proves root cause.', 'Bẫy vượt quyền quản trị: Đơn phương đề xuất cắt hợp đồng nhà cung cấp mà không qua phòng Mua hàng và chưa có bằng chứng thống kê ở pha Analyze sẽ kích hoạt khủng hoảng chính trị và đứt chuỗi cung ứng.')">C. Bỏ qua ý kiến phòng Mua hàng và lập tức gửi kiến nghị trực tiếp lên CEO yêu cầu thay thế toàn bộ nhà cung cấp hiện tại ngay trong tuần đầu Define</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-si01-8', 'Trap: Narrowing Suppliers exclusively to internal departments blinds the team to external raw-material and third-party logistics defects that often drive the majority of COPQ.', 'Bẫy tự thu hẹp phạm vi nhà cung cấp: Chỉ cho phép ghi nhà cung cấp nội bộ trong cột S sẽ loại trừ vô lý các nguồn cung nguyên liệu bên ngoài vốn thường chiếm phần lớn biến động chất lượng đầu vào.')">D. Quy ước lại rằng cột S trên sơ đồ SIPOC chỉ được ghi nhận các phòng ban nội bộ trong công ty và loại toàn bộ nhà cung cấp bên ngoài khỏi phạm vi</button>
+      </div>
+      <div id="fb-si01-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Tinh Hoa Sơ Đồ SIPOC (Phần A)</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem phân tích chuẩn Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">SIPOC viết tắt cho 5 trụ cột nào?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>S</strong>uppliers (Nhà cung cấp) &bull; <strong>I</strong>nputs (Đầu vào &ndash; Critical X) &bull; <strong>P</strong>rocess (Quy trình trọng tâm) &bull; <strong>O</strong>utputs (Đầu ra) &bull; <strong>C</strong>ustomers (Khách hàng nhận đầu ra).</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Yêu cầu bắt buộc khi mô tả Đầu ra (O)?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Không ghi danh từ chung chung! Phải mô tả kỹ lưỡng bằng yêu cầu định lượng: <strong>Giới hạn đặc tả trên (USL), Giới hạn đặc tả dưới (LSL)</strong> và các kỳ vọng hiệu suất (Performance Expectations).</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Lập luận Diễn dịch (Deductive) trong SIPOC?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Đi từ <strong>Tổng quát đến Cụ thể</strong>: Bắt đầu từ Khách hàng (C) &rarr; Đầu ra (O) đáp ứng nhu cầu &rarr; Quy trình (P) &rarr; Đầu vào Critical X (I) cho từng bước &rarr; Nhà cung cấp (S).</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Lập luận Quy nạp (Inductive) trong SIPOC?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Đi từ <strong>Cụ thể đến Tổng quát</strong>: Bắt đầu ngay bằng việc xác định Quy trình trọng tâm (P: bước 1 &rarr; 2 &rarr; 3), sau đó đặc tả Đầu ra (O) rồi xác định Khách hàng (C) cùng Đầu vào/Nhà cung cấp.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Ma trận mở rộng 5&times;5 của Dr. Harry là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Ma trận hóa 5 dòng <strong>S-I-P-O-C</strong> với 5 cột câu hỏi <strong>Who, What, When, Where, How</strong> (ví dụ: Nhà cung cấp nào phải vào tuyến khi nào, tại đâu và bằng cách nào?) để đào sâu chi tiết vận hành.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước kích hoạt Sơ đồ SIPOC đặc tả USL/LSL và Ma trận 5&times;5 ngay tại dự án DMAIC</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1: Khóa Ranh Giới Quy Trình P (3&ndash;7 Bước) &amp; Chốt Chiều Tư Duy:</strong> Chọn 1 dự án đang khởi động ở pha Define, thống nhất với Sponsor xem nên bắt đầu Diễn dịch (từ Khách hàng C) hay Quy nạp (từ Quy trình P), đồng thời ghi rõ điểm bắt đầu và điểm kết thúc của cột P để chặn <em>Scope Creep</em>.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2: Bổ Sung Cột Đặc Tả Kỹ Thuật USL / LSL Cho Toàn Bộ Đầu Ra O:</strong> Rà soát từng đầu ra trên bảng SIPOC; bất kỳ đầu ra nào chưa có giới hạn đặc tả trên/dưới hoặc cam kết SLA định lượng phải tổ chức phiên chốt thông số trực tiếp với Khách hàng nội bộ/bên ngoài ngay trong tuần.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3: Hoàn Thiện Ma Trận 5&times;5 (Who / What / When / Where / How) Cho Dòng S &amp; I:</strong> Điền đủ 25 ô ma trận (đặc biệt xoáy sâu 2 cột <em>When</em> và <em>Where</em> của Nhà cung cấp và Đầu vào X), định lượng chi phí dừng chờ hoặc phế phẩm tại các điểm lệch giao diện để đưa vào báo cáo P&amp;L gửi CFO.</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 03: Dự Án Cứ Làm Đi (JDIT) So Với Các Vấn Đề Nan Giải (Problematic) — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 940px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.94rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 14px 16px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 18px 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+  }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.08rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.92rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) {
+    background: #f1f5f9;
+    border-color: var(--emerald);
+    color: var(--wood-dark);
+  }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard {
+    height: 220px;
+    perspective: 1000px;
+    cursor: pointer;
+  }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.12rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.94rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Problem Solving &bull; Categorization &bull; Lesson 03</div>
+    <h1 class="hero-title">BÀI 03: DỰ ÁN CỨ LÀM ĐI (JDIT) SO VỚI CÁC VẤN ĐỀ NAN GIẢI (PROBLEMATIC)</h1>
+    <div class="hero-title-en">03. JDIT Versus Problematic Problems</div>
+    <p class="hero-desc">Nắm vững bộ lọc phân luồng dự án giữa JDIT (Just-Do-It / Quick Wins) và các phương pháp giải quyết vấn đề nan giải (AIC, DMAIC, ICOV/RDMAICSI) theo chuẩn SSMI: biết khi nào không cần dùng phương pháp luận để tiết kiệm chi phí và tôn trọng con người, đồng thời tránh cái bẫy lệ thuộc vào Quick Wins khiến doanh nghiệp đánh mất Cải tiến Đột phá.</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 &bull; TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Phân Luồng Dự Án JDIT vs. Cải Tiến Đột Phá</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Phổ Phương pháp Giải quyết Vấn đề SSMI:</strong> Trong mô hình ICOV của <strong>RDMAICSI</strong>, phần cốt lõi giải quyết vấn đề là <strong>DMAIC</strong>; khi bước Define &amp; Measure đã rõ ràng hoặc hoàn tất trước đó, ta chỉ cần chạy <strong>AIC</strong>; còn khi <strong>giải pháp đã hiển nhiên</strong>, không cần sử dụng bất kỳ phương pháp luận giải quyết vấn đề nào &mdash; Dr. Mikel J. Harry gọi đó là dự án <strong>JDIT (Just-Do-It)</strong> hay <em>Quick Wins</em>.</li>
+        <li><strong>Bộ 8 Tiêu chí Cứng Của JDIT (Phải Thỏa Mãn ĐỒNG THỜI):</strong> Giải pháp hiển nhiên; Nguyên nhân gốc đã rõ; Chi tiêu vốn tối thiểu/bằng 0; Thời gian ngắn (vài giờ, <strong>luôn dưới 1 tuần kể cả lập kế hoạch</strong>); Rủi ro bằng 0/rất thấp; Không tác động xấu đến ai (có lợi cho mọi người); Phạm vi hẹp trong tầm kiểm soát trực tiếp (<em>line-of-sight</em> tại 1 máy trạm/1 phòng ban); Được mọi bên đồng thuận và có sẵn thẩm quyền (hoặc xin duyệt trong ~1 ngày).</li>
+        <li><strong>Tinh thần Thực dụng &amp; Gắn kết Triết lý Lean:</strong> Không cần hành chính hóa một bảng kiểm dài dòng cho từng JDIT &mdash; các tiêu chí tồn tại để nuôi dưỡng tư duy <strong>cân nhắc đến người khác, rủi ro tối thiểu và gần như không cam kết tài chính</strong>. JDIT thể hiện trực tiếp nguyên lý <strong>Tôn trọng con người (Respect for People)</strong> và <strong>Giảm chi phí</strong> (không lãng phí thời gian chạy AIC/DMAIC khi không cần thiết).</li>
+        <li><strong>Cảnh báo Chiến lược Sống còn về Quick Wins:</strong> Dự án JDIT có <strong>rất ít tác động lên bức tranh tài chính tổng thể</strong>. Muốn đạt <strong>Cải tiến Đột phá (Breakthrough Improvement)</strong>, bắt buộc phải dùng phương pháp giải quyết vấn đề nan giải (<strong>AIC, DMAIC hoặc ICOV/RDMAICSI</strong>) tùy độ sâu và phạm vi.</li>
+        <li><strong>Nguyên tắc Danh mục Cân bằng:</strong> Biến Quick Wins thành <strong>một phần</strong> trong chiến lược để lôi cuốn nhân viên tham gia và tạo thành công sớm, nhưng <strong>tuyệt đối không dựa vào Quick Wins như chiến lược duy nhất</strong>.</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight)</div>
+      <p class="pro-tip-desc">Cẩn thận hai thái cực phá hủy chương trình Six Sigma: (1) <strong>Bệnh hình thức quan liêu</strong> &mdash; ép một việc vặt hiển nhiên làm mất 3 tiếng phải lập Charter, chạy DMAIC 3 tháng khiến nhân viên chán ghét; và (2) <strong>Ảo tưởng Quick Wins</strong> &mdash; khoe thành tích hoàn thành 80 dự án JDIT nhưng báo cáo kết quả kinh doanh P&amp;L gần như đứng yên. Hãy dùng JDIT để tạo động lực hiện trường và dành 80% năng lực Black Belt cho các vấn đề nan giải tạo ra hàng trăm nghìn USD Hard Savings!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">Ba Cấp Độ Phân Luồng Thực Thi Trong Hệ Sinh Thái SSMI</h3>
+    <div class="grid-3">
+      <div class="trait-card">
+        <span class="trait-badge">TRACK 1 &bull; JDIT / QUICK WIN</span>
+        <h4 class="trait-title">Cứ Làm Đi (&lt; 1 Tuần)</h4>
+        <p class="trait-desc">Nguyên nhân &amp; giải pháp đã rõ, rủi ro bằng 0, CapEx ~0, phạm vi 1 khu vực trực tiếp. Thực thi ngay không cần chạy quy trình thống kê.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">TRACK 2 &bull; AIC</span>
+        <h4 class="trait-title">Phân Tích &ndash; Cải Tiến &ndash; Kiểm Soát</h4>
+        <p class="trait-desc">Vấn đề nan giải chưa rõ nguyên nhân gốc nhưng bước Define &amp; Measure đã minh bạch, dữ liệu đo lường nền đã được xác thực đầy đủ.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">TRACK 3 &bull; DMAIC / RDMAICSI</span>
+        <h4 class="trait-title">Cải Tiến Đột Phá Toàn Diện</h4>
+        <p class="trait-desc">Vấn đề mãn tính phức tạp, liên phòng ban, tác động P&amp;L lớn, chưa rõ nguyên nhân lẫn giải pháp &mdash; đòi hỏi kỷ luật kiểm soát cổng Tollgate đầy đủ.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: CORE FRAMEWORKS, INLINE SVG & GOVERNANCE MATRIX -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; SƠ ĐỒ PHÂN LUỒNG QUYẾT ĐỊNH &amp; BẢNG 8 TIÊU CHÍ JDIT</span>
+    <h2 class="section-heading">Cây Quyết Định Phân Luồng Vấn Đề: JDIT vs. AIC vs. DMAIC / ICOV</h2>
+    <div class="section-subheading">SSMI Problem-Solving Triage Flowchart &amp; 8-Point JDIT Eligibility Gate</div>
+
+    <p>Trước khi phân bổ chuyên gia Belt hay mở hồ sơ dự án, Champion và Master Black Belt cần đưa mọi đề xuất cải tiến đi qua 3 cổng sàng lọc nhanh dưới đây để chọn đúng công cụ tương xứng với độ sâu và phạm vi vấn đề:</p>
+
+    <!-- CUSTOM INLINE SVG: JDIT VS PROBLEMATIC TRIAGE FLOWCHART -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Lưu Đồ Phân Luồng Quản Trị SSMI: Sàng Lọc JDIT (Quick Wins) &rarr; AIC &rarr; DMAIC / ICOV (RDMAICSI)
+      </div>
+      <svg viewBox="0 0 980 325" width="100%" style="min-width:720px; display:block; margin:0 auto;" role="img" aria-label="Triage Flowchart Comparing JDIT Quick Wins with AIC, DMAIC, and ICOV RDMAICSI">
+        <defs>
+          <marker id="arr-jd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#6ee7b7"/>
+          </marker>
+          <marker id="arr-jdy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+          </marker>
+        </defs>
+
+        <!-- Start Box -->
+        <rect x="16" y="114" width="150" height="84" rx="10" fill="#082f49" stroke="#38bdf8" stroke-width="1.8"/>
+        <text x="91" y="146" fill="#fef08a" font-size="11" font-weight="800" text-anchor="middle">ĐẦU VÀO VẤN ĐỀ</text>
+        <text x="91" y="166" fill="#e0f2fe" font-size="10" text-anchor="middle">Đề xuất cải tiến /</text>
+        <text x="91" y="182" fill="#e0f2fe" font-size="10" text-anchor="middle">Khuyết tật quy trình</text>
+
+        <line x1="166" y1="156" x2="210" y2="156" stroke="#6ee7b7" stroke-width="2" marker-end="url(#arr-jd)"/>
+
+        <!-- Gate 1 -->
+        <rect x="216" y="88" width="236" height="136" rx="12" fill="#065f46" stroke="#fbbf24" stroke-width="2"/>
+        <text x="334" y="112" fill="#fef08a" font-size="11.5" font-weight="800" text-anchor="middle">CỔNG 1: SÀNG LỌC 8 TIÊU CHÍ JDIT</text>
+        <text x="334" y="134" fill="#ffffff" font-size="10" text-anchor="middle">&bull; Nguyên nhân gốc &amp; giải pháp hiển nhiên?</text>
+        <text x="334" y="152" fill="#ffffff" font-size="10" text-anchor="middle">&bull; CapEx ~0, thời gian &lt; 1 tuần, rủi ro ~0?</text>
+        <text x="334" y="170" fill="#ffffff" font-size="10" text-anchor="middle">&bull; Phạm vi 1 trạm/phòng ban, lợi mọi bên?</text>
+        <text x="334" y="188" fill="#ffffff" font-size="10" text-anchor="middle">&bull; Đồng thuận 100% &amp; duyệt &le; 1 ngày?</text>
+        <text x="334" y="210" fill="#6ee7b7" font-size="9.5" font-weight="700" text-anchor="middle">(Phải đạt TẤT CẢ tiêu chí)</text>
+
+        <!-- Branch YES -> JDIT (Top Right) -->
+        <path d="M 334 88 L 334 48 L 516 48" fill="none" stroke="#6ee7b7" stroke-width="2.2" marker-end="url(#arr-jd)"/>
+        <rect x="366" y="34" width="112" height="22" rx="4" fill="#059669"/>
+        <text x="422" y="49" fill="#ffffff" font-size="9.8" font-weight="800" text-anchor="middle">ĐẠT TẤT CẢ (YES)</text>
+
+        <rect x="522" y="18" width="440" height="72" rx="10" fill="#022c22" stroke="#10b981" stroke-width="2"/>
+        <text x="742" y="42" fill="#6ee7b7" font-size="12" font-weight="800" text-anchor="middle">JDIT (JUST-DO-IT) / QUICK WIN &mdash; KHÔNG CẦN PHƯƠNG PHÁP LUẬN</text>
+        <text x="742" y="61" fill="#ffffff" font-size="10.2" text-anchor="middle">Thực thi ngay trong vài giờ &ndash; dưới 1 tuần &bull; Tôn trọng con người &amp; Giảm chi phí</text>
+        <text x="742" y="79" fill="#fde68a" font-size="9.8" text-anchor="middle">Tạo thành công sớm &amp; gắn kết nhân sự &bull; Lưu ý: Ít tác động bức tranh P&amp;L lớn</text>
+
+        <!-- Branch NO -> Problematic Gate 2 -->
+        <line x1="452" y1="184" x2="514" y2="184" stroke="#fbbf24" stroke-width="2.2" marker-end="url(#arr-jdy)"/>
+        <rect x="456" y="154" width="54" height="20" rx="4" fill="#b45309"/>
+        <text x="483" y="168" fill="#ffffff" font-size="9.5" font-weight="800" text-anchor="middle">KHÔNG</text>
+
+        <!-- Gate 2 -->
+        <rect x="520" y="128" width="194" height="114" rx="10" fill="#065f46" stroke="#34d399" stroke-width="1.6"/>
+        <text x="617" y="152" fill="#fef08a" font-size="11" font-weight="800" text-anchor="middle">CỔNG 2: VẤN ĐỀ NAN GIẢI</text>
+        <text x="617" y="174" fill="#ffffff" font-size="10" text-anchor="middle">Bước Define &amp; Measure</text>
+        <text x="617" y="192" fill="#ffffff" font-size="10" text-anchor="middle">đã được xác định, đo đạc</text>
+        <text x="617" y="210" fill="#ffffff" font-size="10" text-anchor="middle">hay hiển nhiên chưa?</text>
+        <text x="617" y="230" fill="#a7f3d0" font-size="9.5" font-weight="700" text-anchor="middle">(Problematic Problem)</text>
+
+        <!-- Gate 2 YES -> AIC -->
+        <path d="M 714 156 L 760 156" fill="none" stroke="#6ee7b7" stroke-width="2" marker-end="url(#arr-jd)"/>
+        <rect x="766" y="114" width="196" height="78" rx="10" fill="#022c22" stroke="#34d399" stroke-width="1.8"/>
+        <text x="864" y="138" fill="#fef08a" font-size="11.5" font-weight="800" text-anchor="middle">CÓ &rarr; CHẠY MÔ HÌNH AIC</text>
+        <text x="864" y="157" fill="#d1fae5" font-size="9.8" text-anchor="middle">Analyze &rarr; Improve &rarr; Control</text>
+        <text x="864" y="175" fill="#a7f3d0" font-size="9.5" text-anchor="middle">Rút ngắn thời gian khi D &amp; M đã rõ</text>
+
+        <!-- Gate 2 NO -> DMAIC / RDMAICSI -->
+        <path d="M 714 216 L 740 216 L 740 258 L 760 258" fill="none" stroke="#fbbf24" stroke-width="2.2" marker-end="url(#arr-jdy)"/>
+        <rect x="766" y="206" width="196" height="102" rx="10" fill="#022c22" stroke="#fbbf24" stroke-width="2.2"/>
+        <text x="864" y="229" fill="#fbbf24" font-size="11.5" font-weight="800" text-anchor="middle">CHƯA &rarr; DMAIC / ICOV</text>
+        <text x="864" y="248" fill="#ffffff" font-size="10" font-weight="700" text-anchor="middle">DMAIC hoặc RDMAICSI</text>
+        <text x="864" y="266" fill="#d1fae5" font-size="9.6" text-anchor="middle">Phụ thuộc độ sâu &amp; phạm vi</text>
+        <text x="864" y="284" fill="#6ee7b7" font-size="9.8" font-weight="800" text-anchor="middle">ĐỘNG CƠ BREAKTHROUGH</text>
+        <text x="864" y="299" fill="#fef08a" font-size="9.2" text-anchor="middle">Tạo đột phá Hard Savings P&amp;L</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng Kiểm Định 8 Tiêu Chí Bắt Buộc Của Dự Án JDIT (Quick Wins)</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>STT &amp; Tiêu Chí JDIT<br><em>Mandatory Criterion</em></th>
+            <th>Ngưỡng Tiêu Chuẩn SSMI<br><em>Strict Qualifying Threshold</em></th>
+            <th>Dấu Hiệu Vi Phạm &rarr; Chuyển Sang AIC / DMAIC<br><em>Disqualification Trigger</em></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. Giải pháp hiển nhiên</strong><br><em>Obvious Solution</em></td>
+            <td>Cách khắc phục rõ ràng tức thì, không cần thử nghiệm giả thuyết hay DOE để tìm phương án.</td>
+            <td>Nhóm tranh luận nhiều phương án trái chiều hoặc không chắc giải pháp nào tối ưu.</td>
+          </tr>
+          <tr>
+            <td><strong>2. Biết rõ nguyên nhân gốc</strong><br><em>Root/Primary Cause Known</em></td>
+            <td>Nguyên nhân gốc hoặc nguyên nhân chính đã được khẳng định chắc chắn bằng thực tế hiển nhiên.</td>
+            <td>Mới chỉ phỏng đoán cảm tính về nguyên nhân hoặc vấn đề tái phát sau nhiều lần sửa.</td>
+          </tr>
+          <tr>
+            <td><strong>3. Chi tiêu vốn tối thiểu</strong><br><em>Minimal / No CapEx</em></td>
+            <td>Gần như không tốn chi phí đầu tư tài sản cố định hoặc chỉ dùng vật tư vận hành sẵn có.</td>
+            <td>Cần mua thiết bị mới, cải tạo dây chuyền hoặc lập tờ trình đầu tư ngân sách CapEx.</td>
+          </tr>
+          <tr>
+            <td><strong>4. Thời gian thực hiện ngắn</strong><br><em>Short Execution Window</em></td>
+            <td>Có thể hoàn tất trong vài giờ, nhưng <strong>luôn phải dưới 1 tuần (bao gồm cả lập kế hoạch)</strong>.</td>
+            <td>Kế hoạch triển khai kéo dài nhiều tuần hoặc đòi hỏi lịch bảo trì dừng máy phức tạp.</td>
+          </tr>
+          <tr>
+            <td><strong>5. Ít hoặc không có rủi ro</strong><br><em>Little or No Risk</em></td>
+            <td>Nếu cải tiến không mang lại hiệu quả như kỳ vọng thì cũng <strong>không gây bất kỳ tác động tiêu cực nào</strong>.</td>
+            <td>Nếu thất bại có thể tạo phế phẩm hàng loạt, mất an toàn lao động hoặc ảnh hưởng khách hàng.</td>
+          </tr>
+          <tr>
+            <td><strong>6. Không ảnh hưởng xấu người khác</strong><br><em>No Negative Impact to Others</em></td>
+            <td>Cải tiến phải <strong>mang lại lợi ích cho tất cả mọi người</strong>, không đẩy rắc rối sang công đoạn kế tiếp.</td>
+            <td>Giúp bộ phận mình chạy nhanh hơn nhưng gây dồn ứ hoặc tăng lỗi cho khâu hạ nguồn.</td>
+          </tr>
+          <tr>
+            <td><strong>7. Phạm vi hẹp trong tầm kiểm soát</strong><br><em>Narrow Line-of-Sight Scope</em></td>
+            <td>Gói gọn trong <strong>một máy trạm duy nhất hoặc một phòng ban</strong>, không cần phối hợp chéo phức tạp.</td>
+            <td>Vượt ra ngoài ranh giới phòng ban, đòi hỏi đàm phán quy trình giữa nhiều khối chức năng.</td>
+          </tr>
+          <tr>
+            <td><strong>8. Đồng thuận &amp; Thẩm quyền sẵn có</strong><br><em>Buy-In &amp; Direct Authority</em></td>
+            <td>100% bên liên quan đồng thuận tích cực; Process Owner không cần xin duyệt hoặc <strong>duyệt trong ~1 ngày</strong>.</td>
+            <td>Còn bất đồng ý kiến từ các bên liên quan hoặc phải chờ Hội đồng cấp cao xét duyệt nhiều tuần.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; BÀI HỌC XƯƠNG MÁU &amp; LƯỚI ĐỐI CHIẾU THỰC CHIẾN</span>
+    <h2 class="section-heading">Hai Cạm Bẫy Chết Người: &ldquo;DMAIC Hóa Việc Vặt&rdquo; Và &ldquo;Sùng Bái Quick Wins&rdquo;</h2>
+    <div class="section-subheading">Bài học thực chiến về phân bổ đúng công cụ theo độ sâu vấn đề</div>
+
+    <div class="case-box">
+      <h4>📌 Nghịch cảnh tại hai nhà máy trong cùng một tập đoàn thực phẩm</h4>
+      <p><strong>Nhà máy A &mdash; Cái bẫy &ldquo;Lấy dao mổ trâu giết gà&rdquo;:</strong> Công nhân phát hiện khay dụng cụ vệ sinh đặt cách máy đóng gói 25 mét khiến mỗi ca mất 12 phút đi lại. Thay vì cho tổ trưởng làm JDIT dời khay trong 2 giờ, điều phối viên buộc lập Project Charter, đo thời gian 30 ngày và họp thẩm định Tollgate mất 9 tuần &mdash; làm công nhân nản chí và đi ngược triết lý Lean về tôn trọng con người lẫn tiết giảm chi phí.</p>
+      <p><strong>Nhà máy B &mdash; Cái bẫy &ldquo;Chỉ dựa vào Quick Wins&rdquo;:</strong> Giám đốc nhà máy hồ hởi báo cáo hoàn thành <strong>72 dự án JDIT Quick Wins</strong> trong năm (dán nhãn khu vực, sắp xếp giá đỡ, đổi vị trí bảng tin), tinh thần công nhân rất phấn khởi. Tuy nhiên, khi CFO kiểm toán cuối năm, mục tiêu tiết kiệm <strong>1,1 triệu USD</strong> từ tỷ lệ hao hụt bao bì và dừng máy bất thường chỉ đạt chưa tới 9%, bởi toàn bộ các vấn đề nan giải cốt lõi chưa từng được giải quyết bằng DMAIC hay ICOV/RDMAICSI.</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Phân Luồng Lệch Lạc (Bureaucracy or Quick-Win-Only Trap)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Bắt mọi sửa chữa hiển nhiên dưới 1 tuần phải đi qua quy trình DMAIC rườm rà, gây lãng phí nguồn lực và làm xói mòn động lực hiện trường.</li>
+          <li>Gắn nhãn &ldquo;JDIT&rdquo; tùy tiện cho các thay đổi có rủi ro cao hoặc liên phòng ban để né tránh thẩm định kỹ thuật và kiểm soát cổng.</li>
+          <li>Lệ thuộc hoàn toàn vào Quick Wins như chiến lược duy nhất khiến doanh nghiệp chỉ gặt thành tích phong trào mà không có Cải tiến Đột phá.</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Phân Luồng Danh Mục Chuẩn SSMI (Balanced Triage Governance)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Mở làn xanh JDIT cho các cải tiến đáp ứng đủ 8 tiêu chí (rủi ro ~0, CapEx ~0, &lt; 1 tuần) nhằm tôn trọng con người và tạo xung lực sớm.</li>
+          <li>Dùng AIC khi Define &amp; Measure đã minh bạch để tăng tốc độ xử lý mà vẫn giữ trọn kỷ luật phân tích thống kê và kiểm soát.</li>
+          <li>Dành trọn hỏa lực DMAIC và ICOV/RDMAICSI cho các vấn đề nan giải trọng yếu để hiện thực hóa Cải tiến Đột phá trên báo cáo P&amp;L.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định năng lực sàng lọc 8 tiêu chí JDIT và lựa chọn phương pháp AIC / DMAIC / ICOV</div>
+
+    <!-- CÂU 1 (Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Quan Hệ Giữa ICOV/RDMAICSI, DMAIC, AIC &amp; JDIT</span>
+      <div class="quiz-question">Câu 1: Trong khung phân loại phương pháp giải quyết vấn đề của SSMI, trường hợp nào KHÔNG cần sử dụng bất kỳ phương pháp luận giải quyết vấn đề nào (kể cả AIC)?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ps603-1', 'Trap: When Define and Measure are known but the root cause and solution remain unknown, SSMI prescribes the AIC model rather than skipping methodology entirely.', 'Bẫy nhầm sang AIC: Khi Define và Measure đã rõ nhưng chưa biết nguyên nhân gốc và giải pháp, chuẩn SSMI yêu cầu chạy pha AIC chứ không bỏ qua phương pháp luận.')">A. Khi bài toán đã hoàn tất đầy đủ hai pha Define và Measure nhưng nguyên nhân gốc rễ kỹ thuật và phương án tối ưu vẫn chưa được xác định</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ps603-1', 'Trap: High financial urgency does not make a solution obvious; rushing a complex high-stakes problem without DMAIC causes severe unintended failure.', 'Bẫy áp lực tiến độ: Dự án có giá trị tài chính lớn và bị hối thúc tiến độ càng cần kỷ luật DMAIC để tránh hành động mù quáng gây thiệt hại nặng hơn.')">B. Khi dự án có mục tiêu tiết kiệm tài chính rất lớn và ban điều hành yêu cầu hoàn tất triển khai gấp trước kỳ chốt báo cáo quý</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ps603-1', 'Correct! When a problem has an obvious solution and known root cause meeting low-risk JDIT criteria, no formal problem-solving methodology is needed — it is executed as a Just-Do-It project.', 'Chính xác! Khi vấn đề đã có giải pháp hiển nhiên và nguyên nhân rõ ràng đáp ứng chuẩn JDIT (Just-Do-It), không cần áp dụng phương pháp luận giải quyết vấn đề nào cả.')">C. Khi vấn đề đã rõ nguyên nhân gốc và có giải pháp hiển nhiên thỏa mãn các tiêu chí rủi ro thấp của dự án JDIT (Just-Do-It / Quick Win)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ps603-1', 'Trap: Cross-departmental disagreements over root causes signal a problematic project requiring structured DMAIC governance, not a JDIT bypass.', 'Bẫy né tránh xung đột: Sự bất đồng giữa nhiều phòng ban về nguyên nhân vấn đề là dấu hiệu điển hình của bài toán nan giải đòi hỏi dữ liệu DMAIC phân xử.')">D. Khi nhiều phòng ban có quan điểm trái ngược nhau về nguyên nhân gây lỗi và chưa thống nhất được cách đo lường chỉ tiêu chất lượng đầu ra</button>
+      </div>
+      <div id="fb-ps603-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Ngưỡng Thời Gian &amp; Phê Duyệt Chuẩn JDIT</span>
+      <div class="quiz-question">Câu 2: Theo danh sách tiêu chí chuẩn SSMI dành cho dự án JDIT (Quick Wins), giới hạn thời gian thực hiện và cơ chế phê duyệt thẩm quyền được quy định chính xác như thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ps603-2', 'Correct! SSMI specifies that a JDIT takes hours and must always be under one week including planning, requiring no approval or approval obtainable within about one day.', 'Chính xác! Chuẩn SSMI quy định JDIT chỉ mất vài giờ và luôn phải dưới một tuần (kể cả lập kế hoạch); chủ quy trình không cần xin duyệt hoặc nếu cần chỉ mất khoảng một ngày.')">A. Thực hiện trong vài giờ và luôn dưới một tuần (kể cả lập kế hoạch); không cần phê duyệt hoặc có thể lấy phê duyệt trong khoảng một ngày</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ps603-2', 'Trap: A 30-to-60 day cycle with multi-committee Tollgate approval describes a formal Green Belt or Black Belt project, not a less-than-one-week JDIT.', 'Bẫy kéo giãn chuẩn thời gian: Chu kỳ 30 đến 60 ngày kèm phê duyệt hội đồng nhiều cấp là đặc thù của dự án Belt chính thức, vượt xa khung dưới một tuần của JDIT.')">B. Hoàn thành trong vòng từ ba mươi đến sáu mươi ngày làm việc và phải được Hội đồng Quản trị dự án ký duyệt tại hai cổng kiểm soát chính</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ps603-2', 'Trap: Requiring CFO financial sign-off and a three-week procurement cycle indicates CapEx commitment and long lead time, disqualifying a project from JDIT.', 'Bẫy quy trình đầu tư vốn: Việc phải trình CFO duyệt ngân sách mua sắm và chờ ba tuần chứng tỏ có cam kết vốn lớn và thời gian dài, không còn là JDIT.')">C. Triển khai tối đa trong ba tuần kể từ ngày có chữ ký phê duyệt hạn mức đầu tư tài sản cố định từ Giám đốc Tài chính và Giám đốc Mua hàng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ps603-2', 'Trap: Extending JDIT up to one quarter while skipping Process Owner authority violates both the under-one-week rule and the stakeholder buy-in requirement.', 'Bẫy nới rộng thời hạn quý: Dự án kéo dài tới một quý và bỏ qua quyền chủ quy trình vi phạm đồng thời quy tắc dưới một tuần và yêu cầu đồng thuận các bên.')">D. Có thể kéo dài tối đa hết một quý tài chính miễn là trưởng nhóm tự triển khai ngay mà không cần thông báo trước cho chủ sở hữu quy trình</button>
+      </div>
+      <div id="fb-ps603-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Sàng Lọc Ứng Viên Theo Quy Tắc "Đạt Tất Cả Tiêu Chí"</span>
+      <div class="quiz-question">Câu 3: Trong bốn đề xuất cải tiến dưới đây tại một trung tâm phân phối, đề xuất nào đáp ứng ĐẦY ĐỦ tất cả tiêu chí để triển khai ngay như một dự án JDIT (Just-Do-It)?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ps603-3', 'Trap: Installing a 35,000 USD automated sorter taking 5 weeks violates both minimal/no CapEx and under-one-week duration criteria.', 'Bẫy chi tiêu vốn và thời gian: Đầu tư hệ thống phân loại tự động 35.000 USD mất 5 tuần vi phạm cả hai tiêu chí chi tiêu vốn tối thiểu và thời gian dưới một tuần.')">A. Đầu tư máy phân loại mã vạch tự động trị giá 35.000 USD mất năm tuần lắp đặt để rút ngắn thời gian chia chọn đơn hàng tại cửa xuất kho</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ps603-3', 'Trap: Cutting inspection steps across Warehouse and Sales without full buy-in carries severe risk of shipping wrong items to customers and causes cross-departmental conflict.', 'Bẫy rủi ro và thiếu đồng thuận: Cắt bước kiểm đối chiếu gây rủi ro giao nhầm hàng và đang bị phòng Kinh doanh phản đối, vi phạm tiêu chí không rủi ro và đồng thuận 100%.')">B. Bỏ bớt bước đối chiếu vận đơn giữa Kho và Kinh doanh để xuất hàng nhanh hơn dù phòng Kinh doanh phản đối vì lo ngại giao nhầm đơn cho khách</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ps603-3', 'Trap: Unexplained chronic shrinkage across three regions has an unknown root cause and wide cross-functional scope, requiring full DMAIC investigation.', 'Bẫy chưa rõ nguyên nhân gốc: Thất thoát hàng hóa bí ẩn xuyên suốt ba kho vùng có nguyên nhân chưa biết và phạm vi rộng, bắt buộc phải dùng DMAIC.')">C. Điều tra tình trạng thất thoát tồn kho kéo dài chưa rõ nguyên nhân xảy ra đồng thời tại ba trung tâm phân phối miền Bắc, Trung và Nam</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ps603-3', 'Correct! Printing color-coded dock labels within one shipping desk takes 3 hours, costs near zero, carries zero risk, has full team buy-in, and requires immediate supervisor authority only.', 'Chính xác! In bảng mã màu vị trí cửa xuất tại một tổ đóng gói mất 3 giờ, chi phí gần như bằng 0, không rủi ro, lợi ích rõ ràng cho cả tổ và quản lý trực tiếp duyệt ngay trong ngày.')">D. In bảng mã màu đánh dấu vị trí đặt thùng tại một bàn đóng gói trong 3 giờ, chi phí không đáng kể, không rủi ro, cả tổ đồng thuận và tổ trưởng duyệt ngay</button>
+      </div>
+      <div id="fb-ps603-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tinh Thần Ứng Dụng Bộ Tiêu Chí JDIT</span>
+      <div class="quiz-question">Câu 4: Khi đặt câu hỏi liệu nhóm dự án có cần máy móc điền hết một bảng kiểm tiêu chí dài dòng mỗi khi muốn thực hiện JDIT hay không, Alan Leduc giải thích mục đích thực sự của bộ tiêu chí này là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ps603-4', 'Trap: Turning JDIT into a heavy legal compliance audit contradicts Alan Leduc&rsquo;s explicit statement (&ldquo;Not really&rdquo;) and recreates wasteful bureaucracy.', 'Bẫy hành chính hóa: Biến tiêu chí JDIT thành hồ sơ lưu trữ pháp lý bắt buộc trái ngược hoàn toàn câu trả lời &ldquo;Không thực sự cần thiết&rdquo; của Alan Leduc.')">A. Bắt buộc phải lập biên bản chấm điểm đầy đủ cả tám mục và nộp lưu trữ pháp lý tại Văn phòng Kiểm soát Nội bộ trước khi chạm vào quy trình</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ps603-4', 'Correct! Alan Leduc says &ldquo;Not really&rdquo; to bureaucratic checklists; each criterion exists to instill consideration of others, minimal risk, and little-to-no financial commitment.', 'Chính xác! Không cần điền bảng kiểm dài dòng máy móc; từng tiêu chí tồn tại để nhắc nhở tư duy cân nhắc đến người khác, bảo đảm rủi ro tối thiểu và gần như không cam kết tài chính.')">B. Không cần điền bảng kiểm máy móc; các tiêu chí tồn tại nhằm nhấn mạnh sự cân nhắc đến người khác, bảo đảm rủi ro tối thiểu và ít hoặc không tốn tài chính</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ps603-4', 'Trap: The criteria are not designed to stop frontline teams from making improvements; they clarify safe boundaries so teams can execute quick wins confidently.', 'Bẫy ngăn cấm sáng kiến: Bộ tiêu chí không nhằm mục đích triệt tiêu sáng kiến nhân viên mà giúp họ nhận diện ranh giới an toàn để hành động nhanh, không gây hại.')">C. Nhằm tạo ra hàng rào thủ tục khắt khe để hạn chế tối đa số lượng sáng kiến tự phát của công nhân và buộc mọi đề xuất phải chuyển về cho Black Belt</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ps603-4', 'Trap: JDIT criteria are operational risk-and-scope filters, not a payroll bonus formula tied to financial accounting.', 'Bẫy gán ghép tính thưởng: Bộ tiêu chí JDIT là bộ lọc rủi ro và phạm vi thực thi chứ không phải công thức quy đổi điểm để bộ phận Nhân sự tính tiền thưởng.')">D. Làm thang điểm bắt buộc để bộ phận Nhân sự quy đổi thành hệ số tính thưởng tiền mặt hàng tháng cho từng tổ trưởng vận hành tại phân xưởng</button>
+      </div>
+      <div id="fb-ps603-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Mối Liên Kết Giữa JDIT Và Triết Lý Lean</span>
+      <div class="quiz-question">Câu 5: Việc triển khai đúng chuẩn các dự án JDIT kết nối trực tiếp với hai trụ cột cốt lõi nào trong triết lý Lean mà giáo trình SSMI nhấn mạnh?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ps603-5', 'Correct! JDIT embodies Respect for People (respecting the human need to just get obvious things done) and Cost Reduction (not wasting time running even AIC when unnecessary).', 'Chính xác! JDIT thể hiện trực tiếp nguyên lý Tôn trọng con người (để họ giải quyết ngay việc hiển nhiên) và Giảm chi phí (không lãng phí thời gian dùng phương pháp luận khi không cần).')">A. Tôn trọng con người (Respect for People &mdash; cho phép giải quyết ngay việc hiển nhiên) và Giảm chi phí (không lãng phí thời gian chạy phương pháp luận thừa)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ps603-5', 'Trap: Automation and Kanban inventory replenishment are specific tactical tools rather than the two foundational Lean principles Alan Leduc cites for JDIT.', 'Bẫy nhầm với công cụ kỹ thuật cụ thể: Tự động hóa hoàn toàn và siêu thị Kanban là công cụ sản xuất cụ thể, không phải hai trụ cột triết lý mà Alan Leduc liên kết với JDIT.')">B. Tự động hóa toàn diện bằng robot công nghiệp (Jidoka) và thiết lập hệ thống kho đệm siêu thị linh kiện theo phương pháp kéo Kanban</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ps603-5', 'Trap: Statistical hypothesis testing and design of experiments belong to Six Sigma analytical rigor for problematic projects, not simple JDIT fixes.', 'Bẫy nhầm sang Six Sigma: Kiểm định giả thuyết thống kê và thiết kế thực nghiệm DOE dùng cho các vấn đề nan giải, hoàn toàn không phải điểm kết nối Lean của JDIT.')">C. Kiểm định giả thuyết thống kê đa biến (Hypothesis Testing) và thiết kế thực nghiệm giai thừa (DOE) để tìm tương tác ẩn giữa các biến đầu vào</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ps603-5', 'Trap: Centralized top-down command and multi-month audit trails directly contradict the fast, empowering spirit of JDIT Quick Wins.', 'Bẫy ngược chiều triết lý: Kiểm soát tập trung nhiều tầng và quy trình phê duyệt kéo dài đi ngược lại tinh thần trao quyền hành động nhanh của JDIT.')">D. Tập trung hóa quyền phê duyệt về cấp lãnh đạo cao nhất và thiết lập chuỗi kiểm toán thủ tục kéo dài để loại trừ tuyệt đối quyền chủ động cơ sở</button>
+      </div>
+      <div id="fb-ps603-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Cạm Bẫy Chiến Lược Chỉ Dựa Vào Quick Wins</span>
+      <div class="quiz-question">Câu 6: Sau 9 tháng khởi động chương trình cải tiến, Giám đốc Sản xuất tự hào báo cáo hoàn thành 68 dự án JDIT với 95% công nhân tham gia hào hứng, nhưng tỷ lệ phế phẩm toàn nhà máy và biên lợi nhuận EBITDA gần như không đổi. Kết luận nào phản ánh đúng cảnh báo của SSMI?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ps603-6', 'Trap: Banning Quick Wins altogether destroys workforce engagement and early momentum; SSMI recommends keeping Quick Wins as PART of the strategy, not banning them.', 'Bẫy cực đoan cấm hoàn toàn JDIT: Cấm triển khai Quick Wins sẽ dập tắt động lực tham gia của nhân viên; SSMI khuyên giữ chúng làm một phần chiến lược chứ không xóa bỏ.')">A. Phải lập tức cấm toàn bộ các dự án JDIT trong nhà máy vì chúng chỉ gây mất tập trung và không mang lại bất kỳ giá trị nào cho văn hóa tổ chức</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ps603-6', 'Trap: Doubling the volume of tiny JDITs from 68 to 150 still leaves chronic systemic problems unsolved and will never produce Breakthrough Improvement.', 'Bẫy tăng số lượng Quick Wins: Ép tăng từ 68 lên 150 dự án lặt vặt vẫn chỉ xoay quanh vùng vi mô, tuyệt đối không thể cộng dồn thành Cải tiến Đột phá trên báo cáo tài chính.')">B. Số lượng 68 dự án vẫn còn quá ít nên cần nâng chỉ tiêu lên 150 dự án JDIT trong quý tới để cộng dồn thành mức tăng trưởng đột phá lợi nhuận</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ps603-6', 'Correct! SSMI warns that Quick Wins have very little impact on the big picture: use them to involve people and get early wins, never as a sole strategy when Breakthrough Improvement requires AIC/DMAIC/ICOV.', 'Chính xác! Quick Wins giúp lôi cuốn nhân sự và tạo thành công sớm nhưng tác động rất nhỏ lên bức tranh lớn; không được dùng làm chiến lược duy nhất mà phải bổ sung các dự án đột phá AIC/DMAIC/ICOV.')">C. Quick Wins rất tốt để gắn kết nhân sự nhưng ít tác động bức tranh lớn; không thể dùng làm chiến lược duy nhất mà phải triển khai dự án đột phá DMAIC/ICOV</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ps603-6', 'Trap: Claiming financial P&L results do not matter as long as employee morale is high violates Six Sigma&rsquo;s core mandate of audited bottom-line business value.', 'Bẫy chạy theo phong trào tinh thần: Bỏ qua kết quả EBITDA miễn là nhân viên vui vẻ sẽ sớm khiến Ban Giám đốc cắt ngân sách toàn bộ chương trình Lean Six Sigma.')">D. Tiếp tục duy trì chiến lược hiện tại vì tinh thần nhân viên hào hứng quan trọng hơn nhiều so với việc cải thiện tỷ lệ phế phẩm hay biên lợi nhuận EBITDA</button>
+      </div>
+      <div id="fb-ps603-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Lạm Dụng Nhãn JDIT Để Vượt Rào Rủi Ro</span>
+      <div class="quiz-question">Câu 7: Một quản đốc muốn tăng sản lượng lò sấy nhựa nên tự ý nâng nhiệt độ lò lên thêm 15 độ C trong 10 phút và gọi đây là "dự án JDIT" vì thao tác chỉnh nút rất nhanh, không tốn tiền. Chỉ sau hai giờ, 400 sản phẩm bị giòn nứt ở công đoạn lắp ráp kế tiếp. Những tiêu chí JDIT nào đã bị vi phạm nghiêm trọng?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ps603-7', 'Trap: Execution time was only 10 minutes and CapEx was zero, so time and capital cost were NOT the violated criteria; risk, unverified cause, and downstream impact were.', 'Bẫy chẩn đoán sai tiêu chí vi phạm: Thao tác chỉ tốn 10 phút và không tốn vốn đầu tư nên không vi phạm tiêu chí thời gian hay CapEx; sai phạm thực sự nằm ở rủi ro và tác động xấu.')">A. Vi phạm tiêu chí thời gian thực hiện vượt quá một tuần và tiêu chí đòi hỏi ngân sách chi tiêu vốn đầu tư tài sản cố định vượt hạn mức cho phép</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ps603-7', 'Correct! Adjusting a critical process parameter without validated root cause violates Little/No Risk, No Negative Impact to Others (damaged downstream assembly), and Stakeholder Buy-In.', 'Chính xác! Tự ý chỉnh thông số kỹ thuật trọng yếu đã vi phạm nghiêm trọng tiêu chí Không/ít rủi ro, Không tác động xấu đến khâu khác, Thiếu đồng thuận các bên và Chưa rõ nguyên nhân gốc.')">B. Vi phạm nghiêm trọng tiêu chí ít/không rủi ro, không tác động xấu đến khâu hạ nguồn, thiếu đồng thuận các bên liên quan và giải pháp chưa được kiểm chứng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ps603-7', 'Trap: The supervisor did not fail because he lacked a formal 10-page checklist template; he failed because the change itself carried high operational risk to downstream quality.', 'Bẫy hình thức giấy tờ: Sự cố nứt 400 sản phẩm không phải do thiếu mẫu biểu hành chính mà do bản chất thay đổi có rủi ro cao và tác động xấu xuyên công đoạn.')">C. Chỉ vi phạm lỗi thủ tục hành chính vì quên in bảng kiểm tám tiêu chí trình bộ phận Kiểm soát Chất lượng đóng dấu xác nhận trước khi vặn nút lò sấy</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ps603-7', 'Trap: Changing a core thermal specification is not a valid JDIT merely because it took place on a single machine; negative impact downstream immediately disqualifies it.', 'Bẫy hiểu sai phạm vi: Dù thao tác diễn ra trên một máy duy nhất, hễ thay đổi gây tác động tiêu cực sang công đoạn kế tiếp thì lập tức bị loại khỏi danh mục JDIT.')">D. Không hề vi phạm tiêu chí JDIT nào vì việc vặn nhiệt độ diễn ra trong phạm vi một máy sấy duy nhất, còn lỗi giòn nứt thuộc trách nhiệm tổ lắp ráp</button>
+      </div>
+      <div id="fb-ps603-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Quyết Định Giữa AIC, DMAIC Và ICOV/RDMAICSI</span>
+      <div class="quiz-question">Câu 8: Bạn tiếp nhận hai dự án nan giải: Dự án X có phạm vi và hệ thống đo nền đã được xác thực chuẩn xác bởi nhóm QA trong quý trước nhưng chưa tìm ra nguyên nhân gốc; Dự án Y là bài toán tái cấu trúc tỷ lệ lỗi xuyên suốt 4 bộ phận chưa từng đo lường năng lực nền. Phân bổ phương pháp nào chuẩn SSMI nhất?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ps603-8', 'Trap: Running JDIT on unverified, unknown-root-cause problems guarantees guesswork and fails to deliver Breakthrough Improvement.', 'Bẫy lạm dụng JDIT: Cả hai dự án đều chưa rõ nguyên nhân gốc rễ nên áp dụng JDIT sẽ biến thành hành động mò mẫm đầy rủi ro, hoàn toàn trái nguyên tắc SSMI.')">A. Đưa cả Dự án X và Dự án Y vào làn chạy nhanh JDIT để các trưởng bộ phận tự thử nghiệm sửa đổi ngay trong tuần nhằm rút ngắn chu kỳ thu hồi vốn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ps603-8', 'Trap: Forcing Project X to redo already-verified Define and Measure wastes weeks, while skipping Define and Measure on unmeasured Project Y invites wrong scoping and bad data.', 'Bẫy phân bổ ngược: Bắt Dự án X lặp lại Define &amp; Measure đã xác thực gây lãng phí, còn bỏ qua Define &amp; Measure ở Dự án Y chưa đo đạc sẽ dẫn tới phân tích trên dữ liệu rác.')">B. Chạy đầy đủ RDMAICSI cho Dự án X để kiểm chứng lại từ đầu và rút gọn xuống mô hình AIC cho Dự án Y nhằm giảm khối lượng công việc liên phòng ban</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ps603-8', 'Trap: Skipping Define and Measure on Project Y when no validated baseline exists violates Six Sigma rigor and prevents accurate financial or statistical attribution.', 'Bẫy đốt cháy giai đoạn: Cả hai cùng bỏ qua Define &amp; Measure sẽ khiến Dự án Y không xác định đúng biên giới quy trình, không kiểm định MSA và không chứng minh được hiệu quả cải tiến.')">C. Áp dụng thống nhất mô hình rút gọn AIC cho cả Dự án X lẫn Dự án Y để tiết kiệm tối đa thời gian thu thập số liệu nền và chuyển ngay sang giai đoạn sửa lỗi</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ps603-8', 'Correct! Project X has validated Define and Measure so AIC is ideal; Project Y spans 4 departments without baseline metrics, requiring full DMAIC or the ICOV model of RDMAICSI.', 'Chính xác! Dự án X đã xác thực xong Define &amp; Measure nên tập trung ngay vào AIC; Dự án Y phức tạp liên phòng ban chưa có dữ liệu nền bắt buộc chạy đủ DMAIC hoặc ICOV của RDMAICSI.')">D. Áp dụng mô hình AIC cho Dự án X (vì Define &amp; Measure đã xác thực) và triển khai đầy đủ DMAIC hoặc mô hình ICOV của RDMAICSI cho Dự án Y tùy độ sâu phạm vi</button>
+      </div>
+      <div id="fb-ps603-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Nguyên Tắc Phân Luồng JDIT &amp; Vấn Đề Nan Giải</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem phân tích chuẩn Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Dự án JDIT (Just-Do-It) là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Còn gọi là <strong>Quick Wins / Quick Improvements</strong>: những vấn đề đã rõ nguyên nhân gốc và có giải pháp hiển nhiên nên <strong>không cần dùng phương pháp luận giải quyết vấn đề</strong>.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Các ngưỡng cứng của 8 tiêu chí JDIT?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Nguyên nhân &amp; giải pháp rõ &bull; CapEx ~0 &bull; Thời gian <strong>&lt; 1 tuần (gồm lập kế hoạch)</strong> &bull; Rủi ro ~0 &bull; Lợi cho mọi bên &bull; Phạm vi <strong>line-of-sight</strong> (1 trạm/phòng) &bull; Đồng thuận &amp; duyệt <strong>&le; 1 ngày</strong>.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Khi nào dùng AIC thay vì DMAIC?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Khi bài toán vẫn là vấn đề nan giải (chưa rõ giải pháp) nhưng hai bước <strong>Define và Measure đã hoàn tất hoặc hiển nhiên</strong>, chỉ cần tập trung vào <strong>Analyze &ndash; Improve &ndash; Control</strong>.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">JDIT gắn với 2 nguyên lý Lean nào?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">1. <strong>Respect for People</strong> (tôn trọng nhu cầu hoàn thành ngay việc hiển nhiên)<br>2. <strong>Cost Reduction</strong> (tránh lãng phí nguồn lực chạy phương pháp luận không cần thiết).</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Cảnh báo lớn nhất về Quick Wins?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Quick Wins tác động rất nhỏ lên bức tranh lớn &mdash; hãy dùng làm <strong>một phần</strong> chiến lược để tạo xung lực, <strong>KHÔNG làm chiến lược duy nhất</strong> vì sẽ không bao giờ có <strong>Breakthrough Improvement</strong>.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước thiết lập làn xanh JDIT an toàn và bảo vệ năng lực Cải tiến Đột phá DMAIC</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1: Thiết Lập Cổng Sàng Lọc 1 Trang (JDIT vs. AIC vs. DMAIC Triage):</strong> Rà soát toàn bộ danh sách đề xuất cải tiến đang chờ duyệt; tách ngay các việc thỏa mãn đủ 8 tiêu chí rủi ro thấp sang làn JDIT để trả lại thời gian cho đội ngũ Belt tập trung vào bài toán nan giải.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2: Ủy Quyền Làn Xanh JDIT Cho Chủ Quy Trình (Process Owner Empowerment):</strong> Thống nhất với Champion cho phép Process Owner tự duyệt triển khai trong vòng 24 giờ đối với các sáng kiến 0 CapEx, dưới 1 tuần, phạm vi nội bộ 1 khu vực và không ảnh hưởng xấu tới khâu khác.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3: Kiểm Toán Tỷ Trọng Danh Mục Đột Phá Với CFO:</strong> Đảm bảo ít nhất 75%&ndash;80% mục tiêu Hard Savings P&amp;L hàng năm được gánh bởi các dự án nan giải (AIC / DMAIC / ICOV) thay vì kỳ vọng ảo vào số lượng đầu dự án Quick Wins.</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

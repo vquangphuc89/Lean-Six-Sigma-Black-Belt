@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 01: Bản Chất &amp; Ứng Dụng Của Hệ Thống Kéo (Pull Systems) — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 960px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .math-card {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 20px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.25);
+  }
+  .math-card .title {
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--emerald-mint);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .math-equation {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-family: 'Cambria Math', Georgia, serif;
+    font-size: 1.18rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 8px 0 14px;
+    line-height: 1.4;
+  }
+  .math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    padding: 0 8px;
+  }
+  .math-num {
+    border-bottom: 2px solid var(--emerald-mint);
+    padding-bottom: 4px;
+    color: #ffffff;
+    font-size: 1.04rem;
+  }
+  .math-den {
+    padding-top: 4px;
+    color: var(--emerald-mint);
+    font-size: 1.04rem;
+  }
+  .math-var { font-style: italic; color: #ffffff; }
+  .math-card .desc {
+    font-size: 0.92rem;
+    color: #d1fae5;
+    margin-top: 10px;
+    line-height: 1.6;
+    border-top: 1px dashed rgba(110,231,183,0.3);
+    padding-top: 10px;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+  .math-card .desc strong { color: #ffffff; }
+  .math-card .desc em { color: var(--emerald-mint); font-style: normal; font-weight: 600; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.93rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 14px 16px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.78rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table td .td-sub {
+    display: block;
+    color: var(--vi-green-2);
+    font-style: italic;
+    font-size: 0.84rem;
+    margin-top: 2px;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 18px 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+  }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.08rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.92rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) {
+    background: #f1f5f9;
+    border-color: var(--emerald);
+    color: var(--wood-dark);
+  }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard {
+    height: 225px;
+    perspective: 1000px;
+    cursor: pointer;
+  }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.08rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.92rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Six Sigma Lean Practices &bull; Pull Systems &bull; Lesson 01</div>
+    <h1 class="hero-title">BÀI 01: BẢN CHẤT &amp; ỨNG DỤNG CỦA HỆ THỐNG KÉO (PULL SYSTEMS)</h1>
+    <div class="hero-title-en">01. Nature and Application of a Pull System</div>
+    <p class="hero-desc">Làm chủ nguyên lý <strong>Hệ Thống Kéo (Pull System)</strong> đối lập với <strong>Hệ Thống Đẩy (Push System)</strong> qua trọn bộ Slides 1&ndash;2 giáo trình SSMI của Tiến sĩ Mikel J. Harry: từ ví dụ sản xuất <strong>Công đoạn #1 Cắt (Cut) &rarr; Công đoạn #2 Khoan (Drill)</strong> (Slide 1) đến ví dụ dịch vụ <strong>Trả lời Điện thoại &rarr; Xử lý Thông tin Khách hàng</strong> (Slide 2), kiến trúc <strong>Siêu thị Kéo (Supermarket Pull / Sequential Pull / CONWIP)</strong> và định lượng chính xác <strong>Giới hạn WIP, Số thùng Kanban, Vốn lưu động giải phóng &amp; Chi phí lưu kho P&amp;L</strong>!</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 &bull; TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Kiến Trúc Hệ Thống Kéo (Downstream Signals Upstream)</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Định Nghĩa Tối Thượng Trên Slides 1 &amp; 2 SSMI:</strong> <strong>Hệ thống Kéo (Pull System)</strong> là <em>&ldquo;bất kỳ hệ thống kiểm soát dòng chảy nào trong đó <strong>hoạt động ở hạ nguồn (downstream) phát tín hiệu yêu cầu nhu cầu cho hoạt động ở thượng nguồn (upstream)</strong>.&rdquo;</em> Không có tín hiệu tiêu thụ thực từ hạ nguồn &rArr; thượng nguồn tuyệt đối không sản xuất hay đẩy hàng sang!</li>
+        <li><strong>Đối Lập Push vs. Pull Tại Nhà Máy (Slide 1 &mdash; Cut &rarr; Drill):</strong> Công đoạn #1 <strong>Cắt</strong> phôi vuông (tấm kim loại/da) cấp cho Công đoạn #2 <strong>Khoan</strong> lỗ. Trong <strong>Push</strong>, người #1 tự làm 100 chi tiết rồi <strong>ép đẩy (forces)</strong> sang bàn người #2 bất chấp người #2 đã làm xong hay chưa. Trong <strong>Pull</strong>, người #1 chờ cho tới khi người #2 hoàn tất và phát tín hiệu gọi: <em>&ldquo;Gửi thêm cho tôi 100 chi tiết!&rdquo;</em></li>
+        <li><strong>Mở Rộng Sang Quy Trình Dịch Vụ (Slide 2 &mdash; Answer Phone &rarr; Process Information):</strong> Công đoạn #1 <strong>Nghe điện thoại tiếp nhận vấn đề khách hàng</strong>; Công đoạn #2 <strong>Xử lý thông tin &amp; gọi lại hẹn lịch</strong>. Thay vì đẩy ngập 100 hồ sơ tồn đọng (<em>100 &ldquo;Client&rdquo; Batch &mdash; PUSH</em>) sang bàn bộ phận sau gây quá tải và trễ hẹn SLA, cơ chế <strong>Pull</strong> giới hạn hàng chờ WIP để bộ phận #2 chủ động kéo hồ sơ mới ngay khi vừa xử lý xong!</li>
+        <li><strong>Ba Lợi Ích Chiến Lược &amp; Khẩu Lệnh Đáy Slides 1&ndash;2:</strong> <em>&ldquo;Create a &lsquo;Pull&rsquo; vs. a &lsquo;Push&rsquo; &ndash; better for waste elimination.&rdquo;</em> Tiến sĩ Harry nhấn mạnh 3 ưu thế vượt trội của Pull: (1) <strong>Triệt tiêu lãng phí</strong> (đặc biệt là Sản xuất thừa &amp; Tồn kho); (2) <strong>Nâng vọt Chất lượng</strong> (chặn lỗi không chất đống thành núi phế phẩm); và (3) <strong>Cắt sâu Chi phí vận hành</strong>!</li>
+        <li><strong>Tách Bạch Tài Chính Chuẩn CFO (Bảng Cân Đối vs. Báo Cáo P&amp;L):</strong> Khi Pull cắt tồn kho WIP từ 1.200 xuống 120 chiếc, khoản <strong>giá trị hàng tồn giảm đi</strong> là <strong>Tiền mặt Vốn lưu động giải phóng 1 lần (Balance Sheet Cash Release)</strong>; còn phần <strong>Hard Savings lặp lại hàng năm trên P&amp;L (EBITDA)</strong> là <strong>Chi phí nắm giữ tồn kho (Carrying Cost 15%&ndash;25%/năm)</strong> cộng chi phí phế phẩm/lỗi thời tránh được!</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight)</div>
+      <p class="pro-tip-desc">Một hiểu lầm kinh điển ở cấp quản lý là tưởng rằng <strong>Pull System đồng nghĩa với &ldquo;tồn kho bằng 0&rdquo;</strong> hoặc <strong>&ldquo;mọi mã hàng đều phải làm Siêu thị Kéo&rdquo;</strong>! Sự thật kỹ thuật: Pull luôn dùng một <strong>giới hạn WIP có kiểm soát (WIP Cap / Supermarket Max)</strong> để nối các công đoạn chưa thể chạy Continuous Flow trực tiếp (ví dụ máy chung nhiều mã hàng). Quan trọng hơn, <strong>chỉ đặt Siêu thị Kéo (Supermarket Pull) cho các mã chạy thường xuyên (Runners/Repeaters)</strong>; còn các đơn hàng tùy biến hiếm gặp (Strangers / Make-to-Order) phải dùng <strong>Sequential Pull (làn FIFO theo đơn)</strong> để tránh biến siêu thị thành nghĩa địa hàng tồn chết!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">Ba Cột Trụ Vận Hành Của Một Hệ Thống Kéo Chuẩn SSMI</h3>
+    <div class="grid-3">
+      <div class="trait-card">
+        <span class="trait-badge">RULE 1 &bull; DOWNSTREAM SIGNAL</span>
+        <h4 class="trait-title">Chỉ Sản Xuất Khi Có Tín Hiệu Kéo</h4>
+        <p class="trait-desc">Tín hiệu thông tin đi ngược dòng từ hạ nguồn lên thượng nguồn; khi siêu thị/làn FIFO đã chạm trần WIP Cap, thượng nguồn dừng sản xuất ngay.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">RULE 2 &bull; EXPLICIT WIP CAP</span>
+        <h4 class="trait-title">Định Cỡ Siêu Thị Bằng Toán Học</h4>
+        <p class="trait-desc">Tính chính xác mức tồn trần siêu thị và số lượng thùng/tín hiệu Kanban theo Nhu cầu (D), Thời gian bổ sung (LT) và Hệ số an toàn (SS).</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">RULE 3 &bull; RIGHT PULL MODEL</span>
+        <h4 class="trait-title">Chọn Đúng Kiến Trúc Kéo Theo Mã Hàng</h4>
+        <p class="trait-desc">Phân loại rạch ròi: Supermarket Pull (mã chạy đều), Sequential Pull (hàng đặt theo đơn MTO) và Mixed Pull / CONWIP cho cả xưởng lẫn dịch vụ.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: PURE CSS MATH CARDS, INLINE SVG (SLIDES 1-2 PUSH vs PULL + SUPERMARKET ARCHITECTURE), TABLE & EXCEL RECIPE (ARCHETYPE A) -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; TOÁN HỌC SIÊU THỊ KÉO, SƠ ĐỒ SLIDES 1&ndash;2 &amp; TÀI CHÍNH WIP</span>
+    <h2 class="section-heading">Hoạch Định Siêu Thị Kéo, Giới Hạn WIP Cap &amp; Kiểm Toán Dòng Tiền Push vs. Pull</h2>
+    <div class="section-subheading">Pure Math Pull Sizing Equations, Tái Hiện Slides 1&ndash;2 SSMI (Sản Xuất &amp; Dịch Vụ) &amp; Kiến Trúc Siêu Thị Kéo</div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 1: Định Cỡ Giới Hạn Siêu Thị Kéo (WIP Cap) &amp; Số Lượng Thùng/Tín Hiệu Bổ Sung (Kanban Signals)</div>
+      <div class="math-equation">
+        <span class="math-var">WIP<sub>Cap</sub></span> = <span class="math-var">D</span> &times; <span class="math-var">LT<sub>Bổ sung</sub></span> &times; (1 + <span class="math-var">SS</span>)
+        <span style="margin:0 12px; color:var(--emerald-mint);">|</span>
+        <span class="math-var">N<sub>Thùng</sub></span> = &lceil;
+        <div class="math-frac">
+          <span class="math-num"><span class="math-var">D</span> &times; <span class="math-var">LT<sub>Bổ sung</sub></span> &times; (1 + <span class="math-var">SS</span>)</span>
+          <span class="math-den"><span class="math-var">Q<sub>Thùng</sub></span></span>
+        </div>
+        &rceil;
+      </div>
+      <div class="desc">
+        <strong>Định nghĩa biến &amp; Ví dụ định lượng cho Slide 1 (Công đoạn #1 Cut cấp cho Công đoạn #2 Drill):</strong><br>
+        &bull; <strong>D:</strong> Tốc độ tiêu thụ của hạ nguồn (<code>200 chi tiết/ngày</code>). <strong>LT<sub>Bổ sung</sub>:</strong> Thời gian từ khi phát tín hiệu kéo tới khi thùng hàng mới về lại siêu thị (<code>0,5 ngày</code>). <strong>SS:</strong> Hệ số đệm an toàn cho biến động (<code>20% = 0,20</code>). <strong>Q<sub>Thùng</sub>:</strong> Sức chứa chuẩn 1 thùng kéo (<code>20 chi tiết/thùng</code>).<br>
+        &bull; <strong>Kết quả định cỡ chuẩn:</strong> Giới hạn siêu thị <code>WIP<sub>Cap</sub> = 200 &times; 0,5 &times; (1 + 0,20) = <strong>120 chi tiết</strong></code> &rArr; Số thùng/tín hiệu kéo tối đa <code>N<sub>Thùng</sub> = 120 / 20 = <strong>6 thùng</strong></code>! Hễ cả 6 thùng đều đầy trên kệ siêu thị, Công đoạn #1 Cắt <strong>tuyệt đối ngừng cắt thêm</strong>!
+      </div>
+    </div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 2: Kiểm Toán Vốn Lưu Động Giải Phóng (Balance Sheet), Chi Phí Lưu Kho (P&amp;L) &amp; Lead Time (Little&rsquo;s Law)</div>
+      <div class="math-equation">
+        <span class="math-var">Cash<sub>Giải phóng</sub></span> = (<span class="math-var">WIP<sub>Push</sub></span> &minus; <span class="math-var">WIP<sub>Pull</sub></span>) &times; <span class="math-var">C<sub>Đơn vị</sub></span>
+        <span style="margin:0 10px; color:var(--emerald-mint);">|</span>
+        <span class="math-var">Hard Savings<sub>/năm</sub></span> = <span class="math-var">Cash<sub>Giải phóng</sub></span> &times; <span class="math-var">r<sub>Lưu kho</sub></span>
+        <span style="margin:0 10px; color:var(--emerald-mint);">|</span>
+        <span class="math-var">LT<sub>Pull</sub></span> =
+        <div class="math-frac">
+          <span class="math-num"><span class="math-var">WIP<sub>Pull</sub></span></span>
+          <span class="math-den"><span class="math-var">TH</span></span>
+        </div>
+      </div>
+      <div class="desc">
+        <strong>Phân biệt rạch ròi chuẩn CFO giữa Giải phóng Tiền mặt 1 lần và Lợi ích P&amp;L lặp lại hàng năm:</strong><br>
+        &bull; Chuyển trạm Cắt &rarr; Khoan từ Push theo dự báo (<code>WIP<sub>Push</sub> = 1.200 chi tiết</code>) sang Siêu thị Pull (<code>WIP<sub>Pull</sub> = 120 chi tiết</code> &rArr; giảm <code>&Delta;WIP = 1.080 chi tiết = -90%</code>), với giá vốn đơn vị <code>C<sub>Đơn vị</sub> = 50 USD</code> và tỷ suất chi phí nắm giữ tồn kho (lãi vốn, kho bãi, hư hỏng, bảo hiểm) <code>r<sub>Lưu kho</sub> = 20%/năm</code>:<br>
+        &bull; <strong>Vốn lưu động giải phóng (Bảng Cân Đối &mdash; 1 lần):</strong> <code>1.080 &times; 50 = <strong>54.000 USD tiền mặt</strong></code>.<br>
+        &bull; <strong>Hard Savings trên P&amp;L (Lặp lại mỗi năm):</strong> <code>54.000 &times; 20% = <strong>10.800 USD/năm</strong></code> (chưa tính hàng chục nghìn USD phế phẩm tránh được khi lỗi bị lộ ngay trong 120 chiếc thay vì 1.200 chiếc!).
+      </div>
+    </div>
+
+    <!-- CUSTOM INLINE SVG: TOP = SLIDES 1 & 2 PUSH vs PULL; BOTTOM = SUPERMARKET PULL ARCHITECTURE LOOP -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Tái Hiện Slides 1 &amp; 2 SSMI (Push vs. Pull Trong Sản Xuất &amp; Dịch Vụ) &amp; Kiến Trúc Vòng Siêu Thị Kéo (Supermarket Pull Loop)
+      </div>
+      <svg viewBox="0 0 980 505" width="100%" style="min-width:760px; display:block; margin:0 auto;" role="img" aria-label="SSMI Slides 1 and 2 comparison between Push System forcing 100 part or client batches versus Pull System where downstream signals upstream across Manufacturing Cut-to-Drill and Service Answer-Phone-to-Process-Info, plus a Supermarket Pull Architecture diagram with physical flow and reverse information pull signal">
+        <defs>
+          <marker id="arrMintPS" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#6ee7b7"/>
+          </marker>
+          <marker id="arrRedPS" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171"/>
+          </marker>
+          <marker id="arrGoldPS" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+          </marker>
+        </defs>
+
+        <!-- TOP-LEFT: PUSH SYSTEM (SLIDES 1 & 2 LEFT) -->
+        <rect x="16" y="14" width="464" height="232" rx="10" fill="rgba(69,10,10,0.58)" stroke="#f87171" stroke-width="1.8"/>
+        <rect x="16" y="14" width="464" height="30" rx="8" fill="#991b1b"/>
+        <text x="248" y="34" fill="#ffffff" font-size="11" font-weight="800" text-anchor="middle">1. HỆ THỐNG ĐẨY (PUSH SYSTEM &bull; SLIDES 1 &amp; 2)</text>
+
+        <!-- Op #1 -> Big Red PUSH Arrow -> Op #2 -->
+        <circle cx="90" cy="108" r="34" fill="#15803d" stroke="#86efac" stroke-width="2"/>
+        <text x="90" y="99" fill="#ffffff" font-size="14" font-weight="900" text-anchor="middle">1</text>
+        <text x="90" y="116" fill="#fef08a" font-size="8.4" font-weight="800" text-anchor="middle">Cut / Phone</text>
+        <text x="90" y="64" fill="#fca5a5" font-size="8.8" font-weight="800" text-anchor="middle">Operation #1 (Upstream)</text>
+
+        <!-- Giant Red PUSH block arrow -->
+        <polygon points="134,96 244,96 244,82 274,108 244,134 244,120 134,120" fill="#dc2626" stroke="#fecaca" stroke-width="1.4"/>
+        <text x="196" y="112" fill="#ffffff" font-size="10.4" font-weight="900" text-anchor="middle">100 BATCH PUSH</text>
+        <text x="202" y="75" fill="#fecaca" font-size="8.2" font-weight="700" text-anchor="middle">First Operator &ldquo;Pushes&rdquo; (Ép sang!)</text>
+
+        <!-- Overflowing WIP pile in front of Op 2 -->
+        <rect x="282" y="88" width="46" height="44" rx="4" fill="#7f1d1d" stroke="#ef4444" stroke-width="1.4" stroke-dasharray="3,2"/>
+        <text x="305" y="107" fill="#fef08a" font-size="8.2" font-weight="900" text-anchor="middle">WIP</text>
+        <text x="305" y="121" fill="#fca5a5" font-size="7.6" text-anchor="middle">Chất đống!</text>
+
+        <circle cx="388" cy="108" r="34" fill="#1d4ed8" stroke="#93c5fd" stroke-width="2"/>
+        <text x="388" y="99" fill="#ffffff" font-size="14" font-weight="900" text-anchor="middle">2</text>
+        <text x="388" y="116" fill="#fef08a" font-size="8.2" font-weight="800" text-anchor="middle">Drill / Info</text>
+        <text x="388" y="64" fill="#93c5fd" font-size="8.8" font-weight="800" text-anchor="middle">Operation #2 (Downstream)</text>
+
+        <rect x="34" y="156" width="428" height="76" rx="6" fill="#450a0a" stroke="#ef4444" stroke-width="1.2"/>
+        <text x="48" y="176" fill="#fef08a" font-size="9" font-weight="800">&times; Hậu quả hệ thống Đẩy (theo dự báo, bất chấp hạ nguồn):</text>
+        <text x="48" y="194" fill="#fecaca" font-size="8.4">&bull; Slide 1 (Sản xuất): Cắt 100 tấm đẩy sang bàn khoan gây tồn kho &amp; chôn lỗi.</text>
+        <text x="48" y="210" fill="#fecaca" font-size="8.4">&bull; Slide 2 (Dịch vụ): Đổ 100 hồ sơ cuộc gọi sang bộ phận sau làm vỡ SLA gọi lại.</text>
+        <text x="48" y="225" fill="#fca5a5" font-size="8.2" font-weight="700">&rarr; Sinh sản xuất thừa (Overproduction), tồn kho phình to &amp; chi phí vận hành cao!</text>
+
+        <!-- TOP-RIGHT: PULL SYSTEM (SLIDES 1 & 2 RIGHT) -->
+        <rect x="500" y="14" width="464" height="232" rx="10" fill="#022c22" stroke="#10b981" stroke-width="1.8"/>
+        <rect x="500" y="14" width="464" height="30" rx="8" fill="#047857"/>
+        <text x="732" y="34" fill="#ffffff" font-size="11" font-weight="800" text-anchor="middle">2. HỆ THỐNG KÉO (PULL SYSTEM &bull; SLIDES 1 &amp; 2)</text>
+
+        <!-- Op #1 <- Gold Pull Signal <- Op #2 -->
+        <circle cx="574" cy="108" r="34" fill="#15803d" stroke="#86efac" stroke-width="2"/>
+        <text x="574" y="99" fill="#ffffff" font-size="14" font-weight="900" text-anchor="middle">1</text>
+        <text x="574" y="116" fill="#fef08a" font-size="8.4" font-weight="800" text-anchor="middle">Cut / Phone</text>
+        <text x="574" y="64" fill="#a7f3d0" font-size="8.8" font-weight="800" text-anchor="middle">Operation #1 (Upstream)</text>
+
+        <!-- Reverse Gold Pull Signal (Top curved arrow: Right -> Left) -->
+        <path d="M 848 80 Q 730 44 612 80" fill="none" stroke="#fbbf24" stroke-width="3" stroke-dasharray="6,3" marker-end="url(#arrGoldPS)"/>
+        <rect x="652" y="46" width="166" height="22" rx="4" fill="#78350f" stroke="#fef08a" stroke-width="1.2"/>
+        <text x="735" y="61" fill="#fef08a" font-size="8.5" font-weight="900" text-anchor="middle">&ldquo;Send me more!&rdquo; (Tín hiệu Kéo)</text>
+
+        <!-- Controlled Replenishment Forward Arrow (Left -> Right) -->
+        <line x1="612" y1="112" x2="836" y2="112" stroke="#6ee7b7" stroke-width="3.2" marker-end="url(#arrMintPS)"/>
+        <rect x="668" y="99" width="132" height="26" rx="5" fill="#065f46" stroke="#6ee7b7" stroke-width="1.4"/>
+        <text x="734" y="116" fill="#ffffff" font-size="8.6" font-weight="800" text-anchor="middle">Bổ sung đúng mức gọi!</text>
+
+        <circle cx="878" cy="108" r="34" fill="#1d4ed8" stroke="#93c5fd" stroke-width="2"/>
+        <text x="878" y="99" fill="#ffffff" font-size="14" font-weight="900" text-anchor="middle">2</text>
+        <text x="878" y="116" fill="#fef08a" font-size="8.2" font-weight="800" text-anchor="middle">Drill / Info</text>
+        <text x="878" y="64" fill="#7dd3fc" font-size="8.8" font-weight="800" text-anchor="middle">Operation #2 (Downstream)</text>
+
+        <rect x="518" y="156" width="428" height="76" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.2"/>
+        <text x="532" y="176" fill="#fef08a" font-size="9" font-weight="800">&check; Sức mạnh hệ thống Kéo (Hạ nguồn quyết định Thượng nguồn):</text>
+        <text x="532" y="194" fill="#ecfdf5" font-size="8.4">&bull; Second Operator &ldquo;Pulls&rdquo;: chỉ gọi cấp tiếp khi vừa hoàn thành lượt hiện tại.</text>
+        <text x="532" y="210" fill="#ecfdf5" font-size="8.4">&bull; Kiểm soát trần WIP chặt chẽ, phát hiện lỗi cực sớm &amp; cắt sâu chi phí vận hành.</text>
+        <text x="532" y="225" fill="#6ee7b7" font-size="8.2" font-weight="700">&rArr; &ldquo;Create a Pull vs. a Push &ndash; better for waste elimination.&rdquo;</text>
+
+        <!-- BOTTOM PANEL: SUPERMARKET PULL ARCHITECTURE (PHYSICAL vs INFORMATION LOOP) -->
+        <rect x="16" y="262" width="948" height="228" rx="10" fill="#082f49" stroke="#38bdf8" stroke-width="1.6"/>
+        <text x="490" y="284" fill="#fef08a" font-size="11" font-weight="800" text-anchor="middle">3. KIẾN TRÚC SIÊU THỊ KÉO (SUPERMARKET PULL LOOP) &mdash; LUỒNG VẬT LÝ XUÔI DÒNG vs. TÍN HIỆU KÉO NGƯỢC DÒNG</text>
+
+        <!-- Upstream Box -->
+        <rect x="38" y="344" width="196" height="84" rx="8" fill="#065f46" stroke="#6ee7b7" stroke-width="1.8"/>
+        <text x="136" y="368" fill="#ffffff" font-size="10.2" font-weight="900" text-anchor="middle">THƯỢNG NGUỒN (Op #1)</text>
+        <text x="136" y="386" fill="#a7f3d0" font-size="8.6" text-anchor="middle">Cắt phôi / Tiếp nhận yêu cầu</text>
+        <text x="136" y="405" fill="#fef08a" font-size="8.2" font-weight="800" text-anchor="middle">Chỉ chạy khi nhận Tín hiệu Kéo!</text>
+        <text x="136" y="420" fill="#d1fae5" font-size="7.8" text-anchor="middle">(Siêu thị đầy = DỪNG sản xuất)</text>
+
+        <!-- Physical Replenish Arrow -->
+        <line x1="234" y1="386" x2="342" y2="386" stroke="#6ee7b7" stroke-width="3.2" marker-end="url(#arrMintPS)"/>
+        <text x="288" y="378" fill="#6ee7b7" font-size="8.4" font-weight="800" text-anchor="middle">Bổ sung vật lý</text>
+
+        <!-- Supermarket Rack (WIP Cap = 6 Bins) -->
+        <rect x="348" y="330" width="244" height="112" rx="8" fill="#022c22" stroke="#fef08a" stroke-width="2"/>
+        <text x="470" y="350" fill="#fef08a" font-size="9.8" font-weight="900" text-anchor="middle">SIÊU THỊ KÉO (WIP CAP = 6 THÙNG)</text>
+        <!-- 6 Bin slots: 4 full green, 2 empty gold dashed -->
+        <rect x="364" y="362" width="32" height="32" rx="4" fill="#10b981" stroke="#ecfdf5" stroke-width="1.2"/>
+        <text x="380" y="382" fill="#022c22" font-size="8.5" font-weight="900" text-anchor="middle">#1</text>
+        <rect x="402" y="362" width="32" height="32" rx="4" fill="#10b981" stroke="#ecfdf5" stroke-width="1.2"/>
+        <text x="418" y="382" fill="#022c22" font-size="8.5" font-weight="900" text-anchor="middle">#2</text>
+        <rect x="440" y="362" width="32" height="32" rx="4" fill="#10b981" stroke="#ecfdf5" stroke-width="1.2"/>
+        <text x="456" y="382" fill="#022c22" font-size="8.5" font-weight="900" text-anchor="middle">#3</text>
+        <rect x="478" y="362" width="32" height="32" rx="4" fill="#10b981" stroke="#ecfdf5" stroke-width="1.2"/>
+        <text x="494" y="382" fill="#022c22" font-size="8.5" font-weight="900" text-anchor="middle">#4</text>
+        <rect x="516" y="362" width="32" height="32" rx="4" fill="none" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="3,2"/>
+        <text x="532" y="382" fill="#fef08a" font-size="7.6" font-weight="800" text-anchor="middle">Rỗng</text>
+        <rect x="554" y="362" width="28" height="32" rx="4" fill="none" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="3,2"/>
+        <text x="568" y="382" fill="#fef08a" font-size="7.6" font-weight="800" text-anchor="middle">Rỗng</text>
+        <text x="470" y="414" fill="#a7f3d0" font-size="8.2" text-anchor="middle">4 thùng đầy &bull; 2 ô rỗng = Lệnh làm đúng 2 thùng!</text>
+        <text x="470" y="430" fill="#fef08a" font-size="8" font-weight="700" text-anchor="middle">WIP_Cap = D &times; LT &times; (1 + SS) = 120 SP</text>
+
+        <!-- Downstream Withdrawal Arrow -->
+        <line x1="592" y1="386" x2="720" y2="386" stroke="#6ee7b7" stroke-width="3.2" marker-end="url(#arrMintPS)"/>
+        <text x="656" y="378" fill="#6ee7b7" font-size="8.4" font-weight="800" text-anchor="middle">Hạ nguồn rút hàng</text>
+
+        <!-- Downstream Box -->
+        <rect x="726" y="344" width="214" height="84" rx="8" fill="#0369a1" stroke="#7dd3fc" stroke-width="1.8"/>
+        <text x="833" y="368" fill="#ffffff" font-size="10.2" font-weight="900" text-anchor="middle">HẠ NGUỒN (Op #2 / Khách)</text>
+        <text x="833" y="386" fill="#bae6fd" font-size="8.6" text-anchor="middle">Khoan lỗ / Xử lý &amp; Gọi lại khách</text>
+        <text x="833" y="405" fill="#fef08a" font-size="8.2" font-weight="800" text-anchor="middle">Tiêu thụ theo nhu cầu thực (Takt)</text>
+        <text x="833" y="420" fill="#e0f2fe" font-size="7.8" text-anchor="middle">(Lấy 1 thùng &rArr; bắn 1 tín hiệu kéo)</text>
+
+        <!-- Top Reverse Information Pull Signal from Supermarket/Downstream back to Upstream -->
+        <path d="M 550 330 L 550 304 L 136 304 L 136 338" fill="none" stroke="#fbbf24" stroke-width="2.6" stroke-dasharray="6,3" marker-end="url(#arrGoldPS)"/>
+        <rect x="234" y="294" width="218" height="20" rx="4" fill="#78350f" stroke="#fef08a" stroke-width="1.2"/>
+        <text x="343" y="308" fill="#fef08a" font-size="8.4" font-weight="900" text-anchor="middle">&larr; TÍN HIỆU KÉO BỔ SUNG (PRODUCTION PULL)</text>
+
+        <!-- Legend Footer -->
+        <text x="490" y="472" fill="#bae6fd" font-size="8.8" font-weight="700" text-anchor="middle">3 Kiến trúc Kéo chuẩn: (A) Supermarket Pull (mã chạy đều) &bull; (B) Sequential Pull / Làn FIFO (mã tùy biến MTO) &bull; (C) Mixed Pull / CONWIP!</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng So Sánh Push vs. Pull &amp; Ma Trận Chọn 3 Kiến Trúc Kéo Chuẩn Công Nghiệp</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Hệ Thống / Kiến Trúc<span class="th-vi">System / Pull Architecture</span></th>
+            <th>Cơ Chế Kích Hoạt Sản Xuất<span class="th-vi">Trigger Mechanism</span></th>
+            <th>Bối Cảnh Áp Dụng Tối Ưu<span class="th-vi">Best-Fit Domain</span></th>
+            <th>Rủi Ro &amp; Quy Tắc Quản Trị MBB<span class="th-vi">Risk &amp; MBB Governance</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Hệ thống Đẩy (Push / Forecast)</strong><span class="td-sub">MRP Forecast-Driven</span></td>
+            <td>Chạy theo dự báo tương lai, đẩy hàng sang trạm sau bất kể trạm sau có sẵn sàng hay không.</td>
+            <td>Chỉ chấp nhận ở nguyên liệu đầu vào mua theo mùa vụ đặc thù không thể bổ sung ngắn hạn.</td>
+            <td><strong>Tối kỵ trong nội bộ xưởng:</strong> Gây Overproduction, ngập WIP, Lead Time dài và chôn giấu phế phẩm!</td>
+          </tr>
+          <tr>
+            <td><strong>A. Siêu thị Kéo (Supermarket Pull)</strong><span class="td-sub">Replenishment Pull (Type A)</span></td>
+            <td>Hạ nguồn rút hàng từ kệ siêu thị; ô trống/thẻ Kanban lập tức bắn tín hiệu cho thượng nguồn làm bù đúng số đã rút.</td>
+            <td>Các mã hàng tiêu chuẩn bán đều (<strong>Runners / Repeaters</strong>) khi 2 công đoạn chưa nối được One-Piece Flow.</td>
+            <td><strong>Cấm áp dụng cho hàng hiếm MTO:</strong> Không đặt 800 mã ít bán lên siêu thị gây ứ đọng tồn kho chết!</td>
+          </tr>
+          <tr>
+            <td><strong>B. Kéo Tuần Tự (Sequential Pull)</strong><span class="td-sub">Make-to-Order FIFO (Type B)</span></td>
+            <td>Đơn hàng thực của khách kích hoạt sản xuất từ đầu đến cuối qua các <strong>làn FIFO giới hạn trần WIP</strong> (không giữ tồn siêu thị).</td>
+            <td>Sản phẩm tùy biến cao, ít lặp lại (<strong>Strangers / MTO</strong>), hàng dễ hỏng hạn ngắn hoặc hồ sơ dịch vụ đặc thù.</td>
+            <td>Phải khóa cứng sức chứa tối đa của làn FIFO; khi làn FIFO đầy, thượng nguồn dừng nhận đơn mới để giải tỏa nút cổ chai!</td>
+          </tr>
+          <tr>
+            <td><strong>C. Hệ Kéo Hỗn Hợp &amp; CONWIP</strong><span class="td-sub">Mixed Pull / Constant WIP</span></td>
+            <td>Kết hợp Siêu thị cho linh kiện chung (Runners) với Kéo tuần tự cho lắp ráp cuối; hoặc giới hạn tổng WIP toàn chuyền (CONWIP).</td>
+            <td>Nhà máy đa chủng loại (High-Mix) và <strong>Trung tâm Dịch vụ Văn phòng (Slide 2)</strong> xử lý hàng trăm yêu cầu khách hàng đa dạng.</td>
+            <td>Trong dịch vụ (Call Center): luôn tiếp nhận khách ngay ở đầu vào, nhưng dùng <strong>WIP Cap + điều phối nhân sự chéo</strong> cho bước xử lý sau!</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Black Belt Tool Recipe: Mô Hình Excel Hoạch Định Siêu Thị Kéo, CONWIP &amp; Kiểm Toán CFO</div>
+      <p><strong>1. Bảng tính Cỡ Siêu Thị &amp; Số Thùng Kéo:</strong> Nhập <code>B2 = Daily_Demand (D)</code>, <code>B3 = Replenish_LT_Days</code>, <code>B4 = Safety_Factor (0.20)</code>, <code>B5 = Container_Qty (Q)</code>. Tính <code>WIP_Cap = B2*B3*(1+B4)</code>, <code>Num_Containers = ROUNDUP(WIP_Cap/B5, 0)</code> và Số ngày tồn kho siêu thị <code>Days_of_Supply = (Num_Containers*B5)/B2</code>.</p>
+      <p><strong>2. Bộ tách hạch toán Bảng Cân Đối vs. P&amp;L trình CFO:</strong> Khai báo <code>E2 = WIP_Push</code>, <code>E3 = WIP_Pull</code>, <code>E4 = Unit_Cost</code>, <code>E5 = Carrying_Rate (20%)</code> &rArr; <code>Balance_Sheet_Cash_Release = (E2-E3)*E4</code> và <code>Annual_PnL_Hard_Savings = Balance_Sheet_Cash_Release*E5</code>. Không bao giờ ghi nhầm toàn bộ Cash Release vào EBITDA hàng năm!</p>
+      <p><strong>3. Phân khúc ABC&ndash;XYZ chọn đúng mô hình Kéo:</strong> Dùng hàm <code>=PERCENTRANK.INC</code> và hệ số biến thiên <code>=STDEV.S/AVERAGE</code> phân nhóm SKU: nhóm <strong>AX/AY (Runners)</strong> &rarr; <em>Supermarket Pull</em>; nhóm <strong>CZ (Strangers)</strong> &rarr; <em>Sequential Pull (FIFO)</em>!</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY GEMBA &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Kép Đôi Thực Chiến Slides 1&ndash;2: Chuyển Đổi Xưởng Cắt&ndash;Khoan Kim Loại &amp; Tổng Đài Dịch Vụ Sang Pull</h2>
+    <div class="section-subheading">Cách đặt trần Siêu thị Kéo 6 thùng chặn đứng 3 ngày phế phẩm ẩn và kéo thời gian gọi lại khách hàng từ 8 ngày xuống 1,5 ngày</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến kép: (1) Trạm Cắt &rarr; Khoan cơ khí (Slide 1) &amp; (2) Tổng đài tiếp nhận &rarr; Xử lý hồ sơ (Slide 2)</h4>
+      <p><strong>Hiện trạng Hệ thống Đẩy (Push):</strong> Tại xưởng cơ khí sản xuất tấm giá đỡ (Slide 1), máy Cắt (Công đoạn #1) chạy nhanh gấp đôi máy Khoan (Công đoạn #2) và luôn đẩy theo kế hoạch dự báo tuần, tạo đống tồn kho trung bình <strong>1.500 phôi vuông</strong> giữa hai máy. Khi dao cắt bị cùn tạo ba-via lệch kích thước, tới <strong>3 ngày sau</strong> máy Khoan mới chạm tới lô đó &mdash; làm hỏng trọn 900 phôi! Cùng lúc tại trung tâm dịch vụ khách hàng của chính công ty (Slide 2), nhóm Nghe điện thoại gom từng đợt <strong>100 yêu cầu khách hàng</strong> đẩy sang bộ phận Kỹ thuật hẹn lịch, khiến hàng chờ tồn đọng phình lên <strong>400 phiếu</strong> (thông lượng 50 phiếu/ngày &rArr; khách hàng chờ tới <strong>8 ngày</strong> mới được gọi lại, gây 22% khách hủy hợp đồng!).</p>
+      <p><strong>Thiết kế Hệ thống Kéo chuẩn SSMI cho cả hai khối:</strong> (1) <strong>Tại Xưởng Cắt &rarr; Khoan:</strong> Thiết lập <strong>Siêu thị Kéo 6 thùng chuẩn</strong> (<code>D = 200/ngày, LT = 0,5 ngày, SS = 20%, Q = 20 sp/thùng &rArr; WIP Cap = 120 phôi</code>). Máy Cắt chỉ chạy khi xuất hiện ô rỗng từ máy Khoan; thời gian rảnh của thợ cắt được chuyển sang làm SMED đổi khuôn và bảo trì TPM. Kết quả: tồn kho giảm <strong>92%</strong> (từ 1.500 xuống 120 phôi), giải phóng 69.000 USD vốn lưu động, tiết kiệm 13.800 USD/năm chi phí lưu kho và phát hiện cùn dao chỉ sau <strong>20 phôi thay vì 900 phôi</strong>! (2) <strong>Tại Trung tâm Dịch vụ:</strong> Giữ nguyên 100% tiếp nhận cuộc gọi tức thì cho khách, nhưng khóa <strong>trần Pull WIP Cap = 75 phiếu</strong> cho hàng chờ xử lý kèm cơ chế điều chuyển chéo nhân sự trực tổng đài sang hỗ trợ gọi lại khi hàng chờ chạm 60 phiếu. Kết quả theo Định luật Little: thời gian khách chờ gọi lại rơi từ <strong>8,0 ngày xuống còn 1,5 ngày (-81,25%)</strong>, cứu vãn 210.000 USD/năm doanh thu giữ chân khách hàng!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Hệ Thống Đẩy Theo Dự Báo (Push System)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Thượng nguồn tự sản xuất lô lớn theo kế hoạch dự báo rồi ép đẩy sang bàn hạ nguồn bất chấp năng lực tiếp nhận thực tế.</li>
+          <li>Không có giới hạn WIP Cap &rArr; tồn kho bán thành phẩm và hàng chờ hồ sơ dịch vụ phình to vô hạn, kéo dài Lead Time.</li>
+          <li>Chôn giấu lỗi gia công nhiều ngày trong đống hàng chờ, làm bùng phát chi phí phế phẩm (COPQ) và tỷ lệ khách hàng rời bỏ.</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Hệ Thống Kéo Theo Tín Hiệu Hạ Nguồn (Slides 1&ndash;2 SSMI)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Hạ nguồn phát tín hiệu kéo ngược dòng; thượng nguồn chỉ sản xuất/bổ sung đúng số lượng đã thực sự được tiêu thụ.</li>
+          <li>Khóa chặt trần tồn kho bằng <strong>Siêu thị Kéo (Runners)</strong> hoặc <strong>Làn FIFO / CONWIP (MTO &amp; Dịch vụ)</strong> tính toán bằng toán học.</li>
+          <li>Triệt tiêu lãng phí sản xuất thừa, phơi bày lỗi tức thì, giải phóng vốn lưu động và bảo vệ SLA giao hàng/gọi lại khách hàng!</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định định nghĩa Slides 1&ndash;2, tính toán Siêu thị Kéo, kiểm toán vốn lưu động vs. P&amp;L, Little&rsquo;s Law dịch vụ và xử lý bẫy thực chiến</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Định Nghĩa Bản Chất Hệ Thống Kéo vs. Hệ Thống Đẩy (Slide 1 SSMI)</span>
+      <div class="quiz-question">Câu 1: Theo định nghĩa chính xác trên Slide 1 giáo trình SSMI của Tiến sĩ Mikel J. Harry, bản chất cốt lõi phân biệt <strong>Hệ thống Kéo (Pull System)</strong> với <strong>Hệ thống Đẩy (Push System)</strong> là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0901-1', 'Trap: Reversing upstream and downstream! When upstream forces parts forward based on forecast schedules before downstream asks for them, that is a PUSH system, not Pull!', 'Bẫy đảo ngược chiều điều khiển: Khi thượng nguồn chạy theo dự báo rồi tự đẩy sản phẩm xuống hạ nguồn trước khi có yêu cầu tiêu thụ, đó chính là Hệ thống ĐẨY (Push), hoàn toàn ngược với Pull!')">A. Thượng nguồn chủ động sản xuất theo dự báo nhu cầu dài hạn rồi đẩy liên tục sản phẩm xuống hạ nguồn để máy phía sau không bao giờ bị trống việc</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-lp0901-1', 'Correct! Slide 1 defines a Pull System verbatim as &ldquo;a system that controls flow where downstream activities signal a need for upstream activity,&rdquo; contrasting with Push forcing batches ahead of readiness!', 'Chính xác! Slide 1 định nghĩa Pull là hệ thống kiểm soát dòng chảy trong đó hoạt động ở hạ nguồn phát tín hiệu nhu cầu lên thượng nguồn, đối lập với Push tự ép đẩy hàng sang bất chấp hạ nguồn!')">B. Hệ thống kiểm soát dòng chảy trong đó hoạt động ở hạ nguồn phát tín hiệu yêu cầu nhu cầu lên thượng nguồn thay vì thượng nguồn tự ý ép đẩy hàng sang</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0901-1', 'Trap: Pull systems do NOT mean physical tugger-train pulling vs. forklift pushing! Pull is a flow-control information signal architecture (downstream signals upstream), applicable even in call centers!', 'Bẫy hiểu nghĩa đen cơ học: Pull không phải là dùng xe kéo thay xe nâng đẩy mà là cơ chế tín hiệu thông tin điều khiển dòng chảy từ hạ nguồn lên thượng nguồn (áp dụng cho cả tổng đài dịch vụ!).')">C. Hệ thống vận chuyển nội bộ sử dụng xe đầu kéo kéo các toa hàng chạy theo vòng tròn thay cho xe nâng đẩy từng pallet hàng rời rạc trong kho xưởng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0901-1', 'Trap: Pull systems do NOT require zero inventory everywhere or outlawing ERP completely; Pull uses mathematically sized Supermarket/FIFO WIP caps triggered by actual downstream consumption!', 'Bẫy cực đoan tồn kho bằng 0: Pull kiểm soát dòng chảy bằng tín hiệu từ hạ nguồn kết hợp giới hạn WIP (Siêu thị/FIFO) tính toán chặt chẽ chứ không bắt buộc xóa sạch tồn kho ở mọi công đoạn!')">D. Hệ thống cấm tuyệt đối mọi loại tồn kho đệm trên toàn nhà máy và buộc khách hàng cuối cùng phải đặt tiền cọc trước 60 ngày rồi mới bắt đầu mua nguyên liệu</button>
+      </div>
+      <div id="fb-lp0901-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Phạm Vi Sản Xuất &amp; Dịch Vụ (Slides 1&ndash;2 SSMI) &amp; Ba Lợi Thế Của Pull</span>
+      <div class="quiz-question">Câu 2: Trên hai slide minh họa của học phần Pull Systems, Tiến sĩ Mikel J. Harry dùng <strong>cặp ví dụ thực tiễn nào</strong> cho sản xuất và dịch vụ, đồng thời chỉ ra hệ thống Kéo mang lại lợi thế khác biệt ở <strong>3 phương diện cốt lõi nào</strong>?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0901-2', 'Trap: Claiming Pull applies ONLY to automotive metal stamping contradicts Slide 2&rsquo;s entire dedicated &ldquo;Service Process Example&rdquo; (Answer Client Call -> Process Information)!', 'Bẫy thu hẹp vào sản xuất ô tô: Slide 2 dành trọn một trang minh họa ví dụ Quy trình Dịch vụ (Trả lời điện thoại &rarr; Xử lý thông tin), khẳng định Pull mạnh mẽ như nhau ở cả dịch vụ!')">A. Chỉ đưa duy nhất ví dụ dây chuyền dập thân vỏ ô tô và khẳng định Pull chỉ mang lại lợi thế về diện tích bãi đỗ xe, thuế nhập khẩu và khấu hao máy</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0901-2', 'Trap: Wrong examples and wrong outcomes! Pull reduces inventory and operating costs rather than maximizing raw-material stockpiling or boosting overtime wages.', 'Bẫy sai ví dụ lẫn mục tiêu: Slides 1&ndash;2 dùng Cắt&ndash;Khoan và Nghe điện thoại&ndash;Xử lý thông tin nhằm cắt giảm lãng phí, nâng chất lượng và hạ chi phí vận hành chứ không tăng tích trữ kho!')">B. Dùng ví dụ khai thác mỏ và giao hàng đường biển; khẳng định lợi thế cốt lõi là tối đa hóa tồn kho dự trữ, tăng giờ làm thêm và mở rộng biên chế</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0901-2', 'Trap: Mixing up Poka-Yoke&rsquo;s drill-fixture / SMED&rsquo;s pit-stop with Pull&rsquo;s specific Slide 1 (Cut -> Drill) and Slide 2 (Answer Phone -> Process Information) examples!', 'Bẫy trộn lẫn ví dụ từ bài Poka-Yoke/SMED: Slides 1&ndash;2 của Pull Systems lấy đúng cặp Cắt vuông &rarr; Khoan lỗ (Slide 1) và Trả lời điện thoại &rarr; Xử lý thông tin khách hàng (Slide 2)!')">C. Dùng ví dụ đội Pit-Stop xe đua F1 và sơn sàn nhà máy; khẳng định lợi thế cốt lõi là rút ngắn thời gian thay lốp, tăng tốc độ sơn và giảm tiền điện</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-lp0901-2', 'Correct! Slide 1 illustrates Manufacturing (Op #1 Cut -> Op #2 Drill) and Slide 2 illustrates Service (Op #1 Answer Phone -> Op #2 Process Information), driving major advantages in Waste elimination, Quality, and Operating Costs!', 'Chính xác! Slide 1 minh họa Sản xuất (Cắt &rarr; Khoan) và Slide 2 minh họa Dịch vụ (Trả lời điện thoại &rarr; Xử lý thông tin), tạo lợi thế vượt trội về Giảm lãng phí, Chất lượng và Chi phí vận hành!')">D. Sản xuất: Cắt phôi vuông &rarr; Khoan lỗ (Slide 1); Dịch vụ: Trả lời điện thoại &rarr; Xử lý thông tin (Slide 2); tạo lợi thế về Lãng phí, Chất lượng và Chi phí vận hành</button>
+      </div>
+      <div id="fb-lp0901-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Định Cỡ Siêu Thị Kéo (WIP Cap) &amp; Số Thùng Tín Hiệu Kanban</span>
+      <div class="quiz-question">Câu 3: Công đoạn #2 Khoan (hạ nguồn) tiêu thụ đều <strong>D = 300 chi tiết/ngày</strong> từ Siêu thị Kéo đặt sau Công đoạn #1 Cắt (thượng nguồn). Thời gian bổ sung trọn vòng từ lúc rút thùng đến khi hàng mới về kệ là <strong>LT = 0,5 ngày</strong>, hệ số đệm an toàn chống biến động <strong>SS = 20%</strong>, và sức chứa tiêu chuẩn mỗi thùng kéo là <strong>Q = 30 chi tiết/thùng</strong>. Giới hạn trần siêu thị (<code>WIP<sub>Cap</sub></code>) và số lượng thùng tín hiệu cần thiết lập là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0901-3', 'Trap: Forgetting the 20% safety factor SS! Computing 300 * 0.5 = 150 parts (5 containers) leaves zero buffer against minor changeover or demand fluctuations, causing stockouts!', 'Bẫy quên nhân hệ số an toàn (1 + SS = 1,20): Chỉ lấy 300 x 0,5 = 150 chi tiết (5 thùng) sẽ không có đệm phòng biến động, dễ gây đứt hàng làm đứng máy Khoan!')">A. Giới hạn trần siêu thị đạt 150 chi tiết (300 &times; 0,5) và thiết lập đúng 5 thùng tín hiệu kéo (chưa cộng hệ số an toàn 20% vào dung lượng kệ)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0901-3', 'Trap: Forgetting to multiply by the 0.5-day replenishment lead time (computing 300 * 1.2 = 360 parts = 12 containers) DOUBLES required supermarket inventory unnecessarily!', 'Bẫy quên nhân thời gian bổ sung LT = 0,5 ngày: Lấy thẳng 300 x 1,20 = 360 chi tiết (12 thùng) làm tồn kho siêu thị phình to gấp đôi nhu cầu thực tế!')">B. Giới hạn trần siêu thị đạt 360 chi tiết (300 &times; 1,20) và thiết lập đúng 12 thùng tín hiệu kéo để dự trữ đủ trọn một ngày sản xuất kèm đệm an toàn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-lp0901-3', 'Correct! WIP_Cap = D * LT * (1 + SS) = 300 * 0.5 * 1.20 = 180 parts -> Number of containers = 180 / 30 = 6 standard Pull containers!', 'Chính xác! Giới hạn siêu thị WIP_Cap = 300 x 0,5 x (1 + 0,20) = 180 chi tiết &rArr; Số thùng tín hiệu kéo = 180 / 30 = đúng 6 thùng chuẩn!')">C. Giới hạn trần siêu thị đạt 180 chi tiết (300 &times; 0,5 &times; 1,20) và thiết lập đúng 6 thùng tín hiệu kéo chuẩn (30 chi tiết/thùng) lưu thông khép kín</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0901-3', 'Trap: Multiplying by SS (0.20) instead of (1 + SS = 1.20) computes only the safety stock slice (30 parts = 1 container), starving the downstream Drill press almost immediately!', 'Bẫy nhân với 0,20 thay vì (1 + 0,20): Tính ra 300 x 0,5 x 0,20 = 30 chi tiết (1 thùng) chỉ là phần tồn kho an toàn chứ quên mất 150 chi tiết nhu cầu trong thời gian bổ sung!')">D. Giới hạn trần siêu thị đạt 30 chi tiết (300 &times; 0,5 &times; 0,20) và thiết lập đúng 1 thùng tín hiệu kéo duy nhất để ép mức tồn kho về gần bằng không</button>
+      </div>
+      <div id="fb-lp0901-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Kiểm Toán Tài Chính Chuẩn CFO: Vốn Lưu Động (Balance Sheet) vs. Hard Savings (P&amp;L)</span>
+      <div class="quiz-question">Câu 4: Chuyển đổi một dây chuyền từ Hệ thống Đẩy sang Siêu thị Kéo giúp cắt tồn kho WIP trung bình từ <strong>2.000 sản phẩm</strong> xuống còn <strong>400 sản phẩm</strong>. Biết giá vốn mỗi sản phẩm là <strong>75 USD</strong> và tỷ suất chi phí nắm giữ tồn kho (carrying cost) là <strong>20%/năm</strong>. Khi trình bày với CFO, đâu là báo cáo phân tách chuẩn xác giữa <strong>Tiền mặt giải phóng (Balance Sheet)</strong> và <strong>Hard Savings lặp lại hàng năm (P&amp;L)</strong>?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-lp0901-4', 'Correct! Delta WIP = 2,000 - 400 = 1,600 units -> Balance Sheet one-time Cash Released = 1,600 * 75 = 120,000 USD; Recurring Annual P&amp;L Carrying Hard Savings = 120,000 * 20% = 24,000 USD/yr!', 'Chính xác! Mức giảm WIP = 1.600 sp &rArr; Giải phóng 120.000 USD tiền mặt vốn lưu động 1 lần trên Bảng Cân Đối và mang về 24.000 USD/năm Hard Savings lặp lại trên P&amp;L (chi phí lưu kho 20%)!')">A. Giải phóng 1 lần 120.000 USD tiền mặt vốn lưu động trên Bảng Cân Đối (1.600 &times; 75) và tạo 24.000 USD/năm Hard Savings lặp lại trên P&amp;L (20% lưu kho)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0901-4', 'Trap: Booking the entire 120,000 USD Balance Sheet cash release as recurring annual P&amp;L EBITDA savings is the #1 financial error rejected by CFOs! Inventory reduction releases cash ONCE; carrying cost recurs yearly!', 'Bẫy hạch toán sai làm CFO bác hồ sơ: Giá trị tồn kho cắt giảm (120.000 USD) chỉ giải phóng tiền mặt 1 lần trên Bảng Cân Đối, không thể ghi thành lợi nhuận EBITDA lặp lại 120.000 USD mỗi năm!')">B. Hạch toán trọn vẹn toàn bộ 120.000 USD giá trị tồn kho cắt giảm thành khoản lợi nhuận EBITDA Hard Savings lặp lại hàng năm trực tiếp trên báo cáo P&amp;L</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0901-4', 'Trap: Using baseline 2,000 units instead of the net reduction (2,000 - 400 = 1,600 units) inflates Cash Released to 150,000 USD and P&amp;L carrying savings to 30,000 USD/yr!', 'Bẫy quên trừ 400 sản phẩm WIP vẫn giữ lại trong siêu thị Pull: Lấy cả 2.000 sp nhân 75 USD ra 150.000 USD tiền mặt và 30.000 USD/năm lưu kho là tính dư ảo 25%!')">C. Giải phóng 1 lần 150.000 USD tiền mặt vốn lưu động trên Bảng Cân Đối (2.000 &times; 75) và tạo 30.000 USD/năm Hard Savings lặp lại trên P&amp;L (20% lưu kho)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0901-4', 'Trap: Multiplying the remaining 400 Pull units (30,000 USD / 6,000 USD/yr) instead of the 1,600 eliminated units understates financial impact by 4x!', 'Bẫy lấy nhầm 400 sản phẩm tồn kho còn lại thay vì 1.600 sản phẩm đã cắt bỏ: Tính ra 30.000 USD vốn lưu động và 6.000 USD/năm lưu kho làm hụt mất 4 lần giá trị dự án!')">D. Giải phóng 1 lần 30.000 USD tiền mặt vốn lưu động trên Bảng Cân Đối (400 &times; 75) và tạo 6.000 USD/năm Hard Savings lặp lại trên P&amp;L (20% lưu kho)</button>
+      </div>
+      <div id="fb-lp0901-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Định Lượng Pull WIP Cap Trong Dịch Vụ Khách Hàng (Slide 2 + Little&rsquo;s Law)</span>
+      <div class="quiz-question">Câu 5: Trong quy trình dịch vụ trên Slide 2 (<em>Answer Phone &rarr; Process Information</em>), bộ phận xử lý có năng lực thông lượng ổn định <strong>TH = 50 hồ sơ khách hàng/ngày</strong>. Ở mô hình Push hiện tại, tổng đài đẩy dồn hàng chờ lên tới <strong>400 hồ sơ tồn đọng</strong>. Khi thiết lập cơ chế <strong>Pull giới hạn trần WIP Cap = 75 hồ sơ</strong> ở cùng thông lượng 50 hồ sơ/ngày, thời gian chờ trung bình của khách hàng (Lead Time) thay đổi như thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0901-5', 'Trap: Inverting Little&rsquo;s Law (TH / WIP = 50 / 75 = 0.67 days)! Lead Time is always WIP divided by Throughput: 400 / 50 = 8.0 days down to 75 / 50 = 1.5 days!', 'Bẫy đảo ngược công thức Định luật Little (lấy TH / WIP = 50 / 75 = 0,67 ngày): Lead Time luôn bằng WIP chia cho Thông lượng (75 / 50 = 1,5 ngày)!')">A. Thời gian chờ của khách hàng giảm từ 8,0 ngày xuống còn 0,67 ngày (tính bằng 50 / 75), tương đương mức rút ngắn 91,6% thời gian phản hồi dịch vụ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0901-5', 'Trap: Treating 75 as the amount REMOVED (400 - 75 = 325 remaining -> 325 / 50 = 6.5 days) instead of the NEW WIP CAP (75 remaining -> 1.5 days)!', 'Bẫy đọc nhầm trần WIP Cap 75 thành số lượng cắt bớt: Hàng chờ mới được khóa ở mức tối đa 75 hồ sơ (chứ không phải còn 325 hồ sơ!), nên Lead Time mới là 75 / 50 = 1,5 ngày!')">B. Thời gian chờ của khách hàng giảm từ 8,0 ngày xuống còn 6,5 ngày (còn lại 325 hồ sơ chờ xử lý), tương đương mức rút ngắn 18,75% thời gian chờ đợi</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0901-5', 'Trap: Assuming capping WIP at 75 slows down throughput proportionally! Because 75 tickets still represents 1.5 full days of steady work buffer, throughput remains 50/day while Lead Time plunges 81.25%!', 'Bẫy nghĩ giới hạn hàng chờ sẽ làm tụt công suất: Mức trần 75 hồ sơ vẫn đảm bảo 1,5 ngày tải việc đều đặn không bao giờ trống việc, nên thông lượng giữ nguyên 50/ngày và thời gian chờ rơi 81,25%!')">C. Thời gian chờ của khách hàng vẫn đứng im ở mức 8,0 ngày vì việc áp trần WIP Cap 75 hồ sơ sẽ kéo thông lượng xử lý giảm tương ứng xuống 9,4 hồ sơ/ngày</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-lp0901-5', 'Correct! Little&rsquo;s Law: Push LT = 400 / 50 = 8.0 days -> Pull LT = 75 / 50 = 1.5 days, slashing customer wait time by 6.5 days (81.25% reduction) with zero extra headcount!', 'Chính xác! Định luật Little: Ban đầu LT = 400 / 50 = 8,0 ngày &rarr; Sau khi áp trần Pull 75 hồ sơ, LT = 75 / 50 = 1,5 ngày &mdash; cắt ngay 6,5 ngày (-81,25%) thời gian chờ của khách hàng!')">D. Thời gian chờ của khách hàng giảm mạnh từ 8,0 ngày (400 / 50) xuống còn 1,5 ngày (75 / 50), rút ngắn ngay 6,5 ngày (-81,25%) ở cùng năng lực nhân sự</button>
+      </div>
+      <div id="fb-lp0901-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Dập Tắt Bẫy &ldquo;Thợ Thượng Nguồn Chạy Bù Cho Máy Đỡ Nhàn Rỗi&rdquo; Khi Siêu Thị Đã Đầy</span>
+      <div class="quiz-question">Câu 6: Sau khi thiết lập Siêu thị Kéo 6 thùng giữa Máy Cắt (Công đoạn #1) và Máy Khoan (Công đoạn #2), Black Belt xuống Gemba lúc 14h thấy cả 6 thùng siêu thị đã đầy ắp nhưng công nhân Máy Cắt vẫn tiếp tục cắt thêm 250 phôi xếp tràn ra sàn vì <em>&ldquo;tổ trưởng dặn không được để máy đứng im và thưởng năng suất tính theo số phôi cắt được!&rdquo;</em> Hành động chuẩn Master Black Belt là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0901-6', 'Trap: Expanding the supermarket from 6 bins to 20 bins simply legalizes Overproduction and turns the Pull system right back into a disguised Push warehouse!', 'Bẫy mở rộng kệ siêu thị hợp thức hóa sản xuất thừa: Tăng từ 6 lên 20 thùng để chứa chỗ phôi cắt dư sẽ phá hủy hoàn toàn kỷ luật WIP Cap và biến Pull quay về thành Push đội lốt!')">A. Khen ngợi tinh thần làm việc tích cực của công nhân Máy Cắt và đóng thêm kệ mở rộng Siêu thị Kéo từ 6 thùng lên 20 thùng để chứa hết 250 phôi cắt thêm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0901-6', 'Trap: Punishing the operator while keeping the piece-rate cutting bonus intact ignores that management&rsquo;s own broken incentive forced the operator to overproduce!', 'Bẫy đổ lỗi công nhân khi cơ chế thưởng đang xúi giục làm sai: Phạt thợ trong khi vẫn giữ KPI trả thưởng theo số phôi cắt được là hành động thiếu công bằng và không trị tận gốc nguyên nhân!')">B. Lập biên bản kỷ luật công nhân Máy Cắt vì vi phạm quy định siêu thị nhưng vẫn giữ nguyên cơ chế trả thưởng theo tổng số phôi cắt được ở cuối mỗi ca</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-lp0901-6', 'Correct! Stop overproduction immediately (the worst of the 7 Wastes!), replace piece-rate cutting bonuses with Pull adherence &amp; cell output KPIs, and redeploy idle upstream capacity to SMED, TPM, 5S, or cross-supporting Drill!', 'Chính xác! Chặn ngay sản xuất thừa (mẹ của 7 lãng phí): xóa bỏ KPI thưởng theo sản lượng cắt cục bộ sang tuân thủ tín hiệu Pull &amp; sản lượng đầu ra chung, đồng thời dùng thời gian rảnh cho SMED, TPM hoặc hỗ trợ trạm Khoan!')">C. Dừng ngay sản xuất thừa; đổi KPI thưởng từ sản lượng cắt cục bộ sang tuân thủ tín hiệu Pull và sản lượng đầu ra chung, dùng thời gian dư làm SMED/TPM hoặc hỗ trợ trạm Khoan</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0901-6', 'Trap: Letting the operator keep cutting extra parts and hiding them in a remote warehouse destroys visibility and guarantees carrying cost, damage, and obsolescence waste!', 'Bẫy giấu hàng dư vào kho xa: Đẩy 250 phôi cắt dư sang kho dự phòng chỉ làm tăng thêm lãng phí vận chuyển, lưu kho và che giấu sự mất cân bằng công suất giữa Cắt và Khoan!')">D. Cho phép Máy Cắt chạy hết ca cho đủ sản lượng thưởng nhưng điều xe nâng chuyển ngay 250 phôi dư đó sang kho dự phòng cuối xưởng để giữ khu vực siêu thị luôn gọn gàng</button>
+      </div>
+      <div id="fb-lp0901-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Tránh Thảm Họa &ldquo;Siêu Thị Hàng Tồn Chết&rdquo; Khi Áp Dụng Pull Cho 800 Mã Tùy Biến (MTO)</span>
+      <div class="quiz-question">Câu 7: Một công ty cơ khí chính xác sản xuất tổng cộng <strong>850 mã hàng (SKUs)</strong>: trong đó <strong>50 mã chủ lực (Runners)</strong> chiếm 82% doanh thu bán đều mỗi tuần, còn <strong>800 mã đặt riêng (Strangers / Make-to-Order)</strong> mỗi năm chỉ có 1&ndash;2 đơn nhỏ. Trưởng phòng Kế hoạch đề xuất dựng <strong>Siêu thị Kéo lưu trữ sẵn tối thiểu 2 thùng cho cả 850 mã hàng</strong> để &ldquo;100% nhà máy chạy Pull&rdquo;. Master Black Belt phản biện thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0901-7', 'Trap: Stocking 2 bins of 800 rare MTO custom SKUs creates 1,600 bins of dead/obsolete inventory that might never be ordered again &mdash; blowing up working capital instead of reducing it!', 'Bẫy &ldquo;siêu thị hóa&rdquo; mọi mã hàng: Dự trữ sẵn 2 thùng cho 800 mã đặt riêng hiếm gặp sẽ tạo ra 1.600 thùng hàng tồn chết nằm mốc nhiều năm và nuốt sạch vốn lưu động của doanh nghiệp!')">A. Ủng hộ xây dựng Siêu thị Kéo cho đủ cả 850 mã hàng vì tiêu chuẩn Lean bắt buộc mọi mã sản phẩm đều phải có sẵn hàng trên kệ siêu thị mới gọi là Hệ thống Kéo</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-lp0901-7', 'Correct! Deploy Mixed Pull architecture: use Supermarket Pull strictly for the 50 high-runner SKUs (82% volume) and Sequential Pull (Make-to-Order FIFO lane with WIP cap) for the 800 custom Strangers so zero dead stock is created!', 'Chính xác! Áp dụng kiến trúc Kéo hỗn hợp (Mixed Pull): chỉ lập Siêu thị Kéo cho 50 mã chủ lực (Runners) chiếm 82% sản lượng, còn 800 mã tùy biến (Strangers) chạy Kéo tuần tự (Sequential Pull / làn FIFO) không tồn trữ sẵn!')">B. Bác bỏ siêu thị hóa 800 mã hiếm; triển khai Mixed Pull gồm Siêu thị Kéo riêng cho 50 mã chủ lực (Runners) và Kéo tuần tự làn FIFO (Sequential Pull) cho 800 mã đặt riêng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0901-7', 'Trap: Reverting the entire factory (including the 50 stable Runners!) back to forecast Push misses an 82%-volume opportunity to stabilize flow and release working capital!', 'Bẫy bỏ luôn Pull cho cả 50 mã chủ lực: Chỉ vì 800 mã hiếm không hợp Siêu thị mà quay lại chạy Push cho cả nhà máy sẽ vứt bỏ cơ hội giải phóng vốn trên 82% sản lượng ổn định!')">C. Hủy bỏ hoàn toàn dự án Hệ thống Kéo cho toàn nhà máy và quay lại lập lịch đẩy MRP theo dự báo cho cả 850 mã hàng do danh mục sản phẩm quá đa dạng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0901-7', 'Trap: Refusing to accept the 800 profitable custom orders just to force a pure Supermarket model sacrifices high-margin business instead of using Sequential Pull (FIFO lanes)!', 'Bẫy cắt bỏ khách hàng để chiều công cụ: Từ chối 800 đơn tùy biến biên lợi nhuận cao chỉ để chạy mỗi Siêu thị Kéo là sai tư duy kinh doanh; Sequential Pull sinh ra chính là để phục vụ nhóm này!')">D. Kiến nghị Ban Giám đốc ngừng kinh doanh toàn bộ 800 mã hàng đặt riêng biên lợi nhuận cao để nhà máy chỉ còn 50 mã chủ lực cho dễ dựng Siêu thị Kéo đồng nhất</button>
+      </div>
+      <div id="fb-lp0901-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Thiết Kế Pull Cho Tổng Đài Dịch Vụ (Slide 2) Mà Không Bỏ Rơi Cuộc Gọi Khách Hàng</span>
+      <div class="quiz-question">Câu 8: Khi áp dụng Slide 2 (<em>Answer Phone &rarr; Process Information</em>) cho một trung tâm chăm sóc khách hàng, Giám đốc Dịch vụ lo ngại: &ldquo;Nếu áp dụng Hệ thống Kéo nghĩa là khi bộ phận xử lý #2 đang bận thì tổng đài #1 phải tắt máy không nghe cuộc gọi khách hàng sao? Như vậy khách sẽ bỏ đi hết!&rdquo; Master Black Belt thiết kế kiến trúc <strong>Service Pull</strong> thực chiến như thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-lp0901-8', 'Correct! Never block live customer intake! Answer 100% of calls immediately at Op #1, resolve simple queries on First-Contact, and apply a Pull WIP Cap + visual escalation trigger to flex cross-trained agents into Op #2 before backlogs age!', 'Chính xác! Luôn bắt máy phục vụ khách ngay ở bước #1 (tối ưu giải quyết ngay lần gọi đầu FCR), còn hàng chờ chuyển sang bước #2 đặt trần Pull WIP Cap kèm tín hiệu điều phối nhân sự đa năng sang giải tỏa ngay trước khi quá hạn SLA!')">A. Luôn bắt máy tiếp nhận 100% khách ngay ở bước #1 (tăng giải quyết ngay lần đầu FCR), đồng thời đặt trần Pull WIP Cap ở bước #2 kích hoạt điều chuyển nhân sự đa năng hỗ trợ tức thì</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0901-8', 'Trap: Disconnecting incoming customer calls whenever Op #2 is busy applies factory machine-stop logic blindly to front-line customer access, destroying customer satisfaction!', 'Bẫy máy móc tắt tổng đài đuổi khách: Áp dụng máy móc lệnh &ldquo;dừng máy thượng nguồn&rdquo; thành cúp máy khách hàng sẽ gây khủng hoảng trải nghiệm và mất doanh thu ngay lập tức!')">B. Ngắt tín hiệu tổng đài tự động và phát thông báo yêu cầu khách hàng gọi lại vào tuần sau mỗi khi hàng chờ xử lý thông tin ở bộ phận #2 vượt quá 50 phiếu</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0901-8', 'Trap: Dumping 100-client Push batches into Op #2&rsquo;s inbox and telling customers to wait 10 days preserves the exact Push waste and callback churn shown on Slide 2!', 'Bẫy quay lại hệ thống Đẩy trên Slide 2: Gom 100 khách đẩy dồn vào hàng chờ rồi bắt khách đợi 10 ngày là giữ nguyên toàn bộ lãng phí và rủi ro mất khách mà Slide 2 yêu cầu xóa bỏ!')">C. Bỏ qua cơ chế Pull trong mảng dịch vụ, giữ nguyên việc gom lô 100 cuộc gọi đẩy sang bộ phận #2 cuối mỗi ngày và thông báo trước thời gian chờ gọi lại là 10 ngày</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0901-8', 'Trap: Doubling Op #2 headcount permanently to absorb unlevelled Push spikes inflates fixed labor cost instead of stabilizing flow with First-Contact Resolution, WIP caps, and cross-training!', 'Bẫy phình biên chế cố định: Tăng gấp đôi nhân sự bộ phận #2 để chịu đựng những đợt xả lô 100 hồ sơ Push sẽ làm chi phí nhân công vọt lên cao mà vẫn để nhân sự ngồi chơi lúc thấp điểm!')">D. Giữ nguyên thói quen đẩy lô 100 hồ sơ từ tổng đài nhưng tuyển tăng gấp đôi biên chế cố định cho bộ phận #2 để luôn đủ người ngồi chờ xử lý các đợt sóng hồ sơ đẩy sang</button>
+      </div>
+      <div id="fb-lp0901-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Chân Lý Cốt Lõi Của Hệ Thống Kéo (Pull Systems)</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem chuẩn định nghĩa Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Định nghĩa chuẩn xác nhất của Pull System trên Slides 1&ndash;2 SSMI?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Là hệ thống kiểm soát dòng chảy trong đó <strong>hoạt động hạ nguồn (downstream) phát tín hiệu yêu cầu nhu cầu cho hoạt động thượng nguồn (upstream)</strong> &mdash; ngược lại hoàn toàn với Push tự ý ép đẩy theo dự báo!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Hai ví dụ đối chiếu Sản xuất &amp; Dịch vụ của Dr. Mikel J. Harry trên Slides 1&ndash;2?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>Slide 1 (Sản xuất):</strong> Op #1 Cắt phôi vuông &rarr; Op #2 Khoan lỗ. <strong>Slide 2 (Dịch vụ):</strong> Op #1 Trả lời điện thoại khách hàng &rarr; Op #2 Xử lý thông tin &amp; gọi lại hẹn lịch. Khẩu lệnh: <em>Create a Pull vs. a Push!</em></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Công thức định cỡ Siêu thị Kéo (WIP Cap) và Số thùng tín hiệu Kanban?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>WIP<sub>Cap</sub> = D &times; LT<sub>Bổ sung</sub> &times; (1 + SS)</strong> và <strong>N<sub>Thùng</sub> = ROUNDUP(WIP<sub>Cap</sub> / Q<sub>Thùng</sub>)</strong>. Khi cả <code>N</code> thùng đều đầy, thượng nguồn bắt buộc dừng sản xuất để chống sản xuất thừa!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Phân biệt chuẩn CFO: Tiền mặt giải phóng từ WIP vs. Hard Savings P&amp;L?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><code>&Delta;WIP &times; Giá vốn</code> là <strong>Giải phóng tiền mặt 1 lần trên Bảng Cân Đối (Balance Sheet)</strong>; còn <strong>Hard Savings lặp lại hàng năm trên P&amp;L</strong> bằng <code>Cash Released &times; Tỷ suất chi phí lưu kho (15%&ndash;25%/năm)</code>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Khi nào dùng Supermarket Pull và khi nào dùng Sequential Pull (FIFO)?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>Supermarket Pull</strong> chỉ dùng cho các mã chạy đều (<strong>Runners/Repeaters</strong>). Các mã đặt riêng hiếm gặp (<strong>Strangers/MTO</strong>) phải chạy <strong>Sequential Pull (làn FIFO theo đơn)</strong> để không tạo ra siêu thị tồn kho chết!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 hành động cụ thể để bẻ gãy cơ chế Đẩy và dựng vòng Kéo đầu tiên giải phóng vốn lưu động</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1: Chụp Ảnh Điểm Tồn Kho Đẩy Lớn Nhất &amp; Phân Loại ABC&ndash;XYZ Mã Hàng:</strong> Chọn cặp công đoạn đang bị ép đẩy hàng chờ lớn nhất (sản xuất hoặc hồ sơ dịch vụ), tách rạch ròi nhóm mã chạy đều (<em>Runners</em> &rarr; Supermarket Pull) khỏi nhóm mã hiếm (<em>Strangers</em> &rarr; Sequential Pull FIFO).</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2: Tính Toán Trần WIP Cap &amp; Vẽ Vạch Siêu Thị / Làn FIFO Ngay Tại Sàn Xưởng:</strong> Áp dụng công thức <code>WIP<sub>Cap</sub> = D &times; LT &times; (1 + SS)</code> tính số thùng chuẩn, sơn vạch ô chứa có đánh số 1..N để thượng nguồn nhìn thấy ngay thời điểm phải dừng cắt/sản xuất khi tất cả các ô đã đầy!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3: Chốt Báo Cáo Tài Chính Chuẩn CFO &amp; Gỡ Bỏ KPI Khuyến Khích Sản Xuất Thừa:</strong> Trình bày minh bạch riêng khoản giải phóng tiền mặt Bảng Cân Đối và Hard Savings chi phí lưu kho P&amp;L, đồng thời bãi bỏ thưởng theo sản lượng cục bộ ở công đoạn thượng nguồn để bảo vệ kỷ luật Pull lâu dài!</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

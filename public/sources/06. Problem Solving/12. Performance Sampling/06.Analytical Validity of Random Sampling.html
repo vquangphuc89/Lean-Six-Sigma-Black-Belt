@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 03: Tính Hợp Lệ Phân Tích, Sai Số Lấy Mẫu &amp; Định Lý Giới Hạn Trung Tâm — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 940px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  /* Pure Native Math Card */
+  .math-card {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 20px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.25);
+  }
+  .math-card .title {
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--emerald-mint);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .math-equation {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-family: 'Cambria Math', Georgia, serif;
+    font-size: 1.22rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 8px 0 14px;
+    line-height: 1.4;
+  }
+  .math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    padding: 0 8px;
+  }
+  .math-num {
+    border-bottom: 2px solid var(--emerald-mint);
+    padding-bottom: 4px;
+    color: #ffffff;
+    font-size: 1.08rem;
+  }
+  .math-den {
+    padding-top: 4px;
+    color: var(--emerald-mint);
+    font-size: 1.08rem;
+  }
+  .math-var { font-style: italic; color: #ffffff; }
+  .math-card .desc {
+    font-size: 0.92rem;
+    color: #d1fae5;
+    margin-top: 10px;
+    line-height: 1.6;
+    border-top: 1px dashed rgba(110,231,183,0.3);
+    padding-top: 10px;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+  .math-card .desc strong { color: #ffffff; }
+  .math-card .desc em { color: var(--emerald-mint); font-style: normal; font-weight: 600; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.94rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 14px 16px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.78rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table td .td-sub {
+    display: block;
+    color: var(--vi-green-2);
+    font-style: italic;
+    font-size: 0.84rem;
+    margin-top: 2px;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 18px 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+  }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.08rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.92rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) {
+    background: #f1f5f9;
+    border-color: var(--emerald);
+    color: var(--wood-dark);
+  }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard {
+    height: 220px;
+    perspective: 1000px;
+    cursor: pointer;
+  }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.12rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.94rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Six Sigma Problem Solving &bull; Performance Sampling &bull; Lesson 03</div>
+    <h1 class="hero-title">BÀI 03: TÍNH HỢP LỆ PHÂN TÍCH, SAI SỐ LẤY MẪU &amp; ĐỊNH LÝ GIỚI HẠN TRUNG TÂM</h1>
+    <div class="hero-title-en">06. Analytical Validity of Random Sampling</div>
+    <p class="hero-desc">Làm chủ quy trình rút <strong>K = 10 mẫu từ N = 50 quan sát</strong> chuẩn xác trên Excel của Tiến sĩ Mikel J. Harry (<code>=RAND()</code> &rarr; <em>Paste Special Values</em> &rarr; <em>Sort</em>), giải thích toán học vì sao <strong>x&#772; = 96,7</strong> chênh lệch so với <strong>&mu; = 100,6</strong> thông qua <em>Sai số lấy mẫu (Sampling Error)</em>, <strong>Định lý Giới hạn Trung tâm (CLT)</strong>, <strong>Sai số chuẩn SE = &sigma;/&radic;n</strong> và Hệ số hiệu chỉnh tổng thể hữu hạn <strong>FPC</strong>.</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 &bull; TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Tính Hợp Lệ Phân Tích Của Lấy Mẫu Ngẫu Nhiên</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Quy Trình Thực Hành Rút K Từ N Chuẩn SSMI (Slide 6):</strong> Trên bộ <strong>N = 50 phép đo CTQ</strong> mô phỏng Monte Carlo (Cột A: số thứ tự; Cột B: giá trị đo), Tiến sĩ Mikel J. Harry gán số ngẫu nhiên phân phối đều <code>=RAND()</code> vào Cột C, bắt buộc thực hiện <strong>Copy &rarr; Paste Special &gt; Values</strong> để đóng băng công thức dễ biến đổi, bôi đen toàn bộ bảng rồi <em>Sort</em> theo Cột C và lấy <strong>10 hàng đầu tiên</strong> (quan sát số <em>44, 32, 25, 3, 19, 10, 28, 1, 33, 6</em>).</li>
+        <li><strong>Giải Mã Chênh Lệch 96,7 vs. 100,6 (Sampling Error):</strong> Trung bình của 10 mẫu rút ngẫu nhiên là <strong>x&#772; = 96,7</strong>, trong khi trung bình thật của cả 50 quan sát là <strong>&mu; = 100,6</strong> (chênh <em>&minus;3,9</em>). Tiến sĩ Harry khẳng định hai con số chỉ trùng khít khi bạn đo đủ 100% (<em>Census Sample</em>); độ chênh tất yếu đó chính là <strong>Sai số lấy mẫu (Sampling Error)</strong> &mdash; mẫu không cần khớp tuyệt đối mà cần <strong>đại diện hợp lệ</strong> trong khoảng tin cậy!</li>
+        <li><strong>Định Lý Giới Hạn Trung Tâm &amp; Hội Tụ Sai Số Chuẩn (Slide 5 SSMI):</strong> Mô phỏng trực quan trên Slide 5 chứng minh định luật tối thượng: <strong>Phân phối tổng thể gốc luôn rộng hơn phân phối các Trung bình mẫu</strong> (<em>Distribution of Means, n = 5</em>). Toán học lượng hóa độ thu hẹp này bằng <strong>SE = &sigma; / &radic;n</strong> (kèm Hệ số hiệu chỉnh hữu hạn <em>FPC</em> khi <em>n/N &gt; 5%</em>).</li>
+        <li><strong>Chặn Đứng Thiệt Hại Tampering &amp; Phân Biệt Error vs. Bias:</strong> Hiểu sâu <em>Sampling Error</em> giúp Black Belt ngăn lãnh đạo can thiệp thô bạo (<em>Tampering / Type I Error</em>) khi thấy trung bình mẫu dao động tự nhiên trong khoảng tin cậy 95% CI, đồng thời nhớ nguyên tắc vàng: <strong>Tăng cỡ mẫu n chỉ thu nhỏ Sai số ngẫu nhiên SE, tuyệt đối KHÔNG xóa được Thiên lệch hệ thống (Bias)</strong>!</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight)</div>
+      <p class="pro-tip-desc">Hai tai nạn Excel làm hỏng hàng loạt dự án Six Sigma pha Measure: <strong>(1) Quên &ldquo;Paste Special &gt; Values&rdquo;</strong> sau khi gõ <code>=RAND()</code> khiến toàn bộ dãy số nhảy loạn mỗi lần bấm Sort hoặc bấm Enter, mất sạch dấu vết kiểm toán; và <strong>(2) Chỉ bôi đen riêng Cột C để Sort</strong> mà không chọn kèm Cột A &amp; B, làm Cột B đứng im thứ tự thời gian ban đầu 1..10 &mdash; vô tình phá hủy 100% tính ngẫu nhiên mà tưởng mình đã lấy mẫu chuẩn!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">Ba Cột Trụ Thẩm Định Tính Hợp Lệ Phân Tích (Analytical Validity)</h3>
+    <div class="grid-3">
+      <div class="trait-card">
+        <span class="trait-badge">PILLAR 1 &bull; FROZEN RNG</span>
+        <h4 class="trait-title">Đóng Băng RNG &amp; Sort Đồng Bộ</h4>
+        <p class="trait-desc">Luôn chuyển <code>=RAND()</code> thành giá trị tĩnh (<em>Paste Values</em>) và chọn nguyên khối bảng dữ liệu trước khi sắp xếp để bảo toàn tính ngẫu nhiên và khả năng truy xuất kiểm toán.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">PILLAR 2 &bull; CLT CONVERGENCE</span>
+        <h4 class="trait-title">Thu Hẹp Theo Quy Luật 1/&radic;n</h4>
+        <p class="trait-desc">Theo Định lý Giới hạn Trung tâm (CLT), khi <em>n</em> tăng, phân phối của <em>x&#772;</em> hội tụ về hình chuông chuẩn xoay quanh đúng <em>&mu;</em> với độ trải chỉ còn <em>SE = &sigma; / &radic;n</em>.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">PILLAR 3 &bull; CI ANTI-TAMPERING</span>
+        <h4 class="trait-title">Khoảng Tin Cậy Chặn Lỗi Loại I</h4>
+        <p class="trait-desc">Chỉ khi mốc mục tiêu <em>&mu;</em> rơi ra NGOÀI khoảng tin cậy <em>x&#772; &plusmn; Z &middot; SE</em> ta mới có bằng chứng quy trình thực sự dịch chuyển &mdash; ngăn chặn điều chỉnh máy oan tốn hàng trăm nghìn USD.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: CORE FRAMEWORKS, PURE MATH, DUAL-PANEL SVG, MATRIX & TOOL RECIPE -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; ĐỊNH LÝ CLT, SAI SỐ CHUẨN SE, HỆ SỐ FPC &amp; QUY TRÌNH SLIDE 6</span>
+    <h2 class="section-heading">Cấu Trúc Toán Học Sai Số Lấy Mẫu, Hiệu Chỉnh Hữu Hạn &amp; Hội Tụ CLT</h2>
+    <div class="section-subheading">Kiểm chứng định lượng trực tiếp bộ số Slide 5 (Mô phỏng n = 5) và Slide 6 (x&#772; = 96,7 vs. &mu; = 100,6) của Dr. Mikel J. Harry</div>
+
+    <div class="math-card">
+      <div class="title">Bộ Phương Trình Kiểm Định Tính Hợp Lệ: Sampling Error, CLT Standard Error, FPC &amp; Khoảng Tin Cậy 95% CI</div>
+      <div class="math-equation">
+        <span class="math-var">e<sub>s</sub></span> = <span class="math-var">x&#772;</span> &minus; <span class="math-var">&mu;</span>
+        <span style="margin:0 10px; color:var(--emerald-mint);">|</span>
+        <span class="math-var">SE</span> =
+        <div class="math-frac">
+          <span class="math-num"><span class="math-var">&sigma;</span></span>
+          <span class="math-den">&radic;<span class="math-var">n</span></span>
+        </div>
+        <span style="margin:0 10px; color:var(--emerald-mint);">|</span>
+        <span class="math-var">SE<sub>FPC</sub></span> =
+        <div class="math-frac">
+          <span class="math-num"><span class="math-var">&sigma;</span></span>
+          <span class="math-den">&radic;<span class="math-var">n</span></span>
+        </div>
+        &middot; &radic;
+        <div class="math-frac">
+          <span class="math-num"><span class="math-var">N</span> &minus; <span class="math-var">n</span></span>
+          <span class="math-den"><span class="math-var">N</span> &minus; 1</span>
+        </div>
+        <span style="margin:0 10px; color:var(--emerald-mint);">|</span>
+        <span class="math-var">CI</span> = <span class="math-var">x&#772;</span> &plusmn; <span class="math-var">Z</span><sub>&alpha;/2</sub> &middot; <span class="math-var">SE</span>
+      </div>
+      <div class="desc">
+        Trong đó: <strong>e<sub>s</sub> = x&#772; &minus; &mu;</strong> là Sai số lấy mẫu thực tế của một lần rút mẫu; <strong>SE = &sigma; / &radic;n</strong> là Sai số chuẩn của trung bình mẫu (độ lệch chuẩn của phân phối <em>x&#772;</em> theo Định lý Giới hạn Trung tâm); <strong>FPC = &radic;[(N &minus; n)/(N &minus; 1)]</strong> là Hệ số hiệu chỉnh tổng thể hữu hạn (<em>Finite Population Correction</em>), áp dụng khi tỷ lệ lấy mẫu <em>n / N &gt; 5%</em>.<br>
+        <strong>Kiểm chứng toán học trên chính dữ liệu Slide 6 của Dr. Harry (N = 50, n = 10, x&#772; = 96,7, &mu; = 100,6; giả sử &sigma; = 10,0):</strong><br>
+        &bull; <em>Sai số lấy mẫu:</em> <strong>e<sub>s</sub> = 96,7 &minus; 100,6 = &minus;3,9</strong>.<br>
+        &bull; <em>SE chưa hiệu chỉnh:</em> <strong>10 / &radic;10 = 3,162</strong> &rArr; 95% CI = 96,7 &plusmn; (1,96 &times; 3,162) = <strong>[90,50 ; 102,90]</strong>.<br>
+        &bull; <em>SE hiệu chỉnh FPC (vì n/N = 10/50 = 20% &gt; 5%):</em> <strong>3,162 &times; &radic;(40 / 49) = 20 / 7 &approx; 2,86</strong> &rArr; 95% CI<sub>FPC</sub> = 96,7 &plusmn; 5,60 = <strong>[91,10 ; 102,30]</strong>.<br>
+        &rArr; Trong cả hai trường hợp, <strong>&mu; = 100,6 nằm trọn bên trong khoảng tin cậy 95%</strong> &mdash; chứng minh toán học 100% rằng mẫu <em>x&#772; = 96,7</em> hoàn toàn <strong>đại diện và hợp lệ phân tích</strong>!
+      </div>
+    </div>
+
+    <p>Hình trực quan kép dưới đây đối chiếu <strong>Quy trình Bảng Excel Thực Chiến của Dr. Mikel J. Harry (Slide 6)</strong> bên trái với <strong>Biểu đồ Hội Tụ Định Lý Giới Hạn Trung Tâm (Slide 5 &mdash; Parent Population vs. Means n = 5 &amp; n = 25)</strong> bên phải:</p>
+
+    <!-- CUSTOM INLINE SVG: LEFT = SLIDE 6 EXCEL PROTOCOL (N=50->n=10, 96.7 vs 100.6) | RIGHT = SLIDE 5 CLT SE CONVERGENCE -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Quy Trình Excel Rút Mẫu Ngẫu Nhiên (Slide 6 SSMI) &amp; Sự Hội Tụ Sai Số Chuẩn Theo CLT (Slide 5 SSMI)
+      </div>
+      <svg viewBox="0 0 980 410" width="100%" style="min-width:740px; display:block; margin:0 auto;" role="img" aria-label="Dr Harry Slide 6 Excel Random Sampling Table 96.7 vs 100.6 and Slide 5 Central Limit Theorem Convergence Curves">
+        <!-- LEFT PANEL: Slide 6 Exact Excel Walkthrough -->
+        <rect x="14" y="14" width="474" height="382" rx="10" fill="#022c22" stroke="#34d399" stroke-width="1.5"/>
+        <text x="251" y="38" fill="#fef08a" font-size="11.2" font-weight="800" text-anchor="middle">QUY TRÌNH EXCEL RÚT K=10 TỪ N=50 (SLIDE 6 SSMI)</text>
+
+        <!-- Excel Table Header -->
+        <rect x="30" y="52" width="442" height="28" rx="4" fill="#065f46" stroke="#34d399" stroke-width="1"/>
+        <text x="72" y="70" fill="#fef08a" font-size="9.5" font-weight="800" text-anchor="middle">Col A (ID)</text>
+        <text x="172" y="70" fill="#fef08a" font-size="9.5" font-weight="800" text-anchor="middle">Col B (CTQ)</text>
+        <text x="296" y="70" fill="#fef08a" font-size="9.5" font-weight="800" text-anchor="middle">Col C (=RAND Value)</text>
+        <text x="418" y="70" fill="#fef08a" font-size="9.5" font-weight="800" text-anchor="middle">Col D (Mẫu #)</text>
+
+        <!-- Exact 6 Rows from SSMI Slide 6 Screenshot + Row 10 -->
+        <rect x="30" y="80" width="442" height="24" fill="#064e3b" stroke="#059669" stroke-width="0.6"/>
+        <text x="72" y="96" fill="#fde68a" font-size="9.5" font-weight="800" text-anchor="middle">44</text>
+        <text x="172" y="96" fill="#7dd3fc" font-size="9.5" font-weight="800" text-anchor="middle">83.2</text>
+        <text x="296" y="96" fill="#fb923c" font-size="9.5" font-weight="700" text-anchor="middle">0.01584</text>
+        <text x="418" y="96" fill="#ffffff" font-size="9.5" font-weight="800" text-anchor="middle">1</text>
+
+        <rect x="30" y="104" width="442" height="24" fill="#043f30" stroke="#059669" stroke-width="0.6"/>
+        <text x="72" y="120" fill="#fde68a" font-size="9.5" font-weight="800" text-anchor="middle">32</text>
+        <text x="172" y="120" fill="#7dd3fc" font-size="9.5" font-weight="800" text-anchor="middle">96.8</text>
+        <text x="296" y="120" fill="#fb923c" font-size="9.5" font-weight="700" text-anchor="middle">0.01914</text>
+        <text x="418" y="120" fill="#ffffff" font-size="9.5" font-weight="800" text-anchor="middle">2</text>
+
+        <rect x="30" y="128" width="442" height="24" fill="#064e3b" stroke="#059669" stroke-width="0.6"/>
+        <text x="72" y="144" fill="#fde68a" font-size="9.5" font-weight="800" text-anchor="middle">25</text>
+        <text x="172" y="144" fill="#7dd3fc" font-size="9.5" font-weight="800" text-anchor="middle">95.7</text>
+        <text x="296" y="144" fill="#fb923c" font-size="9.5" font-weight="700" text-anchor="middle">0.07140</text>
+        <text x="418" y="144" fill="#ffffff" font-size="9.5" font-weight="800" text-anchor="middle">3</text>
+
+        <rect x="30" y="152" width="442" height="24" fill="#043f30" stroke="#059669" stroke-width="0.6"/>
+        <text x="72" y="168" fill="#fde68a" font-size="9.5" font-weight="800" text-anchor="middle">3</text>
+        <text x="172" y="168" fill="#7dd3fc" font-size="9.5" font-weight="800" text-anchor="middle">93.5</text>
+        <text x="296" y="168" fill="#fb923c" font-size="9.5" font-weight="700" text-anchor="middle">0.09983</text>
+        <text x="418" y="168" fill="#ffffff" font-size="9.5" font-weight="800" text-anchor="middle">4</text>
+
+        <rect x="30" y="176" width="442" height="24" fill="#064e3b" stroke="#059669" stroke-width="0.6"/>
+        <text x="72" y="192" fill="#fde68a" font-size="9.5" font-weight="800" text-anchor="middle">19</text>
+        <text x="172" y="192" fill="#7dd3fc" font-size="9.5" font-weight="800" text-anchor="middle">97.3</text>
+        <text x="296" y="192" fill="#fb923c" font-size="9.5" font-weight="700" text-anchor="middle">0.10020</text>
+        <text x="418" y="192" fill="#ffffff" font-size="9.5" font-weight="800" text-anchor="middle">5</text>
+
+        <rect x="30" y="200" width="442" height="24" fill="#043f30" stroke="#059669" stroke-width="0.6"/>
+        <text x="72" y="216" fill="#fde68a" font-size="9.5" font-weight="800" text-anchor="middle">10</text>
+        <text x="172" y="216" fill="#7dd3fc" font-size="9.5" font-weight="800" text-anchor="middle">94.7</text>
+        <text x="296" y="216" fill="#fb923c" font-size="9.5" font-weight="700" text-anchor="middle">0.10918</text>
+        <text x="418" y="216" fill="#ffffff" font-size="9.5" font-weight="800" text-anchor="middle">6</text>
+
+        <rect x="30" y="224" width="442" height="22" fill="#022c22" stroke="#059669" stroke-width="0.6"/>
+        <text x="251" y="239" fill="#a7f3d0" font-size="9" font-style="italic" text-anchor="middle">... các quan sát #7 (28), #8 (1), #9 (33) và #10 (ID 6 &bull; rand 0.14767) ...</text>
+
+        <!-- Step Pipeline Bar -->
+        <rect x="30" y="256" width="442" height="32" rx="6" fill="#082f49" stroke="#38bdf8" stroke-width="1.2"/>
+        <text x="251" y="276" fill="#bae6fd" font-size="9.2" font-weight="800" text-anchor="middle">1. =RAND() &rarr; 2. Paste Values (Khóa số) &rarr; 3. Sort Cả Bảng Theo Cột C &rarr; 4. Lấy Top 10</text>
+
+        <!-- Exact Slide 6 Result Comparison Boxes -->
+        <rect x="30" y="300" width="136" height="80" rx="7" fill="#064e3b" stroke="#10b981" stroke-width="1.8"/>
+        <text x="98" y="320" fill="#6ee7b7" font-size="9" font-weight="800" text-anchor="middle">SAMPLE MEAN (n=10)</text>
+        <text x="98" y="349" fill="#ffffff" font-size="22" font-weight="900" text-anchor="middle">96.7</text>
+        <text x="98" y="370" fill="#a7f3d0" font-size="8.8" text-anchor="middle">x&#772; đại diện hợp lệ</text>
+
+        <rect x="182" y="300" width="138" height="80" rx="7" fill="#450a0a" stroke="#fbbf24" stroke-width="1.8"/>
+        <text x="251" y="320" fill="#fef08a" font-size="9" font-weight="800" text-anchor="middle">SAMPLING ERROR</text>
+        <text x="251" y="349" fill="#fca5a5" font-size="21" font-weight="900" text-anchor="middle">&minus;3.9</text>
+        <text x="251" y="370" fill="#fde68a" font-size="8.8" text-anchor="middle">Trong 95% CI [90,5; 102,9]</text>
+
+        <rect x="336" y="300" width="136" height="80" rx="7" fill="#082f49" stroke="#38bdf8" stroke-width="1.8"/>
+        <text x="404" y="320" fill="#7dd3fc" font-size="9" font-weight="800" text-anchor="middle">POPULATION (N=50)</text>
+        <text x="404" y="349" fill="#ffffff" font-size="22" font-weight="900" text-anchor="middle">100.6</text>
+        <text x="404" y="370" fill="#bae6fd" font-size="8.8" text-anchor="middle">&mu; (Census 50/50)</text>
+
+        <!-- RIGHT PANEL: CLT Standard Error Convergence (Slide 5 Visual Proof) -->
+        <rect x="504" y="14" width="462" height="382" rx="10" fill="#064e3b" stroke="#fbbf24" stroke-width="1.6"/>
+        <text x="735" y="38" fill="#fef08a" font-size="11.2" font-weight="800" text-anchor="middle">HỘI TỤ ĐỊNH LÝ GIỚI HẠN TRUNG TÂM (CLT &bull; SLIDE 5)</text>
+
+        <!-- Plot area: x=534..936 (center mu=735), baseline y=282 -->
+        <line x1="534" y1="282" x2="936" y2="282" stroke="#34d399" stroke-width="1.5"/>
+        <!-- Center vertical mu line -->
+        <line x1="735" y1="62" x2="735" y2="282" stroke="#fef08a" stroke-width="1.4" stroke-dasharray="5,3"/>
+        <text x="735" y="299" fill="#fef08a" font-size="10" font-weight="800" text-anchor="middle">&mu; = 100.6</text>
+        <text x="580" y="299" fill="#a7f3d0" font-size="9" text-anchor="middle">&mu; &minus; 2&sigma;</text>
+        <text x="890" y="299" fill="#a7f3d0" font-size="9" text-anchor="middle">&mu; + 2&sigma;</text>
+
+        <!-- Curve 1: Parent Population (n=1, wide, sigma = 10) -->
+        <path d="M 544,282 C 585,282 622,262 660,224 C 690,194 712,182 735,182 C 758,182 780,194 810,224 C 848,262 885,282 926,282 Z"
+              fill="rgba(148,163,184,0.22)" stroke="#cbd5e1" stroke-width="2.2"/>
+
+        <!-- Curve 2: Distribution of Means (n=5, SE = sigma / sqrt(5) = 4.47) -->
+        <path d="M 632,282 C 660,280 682,238 702,174 C 716,130 726,118 735,118 C 744,118 754,130 768,174 C 788,238 810,280 838,282 Z"
+              fill="rgba(56,189,248,0.28)" stroke="#38bdf8" stroke-width="2.6"/>
+
+        <!-- Curve 3: Distribution of Means (n=25, SE = sigma / 5 = 2.00) -->
+        <path d="M 684,282 C 700,280 712,218 722,126 C 728,82 731,70 735,70 C 739,70 742,82 748,126 C 758,218 770,280 786,282 Z"
+              fill="rgba(16,185,129,0.34)" stroke="#6ee7b7" stroke-width="2.8"/>
+
+        <!-- Sample x-bar = 96.7 Marker on baseline -->
+        <circle cx="704" cy="282" r="5" fill="#f97316" stroke="#ffffff" stroke-width="1.5"/>
+        <text x="676" y="272" fill="#fdba74" font-size="9" font-weight="800" text-anchor="end">x&#772; = 96.7</text>
+
+        <!-- Legend Boxes Top-Left & Top-Right inside CLT Plot -->
+        <rect x="524" y="54" width="150" height="72" rx="6" fill="#022c22" stroke="#34d399" stroke-width="1"/>
+        <line x1="534" y1="71" x2="554" y2="71" stroke="#cbd5e1" stroke-width="2.5"/>
+        <text x="560" y="74" fill="#e2e8f0" font-size="8.8" font-weight="700">Parent (n=1): &sigma; = 10,0</text>
+        <line x1="534" y1="91" x2="554" y2="91" stroke="#38bdf8" stroke-width="2.8"/>
+        <text x="560" y="94" fill="#7dd3fc" font-size="8.8" font-weight="700">Means (n=5): SE = 4,47</text>
+        <line x1="534" y1="111" x2="554" y2="111" stroke="#6ee7b7" stroke-width="2.8"/>
+        <text x="560" y="114" fill="#6ee7b7" font-size="8.8" font-weight="700">Means (n=25): SE = 2,00</text>
+
+        <!-- Callout on right -->
+        <rect x="802" y="54" width="146" height="72" rx="6" fill="#022c22" stroke="#fbbf24" stroke-width="1.1"/>
+        <text x="875" y="72" fill="#fef08a" font-size="9" font-weight="800" text-anchor="middle">QUY LUẬT SLIDE 5</text>
+        <text x="875" y="88" fill="#ffffff" font-size="8.6" text-anchor="middle">Tổng thể gốc luôn rộng</text>
+        <text x="875" y="102" fill="#ffffff" font-size="8.6" text-anchor="middle">hơn phân phối Trung bình</text>
+        <text x="875" y="117" fill="#6ee7b7" font-size="8.8" font-weight="800" text-anchor="middle">hẹp dần theo 1/&radic;n!</text>
+
+        <!-- Bottom Warning Banner in Right Panel -->
+        <rect x="522" y="314" width="426" height="66" rx="7" fill="#022c22" stroke="#f87171" stroke-width="1.3"/>
+        <text x="735" y="334" fill="#fca5a5" font-size="9.6" font-weight="800" text-anchor="middle">⚠️ PHÂN BIỆT SỐNG CÒN: SAMPLING ERROR vs. SAMPLING BIAS</text>
+        <text x="735" y="352" fill="#d1fae5" font-size="9" text-anchor="middle">&bull; Tăng cỡ mẫu n &rArr; Làm Sai số ngẫu nhiên SE = &sigma;/&radic;n hội tụ về 0 (Tăng Độ chụm)</text>
+        <text x="735" y="368" fill="#fef08a" font-size="9" font-weight="700" text-anchor="middle">&bull; Tăng cỡ mẫu n &rArr; KHÔNG BAO GIỜ khử được Thiên lệch Bias (Chỉ chụm quanh số SAI!)</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng Kiểm Định Tính Hợp Lệ Phân Tích (Analytical Validity Audit Matrix)</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Khía Cạnh Kiểm Định<span class="th-vi">Validity Dimension</span></th>
+            <th>Sai Số Lấy Mẫu Ngẫu Nhiên<span class="th-vi">Random Sampling Error</span></th>
+            <th>Thiên Lệch Hệ Thống (Bias)<span class="th-vi">Non-Sampling / Selection Bias</span></th>
+            <th>Nguyên Tắc Kiểm Soát MBB<span class="th-vi">MBB Governance Standard</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Nguồn Gốc Sinh Ra</strong><span class="td-sub">Root Cause</span></td>
+            <td>Chênh lệch tự nhiên do chỉ đo tập con <em>n &lt; N</em> thay vì toàn bộ tổng thể (<em>Census</em>).</td>
+            <td>Khung lấy mẫu thiếu sót, chọn tiện tay, Sort rời cột Excel, hoặc cân/thước đo bị lệch chuẩn MSA.</td>
+            <td>Loại bỏ Bias bằng <strong>RNG + MSA trước</strong>, sau đó mới tính cỡ mẫu <em>n</em> để khống chế Sampling Error.</td>
+          </tr>
+          <tr>
+            <td><strong>Hướng Tác Động</strong><span class="td-sub">Directional Behavior</span></td>
+            <td>Dao động ngẫu nhiên hai chiều (+/&minus;) đối xứng quanh giá trị thật <em>&mu;</em>; kỳ vọng sai số bằng 0.</td>
+            <td>Đẩy lệch hệ thống theo <strong>một hướng cố định</strong> khiến <em>E(x&#772;) &ne; &mu;</em> không thể bù trừ.</td>
+            <td>Không bao giờ nhầm độ lệch <em>&minus;3,9</em> nằm trong 95% CI là lỗi quy trình hay gian lận dữ liệu.</td>
+          </tr>
+          <tr>
+            <td><strong>Tác Động Khi Tăng n</strong><span class="td-sub">Effect of Larger Sample n</span></td>
+            <td>Giảm dần chính xác theo quy luật <strong>SE = &sigma; / &radic;n</strong> (tăng 4&times; mẫu &rarr; giảm 50% SE).</td>
+            <td><strong>Bất biến (0% cải thiện):</strong> tăng lên <em>n = 1.000</em> chỉ làm kết luận sai trở nên &ldquo;tự tin&rdquo; hơn!</td>
+            <td>Cấm dùng khẩu hiệu &ldquo;lấy thật nhiều mẫu cho chắc&rdquo; để che đậy một quy trình lấy mẫu không ngẫu nhiên.</td>
+          </tr>
+          <tr>
+            <td><strong>Hiệu Chỉnh Hữu Hạn FPC</strong><span class="td-sub">Finite Population Correction</span></td>
+            <td>Khi <em>n / N &gt; 5%</em> (như Slide 6: 10/50 = 20%), nhân <em>SE</em> với <em>&radic;[(N&minus;n)/(N&minus;1)]</em> để phản ánh đúng độ chính xác tăng thêm.</td>
+            <td>FPC không áp dụng cho Bias; ngay cả khi lấy 80% tổng thể mà sai phương pháp đo, Bias vẫn còn nguyên 100%.</td>
+            <td>Khi <em>n = N</em> (Census), <em>FPC = 0</em> &rArr; <em>SE = 0</em> và <em>x&#772; = &mu;</em> khớp chính xác tuyệt đối.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- BLACK BELT TOOL RECIPE -->
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Black Belt Tool Recipe: Thực Thi Chuẩn Slide 6 &amp; Kiểm Định CLT / 95% CI (Excel / Minitab)</div>
+      <p><strong>1. Trên Microsoft Excel (5 Bước Chuẩn Slide 6 + 95% CI):</strong> (1) Gõ <code>=RAND()</code> tại <code>C1:C50</code>; (2) Bôi đen <code>C1:C50</code> &rarr; <code>Ctrl+C</code> &rarr; <strong>Paste Special &gt; Values</strong> (phím tắt <code>Alt + E + S + V</code>) để khóa cứng số ngẫu nhiên; (3) Bôi đen <strong>toàn bộ vùng A1:C50</strong> &rarr; <code>Data &gt; Sort</code> theo <code>Column C</code>; (4) Lấy 10 dòng đầu tính <code>=AVERAGE(B1:B10)</code> và <code>=STDEV.S(B1:B10)</code>; (5) Tính biên sai số 95% bằng <code>=CONFIDENCE.NORM(0.05, $E$1, 10)</code> (khi biết <em>&sigma;</em>) hoặc <code>=CONFIDENCE.T(0.05, STDEV.S(B1:B10), 10)</code> (khi chưa biết <em>&sigma;</em> và cỡ mẫu nhỏ).</p>
+      <p><strong>2. Trên Minitab (Rút Mẫu Không Hoàn Lại &amp; 1-Sample Z / t CI):</strong> Rút ngẫu nhiên 10 trong 50 dòng bằng <code>Calc &gt; Random Data &gt; Sample From Columns</code> (bỏ tích <em>Sample with replacement</em>). Sau đó chạy <code>Stat &gt; Basic Statistics &gt; 1-Sample Z</code> (hoặc <code>1-Sample t</code>) chọn cột mẫu &rarr; Minitab tự động xuất bảng gồm <code>N</code>, <code>Mean (x&#772;)</code>, <code>StDev (s)</code>, <code>SE Mean (&sigma;/&radic;n)</code> và <code>95% CI for &mu;</code>. Kiểm tra xem giá trị chuẩn <em>&mu;<sub>0</sub></em> có nằm trong khoảng 95% CI không để ra quyết định khách quan chống <em>Tampering</em>.</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY CHẶN ĐỨNG LỖI TAMPERING 180.000 USD &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Cứu 180.000 USD CapEx Nhờ Giải Mã Độ Chênh 96,7 vs. 100,6 Bằng 95% CI</h2>
+    <div class="section-subheading">Khi trực giác lãnh đạo nhìn thấy &ldquo;sụt giảm &minus;3,9 điểm&rdquo;, Master Black Belt nhìn thấy Sai số lấy mẫu trong vùng bình thường</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Trung tâm Logistics &amp; Xử lý Hóa đơn &mdash; Kiểm toán hiệu suất CTQ theo chuẩn Slide 6</h4>
+      <p><strong>Cú sốc báo cáo tuần:</strong> Một trung tâm vận hành giao dịch theo dõi chỉ số hiệu suất CTQ có chuẩn lịch sử <strong>&mu; = 100,6 điểm</strong> và độ lệch chuẩn ổn định <strong>&sigma; = 10,0 điểm</strong>. Cuối tuần, Phó Giám đốc Vận hành yêu cầu rút nhanh một mẫu ngẫu nhiên <strong>n = 10 hồ sơ</strong> (từ lô <em>N = 50</em> hồ sơ trọng điểm) và nhận kết quả đúng như Slide 6: <strong>x&#772; = 96,7 điểm</strong> (thấp hơn chuẩn <strong>&minus;3,9 điểm</strong>). Cho rằng phần mềm ERP mới đang làm sụt giảm năng suất nghiêm trọng, ông chuẩn bị ký khẩn gói tái cấu trúc quy trình và nâng cấp ERP trị giá <strong>180.000 USD</strong> ngay sáng Thứ Hai!</p>
+      <p><strong>Can thiệp định lượng của Master Black Belt:</strong> Trong 2 phút, MBB bấm tính Sai số chuẩn hiệu chỉnh hữu hạn: <strong>SE<sub>FPC</sub> = (10 / &radic;10) &times; &radic;(40 / 49) = 2,86 điểm</strong>, tạo ra Khoảng tin cậy 95% là <strong>96,7 &plusmn; (1,96 &times; 2,86) = [91,10 ; 102,30]</strong>. Vì giá trị chuẩn <strong>100,6 nằm hoàn toàn bên trong khoảng [91,10 ; 102,30]</strong>, mức chênh <em>&minus;3,9</em> hoàn toàn có thể xuất hiện do <strong>Sai số lấy mẫu ngẫu nhiên (Sampling Error)</strong> ở cỡ mẫu nhỏ <em>n = 10</em> chứ chưa hề có bằng chứng quy trình đi xuống! MBB dừng ngay lệnh chi 180.000 USD (chặn đứng <em>Type I Error / Tampering</em>) và mở rộng cỡ mẫu chuẩn hóa lên <em>n = 64</em> (<em>SE = 1,25</em>) ở tuần kế tiếp &mdash; kết quả xác nhận quy trình vẫn đạt <strong>100,4 điểm</strong>, bảo toàn trọn vẹn <strong>180.000 USD vốn đầu tư</strong>!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Phản Ứng Điểm Đơn &amp; Cẩu Thả Excel (Tampering Trap)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Để nguyên công thức <code>=RAND()</code> chưa dán giá trị tĩnh hoặc chỉ Sort riêng Cột C khiến dữ liệu mất ngẫu nhiên hoàn toàn.</li>
+          <li>Thấy <em>x&#772; = 96,7</em> khác <em>&mu; = 100,6</em> liền kết luận hệ thống hỏng và ra lệnh chỉnh máy/đầu tư CapEx theo cảm tính (<em>Tampering</em>).</li>
+          <li>Tin rằng tăng vọt cỡ mẫu lên <em>n = 500</em> sẽ nhờ CLT xóa sạch được lỗi lệch cân đo MSA hoặc lỗi lấy mẫu một ca.</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Kiểm Định Hợp Lệ Phân Tích Chuẩn SSMI (CLT + 95% CI)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Tuân thủ nghiêm 4 bước Slide 6: <code>=RAND()</code> &rarr; <em>Paste Values</em> &rarr; <em>Select Full Table &amp; Sort</em> &rarr; rút Top <em>K</em> có lưu vết kiểm toán.</li>
+          <li>Mọi trị số <em>x&#772;</em> đều được đánh giá qua <strong>SE = &sigma;/&radic;n</strong> (kèm <em>FPC</em> nếu <em>n/N &gt; 5%</em>) và Khoảng tin cậy 95% CI trước khi ra quyết định.</li>
+          <li>Tách bạch tuyệt đối <strong>Sampling Error</strong> (giảm bằng tăng <em>n</em>) và <strong>Bias</strong> (chỉ sửa được bằng chuẩn hóa RNG &amp; hiệu chuẩn MSA).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định kỷ luật Paste Values, Định lý CLT, tính SE &amp; 95% CI, hiệu chỉnh FPC và chặn đứng Tampering tại hiện trường</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Kỷ Luật Đóng Băng Công Thức =RAND() Trên Excel (Slide 6)</span>
+      <div class="quiz-question">Câu 1: Trong quy trình rút 10 mẫu ngẫu nhiên từ 50 quan sát trên Excel của Tiến sĩ Mikel J. Harry, tại sao ngay sau khi tạo Cột C bằng hàm <code>=RAND()</code>, bước bắt buộc tiếp theo trước khi sắp xếp (<em>Sort</em>) là phải <strong>Copy &rarr; Paste Special &gt; Values</strong>?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sm03-1', 'Incorrect. =RAND() already generates continuous numbers strictly between 0 and 1; Paste Special Values does not convert them into integers.', 'Chưa chính xác. Hàm =RAND() vốn tạo số thực liên tục trong khoảng [0; 1); lệnh Paste Special Values giữ nguyên giá trị số thực đó chứ không biến thành số nguyên.')">A. Vì hàm =RAND() ban đầu trả về chuỗi ký tự văn bản nên cần Paste Values để chuyển đổi toàn bộ cột thành số nguyên dương từ 1 đến 50</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sm03-1', 'Incorrect. Excel CAN sort formula columns, and Paste Values is NOT about file size; it is specifically to prevent volatile recalculation from scrambling your sample.', 'Chưa chính xác. Excel vẫn cho phép Sort cột chứa công thức, và mục đích của Paste Values không phải để giảm dung lượng file mà để khóa biến động công thức.')">B. Vì phần mềm Excel khóa không cho phép chạy tính năng Data Sort trên bất kỳ cột nào chứa công thức và file bảng tính sẽ bị treo dung lượng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-sm03-1', 'Correct! =RAND() is a volatile function that recalculates fresh numbers on every sort or edit; Paste Special Values freezes static numbers so the sorted random sample stays locked and auditable.', 'Chính xác! Hàm =RAND() là hàm dễ biến đổi (volatile), tự tính lại số mới mỗi khi Sort hay chỉnh sửa; Paste Special Values đóng băng số thực tế để khóa cứng danh sách mẫu kiểm toán.')">C. Vì hàm =RAND() tự tính lại số mới mỗi khi thao tác hoặc Sort; Paste Values đóng băng số tĩnh giúp danh sách mẫu cố định và kiểm toán được</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sm03-1', 'Incorrect. =RAND() produces a Uniform [0,1) distribution (NOT Normal), and Paste Values never changes the underlying probability distribution.', 'Chưa chính xác. Hàm =RAND() tạo phân phối Đều (Uniform) từ 0 đến 1, còn lệnh Paste Values hoàn toàn không biến đổi phân phối thành phân phối chuẩn.')">D. Vì lệnh Paste Values có chức năng chuyển hóa các số phân phối đều từ =RAND() sang phân phối chuẩn Gaussian trước khi chạy phép tính trung bình</button>
+      </div>
+      <div id="fb-sm03-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Định Lý Giới Hạn Trung Tâm &amp; Mô Phỏng Slide 5 SSMI</span>
+      <div class="quiz-question">Câu 2: Theo mô phỏng <em>Simulation of Random Sampling (n = 5)</em> trên Slide 5 SSMI và <strong>Định lý Giới hạn Trung tâm (Central Limit Theorem &mdash; CLT)</strong>, phân phối của các <strong>Trung bình mẫu (x&#772;)</strong> có đặc trưng toán học nào khi so với Phân phối Tổng thể gốc (Parent Population)?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-sm03-2', 'Correct! Under CLT (and visualized on Slide 5), the sampling distribution of x-bar shares the exact population center &mu;, is strictly narrower with SD = SE = &sigma;/&radic;n, and converges toward Normal shape as n grows.', 'Chính xác! Đúng như Slide 5 và định lý CLT: phân phối các trung bình mẫu giữ nguyên tâm &mu;, hẹp hơn rõ rệt với độ lệch chuẩn SE = &sigma;/&radic;n và tiến dần về hình chuông chuẩn khi n tăng.')">A. Giữ nguyên tâm tại đúng &mu;, hẹp hơn rõ rệt với độ lệch chuẩn bằng SE = &sigma; / &radic;n và hội tụ dần về dạng chuẩn khi cỡ mẫu n tăng lên</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sm03-2', 'Incorrect. Slide 5 explicitly shows the opposite: Parent Population is WIDER, while the distribution of Means is NARROWER by factor 1/&radic;n.', 'Chưa chính xác. Ngược hoàn toàn với Slide 5: phân phối Tổng thể gốc mới rộng hơn, còn phân phối Trung bình mẫu co hẹp lại theo hệ số 1/&radic;n chứ không bao giờ rộng hơn.')">B. Rộng hơn phân phối tổng thể gốc đúng &radic;n lần vì mỗi lần lấy mẫu lại cộng dồn thêm độ phân tán của từng cá thể riêng lẻ trong lô hàng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sm03-2', 'Incorrect. CLT works EVEN when the parent population is skewed or uniform &mdash; you do NOT require the parent population to be Normal for x-bar to approach Normality.', 'Chưa chính xác. Sức mạnh kỳ diệu của CLT là phân phối trung bình x&#772; vẫn hội tụ về hình chuông chuẩn ngay cả khi tổng thể gốc bị lệch mạnh (skewed) hay phân phối đều.')">C. Chỉ hội tụ về phân phối chuẩn khi và chỉ khi tổng thể gốc ban đầu đã có dạng hình chuông chuẩn hoàn hảo và cỡ mẫu vượt ngưỡng n &ge; 500</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sm03-2', 'Incorrect. The mean of sample means equals the exact true population mean &mu; (unbiased), NEVER shifted downward by 3.9 units systematically.', 'Chưa chính xác. Kỳ vọng của mọi trung bình mẫu trùng khít tại tâm tổng thể &mu; (ước lượng không chệch), tuyệt đối không bị dịch tâm xuống thấp hơn &mu;.')">D. Có tâm phân phối dịch chuyển cố định xuống thấp hơn trung bình tổng thể &mu; do sai số lấy mẫu luôn làm giảm giá trị đo trung bình thực tế</button>
+      </div>
+      <div id="fb-sm03-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính Sai Số Chuẩn SE &amp; Khoảng Tin Cậy 95% CI Cho Trung Bình</span>
+      <div class="quiz-question">Câu 3: Một quy trình phê duyệt hồ sơ tín dụng có độ lệch chuẩn tổng thể lịch sử đã biết <strong>&sigma; = 12,0 phút</strong>. Black Belt rút mẫu ngẫu nhiên <strong>n = 36 hồ sơ</strong> và đo được trung bình mẫu <strong>x&#772; = 80,0 phút</strong>. Giá trị <em>Sai số chuẩn (SE)</em> và <em>Khoảng tin cậy 95% (Z = 1,96)</em> cho trung bình thực <em>&mu;</em> lần lượt là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sm03-3', 'Incorrect. Trap: Dividing 12 / 36 = 0.33 forgets the square root in SE = &sigma;/&radic;n, making the CI artificially 6x too narrow!', 'Chưa chính xác. Bẫy quên căn bậc hai: chia thẳng 12 / 36 = 0,33 thay vì 12 / &radic;36 làm khoảng tin cậy bị bóp hẹp giả tạo tới 6 lần.')">A. Sai số chuẩn SE = 0,33 phút (tính 12 / 36) và Khoảng tin cậy 95% CI nằm trong đoạn hẹp [79,35 ; 80,65] phút</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-sm03-3', 'Correct! SE = &sigma;/&radic;n = 12 / &radic;36 = 12 / 6 = 2.00 min; Margin of error E = 1.96 * 2.00 = 3.92 min &rArr; 95% CI = 80.0 &plusmn; 3.92 = [76.08 ; 83.92] min.', 'Chính xác! SE = 12 / &radic;36 = 2,00 phút; biên sai số E = 1,96 &times; 2,00 = 3,92 phút &rArr; 95% CI = 80,0 &plusmn; 3,92 = [76,08 ; 83,92] phút.')">B. Sai số chuẩn SE = 2,00 phút (tính 12 / &radic;36) và Khoảng tin cậy 95% CI nằm trong đoạn chuẩn [76,08 ; 83,92] phút</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sm03-3', 'Incorrect. Trap: Using &plusmn;1 SE (&plusmn;2.00) forgets to multiply by Z = 1.96, which yields only a 68% CI rather than 95% CI.', 'Chưa chính xác. Bẫy quên nhân phân vị Z = 1,96: lấy 80,0 &plusmn; 2,00 chỉ tương ứng với độ tin cậy 68% chứ không phải 95%.')">C. Sai số chuẩn SE = 2,00 phút (tính 12 / &radic;36) và Khoảng tin cậy 95% CI lấy trực tiếp &plusmn;1 SE là [78,00 ; 82,00] phút</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sm03-3', 'Incorrect. Trap: Using individual &sigma; = 12 directly (80 &plusmn; 1.96*12 = [56.48; 103.52]) gives a 95% range for individual items, NOT the CI for the mean.', 'Chưa chính xác. Bẫy dùng thẳng độ lệch chuẩn cá thể &sigma; = 12 (ra [56,48 ; 103,52]) là dải phân bố cá thể chứ không phải khoảng tin cậy cho trung bình &mu;.')">D. Sai số chuẩn SE = 12,00 phút (giữ nguyên &sigma;) và Khoảng tin cậy 95% CI nằm trong đoạn rộng [56,48 ; 103,52] phút</button>
+      </div>
+      <div id="fb-sm03-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Sai Số Lấy Mẫu &amp; Hiệu Chỉnh Tổng Thể Hữu Hạn (FPC) Trên Slide 6</span>
+      <div class="quiz-question">Câu 4: Trên đúng bộ dữ liệu Slide 6 của Tiến sĩ Mikel J. Harry (<strong>N = 50</strong>, rút ngẫu nhiên không hoàn lại <strong>n = 10</strong>, <strong>x&#772; = 96,7</strong>, <strong>&mu; = 100,6</strong>) với giả định <strong>&sigma; = 10,0</strong>. Vì tỷ lệ lấy mẫu <em>n/N = 20% &gt; 5%</em>, giá trị <em>Sai số lấy mẫu (e<sub>s</sub> = x&#772; &minus; &mu;)</em> và <em>Sai số chuẩn hiệu chỉnh hữu hạn (SE<sub>FPC</sub>)</em> lần lượt bằng bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sm03-4', 'Incorrect. Trap: 3.16 is the UNADJUSTED SE (10/&radic;10 = 3.162), ignoring the Finite Population Correction factor &radic;(40/49) = 0.9035 even though n/N = 20% > 5%.', 'Chưa chính xác. Bẫy bỏ qua hệ số FPC: 3,16 mới là SE chưa hiệu chỉnh (10/&radic;10), chưa nhân với FPC = &radic;(40/49) = 0,9035 dù tỷ lệ lấy mẫu tới 20%.')">A. Sai số lấy mẫu bằng &minus;3,9 và SE<sub>FPC</sub> bằng 3,16 do áp dụng công thức SE = 10 / &radic;10 mà không cần nhân hệ số hiệu chỉnh</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sm03-4', 'Incorrect. Trap: Forgetting the square root on FPC (multiplying 3.162 * 40 / 49 = 2.58) over-corrects SE downward erroneously.', 'Chưa chính xác. Bẫy quên lấy căn bậc hai cho FPC: nhân thẳng 3,162 &times; (40/49) = 2,58 làm giảm SE quá mức so với công thức đúng.')">B. Sai số lấy mẫu bằng &minus;3,9 và SE<sub>FPC</sub> bằng 2,58 do lấy 3,162 nhân trực tiếp với tỷ số (50 &minus; 10) / (50 &minus; 1) bỏ căn bậc hai</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sm03-4', 'Incorrect. Trap: Reversing sign to +3.9 and reporting the raw FPC multiplier &radic;(40/49) = 0.90 as the final SE forgets to multiply by 10/&radic;10.', 'Chưa chính xác. Nhầm dấu thành +3,9 và lấy luôn bản thân hệ số nhân FPC = 0,90 làm SE cuối cùng mà quên nhân với 10/&radic;10.')">C. Sai số lấy mẫu bằng +3,9 và SE<sub>FPC</sub> bằng 0,90 do lấy trực tiếp giá trị căn bậc hai &radic;(40 / 49) làm sai số chuẩn cuối cùng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-sm03-4', 'Correct! Sampling error e_s = 96.7 - 100.6 = -3.9; SE_FPC = (10 / &radic;10) * &radic;((50 - 10)/(50 - 1)) = &radic;10 * &radic;40 / 7 = 20 / 7 &approx; 2.86!', 'Chính xác! Sai số lấy mẫu e_s = 96,7 &minus; 100,6 = &minus;3,9; còn SE_FPC = (10/&radic;10) &times; &radic;(40/49) = 20 / 7 &approx; 2,86 (nhỏ hơn SE chưa hiệu chỉnh 3,16).')">D. Sai số lấy mẫu bằng &minus;3,9 và SE<sub>FPC</sub> bằng 2,86 do tính chuẩn (10 / &radic;10) &times; &radic;(40 / 49) = 20 / 7 (nhỏ hơn 3,16)</button>
+      </div>
+      <div id="fb-sm03-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Bài Toán Hội Tụ CLT Qua Các Mốc Cỡ Mẫu n = 5, n = 25 &amp; Mục Tiêu SE</span>
+      <div class="quiz-question">Câu 5: Tham chiếu mô phỏng Slide 5, một dây chuyền đóng nắp chai có độ lệch chuẩn tổng thể gốc <strong>&sigma; = 15,0 giây</strong>. Giá trị Sai số chuẩn <em>SE</em> lần lượt tại <strong>n = 5</strong> và <strong>n = 25</strong> bằng bao nhiêu, đồng thời cần cỡ mẫu <em>n</em> tối thiểu bao nhiêu để kéo <em>SE</em> xuống còn đúng <strong>1,50 giây</strong>?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sm03-5', 'Incorrect. Trap: Dividing &sigma; directly by n (15/5=3.00, 15/25=0.60, 15/1.5=10) ignores the square root in SE = &sigma;/&radic;n across all three calculations.', 'Chưa chính xác. Bẫy quên căn bậc hai toàn tập: chia thẳng &sigma; / n cho cả 3 phép tính (15/5 = 3; 15/25 = 0,6; 15/1,5 = 10) là sai bản chất CLT.')">A. SE(n=5) = 3,00 giây, SE(n=25) = 0,60 giây và cần n = 10 mẫu (chia trực tiếp độ lệch chuẩn &sigma; cho cỡ mẫu n)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sm03-5', 'Incorrect. Trap: At n = 50, SE = 15/&radic;50 = 2.12s (NOT 1.50s); halving SE from 3.00s to 1.50s requires quadrupling n from 25 to 100, not doubling to 50.', 'Chưa chính xác. Bẫy tuyến tính: muốn giảm SE một nửa từ 3,00 xuống 1,50 giây phải tăng cỡ mẫu gấp 4 lần từ 25 lên 100, chứ nhân đôi lên 50 vẫn còn SE = 2,12 giây.')">B. SE(n=5) = 6,71 giây, SE(n=25) = 3,00 giây và cần n = 50 mẫu (nhân đôi cỡ mẫu từ 25 lên 50 để cắt giảm một nửa SE)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-sm03-5', 'Correct! SE(n=5) = 15/&radic;5 = 6.71s; SE(n=25) = 15/5 = 3.00s; to reach SE = 1.50s solve 15/&radic;n = 1.50 &rArr; &radic;n = 10 &rArr; n = 100 (4x larger than n = 25).', 'Chính xác! SE(5) = 15/&radic;5 = 6,71 giây; SE(25) = 15/5 = 3,00 giây; giải 15/&radic;n = 1,50 &rArr; &radic;n = 10 &rArr; n = 100 mẫu (tăng gấp 4 lần so với n = 25).')">C. SE(n=5) = 6,71 giây, SE(n=25) = 3,00 giây và cần n = 100 mẫu (giải phương trình 15 / &radic;n = 1,50 suy ra n = 10&sup2; = 100)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sm03-5', 'Incorrect. Trap: Squaring &sigma; = 15 gives 225 (forgetting to divide by target SE = 1.50 first: (15 / 1.5)^2 = 100, not 15^2 = 225).', 'Chưa chính xác. Bẫy quên chia cho mục tiêu 1,50: bình phương luôn &sigma; = 15 thành 225 là sai, đúng phải là (15 / 1,50)&sup2; = 100 mẫu.')">D. SE(n=5) = 6,71 giây, SE(n=25) = 3,00 giây và cần n = 225 mẫu (bình phương trực tiếp độ lệch chuẩn &sigma; = 15 thành 15&sup2; = 225)</button>
+      </div>
+      <div id="fb-sm03-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Kiểm Toán Tai Nạn Sort Rời Cột Trên Bảng Tính Excel</span>
+      <div class="quiz-question">Câu 6: Khi thực hành đúng quy trình Slide 6 trên file dữ liệu 50 dòng xếp theo thứ tự thời gian (Cột A: ID 1..50; Cột B: CTQ; Cột C: số <code>=RAND()</code> đã Paste Values), chuyên viên phân tích chỉ chọn riêng <strong>Cột C</strong> rồi bấm <em>Sort &rarr; Continue with the current selection</em>, sau đó lấy 10 dòng đầu của Cột B. Hệ quả nghiêm trọng nào đã xảy ra?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sm03-6', 'Incorrect. Sorting Column C alone NEVER shuffles Columns A and B; Excel explicitly leaves A and B untouched in original chronological order 1..10!', 'Chưa chính xác. Khi chọn &ldquo;Continue with the current selection&rdquo; chỉ trên Cột C, Excel chỉ đảo thứ tự Cột C còn Cột A và B đứng nguyên tại chỗ.')">A. Kết quả lấy mẫu vẫn hợp lệ hoàn toàn vì Excel tự động liên kết ngầm Cột C với hai cột bên trái mỗi khi chạy sắp xếp tăng dần</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-sm03-6', 'Correct! Sorting only Column C leaves Columns A &amp; B frozen in their original chronological sequence (IDs 1..10), destroying randomization and turning the sample into a biased first-10 sequential grab!', 'Chính xác! Chỉ Sort riêng Cột C khiến Cột A và B giữ nguyên thứ tự thời gian 1..10 ban đầu, vô hiệu hóa 100% tính ngẫu nhiên và biến mẫu thành 10 quan sát đầu tiên bị thiên lệch!')">B. Cột A và Cột B đứng nguyên thứ tự thời gian 1..10 ban đầu, phá hủy hoàn toàn tính ngẫu nhiên và biến mẫu thành lấy tiện tay 10 dòng đầu</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sm03-6', 'Incorrect. Sorting ascending vs. descending never repairs an unexpanded sort; you MUST expand selection to include Columns A, B, and C together.', 'Chưa chính xác. Đổi chiều Sort từ tăng dần sang giảm dần trên riêng Cột C vẫn làm Cột A và B đứng yên; bắt buộc phải bôi đen đồng bộ cả 3 cột.')">C. Sai sót chỉ ảnh hưởng nhẹ đến độ lớn sai số chuẩn SE và có thể khắc phục ngay bằng cách đổi lại chiều Sort giảm dần trên riêng Cột C</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sm03-6', 'Incorrect. Sorting Column C independently does NOT corrupt numbers into #REF! errors; the danger is far worse because it silently looks normal while producing a non-random sample!', 'Chưa chính xác. Lỗi này nguy hiểm ở chỗ Excel KHÔNG hề báo lỗi #REF! nào cả mà vẫn hiện số trông rất đẹp nhưng thực chất là 10 dòng đầu không ngẫu nhiên.')">D. Bảng tính lập tức báo lỗi công thức #REF! tại toàn bộ 10 ô đầu của Cột B nên chuyên viên có thể dễ dàng phát hiện ra lỗi ngay tức thì</button>
+      </div>
+      <div id="fb-sm03-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Ngăn Chặn Lỗi Tampering (Can Thiệp Quá Đà) Khi Thấy x&#772; Lệch &mu;</span>
+      <div class="quiz-question">Câu 7: Tổ trưởng QA rút ngẫu nhiên <strong>n = 10 sản phẩm</strong> kiểm tra độ bền kéo, nhận <strong>x&#772; = 96,7 N</strong> so với chuẩn lịch sử <strong>&mu; = 100,6 N</strong> (khoảng tin cậy 95% CI tính ra là <strong>[90,5 ; 102,9] N</strong>). Thấy thấp hơn chuẩn <em>&minus;3,9 N</em>, tổ trưởng lập tức bấm nút dừng cả dây chuyền để kỹ thuật viên vặn chỉnh lại 6 thông số nhiệt và áp suất. Master Black Belt chỉ đạo ra sao?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sm03-7', 'Incorrect. Any deviation of -3.9 N that sits squarely INSIDE the 95% CI [90.5; 102.9] is consistent with normal random Sampling Error; stopping the line commits classic Deming Tampering.', 'Chưa chính xác. Độ chênh &minus;3,9 N nằm gọn trong 95% CI [90,5 ; 102,9] là nhiễu lấy mẫu bình thường; dừng máy chỉnh thông số ngay lập tức chính là lỗi Tampering làm tăng gấp đôi biến động.')">A. Khen ngợi tinh thần phản ứng nhanh của tổ trưởng vì mọi trị số x&#772; thấp hơn &mu; dù chỉ vài đơn vị đều chứng tỏ máy đã trôi khỏi chuẩn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sm03-7', 'Incorrect. Deleting the lowest observation (83.2 N) to artificially inflate x-bar above 100 is data falsification and destroys statistical integrity.', 'Chưa chính xác. Xóa bớt điểm đo thấp nhất (như 83,2) để kéo trung bình mẫu lên cho đẹp là hành vi làm giả dữ liệu, bị cấm tuyệt đối trong đạo đức Black Belt.')">B. Cho chạy lại máy nhưng yêu cầu QA xóa bớt 1 điểm đo thấp nhất trong 10 mẫu để kéo trung bình mẫu x&#772; lên gần mốc 100,6 N cho đẹp báo cáo</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sm03-7', 'Incorrect. Ordering an emergency 100% destructive census of the entire shift destroys inventory needlessly when no statistically significant shift occurred.', 'Chưa chính xác. Ép thử phá hủy 100% cả ca sản xuất khi chưa có bằng chứng dịch chuyển có ý nghĩa thống kê sẽ hủy hoại tồn kho vô ích.')">C. Giữ nguyên lệnh dừng chuyền và yêu cầu tiến hành thử kéo phá hủy 100% (Census) toàn bộ lô hàng trong ca để loại bỏ hoàn toàn sai số lấy mẫu</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-sm03-7', 'Correct! Stop the tampering immediately: &mu; = 100.6 lies well inside the 95% CI [90.5; 102.9], meaning -3.9 is consistent with random Sampling Error; adjusting a stable process inflates variance and wastes downtime &mdash; keep running and increase n if tighter precision is needed.', 'Chính xác! Dừng ngay việc chỉnh máy (chặn Tampering): &mu; = 100,6 nằm gọn trong 95% CI [90,5 ; 102,9] nên độ lệch &minus;3,9 hoàn toàn do sai số lấy mẫu; giữ nguyên dây chuyền ổn định và tăng cỡ mẫu n nếu cần độ chính xác cao hơn.')">D. Hủy lệnh chỉnh máy để chặn Tampering vì &mu; = 100,6 nằm gọn trong 95% CI [90,5 ; 102,9]; giữ dây chuyền chạy và tăng n nếu cần đo tinh hơn</button>
+      </div>
+      <div id="fb-sm03-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Giải Ảo &ldquo;Tăng Cỡ Mẫu Lớn Sẽ Nhờ CLT Xóa Hết Thiên Lệch Bias&rdquo;</span>
+      <div class="quiz-question">Câu 8: Trong buổi họp kiểm toán dữ liệu, Black Belt phát hiện chiếc cân kiểm tra trọng lượng bị lệch dương hệ thống <strong>+5 gram</strong> đồng thời tổ QC chỉ lấy mẫu vào duy nhất Ca 1 (<em>n = 30</em>). Giám đốc Nhà máy đề xuất: <em>&ldquo;Cứ tăng cỡ mẫu lên n = 500 theo Định lý CLT là sai số sẽ tự triệt tiêu về 0!&rdquo;</em> Phản biện chuẩn Master Black Belt là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-sm03-8', 'Correct! Increasing n shrinks random Sampling Error (SE = &sigma;/&radic;n) toward zero, making the estimate MORE PRECISE around the WRONG biased value (+5g + Shift 1); it has ZERO effect on Bias &mdash; calibrate the scale (MSA) and randomize across all shifts first!', 'Chính xác! Tăng n chỉ thu hẹp sai số ngẫu nhiên SE = &sigma;/&radic;n làm số liệu &ldquo;chụm chặt hơn quanh con số SAI&rdquo;, hoàn toàn không xóa được Bias +5g hay thiên lệch Ca 1 &mdash; phải hiệu chuẩn cân MSA và lấy mẫu ngẫu nhiên đủ 3 ca trước!')">A. Tăng n chỉ thu hẹp sai số ngẫu nhiên SE quanh con số SAI chứ không xóa được Bias +5g hay lỗi 1 ca; phải hiệu chuẩn cân MSA và lấy mẫu đủ 3 ca</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sm03-8', 'Incorrect. Central Limit Theorem governs the distribution of random sampling error around the shifted mean (&mu; + 5g); it NEVER cancels systematic instrument or selection bias.', 'Chưa chính xác. Định lý CLT chỉ làm phân phối hội tụ quanh tâm đã bị lệch (&mu; + 5g) chứ tuyệt đối không bao giờ tự triệt tiêu thiên lệch hệ thống.')">B. Đồng ý tăng cỡ mẫu lên n = 500 vì khi cỡ mẫu đủ lớn theo Định lý Giới hạn Trung tâm thì sai số cân +5g và chênh lệch ca sẽ tự động triệt tiêu</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sm03-8', 'Incorrect. Applying Finite Population Correction (FPC) only adjusts random SE for finite lot size N; FPC cannot eliminate a +5g scale calibration offset or single-shift bias.', 'Chưa chính xác. Hệ số FPC chỉ hiệu chỉnh sai số ngẫu nhiên khi lấy mẫu tỷ lệ cao trên lô hữu hạn, không hề có tác dụng bù trừ độ lệch cân +5g.')">C. Giữ nguyên cách đo ở Ca 1 với n = 500 và áp dụng thêm Hệ số hiệu chỉnh hữu hạn FPC vào công thức để toán học tự động bù trừ độ lệch +5g</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-sm03-8', 'Incorrect. Raising confidence level from 95% to 99% widens the CI around the exact same biased mean (+5g) without fixing accuracy or representativeness.', 'Chưa chính xác. Nâng độ tin cậy lên 99% chỉ mở rộng khoảng quanh đúng trung bình đang bị lệch +5g chứ không sửa được độ đúng (Accuracy) của mẫu.')">D. Không cần hiệu chuẩn lại cân hay đổi ca lấy mẫu mà chỉ cần nâng mức độ tin cậy từ 95% lên 99% (Z = 2,576) để bao trùm hết sai số lệch cân</button>
+      </div>
+      <div id="fb-sm03-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Quy Luật Hợp Lệ Phân Tích &amp; CLT</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem chuẩn định nghĩa Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Tại sao x&#772; = 96,7 khác &mu; = 100,6 trên Slide 6?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Đó là Sai số lấy mẫu (Sampling Error = &minus;3,9) phát sinh tự nhiên khi rút n = 10 từ N = 50. Hai số chỉ trùng khít nếu đo 100% (Census), nhưng 96,7 vẫn đại diện hợp lệ vì 100,6 nằm trong 95% CI.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Bắt buộc làm gì ngay sau khi gõ =RAND() trong Excel?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Bắt buộc Copy &rarr; Paste Special &gt; Values để đóng băng số ngẫu nhiên tĩnh, sau đó bôi đen ĐỒNG BỘ toàn bộ các cột dữ liệu trước khi Data &gt; Sort theo cột số ngẫu nhiên.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Công thức Sai số chuẩn CLT &amp; ý nghĩa Slide 5?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">SE = &sigma; / &radic;n. Slide 5 chứng minh phân phối Tổng thể gốc luôn rộng hơn phân phối Trung bình mẫu; khi n tăng 4 lần, độ trải của các trung bình mẫu co hẹp đúng một nửa!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Khi nào áp dụng Hệ số Hiệu chỉnh Hữu hạn (FPC)?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Khi lấy mẫu không hoàn lại chiếm tỷ lệ n / N &gt; 5% tổng thể hữu hạn (như n = 10, N = 50 là 20%): nhân SE với FPC = &radic;[(N &minus; n) / (N &minus; 1)]. Khi n = N, FPC = 0.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Tăng cỡ mẫu n = 500 có xóa được Bias không?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">KHÔNG BAO GIỜ! Tăng n chỉ thu nhỏ Sai số lấy mẫu ngẫu nhiên (SE = &sigma;/&radic;n) làm kết quả chụm chặt hơn quanh giá trị SAI. Phải xử lý Bias (RNG &amp; hiệu chuẩn MSA) trước khi tăng n.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước chuẩn hóa tính hợp lệ phân tích và chặn đứng rủi ro Tampering trên mọi báo cáo mẫu</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1: Tạo Mẫu Chuẩn Excel 4 Bước Có Khóa Paste Values Cho Nhóm Dự Án:</strong> Thiết lập template rút mẫu chuẩn gồm Cột ID, Cột CTQ và Cột RNG tĩnh (đã <em>Paste Special Values</em>) kèm hướng dẫn khóa chọn đồng bộ toàn bảng trước khi Sort, lưu lại làm bằng chứng kiểm toán Tollgate.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2: Bắt Buộc Hiển Thị SE &amp; 95% CI Cạnh Mọi Chỉ Số Trung Bình Trên Dashboard:</strong> Bổ sung ngay hàm <code>=CONFIDENCE.NORM()</code> / <code>=CONFIDENCE.T()</code> (và nhân FPC nếu <em>n/N &gt; 5%</em>) vào báo cáo tuần để lãnh đạo phân biệt ngay dao động <em>Sampling Error</em> bình thường với sự dịch chuyển thực sự của quy trình.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3: Chạy Kiểm Định Chống Bias (MSA + Khung Lấy Mẫu) Trước Khi Phê Duyệt Tăng Cỡ Mẫu:</strong> Thiết lập quy tắc vàng trong đội Black Belt: tuyệt đối không chi ngân sách tăng cỡ mẫu <em>n</em> khi chưa kiểm chứng độ đúng thiết bị đo (MSA Calibration) và tính ngẫu nhiên không thiên lệch của quy trình lấy mẫu.</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

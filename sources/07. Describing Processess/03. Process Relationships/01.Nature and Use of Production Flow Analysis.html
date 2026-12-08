@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 01: Bản Chất &amp; Ứng Dụng Của Phân Tích Dòng Chảy Sản Xuất (PFA) — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 940px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code, .fc-back code {
+    background: rgba(255,255,255,0.14);
+    color: #fef08a;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.88rem;
+    font-weight: 700;
+  }
+  .exec-summary code, .pro-tip code, .data-table code, .case-box code, .vs-col code, .action-text code {
+    background: rgba(6,78,59,0.1);
+    color: var(--wood-dark);
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.88rem;
+    font-weight: 700;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.93rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 14px 16px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi { display: block; color: #a7f3d0; font-style: italic; font-weight: 500; font-size: 0.78rem; margin-top: 2px; }
+  .data-table td {
+    padding: 12px 15px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 18px 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+  }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.08rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.92rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) {
+    background: #f1f5f9;
+    border-color: var(--emerald);
+    color: var(--wood-dark);
+  }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard {
+    height: 220px;
+    perspective: 1000px;
+    cursor: pointer;
+  }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.12rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.94rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Six Sigma Describing Processes &bull; Process Relationships &bull; Lesson 01</div>
+    <h1 class="hero-title">BÀI 01: BẢN CHẤT &amp; ỨNG DỤNG CỦA PHÂN TÍCH DÒNG CHẢY SẢN XUẤT (PFA)</h1>
+    <div class="hero-title-en">01. Nature and Use of Production Flow Analysis</div>
+    <p class="hero-desc">Làm chủ kỹ thuật Phân tích Dòng chảy Sản xuất (Production Flow Analysis &ndash; PFA) theo giáo trình chuẩn SSMI của Tiến sĩ Mikel J. Harry: chuyển hóa Bảng Định Tuyến Dịch Vụ hiện trạng thành ma trận 24 quy trình &times; 20 dịch vụ (A&ndash;T), thực hiện cắt dán cột để phát hiện các Họ Bộ Phận (Part Families) mở đường cho Sản Xuất Theo Ô (Cellular Manufacturing), xử lý các dịch vụ ngoại lệ và đưa ra quyết định tách sản phẩm để tối ưu quy mô nhóm quy trình.</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 &bull; TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Nền Tảng Sản Xuất Theo Ô Bằng Ma Trận PFA</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Bước Đệm Tiền Đề Cho Cellular Manufacturing:</strong> Phân tích Dòng chảy Sản xuất (<strong>PFA &ndash; Production Flow Analysis</strong>) được phát triển nhằm gom nhóm các sản phẩm hoặc dịch vụ có định tuyến (<em>routings/flows</em>) giống hệt hoặc tương tự nhau thành các <strong>Họ Bộ Phận (Part Families)</strong> trước khi bố trí mặt bằng sản xuất theo ô.</li>
+        <li><strong>Bắt Đầu Từ Hiện Trạng Trung Thực (As-Is Service Routing Sheet):</strong> Giống hệt Biểu đồ Spaghetti, ma trận PFA lấy trực tiếp dữ liệu từ <strong>Bảng Định Tuyến Dịch Vụ (Service Routing Sheet)</strong> trạng thái hiện tại, <em>không xét liệu định tuyến đó đã tối ưu, nhất quán hay thậm chí có hợp lý hay không</em>.</li>
+        <li><strong>Bản Chất Chủ Quan &amp; Kỹ Thuật Cắt Dán Cột (Cut-and-Paste Clustering):</strong> Ma trận PFA đặt các <strong>Quy trình (01&ndash;24)</strong> theo hàng và <strong>Sản phẩm/Dịch vụ (A&ndash;T)</strong> theo cột. Phân tích viên chủ động cắt và dán đổi thứ tự các cột cho đến khi các khối định tuyến tương đồng lộ diện; phương pháp này mang tính <em>chủ quan (subjective)</em> và <em>không bảo đảm một nghiệm tối ưu duy nhất</em>.</li>
+        <li><strong>Xử Lý Ngoại Lệ &amp; Giả Định Không Trọng Số:</strong> Các định tuyến đơn lẻ không liên kết với nhóm nào (như Dịch vụ <strong>J</strong> và <strong>S</strong> trong ví dụ SSMI) luôn được đẩy sang các cột ngoài cùng bên phải. Ở bước sơ bộ này, PFA <strong>đối xử bình đẳng với mọi dịch vụ (chưa gán trọng số sản lượng)</strong> &mdash; mục tiêu duy nhất là nhận diện các họ tiềm năng.</li>
+        <li><strong>Quyết Sách Tách Sản Phẩm Để Giữ Ô Tinh Gọn:</strong> Khi một sản phẩm/dịch vụ (như Dịch vụ <strong>A</strong> hoặc <strong>D, O</strong>) vừa dùng nhóm quy trình chính vừa kéo dài sang nhóm phụ (như Quy trình 22, 23, 24), Dr. Harry nhấn mạnh: <em>&ldquo;Có thể cần chia nhỏ một sản phẩm để tạo ra các nhóm quy trình nhỏ gọn hơn&rdquo;</em> nhằm tránh phình to đầu tư máy móc CAPEX cho từng ô.</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight)</div>
+      <p class="pro-tip-desc">Sai lầm đắt giá nhất tại nhà máy khi làm Cellular Manufacturing là <strong>cho xe nâng dời máy ngay sau khi mới nhìn thấy 3 khối màu trên ma trận PFA</strong>! Hãy nhớ lời nhắc của chuyên gia SSMI: ma trận PFA mới chỉ là bản phác thảo không trọng số (Unweighted) về sự trùng khớp quy trình. Nó giải phóng bạn khỏi mê cung 20 dịch vụ rối mù, nhưng bạn <em>bắt buộc</em> phải nối tiếp bằng Sơ đồ Dòng Tần Suất (Frequency Flow Diagram), Biểu đồ From-To và dữ liệu sản lượng thực tế trước khi ký duyệt ngân sách dời chuyền!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">Ba Năng Lực Chiến Lược Của Ma Trận PFA Trong Pha Measure &ndash; Analyze</h3>
+    <div class="grid-3">
+      <div class="trait-card">
+        <span class="trait-badge">VALUE 1 &bull; PART FAMILIES</span>
+        <h4 class="trait-title">Định Hình Họ Dịch Vụ &amp; Bộ Phận</h4>
+        <p class="trait-desc">Biến một xưởng chức năng (Functional Layout) đầy đường đi chéo kiểu Spaghetti thành 3&ndash;4 cụm quy trình chuyên biệt rõ ranh giới.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">VALUE 2 &bull; OUTLIER ISOLATION</span>
+        <h4 class="trait-title">Cô Lập Ngoại Lệ Phá Vỡ Dòng Chảy</h4>
+        <p class="trait-desc">Đẩy ngay các mã dịch vụ dị biệt (như J và S) sang cột bên phải giúp Ban Giám đốc thấy rõ những đơn hàng lẻ đang làm rối toàn xưởng.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">VALUE 3 &bull; CAPEX AVOIDANCE</span>
+        <h4 class="trait-title">Ra Quyết Định Tách Sản Phẩm</h4>
+        <p class="trait-desc">Phát hiện sớm các dịch vụ &ldquo;bắc cầu&rdquo; hai cụm để tách công đoạn hợp lý thay vì mua trùng lặp thiết bị đắt tiền cho nhiều ô sản xuất.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: ARCHETYPE B - STRUCTURAL PFA MATRIX VISUALIZATION, GOVERNANCE TABLE & TOOL RECIPE -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; KIẾN TRÚC MA TRẬN PFA &amp; QUẢN TRỊ PHÂN CỤM HỌ BỘ PHẬN</span>
+    <h2 class="section-heading">Chuyển Hóa Từ Ma Trận Định Tuyến Hỗn Loạn Sang Cụm Họ Bộ Phận SSMI</h2>
+    <div class="section-subheading">Archetype B &bull; Bản đồ ma trận 24 Quy trình &times; 20 Dịch vụ (A&ndash;T), phân rã 4 khối màu &amp; Quy tắc tách sản phẩm</div>
+
+    <p>Trong bài giảng chuẩn SSMI (Slide 1 &ndash; <em>Production Flow Analysis</em>), ta xuất phát từ <strong>24 quy trình (Process Identification Codes 01&ndash;24)</strong> phục vụ <strong>20 dịch vụ (Service Identification Codes A&ndash;T)</strong> với tổng cộng <strong>110 dấu X</strong> (lượt sử dụng quy trình). Khi nhìn ma trận gốc sắp theo bảng chữ cái A&ndash;T ở bên trái, các dấu X phân tán rải rác không thành quy luật. Sau khi cắt dán sắp xếp lại thứ tự cột ở bên phải, cấu trúc 3 cụm chính, 1 cụm chia sẻ cuối dòng và 2 dịch vụ ngoại lệ lập tức hiện rõ:</p>
+
+    <!-- CUSTOM INLINE SVG: UNSORTED VS GROUPED PFA MATRIX (MIRRORING SSMI SLIDE 2) -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Chuyển Hóa Ma Trận PFA (Slide Chuẩn SSMI): Từ Định Tuyến Hiện Trạng A&ndash;T Sang 4 Cụm Họ Tiềm Năng &amp; Cột Ngoại Lệ
+      </div>
+      <svg viewBox="0 0 980 430" width="100%" style="min-width:760px; display:block; margin:0 auto;" role="img" aria-label="Production Flow Analysis Matrix Transformation from Unsorted A-T to Clustered Part Families">
+        <defs>
+          <marker id="arrGoldPfa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+          </marker>
+        </defs>
+
+        <!-- LEFT PANEL: UNSORTED CURRENT-STATE MATRIX (A..T) -->
+        <rect x="14" y="14" width="380" height="360" rx="10" fill="#022c22" stroke="#34d399" stroke-width="1.4"/>
+        <text x="204" y="37" fill="#fef08a" font-size="11.5" font-weight="800" text-anchor="middle">1. MA TRẬN PFA GỐC (XẾP CHỮ CÁI A &rarr; T)</text>
+        <text x="204" y="53" fill="#a7f3d0" font-size="9.5" text-anchor="middle">24 Quy trình &times; 20 Dịch vụ = 110 dấu X phân tán hỗn loạn</text>
+
+        <!-- Left Matrix Column Header Strip -->
+        <rect x="52" y="64" width="326" height="22" rx="3" fill="#065f46" stroke="#34d399" stroke-width="1"/>
+        <text x="215" y="79" fill="#ecfdf5" font-size="9" font-weight="700" text-anchor="middle" letter-spacing="3.5">A B C D E F G H I J K L M N O P Q R S T</text>
+
+        <!-- Left Matrix Row Labels & Scattered X Dots -->
+        <rect x="26" y="88" width="24" height="266" rx="3" fill="#064e3b" stroke="#34d399" stroke-width="0.9"/>
+        <text x="38" y="106" fill="#a7f3d0" font-size="8.2" text-anchor="middle">01</text>
+        <text x="38" y="138" fill="#a7f3d0" font-size="8.2" text-anchor="middle">04</text>
+        <text x="38" y="170" fill="#a7f3d0" font-size="8.2" text-anchor="middle">07</text>
+        <text x="38" y="202" fill="#a7f3d0" font-size="8.2" text-anchor="middle">10</text>
+        <text x="38" y="234" fill="#a7f3d0" font-size="8.2" text-anchor="middle">14</text>
+        <text x="38" y="266" fill="#a7f3d0" font-size="8.2" text-anchor="middle">16</text>
+        <text x="38" y="298" fill="#a7f3d0" font-size="8.2" text-anchor="middle">20</text>
+        <text x="38" y="344" fill="#a7f3d0" font-size="8.2" text-anchor="middle">24</text>
+
+        <!-- Scattered Matrix Box -->
+        <rect x="52" y="88" width="326" height="266" fill="#042f2e" stroke="#10b981" stroke-width="1"/>
+        <!-- Grid lines -->
+        <line x1="52" y1="132" x2="378" y2="132" stroke="#134e4a" stroke-width="0.7"/>
+        <line x1="52" y1="176" x2="378" y2="176" stroke="#134e4a" stroke-width="0.7"/>
+        <line x1="52" y1="220" x2="378" y2="220" stroke="#134e4a" stroke-width="0.7"/>
+        <line x1="52" y1="264" x2="378" y2="264" stroke="#134e4a" stroke-width="0.7"/>
+        <line x1="52" y1="308" x2="378" y2="308" stroke="#134e4a" stroke-width="0.7"/>
+
+        <!-- Representative Scattered X marks (True pattern from Slide 2) -->
+        <g fill="#6ee7b7" font-size="8.6" font-weight="800" text-anchor="middle">
+          <!-- Row 01: A C D E F H L M N O R S -->
+          <text x="64" y="102">X</text><text x="96" y="102">X</text><text x="112" y="102">X</text><text x="128" y="102">X</text><text x="144" y="102">X</text><text x="176" y="102">X</text><text x="240" y="102">X</text><text x="256" y="102">X</text><text x="272" y="102">X</text><text x="288" y="102">X</text><text x="336" y="102">X</text><text x="352" y="102">X</text>
+          <!-- Row 03: A D H R S T -->
+          <text x="64" y="124">X</text><text x="112" y="124">X</text><text x="176" y="124">X</text><text x="336" y="124">X</text><text x="352" y="124">X</text><text x="368" y="124">X</text>
+          <!-- Row 05: B I K P S -->
+          <text x="80" y="150">X</text><text x="192" y="150">X</text><text x="224" y="150">X</text><text x="304" y="150">X</text><text x="352" y="150">X</text>
+          <!-- Row 07: B G I J K P -->
+          <text x="80" y="170">X</text><text x="160" y="170">X</text><text x="192" y="170">X</text><text x="208" y="170">X</text><text x="224" y="170">X</text><text x="304" y="170">X</text>
+          <!-- Row 10: A E F I L M R -->
+          <text x="64" y="202">X</text><text x="128" y="202">X</text><text x="144" y="202">X</text><text x="192" y="202">X</text><text x="240" y="202">X</text><text x="256" y="202">X</text><text x="336" y="202">X</text>
+          <!-- Row 12: D H N O T -->
+          <text x="112" y="220">X</text><text x="176" y="220">X</text><text x="272" y="220">X</text><text x="288" y="220">X</text><text x="368" y="220">X</text>
+          <!-- Row 14: empty -->
+          <text x="215" y="238" fill="#64748b" font-size="8" font-weight="600">Quy trình 14: 0 lượt sử dụng (Null)</text>
+          <!-- Row 16: A B C H L M N Q R T -->
+          <text x="64" y="264">X</text><text x="80" y="264">X</text><text x="96" y="264">X</text><text x="176" y="264">X</text><text x="240" y="264">X</text><text x="256" y="264">X</text><text x="272" y="264">X</text><text x="320" y="264">X</text><text x="336" y="264">X</text><text x="368" y="264">X</text>
+          <!-- Row 19: C I L M O P Q -->
+          <text x="96" y="294">X</text><text x="192" y="294">X</text><text x="240" y="294">X</text><text x="256" y="294">X</text><text x="288" y="294">X</text><text x="304" y="294">X</text><text x="320" y="294">X</text>
+          <!-- Row 22: A D I O -->
+          <text x="64" y="322">X</text><text x="112" y="322">X</text><text x="192" y="322">X</text><text x="288" y="322">X</text>
+          <!-- Row 23: A C D F H I J N O T -->
+          <text x="64" y="336">X</text><text x="96" y="336">X</text><text x="112" y="336">X</text><text x="144" y="336">X</text><text x="176" y="336">X</text><text x="192" y="336">X</text><text x="208" y="336">X</text><text x="272" y="336">X</text><text x="288" y="336">X</text><text x="368" y="336">X</text>
+          <!-- Row 24: A D I O -->
+          <text x="64" y="349">X</text><text x="112" y="349">X</text><text x="192" y="349">X</text><text x="288" y="349">X</text>
+        </g>
+
+        <!-- TRANSFORMATION ARROW -->
+        <line x1="400" y1="194" x2="462" y2="194" stroke="#fbbf24" stroke-width="3.2" marker-end="url(#arrGoldPfa)"/>
+        <text x="431" y="176" fill="#fef08a" font-size="9.5" font-weight="800" text-anchor="middle">Cắt &amp; Dán</text>
+        <text x="431" y="212" fill="#a7f3d0" font-size="8.8" font-weight="700" text-anchor="middle">Đổi thứ tự cột</text>
+        <text x="431" y="226" fill="#a7f3d0" font-size="8.2" text-anchor="middle">(Heuristic)</text>
+
+        <!-- RIGHT PANEL: GROUPED PFA MATRIX (MIRRORING SLIDE 2 COLOR BLOCKS) -->
+        <rect x="470" y="14" width="496" height="360" rx="10" fill="#022c22" stroke="#fbbf24" stroke-width="1.6"/>
+        <text x="718" y="37" fill="#fef08a" font-size="11.5" font-weight="800" text-anchor="middle">2. MA TRẬN PFA SAU KHI GOM CỤM HỌ BỘ PHẬN (PART FAMILIES)</text>
+        <text x="718" y="53" fill="#a7f3d0" font-size="9.5" text-anchor="middle">Thứ tự cột mới: [L C F R A M E] &bull; [H N T D O] &bull; [I K Q G P B] &bull; [J S Ngoại lệ]</text>
+
+        <!-- Grouped Column Header Strips -->
+        <!-- Pink Family: 7 cols (L C F R A M E) x=508..658 -->
+        <rect x="508" y="64" width="150" height="22" rx="3" fill="#db2777"/>
+        <text x="583" y="79" fill="#ffffff" font-size="9.2" font-weight="800" text-anchor="middle">L  C  F  R  A  M  E</text>
+
+        <!-- Blue Family: 5 cols (H N T D O) x=662..768 -->
+        <rect x="662" y="64" width="106" height="22" rx="3" fill="#0284c7"/>
+        <text x="715" y="79" fill="#ffffff" font-size="9.2" font-weight="800" text-anchor="middle">H  N  T  D  O</text>
+
+        <!-- Peach/Amber Family: 6 cols (I K Q G P B) x=772..900 -->
+        <rect x="772" y="64" width="128" height="22" rx="3" fill="#ea580c"/>
+        <text x="836" y="79" fill="#ffffff" font-size="9.2" font-weight="800" text-anchor="middle">I  K  Q  G  P  B</text>
+
+        <!-- Outliers: 2 cols (J S) x=904..954 -->
+        <rect x="904" y="64" width="50" height="22" rx="3" fill="#475569" stroke="#cbd5e1" stroke-width="0.9"/>
+        <text x="929" y="79" fill="#fef08a" font-size="9.2" font-weight="800" text-anchor="middle">J   S</text>
+
+        <!-- Row Band Strip -->
+        <rect x="480" y="88" width="24" height="266" rx="3" fill="#064e3b" stroke="#34d399" stroke-width="0.9"/>
+        <text x="492" y="106" fill="#a7f3d0" font-size="8" text-anchor="middle">01</text>
+        <text x="492" y="152" fill="#a7f3d0" font-size="8" text-anchor="middle">05</text>
+        <text x="492" y="198" fill="#a7f3d0" font-size="8" text-anchor="middle">10</text>
+        <text x="492" y="232" fill="#a7f3d0" font-size="8" text-anchor="middle">12</text>
+        <text x="492" y="264" fill="#a7f3d0" font-size="8" text-anchor="middle">16</text>
+        <text x="492" y="302" fill="#a7f3d0" font-size="8" text-anchor="middle">21</text>
+        <text x="492" y="338" fill="#a7f3d0" font-size="8" text-anchor="middle">24</text>
+
+        <!-- Background Canvas for Grouped Matrix -->
+        <rect x="508" y="88" width="446" height="266" fill="#042f2e" stroke="#10b981" stroke-width="1"/>
+
+        <!-- CLUSTER 1: PINK (Rows 01-16, Cols L..E) -->
+        <rect x="510" y="90" width="146" height="178" rx="5" fill="rgba(236,72,153,0.28)" stroke="#f472b6" stroke-width="1.6"/>
+        <text x="583" y="114" fill="#fbcfe8" font-size="10" font-weight="800" text-anchor="middle">CỤM HỒNG (7 Dịch vụ)</text>
+        <text x="583" y="132" fill="#ffffff" font-size="9" text-anchor="middle">Lõi: Quy trình 01, 02, 03,</text>
+        <text x="583" y="146" fill="#ffffff" font-size="9" text-anchor="middle">04, 10, 11, 16</text>
+        <text x="583" y="172" fill="#fef08a" font-size="8.6" font-weight="700" text-anchor="middle">Mật độ dấu X rất cao</text>
+        <text x="583" y="187" fill="#fbcfe8" font-size="8.4" text-anchor="middle">X X X X X X X (Row 01)</text>
+        <text x="583" y="202" fill="#fbcfe8" font-size="8.4" text-anchor="middle">X &bull; X X X X X (Row 10)</text>
+        <text x="583" y="217" fill="#fbcfe8" font-size="8.4" text-anchor="middle">X X &bull; X X X &bull; (Row 16)</text>
+        <text x="583" y="252" fill="#fde68a" font-size="8.3" font-weight="700" text-anchor="middle">Dịch vụ A bắc cầu xuống 22&ndash;24</text>
+
+        <!-- CLUSTER 2: BLUE (Rows 01-23, Cols H..O) -->
+        <rect x="662" y="90" width="106" height="236" rx="5" fill="rgba(14,165,233,0.26)" stroke="#38bdf8" stroke-width="1.6"/>
+        <text x="715" y="114" fill="#bae6fd" font-size="9.8" font-weight="800" text-anchor="middle">CỤM XANH LAM</text>
+        <text x="715" y="130" fill="#ffffff" font-size="8.8" text-anchor="middle">5 Dịch vụ: H,N,T,D,O</text>
+        <text x="715" y="152" fill="#e0f2fe" font-size="8.6" text-anchor="middle">Chung lõi: 01, 03,</text>
+        <text x="715" y="166" fill="#e0f2fe" font-size="8.6" text-anchor="middle">12, 16, 17, 23</text>
+        <text x="715" y="232" fill="#fef08a" font-size="8.5" font-weight="800" text-anchor="middle">X X X X X (Row 12)</text>
+        <text x="715" y="250" fill="#bae6fd" font-size="8.3" text-anchor="middle">H, N, T dùng 16 &amp; 17</text>
+        <text x="715" y="266" fill="#bae6fd" font-size="8.3" text-anchor="middle">D, O chia sẻ 22&ndash;24</text>
+
+        <!-- CLUSTER 3: PEACH/ORANGE (Rows 05-15, Cols I..B) -->
+        <rect x="772" y="138" width="128" height="122" rx="5" fill="rgba(249,115,22,0.26)" stroke="#fb923c" stroke-width="1.6"/>
+        <text x="836" y="162" fill="#fed7aa" font-size="9.8" font-weight="800" text-anchor="middle">CỤM CAM (6 Dịch vụ)</text>
+        <text x="836" y="178" fill="#ffffff" font-size="8.8" text-anchor="middle">I, K, Q, G, P, B</text>
+        <text x="836" y="198" fill="#ffedd5" font-size="8.6" text-anchor="middle">Lõi riêng: Quy trình</text>
+        <text x="836" y="213" fill="#ffedd5" font-size="8.6" text-anchor="middle">05, 06, 07, 08, 09,</text>
+        <text x="836" y="228" fill="#ffedd5" font-size="8.6" text-anchor="middle">13, 15 (tách hẳn 01)</text>
+        <text x="836" y="248" fill="#fef08a" font-size="8.2" font-weight="700" text-anchor="middle">I bắc cầu xuống 22&ndash;24</text>
+
+        <!-- CLUSTER 4: LAVENDER SUB-BLOCK (Rows 22-24 across A and D, O, I) -->
+        <rect x="592" y="316" width="20" height="36" rx="3" fill="rgba(167,139,250,0.42)" stroke="#c4b5fd" stroke-width="1.4"/>
+        <text x="602" y="338" fill="#ffffff" font-size="8.2" font-weight="800" text-anchor="middle">A</text>
+        <rect x="726" y="316" width="68" height="36" rx="4" fill="rgba(167,139,250,0.42)" stroke="#c4b5fd" stroke-width="1.4"/>
+        <text x="760" y="332" fill="#ede9fe" font-size="8.4" font-weight="800" text-anchor="middle">22&ndash;23&ndash;24</text>
+        <text x="760" y="346" fill="#ffffff" font-size="8.2" font-weight="700" text-anchor="middle">D, O, I (+A)</text>
+
+        <!-- OUTLIERS COLUMN STRIP (J, S) -->
+        <rect x="904" y="90" width="48" height="262" rx="4" fill="rgba(100,116,139,0.22)" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4,3"/>
+        <text x="928" y="132" fill="#fef08a" font-size="8.5" font-weight="800" text-anchor="middle">Ngoại</text>
+        <text x="928" y="145" fill="#fef08a" font-size="8.5" font-weight="800" text-anchor="middle">lệ</text>
+        <text x="928" y="175" fill="#cbd5e1" font-size="8" text-anchor="middle">J: 8 X</text>
+        <text x="928" y="191" fill="#cbd5e1" font-size="8" text-anchor="middle">S: 3 X</text>
+        <text x="928" y="220" fill="#94a3b8" font-size="7.6" text-anchor="middle">Đặt bên</text>
+        <text x="928" y="232" fill="#94a3b8" font-size="7.6" text-anchor="middle">phải bảng</text>
+
+        <!-- BOTTOM BANNER: EXACT SSMI QUOTE -->
+        <rect x="14" y="384" width="952" height="34" rx="7" fill="#082f49" stroke="#6ee7b7" stroke-width="1.2"/>
+        <text x="490" y="405" fill="#fef08a" font-size="10.8" font-weight="800" text-anchor="middle">QUY TẮC VÀNG SSMI: &ldquo;It may be desirable to split a product in order to make smaller process groups.&rdquo; (Chưa tính trọng số sản lượng)</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng Giải Phẫu 4 Cụm Họ Tiềm Năng &amp; Cột Ngoại Lệ Từ Ma Trận PFA Chuẩn SSMI</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Phân Khối PFA<span class="th-vi">Cluster / Color Block</span></th>
+            <th>Danh Sách Dịch Vụ<span class="th-vi">Service IDs</span></th>
+            <th>Quy Trình Lõi Đặc Trưng<span class="th-vi">Core Process IDs</span></th>
+            <th>Điểm Trùng Chéo &amp; Gợi Ý Tách Sản Phẩm<span class="th-vi">Cross-Block Overlaps &amp; Split Signal</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Cụm 1 (Hồng &ndash; Magenta)</strong><br><em>7 dịch vụ / 39 lượt X</em></td>
+            <td><code>L, C, F, R, A, M, E</code></td>
+            <td>Quy trình <code>01, 02, 03, 04, 10, 11, 16</code> (dùng chung 01 ở cả 7/7 dịch vụ)</td>
+            <td>Dịch vụ <strong>A</strong> kéo dài xuống <code>22, 23, 24</code>; dịch vụ <strong>C, L, M</strong> đi qua <code>19</code>; <strong>L, M</strong> dùng thêm <code>21</code>. Gợi ý cân nhắc tách phần cuối của A.</td>
+          </tr>
+          <tr>
+            <td><strong>Cụm 2 (Xanh Lam &ndash; Blue)</strong><br><em>5 dịch vụ / 30 lượt X</em></td>
+            <td><code>H, N, T, D, O</code></td>
+            <td>Quy trình <code>01, 03, 12, 16, 17, 23</code> (100% dịch vụ dùng chung <code>12</code> và <code>23</code>)</td>
+            <td>Dịch vụ <strong>H, N, T</strong> gắn chặt với <code>16, 17</code>; trong khi <strong>D, O</strong> lại gắn với <code>22, 24</code>. Có thể tách nhánh <code>12&ndash;17</code> thành ô riêng ở bước sau.</td>
+          </tr>
+          <tr>
+            <td><strong>Cụm 3 (Cam &ndash; Peach)</strong><br><em>6 dịch vụ / 30 lượt X</em></td>
+            <td><code>I, K, Q, G, P, B</code></td>
+            <td>Quy trình <code>05, 06, 07, 08, 09, 13, 15</code> (hoàn toàn không dùng Quy trình 01!)</td>
+            <td>Cụm tách biệt tự nhiên rất mạnh; riêng dịch vụ <strong>I</strong> (9 quy trình) bắc cầu sang <code>02, 10, 19, 20, 22, 23, 24</code> nên là ứng viên số 1 để phân tách.</td>
+          </tr>
+          <tr>
+            <td><strong>Khối Tím Nhạt (Lavender)</strong><br><em>Giao điểm 4 dịch vụ / 12 lượt X</em></td>
+            <td><code>A, D, O, I</code></td>
+            <td>Bộ ba quy trình cuối dòng <code>22, 23, 24</code> (cả 4 dịch vụ đều dùng trọn bộ)</td>
+            <td>Minh chứng trực tiếp cho câu châm ngôn tách sản phẩm: gom <code>22, 23, 24</code> (cùng <code>18, 19, 20</code>) thành một ô dùng chung thay vì nhân bản máy vào 3 ô khác.</td>
+          </tr>
+          <tr>
+            <td><strong>Cột Ngoại Lệ (Outliers)</strong><br><em>2 dịch vụ / 11 lượt X (10%)</em></td>
+            <td><code>J</code> (8 bước) &amp; <code>S</code> (3 bước)</td>
+            <td><code>J</code>: <code>02, 06, 07, 08, 09, 17, 18, 23</code><br><code>S</code>: <code>01, 03, 05</code></td>
+            <td>Không liên kết rõ ràng với bất kỳ cụm nào &rarr; đặt cố định sang các cột ngoài cùng bên phải để giữ tầm nhìn sạch cho 90% dịch vụ còn lại (18/20).</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Quy Trình 5 Bước Lập Ma Trận PFA Chuẩn MBB Trên Excel (Không Cần Phần Mềm Đắt Tiền)</div>
+      <p><strong>1. Nhập nguyên trạng Bảng Định Tuyến Dịch Vụ (Service Routing Sheet):</strong> Tạo bảng có 24 hàng (mã quy trình <code>01&ndash;24</code>) và 20 cột (mã sản phẩm/dịch vụ <code>A&ndash;T</code>). Ghi ký tự <code>X</code> vào ô giao nhau nếu dịch vụ hiện tại đi qua quy trình đó &mdash; giữ nguyên 100% hiện trạng (As-Is), tuyệt đối không tự ý sửa lại cho &ldquo;đẹp&rdquo;.</p>
+      <p><strong>2. Kiểm tra đối soát tổng số bước bằng Excel:</strong> Thêm dòng đáy <code>=COUNTA(B4:B27)</code> cho mỗi dịch vụ và cột phải <code>=COUNTIF(B4:U4,"X")</code> cho mỗi quy trình; kiểm tra tổng chéo đạt đúng <code>110</code> và ghi chú riêng mọi hàng có tổng bằng <code>0</code> (như Quy trình <code>14</code>).</p>
+      <p><strong>3. Thực hiện cắt dán sắp xếp cột theo phương pháp Heuristic:</strong> Chọn các cột dịch vụ chia sẻ nhiều dấu <code>X</code> nhất, dùng lệnh <code>Cut</code> &rarr; <code>Insert Cut Cells</code> gom chúng đứng cạnh nhau từ trái sang phải. Tô màu nền khác nhau cho từng khối tiềm năng (Hồng, Xanh lam, Cam, Tím nhạt) để mắt thường nhận diện ranh giới.</p>
+      <p><strong>4. Đẩy các cột ngoại lệ sang rìa phải:</strong> Mọi dịch vụ có định tuyến rải rác cắt ngang nhiều cụm (như <code>J</code> và <code>S</code>) phải được đưa về các cột ngoài cùng bên phải &mdash; tuyệt đối không xóa khỏi bảng nhưng cũng không để chúng phá vỡ mật độ các cụm cốt lõi.</p>
+      <p><strong>5. Đánh dấu ứng viên tách sản phẩm &amp; Chuyển tiếp sang bước định lượng:</strong> Khoanh tròn các dấu <code>X</code> &ldquo;lạc đàn&rdquo; nằm ngoài khối màu chính (như <code>A, D, O, I</code> ở nhóm 22&ndash;24) để bàn luận việc tách công đoạn, sau đó chuyển ngay ma trận này sang <strong>Sơ đồ Dòng Tần Suất</strong> (Bài 02 &amp; 03) và đối chiếu <strong>trọng số sản lượng</strong> từ hệ thống ERP.</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; TÌNH HUỐNG THỰC CHIẾN &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Ngăn Chặn Thảm Họa &ldquo;Nhân Bản Máy Móc&rdquo; Nhờ Tư Duy Tách Sản Phẩm Trong PFA</h2>
+    <div class="section-subheading">Tại sao một ma trận Excel cắt dán trong 2 giờ lại tiết kiệm hàng trăm nghìn USD vốn đầu tư CAPEX?</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Xưởng cơ khí chính xác suýt mua thừa 4 máy CNC vì cố ép 100% sản phẩm vào ô khép kín</h4>
+      <p><strong>Bối cảnh &amp; Khủng hoảng:</strong> Một nhà máy gia công linh kiện thủy lực có 20 mã sản phẩm đi qua 24 công đoạn bố trí theo xưởng chức năng (nhóm tiện riêng, phay riêng, nhiệt luyện riêng, mài riêng). Tổng quãng đường xe nâng chạy hàng ngày lên tới 14 km và thời gian giao hàng kéo dài 18 ngày. Giám đốc nhà máy quyết định chuyển sang Sản xuất theo ô (Cellular Manufacturing) nhưng dự toán ban đầu đòi mua thêm 4 máy mài và lò nhiệt luyện trị giá <strong>520.000 USD</strong> vì 3 mã sản phẩm phức tạp đi qua gần như mọi công đoạn.</p>
+      <p><strong>Giải pháp chuẩn PFA của Master Black Belt:</strong> Master Black Belt lập ma trận PFA 24&times;20 từ Bảng Định Tuyến hiện trạng, thực hiện cắt dán cột và phát hiện ngay <strong>17/20 mã sản phẩm</strong> (chiếm 88% số lượt công đoạn) tự gom sạch vào 3 cụm họ rõ ràng. Hai mã đơn hàng đặc thù hiếm gặp được đẩy sang cột ngoại lệ bên phải xử lý ở khu máy đa năng riêng; riêng một mã sản phẩm chủ lực có chung 5 công đoạn đầu với Cụm 1 nhưng cần thêm 3 công đoạn hoàn thiện đặc biệt ở cuối dòng được áp dụng nguyên tắc <strong>tách quy trình sản phẩm (Product Splitting)</strong> sang cụm hoàn thiện dùng chung. Kết quả: công ty chỉ cần sắp xếp lại máy hiện có mà <strong>tránh được 390.000 USD chi phí mua máy mới</strong>, cắt giảm 62% quãng đường vận chuyển nội bộ và rút thời gian giao hàng từ 18 ngày xuống 6,5 ngày.</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Làm PFA Hình Thức &amp; Dời Máy Cảm Tính</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Tự ý &ldquo;làm đẹp&rdquo; bảng định tuyến theo SOP lý tưởng trước khi đưa vào ma trận PFA, che lấp sự lộn xộn của dòng chảy thật.</li>
+          <li>Cố nhét 100% dịch vụ (kể cả ngoại lệ như J và S) vào trong các ô khép kín, dẫn đến phải mua lặp máy móc cực kỳ tốn kém.</li>
+          <li>Ngộ nhận 3 khối màu không trọng số trên PFA là giải pháp toán học tối ưu cuối cùng và cho di dời mặt bằng ngay lập tức.</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Chuẩn Mực Production Flow Analysis (SSMI Standard)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Lấy nguyên trạng Bảng Định Tuyến Dịch Vụ (As-Is) bất kể chưa tối ưu hay thiếu logic để phơi bày đúng cấu trúc liên kết hiện tại.</li>
+          <li>Cắt dán cột linh hoạt theo hướng heuristic, cô lập ngoại lệ sang rìa phải và sẵn sàng tách sản phẩm để giữ kích thước ô nhỏ gọn.</li>
+          <li>Xem PFA là bước tiền đề hình thành Họ Bộ Phận tiềm năng, sau đó tiếp tục kiểm định bằng Tần suất, From-To và trọng số sản lượng.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định bản chất PFA, quy tắc hiện trạng, ngoại lệ, tính toán bao phủ cụm &amp; quyết sách tách sản phẩm</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Bản Chất &amp; Mục Đích Của Production Flow Analysis</span>
+      <div class="quiz-question">Câu 1: Theo giáo trình SSMI, mục đích cốt lõi và nguồn dữ liệu khởi đầu của kỹ thuật Phân tích Dòng chảy Sản xuất (Production Flow Analysis &ndash; PFA) là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr701-1', 'Trap: Confusing PFA with workforce scheduling. PFA groups part/service routings into candidate families for cellular layout, not shift rostering.', 'Bẫy nhầm với lập lịch sản xuất: PFA không nhằm xếp ca kíp nhân công mà nhằm gom các sản phẩm/dịch vụ có định tuyến tương đồng thành họ bộ phận.')">A. Xây dựng lịch trình ca kíp cho từng công nhân dựa trên dữ liệu năng suất máy và định mức thời gian chuẩn của phòng kỹ thuật</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pr701-1', 'Correct! PFA starts from the current-state Service Routing Sheet to group identical or similar routings into part families as a preliminary step to cellular manufacturing.', 'Chính xác! PFA khởi đầu từ Bảng Định Tuyến Dịch Vụ hiện trạng nhằm gom nhóm các định tuyến giống hoặc tương tự nhau thành họ bộ phận, mở đường cho sản xuất theo ô.')">B. Nhóm các sản phẩm hoặc dịch vụ có định tuyến tương đồng thành họ bộ phận từ Bảng Định Tuyến Dịch Vụ để chuẩn bị sản xuất ô</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr701-1', 'Trap: Assuming mathematical optimality in PFA. SSMI explicitly warns that PFA uses current-state routings and is a subjective heuristic with no guarantee of optimality.', 'Bẫy ngộ nhận tính tối ưu toán học: Giáo trình nhấn mạnh PFA dùng định tuyến hiện trạng chưa tối ưu và là phương pháp chủ quan không bảo đảm nghiệm tối ưu duy nhất.')">C. Tối ưu hóa hoàn toàn lộ trình vận hành theo mô hình toán học nhằm đảm bảo thứ tự quy trình logic nhất ngay ở trạng thái đầu</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr701-1', 'Trap: Adding volume/revenue weighting prematurely. In the preliminary PFA stage, all products and services are treated equally without volume weights.', 'Bẫy áp trọng số quá sớm: Ở bước PFA sơ bộ, tất cả sản phẩm và dịch vụ được đối xử bình đẳng (không gán trọng số sản lượng hay doanh thu) để tìm họ tiềm năng.')">D. Phân bổ trọng số sản lượng theo doanh thu từng dịch vụ nhằm ưu tiên đầu tư thiết bị mới cho các dòng sản phẩm sinh lời cao</button>
+      </div>
+      <div id="fb-pr701-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Xử Lý Định Tuyến Ngoại Lệ &amp; Bản Chất Heuristic</span>
+      <div class="quiz-question">Câu 2: Trong quá trình cắt dán sắp xếp các cột trên biểu đồ PFA, khi gặp những định tuyến dường như không liên kết với bất kỳ nhóm nào khác (như Dịch vụ J và S), Black Belt cần xử lý như thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr701-2', 'Trap: Deleting valid business demand to make a chart look clean. Outliers represent real customer orders that must remain visible on the far right of the matrix.', 'Bẫy xóa bỏ dữ liệu thật: Các dịch vụ ngoại lệ vẫn là đơn hàng thật của khách hàng; không được xóa khỏi bảng hay tùy tiện dừng kinh doanh chỉ để bảng trông gọn.')">A. Loại bỏ toàn bộ các dịch vụ ngoại lệ khỏi ma trận PFA và buộc bộ phận kinh doanh dừng cung cấp để giữ cấu trúc ô gọn nhẹ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr701-2', 'Trap: Forcing unrelated routings into a cell destroys cluster cohesion and falsely assumes PFA produces a mathematically optimal layout.', 'Bẫy ghép cưỡng bức: Nhét định tuyến không liên quan vào một cụm sẽ phá vỡ tính đồng nhất của ô và hiểu sai rằng PFA là thuật toán ra nghiệm tối ưu duy nhất.')">B. Ghép cưỡng bức dịch vụ ngoại lệ vào nhóm có số lượng quy trình đông nhất để đảm bảo thuật toán luôn ra nghiệm tối ưu nhất</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr701-2', 'Trap: Mixing selective weighting into an unweighted matrix distorts visual clustering and places disruptive columns right in the middle of clean families.', 'Bẫy pha trộn trọng số cục bộ: Không được gán trọng số riêng cho vài cột rồi chèn vào giữa bảng vì sẽ xé nát các khối liên kết tự nhiên của họ bộ phận.')">C. Chèn thêm trọng số sản lượng thực tế cho riêng các cột ngoại lệ rồi đặt chúng vào giữa bảng nhằm cân bằng mật độ dấu X đều</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pr701-2', 'Correct! SSMI instructs placing unassociated routings in the rightmost columns of the PFA chart while recognizing that PFA clustering is subjective and heuristic.', 'Chính xác! Chuẩn SSMI hướng dẫn đặt các định tuyến không có liên kết sang các cột ngoài cùng bên phải ma trận và luôn nhận thức phân tích PFA mang tính chủ quan.')">D. Đặt các định tuyến không có liên kết sang các cột ngoài cùng bên phải ma trận và thừa nhận PFA là phương pháp chủ quan</button>
+      </div>
+      <div id="fb-pr701-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Định Lượng Độ Bao Phủ Cụm &amp; Tỷ Lệ Ngoại Lệ Trên Ma Trận SSMI</span>
+      <div class="quiz-question">Câu 3: Trên ma trận PFA chuẩn SSMI gồm 20 dịch vụ (A&ndash;T) và tổng cộng 110 lượt sử dụng quy trình (dấu X), sau khi cắt dán cột ta tách được 3 cụm chính gồm 18 dịch vụ và đẩy 2 dịch vụ ngoại lệ sang rìa phải là J (8 dấu X) và S (3 dấu X). Mức độ bao phủ của 3 cụm chính về số dịch vụ và tổng lượt sử dụng quy trình lần lượt là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pr701-3', 'Correct! Service coverage = 18 / 20 = 90.0%. Outlier marks = 8 (J) + 3 (S) = 11, leaving 110 - 11 = 99 marks in the three main clusters, or 99 / 110 = 90.0%.', 'Chính xác! Tỷ lệ dịch vụ = 18 / 20 = 90,0%. Hai ngoại lệ J (8) + S (3) = 11 lượt, nên 3 cụm chính bao phủ 110 - 11 = 99 trên 110 lượt, đạt đúng 90,0%.')">A. Ba cụm chính bao phủ 90,0% số dịch vụ (18 trên 20) và 90,0% tổng lượt dùng quy trình (99 trên 110), chỉ còn 11 lượt ở J và S</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr701-3', 'Trap: Miscounting both cluster services and outlier marks. There are 2 outliers (J and S), leaving 18 services (90%), and J+S = 8+3 = 11, not 13.', 'Bẫy đếm nhầm số cột ngoại lệ và số dấu X: Chỉ có 2 dịch vụ ngoại lệ J và S (nên cụm chính có 18/20 = 90%), tổng dấu X của J+S là 8+3 = 11 chứ không phải 13.')">B. Ba cụm chính bao phủ 85,0% số dịch vụ (17 trên 20) và 88,2% tổng lượt dùng quy trình (97 trên 110), còn 13 lượt thuộc nhóm lẻ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr701-3', 'Trap: Double-subtracting outlier marks (110 - 22 = 88). Subtracting J and S once yields 99/110 = 90.0%, independent of volume weighting.', 'Bẫy trừ lặp hai lần nhóm ngoại lệ: 110 trừ 11 bằng 99 (90,0%), không phải 88 (80,0%); tỷ lệ dấu X trên bảng PFA được tính trực tiếp từ số lần xuất hiện X.')">C. Ba cụm chính bao phủ 90,0% số dịch vụ (18 trên 20) nhưng chỉ chiếm 80,0% lượt dùng quy trình (88 trên 110) vì thiếu trọng số</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr701-3', 'Trap: Mismatching service count (15/20 = 75%) with the 99-mark total belonging to 18 services. Both J and S are placed on the far right outside the 3 main clusters.', 'Bẫy lệch mẫu số đếm dịch vụ: 18/20 dịch vụ ứng với 90,0% chứ không phải 75,0%, và cả hai dịch vụ J lẫn S đều nằm ở cột ngoại lệ ngoài cùng bên phải.')">D. Ba cụm chính bao phủ 75,0% số dịch vụ (15 trên 20) và 90,0% tổng lượt dùng quy trình (99 trên 110) sau khi gộp cả ngoại lệ S</button>
+      </div>
+      <div id="fb-pr701-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Quy Đổi Quyết Định Tách Sản Phẩm (Product Splitting) Ra Giá Trị Tài Chính</span>
+      <div class="quiz-question">Câu 4: Áp dụng nguyên tắc tách sản phẩm của PFA, Dịch vụ A thuộc Cụm Hồng (dùng lõi 01, 03, 10, 11, 16) nhưng sử dụng thêm 3 quy trình cuối dòng (22, 23, 24) chung với D, O, I. Nếu giữ nguyên khối A trong Ô 1 thì phải mua bổ sung 3 trạm thiết bị 22, 23, 24 với đơn giá 45.000 USD/trạm; còn nếu tách phần cuối của A chuyển sang cụm dùng chung 22&ndash;24 thì chỉ phát sinh 18.000 USD/năm chi phí chuyển giao nội bộ. Vốn đầu tư CAPEX tránh được và lợi ích ròng năm đầu là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr701-4', 'Trap: Counting only 2 stations instead of 3. Processes 22, 23, and 24 require 3 separate stations: 3 x 45,000 = 135,000 USD, not 90,000 USD.', 'Bẫy tính thiếu 1 trạm thiết bị: Có đủ 3 quy trình riêng biệt 22, 23, 24 nên vốn tránh được là 3 x 45.000 = 135.000 USD, không phải chỉ nhân 2 bằng 90.000 USD.')">A. Tránh được 90.000 USD vốn đầu tư máy và đạt lợi ích ròng năm đầu 72.000 USD do chỉ cần nhân bản hai trạm quy trình 22 và 24</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr701-4', 'Trap: Adding the 18,000 USD transfer cost instead of subtracting it (135,000 + 18,000 = 153,000). Transfer cost is an expense that reduces Year-1 net benefit.', 'Bẫy cộng ngược dấu chi phí: Chi phí chuyển giao 18.000 USD là khoản chi tăng thêm nên phải trừ đi khỏi 135.000 USD để ra 117.000 USD, không được cộng dồn thành 153.000 USD.')">B. Tránh được 135.000 USD vốn đầu tư máy và đạt lợi ích ròng năm đầu 153.000 USD vì cộng dồn cả chi phí chuyển giao vào tiết kiệm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pr701-4', 'Correct! CAPEX avoided = 3 stations x 45,000 USD = 135,000 USD. Subtracting the 18,000 USD internal transfer cost gives a net Year-1 financial benefit of 117,000 USD.', 'Chính xác! Tránh nhân bản 3 trạm 22, 23, 24 tiết kiệm 3 x 45.000 = 135.000 USD vốn CAPEX; trừ 18.000 USD phí chuyển giao nội bộ còn lợi ích ròng năm đầu 117.000 USD.')">C. Tránh được 135.000 USD vốn đầu tư máy cho ba trạm 22, 23, 24 và đạt lợi ích ròng năm đầu là 117.000 USD sau phí chuyển giao</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr701-4', 'Trap: Treating 3 distinct processes as a single 45,000 USD station understates CAPEX savings by 90,000 USD.', 'Bẫy gộp 3 quy trình thành 1 trạm: Đề bài nêu rõ đơn giá 45.000 USD cho mỗi trạm trong 3 quy trình 22, 23, 24; chỉ tính 1 trạm làm hụt tới 90.000 USD giá trị kiểm toán.')">D. Tránh được 45.000 USD vốn đầu tư máy và đạt lợi ích ròng năm đầu 27.000 USD vì ba quy trình 22, 23, 24 được tính chung một trạm</button>
+      </div>
+      <div id="fb-pr701-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Định Lượng Sai Lệch Của Giả Định Không Trọng Số (Unweighted PFA)</span>
+      <div class="quiz-question">Câu 5: Trong Cụm Xanh Lam trên bảng PFA, cả 5 dịch vụ H, N, T, D, O đều có một dấu X bình đẳng tại Quy trình 12. Khi trích xuất sản lượng thực tế từ hệ thống ERP ở bước thiết kế chi tiết, số đơn hàng tháng lần lượt là H = 400, N = 350, T = 150, D = 60 và O = 40 (tổng 1.000 đơn). Tỷ trọng sản lượng thực của hai dịch vụ H và N là bao nhiêu và chênh lệch bao nhiêu điểm phần trăm so với tỷ trọng bình đẳng (2 trên 5) trên bảng PFA?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pr701-5', 'Correct! Actual share of H + N = (400 + 350) / 1,000 = 75.0%. Equal unweighted PFA share for 2 of 5 services = 40.0%. Gap = 75.0% - 40.0% = +35.0 percentage points.', 'Chính xác! Sản lượng thực của H + N = 750 / 1.000 = 75,0%. Trên bảng PFA không trọng số, 2 trên 5 dịch vụ trông như chỉ chiếm 40,0% &rarr; độ lệch lên tới +35,0 điểm phần trăm.')">A. Hai dịch vụ H và N chiếm 75,0% sản lượng thực tại Quy trình 12, cao hơn 35,0 điểm phần trăm so với mức bình đẳng 40,0% trên PFA</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr701-5', 'Trap: Comparing two services combined (75%) against a single service equal weight (20%). Two of five services carry an equal weight of 2/5 = 40%, so the gap is 35 points, not 55.', 'Bẫy so nhầm mẫu số: 20,0% là tỷ trọng bình đẳng của 1 dịch vụ; gộp 2 dịch vụ H và N có mức bình đẳng là 40,0%, nên độ lệch là 75% - 40% = 35 điểm phần trăm chứ không phải 55.')">B. Hai dịch vụ H và N chiếm 75,0% sản lượng thực tại Quy trình 12, cao hơn 55,0 điểm phần trăm vì PFA giả định tải đều 20,0% cả hai</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr701-5', 'Trap: Arithmetic error summing H and N. 400 + 350 equals 750 orders (75.0% of 1,000), not 600 orders (60.0%).', 'Bẫy cộng sai tử số: H (400) + N (350) = 750 đơn trên tổng 1.000 đơn, tương đương 75,0% chứ không phải 60,0%.')">C. Hai dịch vụ H và N chiếm 60,0% sản lượng thực tại Quy trình 12, cao hơn 20,0 điểm phần trăm so với mức bình đẳng 40,0% trên PFA</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr701-5', 'Trap: Accidentally including Service T (150 orders) in the H + N sum gives 900/1,000 = 90.0%, which belongs to three services rather than two.', 'Bẫy cộng nhầm thêm Dịch vụ T: Cộng thêm T (150) mới ra 900/1.000 = 90,0%, trong khi câu hỏi chỉ kiểm tra riêng hai dịch vụ H và N (750/1.000 = 75,0%).')">D. Hai dịch vụ H và N chiếm 90,0% sản lượng thực tại Quy trình 12, cao hơn 50,0 điểm phần trăm so với tỷ lệ bình đẳng trên bảng PFA</button>
+      </div>
+      <div id="fb-pr701-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Bẫy &ldquo;Làm Đẹp Định Tuyến&rdquo; Trước Khi Lập Ma Trận PFA</span>
+      <div class="quiz-question">Câu 6: Khi chuẩn bị dựng bảng PFA cho 20 dịch vụ tại trung tâm vận hành, Giám đốc Khối phản đối việc lấy Bảng Định Tuyến Hiện Trạng vì cho rằng nhiều dịch vụ đang đi vòng vèo rất phi logic, và yêu cầu đội dự án sửa lại định tuyến cho &ldquo;tối ưu&rdquo; rồi mới đưa vào ma trận. Master Black Belt cần phản hồi và hành động thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr701-6', 'Trap: Mapping imagined Should-Be routes instead of As-Is reality hides the exact cross-process dependencies causing queues and rework today.', 'Bẫy lập bản đồ ảo theo trạng thái mong muốn: Sửa định tuyến cho đẹp trước khi chạy PFA sẽ che giấu các liên kết rối rắm đang thực sự gây tắc nghẽn tại hiện trường.')">A. Đồng ý chuẩn hóa toàn bộ bảng định tuyến theo trạng thái lý tưởng trước khi vẽ PFA nhằm giúp các nhóm bộ phận khớp nhau tuyệt đối</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr701-6', 'Trap: Analysis paralysis and premature IT spend. Rewriting ERP routings before diagnosing process relationships wastes months without fixing layout root causes.', 'Bẫy tê liệt dự án vì đầu tư ERP sớm: Bỏ 3 tháng viết lại định mức ERP trước khi phân tích quan hệ quy trình sẽ tốn kém mà không giải quyết được cấu trúc dòng chảy.')">B. Tạm dừng lập ma trận PFA và thuê tư vấn ERP viết lại toàn bộ quy trình định mức trong ba tháng để loại bỏ sự thiếu nhất quán cũ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr701-6', 'Trap: Cherry-picking clean services creates selection bias. The chaotic services are precisely where the highest COPQ and cellular redesign leverage live.', 'Bẫy thiên lệch chọn mẫu (Cherry-picking): Ẩn các dịch vụ chạy vòng vèo khỏi ma trận PFA sẽ bỏ sót đúng những dòng chảy đang đốt nhiều chi phí ẩn nhất của doanh nghiệp.')">C. Chỉ đưa vào ma trận PFA các dịch vụ đã có định tuyến ổn định và hợp lý, tạm ẩn toàn bộ dịch vụ đang chạy vòng vèo để tránh nhiễu</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pr701-6', 'Correct! Just like Spaghetti Diagrams, SSMI mandates using current-state routing in PFA regardless of whether routings are optimal, consistent, or logical.', 'Chính xác! Giống như Biểu đồ Spaghetti, chuẩn SSMI yêu cầu PFA sử dụng đúng định tuyến hiện trạng bất kể chưa tối ưu, chưa nhất quán hay chưa hợp lý để phản ánh sự thật.')">D. Giữ nguyên định tuyến trạng thái hiện tại bất kể chưa tối ưu hay thiếu logic để dựng PFA trung thực rồi mới dùng nó phát hiện nút thắt</button>
+      </div>
+      <div id="fb-pr701-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Quản Trị Xung Đột Về &ldquo;Nghiệm Tối Ưu Duy Nhất&rdquo; Trong Phân Cụm PFA</span>
+      <div class="quiz-question">Câu 7: Hai Black Belt cùng dùng kỹ thuật cắt dán cột trên cùng một Bảng Định Tuyến Dịch Vụ nhưng tạo ra hai phương án gom cụm họ bộ phận hơi khác nhau đối với các dịch vụ giao thoa như A, D và I, rồi tranh cãi gay gắt xem ai mới tìm ra &ldquo;đáp án tối ưu duy nhất&rdquo;. Vai trò điều phối của Master Black Belt lúc này là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr701-7', 'Trap: False assumption of uniqueness. PFA is explicitly a subjective heuristic method; multiple valid candidate groupings can emerge from the same routing sheet.', 'Bẫy ngộ nhận nghiệm duy nhất: PFA là phương pháp heuristic mang tính chủ quan, nên cùng một dữ liệu hoàn toàn có thể cho ra nhiều phương án gom cụm tiềm năng hợp lý.')">A. Yêu cầu cả hai dừng thảo luận và chạy lại đúng bảng định tuyến gốc vì phương pháp PFA chuẩn luôn chỉ tồn tại duy nhất một cách xếp</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pr701-7', 'Correct! SSMI stresses that PFA is subjective and does not guarantee an optimal solution; its goal is to generate candidate part families to test with downstream flow tools.', 'Chính xác! Chuẩn SSMI nhấn mạnh PFA mang tính chủ quan và không bảo đảm nghiệm tối ưu; MBB cần định hướng so sánh hai phương án dựa trên mục tiêu họ tiềm năng và kiểm định tiếp.')">B. Xác nhận PFA mang tính chủ quan và không bảo đảm nghiệm tối ưu; so sánh hai phương án theo mục tiêu tạo họ tiềm năng và bước tiếp theo</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr701-7', 'Trap: Forcing zero outliers violates PFA discipline. Invariably some routings have no association and belong on the far right rather than bloating cells.', 'Bẫy ép bằng không ngoại lệ: Giáo trình khẳng định gần như luôn tồn tại định tuyến ngoại lệ; ép mọi dịch vụ vào ô sẽ làm phình kích thước ô và phá hỏng tính chuyên biệt.')">C. Chọn ngay phương án nào có số lượng cột ngoại lệ ở bên phải bằng không nhằm ép 100% dịch vụ vào ô sản xuất ngay trong giai đoạn đầu</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr701-7', 'Trap: Abandoning PFA for Spaghetti Diagrams. Spaghetti Diagrams visualize physical travel chaos but cannot systematically cluster part families across 24 processes.', 'Bẫy chọn sai công cụ: Biểu đồ Spaghetti chỉ cho thấy đường di chuyển chằng chịt trên mặt bằng, không thể thay thế PFA trong việc phân cụm ma trận họ bộ phận 24x20.')">D. Loại bỏ kỹ thuật PFA và quay lại dùng Biểu đồ Spaghetti thuần túy vì biểu đồ không gian luôn cung cấp giải pháp toán học tối ưu hơn</button>
+      </div>
+      <div id="fb-pr701-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Cổng Kiểm Soát Tollgate Trước Khi Di Dời Thiết Bị Theo Ô</span>
+      <div class="quiz-question">Câu 8: Ngay sau khi nhìn thấy 3 khối màu Hồng, Xanh lam và Cam rất bắt mắt trên ma trận PFA, Phó Tổng Giám đốc Vận hành hào hứng ra lệnh huy động đội bảo trì dời toàn bộ máy móc sang 3 ô sản xuất vào cuối tuần để kịp báo cáo thành tích quý. Master Black Belt cần đưa ra cảnh báo điều hành nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr701-8', 'Trap: Acting on unweighted preliminary patterns. Unweighted PFA contains zero volume, sequence, or backflow data, so moving machines now risks severe bottlenecks.', 'Bẫy hành động vội vã vì thành tích: Ba khối màu PFA chưa hề chứa dữ liệu sản lượng, trình tự hay dòng chảy ngược; dời máy ngay có thể tạo ra điểm nghẽn nghiêm trọng hơn.')">A. Ủng hộ di dời máy ngay cuối tuần đó để ghi nhận chiến thắng nhanh vì ba khối màu trên ma trận PFA đã phản ánh đầy đủ tải công suất</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr701-8', 'Trap: Moving even one cell without checking frequency, directionality, and volume can strand shared equipment like Process 01 or 16 needed by other clusters.', 'Bẫy dời cục bộ thiếu kiểm định: Cụm Hồng dùng chung các quy trình tần suất rất cao (như 01 và 16) với Cụm Xanh lam; dời riêng Cụm Hồng sẽ làm đứt gãy luồng của các dịch vụ khác.')">B. Chỉ đồng ý di dời nhóm màu Hồng có nhiều dịch vụ nhất và giữ nguyên hai nhóm còn lại mà không cần bổ sung thêm dữ liệu tần suất</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pr701-8', 'Correct! PFA is strictly a preliminary unweighted clustering step; before physical relocation, the team must layer Frequency Flow, From-To directionality, and real volume data.', 'Chính xác! PFA chỉ là bước sơ bộ chưa xét trọng số sản lượng hay hướng di chuyển; cần đi tiếp qua Sơ đồ Dòng Tần Suất, Biểu đồ From-To và dữ liệu khối lượng trước khi dời máy.')">C. Khuyến nghị dừng di dời máy vội vã vì PFA chưa xét trọng số khối lượng hay chiều dòng chảy; cần đi tiếp Sơ đồ Tần suất và From-To</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr701-8', 'Trap: Blank-check machine duplication destroys ROI. SSMI explicitly teaches splitting products or sharing cells rather than blindly duplicating capital equipment.', 'Bẫy chi tiêu CAPEX vô tội vạ: Mua máy trùng lặp cho mọi dấu X nằm ngoài khối màu sẽ phá nát hiệu quả đầu tư; chuẩn SSMI ưu tiên đánh giá tách sản phẩm và tính kinh tế trước.')">D. Đề xuất mua thêm bản sao máy móc cho mọi dấu X nằm ngoài khối màu để từng ô tự chủ hoàn toàn mà không cần đánh giá tính kinh tế</button>
+      </div>
+      <div id="fb-pr701-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Tinh Hoa Phân Tích Dòng Chảy Sản Xuất (PFA)</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem phân tích chuẩn Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Production Flow Analysis (PFA) là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Kỹ thuật lập ma trận Quy trình &times; Sản phẩm/Dịch vụ nhằm gom các định tuyến giống hoặc tương tự nhau thành <strong>Họ Bộ Phận (Part Families)</strong> &mdash; bước tiền đề cho Sản xuất theo ô (Cellular Manufacturing).</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Đầu vào của PFA là trạng thái nào?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Lấy nguyên trạng từ <strong>Bảng Định Tuyến Dịch Vụ (Service Routing Sheet)</strong> hiện tại (As-Is), không cần xét định tuyến đó đã tối ưu, nhất quán hay hợp lý hay chưa &mdash; tương đồng với Biểu đồ Spaghetti.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Xử lý cột ngoại lệ trong ma trận PFA?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Luôn có những định tuyến không liên kết rõ với cụm nào (như <code>J</code> và <code>S</code>). Không xóa bỏ chúng, mà đặt gọn sang <strong>các cột ngoài cùng bên phải</strong> của biểu đồ PFA để làm nổi bật các cụm chính.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">PFA có tính trọng số sản lượng không?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>Không ở bước sơ bộ!</strong> PFA đối xử bình đẳng với mọi sản phẩm/dịch vụ để tìm các họ tiềm năng trước, mang tính chủ quan (heuristic) và không bảo đảm nghiệm toán học tối ưu duy nhất.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Khi nào nên tách sản phẩm (Split a Product)?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Khi một sản phẩm/dịch vụ (như <code>A</code> hay <code>I</code>) bắc cầu qua hai cụm quy trình khác nhau; tách sản phẩm giúp tạo ra <strong>các nhóm quy trình nhỏ gọn hơn</strong> và tránh mua trùng thiết bị CAPEX.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước kích hoạt Ma trận Phân tích Dòng chảy Sản xuất (PFA) ngay trên dữ liệu vận hành thực tế</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1: Trích Xuất Bảng Định Tuyến Hiện Trạng (As-Is Service Routing Sheet):</strong> Thu thập danh sách 15&ndash;25 mã sản phẩm/dịch vụ chủ lực cùng toàn bộ công đoạn thực tế mà chúng đang đi qua (giữ nguyên hiện trạng, không chỉnh sửa theo SOP lý tưởng) và đổ vào ma trận dấu <code>X</code> trên Excel.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2: Cắt Dán Cột Gom Cụm Họ &amp; Cô Lập Ngoại Lệ:</strong> Tổ chức phiên làm việc 60 phút cùng Kỹ sư Công nghiệp và Trưởng xưởng để di chuyển các cột có định tuyến tương đồng lại gần nhau, tô màu 3&ndash;4 khối họ tiềm năng và đẩy toàn bộ mã đơn hàng ngoại lệ sang rìa phải bảng.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3: Đánh Dấu Điểm Bắc Cầu &amp; Khóa Cổng Kiểm Định Trước Khi Dời Máy:</strong> Liệt kê các sản phẩm bắc cầu hai cụm để thảo luận phương án tách công đoạn tiết kiệm CAPEX, đồng thời chốt nguyên tắc không phê duyệt di dời thiết bị cho đến khi hoàn tất Sơ đồ Dòng Tần Suất, Biểu đồ From-To và đối chiếu sản lượng ERP.</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

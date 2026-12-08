@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 22: Mô Phỏng Biểu Đồ Kiểm Soát Dữ Liệu Lỗi (u-Chart / DPU) Bằng Monte Carlo — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 940px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .math-card {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 20px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.25);
+  }
+  .math-card .title {
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--emerald-mint);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .math-equation {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-family: 'Cambria Math', Georgia, serif;
+    font-size: 1.22rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 8px 0 14px;
+    line-height: 1.4;
+  }
+  .math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    padding: 0 8px;
+  }
+  .math-num {
+    border-bottom: 2px solid var(--emerald-mint);
+    padding-bottom: 4px;
+    color: #ffffff;
+    font-size: 1.08rem;
+  }
+  .math-den {
+    padding-top: 4px;
+    color: var(--emerald-mint);
+    font-size: 1.08rem;
+  }
+  .math-var { font-style: italic; color: #ffffff; }
+  .math-card .desc {
+    font-size: 0.92rem;
+    color: #d1fae5;
+    margin-top: 10px;
+    line-height: 1.6;
+    border-top: 1px dashed rgba(110,231,183,0.3);
+    padding-top: 10px;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+  .math-card .desc strong { color: #ffffff; }
+  .math-card .desc em { color: var(--emerald-mint); font-style: normal; font-weight: 600; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.93rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 14px 16px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.78rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table td .td-sub {
+    display: block;
+    color: var(--vi-green-2);
+    font-style: italic;
+    font-size: 0.84rem;
+    margin-top: 2px;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 18px 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+  }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.08rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.92rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) {
+    background: #f1f5f9;
+    border-color: var(--emerald);
+    color: var(--wood-dark);
+  }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard {
+    height: 225px;
+    perspective: 1000px;
+    cursor: pointer;
+  }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.1rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.93rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Six Sigma Problem Solving &bull; Control Charts &bull; Lesson 22</div>
+    <h1 class="hero-title">BÀI 22: MÔ PHỎNG BIỂU ĐỒ KIỂM SOÁT LỖI (u-CHART / DPU) &amp; CỬA SỔ VẬN HÀNH POISSON</h1>
+    <div class="hero-title-en">22. Simulation of an SPC Chart</div>
+    <p class="hero-desc">Chuyển dịch mô phỏng Monte Carlo của Tiến sĩ Mikel J. Harry từ dữ liệu đo liên tục sang <strong>dữ liệu đếm lỗi rời rạc (Defects Per Unit &mdash; DPU / u-Chart)</strong> qua bộ dữ liệu thực tế Slide 21 (<code>Day 1..13; Insp = 106&ndash;110; Avg DPU = 1,2; LCL = 0,9; UCL = 1,5; Ngày 9 vượt biên DPU = 1,6</code>) &mdash; làm chủ tư duy <strong>&ldquo;Cửa sổ vận hành&rdquo; (Operating Window)</strong>, giải mã xác suất điểm rơi ngoài biên Poisson, quy tắc biên bậc thang khi cỡ mẫu biến thiên quá &plusmn;25%, và quy đổi trực tiếp <strong>DPU &rarr; RTY = e<sup>&minus;DPU</sup> &rarr; dòng tiền COPQ</strong>.</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 &bull; TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Biểu Đồ Cửa Sổ Vận Hành DPU (u-Chart)</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Bản Chất Dữ Liệu Lỗi Rời Rạc (DPU &gt; 1 Vẫn Hoàn Toàn Hợp Lệ!):</strong> Khác với tỷ lệ sản phẩm hỏng <em>p-Chart</em> bị chặn trần ở 100% (1,0), biểu đồ <strong>u-Chart (DPU = Số lỗi / Số đơn vị kiểm tra)</strong> tuân theo phân phối <strong>Poisson</strong> vì một sản phẩm có thể chứa nhiều khuyết tật cùng lúc &mdash; như Ngày 1 trong bài giảng có <code>107</code> đơn vị kiểm tra nhưng ghi nhận tới <code>117</code> vết lỗi (<code>DPU = 1,09</code>), hay Slide 21 có trung bình <code>u&#772; = 1,20</code> lỗi/đơn vị!</li>
+        <li><strong>Cửa Sổ Vận Hành (Operating Window) Giữa Hai Đường Đỏ:</strong> Tiến sĩ Mikel J. Harry ví hai đường giới hạn <code>LCL = 0,9</code> và <code>UCL = 1,5</code> (Slide 21) như một <strong>&ldquo;cửa sổ vận hành kỳ vọng&rdquo;</strong> theo từng ngày: chừng nào các điểm DPU dao động ngẫu nhiên giữa hai đường đỏ mà không có xu hướng, dịch chuyển hay chu kỳ, quy trình rời rạc vẫn đang ở <em>trạng thái kiểm soát thống kê</em>.</li>
+        <li><strong>Diễn Giải Xác Suất Khi Một Điểm Rơi Ngoài Giới Hạn:</strong> Khi điểm Ngày 9 vọt lên <code>1,6</code> (vượt <code>UCL = 1,5</code>) hoặc một điểm rơi xuống dưới <code>LCL = 0,9</code> (từ phân phối có trung bình thấp hơn), điều đó chứng tỏ <strong>xác suất rất cao hệ thống đã đổi vị trí (changed locations)</strong> sang một phân phối lỗi khác. Trên u-Chart, <strong>vượt UCL là tín hiệu xấu</strong> (lỗi bùng phát &rarr; chặn ngay), còn <strong>rơi dưới LCL là tín hiệu tốt</strong> (cải tiến thật &rarr; điều tra để khóa chuẩn!).</li>
+        <li><strong>Bài Học Thực Chiến Từ Mô Phỏng Monte Carlo:</strong> Khi nhấn phím chạy mô phỏng lặp đi lặp lại trên nguồn dữ liệu ngẫu nhiên quanh tâm ổn định <code>u&#772; = 1,2</code>, thỉnh thoảng vẫn xuất hiện điểm lẻ vượt đường đỏ (báo động giả ~0,27% theo xấp xỉ chuẩn, và đuôi trên cao hơn nhẹ do Poisson lệch phải). Black Belt kiểm tra bằng chứng gốc rễ + độ bền tín hiệu thay vì phản ứng cảm tính theo từng ngày lẻ!</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight)</div>
+      <p class="pro-tip-desc">Cực kỳ cảnh giác với <strong>&ldquo;Hiệu ứng DPU giả dối từ cỡ mẫu biến động&rdquo;</strong>! Trên Slide 21, số lượng kiểm tra mỗi ngày dao động rất hẹp từ <code>106</code> đến <code>110</code> (&lt; &plusmn;2%), nên dùng biên phẳng tính theo <code>n&#772; = 108</code> (<code>LCL = 0,9; UCL = 1,5</code>) là hoàn toàn hợp lệ. Nhưng tại nhà máy thực tế, nếu thứ Hai kiểm <code>50</code> sản phẩm còn thứ Ba kiểm <code>200</code> sản phẩm (biến thiên <strong>&gt; &plusmn;25%</strong> quanh <code>n&#772;</code>), bạn <strong>bắt buộc phải vẽ đường biên bậc thang</strong> <code>u&#772; &plusmn; 3&radic;(u&#772;/n<sub>i</sub>)</code> và tính đường tâm có trọng số <code>u&#772; = &Sigma;c<sub>i</sub>/&Sigma;n<sub>i</sub></code>!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">Ba Năng Lực Cốt Lõi Khi Làm Chủ Mô Phỏng u-Chart (DPU)</h3>
+    <div class="grid-3">
+      <div class="trait-card">
+        <span class="trait-badge">CAPABILITY 1 &bull; POISSON WINDOW</span>
+        <h4 class="trait-title">Định Lượng Chính Xác Biên &plusmn;3&sigma;<sub>u</sub></h4>
+        <p class="trait-desc">Tách biệt triệt để <code>&sigma;<sub>u</sub> = &radic;(u&#772;/n<sub>i</sub>)</code> với công thức <em>c-Chart</em> (<code>&radic;c&#772;</code>) và <em>p-Chart</em> (<code>&radic;(p&#772;(1&minus;p&#772;)/n)</code>), không bao giờ bị lỗi căn bậc hai âm khi DPU &gt; 1.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">CAPABILITY 2 &bull; ASYMMETRIC SIGNALS</span>
+        <h4 class="trait-title">Phản Xạ Đúng Chiều Trên &amp; Dưới Biên</h4>
+        <p class="trait-desc">Khác biểu đồ Yield, trên u-Chart điểm <strong>vượt UCL là khủng hoảng chất lượng</strong> cần chặn dòng, còn điểm <strong>tụt dưới LCL là mỏ vàng cải tiến</strong> cần nhân rộng (hoặc kiểm tra lỗi bỏ sót QC).</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">CAPABILITY 3 &bull; DPU TO P&amp;L</span>
+        <h4 class="trait-title">Nối DPU Sang RTY &amp; Chi Phí Sửa Lỗi</h4>
+        <p class="trait-desc">Dùng hàm mũ Poisson <code>RTY = e<sup>&minus;DPU</sup></code> để chuyển ngôn ngữ đếm lỗi thành tỷ lệ đạt sạch 100% và tổng tiền sửa chữa (Rework COPQ) trước CFO.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: PURE MATH, INLINE SVG, SLIDE 21 DAILY LOG TABLE & TOOL RECIPE -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; PHƯƠNG TRÌNH POISSON u-CHART, ĐỐI SOÁT SLIDE 21 &amp; QUY ĐỔI RTY</span>
+    <h2 class="section-heading">Hệ Phương Trình u-Chart (DPU), Giới Hạn Bậc Thang &amp; Liên Kết Năng Suất RTY</h2>
+    <div class="section-subheading">Kiểm toán chính xác từng ngày trong bảng mô phỏng dữ liệu rời rạc Slide 21 của Dr. Mikel J. Harry</div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình Đường Tâm Trọng Số &amp; Giới Hạn Kiểm Soát u-Chart (Defects Per Unit &mdash; Poisson)</div>
+      <div class="math-equation">
+        <span class="math-var">u<sub>i</sub></span> =
+        <div class="math-frac">
+          <span class="math-num"><span class="math-var">c<sub>i</sub></span></span>
+          <span class="math-den"><span class="math-var">n<sub>i</sub></span></span>
+        </div>
+        <span style="margin:0 10px; color:var(--emerald-mint);">|</span>
+        <span class="math-var">u&#772;</span> =
+        <div class="math-frac">
+          <span class="math-num">&Sigma;<span class="math-var">c<sub>i</sub></span></span>
+          <span class="math-den">&Sigma;<span class="math-var">n<sub>i</sub></span></span>
+        </div>
+        <span style="margin:0 10px; color:var(--emerald-mint);">|</span>
+        <span class="math-var">UCL<sub>i</sub>, LCL<sub>i</sub></span> = <span class="math-var">u&#772;</span> &plusmn; 3 &radic;
+        <div class="math-frac">
+          <span class="math-num"><span class="math-var">u&#772;</span></span>
+          <span class="math-den"><span class="math-var">n<sub>i</sub></span></span>
+        </div>
+      </div>
+      <div class="desc">
+        <strong>Kiểm chứng khớp 100% Slide 21 (<code>u&#772; = 1,20</code> lỗi/đơn vị; <code>n&#772; = 108</code> đơn vị/ngày):</strong><br>
+        &bull; Sai số chuẩn <em>&sigma;<sub>u</sub> = &radic;(1,20 / 108) = &radic;0,01111 = <strong>0,1054</strong></em> &rArr; <em>3&sigma;<sub>u</sub> = <strong>0,316</strong></em>.<br>
+        &bull; <strong>UCL</strong> = <code>1,20 + 0,316</code> = <strong>1,516 (&approx; 1,5)</strong> | <strong>LCL</strong> = <code>1,20 &minus; 0,316</code> = <strong>0,884 (&approx; 0,9)</strong> &mdash; khớp tuyệt đối cột <code>LCL = 0,9 | Avg-P = 1,2 | UCL = 1,5</code> trên Slide 21!<br>
+        &bull; <strong>Ngày 9 (Báo động vượt biên):</strong> <code>Insp = 110</code>, <code>Defects = 173</code> &rArr; <code>u<sub>9</sub> = 173 / 110 = <strong>1,573 (&approx; 1,6)</strong> &gt; UCL = 1,52</code> &rArr; Điểm ngoài tầm kiểm soát (chỉ báo quy trình vừa dịch sang phân phối lỗi cao hơn!).
+      </div>
+    </div>
+
+    <div class="math-card">
+      <div class="title">Cầu Nối Tài Chính SSMI: Chuyển Đổi Từ DPU (u&#772;) Sang Năng Suất Sạch RTY &amp; Chi Phí Sửa Lỗi (COPQ)</div>
+      <div class="math-equation">
+        <span class="math-var">Y<sub>RTY</sub></span> = <span class="math-var">P</span>(0 lỗi) = <span class="math-var">e</span><sup>&minus;<span class="math-var">u&#772;</span></sup>
+        <span style="margin:0 14px; color:var(--emerald-mint);">|</span>
+        <span><strong>Tiết kiệm COPQ</strong></span> = (&Delta;<span class="math-var">u&#772;</span>) &times; <span class="math-var">N<sub>năm</sub></span> &times; <span class="math-var">C<sub>lỗi</sub></span>
+      </div>
+      <div class="desc">
+        <strong>Tại sao không được dùng công thức tuyến tính <code>1 &minus; DPU</code>?</strong> Với <code>u&#772; = 1,20</code> (Slide 21), phép trừ tuyến tính cho <code>&minus;20%</code> vô nghĩa! Theo phân phối Poisson, xác suất một sản phẩm có <strong>đúng 0 lỗi</strong> (đạt sạch lần đầu) là <code>e<sup>&minus;1,20</sup> = <strong>30,1%</strong></code> (gần 70% sản phẩm phải đem đi sửa!).<br>
+        <strong>Đòn bẩy dòng tiền:</strong> Nếu kéo <code>u&#772;</code> từ <code>1,20</code> xuống <code>0,50</code>, tỷ lệ sản phẩm sạch tăng gấp đôi lên <code>e<sup>&minus;0,50</sup> = <strong>60,7%</strong></code>, đồng thời cắt bỏ đúng <code>0,70</code> lỗi trên mỗi đơn vị sản xuất (tổng tiền tiết kiệm tính theo số <strong>lỗi</strong> cắt giảm chứ không chỉ theo số sản phẩm hỏng!).
+      </div>
+    </div>
+
+    <!-- CUSTOM INLINE SVG: LEFT = SLIDE 21 DPU OPERATING WINDOW CHART | RIGHT = STEPPED LIMITS & SHIFTED POISSON DISTRIBUTION -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Cửa Sổ Vận Hành u-Chart (Slide 21: LCL=0,9 &bull; CL=1,2 &bull; UCL=1,5) &amp; So Sánh Biên Bậc Thang Khi Cỡ Mẫu Biến Thiên
+      </div>
+      <svg viewBox="0 0 980 390" width="100%" style="min-width:780px; display:block; margin:0 auto;" role="img" aria-label="Simulation of Discrete Data DPU u-Chart Operating Window from Slide 21 and Variable Sample Size Stepped Control Limits">
+        <!-- LEFT PANEL: SLIDE 21 DPU u-CHART (x: 12..538) -->
+        <rect x="12" y="12" width="526" height="366" rx="10" fill="#022c22" stroke="#34d399" stroke-width="1.5"/>
+        <text x="275" y="34" fill="#fef08a" font-size="11.2" font-weight="800" text-anchor="middle">1. CỬA SỔ VẬN HÀNH DPU (u-CHART &bull; SLIDE 21: n &approx; 108)</text>
+
+        <!-- Plot area: x=96..518, y=54..254 (DPU 0.6..1.8 => 166.7px per 1.0 DPU; y(u) = 254 - (u - 0.6)*166.7) -->
+        <!-- y(1.8)=54, y(1.6)=87, y(1.52 UCL)=101, y(1.20 CL)=154, y(0.88 LCL)=207, y(0.6)=254 -->
+        <rect x="96" y="54" width="422" height="200" fill="#041f18" stroke="#10b981" stroke-width="1"/>
+        <!-- Operating window green shading -->
+        <rect x="96" y="101" width="422" height="106" fill="rgba(16,185,129,0.14)"/>
+
+        <!-- Rotated Poisson bell curves on left of Y axis -->
+        <path d="M 96,208 Q 42,154 96,100" fill="none" stroke="#6ee7b7" stroke-width="2.2"/>
+        <path d="M 96,138 Q 44,88 96,48" fill="none" stroke="#f87171" stroke-width="1.8" stroke-dasharray="4,2"/>
+        <text x="58" y="158" fill="#6ee7b7" font-size="8.2" font-weight="700" text-anchor="middle">u&#772;=1,2</text>
+
+        <!-- Y-axis ticks -->
+        <text x="90" y="58" fill="#a7f3d0" font-size="9" text-anchor="end">1,8</text>
+        <text x="90" y="91" fill="#fca5a5" font-size="9" text-anchor="end">1,6</text>
+        <text x="90" y="105" fill="#fef08a" font-size="9" font-weight="800" text-anchor="end">1,5</text>
+        <text x="90" y="158" fill="#6ee7b7" font-size="9" font-weight="800" text-anchor="end">1,2</text>
+        <text x="90" y="211" fill="#fef08a" font-size="9" font-weight="800" text-anchor="end">0,9</text>
+        <text x="90" y="256" fill="#a7f3d0" font-size="9" text-anchor="end">0,6</text>
+
+        <!-- Control limit lines -->
+        <line x1="96" y1="101" x2="518" y2="101" stroke="#ef4444" stroke-width="2.2"/>
+        <line x1="96" y1="154" x2="518" y2="154" stroke="#facc15" stroke-width="2"/>
+        <line x1="96" y1="207" x2="518" y2="207" stroke="#ef4444" stroke-width="2.2"/>
+        <text x="512" y="95" fill="#fca5a5" font-size="8.8" font-weight="800" text-anchor="end">UCL = 1,52 (&approx; 1,5)</text>
+        <text x="512" y="149" fill="#fef08a" font-size="8.8" font-weight="800" text-anchor="end">CL (u&#772;) = 1,20</text>
+        <text x="512" y="202" fill="#fca5a5" font-size="8.8" font-weight="800" text-anchor="end">LCL = 0,88 (&approx; 0,9)</text>
+
+        <!-- Exact 13-day Slide 21 DPU trajectory:
+             D1:1.18(157), D2:0.95(195), D3:0.93(199), D4:1.06(177), D5:1.46(111), D6:1.25(146),
+             D7:1.04(181), D8:0.97(192), D9:1.57(92 - OOC ABOVE UCL!), D10:1.50(104), D11:0.95(195), D12:0.93(199), D13:1.42(117)
+             + D14 simulated improvement drop below LCL: 0.78 (224 - OOC GOOD!) -->
+        <polyline points="116,157 146,195 176,199 206,177 236,111 266,146 296,181 326,192 356,90 386,104 416,195 446,199 476,117 504,224"
+                  fill="none" stroke="#38bdf8" stroke-width="2"/>
+
+        <circle cx="116" cy="157" r="3.8" fill="#22c55e"/>
+        <circle cx="146" cy="195" r="3.8" fill="#22c55e"/>
+        <circle cx="176" cy="199" r="3.8" fill="#22c55e"/>
+        <circle cx="206" cy="177" r="3.8" fill="#22c55e"/>
+        <circle cx="236" cy="111" r="3.8" fill="#22c55e"/>
+        <circle cx="266" cy="146" r="3.8" fill="#22c55e"/>
+        <circle cx="296" cy="181" r="3.8" fill="#22c55e"/>
+        <circle cx="326" cy="192" r="3.8" fill="#22c55e"/>
+        <!-- Day 9 OOC BAD -->
+        <circle cx="356" cy="90" r="6" fill="#ef4444" stroke="#fef08a" stroke-width="2"/>
+        <text x="356" y="78" fill="#fca5a5" font-size="8.8" font-weight="800" text-anchor="middle">Ngày 9: DPU=1,6 (XẤU!)</text>
+
+        <circle cx="386" cy="104" r="3.8" fill="#22c55e"/>
+        <circle cx="416" cy="195" r="3.8" fill="#22c55e"/>
+        <circle cx="446" cy="199" r="3.8" fill="#22c55e"/>
+        <circle cx="476" cy="117" r="3.8" fill="#22c55e"/>
+        <!-- Day 14 OOC GOOD (below LCL) -->
+        <circle cx="504" cy="224" r="6" fill="#10b981" stroke="#fef08a" stroke-width="2"/>
+        <text x="486" y="244" fill="#6ee7b7" font-size="8.5" font-weight="800" text-anchor="middle">&lt; LCL: TỐT (Cải tiến!)</text>
+
+        <!-- Bottom callout -->
+        <rect x="26" y="270" width="498" height="94" rx="7" fill="#064e3b" stroke="#34d399" stroke-width="1.1"/>
+        <text x="275" y="290" fill="#fef08a" font-size="9.6" font-weight="800" text-anchor="middle">GIẢI MÃ CỬA SỔ VẬN HÀNH TRÊN BIỂU ĐỒ DPU (DR. MIKEL J. HARRY)</text>
+        <text x="275" y="310" fill="#d1fae5" font-size="8.9" text-anchor="middle">&bull; Giữa 0,9 và 1,5: Biến thiên ngẫu nhiên vốn có &rarr; KHÔNG can nhiễu hệ thống!</text>
+        <text x="275" y="328" fill="#fca5a5" font-size="8.9" text-anchor="middle">&bull; Vọt TRÊN UCL (Ngày 9 = 1,57): Lỗi bùng phát từ phân phối xấu hơn &rarr; Dừng chặn ngay!</text>
+        <text x="275" y="346" fill="#86efac" font-size="8.9" text-anchor="middle">&bull; Rơi DƯỚI LCL (&lt; 0,88): Phân phối tốt hơn (hoặc QC bỏ sót lỗi) &rarr; Xác minh &amp; khóa chuẩn!</text>
+
+        <!-- RIGHT PANEL: VARIABLE SAMPLE SIZE STEPPED LIMITS (x: 552..968) -->
+        <rect x="552" y="12" width="416" height="366" rx="10" fill="#064e3b" stroke="#fbbf24" stroke-width="1.5"/>
+        <text x="760" y="34" fill="#fef08a" font-size="11" font-weight="800" text-anchor="middle">2. BIÊN BẬC THANG KHI CỠ MẪU n BIẾN THIÊN (&gt; &plusmn;25%)</text>
+
+        <!-- Plot area: x=596..946, y=54..254 -->
+        <rect x="596" y="54" width="350" height="200" fill="#022c22" stroke="#fbbf24" stroke-width="1"/>
+        <text x="590" y="64" fill="#a7f3d0" font-size="8.8" text-anchor="end">1,8</text>
+        <text x="590" y="158" fill="#fef08a" font-size="8.8" font-weight="800" text-anchor="end">1,2</text>
+        <text x="590" y="252" fill="#a7f3d0" font-size="8.8" text-anchor="end">0,6</text>
+
+        <!-- Centerline u-bar = 1.20 (y=154) -->
+        <line x1="596" y1="154" x2="946" y2="154" stroke="#facc15" stroke-width="1.8" stroke-dasharray="6,3"/>
+
+        <!-- Stepped UCL: n=50 (UCL=1.665 -> y=77), n=200 (UCL=1.432 -> y=115), n=100 (UCL=1.529 -> y=99) -->
+        <polyline points="596,77 712,77 712,115 830,115 830,99 946,99" fill="none" stroke="#ef4444" stroke-width="2.4"/>
+        <!-- Stepped LCL: n=50 (LCL=0.735 -> y=231), n=200 (LCL=0.968 -> y=193), n=100 (LCL=0.871 -> y=209) -->
+        <polyline points="596,231 712,231 712,193 830,193 830,209 946,209" fill="none" stroke="#ef4444" stroke-width="2.4"/>
+
+        <!-- Labels for the 3 sample-size zones -->
+        <text x="654" y="70" fill="#fca5a5" font-size="8.6" font-weight="800" text-anchor="middle">n = 50: UCL=1,67</text>
+        <text x="771" y="109" fill="#fca5a5" font-size="8.6" font-weight="800" text-anchor="middle">n = 200: UCL=1,43</text>
+        <text x="888" y="92" fill="#fca5a5" font-size="8.6" font-weight="800" text-anchor="middle">n = 100: UCL=1,53</text>
+
+        <text x="654" y="244" fill="#fde68a" font-size="8.4" text-anchor="middle">Biên RỘNG</text>
+        <text x="771" y="185" fill="#6ee7b7" font-size="8.4" font-weight="700" text-anchor="middle">Biên HẸP (gấp 2&times;)</text>
+        <text x="888" y="222" fill="#fde68a" font-size="8.4" text-anchor="middle">Biên trung bình</text>
+
+        <!-- Data points showing why stepped limits matter: D2 = 1.48 is OOC when n=200 but would be missed by n=50! -->
+        <circle cx="654" cy="146" r="4.5" fill="#22c55e"/>
+        <circle cx="771" cy="103" r="5.5" fill="#ef4444" stroke="#fef08a" stroke-width="1.8"/>
+        <text x="771" y="92" fill="#fef08a" font-size="8.2" font-weight="800" text-anchor="middle">u=1,48 (Vượt khi n=200!)</text>
+        <circle cx="888" cy="168" r="4.5" fill="#22c55e"/>
+
+        <!-- Bottom rule box -->
+        <rect x="568" y="270" width="384" height="94" rx="7" fill="#022c22" stroke="#fbbf24" stroke-width="1.1"/>
+        <text x="760" y="290" fill="#fef08a" font-size="9.5" font-weight="800" text-anchor="middle">QUY TẮC VÀNG VỀ CỠ MẪU n TRÊN u-CHART</text>
+        <text x="760" y="310" fill="#d1fae5" font-size="8.8" text-anchor="middle">&bull; Cỡ mẫu n TĂNG 4 lần (50 &rarr; 200) &rArr; Độ rộng biên GIẢM 2 lần!</text>
+        <text x="760" y="328" fill="#86efac" font-size="8.8" text-anchor="middle">&bull; Biến thiên n &le; &plusmn;25% (như Slide 21): Cho phép biên phẳng n&#772;</text>
+        <text x="760" y="346" fill="#fca5a5" font-size="8.8" text-anchor="middle">&bull; Biến thiên n &gt; &plusmn;25%: Bắt buộc biên bậc thang (hoặc u-Z Chart)</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng Đối Soát Dữ Liệu Thực Chiến Slide 21 (13 Ngày Mô Phỏng DPU)</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Ngày (Day)<span class="th-vi">Time Sequence</span></th>
+            <th>Số Kiểm Tra (n<sub>i</sub>)<span class="th-vi">Units Inspected</span></th>
+            <th>Số Lỗi (c<sub>i</sub>)<span class="th-vi">Defects Observed</span></th>
+            <th>DPU (u<sub>i</sub> = c<sub>i</sub>/n<sub>i</sub>)<span class="th-vi">Defects Per Unit</span></th>
+            <th>Trạng Thái Cửa Sổ [0,88 &ndash; 1,52]<span class="th-vi">SPC Diagnostic Status</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Ngày 1 (Slide 21)</strong><span class="td-sub">VTT: 107 / 117 lỗi</span></td>
+            <td>109</td>
+            <td>129</td>
+            <td><strong>1,18</strong> (1,2)</td>
+            <td>Ổn định sát tâm <code>u&#772; = 1,20</code></td>
+          </tr>
+          <tr>
+            <td><strong>Ngày 3 &amp; 12</strong><span class="td-sub">Đáy cửa sổ vận hành</span></td>
+            <td>107</td>
+            <td>100</td>
+            <td><strong>0,93</strong> (0,9)</td>
+            <td>Ổn định gần LCL = 0,88 &rarr; <em>Nhiễu ngẫu nhiên, không thưởng nóng!</em></td>
+          </tr>
+          <tr>
+            <td><strong>Ngày 5 &amp; 10</strong><span class="td-sub">Sát trần cửa sổ</span></td>
+            <td>110 / 109</td>
+            <td>161 / 164</td>
+            <td><strong>1,46 / 1,50</strong> (1,5)</td>
+            <td>Sát đường đỏ UCL = 1,52 &rarr; <em>Cảnh giác theo dõi Zone Rules</em></td>
+          </tr>
+          <tr>
+            <td><strong>Ngày 9 (OOC!)</strong><span class="td-sub">Điểm ngoài giới hạn</span></td>
+            <td>110</td>
+            <td><strong>173</strong></td>
+            <td><strong style="color:var(--red);">1,57 (1,6)</strong></td>
+            <td><strong style="color:var(--red);">VƯỢT UCL = 1,52!</strong> &rarr; <em>Tín hiệu dịch chuyển xấu, truy tìm nguyên nhân ngay!</em></td>
+          </tr>
+          <tr>
+            <td><strong>Tổng 13 Ngày</strong><span class="td-sub">Tâm gộp trọng số</span></td>
+            <td><strong>&Sigma;n = 1.406</strong><br><em>(n&#772; = 108,2)</em></td>
+            <td><strong>&Sigma;c = 1.677</strong></td>
+            <td><strong>u&#772; = 1,193 (&approx; 1,2)</strong></td>
+            <td>Biến động cỡ mẫu chỉ <code>&plusmn;2%</code> &rArr; Dùng biên phẳng <code>[0,9; 1,5]</code> hoàn toàn chuẩn!</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- BLACK BELT TOOL RECIPE -->
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Black Belt Tool Recipe: Mô Phỏng Monte Carlo u-Chart (DPU) &amp; Kiểm Định Quá Phân Tán (Excel &amp; Minitab)</div>
+      <p><strong>1. Trên Microsoft Excel (Tái hiện chính xác Slide 21 bằng phím F9 trong 2 phút):</strong> Cột A nhập <code>Day 1..25</code>. Cột B tạo cỡ mẫu kiểm tra ngẫu nhiên giống Slide 21: <code>B2 = RANDBETWEEN(106, 110)</code>. Cột C mô phỏng tổng số lỗi Poisson với kỳ vọng <code>&lambda; = 1,20 &times; n<sub>i</sub></code> (xấp xỉ chuẩn rất chính xác khi <code>&lambda; &gt; 100</code>): <code>C2 = MAX(0, ROUND(NORM.INV(RAND(), 1.2*B2, SQRT(1.2*B2)), 0))</code>. Cột D tính <code>DPU = C2/B2</code>. Tính tâm trọng số tại ô <code>$E$1 = SUM($C$2:$C$26)/SUM($B$2:$B$26)</code>. Thiết lập biên bậc thang chuẩn: <code>UCL = $E$1 + 3*SQRT($E$1/B2)</code> và <code>LCL = MAX(0, $E$1 - 3*SQRT($E$1/B2))</code>. Nhấn <strong>F9</strong> để chứng kiến cửa sổ vận hành hoạt động trực tiếp!</p>
+      <p><strong>2. Trên Minitab (Dựng u-Chart chuẩn &amp; Laney u&rsquo;-Chart):</strong> Vào <code>Stat &gt; Control Charts &gt; Attributes Charts &gt; U</code> &rarr; chọn <code>Variables = Defects</code> và <code>Subgroup sizes = Inspected</code>. Minitab tự động vẽ đường biên bậc thang khi <code>n<sub>i</sub></code> thay đổi. Với lô lớn hàng nghìn sản phẩm/ngày, chạy trước <code>Stat &gt; Control Charts &gt; Attributes Charts &gt; U Chart Diagnostic</code> để kiểm tra quá phân tán (<em>Overdispersion</em>) và chuyển sang <code>Laney U&rsquo;</code> nếu cần!</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY GEMBA &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Khóa Chặt Tín Hiệu Dưới LCL Trên u-Chart SMT &amp; Thu Hồi 1,12 Triệu USD/Năm</h2>
+    <div class="section-subheading">Từ quản trị cào bằng theo tổng số lỗi (c-Chart sai chuẩn) sang u-Chart bậc thang và nhân đôi năng suất RTY</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Nhà máy lắp ráp bo mạch điện tử SMT &mdash; Khủng hoảng lỗi hàn và đột phá dưới LCL</h4>
+      <p><strong>Bối cảnh &amp; Sai lầm cũ:</strong> Xưởng SMT sản xuất <code>200.000</code> bo mạch/năm với chi phí sửa tay mỗi mối hàn lỗi là <code>8 USD</code>. Mức lỗi nền giống hệt Slide 21: <code>u&#772; = 1,20</code> lỗi/bo mạch (tức chỉ có <code>e<sup>&minus;1,20</sup> = 30,1%</code> bo mạch ra lò không phải sửa lại!). Sản lượng kiểm tra biến thiên mạnh từ <code>50</code> bo mạch vào ngày đổi mã đến <code>200</code> bo mạch ngày chạy đầy tải, nhưng quản đốc lại vẽ <strong>c-Chart</strong> theo tổng số lỗi mỗi ngày nên hôm chạy 200 bo mạch liên tục báo đỏ giả, còn hôm chạy 50 bo mạch lại bỏ lọt sự cố nghiêm trọng.</p>
+      <p><strong>Can thiệp Master Black Belt &amp; Dòng tiền kiểm toán:</strong> Chuyển toàn bộ sang <strong>u-Chart biên bậc thang</strong> lập tức loại bỏ 100% báo động giả do đổi sản lượng. Vào tuần thứ 3, một ngày đột ngột báo điểm <strong>rơi sâu dưới LCL (u = 0,48 &lt; LCL = 0,88)</strong>! Trước khi ăn mừng, Master Black Belt kiểm tra ngay <strong>độ tin cậy hệ thống kiểm tra AOI (Attribute MSA)</strong> để loại trừ khả năng máy AOI bỏ sót lỗi. Xác nhận máy AOI chuẩn 100%, nhóm truy ngược nhật ký phát hiện ca đó sử dụng đúng lô kem hàn bảo quản độ ẩm chuẩn 45% RH và góc gạt dao 60&deg;. Chuẩn hóa tham số này giúp đưa toàn nhà máy về mức nền mới <strong>u&#772; = 0,50 lỗi/bo mạch</strong>, đẩy tỷ lệ bo mạch sạch tăng hơn gấp đôi lên <strong>60,7%</strong> và cắt bỏ <code>140.000</code> mối hàn sửa tay &mdash; mang về <strong>1.120.000 USD/năm Hard Savings</strong> được CFO kiểm toán!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Sai Lầm Phổ Biến Với Dữ Liệu Lỗi (DPU)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Dùng <code>c-Chart</code> hoặc <code>p-Chart</code> cho dữ liệu đếm nhiều vết lỗi trên đơn vị khi số lượng kiểm tra thay đổi mạnh giữa các ngày.</li>
+          <li>Tính đường tâm <code>u&#772;</code> bằng trung bình cộng đơn giản của các ngày thay vì tổng lỗi chia tổng đơn vị kiểm tra <code>&Sigma;c<sub>i</sub>/&Sigma;n<sub>i</sub></code>.</li>
+          <li>Thấy điểm DPU tụt dưới LCL liền tổ chức khen thưởng ngay mà không kiểm tra xem máy/nhân viên QC có đang bỏ sót lỗi hay không.</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Kiểm Soát DPU Chuẩn SSMI</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Dùng <strong>u-Chart</strong> với tâm trọng số <code>&Sigma;c<sub>i</sub>/&Sigma;n<sub>i</sub></code> và vẽ biên bậc thang mỗi khi <code>n<sub>i</sub></code> lệch quá &plusmn;25% quanh <code>n&#772;</code>.</li>
+          <li>Phân định rạch ròi: Vượt <strong>UCL</strong> là cảnh báo lỗi bùng phát; rơi dưới <strong>LCL</strong> phải thẩm định MSA trước rồi mới khóa chuẩn cải tiến.</li>
+          <li>Luôn quy đổi bước nhảy DPU sang <code>RTY = e<sup>&minus;DPU</sup></code> và tổng chi phí sửa lỗi để chứng minh hiệu quả P&amp;L với lãnh đạo.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định tư duy cửa sổ vận hành u-Chart, tính biên Poisson bậc thang, chuyển đổi RTY và xử lý tín hiệu thực chiến</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Bản Chất Cửa Sổ Vận Hành &amp; Dữ Liệu Lỗi Rời Rạc (DPU)</span>
+      <div class="quiz-question">Câu 1: Trong phiên mô phỏng biểu đồ lỗi rời rạc của Tiến sĩ Mikel J. Harry (Slide 21), tại sao các giá trị DPU lại có thể vượt lớn hơn <strong>1,0</strong> (ví dụ Ngày 1 có 107 sản phẩm nhưng 117 lỗi, <code>u&#772; = 1,2</code>) và biểu đồ kiểm soát đóng vai trò như một <strong>&ldquo;cửa sổ vận hành&rdquo;</strong> theo nghĩa nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc22-1', 'Incorrect. DPU greater than 1.0 is completely valid under Poisson defect counting (one unit can carry multiple defects), NOT a data-entry error.', 'Chưa chính xác. Giá trị DPU lớn hơn 1,0 hoàn toàn hợp lệ trong phân phối Poisson vì một sản phẩm có thể mang nhiều vết lỗi cùng lúc, hoàn toàn không phải lỗi nhập liệu.')">A. Vì số lỗi lớn hơn số sản phẩm là sai sót đếm trùng cần loại bỏ, còn hai đường đỏ là dung sai khách hàng USL và LSL áp cho từng ca</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc22-1', 'Incorrect. Defect counts follow a Poisson distribution (u-chart), NOT a Binomial proportion (p-chart, which cannot exceed 1.0), and limits do NOT force zero defects.', 'Chưa chính xác. Số lỗi trên đơn vị tuân theo phân phối Poisson (u-Chart) chứ không phải Nhị thức (p-Chart tối đa là 1,0), và cửa sổ đỏ đo độ ổn định chứ không ép lỗi về 0.')">B. Vì dữ liệu lỗi tuân theo phân phối Nhị thức chuẩn hóa trên 100%, còn hai đường đỏ dùng để ép công nhân kéo số lỗi ngày về bằng 0</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-cc22-1', 'Correct! A single unit can hold multiple defects (Poisson u-chart, so DPU can exceed 1.0), and the red limits define the expected operating window of common-cause daily variation.', 'Chính xác! Một sản phẩm có thể mang nhiều khuyết tật cùng lúc (phân phối Poisson nên DPU có thể vượt 1,0), và hai đường đỏ tạo cửa sổ kỳ vọng phân tách nhiễu ngẫu nhiên với dịch chuyển thật.')">C. Vì một sản phẩm có thể chứa nhiều khuyết tật (Poisson nên DPU &gt; 1), còn hai đường đỏ xác định cửa sổ kỳ vọng của nhiễu ngẫu nhiên</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc22-1', 'Incorrect. DPU is an attribute (discrete) count metric monitored via u-chart, NOT a continuous physical measurement converted into an Xbar-R chart.', 'Chưa chính xác. DPU là chỉ số đếm rời rạc thuộc tính được kiểm soát bằng u-Chart, không phải biến đo liên tục quy đổi từ chiều dài hay nhiệt độ sang Xbar-R.')">D. Vì DPU là phép đo liên tục quy đổi từ kích thước vật lý sang hệ số lỗi, còn hai đường đỏ chỉ dùng để tính năng lực Cpk của quy trình</button>
+      </div>
+      <div id="fb-cc22-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Ý Nghĩa Xác Suất Khi Một Điểm Rơi Ngoài Đường Đỏ Trên u-Chart</span>
+      <div class="quiz-question">Câu 2: Khi Tiến sĩ Mikel J. Harry chạy mô phỏng u-Chart và chỉ vào một điểm rơi ra ngoài giới hạn kiểm soát đỏ (ví dụ rơi dưới LCL hoặc vọt trên UCL), ông giải thích bản chất xác suất của sự kiện đó là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-cc22-2', 'Correct! Dr. Harry explains that an out-of-control point indicates the process likely shifted location, making it far more probable the point came from a different mean distribution than the baseline.', 'Chính xác! Tiến sĩ Harry giải thích điểm ngoài đường đỏ cho thấy quy trình nhiều khả năng đã đổi vị trí: xác suất điểm đó sinh ra từ một phân phối có trung bình khác cao hơn hẳn so với phân phối nền.')">A. Hệ thống nhiều khả năng đã dịch chuyển vị trí, nghĩa là xác suất điểm đó đến từ một phân phối có trung bình khác cao hơn phân phối nền</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc22-2', 'Incorrect. Even in a perfectly stable Monte Carlo simulation, a point beyond +/-3 sigma is NOT mathematically impossible (~0.27% false alarm rate); it is merely very unlikely.', 'Chưa chính xác. Ngay cả trong quy trình ổn định tuyệt đối (mô phỏng Monte Carlo), điểm vượt biên đỏ vẫn có xác suất nhỏ (~0,27%) xảy ra ngẫu nhiên chứ không phải xác suất bằng 0.')">B. Xác suất để một quy trình ổn định tạo ra điểm nằm ngoài đường đỏ bằng đúng 0%, nên mọi điểm vượt biên chắc chắn 100% là do hỏng máy</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc22-2', 'Incorrect. Dropping below LCL on a DPU chart signals FEWER defects (potential improvement or inspection failure), NOT that the chart must be abandoned.', 'Chưa chính xác. Trên biểu đồ DPU, điểm rơi dưới LCL báo hiệu số lỗi giảm sâu (tín hiệu tích cực cần kiểm chứng và khóa chuẩn), hoàn toàn không phải biểu đồ bị lỗi phân phối chuẩn.')">C. Điểm rơi dưới đường LCL chứng tỏ dữ liệu rời rạc không thể dùng biểu đồ kiểm soát SPC và doanh nghiệp phải lập tức xóa bỏ toàn bộ mẫu</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc22-2', 'Incorrect. An out-of-control point does NOT automatically mean customer specifications were violated; control limits reflect process stability (VOP), not customer limits (VOC).', 'Chưa chính xác. Điểm vượt đường đỏ phản ánh sự thay đổi ổn định của quy trình (VOP), không đồng nghĩa tự động là toàn bộ lô hàng ngày hôm đó đã vi phạm hợp đồng với khách hàng (VOC).')">D. Điểm vượt ngoài giới hạn kiểm soát đỏ đồng nghĩa 100% toàn bộ sản phẩm sản xuất trong ngày hôm đó đều vi phạm yêu cầu của khách hàng</button>
+      </div>
+      <div id="fb-cc22-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính Toán Chính Xác Giới Hạn u-Chart &amp; Chẩn Đoán Ngày 9 (Slide 21)</span>
+      <div class="quiz-question">Câu 3: Dựa trên thông số nền của Slide 21 với <strong>u&#772; = 1,20 lỗi/đơn vị</strong> và cỡ mẫu kiểm tra trung bình <strong>n = 108 đơn vị/ngày</strong>, hãy tính sai số chuẩn <strong>&sigma;<sub>u</sub></strong>, cặp giới hạn <strong>[LCL; UCL]</strong> của u-Chart và phân loại <strong>Ngày 9</strong> (kiểm tra <code>110</code> đơn vị, phát hiện <code>173</code> lỗi)?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc22-3', 'Incorrect. Trap: Using the c-chart formula sqrt(u-bar) = 1.095 (forgetting to divide by n = 108 inside the square root) creates absurdly wide limits [0; 4.49] and misses Day 9 completely.', 'Chưa chính xác. Bẫy dùng nhầm công thức c-Chart quên chia cho n = 108 trong căn thức: tạo biên cực rộng [0; 4,49] khiến Ngày 9 bị bỏ lọt hoàn toàn.')">A. &sigma;<sub>u</sub> = 1,095; LCL = 0,00 và UCL = 4,49; Ngày 9 có u<sub>9</sub> = 1,57 nằm sâu trong cửa sổ kiểm soát ổn định</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc22-3', 'Incorrect. Trap: Dividing u-bar by n OUTSIDE the square root (1.20/108 = 0.0111) makes limits absurdly narrow [1.17; 1.23], flagging almost every single normal day as out of control!', 'Chưa chính xác. Bẫy quên lấy căn bậc hai của (u-bar / n): chia thẳng 1,20 cho 108 cho biên hẹp bất thường [1,17; 1,23], gây bão báo động giả gần như mọi ngày.')">B. &sigma;<sub>u</sub> = 0,011; LCL = 1,17 và UCL = 1,23; Ngày 9 có u<sub>9</sub> = 1,57 vượt cực xa khỏi cửa sổ kiểm soát</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc22-3', 'Incorrect. Trap: Inverting the DPU ratio (110 / 173 = 0.636 instead of 173 / 110 = 1.573) flips a severe defect surge into a fake improvement below LCL!', 'Chưa chính xác. Bẫy đảo ngược tử số và mẫu số của DPU: lấy 110/173 = 0,64 thay vì 173/110 = 1,57, biến thảm họa tăng lỗi thành tín hiệu cải tiến giả dưới LCL!')">C. &sigma;<sub>u</sub> = 0,105; LCL = 0,88 và UCL = 1,52; Ngày 9 có u<sub>9</sub> = 0,64 rơi dưới LCL nên là tín hiệu cải tiến tốt</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-cc22-3', 'Correct! sigma_u = sqrt(1.20 / 108) = 0.1054 -> 3*sigma_u = 0.316 -> LCL = 0.884 (~0.9), UCL = 1.516 (~1.5); Day 9 has u9 = 173/110 = 1.573 > 1.52 (out of control above UCL!).', 'Chính xác! Sai số chuẩn = căn(1,20/108) = 0,1054 nên LCL = 0,88 (~0,9) và UCL = 1,52 (~1,5) khớp Slide 21; Ngày 9 có u9 = 173/110 = 1,57 vượt trần UCL (báo động lỗi tăng)!')">D. &sigma;<sub>u</sub> = 0,105; LCL = 0,88 và UCL = 1,52; Ngày 9 có u<sub>9</sub> = 1,57 vượt trên UCL nên là tín hiệu lỗi tăng</button>
+      </div>
+      <div id="fb-cc22-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính Đường Tâm Trọng Số u&#772; &amp; Biên Bậc Thang Khi Cỡ Mẫu Biến Thiên</span>
+      <div class="quiz-question">Câu 4: Một dây chuyền lắp ráp ghi nhận 3 ngày có cỡ mẫu kiểm tra chênh lệch lớn: <strong>Ngày 1</strong> (<code>n = 50, c = 60</code>), <strong>Ngày 2</strong> (<code>n = 200, c = 280</code>) và <strong>Ngày 3</strong> (<code>n = 100, c = 80</code>). Hãy tính đường tâm có trọng số <strong>u&#772;</strong> và giá trị <strong>UCL bậc thang</strong> riêng cho Ngày 1 và Ngày 2?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc22-4', 'Incorrect. Trap: Using the unweighted arithmetic mean of daily DPUs (1.20 + 1.40 + 0.80)/3 = 1.133 understates true weighted u-bar = 420/350 = 1.20 and skews every control limit.', 'Chưa chính xác. Bẫy lấy trung bình cộng không trọng số (1,20 + 1,40 + 0,80)/3 = 1,133 thay vì tổng lỗi chia tổng đơn vị (420/350 = 1,20), làm sai lệch toàn bộ các đường biên.')">A. Đường tâm u&#772; = 1,133; giới hạn bậc thang Ngày 1 (n = 50) là UCL = 1,585 và Ngày 2 (n = 200) là UCL = 1,359</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-cc22-4', 'Correct! Weighted u-bar = (60+280+80)/(50+200+100) = 420/350 = 1.200. Day 1 (n=50): 1.20 + 3*sqrt(1.20/50) = 1.665; Day 2 (n=200): 1.20 + 3*sqrt(1.20/200) = 1.432 (half the bandwidth!).', 'Chính xác! Tâm trọng số = 420 / 350 = 1,200. Ngày 1 (n=50) có UCL = 1,20 + 3 x 0,1549 = 1,665; Ngày 2 (n=200 lớn gấp 4 lần) có nửa độ rộng hẹp đi đúng 2 lần: UCL = 1,432!')">B. Đường tâm u&#772; = 1,200; giới hạn bậc thang Ngày 1 (n = 50) là UCL = 1,665 và Ngày 2 (n = 200) là UCL = 1,432</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc22-4', 'Incorrect. Trap: Reversing sample-size physics — larger sample size n = 200 produces a NARROWER control limit (1.432), whereas smaller n = 50 has a WIDER limit (1.665)!', 'Chưa chính xác. Bẫy đảo ngược quy luật cỡ mẫu: cỡ mẫu n nằm dưới mẫu số trong căn bậc hai nên n càng lớn (200) thì biên càng HẸP (1,432), còn n nhỏ (50) mới có biên RỘNG (1,665)!')">C. Đường tâm u&#772; = 1,200; giới hạn bậc thang Ngày 1 (n = 50) là UCL = 1,432 và Ngày 2 (n = 200) là UCL = 1,665</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc22-4', 'Incorrect. Trap: Using flat average sample size n-bar = 116.7 violates the +/-25% rule because n varies from 50 (-57%) to 200 (+71%), causing false alarms on small lots and missed shifts on large lots.', 'Chưa chính xác. Bẫy dùng biên phẳng theo n trung bình 116,7 khi cỡ mẫu lệch tới -57% và +71% (vượt xa ngưỡng +/-25%), gây báo động giả ngày mẫu nhỏ và bỏ lọt ngày mẫu lớn.')">D. Đường tâm u&#772; = 1,200; cả Ngày 1 và Ngày 2 cùng dùng biên phẳng UCL = 1,504 tính theo cỡ mẫu trung bình 116,7</button>
+      </div>
+      <div id="fb-cc22-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Quy Đổi Poisson DPU &rarr; Năng Suất Sạch RTY &amp; Tiết Kiệm COPQ</span>
+      <div class="quiz-question">Câu 5: Từ mức nền Slide 21 là <strong>u&#772;<sub>cũ</sub> = 1,20 lỗi/đơn vị</strong>, dự án Six Sigma hạ thành công đường tâm u-Chart xuống <strong>u&#772;<sub>mới</sub> = 0,50 lỗi/đơn vị</strong>. Áp dụng công thức Poisson <code>RTY = e<sup>&minus;DPU</sup></code> trên sản lượng <strong>200.000 đơn vị/năm</strong> (chi phí sửa mỗi vết lỗi là <strong>8 USD</strong>), tỷ lệ sản phẩm sạch lỗi thay đổi ra sao và tiết kiệm COPQ hàng năm bằng bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc22-5', 'Incorrect. Trap: Multiplying unit defect-free yield gain (30.5%) by 200,000 * 8 = USD 488,000 severely undercounts savings because defective units carry MULTIPLE defects each costing USD 8!', 'Chưa chính xác. Bẫy nhân mức tăng RTY (30,5%) với đơn giá 8 USD làm hụt hơn một nửa dòng tiền vì một sản phẩm lỗi chứa NHIỀU vết lỗi, mỗi vết đều tốn 8 USD sửa chữa!')">A. Tỷ lệ sản phẩm sạch tăng từ 30,1% lên 60,7% (+30,6 điểm %) và chi phí sửa lỗi tiết kiệm hàng năm đạt 488.000 USD/năm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc22-5', 'Incorrect. Trap: Using linear approximation (1 - DPU) fails completely at DPU = 1.20 (giving 0% or -20%), while 1,920,000 USD is the total OLD rework bill forgetting to subtract the remaining 0.50 DPU cost.', 'Chưa chính xác. Bẫy dùng phép trừ tuyến tính 1 - DPU (vô nghĩa khi DPU = 1,20) và lấy tổng chi phí lỗi cũ 1.920.000 USD mà quên trừ đi 800.000 USD chi phí của 0,50 DPU còn lại.')">B. Tỷ lệ sản phẩm sạch tăng từ 0,0% lên 50,0% (+50,0 điểm %) và chi phí sửa lỗi tiết kiệm hàng năm đạt 1.920.000 USD/năm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-cc22-5', 'Correct! RTY jumps from e^(-1.20) = 30.1% to e^(-0.50) = 60.7% (+30.6 pts). Total defects cut = (1.20 - 0.50) * 200,000 = 140,000 defects * USD 8 = USD 1,120,000/year Hard Savings!', 'Chính xác! RTY nhảy vọt từ e^(-1,20) = 30,1% lên e^(-0,50) = 60,7% (+30,6 điểm %). Số lỗi cắt bỏ = 0,70 x 200.000 = 140.000 lỗi x 8 USD = 1.120.000 USD/năm!')">C. Tỷ lệ sản phẩm sạch tăng từ 30,1% lên 60,7% (+30,6 điểm %) và chi phí sửa lỗi tiết kiệm hàng năm đạt 1.120.000 USD/năm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc22-5', 'Incorrect. Trap: Computing 0.50 * 200,000 * 8 = USD 800,000 calculates the REMAINING rework cost after improvement instead of the SAVED reduction (0.70 * 200,000 * 8 = USD 1,120,000).', 'Chưa chính xác. Bẫy tính nhầm phần chi phí CÒN LẠI (0,50 x 200.000 x 8 = 800.000 USD) thay vì phần chi phí CẮT GIẢM ĐƯỢC (0,70 x 200.000 x 8 = 1.120.000 USD).')">D. Tỷ lệ sản phẩm sạch tăng từ 30,1% lên 60,7% (+30,6 điểm %) và chi phí sửa lỗi tiết kiệm hàng năm đạt 800.000 USD/năm</button>
+      </div>
+      <div id="fb-cc22-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Kiểm Chứng Tín Hiệu DPU Rơi Sâu Dưới LCL Tại Hiện Trường</span>
+      <div class="quiz-question">Câu 6: Trên biểu đồ u-Chart của xưởng sơn vỏ máy (<code>u&#772; = 1,20; LCL = 0,88; UCL = 1,52</code>), ca đêm đột ngột ghi nhận <strong>3 ngày liên tiếp có DPU tụt xuống 0,55&ndash;0,62 (dưới hẳn LCL)</strong>. Trưởng ca đêm lập tức xin Ban Giám đốc chi thưởng nóng đột xuất 50 triệu đồng. Bước thẩm định đầu tiên bắt buộc của Master Black Belt là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-cc22-6', 'Correct! On a DPU chart, points below LCL are great news ONLY AFTER auditing the measurement/inspection system (Attribute MSA) to rule out missed defects, lax lighting, or under-reporting; once verified real, lock in the improvement!', 'Chính xác! Trước khi thưởng hay chuẩn hóa điểm dưới LCL trên u-Chart, bắt buộc kiểm định độ tin cậy đo lường (Attribute MSA/ánh sáng/tiêu chuẩn QC) để loại trừ bỏ sót lỗi; xác nhận thật xong mới khóa chuẩn và thưởng!')">A. Kiểm định trước hệ thống kiểm tra QC (Attribute MSA/bỏ sót lỗi); chỉ khi xác nhận lỗi giảm thật mới tìm nguyên nhân để khóa chuẩn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc22-6', 'Incorrect. Approving an immediate cash bonus before checking inspection integrity risks rewarding operators for hiding defects or relaxing visual inspection standards!', 'Chưa chính xác. Duyệt thưởng nóng ngay khi chưa thẩm định hệ thống kiểm tra QC tiềm ẩn rủi ro chí mạng: vô tình thưởng tiền cho việc nới lỏng tiêu chuẩn hoặc giấu lỗi ở ca đêm!')">B. Ký duyệt thưởng nóng ngay lập tức để khích lệ tinh thần ca đêm vì 3 điểm liên tiếp dưới LCL chắc chắn 100% là sáng kiến kỹ thuật xuất sắc</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc22-6', 'Incorrect. Treating a drop below LCL on a DPU chart as a machine breakdown confuses defect charts with Yield charts — lower DPU is desirable if inspection is valid.', 'Chưa chính xác. Coi điểm dưới LCL trên biểu đồ DPU là sự cố máy hỏng phải dừng chuyền là nhầm lẫn chiều diễn giải với biểu đồ Yield: DPU giảm sâu là điều tốt nếu QC đo đúng.')">C. Ra lệnh dừng ngay toàn bộ dây chuyền sơn ca đêm để đại tu đầu phun vì mọi điểm rơi ra ngoài đường đỏ LCL đều là sự cố hỏng hóc nặng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc22-6', 'Incorrect. Deleting 3 consecutive out-of-control points ignores a massive positive process shift (or a critical inspection breakdown), wasting a breakthrough opportunity.', 'Chưa chính xác. Xóa bỏ 3 ngày dưới LCL để giữ đẹp đường tâm 1,20 sẽ đánh mất hoặc là phát hiện cải tiến giá trị hàng trăm nghìn USD, hoặc là lỗ hổng bỏ lọt lỗi cực nguy hiểm.')">D. Xóa bỏ dữ liệu của 3 ngày bất thường đó khỏi biểu đồ u-Chart để duy trì nguyên vẹn cửa sổ vận hành ổn định quanh đường tâm 1,20</button>
+      </div>
+      <div id="fb-cc22-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Bẫy Chọn Sai Biểu Đồ c-Chart Khi Sản Lượng Biến Động Mạnh</span>
+      <div class="quiz-question">Câu 7: Một trung tâm xử lý đơn hàng thương mại điện tử có số đơn kiểm toán biến động từ <strong>400 đơn</strong> (thứ Ba) lên <strong>1.600 đơn</strong> (ngày Flash Sale thứ Sáu). Đội vận hành đang dùng <strong>c-Chart</strong> đếm tổng số sai sót đóng gói mỗi ngày nên cứ đến thứ Sáu là báo đỏ ngoài tầm kiểm soát và họp kiểm điểm tổ trưởng. Master Black Belt chỉnh sửa hệ thống thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc22-7', 'Incorrect. Keeping a c-chart and raising UCL to +/-5 sigma fails to normalize by volume (n = 400 vs. 1,600), masking true surges on quiet days while still distorting busy days.', 'Chưa chính xác. Giữ c-Chart rồi tự nới biên lên 5-sigma hoàn toàn không chuẩn hóa theo quy mô đơn hàng (400 so với 1.600), khiến ngày thấp điểm bị mù hoàn toàn trước sự cố.')">A. Giữ nguyên c-Chart đếm tổng số lỗi nhưng nới rộng đường biên từ &plusmn;3&sigma; lên &plusmn;5&sigma; để ngày Flash Sale không bị báo đỏ nữa</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc22-7', 'Incorrect. Switching to an np-chart requires BOTH Binomial defective data AND a strictly constant sample size n, failing on both counts here.', 'Chưa chính xác. Chuyển sang np-Chart vừa sai yêu cầu cỡ mẫu cố định (n biến thiên 4 lần) vừa sai kiểu dữ liệu khi một đơn hàng có thể mang nhiều sai sót đóng gói cùng lúc.')">B. Chuyển từ c-Chart sang np-Chart để biểu diễn trực quan tổng số lỗi mỗi ngày mà vẫn tuân thủ chuẩn biểu đồ thuộc tính Six Sigma</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc22-7', 'Incorrect. Excluding all Flash Sale peak days from SPC leaves the highest-volume, highest-risk revenue days completely unmonitored!', 'Chưa chính xác. Gạt toàn bộ ngày Flash Sale ra khỏi biểu đồ SPC khiến doanh nghiệp bị mù chất lượng ngay tại những ngày có sản lượng và rủi ro khiếu nại cao nhất tuần!')">C. Loại bỏ toàn bộ các ngày Flash Sale ra khỏi biểu đồ c-Chart và chỉ theo dõi chất lượng đóng gói vào các ngày thấp điểm trong tuần</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-cc22-7', 'Correct! When inspection opportunity n varies 4x (400 to 1,600), a c-chart is mathematically invalid; switch to a u-Chart (DPU = defects/orders) with variable stepped limits (or Laney u&rsquo; if overdispersed).', 'Chính xác! Cỡ mẫu biến động gấp 4 lần làm c-Chart vô hiệu hoàn toàn; phải đổi sang u-Chart (DPU = lỗi/đơn hàng) có giới hạn bậc thang (và chạy Diagnostic kiểm tra Laney u&rsquo; nếu quá phân tán)!')">D. Chuyển ngay sang u-Chart (DPU = số lỗi/đơn) với biên bậc thang theo từng ngày, đồng thời chạy Diagnostic kiểm tra Laney u&rsquo; khi n lớn</button>
+      </div>
+      <div id="fb-cc22-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Ứng Xử Với 1 Điểm Báo Động Lẻ Trên Quy Trình Ổn Định (Monte Carlo Mindset)</span>
+      <div class="quiz-question">Câu 8: Trong suốt 25 ngày vận hành trơn tru của dây chuyền kiểm tra ngoại quan (<code>u&#772; = 1,20; UCL = 1,52</code>), duy nhất Ngày 17 chạm nhẹ <code>u = 1,54</code> rồi các Ngày 18&ndash;25 trở lại dao động hoàn toàn ngẫu nhiên quanh <code>1,15&ndash;1,25</code>; kiểm tra nhật ký sản xuất Ngày 17 không có bất kỳ thay đổi vật tư, nhân sự hay máy móc nào. Quản đốc đòi viết lại toàn bộ SOP và thay nhà cung cấp. Master Black Belt quyết định sao?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc22-8', 'Incorrect. Overhauling SOPs and replacing suppliers over a single borderline point with no assignable cause is classic Type I overreaction (Tampering) costing massive time and money.', 'Chưa chính xác. Đập đi viết lại SOP và đổi nhà cung cấp chỉ vì 1 điểm chớm biên không tìm thấy nguyên nhân đặc biệt là phản ứng thái quá Sai lầm Loại I cực kỳ tốn kém.')">A. Đồng ý ngay với quản đốc viết lại toàn bộ SOP và cắt hợp đồng nhà cung cấp hiện tại vì đã có 1 điểm vượt qua giới hạn đỏ 1,52</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-cc22-8', 'Correct! Exactly as Dr. Harry&rsquo;s Monte Carlo simulation proves, a stable Poisson process occasionally generates an isolated borderline false alarm (~6.5%+ across 25 days); log the audit, avoid tampering, and watch for recurrence or Zone signals.', 'Chính xác! Như mô phỏng Monte Carlo của Dr. Harry chứng minh, quy trình ổn định vẫn thỉnh thoảng sinh 1 điểm báo động giả biên lẻ trong 25 ngày; ghi nhật ký kiểm tra, tránh can nhiễu và theo dõi tiếp.')">B. Ghi nhận đã điều tra không thấy nguyên nhân gán được (nhiều khả năng báo động giả Monte Carlo), không phá SOP và tiếp tục theo dõi</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc22-8', 'Incorrect. Permanently raising UCL from 1.52 to 1.60 just to hide Day 17 artificially degrades detection power for genuine future defect surges.', 'Chưa chính xác. Tự ý kéo trần UCL từ 1,52 lên 1,60 để che giấu điểm Ngày 17 làm méo xác suất chuẩn 3-sigma và giảm độ nhạy phát hiện các đợt tăng lỗi thật về sau.')">C. Sửa công thức đẩy đường UCL cố định lên mức 1,60 để Ngày 17 lọt vào trong cửa sổ xanh và báo cáo đạt 100% ổn định cho khách hàng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-cc22-8', 'Incorrect. Halving inspection sample size n weakens detection power (widening control limits) and hides defects rather than improving process quality.', 'Chưa chính xác. Cắt giảm một nửa cỡ mẫu kiểm tra n sẽ làm rộng biên kiểm soát và giảm độ nhạy phát hiện dịch chuyển, hoàn toàn không giải quyết vấn đề kiểm soát chất lượng.')">D. Cắt giảm một nửa cỡ mẫu kiểm tra hàng ngày xuống còn n = 50 để nới rộng cửa sổ đỏ và triệt tiêu triệt để các điểm chớm vượt UCL</button>
+      </div>
+      <div id="fb-cc22-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Quy Luật Vàng Của Biểu Đồ Lỗi u-Chart (DPU)</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem chuẩn chẩn đoán Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Công thức tính tâm &amp; biên của biểu đồ u-Chart (DPU)?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Tâm trọng số: u&#772; = &Sigma;c<sub>i</sub> / &Sigma;n<sub>i</sub> (tổng lỗi chia tổng đơn vị). Biên kiểm soát: u&#772; &plusmn; 3&radic;(u&#772;/n<sub>i</sub>). Nếu LCL &lt; 0 thì chặn đáy bằng 0; UCL không bị chặn trần ở 1!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Cửa sổ vận hành (Operating Window) trên Slide 21 nghĩa là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Là khoảng [LCL; UCL] (vd: 0,9 &ndash; 1,5 quanh u&#772; = 1,2) chứa biến thiên ngẫu nhiên kỳ vọng giữa các ngày. Điểm rơi ngoài cửa sổ chỉ báo xác suất cao hệ thống đã đổi sang một phân phối lỗi khác.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Khi nào u-Chart được dùng biên phẳng, khi nào bắt buộc biên bậc thang?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Nếu cỡ mẫu kiểm tra n<sub>i</sub> dao động trong phạm vi &plusmn;25% quanh n&#772; (như 106&ndash;110 ở Slide 21), có thể dùng biên phẳng. Nếu vượt &plusmn;25%, bắt buộc tính biên bậc thang riêng cho từng ngày!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Phản xạ chuẩn MBB khi điểm DPU rơi SÂU DƯỚI LCL?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Bước 1: Kiểm định ngay độ tin cậy QC (Attribute MSA) để đảm bảo không bị bỏ sót hay giấu lỗi. Bước 2: Nếu là giảm lỗi thật, lập tức điều tra nguyên nhân tích cực để chuẩn hóa và khóa mức nền mới!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Cách chuyển DPU sang Năng suất sạch lần đầu (RTY) &amp; COPQ?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Dùng công thức Poisson: RTY = e<sup>&minus;DPU</sup> (không dùng 1 &minus; DPU!). Tiền tiết kiệm sửa lỗi COPQ = (&Delta;DPU) &times; Sản lượng năm &times; Chi phí sửa một vết lỗi.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước chuẩn hóa kiểm soát lỗi rời rạc (DPU) và khóa kín lỗ hổng báo động giả tại nhà máy</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1: Chuyển Đổi Toàn Bộ Báo Cáo Tổng Số Lỗi Sang u-Chart Có Biên Bậc Thang:</strong> Rà soát các dây chuyền đang đếm vết lỗi (hàn SMT, sơn, may mặc, đóng gói, sai sót chứng từ); thay ngay công thức trung bình đơn giản bằng tâm trọng số <code>=SUM(Defects)/SUM(Insp)</code> và lắp biên bậc thang nếu sản lượng ngày biến thiên quá &plusmn;25%.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2: Thiết Lập Quy Trình Xử Lý 2 Chiều (UCL vs. LCL) Trên Bảng Quản Lý Trực Quan:</strong> Ban hành quy tắc OCAP rõ ràng: vượt <strong>UCL</strong> kích hoạt khoanh vùng chặn lỗi khẩn cấp; rơi dưới <strong>LCL</strong> kích hoạt kiểm tra chéo MSA xác minh QC không bỏ sót trước khi khóa chuẩn cải tiến.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3: Đính Kèm Cột RTY (<code>=EXP(-DPU)</code>) &amp; COPQ Hàng Tuần Gửi Ban Giám Đốc:</strong> Đưa đồng thời biểu đồ u-Chart và chỉ số quy đổi <em>Tỷ lệ sản phẩm sạch lỗi &amp; Tổng chi phí sửa lỗi</em> vào cuộc họp giao ban tuần để gắn trực tiếp mọi biến động DPU với báo cáo P&amp;L.</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

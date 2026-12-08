@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 01: Bản Chất &amp; Mục Đích Của Bảng Tần Suất — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 940px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  /* Pure Native Math Card */
+  .math-card {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 20px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.25);
+  }
+  .math-card .title {
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--emerald-mint);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .math-equation {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-family: 'Cambria Math', Georgia, serif;
+    font-size: 1.22rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 8px 0 14px;
+    line-height: 1.4;
+  }
+  .math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    padding: 0 8px;
+  }
+  .math-num {
+    border-bottom: 2px solid var(--emerald-mint);
+    padding-bottom: 4px;
+    color: #ffffff;
+    font-size: 1.1rem;
+  }
+  .math-den {
+    padding-top: 4px;
+    color: var(--emerald-mint);
+    font-size: 1.1rem;
+  }
+  .math-var { font-style: italic; color: #ffffff; }
+  .math-card .desc {
+    font-size: 0.92rem;
+    color: #d1fae5;
+    margin-top: 10px;
+    line-height: 1.6;
+    border-top: 1px dashed rgba(110,231,183,0.3);
+    padding-top: 10px;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+  .math-card .desc strong { color: #ffffff; }
+  .math-card .desc em { color: var(--emerald-mint); font-style: normal; font-weight: 600; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.94rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 14px 16px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.78rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table td .td-sub {
+    display: block;
+    color: var(--vi-green-2);
+    font-style: italic;
+    font-size: 0.84rem;
+    margin-top: 2px;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 18px 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+  }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.08rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.92rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) {
+    background: #f1f5f9;
+    border-color: var(--emerald);
+    color: var(--wood-dark);
+  }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard {
+    height: 220px;
+    perspective: 1000px;
+    cursor: pointer;
+  }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.12rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.94rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Six Sigma Problem Solving &bull; Frequency Tables &bull; Lesson 01</div>
+    <h1 class="hero-title">BÀI 01: BẢN CHẤT &amp; MỤC ĐÍCH CỦA BẢNG TẦN SUẤT</h1>
+    <div class="hero-title-en">01. Nature and Purpose of Frequency Tables</div>
+    <p class="hero-desc">Nắm vững cầu nối đầu tiên chuyển hóa dòng đo lường hiện trường (<em>Quantitative Checksheet</em>) thành phân tích thống kê trực quan theo học thuyết của Tiến sĩ Mikel J. Harry &mdash; từ thiết kế các khoảng rời rạc <em>Min&ndash;Max</em>, hộp đánh dấu <em>Tally / Hash Marks</em> và bộ đếm tần suất <em>f</em>, đến phép xoay trục 90&deg; kiến tạo Bar Chart, Histogram và bảo vệ tính toàn vẹn dữ liệu trên P&amp;L.</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 &bull; TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Kiến Trúc Gốc Rễ Của Bảng Tần Suất</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Bước Tiến Hóa Trực Tiếp Từ Quantitative Checksheet:</strong> Tiến sĩ Mikel J. Harry khởi đầu từ quy trình 3 bước với một đồng hồ đo nhiệt độ gắn tại <strong>Bước 2</strong>. Thay vì để số liệu thô nằm rải rác khó đọc, ta chia dải nhiệt độ thành các <strong>khoảng rời rạc có Min&ndash;Max</strong> rõ ràng (ví dụ <em>1&ndash;3</em>, <em>4&ndash;6</em>, <em>7&ndash;9</em> đại diện cho 100&ndash;300&deg;F hoặc thang đo quy đổi), ghi nhận dấu gạch kiểm (<em>Hash / Tick Marks</em>) và tổng hợp thành <strong>bộ đếm tần suất f</strong> (6, 3, 2).</li>
+        <li><strong>Cấu Trúc 3 Thành Phần Bất Biến Của Simple Frequency Table:</strong> Một bảng tần suất chuẩn luôn gồm: (1) <strong>Nhãn biến &amp; Khoảng lớp (Min&ndash;Max)</strong> loại trừ lẫn nhau và bao phủ toàn bộ miền đo, (2) <strong>Ô đánh dấu kiểm đếm (Tally Box)</strong> phục vụ thu thập nhanh ngoài hiện trường Gemba, và (3) <strong>Cột bộ đếm tần suất (Frequency Counter, f)</strong> làm đầu vào toán học cho tỷ lệ tương đối và tần suất tích lũy.</li>
+        <li><strong>Phép Xoay 90&deg; Kiến Tạo Mọi Biểu Đồ Thống Kê (Root of All Charts):</strong> Khi xoay ngang bảng tần suất 90 độ sang một bên, các ô đếm <em>6 &ndash; 3 &ndash; 2</em> lập tức dựng đứng thành chiều cao các cột trên trục tung <strong>f</strong>, biến thành <strong>Bar Chart</strong>. Tiến sĩ Harry nhấn mạnh: <em>Bảng tần suất là gốc rễ (root) để phát triển Bar Chart, Pie Chart, Pareto Chart và Histogram</em>.</li>
+        <li><strong>Đòn Bẩy Tài Chính P&amp;L &amp; Cảnh Báo Độ Chính Xác:</strong> Phân tích tần suất giúp lãnh đạo định vị tức thì tỷ trọng sản lượng đang rơi vào vùng biên nguy hiểm (như vùng quá nhiệt <em>7&ndash;9</em> gây phế phẩm) thay vì ra quyết định dựa trên cảm tính hay chỉ nhìn một giá trị trung bình phẳng.</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight)</div>
+      <p class="pro-tip-desc"><strong>Đánh Đổi Mất Thông Tin Khi Chỉ Ghi Dấu Tích (Binning Information Loss Tradeoff):</strong> Đánh dấu tích vào bảng tần suất giúp công nhân ghi nhanh trong 2 giây tại hiện trường mà không cần gõ máy tính, nhưng nếu bạn <em>chỉ</em> lưu dấu tích vào 3 nhóm (1&ndash;3, 4&ndash;6, 7&ndash;9) mà không lưu số đo thô gốc, bạn sẽ đánh mất vĩnh viễn giá trị chính xác để tính độ lệch chuẩn &sigma;, kiểm định giả thuyết hay vẽ Control Chart theo thời gian! Chuẩn MBB hiện đại: <strong>dùng bảng tần suất giấy để kiểm chứng nhanh tại Gemba, còn hệ thống MES/Excel phải lưu số đo thô trước rồi tự động gom nhóm bằng công thức</strong>.</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">Ba Giá Trị Cốt Lõi Của Bảng Tần Suất Trong Pha Measure</h3>
+    <div class="grid-3">
+      <div class="trait-card">
+        <span class="trait-badge">PILLAR A &bull; DATA STRUCTURE</span>
+        <h4 class="trait-title">Tổ Chức Dữ Liệu Rời Rạc Min&ndash;Max</h4>
+        <p class="trait-desc">Nén hàng trăm phép đo nhiệt độ, áp suất hay thời gian thành các khoảng lớp rõ ranh giới, giúp mắt người nhận diện phân bố quy trình trong dưới 5 giây.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">PILLAR B &bull; VISUAL ROOT</span>
+        <h4 class="trait-title">Nền Móng Của Hệ Sinh Thái Biểu Đồ</h4>
+        <p class="trait-desc">Chỉ bằng thao tác xoay 90&deg;, bảng tần suất sinh trực tiếp Bar Chart, Histogram, Frequency Polygon và Pie Chart mà không cần thuật toán phức tạp.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">PILLAR C &bull; RISK EXPOSURE</span>
+        <h4 class="trait-title">Lượng Hóa Tỷ Trọng Vùng Đuôi Lỗi</h4>
+        <p class="trait-desc">Chuyển hóa tần suất đếm <em>f</em> thành xác suất thực nghiệm (Relative %) và tần suất tích lũy (Cumulative %) để định giá ngay thiệt hại COPQ ngoài vùng tối ưu.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: CORE FRAMEWORKS, PURE MATH, CUSTOM SVG, DIAGNOSTIC TABLE & TOOL RECIPE -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; CÔNG THỨC TẦN SUẤT, SƠ ĐỒ XOAY 90&deg; &amp; QUY CHUẨN CHIA KHOẢNG</span>
+    <h2 class="section-heading">Cấu Trúc Toán Học Của Bảng Tần Suất &amp; Phép Chuyển Hóa Thành Biểu Đồ Cột</h2>
+    <div class="section-subheading">Từ nhiệt kế tại Bước 2 (1&ndash;3, 4&ndash;6, 7&ndash;9) đến chuẩn thiết kế khoảng lớp không chồng lấn</div>
+
+    <div class="math-card">
+      <div class="title">Bộ Phương Trình Chuẩn Hóa Bảng Tần Suất &amp; Thiết Kế Khoảng Lớp (Frequency &amp; Binning Equations)</div>
+      <div class="math-equation">
+        <span class="math-var">N</span> = &Sigma;<sub>i=1..k</sub> <span class="math-var">f<sub>i</sub></span>
+        <span style="margin:0 12px; color:var(--emerald-mint);">|</span>
+        <span class="math-var">p<sub>i</sub></span> =
+        <div class="math-frac">
+          <span class="math-num"><span class="math-var">f<sub>i</sub></span></span>
+          <span class="math-den"><span class="math-var">N</span></span>
+        </div>
+        &times; 100%
+        <span style="margin:0 12px; color:var(--emerald-mint);">|</span>
+        <span class="math-var">k</span> &approx; &radic;<span class="math-var">N</span>,
+        <span style="margin-left:10px;"><span class="math-var">w</span> =</span>
+        <div class="math-frac">
+          <span class="math-num">Max &minus; Min</span>
+          <span class="math-den"><span class="math-var">k</span></span>
+        </div>
+      </div>
+      <div class="desc">
+        Trong đó: <strong>f<sub>i</sub></strong> là tần suất xuất hiện (<em>Frequency</em>) trong khoảng lớp thứ <em>i</em>; <strong>N</strong> là tổng số quan sát; <strong>p<sub>i</sub></strong> là tần suất tương đối (<em>Relative Frequency %</em>); <strong>Cum %<sub>m</sub> = &Sigma;<sub>i=1..m</sub> p<sub>i</sub></strong> là tần suất phần trăm tích lũy; <strong>k</strong> là số khoảng lớp đề xuất theo Quy tắc Căn bậc hai (hoặc Quy tắc Sturges: <em>k = 1 + 3,322 &times; log<sub>10</sub>(N)</em>); và <strong>w</strong> là bề rộng mỗi khoảng lớp (<em>Class Width</em>).<br>
+        <strong>Kiểm chứng theo Slide 1 của Dr. Mikel J. Harry (Nhiệt độ Bước 2):</strong> Khoảng <em>1&ndash;3</em> có <strong>f<sub>1</sub> = 6</strong> (<em>6/11 = 54,5%</em>); Khoảng <em>4&ndash;6</em> có <strong>f<sub>2</sub> = 3</strong> (<em>3/11 = 27,3%</em>, tích lũy <em>81,8%</em>); Khoảng <em>7&ndash;9</em> có <strong>f<sub>3</sub> = 2</strong> (<em>2/11 = 18,2%</em>, tích lũy <em>100,0%</em>). Tổng <strong>N = 6 + 3 + 2 = 11</strong> quan sát.
+      </div>
+    </div>
+
+    <p>Sơ đồ trực quan dưới đây tái hiện chính xác chuỗi chuyển hóa kinh điển trên Slide 1 của Tiến sĩ Mikel J. Harry: từ đồng hồ đo nhiệt độ gắn ở <strong>Bước 2</strong> trong quy trình 3 bước, đi qua <strong>Bảng Tần Suất Đơn Giản (Simple Frequency Table)</strong> với các dấu gạch <em>Tally</em>, đến phép <strong>xoay trục 90&deg;</strong> tạo thành <strong>Biểu Đồ Cột (Bar Chart)</strong> với chiều cao lần lượt là <strong>6, 3 và 2</strong>:</p>
+
+    <!-- CUSTOM INLINE SVG: DR. HARRY SLIDE 1 - PROCESS GAUGE -> FREQUENCY TABLE -> 90 DEG ROTATION TO BAR CHART -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Chuỗi Chuyển Hóa SSMI: Đồng Hồ Đo Bước 2 &rarr; Bảng Tần Suất (6 &ndash; 3 &ndash; 2) &rarr; Xoay 90&deg; Thành Biểu Đồ Cột
+      </div>
+      <svg viewBox="0 0 980 370" width="100%" style="min-width:740px; display:block; margin:0 auto;" role="img" aria-label="Dr Mikel Harry Simple Frequency Table Temperature 1-3 4-6 7-9 counts 6 3 2 rotated 90 degrees into Bar Chart">
+        <!-- LEFT PANEL: 3-Step Process & Gauge + Simple Frequency Table -->
+        <rect x="14" y="14" width="466" height="342" rx="10" fill="#022c22" stroke="#34d399" stroke-width="1.5"/>
+        <text x="247" y="38" fill="#fef08a" font-size="11.5" font-weight="800" text-anchor="middle">1. BẢNG TẦN SUẤT ĐƠN GIẢN (SIMPLE FREQUENCY TABLE)</text>
+
+        <!-- Mini 3-step Process + Temp Gauge at Step 2 -->
+        <rect x="34" y="52" width="426" height="68" rx="8" fill="#064e3b" stroke="#10b981" stroke-width="1.2"/>
+        <text x="150" y="70" fill="#a7f3d0" font-size="9.5" font-weight="700" text-anchor="middle">QUY TRÌNH 3 BƯỚC &bull; ĐO NHIỆT ĐỘ TẠI BƯỚC 2</text>
+        <rect x="52" y="80" width="54" height="28" rx="5" fill="#082f49" stroke="#6ee7b7" stroke-width="1.2"/>
+        <text x="79" y="98" fill="#ffffff" font-size="10" font-weight="700" text-anchor="middle">Bước 1</text>
+        <line x1="106" y1="94" x2="128" y2="94" stroke="#6ee7b7" stroke-width="2"/>
+        <polygon points="131,94 123,89 123,99" fill="#6ee7b7"/>
+        <rect x="132" y="80" width="60" height="28" rx="5" fill="#059669" stroke="#fef08a" stroke-width="1.8"/>
+        <text x="162" y="98" fill="#ffffff" font-size="10" font-weight="800" text-anchor="middle">Bước 2</text>
+        <line x1="192" y1="94" x2="214" y2="94" stroke="#6ee7b7" stroke-width="2"/>
+        <polygon points="217,94 209,89 209,99" fill="#6ee7b7"/>
+        <rect x="218" y="80" width="54" height="28" rx="5" fill="#082f49" stroke="#6ee7b7" stroke-width="1.2"/>
+        <text x="245" y="98" fill="#ffffff" font-size="10" font-weight="700" text-anchor="middle">Bước 3</text>
+
+        <!-- Temperature Gauge Icon -->
+        <circle cx="385" cy="86" r="26" fill="#0f172a" stroke="#fbbf24" stroke-width="2"/>
+        <path d="M 366,92 A 20,20 0 0 1 404,92" fill="none" stroke="#6ee7b7" stroke-width="2"/>
+        <line x1="385" y1="88" x2="398" y2="71" stroke="#ef4444" stroke-width="2.4"/>
+        <circle cx="385" cy="88" r="3" fill="#fef08a"/>
+        <text x="385" y="106" fill="#fef08a" font-size="8.5" font-weight="800" text-anchor="middle">TEMP (1&ndash;9)</text>
+        <line x1="286" y1="94" x2="354" y2="94" stroke="#fbbf24" stroke-width="1.4" stroke-dasharray="4,3"/>
+        <text x="320" y="88" fill="#fde68a" font-size="8.5" font-weight="700" text-anchor="middle">Gauge</text>
+
+        <!-- Frequency Table Headers -->
+        <text x="108" y="144" fill="#6ee7b7" font-size="11" font-weight="800" text-anchor="middle">TEMP (Min &ndash; Max)</text>
+        <text x="260" y="144" fill="#a7f3d0" font-size="11" font-weight="800" text-anchor="middle">Tally / Hash Marks</text>
+        <text x="378" y="144" fill="#fef08a" font-size="11" font-weight="800" text-anchor="middle">Freq (f)</text>
+        <text x="434" y="144" fill="#fde68a" font-size="10.5" font-weight="700" text-anchor="middle">Rel %</text>
+
+        <!-- Row 1: 1 - 3 | Tally 6 | f=6 | 54.5% -->
+        <rect x="34" y="156" width="146" height="48" rx="6" fill="#064e3b" stroke="#34d399" stroke-width="1.2"/>
+        <text x="107" y="185" fill="#ffffff" font-size="15" font-weight="800" text-anchor="middle">1 &nbsp;&minus;&nbsp; 3</text>
+        <rect x="190" y="156" width="142" height="48" rx="6" fill="#0f172a" stroke="#10b981" stroke-width="1.4"/>
+        <!-- 5 tally gate + 1 -->
+        <line x1="215" y1="167" x2="215" y2="193" stroke="#f87171" stroke-width="2.6"/>
+        <line x1="226" y1="167" x2="226" y2="193" stroke="#f87171" stroke-width="2.6"/>
+        <line x1="237" y1="167" x2="237" y2="193" stroke="#f87171" stroke-width="2.6"/>
+        <line x1="248" y1="167" x2="248" y2="193" stroke="#f87171" stroke-width="2.6"/>
+        <line x1="208" y1="170" x2="255" y2="191" stroke="#ef4444" stroke-width="2.6"/>
+        <line x1="274" y1="167" x2="274" y2="193" stroke="#f87171" stroke-width="2.6"/>
+        <rect x="342" y="156" width="66" height="48" rx="6" fill="#059669" stroke="#fef08a" stroke-width="1.5"/>
+        <text x="375" y="186" fill="#ffffff" font-size="17" font-weight="900" text-anchor="middle">6</text>
+        <text x="434" y="185" fill="#d1fae5" font-size="11" font-weight="700" text-anchor="middle">54,5%</text>
+
+        <!-- Row 2: 4 - 6 | Tally 3 | f=3 | 27.3% -->
+        <rect x="34" y="214" width="146" height="48" rx="6" fill="#064e3b" stroke="#34d399" stroke-width="1.2"/>
+        <text x="107" y="243" fill="#ffffff" font-size="15" font-weight="800" text-anchor="middle">4 &nbsp;&minus;&nbsp; 6</text>
+        <rect x="190" y="214" width="142" height="48" rx="6" fill="#0f172a" stroke="#10b981" stroke-width="1.4"/>
+        <line x1="215" y1="225" x2="215" y2="251" stroke="#fbbf24" stroke-width="2.6"/>
+        <line x1="228" y1="225" x2="228" y2="251" stroke="#fbbf24" stroke-width="2.6"/>
+        <line x1="241" y1="225" x2="241" y2="251" stroke="#fbbf24" stroke-width="2.6"/>
+        <rect x="342" y="214" width="66" height="48" rx="6" fill="#0d9488" stroke="#6ee7b7" stroke-width="1.4"/>
+        <text x="375" y="244" fill="#ffffff" font-size="17" font-weight="900" text-anchor="middle">3</text>
+        <text x="434" y="243" fill="#d1fae5" font-size="11" font-weight="700" text-anchor="middle">27,3%</text>
+
+        <!-- Row 3: 7 - 9 | Tally 2 | f=2 | 18.2% -->
+        <rect x="34" y="272" width="146" height="48" rx="6" fill="#064e3b" stroke="#34d399" stroke-width="1.2"/>
+        <text x="107" y="301" fill="#ffffff" font-size="15" font-weight="800" text-anchor="middle">7 &nbsp;&minus;&nbsp; 9</text>
+        <rect x="190" y="272" width="142" height="48" rx="6" fill="#0f172a" stroke="#10b981" stroke-width="1.4"/>
+        <line x1="215" y1="283" x2="215" y2="309" stroke="#f97316" stroke-width="2.6"/>
+        <line x1="228" y1="283" x2="228" y2="309" stroke="#f97316" stroke-width="2.6"/>
+        <rect x="342" y="272" width="66" height="48" rx="6" fill="#b45309" stroke="#fde68a" stroke-width="1.4"/>
+        <text x="375" y="302" fill="#ffffff" font-size="17" font-weight="900" text-anchor="middle">2</text>
+        <text x="434" y="301" fill="#fde68a" font-size="11" font-weight="700" text-anchor="middle">18,2%</text>
+
+        <!-- Footer Sum -->
+        <text x="247" y="342" fill="#a7f3d0" font-size="10.5" font-weight="700" text-anchor="middle">Tổng mẫu N = 6 + 3 + 2 = 11 quan sát (100,0%)</text>
+
+        <!-- CENTER ROTATION ARROW -->
+        <path d="M 488,184 L 542,184" stroke="#fbbf24" stroke-width="3.2"/>
+        <polygon points="550,184 538,176 538,192" fill="#fbbf24"/>
+        <rect x="486" y="144" width="64" height="30" rx="6" fill="#78350f" stroke="#fbbf24" stroke-width="1.2"/>
+        <text x="518" y="163" fill="#fef08a" font-size="10" font-weight="800" text-anchor="middle">XOAY 90&deg;</text>
+        <text x="518" y="206" fill="#a7f3d0" font-size="9" font-weight="700" text-anchor="middle">Turn on</text>
+        <text x="518" y="218" fill="#a7f3d0" font-size="9" font-weight="700" text-anchor="middle">its side</text>
+
+        <!-- RIGHT PANEL: BAR CHART GENERATED FROM FREQUENCY TABLE -->
+        <rect x="556" y="14" width="410" height="342" rx="10" fill="#064e3b" stroke="#fbbf24" stroke-width="1.6"/>
+        <text x="761" y="38" fill="#fef08a" font-size="11.5" font-weight="800" text-anchor="middle">2. BIỂU ĐỒ CỘT TẦN SUẤT (FREQUENCY BAR CHART)</text>
+
+        <!-- Chart Plot Area: x=620..926, y=68..258 (height 190px; max f=7 => ~27px/unit) -->
+        <line x1="622" y1="258" x2="930" y2="258" stroke="#34d399" stroke-width="1.8"/>
+        <line x1="622" y1="68" x2="622" y2="258" stroke="#34d399" stroke-width="1.8"/>
+        <text x="606" y="76" fill="#fef08a" font-size="14" font-weight="900" font-style="italic" text-anchor="end">f</text>
+
+        <!-- Horizontal grid lines for f=2, 4, 6 -->
+        <line x1="622" y1="204" x2="926" y2="204" stroke="#10b981" stroke-width="0.7" stroke-dasharray="4,4" opacity="0.5"/>
+        <line x1="622" y1="150" x2="926" y2="150" stroke="#10b981" stroke-width="0.7" stroke-dasharray="4,4" opacity="0.5"/>
+        <line x1="622" y1="96" x2="926" y2="96" stroke="#10b981" stroke-width="0.7" stroke-dasharray="4,4" opacity="0.5"/>
+        <text x="614" y="262" fill="#d1fae5" font-size="10" text-anchor="end">0</text>
+        <text x="614" y="208" fill="#d1fae5" font-size="10" text-anchor="end">2</text>
+        <text x="614" y="154" fill="#d1fae5" font-size="10" text-anchor="end">4</text>
+        <text x="614" y="100" fill="#d1fae5" font-size="10" text-anchor="end">6</text>
+
+        <!-- 3 Bars: f=6 (h=162 => y=96), f=3 (h=81 => y=177), f=2 (h=54 => y=204) -->
+        <rect x="650" y="96" width="70" height="162" rx="4" fill="#10b981" stroke="#ecfdf5" stroke-width="1.5"/>
+        <text x="685" y="88" fill="#ffffff" font-size="12" font-weight="900" text-anchor="middle">6 (54,5%)</text>
+
+        <rect x="748" y="177" width="70" height="81" rx="4" fill="#0d9488" stroke="#ecfdf5" stroke-width="1.5"/>
+        <text x="783" y="169" fill="#ffffff" font-size="12" font-weight="900" text-anchor="middle">3 (27,3%)</text>
+
+        <rect x="846" y="204" width="70" height="54" rx="4" fill="#f59e0b" stroke="#fef08a" stroke-width="1.5"/>
+        <text x="881" y="196" fill="#fef08a" font-size="12" font-weight="900" text-anchor="middle">2 (18,2%)</text>
+
+        <!-- X-axis Interval Labels -->
+        <rect x="650" y="268" width="70" height="24" rx="4" fill="#022c22" stroke="#34d399" stroke-width="1"/>
+        <text x="685" y="284" fill="#ffffff" font-size="11" font-weight="800" text-anchor="middle">1 &minus; 3</text>
+        <rect x="748" y="268" width="70" height="24" rx="4" fill="#022c22" stroke="#34d399" stroke-width="1"/>
+        <text x="783" y="284" fill="#ffffff" font-size="11" font-weight="800" text-anchor="middle">4 &minus; 6</text>
+        <rect x="846" y="268" width="70" height="24" rx="4" fill="#022c22" stroke="#fbbf24" stroke-width="1"/>
+        <text x="881" y="284" fill="#fef08a" font-size="11" font-weight="800" text-anchor="middle">7 &minus; 9</text>
+
+        <!-- Bottom synthesis note -->
+        <rect x="576" y="304" width="370" height="40" rx="6" fill="#022c22" stroke="#6ee7b7" stroke-width="1"/>
+        <text x="761" y="321" fill="#6ee7b7" font-size="10" font-weight="800" text-anchor="middle">GỐC RỄ MỌI BIỂU ĐỒ (ROOT OF GRAPHICAL ANALYSIS)</text>
+        <text x="761" y="336" fill="#d1fae5" font-size="9.5" text-anchor="middle">Bar Chart &bull; Histogram &bull; Pareto Chart &bull; Pie Chart đều sinh từ f</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Tiêu Chuẩn Thiết Kế Bảng Tần Suất Cấp Black Belt (5 Nguyên Tắc Chống Sai Lệch Dữ Liệu)</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Tiêu Chuẩn Thiết Kế<span class="th-vi">Design Standard</span></th>
+            <th>Quy Chuẩn Chuẩn Mực SSMI<span class="th-vi">SSMI Specification</span></th>
+            <th>Lỗi Phổ Biến Tại Hiện Trường<span class="th-vi">Common Gemba Error</span></th>
+            <th>Hệ Quả Đối Với Phân Tích<span class="th-vi">Analytical Impact</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. Loại Trừ Lẫn Nhau</strong><span class="td-sub">Mutually Exclusive</span></td>
+            <td>Ranh giới không trùng lặp (ví dụ: <em>1&ndash;3, 4&ndash;6, 7&ndash;9</em> hoặc <em>[0, 10), [10, 20)</em>).</td>
+            <td>Ghi chồng biên <em>1&ndash;3</em> và <em>3&ndash;6</em> khiến số đo bằng 3 bị đếm lặp hoặc chia tùy tiện.</td>
+            <td>Thổi phồng tổng <em>N</em> hoặc làm lệch phân bố giữa hai khoảng kề nhau.</td>
+          </tr>
+          <tr>
+            <td><strong>2. Bao Phủ Toàn Diện</strong><span class="td-sub">Collectively Exhaustive</span></td>
+            <td>Khoảng nhỏ nhất &le; <em>Min</em> và khoảng lớn nhất &ge; <em>Max</em> của mọi quan sát.</td>
+            <td>Cắt bớt giá trị ngoại lai (<em>Outliers</em>) ra khỏi bảng để đồ thị trông gọn đẹp hơn.</td>
+            <td>Che giấu chính xác những sự cố quá nhiệt/quá tải gây thiệt hại COPQ nặng nhất.</td>
+          </tr>
+          <tr>
+            <td><strong>3. Bề Rộng Lớp Đồng Đều</strong><span class="td-sub">Equal Class Width (w)</span></td>
+            <td>Mọi khoảng có cùng độ rộng <em>w</em> để chiều cao cột tỷ lệ trung thực với mật độ.</td>
+            <td>Dồn khoảng đuôi thành <em>10&ndash;50</em> rộng gấp 10 lần khoảng giữa <em>1&ndash;5</em>.</td>
+            <td>Tạo đỉnh giả ở cột cuối, đánh lừa ban điều hành về hình dáng phân phối.</td>
+          </tr>
+          <tr>
+            <td><strong>4. Số Khoảng Lớp Tối Ưu</strong><span class="td-sub">Optimal Bin Count (k)</span></td>
+            <td>Dùng <em>k &approx; &radic;N</em> hoặc Sturges (thường 5&ndash;15 khoảng với mẫu công nghiệp).</td>
+            <td>Chia quá ít (2&ndash;3 khoảng cho 500 mẫu) hoặc quá nhiều (40 khoảng cho 30 mẫu).</td>
+            <td>Quá ít sẽ san phẳng đỉnh kép (Bimodal); quá nhiều tạo hình răng lược nhiễu loạn.</td>
+          </tr>
+          <tr>
+            <td><strong>5. Truy Xuất Nhãn Biến &amp; Đơn Vị</strong><span class="td-sub">Traceable Metadata</span></td>
+            <td>Ghi rõ Tên CTQ, Đơn vị đo (&deg;F, mm, giây), Vị trí đo (Bước 2), Ca kíp và Tổng <em>N</em>.</td>
+            <td>Chỉ ghi con số trần <em>1&ndash;3</em> mà thiếu đơn vị quy đổi (&times;100&deg;F hay &times;10&deg;F).</td>
+            <td>Gây nhầm lẫn nghiêm trọng giữa các ca và không thể kiểm toán lại hồ sơ MSA.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- BLACK BELT TOOL RECIPE -->
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Black Belt Tool Recipe: Tạo Bảng Tần Suất Tự Động Từ Số Đo Thô (Excel &amp; Minitab)</div>
+      <p><strong>1. Trên Microsoft Excel (Dùng <code>=COUNTIFS</code> hoặc <code>=FREQUENCY</code>):</strong> Giả sử số đo nhiệt độ thô nằm ở <code>A2:A101</code>, cột D chứa cận dưới <em>Min</em> (<code>1, 4, 7</code>) và cột E chứa cận trên <em>Max</em> (<code>3, 6, 9</code>). Tại ô <code>F2</code> nhập <code>=COUNTIFS($A$2:$A$101,"&gt;="&amp;D2,$A$2:$A$101,"&lt;="&amp;E2)</code> rồi kéo xuống. Hoặc dùng hàm mảng <code>=FREQUENCY($A$2:$A$101, $E$2:$E$4)</code> cho các mốc cận trên liên tục, sau đó tính <em>Relative %</em> bằng <code>=F2/SUM($F$2:$F$4)</code> và kiểm tra tổng bằng đúng <code>=COUNT($A$2:$A$101)</code>.</p>
+      <p><strong>2. Trên Minitab (Tạo bảng tần suất &amp; biểu đồ cột chuẩn kiểm toán):</strong> Với dữ liệu rời rạc hoặc đã phân nhóm, vào <code>Stat &gt; Tables &gt; Tally Individual Variables</code>, đưa biến cần phân tích vào <em>Variables</em> và tích chọn cả 4 ô: <code>Counts</code>, <code>Percents</code>, <code>Cumulative counts</code>, <code>Cumulative percents</code>. Để trực quan hóa ngay lập tức từ bảng tần suất, chọn <code>Graph &gt; Bar Chart &gt; Counts of unique values</code> (hoặc <code>Graph &gt; Histogram</code> cho dữ liệu liên tục).</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY GEMBA &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Bẫy Trung Bình Phẳng Tại Lò Xử Lý Nhiệt Bước 2 &amp; Bài Toán 67.500 USD/Năm</h2>
+    <div class="section-subheading">Tại sao báo cáo &ldquo;nhiệt độ trung bình đạt chuẩn&rdquo; lại che giấu 15% phế phẩm cháy tôi kim loại?</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Xưởng nhiệt luyện linh kiện truyền động &mdash; So sánh Báo cáo Trung bình vs. Bảng Tần suất Bước 2</h4>
+      <p><strong>Bối cảnh:</strong> Trên quy trình 3 bước (Tiện thô &rarr; <strong>Nhiệt luyện Bước 2</strong> &rarr; Mài tinh), báo cáo vận hành hàng tuần của xưởng chỉ ghi một dòng duy nhất: <em>&ldquo;Nhiệt độ trung bình lò Bước 2 đạt mức 3,8 (nằm hoàn toàn trong vùng mục tiêu 1&ndash;6)&rdquo;</em>. Thế nhưng bộ phận lắp ráp liên tục trả về linh kiện nứt giòn ở Bước 3.</p>
+      <p><strong>Can thiệp bằng Bảng Tần Suất (N = 200 mẻ/tuần):</strong> Black Belt gắn nhiệt kế theo dõi trực tiếp tại Bước 2 và lập bảng tần suất 3 vùng theo đúng cấu trúc của Dr. Mikel J. Harry:<br>
+      &bull; <strong>Vùng 1&ndash;3 (Đạt chuẩn mát):</strong> <em>f = 110 mẻ</em> (<strong>55,0%</strong>).<br>
+      &bull; <strong>Vùng 4&ndash;6 (Đạt chuẩn nóng):</strong> <em>f = 60 mẻ</em> (<strong>30,0%</strong> &rarr; tích lũy <strong>85,0%</strong>).<br>
+      &bull; <strong>Vùng 7&ndash;9 (Quá nhiệt phá hủy cấu trúc thép):</strong> <em>f = 30 mẻ</em> (<strong>15,0%</strong> &rarr; tích lũy <strong>100,0%</strong>).</p>
+      <p><strong>Kết luận kiểm toán tài chính:</strong> Dù mức trung bình toàn tuần bị 110 mẻ vùng thấp kéo xuống trông rất &ldquo;an toàn&rdquo;, bảng tần suất vạch trần đúng <strong>30 mẻ/tuần (15%)</strong> bị vọt lên vùng quá nhiệt <em>7&ndash;9</em> vào mỗi đầu ca đêm khi van gas bị kẹt. Với thiệt hại phế phẩm <strong>45 USD/mẻ</strong>, xưởng đang âm thầm đốt <strong>1.350 USD/tuần</strong>, tức <strong>67.500 USD/năm</strong> (50 tuần vận hành). Việc xoay bảng tần suất thành biểu đồ cột và phân tầng theo ca giúp bảo trì thay đúng bộ điều áp gas giá 1.800 USD, hoàn vốn trong chưa đầy 10 ngày!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Thu Thập Tự Phát &amp; Chỉ Nhìn Số Trung Bình</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Chỉ báo cáo một con số trung bình tuần, xóa nhòa hoàn toàn bức tranh phân bố tần suất và che giấu nhóm 15% vượt ngưỡng.</li>
+          <li>Thiết kế các khoảng lớp chồng lấn (<em>1&ndash;3, 3&ndash;6, 6&ndash;9</em>) khiến công nhân mỗi ca ghi điểm biên theo cảm tính khác nhau.</li>
+          <li>Chỉ giữ tờ giấy đánh dấu gạch <em>Tally</em> rồi hủy dữ liệu đo thô, khiến nhóm không thể chạy kiểm định năng lực <em>Cpk</em> về sau.</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Chuẩn Bảng Tần Suất Master Black Belt (SSMI)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Ghi nhận đồng thời dữ liệu thô và tổng hợp tức thì qua bảng tần suất loại trừ lẫn nhau, hiển thị đủ <em>Count / Rel % / Cum %</em>.</li>
+          <li>Kiểm tra chặt điều kiện <em>&Sigma; f<sub>i</sub> = N</em> và bề rộng khoảng lớp <em>w</em> đồng đều để phép xoay 90&deg; thành Bar Chart không méo hình.</li>
+          <li>Liên kết ngay từng khoảng tần suất vượt ngưỡng với chi phí đơn vị COPQ để ưu tiên đúng nút thắt tạo <strong>Hard Savings</strong> lớn nhất.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định bản chất bảng tần suất, phép tính tần suất tương đối &ndash; tích lũy, quy tắc chia khoảng và kiểm toán Gemba</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Bản Chất &amp; Mục Đích Gốc Rễ Của Bảng Tần Suất</span>
+      <div class="quiz-question">Câu 1: Theo bài giảng của Tiến sĩ Mikel J. Harry, mục đích nền tảng nhất của Bảng Tần Suất (<em>Frequency Table</em>) và mối quan hệ hình học giữa nó với Biểu đồ Cột (<em>Bar Chart</em>) là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ft01-1', 'Incorrect. Frequency tables summarize occurrence counts across intervals; they do not track chronological time-ordered trends or compute control limits like SPC charts.', 'Chưa chính xác. Bảng tần suất tổng hợp số lần xuất hiện theo khoảng đo chứ không theo dõi xu hướng theo trục thời gian hay tính giới hạn kiểm soát như Control Chart.')">A. Theo dõi sự dịch chuyển của từng phép đo theo trình tự thời gian để tính giới hạn kiểm soát trên dưới của quy trình</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ft01-1', 'Correct! Dr. Harry teaches that a frequency table counts observations in discrete Min-Max intervals and acts as the root for graphical tools: rotating it 90 degrees turns the counts directly into a Bar Chart.', 'Chính xác! Tiến sĩ Harry chỉ rõ bảng tần suất đếm số lần xuất hiện trong các khoảng rời rạc Min-Max và là gốc rễ của mọi biểu đồ: xoay ngang 90 độ sẽ tạo trực tiếp Bar Chart.')">B. Đếm số quan sát theo các khoảng rời rạc Min&ndash;Max làm gốc rễ phân tích, khi xoay 90&deg; sẽ tạo trực tiếp biểu đồ cột Bar Chart</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ft01-1', 'Incorrect. Establishing cause-and-effect equations between input X and output Y requires regression or DOE, not a simple univariate frequency table.', 'Chưa chính xác. Việc thiết lập phương trình nhân quả toán học giữa biến đầu vào X và đầu ra Y là chức năng của Hồi quy hoặc DOE, không phải bảng tần suất đơn biến.')">C. Thiết lập phương trình hồi quy tuyến tính giữa biến đầu vào X và đầu ra Y nhằm thay thế hoàn toàn thí nghiệm thực nghiệm DOE</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ft01-1', 'Incorrect. Frequency tables tally all process observations across measurement intervals; they are not restricted to ranking financial scrap categories.', 'Chưa chính xác. Bảng tần suất thống kê toàn bộ phép đo của quy trình trên thang đo lường chứ không chỉ dùng riêng để xếp hạng chi phí phế phẩm tài chính.')">D. Xếp hạng duy nhất các khoản thiệt hại tiền mặt giảm dần theo quy tắc 80/20 để thay thế cho báo cáo kiểm toán tài chính</button>
+      </div>
+      <div id="fb-ft01-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Cấu Trúc Chuẩn Của Bảng Tần Suất Nhiệt Độ Bước 2</span>
+      <div class="quiz-question">Câu 2: Trong ví dụ gắn đồng hồ đo nhiệt độ ở Bước 2 của quy trình 3 bước (khoảng <em>1&ndash;3</em>, <em>4&ndash;6</em>, <em>7&ndash;9</em> với số đếm 6, 3, 2), bộ 3 thành phần cấu tạo nên Bảng Tần Suất đơn giản là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ft01-2', 'Incorrect. Mean, standard deviation, and Cpk are summary capability statistics calculated from raw data, not the three structural columns of a simple tally frequency table.', 'Chưa chính xác. Trung bình, độ lệch chuẩn và Cpk là các tham số năng lực tính sau từ dữ liệu thô, không phải 3 cột cấu tạo nên bảng tần suất đơn giản.')">A. Cột giá trị trung bình từng ca, cột độ lệch chuẩn ngắn hạn và cột chỉ số năng lực quy trình Cpk được tính sẵn ở cuối bảng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ft01-2', 'Incorrect. LSL, Target, and USL are customer specification thresholds overlaid later on histograms; a basic frequency table focuses on intervals, tallies, and counts.', 'Chưa chính xác. LSL, Target và USL là giới hạn dung sai khách hàng đặt chồng lên Histogram sau này, không phải 3 thành phần lõi của bảng tần suất đơn giản.')">B. Cột giới hạn dung sai dưới LSL, cột giá trị mục tiêu Target và cột giới hạn dung sai trên USL do khách hàng ký duyệt trước</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ft01-2', 'Incorrect. Sampling timestamps, operator names, and equipment serial numbers are traceability metadata, not the core quantitative frequency structure.', 'Chưa chính xác. Thời điểm lấy mẫu, tên công nhân và mã thiết bị chỉ là siêu dữ liệu truy xuất nguồn gốc, không phải 3 thành phần định lượng cốt lõi của bảng.')">C. Cột thời điểm lấy mẫu từng giờ, cột họ tên công nhân vận hành và cột mã số thiết bị đo để lập biên bản xử phạt nhân sự</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ft01-2', 'Correct! Dr. Harry explicitly builds the Simple Frequency Table from three elements: labeled Min-Max intervals (Temperature), a hash/tick mark box for field tallying, and a frequency counter (f).', 'Chính xác! Tiến sĩ Harry xây dựng bảng tần suất đơn giản từ đúng 3 yếu tố: khoảng Min-Max gắn nhãn biến (Nhiệt độ), ô đánh dấu gạch kiểm (Tally Box) và ô bộ đếm tần suất f.')">D. Các khoảng rời rạc Min&ndash;Max gắn nhãn biến đo, ô đánh dấu gạch kiểm (Hash/Tick Marks) và ô bộ đếm tổng tần suất xuất hiện (f)</button>
+      </div>
+      <div id="fb-ft01-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính Toán Tần Suất Tương Đối &amp; Tần Suất Tích Lũy (N = 80)</span>
+      <div class="quiz-question">Câu 3: Một bảng tần suất đo nhiệt độ lò ở Bước 2 cho tổng <strong>N = 80 mẻ</strong> gồm 4 khoảng: <em>160&ndash;169&deg;C</em> (f = 12), <em>170&ndash;179&deg;C</em> (f = 36), <em>180&ndash;189&deg;C</em> (f = 24) và <em>190&ndash;199&deg;C</em> (f = 8). Tần suất tương đối của khoảng <em>170&ndash;179&deg;C</em> và tần suất phần trăm tích lũy của tất cả các mẻ đạt dưới <em>190&deg;C</em> lần lượt là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ft01-3', 'Correct! Relative frequency of 170-179 C is 36 / 80 = 45.0%. Cumulative count under 190 C is 12 + 36 + 24 = 72 batches, giving 72 / 80 = 90.0%.', 'Chính xác! Tần suất tương đối của khoảng 170-179 C là 36 / 80 = 45,0%. Tổng tích lũy dưới 190 C là 12 + 36 + 24 = 72 mẻ, tương ứng 72 / 80 = 90,0%.')">A. Tần suất tương đối khoảng 170&ndash;179&deg;C bằng 45,0% (36/80) và tỷ lệ tích lũy các mẻ dưới 190&deg;C bằng 90,0% (72/80)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ft01-3', 'Incorrect. Trap: Reading raw counts 36 and 72 directly as 36.0% and 72.0% forgets to divide by the sample size N = 80.', 'Chưa chính xác. Bẫy mẫu số 100: lấy trực tiếp số đếm thô 36 và 72 làm 36,0% và 72,0% mà quên chia cho tổng cỡ mẫu N = 80.')">B. Tần suất tương đối khoảng 170&ndash;179&deg;C bằng 36,0% (đọc theo f) và tỷ lệ tích lũy các mẻ dưới 190&deg;C bằng 72,0% (12+36+24)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ft01-3', 'Incorrect. Trap: 60.0% = (12 + 36) / 80 stops at 179 C and omits the 24 batches in the 180-189 C interval that are also below 190 C.', 'Chưa chính xác. Bẫy cộng thiếu lớp: 60,0% = (12 + 36)/80 mới tính đến 179 C, bỏ sót mất 24 mẻ thuộc khoảng 180-189 C cũng nhỏ hơn 190 C.')">C. Tần suất tương đối khoảng 170&ndash;179&deg;C bằng 45,0% (36/80) và tỷ lệ tích lũy các mẻ dưới 190&deg;C bằng 60,0% (48/80)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ft01-3', 'Incorrect. Trap: 30.0% = 24 / 80 belongs to the adjacent 180-189 C interval rather than the requested 170-179 C interval (36 / 80 = 45.0%).', 'Chưa chính xác. Bẫy đọc nhầm hàng liền kề: 30,0% = 24/80 là tỷ trọng của khoảng 180-189 C chứ không phải của khoảng 170-179 C (45,0%).')">D. Tần suất tương đối khoảng 170&ndash;179&deg;C bằng 30,0% (24/80) và tỷ lệ tích lũy các mẻ dưới 190&deg;C bằng 90,0% (72/80)</button>
+      </div>
+      <div id="fb-ft01-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính Số Khoảng Lớp (k) &amp; Bề Rộng Lớp (w) Theo Quy Tắc Căn Bậc Hai</span>
+      <div class="quiz-question">Câu 4: Một tập dữ liệu thời gian chu kỳ gồm <strong>N = 64 quan sát</strong> có giá trị nhỏ nhất <strong>Min = 14,0 phút</strong> và lớn nhất <strong>Max = 54,0 phút</strong>. Áp dụng Quy tắc Căn bậc hai (<em>k = &radic;N</em>) và công thức bề rộng khoảng lớp <em>w = (Max &minus; Min) / k</em>, số khoảng lớp <em>k</em> và bề rộng <em>w</em> chuẩn là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ft01-4', 'Incorrect. Trap: Dividing Max = 54.0 by 8 (= 6.75) forgets to subtract Min = 14.0 first to obtain the true Range (54.0 - 14.0 = 40.0).', 'Chưa chính xác. Bẫy quên trừ Min: lấy thẳng Max = 54,0 chia 8 ra 6,75 phút là sai vì công thức phải chia Biên độ Range = Max - Min = 40,0 phút.')">A. Số khoảng lớp chuẩn k = 8 khoảng và bề rộng mỗi khoảng w = 6,75 phút (do lấy giá trị Max = 54,0 chia trực tiếp cho 8)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ft01-4', 'Incorrect. Trap: Using k = 4 halves sqrt(64) = 8 and over-smooths the distribution into overly wide 10-minute intervals.', 'Chưa chính xác. Bẫy chia quá thô: căn bậc hai của 64 bằng 8 chứ không phải 4; chia 4 khoảng rộng 10 phút sẽ làm mất độ phân giải phân bố.')">B. Số khoảng lớp chuẩn k = 4 khoảng và bề rộng mỗi khoảng w = 10,0 phút (do lấy biên độ 40,0 phút chia cho 4 nhóm lớn)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ft01-4', 'Correct! By the Square-Root Rule, k = sqrt(64) = 8 classes. Range = 54.0 - 14.0 = 40.0 minutes, so equal class width w = 40.0 / 8 = 5.0 minutes per class.', 'Chính xác! Theo Quy tắc Căn bậc hai, k = căn bậc hai của 64 = 8 khoảng. Biên độ Range = 54,0 - 14,0 = 40,0 phút, suy ra bề rộng w = 40,0 / 8 = 5,0 phút/khoảng.')">C. Số khoảng lớp chuẩn k = 8 khoảng và bề rộng mỗi khoảng w = 5,0 phút (tính từ biên độ Range = 54,0 &minus; 14,0 = 40,0 phút chia 8)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ft01-4', 'Incorrect. Trap: Picking k = 10 arbitrarily ignores sqrt(64) = 8, creating 4.0-minute intervals instead of the Square-Root Rule result.', 'Chưa chính xác. Chọn cảm tính k = 10 khoảng cho tròn số đã làm sai yêu cầu áp dụng Quy tắc Căn bậc hai (căn 64 = 8, cho bề rộng 5,0 phút).')">D. Số khoảng lớp chuẩn k = 10 khoảng và bề rộng mỗi khoảng w = 4,0 phút (do chọn tròn 10 nhóm rồi lấy biên độ 40,0 chia 10)</button>
+      </div>
+      <div id="fb-ft01-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Quy Đổi Tần Suất Vùng Quá Nhiệt Sang Thiệt Hại P&amp;L (COPQ)</span>
+      <div class="quiz-question">Câu 5: Tại lò nhiệt luyện Bước 2, bảng tần suất hàng tuần (<strong>N = 200 mẻ</strong>) ghi nhận: vùng <em>1&ndash;3</em> đạt 110 mẻ, vùng <em>4&ndash;6</em> đạt 60 mẻ, và vùng quá nhiệt <em>7&ndash;9</em> có <strong>30 mẻ</strong> bị hủy phế phẩm với đơn giá <strong>45 USD/mẻ</strong>. Tỷ trọng rơi vào vùng <em>7&ndash;9</em> và tổng thiệt hại COPQ quy năm (50 tuần vận hành/năm) là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ft01-5', 'Incorrect. Trap: Multiplying weekly loss (USD 1,350) by 12 instead of 50 treats weekly data as monthly data (USD 1,350 * 12 = USD 16,200), understating annual COPQ by over 4x.', 'Chưa chính xác. Bẫy đơn vị thời gian: lấy thiệt hại 1 tuần (1.350 USD) nhân 12 tháng ra 16.200 USD là sai nghiêm trọng; phải nhân với 50 tuần/năm.')">A. Tỷ trọng vùng quá nhiệt bằng 15,0% và thiệt hại COPQ quy năm bằng 16.200 USD (lấy thiệt hại tuần 1.350 USD nhân 12 kỳ)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ft01-5', 'Correct! Relative frequency is 30 / 200 = 15.0%. Weekly scrap COPQ = 30 * USD 45 = USD 1,350/week; across 50 operating weeks, annual COPQ = USD 1,350 * 50 = USD 67,500/year.', 'Chính xác! Tỷ trọng vùng 7-9 là 30 / 200 = 15,0%. Thiệt hại mỗi tuần = 30 x 45 = 1.350 USD/tuần; nhân 50 tuần vận hành/năm cho tổng COPQ = 67.500 USD/năm.')">B. Tỷ trọng vùng quá nhiệt bằng 15,0% và thiệt hại COPQ quy năm bằng 67.500 USD (30 mẻ &times; 45 USD/mẻ &times; 50 tuần vận hành)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ft01-5', 'Incorrect. Trap: Reporting 30.0% mistakes the raw frequency count (30) for a percentage, forgetting to divide by total N = 200 (30 / 200 = 15.0%).', 'Chưa chính xác. Bẫy mẫu số: số đếm là 30 mẻ trên tổng N = 200 mẻ nên tỷ lệ tương đối là 30/200 = 15,0%, không thể đọc thành 30,0%.')">C. Tỷ trọng vùng quá nhiệt bằng 30,0% và thiệt hại COPQ quy năm bằng 67.500 USD (30 mẻ &times; 45 USD/mẻ &times; 50 tuần vận hành)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ft01-5', 'Incorrect. Trap: Multiplying 60 batches from the conforming 4-6 interval (USD 135,000) instead of 30 batches from the 7-9 scrap interval doubles the true COPQ.', 'Chưa chính xác. Bẫy lấy nhầm dòng: 135.000 USD tính trên 60 mẻ của vùng 4-6 (vùng đạt chuẩn) thay vì 30 mẻ của vùng quá nhiệt 7-9.')">D. Tỷ trọng vùng quá nhiệt bằng 15,0% và thiệt hại COPQ quy năm bằng 135.000 USD (60 mẻ &times; 45 USD/mẻ &times; 50 tuần vận hành)</button>
+      </div>
+      <div id="fb-ft01-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Kiểm Toán Lỗi Chồng Lấn Biên Khoảng Lớp Tại Hiện Trường</span>
+      <div class="quiz-question">Câu 6: Khi kiểm toán bảng kiểm tần suất đo độ dày lớp mạ tại phân xưởng, Black Belt phát hiện các khoảng lớp được in là <em>10&ndash;20 &mu;m</em>, <em>20&ndash;30 &mu;m</em>, <em>30&ndash;40 &mu;m</em>. Quản đốc giải thích &ldquo;gặp đúng 20 &mu;m thì công nhân tự chia đều sang hai ô nên không sao&rdquo;. Phản hồi chuẩn mực của Master Black Belt là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ft01-6', 'Incorrect. Leaving overlapping boundaries invites inconsistent operator judgment across shifts, corrupting measurement system repeatability and biasing bin counts.', 'Chưa chính xác. Để biên trùng nhau và phó mặc công nhân chia cảm tính sẽ phá vỡ tính nhất quán giữa các ca làm việc và làm méo mật độ biên.')">A. Chấp nhận giữ nguyên biểu mẫu hiện tại vì sai số tại đúng các điểm biên 20 &mu;m và 30 &mu;m sẽ tự triệt tiêu khi cỡ mẫu đủ lớn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ft01-6', 'Incorrect. Instructing operators to discard boundary observations deletes real process data and artificially creates gaps around 20 and 30 microns.', 'Chưa chính xác. Loại bỏ các sản phẩm đo trúng mốc 20 hay 30 &mu;m là hành vi xóa dữ liệu thật, tạo lỗ hổng giả tạo trong phân bố quy trình.')">B. Yêu cầu công nhân bỏ qua không ghi nhận các chi tiết đo trúng đúng 20 &mu;m hoặc 30 &mu;m để bảng tần suất tránh bị tranh cãi</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ft01-6', 'Incorrect. Tallying a single part into both adjacent bins double-counts measurements, inflating N and distorting every relative frequency percentage.', 'Chưa chính xác. Đánh dấu một sản phẩm vào cả hai ô kề nhau sẽ đếm trùng dữ liệu, làm phình tổng N và sai lệch toàn bộ tỷ lệ phần trăm.')">C. Ban hành hướng dẫn thống nhất rằng hễ gặp giá trị 20 &mu;m thì đánh dấu tích vào cả hai ô kề nhau để bảo đảm không bỏ sót</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ft01-6', 'Correct! Frequency intervals must be strictly mutually exclusive. Redesign boundaries to 10.0-19.9, 20.0-29.9, 30.0-39.9 (matching gage resolution) or half-open [10, 20), [20, 30) so every value has exactly one bin.', 'Chính xác! Các khoảng tần suất bắt buộc phải loại trừ lẫn nhau tuyệt đối. Phải thiết kế lại biên khớp độ phân giải thước đo như 10,0-19,9 và 20,0-29,9 hoặc nửa mở [10, 20), [20, 30).')">D. Sửa ngay biểu mẫu thành khoảng loại trừ tuyệt đối theo độ phân giải thước đo như [10, 20), [20, 30) hoặc 10,0&ndash;19,9 và 20,0&ndash;29,9</button>
+      </div>
+      <div id="fb-ft01-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Đánh Đổi Mất Dữ Liệu Thô Khi Chỉ Lưu Dấu Gạch Kiểm (Tally Marks)</span>
+      <div class="quiz-question">Câu 7: Đội dự án vừa hoàn tất 2 tuần lấy mẫu bằng bảng tần suất giấy gồm 3 khoảng (<em>1&ndash;3</em>, <em>4&ndash;6</em>, <em>7&ndash;9</em>) chỉ đánh dấu gạch <em>Tally</em> mà không ghi lại số đo gốc từng sản phẩm. Nay đội muốn dùng bộ dữ liệu đó để vẽ <em>Control Chart</em> phát hiện trôi quy trình theo ca và tính chính xác <em>Cpk</em>. Black Belt kết luận thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ft01-7', 'Correct! Tallying directly into 3 coarse buckets permanently strips both exact numeric precision (needed for accurate sigma/Cpk) and time-order sequence (needed for Control Charts); raw time-stamped measurements must be collected.', 'Chính xác! Chỉ đánh dấu tích vào 3 nhóm thô làm mất vĩnh viễn cả độ chính xác số đo gốc (để tính sigma/Cpk) lẫn thứ tự thời gian (để vẽ Control Chart); bắt buộc thu thập lại dữ liệu thô có gắn mốc thời gian.')">A. Không thể dùng để vẽ Control Chart hay tính Cpk chính xác vì việc chỉ đánh dấu tích đã làm mất thứ tự thời gian và độ chi tiết số đo gốc</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ft01-7', 'Incorrect. Assuming all tallied items equal bin midpoints on just 3 wide buckets introduces severe grouping error in standard deviation and cannot restore missing time order.', 'Chưa chính xác. Gán mọi dấu tích bằng điểm giữa của chỉ 3 khoảng thô gây sai số gộp cực lớn cho độ lệch chuẩn và không bao giờ khôi phục lại được thứ tự thời gian.')">B. Hoàn toàn tính được Cpk chính xác bằng cách gán mọi dấu tích bằng điểm giữa mỗi khoảng rồi sắp ngẫu nhiên thành chuỗi thời gian</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ft01-7', 'Incorrect. Rotating a frequency table 90 degrees produces a static Bar Chart of aggregated counts, not a time-series Control Chart with rational subgroups.', 'Chưa chính xác. Xoay bảng tần suất 90 độ chỉ tạo ra biểu đồ cột tổng hợp tĩnh chứ không thể tạo ra biểu đồ kiểm soát SPC theo trình tự các phân nhóm hợp lý.')">C. Chỉ cần xoay bảng tần suất 90 độ sang ngang trong Excel là hệ thống sẽ tự động chuyển đổi bộ dấu tích thành biểu đồ kiểm soát SPC</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ft01-7', 'Incorrect. Multiplying sample counts by 10 does not create new measurement precision or restore time-ordered variation; it fabricates fake sample size.', 'Chưa chính xác. Nhân quy mô dấu tích lên 10 lần không hề phục hồi thông tin đã mất mà còn là hành vi thổi phồng cỡ mẫu giả mạo trong thống kê.')">D. Chỉ cần nhân các con số đếm tần suất lên 10 lần để đạt đủ cỡ mẫu tiêu chuẩn rồi nhập trực tiếp vào Minitab để xuất báo cáo Cpk</button>
+      </div>
+      <div id="fb-ft01-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Phát Hiện Thủ Thuật Gộp Khoảng Không Đều Làm Méo Báo Cáo Điều Hành</span>
+      <div class="quiz-question">Câu 8: Trong cuộc họp rà soát pha Measure, trưởng phòng giao vận trình bày biểu đồ cột từ bảng tần suất thời gian giao hàng gồm 4 nhóm: <em>0&ndash;2 giờ</em> (30 đơn), <em>2&ndash;4 giờ</em> (45 đơn), <em>4&ndash;6 giờ</em> (25 đơn) và <em>6&ndash;24 giờ</em> (50 đơn), rồi kết luận &ldquo;tốc độ giao đang tập trung mạnh nhất ở cột 6&ndash;24 giờ&rdquo;. Master Black Belt bóc tách lỗ hổng kỹ thuật nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ft01-8', 'Incorrect. Converting counts to a 3-D Pie Chart preserves the exact same distorted unequal interval design and makes comparing proportions even harder.', 'Chưa chính xác. Chuyển sang biểu đồ tròn 3D vẫn giữ nguyên sai lầm chia khoảng không đều và còn khiến việc so sánh tỷ trọng kém chính xác hơn.')">A. Biểu đồ cột không sai về cách chia nhóm nhưng nên chuyển thành biểu đồ tròn 3D để ban giám đốc nhìn trực quan hơn về 4 nhóm đơn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ft01-8', 'Incorrect. Deleting the 50 late orders in 6-24 hours conceals the worst customer pain points (33.3% of all deliveries) and invalidates the analysis.', 'Chưa chính xác. Cắt bỏ 50 đơn hàng giao trễ 6-24 giờ là che giấu đúng 33,3% trải nghiệm tồi tệ nhất của khách hàng, làm vô hiệu hóa cuộc phân tích.')">B. Nên loại bỏ toàn bộ 50 đơn ở nhóm 6&ndash;24 giờ như dữ liệu ngoại lai để ba cột đầu tiên phản ánh đúng năng lực giao hàng tiêu chuẩn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ft01-8', 'Correct! The first three bins are 2 hours wide while the fourth bin is 18 hours wide (9x wider!), artificially inflating bar height and violating equal class width; re-bin uniformly (e.g., 2-hour or 3-hour intervals) to see true density.', 'Chính xác! Ba khoảng đầu chỉ rộng 2 giờ trong khi khoảng cuối rộng tới 18 giờ (gấp 9 lần), tạo ra cột giả cao vọt vi phạm quy tắc bề rộng lớp đồng đều; cần chia lại khoảng đồng đều để thấy mật độ thật.')">C. Vi phạm quy tắc bề rộng lớp đồng đều: khoảng cuối rộng 18 giờ (gấp 9 lần 3 khoảng đầu) tạo cột cao giả; phải chia lại khoảng đều nhau</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ft01-8', 'Incorrect. Re-sorting numerical time intervals by descending frequency destroys the natural continuous time scale (creating a misleading Pareto of time buckets).', 'Chưa chính xác. Đảo thứ tự các khoảng thời gian theo chiều giảm dần sẽ phá vỡ trục liên tục tự nhiên của thời gian giao hàng, không khắc phục được lỗi độ rộng lớp.')">D. Chỉ cần sắp xếp lại thứ tự bốn cột theo chiều giảm dần từ cao xuống thấp để biến bảng tần suất thành biểu đồ Pareto chuẩn mực</button>
+      </div>
+      <div id="fb-ft01-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Nguyên Lý Cốt Lõi Về Bảng Tần Suất</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem chuẩn định nghĩa Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Bảng Tần Suất (Frequency Table) là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Là bảng tổ chức tập quan sát vào các khoảng rời rạc Min&ndash;Max (hoặc hạng mục), đếm số lần xuất hiện (tần suất f) trong mỗi khoảng để phơi bày cấu trúc phân bố của quy trình.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Phép xoay 90&deg; của Dr. Harry chứng minh điều gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Khi xoay ngang bảng tần suất 90 độ, các hộp đếm tần suất (6, 3, 2) lập tức trở thành chiều cao cột trên trục f, chứng minh bảng tần suất là gốc rễ của Bar Chart, Histogram và Pie Chart.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Quy tắc Căn bậc hai xác định số khoảng lớp k?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Số khoảng lớp đề xuất k &approx; &radic;N và bề rộng lớp w = (Max &minus; Min) / k, bảo đảm đủ độ chi tiết để thấy hình dáng phân bố mà không bị răng lược nhiễu loạn.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Hai luật sắt khi đặt biên khoảng Min&ndash;Max?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Mutually Exclusive (Loại trừ lẫn nhau &mdash; không trùng ranh giới như 1&ndash;3 và 3&ndash;6) và Collectively Exhaustive (Bao phủ trọn vẹn từ Min đến Max, tổng &Sigma;f<sub>i</sub> = N).</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Bẫy mất thông tin khi chỉ đánh dấu Tally?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Chỉ gạch dấu tích vào nhóm thô sẽ xóa mất giá trị đo chính xác và thứ tự thời gian, không thể tính Cpk chuẩn hay vẽ Control Chart; luôn ưu tiên lưu dữ liệu thô trước khi gom nhóm.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 hành động chuẩn hóa bảng tần suất hiện trường và kết nối trực tiếp với dòng tiền COPQ</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1: Kiểm Toán Ranh Giới Toàn Bộ Biểu Mẫu Checksheet Đang Dùng Tại Xưởng:</strong> Rà soát mọi bảng kiểm định lượng để xóa bỏ các khoảng chồng biên (như 10&ndash;20 và 20&ndash;30), đồng nhất độ rộng lớp <em>w</em> và ghi rõ tên CTQ cùng đơn vị đo lường.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2: Tách Luồng Lưu Trữ Dữ Liệu Thô &amp; Tự Động Hóa Bảng Tần Suất Bằng Excel:</strong> Thay vì chỉ gạch dấu tích trên giấy, thiết lập sheet nhập số đo thô có mốc thời gian và dùng công thức <code>=COUNTIFS</code> / <code>=FREQUENCY</code> tự động cập nhật bảng tần suất và biểu đồ cột.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3: Đính Kèm Cột Tỷ Trọng Tương Đối (%) &amp; Chi Phí Vùng Đuôi Cho Báo Cáo Tuần:</strong> Thay báo cáo &ldquo;chỉ có số trung bình&rdquo; bằng bảng tần suất kèm tỷ lệ vượt ngưỡng và quy đổi USD thiệt hại năm để trình Champion duyệt dự án ngay trong cuộc họp giao ban.</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

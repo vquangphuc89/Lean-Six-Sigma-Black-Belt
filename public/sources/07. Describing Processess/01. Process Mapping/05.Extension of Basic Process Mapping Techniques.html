@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 05: Mở Rộng Các Kỹ Thuật Lập Bản Đồ Quy Trình Cơ Bản — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 940px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.94rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 14px 16px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 18px 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+  }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.08rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.92rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) {
+    background: #f1f5f9;
+    border-color: var(--emerald);
+    color: var(--wood-dark);
+  }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard {
+    height: 220px;
+    perspective: 1000px;
+    cursor: pointer;
+  }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.12rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.94rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Six Sigma Describing Processes &bull; Process Mapping &bull; Lesson 05</div>
+    <h1 class="hero-title">BÀI 05: MỞ RỘNG CÁC KỸ THUẬT LẬP BẢN ĐỒ QUY TRÌNH CƠ BẢN</h1>
+    <div class="hero-title-en">05. Extension of Basic Process Mapping Techniques</div>
+    <p class="hero-desc">Nâng tầm năng lực kiến trúc quy trình qua 4 hình thái bản đồ mở rộng của Tiến sĩ Mikel J. Harry: Ma trận Giai đoạn &ndash; Tác nhân, Bản đồ Tích hợp Phần mềm (Development &ndash; Deployment), Bản đồ Tường cỡ lớn 7&times;5 feet cho vòng đời sản phẩm và Bộ 7 ký hiệu Kỹ thuật Công nghiệp mã màu Giá trị Gia tăng (Green Circle Operation vs. Handle &ndash; Decide &ndash; NVA).</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 &bull; TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Bốn Hình Thái Bản Đồ Quy Trình Mở Rộng</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Hình Thái 1 &mdash; Ma Trận Phase-by-Actor Tối Giản:</strong> Đặt <strong>Giai đoạn (Phases) trên các cột</strong> và <strong>Tác nhân (Actors) trên các hàng</strong> với các khối công việc nhỏ và mũi tên dẫn luồng &mdash; công cụ truyền thông lý tưởng để lãnh đạo nắm toàn cục trên đúng một trang giấy.</li>
+        <li><strong>Hình Thái 2 &mdash; Bản Đồ Kiến Trúc Web &amp; Tích Hợp Hệ Thống:</strong> Phân tách rõ vùng <strong>Development (Phát triển)</strong> với vùng <strong>Deployment (Triển khai)</strong> bằng ký hiệu chuẩn cho dữ liệu, cấu trúc tài liệu, chuyển đổi XML/Script và bộ định tuyến (Router), giúp đội Six Sigma chẩn đoán chính xác điểm nghẽn chuyển giao IT.</li>
+        <li><strong>Hình Thái 3 &mdash; Bản Đồ Tường / Ô Công Việc Cỡ Lớn (~7 ft &times; 5 ft):</strong> Phủ trọn vòng đời phát triển sản phẩm qua 4 phân vùng lớn (<em>Concept Generation &rarr; Product Planning &rarr; Detailed Design &rarr; Pre-production &amp; Launch</em>) với đầy đủ ký hiệu ANSI (Oval, Rectangle, Diamond, Multi-Document DOC 1/2/3, Database và Off-Page Connector).</li>
+        <li><strong>Hình Thái 4 &mdash; Bộ 7 Ký Hiệu Kỹ Thuật Công Nghiệp Mã Màu Giá Trị:</strong> Mở rộng từ 5 ký hiệu cổ điển thành <strong>7 ký hiệu</strong>: tô nổi <strong>Vòng tròn màu xanh lá là Operation tạo giá trị</strong> (<em>cưa, cắt, sơn, hàn</em>), đồng thời tách riêng hai nhóm lãng phí/phân nhánh tinh vi hơn là <strong>Handle (Cầm nắm/gá lắp phụ trợ)</strong> và <strong>Decide (Ra quyết định)</strong> bên cạnh Transport, Inspect, Delay, Store.</li>
+        <li><strong>Nguyên Tắc Vàng &ldquo;Đúng Bản Đồ Cho Đúng Bài Toán&rdquo;:</strong> Bản đồ phức tạp không tự động tốt hơn bản đồ đơn giản. Giá trị P&amp;L chỉ sinh ra khi Black Belt chọn đúng độ phân giải, gán mã màu VA/BVA/NVA và chuyển hóa ngay điểm đỏ trên bản đồ thành hành động cắt giảm chi phí.</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight)</div>
+      <p class="pro-tip-desc">Hãy cảnh giác với <strong>&ldquo;Hội chứng Giấy dán tường&rdquo; (Wallpaper Syndrome)</strong>! Nhiều đội dự án tốn 5 tuần vẽ một bản đồ tường 7&times;5 feet cực kỳ hoành tráng treo đầy phòng họp, nhưng rồi không ai gắn nhãn màu Xanh (VA) &ndash; Đỏ (NVA), không tách riêng thời gian <code>Handle</code> (gá kẹp phôi) khỏi thời gian cắt thật, và cũng chẳng đếm nổi bao nhiêu sự cố rollback ở ranh giới Development &ndash; Deployment. Bản đồ chỉ sống khi bạn dùng nó để cắt bỏ lãng phí!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">Ba Cấp Độ Nâng Tầm Từ Bản Đồ Cơ Bản Sang Bản Đồ Chẩn Đoán MBB</h3>
+    <div class="grid-3">
+      <div class="trait-card">
+        <span class="trait-badge">EXT 1 &bull; COLOR-CODED VA</span>
+        <h4 class="trait-title">Mã Màu Xanh &ndash; Vàng &ndash; Đỏ</h4>
+        <p class="trait-desc">Tô Vòng tròn Xanh lá cho bước biến đổi thực sự (cưa, cắt, sơn, hàn), Vàng cho BVA bắt buộc và Đỏ cho 6 nhóm NVA để C-Suite đọc ra điểm nghẽn trong 10 giây.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">EXT 2 &bull; HANDLE SEPARATION</span>
+        <h4 class="trait-title">Tách Riêng Thao Tác Handle</h4>
+        <p class="trait-desc">Bóc tách thời gian gá kẹp, tháo lắp, lật phôi (Handle) ra khỏi Operation giúp phơi bày dư địa tối ưu SMED và đồ gá kẹp nhanh ngay tại trạm máy.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">EXT 3 &bull; TIERED CONNECTORS</span>
+        <h4 class="trait-title">Phân Tầng Với Off-Page Connector</h4>
+        <p class="trait-desc">Chia bản đồ tường 7&times;5 ft phức hợp thành 1 trang tổng quan cấp 1 nối tới các trang chi tiết bằng ký hiệu Off-Page Connector đánh mã minh bạch.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: CORE FRAMEWORKS, INLINE SVG, COMPARISON MATRIX & TOOL RECIPE -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; BỐN HÌNH THÁI BẢN ĐỒ MỞ RỘNG &amp; BỘ 7 KÝ HIỆU MÃ MÀU GIÁ TRỊ</span>
+    <h2 class="section-heading">Bản Đồ Hệ Sinh Thái 4 Hình Thái &amp; Chuẩn Ký Hiệu Mở Rộng SSMI</h2>
+    <div class="section-subheading">Extended Process Mapping Portfolio (Phase-Actor, Web/IT, 7x5 ft Product Lifecycle &amp; 7-Symbol IE Value Map)</div>
+
+    <p>Sơ đồ dưới đây hệ thống hóa trọn vẹn <strong>4 hình thái bản đồ mở rộng</strong> cùng <strong>7 ký hiệu Kỹ thuật Công nghiệp mã màu</strong> mà Tiến sĩ Mikel J. Harry trình bày trên Slide 5, giúp Black Belt chọn chuẩn công cụ cho từng bối cảnh sản xuất, R&amp;D và công nghệ thông tin:</p>
+
+    <!-- CUSTOM INLINE SVG: 4 EXTENDED PROCESS MAP ARCHETYPES + 7 COLOR-CODED IE SYMBOLS -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        4 Hình Thái Bản Đồ Mở Rộng &amp; Bộ 7 Ký Hiệu Kỹ Thuật Công Nghiệp Chuẩn SSMI (Dr. Mikel J. Harry)
+      </div>
+      <svg viewBox="0 0 980 460" width="100%" style="min-width:760px; display:block; margin:0 auto;" role="img" aria-label="Four Extended Process Map Archetypes and Seven Color-Coded IE Symbols">
+        <defs>
+          <marker id="arrX" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#6ee7b7"/>
+          </marker>
+          <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+          </marker>
+        </defs>
+
+        <!-- QUADRANT 1 (Top-Left): Phase-by-Actor Matrix -->
+        <rect x="16" y="12" width="466" height="148" rx="9" fill="#022c22" stroke="#34d399" stroke-width="1.3"/>
+        <text x="32" y="34" fill="#fef08a" font-size="10.8" font-weight="800">1. PHASE-BY-ACTOR MATRIX (PHASES ON COLUMNS &bull; ACTORS ON ROWS)</text>
+        <!-- Mini Grid -->
+        <rect x="32" y="46" width="434" height="22" fill="#082f49" stroke="#34d399" stroke-width="0.9"/>
+        <text x="80" y="61" fill="#a7f3d0" font-size="9" font-weight="700" text-anchor="middle">ACTORS \ PHASES</text>
+        <text x="192" y="61" fill="#fef08a" font-size="9" font-weight="700" text-anchor="middle">Phase 1: Init</text>
+        <text x="304" y="61" fill="#fef08a" font-size="9" font-weight="700" text-anchor="middle">Phase 2: Build</text>
+        <text x="414" y="61" fill="#fef08a" font-size="9" font-weight="700" text-anchor="middle">Phase 3: Launch</text>
+        <!-- Actor rows -->
+        <rect x="32" y="68" width="434" height="40" fill="#033529" stroke="#1b4332" stroke-width="0.8"/>
+        <text x="80" y="92" fill="#d1fae5" font-size="9.2" font-weight="700" text-anchor="middle">Actor A (Sales)</text>
+        <rect x="156" y="76" width="72" height="24" rx="4" fill="#10b981"/>
+        <text x="192" y="92" fill="#022c22" font-size="8.8" font-weight="800" text-anchor="middle">Scope Brief</text>
+        <rect x="378" y="76" width="72" height="24" rx="4" fill="#10b981"/>
+        <text x="414" y="92" fill="#022c22" font-size="8.8" font-weight="800" text-anchor="middle">Handover</text>
+
+        <rect x="32" y="108" width="434" height="40" fill="#022c22" stroke="#1b4332" stroke-width="0.8"/>
+        <text x="80" y="132" fill="#d1fae5" font-size="9.2" font-weight="700" text-anchor="middle">Actor B (Ops)</text>
+        <rect x="268" y="116" width="72" height="24" rx="4" fill="#2563eb"/>
+        <text x="304" y="132" fill="#ffffff" font-size="8.8" font-weight="800" text-anchor="middle">Execute</text>
+        <!-- Connecting Arrows -->
+        <polyline points="228,88 250,88 250,128 265,128" fill="none" stroke="#6ee7b7" stroke-width="1.8" marker-end="url(#arrX)"/>
+        <polyline points="340,128 360,128 360,88 375,88" fill="none" stroke="#6ee7b7" stroke-width="1.8" marker-end="url(#arrX)"/>
+
+        <!-- QUADRANT 2 (Top-Right): Web / Software Development & Deployment -->
+        <rect x="498" y="12" width="466" height="148" rx="9" fill="#022c22" stroke="#38bdf8" stroke-width="1.3"/>
+        <text x="514" y="34" fill="#bae6fd" font-size="10.8" font-weight="800">2. WEB / SYSTEM ARCHITECTURE MAP (DEVELOPMENT &rarr; DEPLOYMENT)</text>
+        <!-- Dev Zone -->
+        <rect x="514" y="46" width="434" height="44" rx="5" fill="#082f49" stroke="#38bdf8" stroke-dasharray="4,3" stroke-width="1"/>
+        <text x="524" y="61" fill="#7dd3fc" font-size="8.6" font-weight="800">DEVELOPMENT (CC Studio)</text>
+        <rect x="650" y="54" width="84" height="28" rx="4" fill="#065f46" stroke="#6ee7b7" stroke-width="1"/>
+        <text x="692" y="72" fill="#ecfdf5" font-size="8.6" font-weight="700" text-anchor="middle">Schema Mapper</text>
+        <line x1="734" y1="68" x2="770" y2="68" stroke="#6ee7b7" stroke-width="1.8" marker-end="url(#arrX)"/>
+        <rect x="774" y="54" width="110" height="28" rx="4" fill="#047857" stroke="#6ee7b7" stroke-width="1"/>
+        <text x="829" y="72" fill="#ffffff" font-size="8.6" font-weight="700" text-anchor="middle">Transform Package</text>
+
+        <!-- Deployment Zone -->
+        <rect x="514" y="100" width="434" height="48" rx="5" fill="#033529" stroke="#fbbf24" stroke-dasharray="4,3" stroke-width="1"/>
+        <text x="524" y="115" fill="#fef08a" font-size="8.6" font-weight="800">DEPLOYMENT (CC Server)</text>
+        <rect x="524" y="120" width="76" height="22" rx="3" fill="#1e3a8a" stroke="#93c5fd" stroke-width="1"/>
+        <text x="562" y="134" fill="#dbeafe" font-size="8.2" text-anchor="middle">HTTP/File/MQ</text>
+        <line x1="600" y1="131" x2="624" y2="131" stroke="#fbbf24" stroke-width="1.6" marker-end="url(#arrAmber)"/>
+        <rect x="628" y="116" width="96" height="28" rx="4" fill="#065f46" stroke="#fbbf24" stroke-width="1.1"/>
+        <text x="676" y="134" fill="#fef08a" font-size="8.4" font-weight="700" text-anchor="middle">XSLT / Converter</text>
+        <line x1="724" y1="131" x2="752" y2="131" stroke="#fbbf24" stroke-width="1.6" marker-end="url(#arrAmber)"/>
+        <rect x="756" y="116" width="84" height="28" rx="4" fill="#065f46" stroke="#6ee7b7" stroke-width="1.1"/>
+        <text x="798" y="134" fill="#ecfdf5" font-size="8.4" font-weight="700" text-anchor="middle">Secure Router</text>
+        <line x1="840" y1="131" x2="868" y2="131" stroke="#fbbf24" stroke-width="1.6" marker-end="url(#arrAmber)"/>
+        <rect x="872" y="116" width="66" height="28" rx="4" fill="#d97706" stroke="#fefce8" stroke-width="1.1"/>
+        <text x="905" y="134" fill="#ffffff" font-size="8.4" font-weight="800" text-anchor="middle">Web Out</text>
+        <line x1="829" y1="82" x2="829" y2="114" stroke="#fbbf24" stroke-width="1.8" marker-end="url(#arrAmber)"/>
+
+        <!-- MIDDLE BAND (3): 7 ft x 5 ft Wall / Work-Cell Product Development Map -->
+        <rect x="16" y="172" width="948" height="122" rx="9" fill="#082f49" stroke="#6ee7b7" stroke-width="1.4"/>
+        <text x="490" y="194" fill="#6ee7b7" font-size="11" font-weight="800" text-anchor="middle">
+          3. BẢN ĐỒ TƯỜNG VÒNG ĐỜI SẢN PHẨM (~7 FT &times; 5 FT WORK-CELL MAP &bull; ANSI SYMBOLS &amp; OFF-PAGE CONNECTORS)
+        </text>
+
+        <!-- 4 Lifecycle Zones -->
+        <rect x="32" y="206" width="212" height="76" rx="7" fill="#022c22" stroke="#10b981" stroke-width="1.2"/>
+        <text x="138" y="224" fill="#6ee7b7" font-size="9.6" font-weight="800" text-anchor="middle">ZONE 1: CONCEPT GENERATION</text>
+        <rect x="48" y="236" width="52" height="26" rx="11" fill="#10b981"/>
+        <text x="74" y="252" fill="#022c22" font-size="8.2" font-weight="900" text-anchor="middle">Oval</text>
+        <rect x="112" y="236" width="52" height="26" rx="3" fill="#2563eb"/>
+        <text x="138" y="252" fill="#fff" font-size="8.2" font-weight="700" text-anchor="middle">DOC 1</text>
+        <polygon points="204,234 226,249 204,264 182,249" fill="#f59e0b"/>
+        <text x="204" y="252" fill="#022c22" font-size="7.5" font-weight="900" text-anchor="middle">Gate</text>
+
+        <line x1="244" y1="249" x2="264" y2="249" stroke="#6ee7b7" stroke-width="2" marker-end="url(#arrX)"/>
+
+        <rect x="268" y="206" width="212" height="76" rx="7" fill="#022c22" stroke="#10b981" stroke-width="1.2"/>
+        <text x="374" y="224" fill="#6ee7b7" font-size="9.6" font-weight="800" text-anchor="middle">ZONE 2: PRODUCT PLANNING</text>
+        <rect x="284" y="236" width="56" height="26" rx="3" fill="#065f46" stroke="#6ee7b7"/>
+        <text x="312" y="252" fill="#ecfdf5" font-size="8.2" text-anchor="middle">Plan Spec</text>
+        <rect x="352" y="236" width="52" height="26" rx="3" fill="#2563eb"/>
+        <text x="378" y="252" fill="#fff" font-size="8.2" font-weight="700" text-anchor="middle">DOC 3</text>
+        <ellipse cx="442" cy="249" rx="22" ry="13" fill="#047857" stroke="#fef08a"/>
+        <text x="442" y="252" fill="#fef08a" font-size="7.8" font-weight="800" text-anchor="middle">DB</text>
+
+        <line x1="480" y1="249" x2="500" y2="249" stroke="#6ee7b7" stroke-width="2" marker-end="url(#arrX)"/>
+
+        <rect x="504" y="206" width="212" height="76" rx="7" fill="#022c22" stroke="#10b981" stroke-width="1.2"/>
+        <text x="610" y="224" fill="#6ee7b7" font-size="9.6" font-weight="800" text-anchor="middle">ZONE 3: DETAILED DESIGN</text>
+        <rect x="520" y="236" width="58" height="26" rx="3" fill="#065f46" stroke="#6ee7b7"/>
+        <text x="549" y="252" fill="#ecfdf5" font-size="8.2" text-anchor="middle">CAD / BOM</text>
+        <polygon points="614,234 636,249 614,264 592,249" fill="#f59e0b"/>
+        <text x="614" y="252" fill="#022c22" font-size="7.5" font-weight="900" text-anchor="middle">Rev</text>
+        <polygon points="656,236 694,236 694,255 675,266 656,255" fill="#d97706" stroke="#fef08a"/>
+        <text x="675" y="251" fill="#fff" font-size="7.8" font-weight="800" text-anchor="middle">P-2</text>
+
+        <line x1="716" y1="249" x2="736" y2="249" stroke="#6ee7b7" stroke-width="2" marker-end="url(#arrX)"/>
+
+        <rect x="740" y="206" width="208" height="76" rx="7" fill="#022c22" stroke="#fbbf24" stroke-width="1.4"/>
+        <text x="844" y="224" fill="#fef08a" font-size="9.5" font-weight="800" text-anchor="middle">ZONE 4: PRE-PROD &amp; LAUNCH</text>
+        <rect x="756" y="236" width="58" height="26" rx="3" fill="#2563eb"/>
+        <text x="785" y="252" fill="#fff" font-size="8.2" font-weight="700" text-anchor="middle">DOC 2</text>
+        <polygon points="846,234 868,249 846,264 824,249" fill="#f59e0b"/>
+        <text x="846" y="252" fill="#022c22" font-size="7.5" font-weight="900" text-anchor="middle">OK?</text>
+        <rect x="880" y="236" width="54" height="26" rx="11" fill="#10b981"/>
+        <text x="907" y="252" fill="#022c22" font-size="8.2" font-weight="900" text-anchor="middle">Launch</text>
+
+        <!-- BOTTOM BAND (4): 7 EXTENDED IE SYMBOLS (GREEN CIRCLE VA vs 6 EXTENDED NVA/SUPPORT) -->
+        <rect x="16" y="306" width="948" height="142" rx="9" fill="#022c22" stroke="#fbbf24" stroke-width="1.5"/>
+        <text x="490" y="328" fill="#fef08a" font-size="11" font-weight="800" text-anchor="middle">
+          4. BỘ 7 KÝ HIỆU KỸ THUẬT CÔNG NGHIỆP MỞ RỘNG &mdash; TÔ MÀU XANH LÁ CHO OPERATION TẠO GIÁ TRỊ (VA)
+        </text>
+
+        <!-- 1: Green Circle VA (Prominent) -->
+        <rect x="28" y="340" width="146" height="96" rx="7" fill="#065f46" stroke="#10b981" stroke-width="2.2"/>
+        <circle cx="101" cy="368" r="16" fill="#10b981" stroke="#ffffff" stroke-width="2"/>
+        <text x="101" y="401" fill="#6ee7b7" font-size="9.6" font-weight="900" text-anchor="middle">1. OPERATION (VA)</text>
+        <text x="101" y="416" fill="#ecfdf5" font-size="8.4" text-anchor="middle">Cưa, cắt, sơn, hàn</text>
+        <text x="101" y="429" fill="#fef08a" font-size="8" font-weight="800" text-anchor="middle">ADDS VALUE</text>
+
+        <!-- 2: Transport -->
+        <rect x="184" y="340" width="120" height="96" rx="7" fill="#033529" stroke="#f97316" stroke-width="1.2"/>
+        <polygon points="222,362 246,362 246,355 264,368 246,381 246,374 222,374" fill="#f97316" stroke="#fff" stroke-width="1.2"/>
+        <text x="244" y="402" fill="#fdba74" font-size="9.3" font-weight="800" text-anchor="middle">2. TRANSPORT</text>
+        <text x="244" y="418" fill="#cbd5e1" font-size="8.3" text-anchor="middle">Vận chuyển (NVA)</text>
+
+        <!-- 3: Inspect -->
+        <rect x="314" y="340" width="120" height="96" rx="7" fill="#033529" stroke="#3b82f6" stroke-width="1.2"/>
+        <rect x="360" y="354" width="28" height="28" rx="2" fill="#2563eb" stroke="#fff" stroke-width="1.4"/>
+        <text x="374" y="402" fill="#93c5fd" font-size="9.3" font-weight="800" text-anchor="middle">3. INSPECT</text>
+        <text x="374" y="418" fill="#cbd5e1" font-size="8.3" text-anchor="middle">Kiểm tra (BVA/NVA)</text>
+
+        <!-- 4: Delay -->
+        <rect x="444" y="340" width="120" height="96" rx="7" fill="#033529" stroke="#ef4444" stroke-width="1.2"/>
+        <path d="M 490 354 L 505 354 A 14 14 0 0 1 505 382 L 490 382 Z" fill="#dc2626" stroke="#fff" stroke-width="1.4"/>
+        <text x="504" y="402" fill="#fca5a5" font-size="9.3" font-weight="800" text-anchor="middle">4. DELAY</text>
+        <text x="504" y="418" fill="#cbd5e1" font-size="8.3" text-anchor="middle">Chờ đợi (Pure NVA)</text>
+
+        <!-- 5: Store -->
+        <rect x="574" y="340" width="120" height="96" rx="7" fill="#033529" stroke="#eab308" stroke-width="1.2"/>
+        <polygon points="618,355 650,355 634,383" fill="#ca8a04" stroke="#fff" stroke-width="1.4"/>
+        <text x="634" y="402" fill="#fde047" font-size="9.3" font-weight="800" text-anchor="middle">5. STORE</text>
+        <text x="634" y="418" fill="#cbd5e1" font-size="8.3" text-anchor="middle">Lưu trữ (NVA)</text>
+
+        <!-- 6: Handle (NEW EXTENDED) -->
+        <rect x="704" y="340" width="120" height="96" rx="7" fill="#082f49" stroke="#f43f5e" stroke-width="1.6"/>
+        <circle cx="764" cy="368" r="14" fill="none" stroke="#fb7185" stroke-width="2.2" stroke-dasharray="4,2"/>
+        <text x="764" y="372" fill="#fda4af" font-size="10" font-weight="900" text-anchor="middle">H</text>
+        <text x="764" y="402" fill="#fda4af" font-size="9.3" font-weight="800" text-anchor="middle">6. HANDLE (MỚI)</text>
+        <text x="764" y="418" fill="#ffe4e6" font-size="8.2" text-anchor="middle">Gá kẹp, cầm nắm NVA</text>
+
+        <!-- 7: Decide (NEW EXTENDED) -->
+        <rect x="834" y="340" width="120" height="96" rx="7" fill="#082f49" stroke="#fbbf24" stroke-width="1.6"/>
+        <polygon points="894,352 912,368 894,384 876,368" fill="#f59e0b" stroke="#fff" stroke-width="1.4"/>
+        <text x="894" y="402" fill="#fef08a" font-size="9.3" font-weight="800" text-anchor="middle">7. DECIDE (MỚI)</text>
+        <text x="894" y="418" fill="#fef9c3" font-size="8.2" text-anchor="middle">Phân nhánh rẽ luồng</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Ma Trận Lựa Chọn Hình Thái Bản Đồ Quy Trình Mở Rộng Chuẩn Master Black Belt</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Hình Thái Bản Đồ Mở Rộng</th>
+            <th>Cấu Trúc &amp; Ký Hiệu Đặc Trưng</th>
+            <th>Bối Cảnh Áp Dụng Tối Ưu</th>
+            <th>Cảnh Báo Rủi Ro Cần Tránh</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. Phase-by-Actor Matrix</strong><br><em>Ma trận Giai đoạn &ndash; Tác nhân</em></td>
+            <td>Cột = Giai đoạn; Hàng = Tác nhân; các khối súc tích nối bằng mũi tên.</td>
+            <td>Báo cáo C-Suite 1 trang, căn chỉnh phạm vi dự án (Define) hoặc khởi động chương trình mới.</td>
+            <td>Quá tổng quát để định lượng trực tiếp giây chờ hay lỗi kỹ thuật chi tiết dưới xưởng.</td>
+          </tr>
+          <tr>
+            <td><strong>2. Web / System Integration Map</strong><br><em>Bản đồ Kiến trúc Phần mềm</em></td>
+            <td>Tách vùng <code>Development</code> &ndash; <code>Deployment</code>; ký hiệu Schema, Mapper, Router, HTTP/XML/MQ.</td>
+            <td>Dự án số hóa, tự động hóa ERP, giảm lỗi triển khai phần mềm và đồng bộ dữ liệu liên hệ thống.</td>
+            <td>Sa đà vào ngôn ngữ kỹ thuật IT khiến các bên nghiệp vụ không hiểu đầu ra khách hàng.</td>
+          </tr>
+          <tr>
+            <td><strong>3. 7&times;5 ft Wall / Work-Cell Map</strong><br><em>Bản đồ Tường Vòng Đời Sản Phẩm</em></td>
+            <td>4 phân vùng vòng đời (Concept &rarr; Planning &rarr; Design &rarr; Launch); đủ bộ ANSI (Oval, Diamond, DOC, DB, Off-Page).</td>
+            <td>Phát triển sản phẩm mới (NPD/DFSS), căn chỉnh đa phòng ban R&amp;D &ndash; Mua hàng &ndash; Sản xuất tại phòng tác chiến.</td>
+            <td><strong>Hội chứng Giấy dán tường:</strong> Vẽ cầu kỳ mất nhiều tuần rồi treo trưng bày mà không phân tích VA/NVA.</td>
+          </tr>
+          <tr>
+            <td><strong>4. 7-Symbol Color-Coded IE Map</strong><br><em>Bản đồ Giá trị Kỹ thuật Công nghiệp</em></td>
+            <td>Vòng tròn Xanh lá (<code>Operation VA</code>) tách rạch ròi với <code>Transport, Inspect, Delay, Store, Handle, Decide</code>.</td>
+            <td>Tối ưu hóa dây chuyền sản xuất, giảm thời gian gá kẹp (SMED), bóc tách COPQ và nâng tỷ lệ VA %.</td>
+            <td>Trộn lẫn thao tác phụ trợ <code>Handle</code> (gá tháo, lật phôi) vào <code>Operation</code> xanh làm phồng ảo năng suất.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- PRACTICAL VISIO / LUCIDCHART / EXCEL RECIPE -->
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Công Thức Triển Khai Bản Đồ Mở Rộng Mã Màu &amp; Phân Tầng (Visio / Lucidchart / Excel)</div>
+      <p><strong>1. Phân tầng bằng Off-Page Connector trên Visio / Lucidchart:</strong> Với bản đồ vòng đời sản phẩm trên 30 bước (như bản đồ tường 7&times;5 ft), tạo trang <code>Level 1 Overview</code> gồm 4&ndash;6 khối giai đoạn, rồi dùng ký hiệu <code>Off-Page Reference</code> (hình ngũ giác đánh mã <code>P-1</code>, <code>P-2</code>...) liên kết sang các trang chi tiết riêng biệt, tuyệt đối không nhồi nhét 80 hộp vào một trang.</p>
+      <p><strong>2. Kiểm toán mã màu 3 tầng giá trị (VA / BVA / NVA) trên Excel:</strong> Gắn thuộc tính <code>Value_Class</code> (<code>VA_Green</code> cho Operation biến đổi, <code>BVA_Amber</code> cho Inspect/Decide bắt buộc pháp lý, <code>NVA_Red</code> cho Handle/Transport/Delay/Store) rồi dùng PivotTable hoặc <code>=SUMIF(E2:E60,"NVA_Red",F2:F60)/SUM(F2:F60)</code> để lượng hóa chính xác % thời gian lãng phí cần triệt tiêu.</p>
+      <p><strong>3. Phân tách thời gian cắt thật và gá kẹp (Handle Audit):</strong> Ghi hình thao tác máy mẫu, bấm riêng giây biến đổi thực (<code>Operation</code>) với giây nhấc &ndash; thổi bụi &ndash; kẹp &ndash; tháo (<code>Handle</code>); đưa dữ liệu vào Minitab <code>Stat &gt; Quality Tools &gt; Pareto Chart</code> để tập trung đầu tư đồ gá kẹp nhanh vào đúng bước Handle lớn nhất.</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; TÌNH HUỐNG THỰC CHIẾN &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Bóc Tách 90 Giây &ldquo;Handle&rdquo; &amp; Phá Vỡ Hội Chứng Giấy Dán Tường</h2>
+    <div class="section-subheading">Sự khác biệt giữa một bản đồ treo tường đẹp mắt với một bản đồ mở rộng sinh ra 165.000 USD dòng tiền</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Xưởng gia công cơ khí chính xác mở khóa 38% công suất máy mà không mua thêm máy mới</h4>
+      <p><strong>Bối cảnh &amp; Khủng hoảng:</strong> Một nhà máy gia công trục thép bằng máy phay CNC vận hành 3 ca liên tục nhưng vẫn thiếu công suất 30% so với đơn hàng mới; Ban Giám đốc dự kiến đầu tư thêm 2 máy CNC trị giá 320.000 USD. Quản đốc báo cáo máy chạy hết công suất vì toàn bộ chu kỳ 120 giây/chi tiết đều là bước &ldquo;Gia công CNC&rdquo;.</p>
+      <p><strong>Can thiệp bằng Bộ 7 Ký Hiệu Mở Rộng Mã Màu:</strong> Master Black Belt xuống hiện trường áp dụng bộ 7 ký hiệu mở rộng của Dr. Harry, tách rạch ròi <strong>Vòng tròn Xanh lá (Operation &ndash; dao thực sự cắt kim loại)</strong> ra khỏi ký hiệu <strong>Handle (nhấc phôi, thổi phoi, siết bu-lông đồ gá, tháo phôi)</strong> và <strong>Inspect/Delay</strong>. Kết quả gây ngỡ ngàng: dao CNC chỉ cắt đúng <strong>32 giây (26,7%)</strong>, còn tới <strong>68 giây (56,7%)</strong> là thao tác <code>Handle</code> thủ công ngay trong lúc máy dừng đứng chờ, cộng 20 giây đo kiểm và chờ chuyển khay. Đội thiết kế bộ đồ gá kẹp nhanh khí nén 2 vị trí (gá phôi kế tiếp bên ngoài trong lúc máy đang cắt phôi hiện tại). Thời gian chu kỳ giảm từ 120 giây xuống <strong>62 giây</strong>, giải phóng ngay <strong>38% công suất máy thực</strong>, hủy hoàn toàn kế hoạch mua 2 máy mới (tránh chi <strong>320.000 USD CapEx</strong>) và thu về <strong>165.000 USD Hard Savings/năm</strong> từ cắt ca đêm thuê ngoài.</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Hội Chứng Giấy Dán Tường &amp; Ngụy Trang Thao Tác Handle</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Dành nhiều tuần vẽ bản đồ tường 7&times;5 ft hoành tráng nhưng chỉ treo trưng bày mà không phân loại VA/NVA hay đo thời gian.</li>
+          <li>Nhồi nhét 80&ndash;100 hộp quy trình lên 1 trang chữ li ti không dùng Off-Page Connector, khiến người đọc bỏ cuộc ngay phút đầu.</li>
+          <li>Tính gộp toàn bộ thời gian gá kẹp, tháo lắp (<code>Handle</code>) vào <code>Operation</code> xanh, che giấu lãng phí công suất máy khổng lồ.</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Kiến Trúc Bản Đồ Mở Rộng Phân Tầng &amp; Mã Màu (SSMI)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Chọn đúng hình thái cho từng mục tiêu: Phase-Actor cho C-Suite, Dev-Deploy cho IT, 7&times;5 ft phân tầng cho NPD và 7 ký hiệu cho xưởng.</li>
+          <li>Phân trang khoa học bằng ký hiệu <code>Off-Page Connector</code> có mã định danh rõ ràng để mọi thành viên tra cứu mạch lạc.</li>
+          <li>Tô Xanh lá duy nhất cho <code>Operation</code> biến đổi thật và bóc tách triệt để <code>Handle</code> &ndash; <code>Delay</code> &ndash; <code>Decide</code> thành dự án P&amp;L.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định 4 hình thái bản đồ mở rộng, bộ 7 ký hiệu IE mã màu, tính toán Handle/Dev-Deploy Hard Savings và trị bệnh Wallpaper Syndrome</div>
+
+    <!-- CÂU 1 (Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Ma Trận Phase-by-Actor &amp; Ký Hiệu Operation Xanh Lá</span>
+      <div class="quiz-question">Câu 1: Trong bài giảng Mở rộng Kỹ thuật Lập Bản đồ Quy trình, Tiến sĩ Mikel J. Harry mô tả bố cục của bản đồ ma trận tối giản (Phase-Actor) và màu sắc đặc trưng của bước <code>Operation</code> tạo giá trị trong bộ ký hiệu kỹ thuật công nghiệp như thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm05-1', 'Trap: Inverting rows and columns and misassigning red squares. Dr. Harry places Phases on columns, Actors on rows, and marks value-adding Operations as a Green Circle.', 'Bẫy đảo trục hàng cột và sai màu ký hiệu: Tiến sĩ Harry đặt Giai đoạn trên cột, Tác nhân trên hàng và tô Vòng tròn màu xanh lá cho Operation tạo giá trị.')">A. Đặt Tác nhân trên các cột, Giai đoạn trên các hàng và dùng Hình vuông màu đỏ để biểu thị nhóm hoạt động gia tăng giá trị cốt lõi</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm05-1', 'Trap: Confusing a financial trend chart with a Phase-Actor map, and mislabeling transport triangles as value-adding activities.', 'Bẫy nhầm với biểu đồ tài chính: Ma trận Phase-Actor theo dõi Giai đoạn và Tác nhân, còn vận chuyển (Transport) không bao giờ là bước tạo giá trị.')">B. Đặt Thời gian trên các cột, Chi phí trên các hàng và dùng Tam giác màu xanh dương biểu thị bước vận chuyển mang lại giá trị chính</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pm05-1', 'Correct! Dr. Harry explicitly describes phases on columns with actors on rows for the compact map, and highlights a Green Circle for Operations (saw, cut, paint, solder) because it adds value.', 'Chính xác! Tiến sĩ Harry mô tả bản đồ tối giản đặt Giai đoạn trên các cột, Tác nhân trên các hàng, và đánh dấu Vòng tròn xanh lá cho Operation tạo giá trị (cưa, cắt, sơn, hàn).')">C. Đặt Giai đoạn trên các cột, Tác nhân trên các hàng và dùng Vòng tròn màu xanh lá biểu thị Operation tạo giá trị (cưa, cắt, sơn, hàn)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm05-1', 'Trap: Confusing product-market matrices with Phase-Actor process maps, and misinterpreting the yellow decision diamond.', 'Bẫy lệch trục định nghĩa: Hình thoi vàng là cổng ra quyết định (Decide), không phải ký hiệu cho phép bỏ qua kiểm soát đầu vào.')">D. Đặt Khách hàng trên các cột, Sản phẩm trên các hàng và dùng Hình thoi màu vàng biểu thị mọi hoạt động không cần kiểm soát đầu vào</button>
+      </div>
+      <div id="fb-pm05-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Hai Ký Hiệu Mở Rộng Bổ Sung Vào Bộ 5 ASME Cổ Điển</span>
+      <div class="quiz-question">Câu 2: Bên cạnh 5 ký hiệu cổ điển (Operation, Transport, Inspect, Delay, Store), hai nhóm hoạt động mở rộng nào được Tiến sĩ Mikel J. Harry bổ sung vào bộ 7 ký hiệu Kỹ thuật Công nghiệp tiêu chuẩn trong bài giảng?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm05-2', 'Trap: Mixing corporate accounting and marketing functions into industrial engineering process-flow symbols.', 'Bẫy trộn chức năng kế toán &ndash; tiếp thị: Thuế và thương hiệu là nghiệp vụ doanh nghiệp, không phải hai ký hiệu kỹ thuật mở rộng của dòng chảy quy trình.')">A. Bổ sung thêm hai ký hiệu Kế toán thuế (Taxation) và Quảng bá thương hiệu (Branding) nhằm kết nối trực tiếp vào báo cáo doanh số</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm05-2', 'Trap: Inserting HR recruitment activities instead of universal operational flow symbols (Handle and Decide).', 'Bẫy lệch sang quy trình nhân sự: Phỏng vấn và đào tạo chỉ là các bước tác nghiệp cụ thể trong ngành HR, không phải 2 ký hiệu chuẩn hóa cho mọi quy trình.')">B. Bổ sung thêm hai ký hiệu Phỏng vấn nhân sự (Interview) và Đào tạo định hướng (Training) nhằm mở rộng phạm vi sang khối nhân sự</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm05-2', 'Trap: Confusing planning/sourcing workflows with universal IE symbols, and falsely claiming inspection is eliminated.', 'Bẫy nhầm tên phòng ban với ký hiệu dòng chảy: Dự báo hay đấu thầu là các quy trình con, không thay thế được ký hiệu Kiểm tra và không thuộc bộ 7 ký hiệu IE.')">C. Bổ sung thêm hai ký hiệu Dự báo nhu cầu (Forecast) và Đấu thầu mua sắm (Bidding) để thay thế hoàn toàn giai đoạn kiểm tra chất lượng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pm05-2', 'Correct! Dr. Harry explicitly enumerates the 7 standard extended IE symbols: Operation (green circle), Transport, Inspect, Delay, Store, Handle, and Decide.', 'Chính xác! Tiến sĩ Harry liệt kê đầy đủ bộ 7 ký hiệu mở rộng: Operation (vòng tròn xanh), Transport, Inspect, Delay, Store, bổ sung thêm Handle (bốc xếp/cầm nắm phụ trợ) và Decide (ra quyết định).')">D. Bổ sung thêm hai ký hiệu Thao tác cầm nắm/bốc xếp (Handle) và Ra quyết định phân nhánh (Decide) để tách rõ lãng phí phụ trợ</button>
+      </div>
+      <div id="fb-pm05-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Chọn Đúng Cặp Bản Đồ Mở Rộng Theo Đối Tượng &amp; Mục Tiêu</span>
+      <div class="quiz-question">Câu 3: Một tập đoàn thiết bị y tế cần đồng thời: (1) Báo cáo tổng quan 1 trang A4 về các giai đoạn và đơn vị phụ trách cho Ban Giám đốc, và (2) Phối hợp R&amp;D &ndash; Sản xuất &ndash; Pháp lý rà soát toàn bộ tài liệu (DOC 1/2/3) và cổng duyệt từ Concept Generation đến Pre-production &amp; Launch. Cặp bản đồ mở rộng nào khớp chuẩn nhất?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm05-3', 'Trap: Severe audience and complexity mismatch. Executives do not need an IT server routing diagram, and a 3-step phone map cannot govern medical-device NPD.', 'Bẫy lệch hoàn toàn đối tượng và độ sâu: Ban Giám đốc không đọc sơ đồ Router mạng, còn mô hình 3 bước trả lời điện thoại quá sơ khai cho phát triển thiết bị y tế.')">A. Dùng Bản đồ kiến trúc máy chủ web cho báo cáo Ban Giám đốc, và dùng Bản đồ 3 bước trả lời điện thoại cho toàn vòng đời sản phẩm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pm05-3', 'Correct! A compact Phase-by-Actor Matrix aligns executives on one page, while a 7x5 ft phased Product Development Wall Map (Concept &rarr; Planning &rarr; Design &rarr; Launch) governs cross-functional NPD documents and gates.', 'Chính xác! Bản đồ Ma trận Phase-by-Actor cực kỳ gọn sắc cho báo cáo Ban Giám đốc 1 trang, còn Bản đồ Tường 7x5 ft chia 4 vùng vòng đời là chuẩn mực cho đội R&amp;D kiểm soát tài liệu DOC 1/2/3 và cổng quyết định.')">B. Dùng Bản đồ Ma trận Phase-by-Actor cho báo cáo Ban Giám đốc, và dùng Bản đồ Tường cỡ lớn (7x5 ft) theo 4 vùng giai đoạn cho R&amp;D</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm05-3', 'Trap: Flooding C-Suite with second-by-second machine motions while under-equipping a complex cross-functional product launch with a single checklist.', 'Bẫy ngược độ phân giải: Đưa bản đồ từng giây cưa cắt lên họp Ban Giám đốc gây nhiễu thông tin, còn một bảng kiểm đơn lẻ không thể quản trị nổi 4 giai đoạn phát triển sản phẩm.')">C. Dùng Bản đồ 7 ký hiệu cắt hàn chi tiết từng giây cho Ban Giám đốc, và dùng Bảng kiểm tra xác nhận đơn lẻ cho chu trình phát triển</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm05-3', 'Trap: Swapping the two formats completely. A 7x5 ft wall map cannot fit legibly on one A4 executive slide, and a 3-block matrix omits vital DOC 1/2/3 gates.', 'Bẫy tráo ngược hai công cụ: Nhét bản đồ tường 7x5 ft vào 1 trang A4 làm mất sạch khả năng đọc, trong khi ma trận 3 khối bỏ sót toàn bộ tài liệu và cổng kiểm soát NPD.')">D. Dùng Bản đồ Tường cỡ lớn 7x5 ft cho báo cáo nhanh 1 trang A4, và dùng Bản đồ Ma trận 3 khối cho chi tiết hồ sơ tài liệu DOC 1/2/3</button>
+      </div>
+      <div id="fb-pm05-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính Tỷ Lệ Thời Gian Operation Xanh Lá &amp; Lãng Phí Handle</span>
+      <div class="quiz-question">Câu 4: Dây chuyền gia công khung kim loại được đo theo bộ 7 ký hiệu mở rộng (tổng 40 bước, tổng chu kỳ 120 phút): <code>Operation</code> (vòng tròn xanh: cưa, cắt, sơn, hàn) 6 bước = 24 phút; <code>Handle</code> (gá kẹp, lật phôi) 10 bước = 30 phút; <code>Transport</code> 6 bước = 18 phút; <code>Inspect</code> 5 bước = 12 phút; <code>Decide</code> 3 bước = 6 phút; <code>Delay</code> 6 bước = 21 phút; <code>Store</code> 4 bước = 9 phút. Tỷ lệ thời gian VA và tỷ lệ thời gian riêng của <code>Handle</code> là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pm05-4', 'Correct! VA Time Ratio (Green Circle Operation) = 24 / 120 = 20.0%. Auxiliary Handle Time Share = 30 / 120 = 25.0% &mdash; larger than actual value-adding machining itself!', 'Chính xác! Tỷ lệ thời gian VA (Operation xanh) = 24/120 = 20,0%. Riêng nhóm Handle phụ trợ đã chiếm tới 30/120 = 25,0% tổng chu kỳ &mdash; lớn hơn cả thời gian gia công tạo giá trị thật!')">A. Tỷ lệ thời gian Gia tăng Giá trị đạt 20,0% (24 trên 120 phút) và riêng nhóm Handle phụ trợ đã ngốn tới 25,0% tổng chu kỳ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm05-4', 'Trap: Merging auxiliary Handle time (30 min) into Operation (24 min) inflates VA to 54/120 = 45.0% and completely blinds the team to fixture/SMED gains.', 'Bẫy trộn Handle vào Operation: Cộng gộp 30 phút gá kẹp vào 24 phút cắt gọt thổi phồng VA lên 45,0% và xóa sạch động lực thiết kế đồ gá kẹp nhanh.')">B. Tỷ lệ thời gian Gia tăng Giá trị đạt 45,0% (vì gộp 30 phút gá kẹp Handle vào Operation) và nhóm Handle thuần chỉ chiếm 0%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm05-4', 'Trap: Confusing step-count proportion (6/40 = 15.0%) with time proportion (24/120 = 20.0%) when the question specifically asks for time ratios.', 'Bẫy nhầm tỷ lệ số bước với tỷ lệ thời gian: 15,0% là tỷ lệ tính theo số bước (6/40), còn đề bài yêu cầu tính Tỷ lệ thời gian trên tổng chu kỳ 120 phút (24/120 = 20,0%).')">C. Tỷ lệ thời gian Gia tăng Giá trị đạt 15,0% (tính nhầm theo 6 trên 40 bước) và nhóm Handle phụ trợ chiếm đúng 25,0% tổng chu kỳ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm05-4', 'Trap: Dividing by NVA time (96 min) instead of Total Cycle Time (120 min), inflating VA ratio to 24/96 = 25.0% and Handle share to 30/96 = 31.3%.', 'Bẫy sai mẫu số: Chia cho tổng NVA 96 phút thay vì chia cho tổng thời gian chu kỳ 120 phút làm sai lệch cả hai tỷ lệ phần trăm.')">D. Tỷ lệ thời gian Gia tăng Giá trị đạt 25,0% (chia 24 trên 96 phút NVA) và nhóm Handle phụ trợ chiếm tới 31,3% tổng phần NVA</button>
+      </div>
+      <div id="fb-pm05-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Quy Đổi Hard Savings Từ Bản Đồ Tích Hợp Web (Development &ndash; Deployment)</span>
+      <div class="quiz-question">Câu 5: Bản đồ tích hợp hệ thống Web chia hai vùng <code>Development</code> &ndash; <code>Deployment</code> phát hiện trong 120 lượt triển khai bản cập nhật/năm, có 25% lượt gặp lỗi chuyển đổi XML/Script buộc rollback, tốn 800 USD/vụ (nhân công xử lý khẩn ngoài giờ và phạt SLA). Khi tự động hóa gói chuyển đổi kéo tỷ lệ lỗi từ 25% xuống 5%, Hard Savings theo năm đạt bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm05-5', 'Trap: Baseline-vs-Delta error. Multiplying all 30 baseline failures (24,000 USD) forgets that 5% (6 failures/year) still remain after the improvement.', 'Bẫy quên trừ mức lỗi tồn dư 5%: Tính trọn 30 vụ ban đầu (24.000 USD) mà không trừ 6 vụ vẫn còn xảy ra làm thổi phồng Hard Savings thêm 4.800 USD.')">A. Đạt 24.000 USD mỗi năm vì tính trọn 30 sự cố rollback ban đầu mỗi năm nhân 800 USD mà quên trừ 6 sự cố vẫn còn sót lại</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm05-5', 'Trap: Computing cost of the remaining 5% failures (6 x 800 = 4,800 USD) instead of the 20% eliminated failures (24 x 800 = 19,200 USD).', 'Bẫy tính nhầm trên phần lỗi còn lại: 4.800 USD là chi phí của 6 sự cố vẫn còn tồn tại sau dự án, không phải khoản 19.200 USD đã tiết kiệm được.')">B. Đạt 4.800 USD mỗi năm do tính nhầm trên 5% tỷ lệ sự cố còn tồn tại sau cải tiến thay vì 20% tỷ lệ sự cố đã cắt giảm được</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm05-5', 'Trap: Unnecessary division by 12. The volume (120 deployments) was already annualized, so dividing 19,200 USD by 12 reports monthly savings (1,600 USD) as annual.', 'Bẫy chia thừa cho 12: Dữ liệu 120 lượt triển khai vốn đã tính theo năm nên chia thêm cho 12 khiến Hard Savings năm bị thu nhỏ xuống mức của 1 tháng.')">C. Đạt 1.600 USD mỗi năm do chia nhầm khoản tiết kiệm hàng năm cho 12 tháng thành mức tiết kiệm trung bình của một tháng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pm05-5', 'Correct! Prevented failures = (25% - 5%) x 120 = 24 failures/year. Annual Hard Savings = 24 x 800 USD = 19,200 USD/year.', 'Chính xác! Số sự cố rollback ngăn chặn được = (25% - 5%) x 120 = 24 vụ/năm. Nhân 800 USD/vụ cho mức Hard Savings kiểm toán chuẩn đạt 19.200 USD/năm.')">D. Đạt 19.200 USD mỗi năm nhờ ngăn chặn thành công 24 sự cố rollback mỗi năm nhân trực tiếp 800 USD tổn thất trên mỗi vụ</button>
+      </div>
+      <div id="fb-pm05-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Chữa Trị Hội Chứng &ldquo;Giấy Dán Tường&rdquo; (Wallpaper Syndrome)</span>
+      <div class="quiz-question">Câu 6: Một đội dự án mất 5 tuần công phu vẽ bản đồ tường (Brown-Paper Map) cỡ 7&times;5 feet tuyệt đẹp và đóng khung treo trong phòng họp lớn, nhưng suốt 2 tháng sau đó không một bước nào được mã màu VA/NVA, đo thời gian hay dẫn tới giải pháp cắt lãng phí. Master Black Belt xử lý ra sao?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pm05-6', 'Correct! Diagnose &ldquo;Wallpaper Syndrome&rdquo; immediately: a process map is a diagnostic means, never the end deliverable. Color-code VA/BVA/NVA, quantify top bottlenecks, and transition into Analyze/Improve.', 'Chính xác! Nhận diện ngay Hội chứng Giấy dán tường: bản đồ quy trình là phương tiện chẩn đoán chứ không phải sản phẩm cuối; lập tức mã màu VA/BVA/NVA, đo dữ liệu nút thắt và kích hoạt cải tiến.')">A. Xác định nhóm mắc Hội chứng Giấy dán tường; lập tức gắn nhãn màu VA/BVA/NVA, khoanh đỏ điểm nghẽn và chuyển sang phân tích dữ liệu</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm05-6', 'Trap: Treating a static diagram as completed Six Sigma breakthrough. Closing a project without verified defect, lead-time, or P&amp;L gains fails every Tollgate.', 'Bẫy đóng dự án không có kết quả P&amp;L: Một bức bản đồ treo tường dù đẹp đến đâu cũng tạo ra đúng 0 USD tiết kiệm nếu không dẫn đến loại bỏ nguyên nhân gốc.')">B. Khen ngợi nhóm đã hoàn thành trọn vẹn pha Measure và cho phép đóng dự án sớm vì bản đồ tường 7x5 ft tự nó đã là kết quả cuối cùng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm05-6', 'Trap: Escalating cosmetic perfectionism instead of operational action. Doubling map size wastes even more weeks without fixing a single customer pain point.', 'Bẫy cầu toàn đồ họa: Mở rộng kích thước bản đồ lên gấp đôi chỉ làm nặng thêm bệnh sa lầy vẽ vời mà không cải thiện nổi một giây giao hàng nào cho khách hàng.')">C. Đề nghị mở rộng bản đồ tường lên gấp đôi thành 14x10 feet để bổ sung thêm hình ảnh minh họa thiết bị cho Ban Giám đốc dễ quan sát</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm05-6', 'Trap: Throwing away a proven DFSS/NPD alignment tool because of poor facilitation. Large wall maps excel when coupled with strict timeboxing and VA/NVA scoring.', 'Bẫy cấm đoán công cụ vì dùng sai cách: Bản đồ tường 7x5 ft cực kỳ hiệu quả khi thiết kế sản phẩm mới nếu đội dự án biết chốt thời hạn vẽ và gắn dữ liệu phân tích ngay.')">D. Cấm vĩnh viễn việc sử dụng bản đồ tường khổ lớn trong mọi dự án Six Sigma vì công cụ này luôn gây lãng phí thời gian không cần thiết</button>
+      </div>
+      <div id="fb-pm05-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Bóc Tách Lãng Phí Handle Khỏi Operation Xanh Lá Tại Trạm CNC</span>
+      <div class="quiz-question">Câu 7: Tại trạm phay CNC, công nhân mất 90 giây nhấc phôi, thổi bụi, siết bu-lông đồ gá và tháo phôi, trong khi mũi dao thực sự cắt kim loại chỉ mất 30 giây. Quản đốc tính trọn 120 giây là <code>Operation</code> (Vòng tròn xanh) và khẳng định chuyền đạt 100% giá trị gia tăng. Master Black Belt phản biện thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm05-7', 'Trap: Confusing current-process necessity with customer Value-Added. Customers pay for machined metal dimensions, not for watching an expensive CNC sit idle during manual bolting.', 'Bẫy đánh đồng &ldquo;bắt buộc phải làm&rdquo; với VA: Khách hàng chỉ trả tiền cho 30 giây dao cắt biến đổi phôi; 90 giây máy CNC đắt tiền đứng chết chờ siết ốc là lãng phí công suất khổng lồ.')">A. Đồng tình với quản đốc vì máy CNC không thể tự cắt nếu thiếu người gá phôi, do đó toàn bộ 120 giây đều là giá trị gia tăng thực</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm05-7', 'Trap: Sub-optimizing the smallest 25% slice while risking tool breakage and surface defects, leaving the massive 90-second Handle waste completely untouched.', 'Bẫy tối ưu sai trọng tâm: Ép tốc độ cắt gọt chỉ giảm tối đa 15 giây nhưng dễ gãy dao và hỏng độ nhám, trong khi bỏ nguyên tảng băng 90 giây gá kẹp thủ công.')">B. Đề nghị tăng gấp đôi tốc độ chạy dao CNC để nén 30 giây cắt xuống 15 giây mà không cần quan tâm đến 90 giây gá kẹp phôi thủ công</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pm05-7', 'Correct! Dr. Harry&rsquo;s 7-symbol IE standard explicitly separates Handle from the Green-Circle Operation (cut, saw, paint, solder), unlocking high-ROI quick-clamp and external-setup (SMED) improvements.', 'Chính xác! Chuẩn 7 ký hiệu mở rộng của Dr. Harry tách rạch ròi 90 giây Handle (gá tháo phụ trợ) khỏi 30 giây Operation xanh lá để mở khóa giải pháp đồ gá kẹp nhanh và chuyển đổi ngoài máy (SMED).')">C. Tách riêng 90 giây gá tháo sang ký hiệu Handle (NVA) và chỉ giữ 30 giây cắt ở Operation xanh để mở khóa cơ hội tự động hóa gá nhanh</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm05-7', 'Trap: Recklessly deleting safety and precision clamping without engineering an alternative causes catastrophic crashes, scrapped parts, and operator injury.', 'Bẫy cắt bừa bỏ an toàn kỹ thuật: Xóa thao tác thổi bụi và kẹp chặt mà không có đồ gá thay thế sẽ gây văng phôi, gãy dao và tai nạn lao động nghiêm trọng.')">D. Xóa bỏ hoàn toàn công đoạn làm sạch bụi và kẹp chặt đồ gá nhằm hạ tổng thời gian xuống 30 giây ngay lập tức cho ca sản xuất tới</button>
+      </div>
+      <div id="fb-pm05-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Kiến Trúc Phân Trang Bản Đồ Phức Hợp Với Off-Page Connector</span>
+      <div class="quiz-question">Câu 8: Khi số hóa một bản đồ phát triển sản phẩm 7&times;5 feet (gồm 4 giai đoạn lớn, 85 hộp tác nghiệp và 14 tài liệu DOC) lên Visio cho nhiều nhà máy cùng tra cứu, một kỹ sư cố ép toàn bộ lên 1 trang duy nhất với cỡ chữ siêu nhỏ và mũi tên chồng chéo rối mù. Kiến trúc chuẩn ANSI/MBB là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm05-8', 'Trap: Deleting mandatory decision gates and compliance documents merely for visual whitespace strips critical control logic out of the product launch.', 'Bẫy cắt bỏ dữ liệu sống còn để làm đẹp trang vẽ: Xóa các cổng Diamond và hồ sơ DOC bắt buộc sẽ phá hủy kỷ luật kiểm soát chất lượng thiết kế.')">A. Xóa bớt một nửa số cổng quyết định Diamond và các biểu tượng tài liệu DOC nhằm làm trống không gian hiển thị trên một trang duy nhất</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pm05-8', 'Correct! Hierarchical tiering (Level 1 macro overview linked to 4 Level 2 phase pages via numbered ANSI Off-Page Connectors) preserves 100% technical detail with executive readability.', 'Chính xác! Phân tầng kiến trúc gồm 1 trang tổng quan cấp 1 nối sang 4 trang chi tiết từng giai đoạn bằng ký hiệu ANSI Off-Page Connector đánh mã định danh bảo toàn đủ 100% chi tiết mà vẫn cực kỳ dễ đọc.')">B. Tách thành 1 bản đồ tổng quan cấp 1 nối sang 4 trang chi tiết từng giai đoạn bằng ký hiệu Off-Page Connector đánh mã định danh rõ ràng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm05-8', 'Trap: Removing directional connectors turns a process map into a meaningless pile of boxes, leaving every factory to guess different sequences.', 'Bẫy xóa mũi tên dẫn luồng: Một bản đồ không có mũi tên liên kết giữa các giai đoạn sẽ mất hoàn toàn tính tuần tự nhân quả và khiến mỗi nhà máy hiểu theo một kiểu.')">C. Giữ nguyên toàn bộ 85 hộp trên 1 trang nhưng xóa toàn bộ mũi tên nối giữa các vùng giai đoạn để người xem tự suy luận luồng đi</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm05-8', 'Trap: Reverting to a 20-page narrative Word document abandons visual flow clarity, hides parallel loops, and dramatically slows onboarding and auditing.', 'Bẫy thoái lui về văn bản tường thuật dài dòng: Chuyển sang 20 trang chữ thuần trên Word đánh mất hoàn toàn sức mạnh trực quan nhận diện điểm nghẽn và rẽ nhánh của Process Mapping.')">D. Bỏ hoàn toàn chuẩn ký hiệu ANSI và chuyển toàn bộ sơ đồ phát triển sản phẩm sang một đoạn văn bản thuần dài 20 trang trên Word</button>
+      </div>
+      <div id="fb-pm05-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Tinh Hoa Kỹ Thuật Lập Bản Đồ Mở Rộng</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem phân tích chuẩn Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Bản đồ Phase-by-Actor có bố cục gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Đặt các Giai đoạn (Phases) trên các cột và các Tác nhân (Actors) trên các hàng với các khối súc tích nối mũi tên &mdash; rất gọn sắc để đồng bộ cấp điều hành trên 1 trang.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Vòng tròn xanh lá trong bộ 7 ký hiệu IE?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Biểu thị bước Operation gia tăng giá trị thực (cưa, cắt, sơn, hàn...) &mdash; được tô màu Xanh lá để nổi bật giữa 6 nhóm NVA/phụ trợ: Transport, Inspect, Delay, Store, Handle, Decide.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Tại sao cần tách riêng ký hiệu Handle?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Handle (gá kẹp, cầm nắm, bốc xếp, tháo lắp phôi) thường ẩn nấp bên trong thời gian máy chạy; tách riêng giúp phơi bày cơ hội đồ gá nhanh và SMED mở khóa công suất thực.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Bản đồ tường 7&times;5 ft dùng khi nào?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Dùng trong phòng tác chiến cho chu trình phức hợp như Phát triển sản phẩm mới (Concept &rarr; Planning &rarr; Detailed Design &rarr; Pre-production &amp; Launch) với đầy đủ hồ sơ DOC và cổng quyết định.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Hội chứng &ldquo;Wallpaper Syndrome&rdquo; là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Tốn nhiều tuần vẽ bản đồ tường cực đẹp rồi treo trưng bày mà không mã màu VA/NVA, không đo dữ liệu thời gian và không chuyển hóa thành hành động cắt giảm lãng phí P&amp;L.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước nâng cấp bản đồ quy trình hiện có sang chuẩn mở rộng mã màu &amp; phân tầng MBB</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1: Chọn Đúng Hình Thái Bản Đồ Mở Rộng Cho Dự Án Hiện Tại:</strong> Dùng Ma trận <code>Phase-by-Actor</code> cho bản tóm tắt trình Sponsor 1 trang, bản đồ <code>Development &ndash; Deployment</code> nếu chạm hệ thống IT, hoặc phân trang <code>Off-Page Connector</code> nếu quy trình vượt quá 25 bước.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2: Phủ Mã Màu Giá Trị &amp; Bóc Tách Thao Tác Handle:</strong> Tô Xanh lá duy nhất cho bước biến đổi thật (<code>Operation</code>), tách riêng mọi thao tác gá kẹp/lật phôi/chuẩn bị (<code>Handle</code>) và rẽ nhánh (<code>Decide</code>) để tính tỷ lệ thời gian tạo giá trị thực chất.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3: Xóa Sổ &ldquo;Wallpaper Syndrome&rdquo; Bằng Danh Mục Quick-Win P&amp;L:</strong> Trong vòng 48 giờ sau khi hoàn tất bản đồ mở rộng, khoanh đỏ 3 điểm nghẽn <code>Handle</code>, <code>Delay</code> hoặc lỗi chuyển giao <code>Deployment</code> lớn nhất và gán chủ sở hữu kèm mục tiêu Hard Savings kiểm toán được.</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 04: Sử Dụng Hiệu Quả Bản Đồ Làn Bơi (Swim Lane Mapping) — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 940px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.94rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 14px 16px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 18px 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+  }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.08rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.92rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) {
+    background: #f1f5f9;
+    border-color: var(--emerald);
+    color: var(--wood-dark);
+  }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard {
+    height: 220px;
+    perspective: 1000px;
+    cursor: pointer;
+  }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.12rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.94rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Six Sigma Describing Processes &bull; Process Mapping &bull; Lesson 04</div>
+    <h1 class="hero-title">BÀI 04: SỬ DỤNG HIỆU QUẢ BẢN ĐỒ LÀN BƠI (SWIM LANE MAPPING)</h1>
+    <div class="hero-title-en">04. Effective Use of Swim Lane Mapping</div>
+    <p class="hero-desc">Khai mở sức mạnh của Bản Đồ Làn Bơi (Swim Lane / Deployment Flowchart) theo phương pháp luận Tiến sĩ Mikel J. Harry: sử dụng bộ 3 ký hiệu tối giản nhưng cực kỳ sắc bén để phơi bày tính liên phòng ban (Dept. A &ndash; B &ndash; C &ndash; Customer), triệt tiêu lãng phí bàn giao chéo (Handoff Waste) và vòng lặp đánh bóng bàn trong dịch vụ &ndash; hành chính.</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 &bull; TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Phơi Bày &ldquo;Khoảng Trắng&rdquo; Liên Phòng Ban</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Bộ 3 Ký Hiệu Tối Giản Nhưng Siêu Hiệu Quả (&ldquo;Quick and Dirty&rdquo;):</strong> Thay vì phức tạp hóa bằng hàng chục biểu tượng, Swim Lane Mapping chuẩn SSMI chỉ cần đúng <strong>3 ký hiệu</strong>: <strong>Khối bo tròn (Start / Stop)</strong>, <strong>Khối vuông/chữ nhật (Process Step)</strong> và <strong>Hình thoi (Decision)</strong> đặt trong các làn phân vai rõ ràng.</li>
+        <li><strong>Phơi Bày Bức Tranh Liên Phòng Ban (Cross-Functionality):</strong> Bằng cách chia bản đồ thành từng làn chức năng (ví dụ: <code>Dept. A</code>, <code>Dept. B</code>, <code>Dept. C</code> và <code>Customer</code>), mọi mũi tên cắt qua ranh giới làn lập tức bóc trần điểm bàn giao (Handoff), hiện tượng &ldquo;đánh bóng bàn&rdquo; qua lại và vùng trách nhiệm mờ nhạt.</li>
+        <li><strong>Phân Tách Rõ Dòng Song Song (Parallel) &amp; Dòng Nối Tiếp (Serial):</strong> Bản đồ Làn bơi giúp lãnh đạo nhìn ra ngay công đoạn nào đang bị xếp hàng nối tiếp một cách vô lý giữa các phòng ban để chuyển sang chạy song song, rút ngắn 30%&ndash;60% thời gian giao hàng mà không cần tăng nhân sự.</li>
+        <li><strong>Vũ Khí Số Một Cho Khối Dịch Vụ, Giao Dịch &amp; Hành Chính:</strong> Trong văn phòng, ngân hàng, logistics hay chăm sóc khách hàng, sản phẩm không nằm trên băng chuyền hữu hình mà ẩn trong email và phần mềm; Swim Lane Mapping làm hiện hình tức thì các vòng lặp trả hồ sơ từ Khách hàng ngược về Bộ phận nguồn.</li>
+        <li><strong>Đòn Bẩy Tài Chính P&amp;L Từ Diệt Lãng Phí Bàn Giao:</strong> Mỗi đường cắt ranh giới làn bơi đều cõng theo thời gian chờ hàng đợi (queue delay), nguy cơ tam sao thất bản và chi phí tái xử lý (rework). Cắt giảm 50% số điểm bàn giao thừa trực tiếp chuyển hóa thành năng suất thực và giảm chi phí vận hành SG&amp;A.</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight)</div>
+      <p class="pro-tip-desc">Trong doanh nghiệp, mọi phòng ban đều tự tin mình làm rất tốt trong &ldquo;làn bơi&rdquo; riêng của mình &mdash; nhưng khách hàng lại phát điên vì chờ đợi và sai sót! Bởi vì <strong>80% vấn đề của tổ chức không nằm bên trong từng phòng ban, mà nằm ở &ldquo;khoảng trắng&rdquo; (White Space) ngay tại vạch kẻ ranh giới bàn giao</strong>. Hãy luôn bổ sung một làn riêng cho <strong>Customer</strong> trên bản đồ Swim Lane để lãnh đạo thấy rõ khách hàng đang phải chịu đựng bao nhiêu điểm chạm vụn vỡ.</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">Ba Năng Lực Chẩn Đoán Độc Tôn Của Deployment Flowchart (Swim Lane)</h3>
+    <div class="grid-3">
+      <div class="trait-card">
+        <span class="trait-badge">LENS 1 &bull; HANDOFF AUDIT</span>
+        <h4 class="trait-title">Đếm Mũi Tên Cắt Biên Giới Làn</h4>
+        <p class="trait-desc">Mỗi lần mũi tên vượt qua ranh giới giữa hai phòng ban là một lần sinh thêm hàng đợi, kiểm tra lại đầu vào và nguy cơ đứt gãy thông tin khách hàng.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">LENS 2 &bull; PING-PONG LOOP</span>
+        <h4 class="trait-title">Bắt Sống Vòng Lặp Trả Ngược</h4>
+        <p class="trait-desc">Lộ rõ ngay các nhánh từ nút <em>Decision</em> của Khách hàng hoặc QA đẩy hồ sơ quay ngược về Dept. A hay chuyển qua lại liên tục giữa Dept. B và Dept. C.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">LENS 3 &bull; OWNERSHIP CLARITY</span>
+        <h4 class="trait-title">Khóa Trách Nhiệm Theo Vai Trò</h4>
+        <p class="trait-desc">Định nghĩa làn theo Vai trò/Phòng ban (4&ndash;7 làn tối ưu) thay vì tên cá nhân giúp quy trình bền vững và xác lập SLA rõ ràng giữa các bộ phận.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: CORE FRAMEWORKS, INLINE SVG, GOVERNANCE TABLE & TOOL RECIPE -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; MÔ HÌNH BẢN ĐỒ LÀN BƠI 4 CỘT &amp; MA TRẬN KIỂM TOÁN BÀN GIAO</span>
+    <h2 class="section-heading">Giải Phẫu Bản Đồ Swim Lane Chuẩn SSMI (Dept. A &ndash; B &ndash; C &ndash; Customer)</h2>
+    <div class="section-subheading">Cross-Functional Deployment Flowchart, Handoff Boundary Diagnostics &amp; Rework Loop Elimination</div>
+
+    <p>Sơ đồ dưới đây tái hiện chính xác cấu trúc <strong>Swim Lane Map 4 làn</strong> trong bài giảng của Tiến sĩ Mikel J. Harry, đồng thời đánh dấu nổi bật <strong>6 điểm bàn giao chéo (Handoffs)</strong>, nhánh trả ngược về Dept. A và vòng lặp &ldquo;đánh bóng bàn&rdquo; giữa Dept. B và Dept. C:</p>
+
+    <!-- CUSTOM INLINE SVG: DR. HARRY'S 4-LANE SWIM LANE MAP (DEPT A, B, C, CUSTOMER) -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Bản Đồ Làn Bơi Liên Phòng Ban (Swim Lane / Deployment Flowchart &mdash; Dr. Mikel J. Harry)
+      </div>
+      <svg viewBox="0 0 980 420" width="100%" style="min-width:760px; display:block; margin:0 auto;" role="img" aria-label="Cross-Functional Swim Lane Map showing Dept A, Dept B, Dept C, and Customer">
+        <defs>
+          <marker id="arrSL" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#6ee7b7"/>
+          </marker>
+          <marker id="arrRework" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171"/>
+          </marker>
+          <marker id="arrPing" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+          </marker>
+        </defs>
+
+        <!-- 4 Vertical Swim Lanes (Left 720px), Legend Panel (Right 224px) -->
+        <!-- Lane 1: Dept. A -->
+        <rect x="20" y="16" width="175" height="388" rx="6" fill="#033529" stroke="#34d399" stroke-width="1.2"/>
+        <rect x="20" y="16" width="175" height="36" rx="6" fill="#047857"/>
+        <text x="107" y="39" fill="#ffffff" font-size="12" font-weight="800" text-anchor="middle">DEPT. A</text>
+
+        <!-- Lane 2: Dept. B -->
+        <rect x="195" y="16" width="175" height="388" rx="6" fill="#022c22" stroke="#34d399" stroke-width="1.2"/>
+        <rect x="195" y="16" width="175" height="36" rx="6" fill="#065f46"/>
+        <text x="282" y="39" fill="#ffffff" font-size="12" font-weight="800" text-anchor="middle">DEPT. B</text>
+
+        <!-- Lane 3: Dept. C -->
+        <rect x="370" y="16" width="175" height="388" rx="6" fill="#033529" stroke="#34d399" stroke-width="1.2"/>
+        <rect x="370" y="16" width="175" height="36" rx="6" fill="#047857"/>
+        <text x="457" y="39" fill="#ffffff" font-size="12" font-weight="800" text-anchor="middle">DEPT. C</text>
+
+        <!-- Lane 4: Customer -->
+        <rect x="545" y="16" width="175" height="388" rx="6" fill="#082f49" stroke="#fbbf24" stroke-width="1.4"/>
+        <rect x="545" y="16" width="175" height="36" rx="6" fill="#b45309"/>
+        <text x="632" y="39" fill="#fef08a" font-size="12" font-weight="800" text-anchor="middle">CUSTOMER</text>
+
+        <!-- STEP NODES -->
+        <!-- Start in Dept A -->
+        <rect x="52" y="70" width="110" height="40" rx="14" fill="#10b981" stroke="#ecfdf5" stroke-width="1.8"/>
+        <text x="107" y="94" fill="#022c22" font-size="11" font-weight="900" text-anchor="middle">START</text>
+
+        <!-- Handoff #1: Dept A -> Dept B -->
+        <line x1="162" y1="90" x2="228" y2="90" stroke="#6ee7b7" stroke-width="2.4" marker-end="url(#arrSL)"/>
+        <circle cx="195" cy="90" r="9" fill="#022c22" stroke="#6ee7b7" stroke-width="1.4"/>
+        <text x="195" y="93.5" fill="#6ee7b7" font-size="9" font-weight="800" text-anchor="middle">1</text>
+
+        <!-- Process Step in Dept B -->
+        <rect x="234" y="68" width="96" height="44" rx="6" fill="#2563eb" stroke="#dbeafe" stroke-width="1.8"/>
+        <text x="282" y="87" fill="#ffffff" font-size="10.2" font-weight="800" text-anchor="middle">Process Step</text>
+        <text x="282" y="102" fill="#bfdbfe" font-size="9" text-anchor="middle">(Dept. B)</text>
+
+        <!-- Handoff #2: Dept B -> Customer Decision -->
+        <line x1="330" y1="90" x2="594" y2="90" stroke="#6ee7b7" stroke-width="2.4" marker-end="url(#arrSL)"/>
+        <circle cx="545" cy="90" r="9" fill="#022c22" stroke="#6ee7b7" stroke-width="1.4"/>
+        <text x="545" y="93.5" fill="#6ee7b7" font-size="9" font-weight="800" text-anchor="middle">2</text>
+
+        <!-- Decision Diamond in Customer -->
+        <polygon points="632,62 668,90 632,118 596,90" fill="#f59e0b" stroke="#fefce8" stroke-width="2"/>
+        <text x="632" y="93.5" fill="#022c22" font-size="9.5" font-weight="900" text-anchor="middle">DECIDE</text>
+
+        <!-- Reject Loop: Customer Decision -> Stop/Return in Dept A -->
+        <polyline points="632,118 632,158 168,158" fill="none" stroke="#f87171" stroke-width="2.4" stroke-dasharray="6,3" marker-end="url(#arrRework)"/>
+        <text x="380" y="150" fill="#fca5a5" font-size="9.5" font-weight="800" text-anchor="middle">NHÁNH TỪ CHỐI / TRẢ NGƯỢC (REWORK LOOP)</text>
+        <rect x="52" y="138" width="110" height="40" rx="14" fill="#059669" stroke="#fca5a5" stroke-width="1.8"/>
+        <text x="107" y="162" fill="#ffffff" font-size="10.2" font-weight="800" text-anchor="middle">STOP / RETURN</text>
+
+        <!-- Proceed Branch: Handoff #3 Customer -> Dept C Step 1 -->
+        <polyline points="668,90 698,90 698,214 510,214" fill="none" stroke="#6ee7b7" stroke-width="2.4" marker-end="url(#arrSL)"/>
+        <circle cx="545" cy="214" r="9" fill="#022c22" stroke="#6ee7b7" stroke-width="1.4"/>
+        <text x="545" y="217.5" fill="#6ee7b7" font-size="9" font-weight="800" text-anchor="middle">3</text>
+
+        <!-- Dept C Step 1 -->
+        <rect x="408" y="192" width="96" height="44" rx="6" fill="#2563eb" stroke="#dbeafe" stroke-width="1.8"/>
+        <text x="456" y="211" fill="#ffffff" font-size="10" font-weight="800" text-anchor="middle">Step C1</text>
+        <text x="456" y="226" fill="#bfdbfe" font-size="8.8" text-anchor="middle">(Serial Start)</text>
+
+        <!-- Serial Within-Lane Arrow C1 -> C2 -->
+        <line x1="456" y1="236" x2="456" y2="262" stroke="#6ee7b7" stroke-width="2.2" marker-end="url(#arrSL)"/>
+
+        <!-- Dept C Step 2 -->
+        <rect x="408" y="268" width="96" height="44" rx="6" fill="#2563eb" stroke="#dbeafe" stroke-width="1.8"/>
+        <text x="456" y="287" fill="#ffffff" font-size="10" font-weight="800" text-anchor="middle">Step C2</text>
+        <text x="456" y="302" fill="#bfdbfe" font-size="8.8" text-anchor="middle">(Internal)</text>
+
+        <!-- Handoff #4: Ping-Pong Dept C -> Dept B -->
+        <line x1="408" y1="290" x2="334" y2="290" stroke="#fbbf24" stroke-width="2.6" marker-end="url(#arrPing)"/>
+        <circle cx="370" cy="290" r="9" fill="#022c22" stroke="#fbbf24" stroke-width="1.6"/>
+        <text x="370" y="293.5" fill="#fef08a" font-size="9" font-weight="800" text-anchor="middle">4</text>
+
+        <!-- Dept B Step 2 (Ping-Pong) -->
+        <rect x="234" y="268" width="96" height="44" rx="6" fill="#1d4ed8" stroke="#fbbf24" stroke-width="2"/>
+        <text x="282" y="287" fill="#fef08a" font-size="10" font-weight="800" text-anchor="middle">Step B2</text>
+        <text x="282" y="302" fill="#fde68a" font-size="8.6" text-anchor="middle">(Ping-Pong!)</text>
+
+        <!-- Handoff #5: Ping-Pong Dept B -> Dept C Step 3 -->
+        <polyline points="282,312 282,364 402,364" fill="none" stroke="#fbbf24" stroke-width="2.6" marker-end="url(#arrPing)"/>
+        <circle cx="370" cy="364" r="9" fill="#022c22" stroke="#fbbf24" stroke-width="1.6"/>
+        <text x="370" y="367.5" fill="#fef08a" font-size="9" font-weight="800" text-anchor="middle">5</text>
+
+        <!-- Dept C Step 3 -->
+        <rect x="408" y="342" width="96" height="44" rx="6" fill="#2563eb" stroke="#dbeafe" stroke-width="1.8"/>
+        <text x="456" y="361" fill="#ffffff" font-size="10" font-weight="800" text-anchor="middle">Step C3</text>
+        <text x="456" y="376" fill="#bfdbfe" font-size="8.8" text-anchor="middle">(Finalize)</text>
+
+        <!-- Handoff #6: Dept C -> Customer Stop -->
+        <line x1="504" y1="364" x2="572" y2="364" stroke="#6ee7b7" stroke-width="2.4" marker-end="url(#arrSL)"/>
+        <circle cx="545" cy="364" r="9" fill="#022c22" stroke="#6ee7b7" stroke-width="1.4"/>
+        <text x="545" y="367.5" fill="#6ee7b7" font-size="9" font-weight="800" text-anchor="middle">6</text>
+
+        <!-- Final Stop in Customer -->
+        <rect x="578" y="344" width="110" height="40" rx="14" fill="#10b981" stroke="#ecfdf5" stroke-width="1.8"/>
+        <text x="633" y="368" fill="#022c22" font-size="11" font-weight="900" text-anchor="middle">STOP (DELIVER)</text>
+
+        <!-- RIGHT LEGEND & DIAGNOSTIC PANEL -->
+        <rect x="736" y="16" width="228" height="388" rx="8" fill="#064e3b" stroke="#6ee7b7" stroke-width="1.4"/>
+        <text x="850" y="42" fill="#fef08a" font-size="11" font-weight="800" text-anchor="middle">BỘ 3 KÝ HIỆU CHUẨN</text>
+
+        <!-- Legend 1 -->
+        <rect x="756" y="58" width="54" height="26" rx="10" fill="#10b981" stroke="#fff" stroke-width="1.4"/>
+        <text x="822" y="75" fill="#ffffff" font-size="10.5" font-weight="700">Start / Stop</text>
+
+        <!-- Legend 2 -->
+        <rect x="764" y="100" width="38" height="28" rx="5" fill="#2563eb" stroke="#fff" stroke-width="1.4"/>
+        <text x="822" y="118" fill="#ffffff" font-size="10.5" font-weight="700">Process Step</text>
+
+        <!-- Legend 3 -->
+        <polygon points="783,142 802,158 783,174 764,158" fill="#f59e0b" stroke="#fff" stroke-width="1.4"/>
+        <text x="822" y="162" fill="#ffffff" font-size="10.5" font-weight="700">Decision Gate</text>
+
+        <line x1="752" y1="194" x2="948" y2="194" stroke="#34d399" stroke-width="1"/>
+        <text x="850" y="218" fill="#fef08a" font-size="10.8" font-weight="800" text-anchor="middle">CHẨN ĐOÁN NHANH</text>
+
+        <rect x="750" y="232" width="200" height="50" rx="6" fill="#022c22" stroke="#6ee7b7" stroke-width="1"/>
+        <text x="762" y="252" fill="#6ee7b7" font-size="9.8" font-weight="800">6 Handoffs Cắt Biên Giới</text>
+        <text x="762" y="270" fill="#d1fae5" font-size="9">Mỗi số 1&ndash;6 là 1 điểm chờ tiềm ẩn</text>
+
+        <rect x="750" y="292" width="200" height="48" rx="6" fill="#022c22" stroke="#fbbf24" stroke-width="1"/>
+        <text x="762" y="311" fill="#fef08a" font-size="9.8" font-weight="800">Ping-Pong B &harr; C (Số 4 &amp; 5)</text>
+        <text x="762" y="329" fill="#fde68a" font-size="9">Ứng viên gộp vai trò / ủy quyền</text>
+
+        <rect x="750" y="350" width="200" height="44" rx="6" fill="#022c22" stroke="#f87171" stroke-width="1"/>
+        <text x="762" y="369" fill="#fca5a5" font-size="9.8" font-weight="800">Nhánh Trả Ngược Về Dept. A</text>
+        <text x="762" y="385" fill="#fecaca" font-size="9">Diệt gốc lỗi trước khi tới Khách</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng Kiểm Toán 4 Dạng Lãng Phí Đặc Thù Trên Bản Đồ Làn Bơi</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Mẫu Hình Lỗi Trên Swim Lane</th>
+            <th>Cách Nhận Diện Bằng Mắt Thường</th>
+            <th>Tác Động P&amp;L &amp; Trải Nghiệm Khách Hàng</th>
+            <th>Kỹ Thuật Tái Thiết Kế Chuẩn MBB</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. Handoff Overload</strong><br><em>Quá tải bàn giao chéo</em></td>
+            <td>Mũi tên cắt ngang đường ranh giới làn liên tục (&ge; 6&ndash;10 lần cho một giao dịch đơn giản).</td>
+            <td>70%&ndash;90% Lead Time nằm chết trong hộp thư chờ giữa các bộ phận; tỷ lệ thất lạc thông tin cao.</td>
+            <td>Trao quyền &ldquo;Một cửa&rdquo; (Case Manager) hoặc hợp nhất các bước liền kề vào một vai trò đa năng.</td>
+          </tr>
+          <tr>
+            <td><strong>2. Ping-Pong Loop</strong><br><em>Đánh bóng bàn giữa 2 làn</em></td>
+            <td>Luồng đi từ Làn C quay ngược về Làn B rồi lại trả sang Làn C (như Handoff #4 và #5 ở sơ đồ trên).</td>
+            <td>Nhân đôi thời gian khởi động lại ngữ cảnh (context switching) và kéo dài gấp đôi chu kỳ xử lý.</td>
+            <td>Chuẩn hóa Checklist đầu vào bắt buộc ở bước trước hoặc đào tạo chéo (cross-training) để xử lý trọn gói.</td>
+          </tr>
+          <tr>
+            <td><strong>3. Artificial Serial Flow</strong><br><em>Xếp hàng nối tiếp nhân tạo</em></td>
+            <td>Các bước hoàn toàn độc lập về dữ liệu ở 2 làn khác nhau nhưng vẽ nối đuôi nhau theo bậc thang.</td>
+            <td>Kéo dài vô ích thời gian cam kết giao hàng (ví dụ 5 ngày thay vì 3 ngày), gây mất hợp đồng vào tay đối thủ.</td>
+            <td>Tách luồng ngay từ cổng khởi tạo sang chạy <strong>Song song (Parallel)</strong> và chỉ hội tụ tại cổng duyệt cuối.</td>
+          </tr>
+          <tr>
+            <td><strong>4. Customer Rework Loop</strong><br><em>Khách hàng phát hiện lỗi</em></td>
+            <td>Mũi tên nét đứt từ nút <em>Decision</em> tại làn <code>Customer</code> bắn ngược qua nhiều làn về điểm khởi phát.</td>
+            <td>Tổn thất nặng nhất: vừa mất chi phí làm lại nội bộ, vừa hủy hoại uy tín thương hiệu và gây rời bỏ khách hàng.</td>
+            <td>Đưa cổng xác minh Poka-yoke lên ngay tại bước khởi tạo ở Dept. A để chặn lỗi trước khi chạm tới khách hàng.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- PRACTICAL VISIO / LUCIDCHART / EXCEL RECIPE -->
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Công Thức Dựng &amp; Kiểm Toán Swim Lane Map Trên Visio / Lucidchart / Excel (MBB Recipe)</div>
+      <p><strong>1. Dựng làn theo Vai trò chuẩn trên Visio / Lucidchart:</strong> Chọn mẫu <code>Cross-Functional Flowchart</code>, đặt tối đa <strong>4&ndash;7 làn chức năng</strong> (tuyệt đối không đặt tên đích danh cá nhân) và luôn dành làn trên cùng hoặc ngoài cùng cho <code>Customer</code> để theo dõi trải nghiệm đầu cuối.</p>
+      <p><strong>2. Chạy Kiểm toán Handoff &amp; Rework trên Excel:</strong> Lập bảng phụ ghi từng mũi tên nối bước với cột <code>From_Lane</code>, <code>To_Lane</code>, <code>Queue_Hrs</code>, <code>Is_Rework</code>. Đếm tự động số bàn giao chéo bằng <code>=SUMPRODUCT(--(B2:B30&lt;&gt;C2:C30))</code> và tổng giờ xếp hàng chờ bàn giao bằng <code>=SUMIF(F2:F30,"Cross",D2:D30)</code>.</p>
+      <p><strong>3. Phân tích thời gian chờ theo từng ranh giới làn trên Minitab:</strong> Thu thập dữ liệu thời gian chờ bàn giao thực tế ở các cặp phòng ban (<code>A-B</code>, <code>B-C</code>, <code>C-Customer</code>) rồi chạy <code>Graph &gt; Boxplot</code> để xác định chính xác đường ranh giới nào tạo ra độ biến động và đuôi trễ nặng nhất.</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; TÌNH HUỐNG THỰC CHIẾN &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Phá Băng &ldquo;Trận Đánh Bóng Bàn&rdquo; Liên Phòng Ban Trong Khối Dịch Vụ</h2>
+    <div class="section-subheading">Tại sao xóa bỏ 5 đường cắt biên giới làn bơi lại rút Lead Time từ 9 ngày xuống 48 giờ?</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Công ty bảo hiểm thương mại cắt 78% thời gian phát hành hợp đồng doanh nghiệp</h4>
+      <p><strong>Bối cảnh &amp; Khủng hoảng:</strong> Một công ty bảo hiểm B2B mất trung bình 9 ngày làm việc để phát hành hợp đồng cho khách hàng mới, khiến 22% khách hàng tiềm năng hủy ngang sang đối thủ chỉ mất 2 ngày. Mỗi phòng ban (Kinh doanh, Thẩm định rủi ro, Pháp chế, Phát hành hợp đồng) đều báo cáo KPI nội bộ đạt 98% đúng hạn &mdash; nhưng khách hàng vẫn chờ 9 ngày.</p>
+      <p><strong>Đột phá từ Swim Lane Mapping 5 Làn:</strong> Master Black Belt mời đại diện cả 4 phòng ngồi cùng nhau dán giấy ghi chú trên tường theo 5 làn (gồm cả làn Khách hàng) và lần theo 10 hồ sơ thật. Bản đồ lập tức bóc trần sự thật chấn động: tổng thời gian thao tác thực chất chỉ là <strong>3,5 giờ</strong>, nhưng mỗi hồ sơ phải vượt qua <strong>11 điểm bàn giao chéo</strong>, có 3 vòng &ldquo;đánh bóng bàn&rdquo; giữa Kinh doanh và Thẩm định do thiếu thông tin đầu vào, còn Pháp chế lại phải chờ Thẩm định làm xong hoàn toàn mới bắt đầu kiểm tra tư cách pháp nhân. Đội thiết kế lại làn bơi bằng biểu mẫu khóa dữ liệu bắt buộc ngay tại Kinh doanh (xóa 80% vòng trả ngược), cho Pháp chế và Thẩm định chạy <strong>Song song</strong> ngay khi nhận hồ sơ và gộp bước Phát hành tự động. Số bàn giao giảm từ 11 xuống <strong>4 điểm</strong>, thời gian phát hành rút từ 9 ngày xuống <strong>2 ngày</strong> (giảm 78%), giữ chân thành công lượng hợp đồng mới tương đương <strong>215.000 USD biên lợi nhuận tăng thêm/năm</strong>.</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Vẽ Làn Bơi Chia Rẽ &amp; Hợp Thức Hóa Silo</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Họp riêng từng phòng ban để tự vẽ phần việc của mình, dẫn tới các mảnh ghép không khớp nhau ở ranh giới bàn giao.</li>
+          <li>Tạo 15&ndash;20 làn gắn tên đích danh từng cá nhân khiến sơ đồ rối như mạng nhện và hỏng ngay khi có biến động nhân sự.</li>
+          <li>Không đưa làn <code>Customer</code> vào bản đồ nên chỉ thấy sự thuận tiện nội bộ mà mù tịt về số lần khách hàng bị đẩy qua lại.</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Chuẩn Mực Swim Lane Liên Phòng Ban (SSMI Standard)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Tổ chức phiên họp liên phòng ban tập trung vào dòng chảy sự thật của hồ sơ mẫu, tuyệt đối không quy chụp lỗi cá nhân.</li>
+          <li>Thiết kế 4&ndash;7 làn theo Vai trò chức năng kèm làn <code>Customer</code>, dùng tối giản 3 ký hiệu chuẩn để tốc độ vẽ nhanh và sắc nét.</li>
+          <li>Đếm công khai số Handoffs, vòng Ping-Pong và các bước nối tiếp giả tạo để thiết kế luồng Song song &amp; Một cửa đột phá.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định cấu trúc Swim Lane 3 ký hiệu, đếm bàn giao chéo &ndash; tính Lead Time rework &ndash; Hard Savings và điều phối liên phòng ban</div>
+
+    <!-- CÂU 1 (Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Bộ 3 Ký Hiệu Tối Giản &amp; Thế Mạnh Ứng Dụng Của Swim Lane</span>
+      <div class="quiz-question">Câu 1: Theo Tiến sĩ Mikel J. Harry, mô hình Bản đồ Làn bơi (Swim Lane Mapping) tối giản sử dụng 3 ký hiệu nền tảng nào và phát huy hiệu quả nổi bật nhất trong lĩnh vực nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm04-1', 'Trap: Restricting swim lanes to heavy manufacturing and mixing up classic ASME storage/transport symbols with the minimalist 3-symbol deployment chart.', 'Bẫy đóng khung công nghiệp nặng: Swim Lane dùng 3 ký hiệu tối giản (Start/Stop, Process Step, Decision) và đặc biệt mạnh trong môi trường dịch vụ, giao dịch và hành chính.')">A. Gồm Lưu trữ, Vận chuyển và Kiểm tra; chỉ phát huy hiệu quả trong dây chuyền luyện kim nặng mà không phù hợp cho khối văn phòng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm04-1', 'Trap: Confusing visual process mapping symbols with statistical analysis tools (Pareto, Fishbone, t-test) used in later phases.', 'Bẫy nhầm ký hiệu bản đồ với công cụ thống kê: Pareto, Xương cá hay kiểm định t là các công cụ phân tích bổ trợ, không phải 3 ký hiệu cốt lõi của Swim Lane.')">B. Gồm Biểu đồ Pareto, Biểu đồ Xương cá và Kiểm định t; dùng chủ yếu để thay thế bước phân tích thống kê dữ liệu trong phòng thí nghiệm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm04-1', 'Trap: Confusing cross-functional workflow mapping with statutory tax reporting. Swim lanes expose operational handoffs rather than external tax filings.', 'Bẫy lệch chức năng tài chính thuế: Bản đồ làn bơi giải phẫu luồng công việc nội bộ liên phòng ban, không phải biểu mẫu kê khai doanh thu thuế.')">C. Gồm Khối đầu vào, Hộp đen ẩn danh và Kết quả tài chính; dùng chủ yếu để báo cáo doanh thu thuế quý cho cơ quan kiểm toán bên ngoài</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pm04-1', 'Correct! Dr. Harry describes Swim Lane Mapping as a quick, highly effective 3-symbol approach (Start/Stop, Process Step, Decision) that shines especially in service, transactional, and administrative processes.', 'Chính xác! Tiến sĩ Harry giới thiệu bộ 3 ký hiệu tối giản (Start/Stop, Process Step, Decision) đặt trong các làn phòng ban, cực kỳ sắc bén cho lĩnh vực dịch vụ, giao dịch và hành chính.')">D. Gồm Bắt đầu/Kết thúc, Bước quy trình và Quyết định; đặc biệt hiệu quả trong lĩnh vực dịch vụ, giao dịch và hành chính liên phòng ban</button>
+      </div>
+      <div id="fb-pm04-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Ý Nghĩa Quản Trị Của Đường Mũi Tên Cắt Biên Giới Làn (Handoffs)</span>
+      <div class="quiz-question">Câu 2: Trên một bản đồ Swim Lane, việc các đường mũi tên liên tục cắt qua ranh giới phân cách giữa các làn <code>Dept. A</code>, <code>Dept. B</code>, <code>Dept. C</code> và <code>Customer</code> cảnh báo tín hiệu quản trị cốt lõi nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm04-2', 'Trap: Confusing excessive departmental handoffs with healthy teamwork. Every extra boundary crossing adds queue delay, context loss, and error risk.', 'Bẫy ngộ nhận bàn giao nhiều là phối hợp tốt: Càng nhiều điểm cắt biên giới làn, hồ sơ càng nằm chờ lâu trong hàng đợi và rủi ro sai lệch thông tin càng lớn.')">A. Dấu hiệu tích cực chứng minh tinh thần phối hợp nhóm chặt chẽ nên càng nhiều lần cắt ngang biên giới làn thì chất lượng càng cao</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pm04-2', 'Correct! Crossing lane boundaries exposes cross-functional handoffs &mdash; the organizational white space where queue time, miscommunication, and departmental finger-pointing concentrate.', 'Chính xác! Mỗi mũi tên cắt vạch phân làn là một điểm bàn giao chéo (Handoff) &mdash; vùng khoảng trắng nguy hiểm nhất dễ sinh hàng đợi chờ, tam sao thất bản và đùn đẩy trách nhiệm.')">B. Các điểm bàn giao chéo (Handoffs) giữa các phòng ban &mdash; vùng khoảng trắng dễ phát sinh hàng đợi chờ, sai lệch thông tin và đổ lỗi</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm04-2', 'Trap: Treating an organizational design flaw as a software drawing bug. Collapsing lanes into one column hides cross-functional handoffs instead of solving them.', 'Bẫy che giấu vấn đề bằng cách gộp cột vẽ: Gộp các phòng ban thành một cột không xóa được các điểm bàn giao ngoài đời thực mà chỉ làm mù ban lãnh đạo.')">C. Sai sót vẽ đồ họa của công cụ Visio khiến mũi tên chạy lệch cột và chỉ cần gộp toàn bộ phòng ban về một cột duy nhất là hết lỗi</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm04-2', 'Trap: Confusing cross-lane handoffs with parallel execution. Crossing lanes usually signals sequential handoffs with wait times unless steps explicitly branch concurrently.', 'Bẫy hiểu nhầm cắt làn là chạy song song: Mũi tên chuyền tay liên tiếp qua nhiều làn thường là dòng nối tiếp đầy thời gian chờ chứ không phải hoạt động song song.')">D. Bằng chứng chắc chắn rằng quy trình đang chạy hoàn toàn song song đồng thời nên không cần phải đo lường thời gian chờ bàn giao nữa</button>
+      </div>
+      <div id="fb-pm04-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Đếm Điểm Bàn Giao Chéo &amp; Phát Hiện Vòng Ping-Pong Trên Sơ Đồ Mẫu</span>
+      <div class="quiz-question">Câu 3: Theo dõi nhánh chính trên bản đồ Swim Lane 4 làn của Tiến sĩ Harry: Start (Dept. A) &rarr; Process Step (Dept. B) &rarr; Decision (Customer) &rarr; Step C1 (Dept. C) &rarr; Step C2 (Dept. C) &rarr; Step B2 (Dept. B) &rarr; Step C3 (Dept. C) &rarr; Stop (Customer). Tổng số lần bàn giao chéo qua biên giới làn và cặp làn xảy ra hiện tượng &ldquo;đánh bóng bàn&rdquo; là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pm04-3', 'Correct! Boundary crossings: (1) A&rarr;B, (2) B&rarr;Customer, (3) Customer&rarr;C, (within C: C1&rarr;C2 is 0), (4) C&rarr;B, (5) B&rarr;C, (6) C&rarr;Customer = 6 cross-lane handoffs, with a ping-pong loop between Dept. B and Dept. C.', 'Chính xác! Đếm đúng các lần mũi tên cắt vạch phân làn: A&rarr;B (1), B&rarr;Customer (2), Customer&rarr;C (3), C&rarr;B (4), B&rarr;C (5), C&rarr;Customer (6) = 6 bàn giao chéo (bước C1&rarr;C2 nằm cùng làn C), với vòng ping-pong rõ nét giữa Dept. B và Dept. C.')">A. Có 6 lần bàn giao chéo qua ranh giới làn và xuất hiện vòng đánh bóng bàn qua lại giữa Dept. B với Dept. C ngay ở nửa sau luồng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm04-3', 'Trap: Counting every arrow instead of lane-boundary crossings. The serial transition from Step C1 to Step C2 stays inside Dept. C and is NOT a cross-departmental handoff.', 'Bẫy đếm cả mũi tên nội bộ cùng làn: Đường nối từ Step C1 sang Step C2 diễn ra hoàn toàn trong nội bộ Dept. C nên không tính là bàn giao chéo qua ranh giới làn.')">B. Có 7 lần bàn giao chéo qua ranh giới làn vì tính gộp cả mũi tên nối tiếp nội bộ giữa hai bước liên tiếp nằm trong làn Dept. C</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm04-3', 'Trap: Confusing the number of lanes (4) with the number of handoffs (6), while missing the obvious Dept. C &rarr; Dept. B &rarr; Dept. C reversal.', 'Bẫy đếm số làn thay vì đếm số lần chuyển giao: Một quy trình 4 làn hoàn toàn có thể phát sinh 6 hay 10 lần bàn giao chéo khi các phòng ban chuyền qua lại nhiều vòng.')">C. Có 4 lần bàn giao chéo tương ứng đúng 4 làn bơi trên bản đồ và không xuất hiện bất kỳ điểm chuyển ngược dữ liệu nào giữa các làn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm04-3', 'Trap: Ignoring transitions into/out of the Customer lane and overlooking the C&rarr;B&rarr;C ping-pong loop in the second half of the process.', 'Bẫy bỏ sót giao tiếp với Khách hàng và vòng lặp B&ndash;C: Nhánh chính có cả bàn giao ra/vào làn Customer lẫn vòng đánh bóng bàn qua lại giữa Dept. C và Dept. B.')">D. Có 3 lần bàn giao chéo một chiều từ trái sang phải giữa các bộ phận nội bộ và vòng lặp quay ngược chỉ xảy ra ở làn Dept. A</button>
+      </div>
+      <div id="fb-pm04-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính Thời Gian Chu Kỳ Kỳ Vọng (Expected Lead Time) Có Vòng Rework</span>
+      <div class="quiz-question">Câu 4: Quy trình duyệt hợp đồng B2B có 8 điểm bàn giao chéo (mỗi điểm gây trung bình 3 giờ xếp hàng chờ), tổng thời gian thao tác thực chất là 4 giờ. Ngoài ra, 25% hợp đồng bị trả ngược tại cổng <code>Decision</code> của Khách hàng làm phát sinh thêm 12 giờ sửa lại. Thời gian chu kỳ kỳ vọng và tỷ lệ thời gian chờ bàn giao trên luồng chuẩn (không lỗi) là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm04-4', 'Trap: Dropping the 4 hours of active touch time. Clean lead time is 24 + 4 = 28 hrs, not 24 hrs, so expected lead time is 31 hrs and queue share is 24/28 = 85.7%.', 'Bẫy quên cộng 4 giờ thao tác thực tế: Tổng luồng chuẩn phải là 24 + 4 = 28 giờ (nên kỳ vọng đạt 31 giờ), và tỷ lệ chờ bàn giao là 24/28 = 85,7% chứ không phải 100%.')">A. Thời gian chu kỳ kỳ vọng đạt 27,0 giờ do quên cộng 4 giờ thao tác thực tế, và chờ bàn giao chiếm trọn 100% luồng chuẩn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm04-4', 'Trap: Failing to weight rework by its 25% probability. Adding all 12 rework hours assumes 100% of contracts fail, inflating expected lead time to 40 hrs.', 'Bẫy quên nhân xác suất lỗi 25%: Chỉ 25% hợp đồng phải sửa 12 giờ (kỳ vọng cộng thêm 0,25 x 12 = 3 giờ), không phải 100% hợp đồng đều cộng trọn 12 giờ.')">B. Thời gian chu kỳ kỳ vọng đạt 40,0 giờ vì cộng trọn 12 giờ sửa lỗi cho mọi hợp đồng, và chờ bàn giao chiếm 85,7% luồng chuẩn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pm04-4', 'Correct! Clean flow = (8 x 3) + 4 = 28 hrs (queue share = 24/28 = 85.7%). Expected rework = 25% x 12 = 3 hrs. Expected Lead Time = 28 + 3 = 31.0 hours.', 'Chính xác! Luồng chuẩn = (8 x 3) + 4 = 28 giờ (tỷ lệ chờ bàn giao = 24/28 = 85,7%). Cộng thêm thời gian sửa lỗi kỳ vọng (25% x 12 = 3 giờ) cho Thời gian chu kỳ kỳ vọng = 31,0 giờ.')">C. Thời gian chu kỳ kỳ vọng đạt 31,0 giờ (gồm 28 giờ chuẩn cộng 3 giờ sửa lỗi kỳ vọng), và chờ bàn giao chiếm 85,7% luồng chuẩn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm04-4', 'Trap: Omitting the rework branch and inverting the queue ratio. 14.3% (4/28) is the touch-time share, whereas handoff queue time actually dominates at 85.7%.', 'Bẫy bỏ sót nhánh rework và đảo tỷ lệ: 14,3% (4/28) là tỷ lệ thao tác thực chất, còn thời gian chờ bàn giao chiếm tới 85,7%; bỏ qua 25% rework cũng làm hụt 3 giờ kỳ vọng.')">D. Thời gian chu kỳ kỳ vọng đạt 28,0 giờ khi bỏ qua nhánh trả về của khách hàng, và chờ bàn giao chỉ chiếm 14,3% luồng chuẩn</button>
+      </div>
+      <div id="fb-pm04-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Quy Đổi Hard Savings Từ Cắt Giảm Vòng Trả Ngược Hóa Đơn Liên Làn</span>
+      <div class="quiz-question">Câu 5: Bản đồ Swim Lane phòng thanh toán cho thấy trong 2.000 hóa đơn/tháng, 18% bị Kế toán trả ngược về Mua hàng do sai mã dự án, gây tổn thất trực tiếp 25 USD/hóa đơn (xử lý lại và mất chiết khấu thanh toán sớm). Tái thiết kế làn bơi khóa mã tại nguồn kéo tỷ lệ trả ngược từ 18% xuống 3%. Mức Hard Savings quy đổi năm là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm04-5', 'Trap: Baseline-vs-Delta error. Counting all 18% baseline returns (360 x 25 x 12 = 108,000 USD) ignores the 3% (60 invoices/month) still looping back.', 'Bẫy quên trừ 3% lỗi còn lại sau cải tiến: Chỉ cắt giảm được 18% - 3% = 15% (300 hóa đơn/tháng), nhân trọn 360 hóa đơn ban đầu sẽ thổi phồng thêm 18.000 USD.')">A. Đạt 108.000 USD mỗi năm vì nhân toàn bộ 360 hóa đơn lỗi ban đầu mỗi tháng mà quên trừ 60 hóa đơn vẫn còn bị trả ngược</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pm04-5', 'Correct! Reduction = (18% - 3%) x 2,000 = 300 avoided rework loops/month. Monthly savings = 300 x 25 = 7,500 USD. Annual Hard Savings = 7,500 x 12 = 90,000 USD/year.', 'Chính xác! Số hóa đơn thoát vòng lặp = (18% - 3%) x 2.000 = 300 hóa đơn/tháng. Nhân 25 USD/hóa đơn x 12 tháng = 90.000 USD Hard Savings/năm.')">B. Đạt 90.000 USD mỗi năm nhờ cắt giảm 300 hóa đơn vòng lặp mỗi tháng nhân 25 USD tổn thất trực tiếp trong suốt 12 tháng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm04-5', 'Trap: Failing to annualize. 7,500 USD is the single-month Hard Savings (300 x 25 USD), which must be multiplied by 12 for standard annual reporting.', 'Bẫy quên quy đổi 12 tháng: 7.500 USD mới là giá trị tiết kiệm của một tháng chạy quy trình mới, chưa quy đổi sang chuẩn báo cáo tài chính năm.')">C. Đạt 7.500 USD mỗi năm tương ứng tổng chi phí tái lập và mất chiết khấu cắt giảm được trên 300 hóa đơn của riêng một tháng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm04-5', 'Trap: Calculating on the residual defect rate (3% = 60/month &rarr; 18,000 USD) instead of the prevented defect delta (15% = 300/month &rarr; 90,000 USD).', 'Bẫy tính nhầm trên phần dư 3%: 18.000 USD/năm là chi phí lỗi còn sót lại sau cải tiến, không phải khoản 90.000 USD đã tiết kiệm được.')">D. Đạt 18.000 USD mỗi năm do tính nhầm trên phần 3% tỷ lệ lỗi còn sót lại sau cải tiến thay vì phần 15% tỷ lệ lỗi giảm được</button>
+      </div>
+      <div id="fb-pm04-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Điều Phối Xung Đột Liên Phòng Ban Trong Phiên Vẽ Swim Lane</span>
+      <div class="quiz-question">Câu 6: Trong buổi họp liên phòng ban vẽ Swim Lane cho quy trình xử lý khiếu nại, Trưởng phòng Kinh doanh và Trưởng phòng Giao vận liên tục tranh cãi đổ lỗi cho nhau tại các mũi tên bàn giao giữa hai làn, khiến phiên làm việc bế tắc. Master Black Belt điều phối chuẩn mực như thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm04-6', 'Trap: Splitting cross-functional mapping into siloed meetings destroys its primary purpose. Separate maps never align on handoff criteria and reinforce blaming.', 'Bẫy chia rẽ phiên họp: Tách riêng từng phòng tự vẽ sẽ tạo ra hai bản đồ không khớp nhau ngay tại đường ranh giới bàn giao và không giải quyết được tận gốc mâu thuẫn.')">A. Chia tách ngay thành hai buổi họp riêng lẻ từng phòng để tự vẽ làn của mình nhằm tránh đối đầu, rồi tự ghép lại sau khi họp xong</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm04-6', 'Trap: Dumping internal accountability onto the Customer lane distorts As-Is reality and breaks customer-centric Six Sigma governance.', 'Bẫy đẩy trách nhiệm sang Khách hàng: Chuyển bước tranh cãi nội bộ sang làn Customer làm sai lệch bản đồ hiện trạng và trốn tránh nghĩa vụ xử lý điểm nghẽn.')">B. Chuyển toàn bộ các bước đang gây tranh cãi sang làn Khách hàng để hai phòng ban nội bộ không còn lý do đổ lỗi trách nhiệm cho nhau</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pm04-6', 'Correct! Anchor facilitation on &ldquo;attack the process, not people&rdquo;, trace one concrete historical complaint ticket through the lanes, and define objective handoff exit/entry criteria.', 'Chính xác! Áp dụng nguyên tắc &ldquo;tấn công vào quy trình, không tấn công con người&rdquo;, lần theo dấu vết thực tế của 1 hồ sơ khiếu nại mẫu và thống nhất tiêu chí đầu ra rõ ràng tại biên giới làn.')">C. Thiết lập quy tắc tập trung vào hệ thống không đổ lỗi cá nhân, đi theo dữ liệu một hồ sơ mẫu thật và khóa rõ tiêu chí đầu ra tại biên</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm04-6', 'Trap: Weaponizing HR punishment during discovery forces departments into defensive cover-ups, ensuring they hide real workarounds and delays from the map.', 'Bẫy dùng kỷ luật dọa dẫm trong pha chẩn đoán: Đưa HR vào ghi biên bản phạt khiến các phòng ban lập tức che giấu sự thật hiện trường, biến bản đồ thành báo cáo đối phó.')">D. Đề nghị Giám đốc Nhân sự có mặt ghi biên bản đánh giá KPI kỷ luật ngay tại phòng họp để buộc hai trưởng phòng thừa nhận sai sót cũ</button>
+      </div>
+      <div id="fb-pm04-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Chuyển Đổi Dòng Nối Tiếp Giả Tạo Sang Chạy Song Song (Parallel)</span>
+      <div class="quiz-question">Câu 7: Trên bản đồ Swim Lane thẩm định tín dụng, Phòng Pháp chế (mất 2 ngày) hiện chỉ bắt đầu rà soát tài sản đảm bảo sau khi Phòng Tài chính (mất 3 ngày) hoàn tất phân tích báo cáo tài chính, dù cả hai sử dụng bộ hồ sơ đầu vào độc lập nhau. Giải pháp tái thiết kế chuẩn MBB là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm04-7', 'Trap: Throwing overtime labor at an architectural sequence flaw burns cash and causes staff burnout while leaving the unnecessary 2-day serial wait intact.', 'Bẫy lấy sức người vá lỗi kiến trúc: Ép tăng ca cuối tuần làm tăng chi phí lương và tỷ lệ sai sót do mệt mỏi mà không xóa được lỗi thiết kế nối tiếp vô lý.')">A. Giữ nguyên dòng nối tiếp 5 ngày nhưng yêu cầu hai phòng làm tăng ca cuối tuần nhằm rút ngắn thời gian xử lý mà không đổi sơ đồ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm04-7', 'Trap: Eliminating mandatory legal compliance controls to save 2 days exposes the bank to catastrophic collateral default and regulatory penalties.', 'Bẫy cắt nhầm bước quản trị rủi ro bắt buộc: Xóa bước thẩm định pháp lý tài sản đảm bảo sẽ đẩy tổ chức vào nguy cơ nợ xấu nghiêm trọng và vi phạm quy định pháp luật.')">B. Bỏ hoàn toàn bước thẩm định của Phòng Pháp chế để tiết kiệm 2 ngày chờ đợi và chuyển thẳng hồ sơ sang giải ngân ngay lập tức</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm04-7', 'Trap: Adding another sequential inspection gate creates an extra cross-lane handoff, extending lead time beyond 5 days instead of compressing it.', 'Bẫy thêm cổng kiểm tra trung gian: Chèn thêm làn Phòng Rủi ro vào giữa làm tăng số điểm bàn giao và đẩy tổng thời gian giao hàng vượt quá 5 ngày.')">C. Thêm một bước kiểm tra trung gian của Phòng Rủi ro vào giữa hai làn nhằm đảm bảo dữ liệu tài chính hoàn hảo trước khi sang Pháp chế</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pm04-7', 'Correct! Dr. Harry notes Swim Lanes expose where parallel activity can replace artificial serial flow; running independent Legal and Finance reviews concurrently cuts lead time from 5 to 3 days at zero extra cost.', 'Chính xác! Bản đồ Làn bơi giúp phát hiện và chuyển các bước độc lập từ nối tiếp sang chạy song song (Parallel) ngay từ cổng tiếp nhận, nén tức thì chu kỳ từ 5 ngày xuống 3 ngày với chi phí bằng không.')">D. Chuyển hai bước độc lập này từ dòng nối tiếp sang chạy song song ngay từ cổng tiếp nhận để nén thời gian chu kỳ từ 5 xuống còn 3 ngày</button>
+      </div>
+      <div id="fb-pm04-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Quy Tắc Kiến Trúc Thiết Kế Làn Bơi Bền Vững</span>
+      <div class="quiz-question">Câu 8: Một Black Belt vẽ bản đồ Swim Lane quy trình tuyển dụng với 15 làn đặt theo tên đích danh từng cá nhân (Nhân viên A, Chuyên viên B, Thư ký C...), khiến sơ đồ chằng chịt mũi tên và lập tức sai lệch mỗi khi có nhân sự luân chuyển. Nguyên tắc kiến trúc chuẩn SSMI để khắc phục là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pm04-8', 'Correct! Always define swim lanes by functional Roles or Departments (typically 4 to 7 lanes plus the Customer) rather than individual employee names so the map stays readable and durable.', 'Chính xác! Luôn thiết lập làn bơi theo Vai trò chức năng hoặc Phòng ban (tối ưu 4&ndash;7 làn) kèm làn Khách hàng thay vì gắn tên cá nhân để bản đồ sáng rõ và không bị lỗi thời khi đổi người.')">A. Định nghĩa làn bơi theo Vai trò chức năng hoặc Phòng ban (thường 4 đến 7 làn) kèm làn Khách hàng thay vì gắn cứng vào tên cá nhân</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm04-8', 'Trap: Removing swim lane dividers throws away cross-functional visibility, hiding exactly who owns each step and where handoffs break down.', 'Bẫy xóa bỏ công cụ vì thiết kế sai: Gỡ bỏ vạch phân làn sẽ biến bản đồ về sơ đồ tuyến tính đơn giản, làm mất hoàn toàn khả năng nhìn ra điểm bàn giao liên phòng ban.')">B. Bỏ hoàn toàn các đường phân cách làn bơi để chuyển về sơ đồ khối nối tiếp một hàng ngang nhằm tránh phải cập nhật khi đổi nhân sự</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm04-8', 'Trap: Freezing HR mobility to preserve a flawed diagram inverts business priorities &mdash; maps must serve organizational agility, not constrain staffing.', 'Bẫy đảo ngược ưu tiên quản trị: Không thể đóng băng luân chuyển nhân sự cả công ty suốt 2 năm chỉ để giữ nguyên một bản vẽ thiết kế sai nguyên lý vai trò.')">C. Giữ nguyên 15 làn đích danh từng nhân viên nhưng khóa cố định danh sách nhân sự phòng Nhân sự không cho luân chuyển trong hai năm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm04-8', 'Trap: Splitting into 15 disconnected files breaks end-to-end flow visibility and makes it impossible to count handoffs or detect cross-departmental rework loops.', 'Bẫy phân mảnh bản đồ: Tách thành 15 tệp rời không có mũi tên nối sẽ xóa sổ hoàn toàn cái nhìn tổng thể đầu cuối và che kín mọi vòng lặp trả hồ sơ.')">D. Tách 15 làn đó thành 15 tệp bản đồ rời nhau mà không vẽ mũi tên liên kết giữa các tệp nhằm giữ thẩm mỹ tối giản cho từng cá nhân</button>
+      </div>
+      <div id="fb-pm04-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Tinh Hoa Bản Đồ Làn Bơi (Swim Lane Mapping)</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem phân tích chuẩn Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">3 Ký hiệu tối giản của Swim Lane là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Gồm: Khối bo tròn (Start / Stop), Khối vuông/chữ nhật (Process Step) và Hình thoi (Decision) &mdash; nhanh gọn nhưng phơi bày sắc nét toàn bộ luồng liên phòng ban.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">&ldquo;Khoảng trắng&rdquo; (White Space) là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Là vùng ranh giới bàn giao chéo (Handoff) giữa hai làn phòng ban &mdash; nơi 70%&ndash;90% thời gian chờ hàng đợi, đứt gãy thông tin và đổ lỗi trách nhiệm xảy ra.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Swim Lane tỏa sáng nhất ở ngành nào?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Dr. Harry nhấn mạnh Swim Lane đặc biệt hiệu quả trong lĩnh vực Dịch vụ, Giao dịch và Hành chính (ngân hàng, bảo hiểm, mua hàng, IT) nơi luồng bàn giao ẩn sau email và hệ thống.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Tại sao cần làn Customer trên bản đồ?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Giúp nhìn trực diện số điểm chạm khách hàng phải chịu đựng và phơi bày ngay các nhánh từ chối/trả ngược từ cổng Decision của Khách hàng về phòng ban nguồn.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Làn bơi nên đặt theo Vai trò hay Tên người?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Luôn đặt theo Vai trò chức năng hoặc Phòng ban (tối ưu 4&ndash;7 làn), tuyệt đối không đặt theo tên đích danh cá nhân để bản đồ gọn gàng và bền vững khi luân chuyển nhân sự.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước triển khai Swim Lane Mapping để xóa bỏ bàn giao chéo và vòng đánh bóng bàn</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1: Tổ Chức Phiên Vẽ Swim Lane Liên Phòng Ban 90 Phút:</strong> Mời đủ đại diện 4&ndash;6 vai trò chức năng trong 1 quy trình dịch vụ hay trễ hẹn, vẽ đủ các làn kèm làn <code>Customer</code> và dùng đúng 3 ký hiệu chuẩn lần theo 1 hồ sơ mẫu có thật.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2: Khoanh Đỏ Toàn Bộ Handoffs, Ping-Pong &amp; Bước Nối Tiếp Giả Tạo:</strong> Đánh số mọi mũi tên cắt qua biên giới làn, đo thời gian chờ tại từng đường cắt và đánh dấu các vòng trả ngược hồ sơ để tính tổn thất giờ công trực tiếp.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3: Thiết Kế Làn Bơi Tương Lai (Should-Be) Chạy Song Song &amp; Khóa Đầu Vào:</strong> Chuyển ít nhất 1 cặp bước độc lập sang chạy song song (Parallel), khóa tiêu chí đầu vào bắt buộc (Poka-yoke) để xóa vòng ping-pong và trình Champion duyệt mục tiêu rút ngắn Lead Time.</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 02: Quy Trình 7 Bước Xây Dựng Bản Đồ Chuỗi Giá Trị Hiện Tại (Current State VSM) — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 960px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .math-card {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 20px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.25);
+  }
+  .math-card .title {
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--emerald-mint);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .math-equation {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-family: 'Cambria Math', Georgia, serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 8px 0 14px;
+    line-height: 1.4;
+  }
+  .math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    padding: 0 8px;
+  }
+  .math-num {
+    border-bottom: 2px solid var(--emerald-mint);
+    padding-bottom: 4px;
+    color: #ffffff;
+    font-size: 1.04rem;
+  }
+  .math-den {
+    padding-top: 4px;
+    color: var(--emerald-mint);
+    font-size: 1.04rem;
+  }
+  .math-var { font-style: italic; color: #ffffff; }
+  .math-card .desc {
+    font-size: 0.92rem;
+    color: #d1fae5;
+    margin-top: 10px;
+    line-height: 1.6;
+    border-top: 1px dashed rgba(110,231,183,0.3);
+    padding-top: 10px;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+  .math-card .desc strong { color: #ffffff; }
+  .math-card .desc em { color: var(--emerald-mint); font-style: normal; font-weight: 600; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.93rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 14px 16px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.78rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table td .td-sub {
+    display: block;
+    color: var(--vi-green-2);
+    font-style: italic;
+    font-size: 0.84rem;
+    margin-top: 2px;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 18px 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+  }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.08rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.92rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) {
+    background: #f1f5f9;
+    border-color: var(--emerald);
+    color: var(--wood-dark);
+  }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard {
+    height: 225px;
+    perspective: 1000px;
+    cursor: pointer;
+  }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.08rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.92rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Six Sigma Describing Processes &bull; Value Stream Mapping &bull; Lesson 02</div>
+    <h1 class="hero-title">BÀI 02: QUY TRÌNH 7 BƯỚC XÂY DỰNG BẢN ĐỒ CHUỖI GIÁ TRỊ HIỆN TẠI (CURRENT STATE VSM)</h1>
+    <div class="hero-title-en">02. Creation of a Current State Value Stream Map</div>
+    <p class="hero-desc">Triển khai trọn bộ quy trình thực chiến lập <strong>Current State VSM</strong> trên sàn sản xuất theo Slide 5 SSMI (Alan Leduc &amp; Dr. Mikel J. Harry): quản trị biên phạm vi, tổ chức đội đa chức năng có <strong>Value Stream Manager</strong> và <strong>Fresh Eyes</strong>, hiểu rõ bản chất thống kê <em>&ldquo;mẫu ngẫu nhiên kích thước n = 1&rdquo;</em>, thực hành chính xác <strong>7 bước xây bản đồ</strong> (Hộp quy trình &rarr; Nhân sự &rarr; Data Box gồm công thức <code>C/T theo lô</code> &rarr; Tam giác tồn kho <code>15 pc</code> &rarr; Mũi tên sọc Đẩy vs. Mũi tên mở Kéo/Giao &rarr; Dòng thông tin bằng <strong>SIPOC</strong> &rarr; Timeline &amp; Hộp <strong>Customer Demand / Takt Time</strong>).</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 &bull; TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Kỷ Luật Thiết Lập Bản Đồ Hiện Trạng (Current State VSM)</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Thiết Chế Đội Ngũ &amp; Biên Phạm Vi (Clear Scope &bull; Governance):</strong> Trước khi vẽ bất kỳ nét bút chì nào, dự án VSM phải được <strong>đóng khung biên rõ ràng</strong> (điểm vào &ndash; điểm ra, mục tiêu định lượng), bổ nhiệm <strong>Value Stream Manager</strong>, tập hợp ít nhất 1 đại diện có quyền lợi sát sườn (<em>&ldquo;skin in the game&rdquo;</em>) từ mọi bộ phận liên quan, và đặc biệt gài thêm <strong>1&ndash;2 thành viên &ldquo;Fresh Eyes&rdquo;</strong> hoàn toàn không biết gì về quy trình để đặt những câu hỏi phá vỡ thói quen mù quáng!</li>
+        <li><strong>Bản Chất Thống Kê &ldquo;Random Sample of One&rdquo; &amp; Kỷ Luật Sàn Xưởng:</strong> Current State VSM chụp lại quy trình <strong>&ldquo;đúng như thực tế hôm đó&rdquo;</strong>. Dưới góc nhìn Six Sigma, đây là <em>một mẫu quan sát duy nhất (n = 1)</em> nên chưa đủ để phát hiện sai số hệ thống dài hạn, nhưng cung cấp đường cơ sở tức thì. Bắt buộc phải thực hiện <strong>đi bộ nhanh (quick walk-through)</strong> rồi vẽ trực tiếp <strong>trên sàn quy trình</strong> &mdash; tuyệt đối không ngồi bịa trong phòng họp!</li>
+        <li><strong>Chuẩn Hóa Định Nghĩa Cycle Time (One-Piece vs. Batch &amp; Manual vs. Auto):</strong> Cả đội phải thống nhất danh mục chỉ số Data Box <em>trước khi bấm giờ</em>. Với dòng chảy một mảnh, <code>C/T</code> là thời gian đi vào &rarr; đi ra; nhưng với <strong>sản xuất theo lô (batch)</strong> có đổi khuôn, bắt buộc phân bổ thời gian setup trên mỗi chi tiết: <code>C/T<sub>part</sub> = Work Time + (Setup Time / Batch Size)</code>, và có thể tách rõ <em>Manual C/T</em> (công nhân đứng máy) với <em>Automatic C/T</em> (máy tự chạy).</li>
+        <li><strong>Bí Quyết Truy Dòng Thông Tin Bằng SIPOC &amp; Hộp Takt Time:</strong> Sau khi chốt phần vật lý (hộp quy trình, tam giác tồn kho vàng đếm thực tế, mũi tên sọc Đẩy hay mũi tên mở Giao/Kéo), đội dùng công cụ <strong>SIPOC</strong> từ chính quy trình để lần ngược mọi giấy tờ/dữ liệu kích hoạt về Nhà cung cấp và lần xuôi đầu ra tới Khách hàng, đồng thời đặt <strong>Customer Demand Box</strong> hiển thị <strong>Takt Time</strong> nhằm vạch mặt ngay công đoạn nút cổ chai!</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight)</div>
+      <p class="pro-tip-desc">Kinh nghiệm đỉnh cao từ Alan Leduc khi dẫn dắt workshop hiện trường: Thay vì để một người cầm bút vẽ chung (khiến các thành viên khác thụ động gật đầu), hãy thử <strong>chiến lược vẽ cá nhân rồi đối soát xung đột</strong> (mỗi thành viên tự vẽ bản đồ hiện trạng theo đúng những gì mình quan sát, cuối buổi gom lại đối chất mọi điểm vênh!). Cách làm này giảm tối đa việc bỏ sót chi tiết ngầm, đặc biệt khi kết hợp với <em>Fresh Eyes</em> &mdash; người duy nhất dám hỏi: <em>&ldquo;Tại sao 15 chi tiết này nằm ở đây chờ 2 ngày rồi mới chuyển sang máy kế bên?&rdquo;</em></p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">Ba Nền Tảng Sống Còn Khi Vẽ Current State VSM</h3>
+    <div class="grid-3">
+      <div class="trait-card">
+        <span class="trait-badge">FOUNDATION 1 &bull; FRESH EYES</span>
+        <h4 class="trait-title">Đội Đa Chức Năng + Người Ngoài Cuộc</h4>
+        <p class="trait-desc">Kết hợp sức mạnh chủ quản hiện trường (<em>skin in the game</em>) với 1&ndash;2 <strong>Fresh Eyes</strong> không định kiến dưới sự điều phối xuyên phòng ban của <strong>Value Stream Manager</strong>.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">FOUNDATION 2 &bull; REAL COUNT</span>
+        <h4 class="trait-title">Đếm Tồn Kho &amp; Đo C/T Đồng Nhất</h4>
+        <p class="trait-desc">Đếm trực tiếp từng sản phẩm trong tam giác vàng tại thời điểm quan sát (như <code>15 pc</code> trên Slide 5) và thống nhất công thức phân bổ Setup khi chạy lô.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">FOUNDATION 3 &bull; SIPOC &amp; TAKT</span>
+        <h4 class="trait-title">Truy Thông Tin SIPOC &amp; So Takt Time</h4>
+        <p class="trait-desc">Dùng SIPOC lần ra mọi tín hiệu kích hoạt sản xuất (giấy tờ/ERP) và đặt <strong>Customer Demand Box</strong> để so sánh từng <code>C/T</code> với nhịp thở khách hàng (Takt Time).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: PURE MATH, INLINE SVG 7-STEP BUILDER (SLIDE 5) & STEP TABLE -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; CÔNG THỨC DATA BOX, TAKT TIME &amp; LỘ TRÌNH 7 BƯỚC SLIDE 5</span>
+    <h2 class="section-heading">Phương Trình Cycle Time Theo Lô, Takt Time &amp; Quy Đổi Ngày Tồn Kho</h2>
+    <div class="section-subheading">Chuẩn hóa định lượng Data Box, mũi tên vật liệu/thông tin và thước đo nhịp khách hàng (Customer Demand Box)</div>
+
+    <div class="math-card">
+      <div class="title">1. Công Thức Cycle Time Hiệu Dụng Cho Quy Trình Chạy Theo Lô (Batch Operation &mdash; VTT 02)</div>
+      <div class="math-equation">
+        <span class="math-var">C/T<sub>part</sub></span> = <span class="math-var">t<sub>work</sub></span> +
+        <div class="math-frac">
+          <span class="math-num"><span class="math-var">C/O</span> (Setup Time)</span>
+          <span class="math-den"><span class="math-var">B</span> (Batch Size)</span>
+        </div>
+        <span style="margin:0 12px; color:var(--emerald-mint);">|</span>
+        <span class="math-var">C/T<sub>tổng</sub></span> = <span class="math-var">C/T<sub>Manual</sub></span> + <span class="math-var">C/T<sub>Auto</sub></span>
+      </div>
+      <div class="desc">
+        <strong>Ví dụ bấm số trực tiếp trên Operation 1 (Slide 5: <code>t<sub>work</sub> = 8 min/pc</code>, <code>C/O = 24 min</code>):</strong><br>
+        &bull; Nếu chạy lô <code>B = 12 chi tiết</code>: thời gian setup phân bổ là <code>24 / 12 = 2,0 min/pc</code> &rArr; <strong>C/T hiệu dụng = 8 + 2 = 10,0 min/pc</strong>.<br>
+        &bull; Nếu muốn hạ lô xuống <code>B = 4 chi tiết</code> mà chưa giảm đổi khuôn (SMED): <code>C/T = 8 + 24/4 = <strong>14,0 min/pc</strong></code> (nguy cơ vượt Takt Time!). Đó là lý do mọi dự án giảm lô đều phải đi kèm giảm <code>C/O</code>.<br>
+        &bull; <strong>Phân tách Manual vs. Auto:</strong> Ghi riêng <em>Manual C/T</em> (thời gian công nhân buộc phải có mặt gá phôi/tháo hàng) và <em>Automatic C/T</em> (từ lúc bấm nút Start tới khi máy tự chạy xong) giúp nhận diện cơ hội 1 công nhân đứng nhiều máy (<em>Multi-machine handling</em>).
+      </div>
+    </div>
+
+    <div class="math-card">
+      <div class="title">2. Hộp Nhu Cầu Khách Hàng (Customer Demand Box): Takt Time &amp; Ngày Tồn Kho (Days of Supply)</div>
+      <div class="math-equation">
+        <span class="math-var">Takt Time</span> =
+        <div class="math-frac">
+          <span class="math-num">Net Available Time / Day</span>
+          <span class="math-den">Customer Demand / Day</span>
+        </div>
+        <span style="margin:0 12px; color:var(--emerald-mint);">|</span>
+        <span class="math-var">Delay (Days)</span> =
+        <div class="math-frac">
+          <span class="math-num">Observed Inventory (pc)</span>
+          <span class="math-den">Daily Demand (pc / Day)</span>
+        </div>
+      </div>
+      <div class="desc">
+        <strong>Kiểm chứng khớp 100% Slide 5 (<code>Inventory = 15 pc</code> &rarr; <code>Delay = 2 Days</code> trên thước thời gian):</strong><br>
+        &bull; Nếu nhu cầu khách hàng là <code>7,5 sản phẩm/ngày</code> (tức 150 sản phẩm/tháng 20 ngày) và thời gian làm việc ròng mỗi ngày là <code>420 phút/ca</code> (7 giờ thực):<br>
+        &bull; <strong>Takt Time</strong> = <code>420 phút / 7,5 sp = <strong>56 phút/sp</strong></code> (nếu nhu cầu tăng gấp 4 lên <code>30 sp/ngày</code> &rArr; <strong>Takt Time = 420 / 30 = 14 phút/sp</strong> &rArr; lập tức phát hiện <strong>Operation 4 có C/T = 20 phút &gt; Takt 14 phút</strong> chính là nút cổ chai gây trễ đơn!).<br>
+        &bull; <strong>Ngày tồn kho sau Op 1:</strong> Đếm thực tế <code>15 pc</code> tại tam giác vàng &divide; <code>7,5 pc/ngày</code> = <strong>2,0 Days</strong> &mdash; khớp chính xác cặp <code>15 pc</code> và <code>2 Days</code> trên Slide 5!
+      </div>
+    </div>
+
+    <!-- CUSTOM INLINE SVG: EXACT 7-STEP CURRENT STATE VSM CREATION BLUEPRINT (SLIDE 5) -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Quy Trình 7 Bước Dựng Current State VSM Tại Hiện Trường (Tái Hiện Chuẩn Slide 5 SSMI)
+      </div>
+      <svg viewBox="0 0 980 435" width="100%" style="min-width:780px; display:block; margin:0 auto;" role="img" aria-label="7-Step Current State Value Stream Map Creation Blueprint reproducing SSMI Slide 5 with Process Boxes, Operator Icons, Data Boxes, 15 pc Inventory Triangle, Push/Pull Arrows, Blue Information Arrows, Timeline, and Customer Demand Takt Time Box">
+        <defs>
+          <marker id="arrBlue2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+          </marker>
+        </defs>
+
+        <!-- LEFT PANEL: 7 STEPS CHECKLIST (x: 14..322) -->
+        <rect x="14" y="14" width="308" height="408" rx="10" fill="#022c22" stroke="#34d399" stroke-width="1.5"/>
+        <text x="168" y="38" fill="#fef08a" font-size="11.2" font-weight="800" text-anchor="middle">7 BƯỚC DỰNG BẢN ĐỒ (SLIDE 5)</text>
+
+        <rect x="26" y="50" width="284" height="42" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1"/>
+        <text x="36" y="67" fill="#6ee7b7" font-size="9.6" font-weight="800">1. Layout Operation Steps (Process Boxes)</text>
+        <text x="36" y="83" fill="#d1fae5" font-size="8.6">Gom bước nơi vật liệu dừng/ngắt (nhãn Động-Danh)</text>
+
+        <rect x="26" y="99" width="284" height="42" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1"/>
+        <text x="36" y="116" fill="#6ee7b7" font-size="9.6" font-weight="800">2. Add #Operators (Biểu tượng nhân sự)</text>
+        <text x="36" y="132" fill="#d1fae5" font-size="8.6">Ghi số công nhân vận hành thực tế trong hộp</text>
+
+        <rect x="26" y="148" width="284" height="42" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1"/>
+        <text x="36" y="165" fill="#6ee7b7" font-size="9.6" font-weight="800">3. Add Data Boxes (C/T, C/O, Uptime...)</text>
+        <text x="36" y="181" fill="#d1fae5" font-size="8.6">Đội chốt danh mục chỉ số TRƯỚC khi bấm giờ!</text>
+
+        <rect x="26" y="197" width="284" height="42" rx="6" fill="#064e3b" stroke="#facc15" stroke-width="1"/>
+        <text x="36" y="214" fill="#fef08a" font-size="9.6" font-weight="800">4. Add Inventory Qtys (Tam giác vàng)</text>
+        <text x="36" y="230" fill="#fef9c3" font-size="8.6">Đếm chính xác số chi tiết thực tế (vd: 15 pc)</text>
+
+        <rect x="26" y="246" width="284" height="50" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1"/>
+        <text x="36" y="263" fill="#6ee7b7" font-size="9.6" font-weight="800">5. Add Material Flow Arrows</text>
+        <text x="36" y="278" fill="#fde68a" font-size="8.5">&bull; Mũi tên SỌC (Striped): Đẩy (Push)</text>
+        <text x="36" y="291" fill="#ecfdf5" font-size="8.5">&bull; Mũi tên MỞ (Open): Giao ngoài / Kéo (Pull)</text>
+
+        <rect x="26" y="303" width="284" height="44" rx="6" fill="#082f49" stroke="#38bdf8" stroke-width="1"/>
+        <text x="36" y="320" fill="#7dd3fc" font-size="9.6" font-weight="800">6. Add Information Flow (SIPOC)</text>
+        <text x="36" y="336" fill="#e0f2fe" font-size="8.6">Mũi tên xanh liền (thủ công) / Tia sét (điện tử)</text>
+
+        <rect x="26" y="354" width="284" height="54" rx="6" fill="#064e3b" stroke="#fbbf24" stroke-width="1.2"/>
+        <text x="36" y="371" fill="#fef08a" font-size="9.6" font-weight="800">7. Enter Delay Times &amp; Takt Box</text>
+        <text x="36" y="386" fill="#d1fae5" font-size="8.6">Thước 2 tầng &rarr; Total C/T, Total LT, PCE</text>
+        <text x="36" y="400" fill="#a7f3d0" font-size="8.5">+ Hộp Customer Demand tính Takt Time</text>
+
+        <!-- RIGHT PANEL: LIVE SLIDE 5 VISUAL CANVAS (x: 336..966) -->
+        <rect x="336" y="14" width="630" height="408" rx="10" fill="#041f18" stroke="#10b981" stroke-width="1.5"/>
+
+        <!-- Step 6: Info Hub + Blue Solid Arrows -->
+        <circle cx="710" cy="48" r="7" fill="#38bdf8"/>
+        <text x="640" y="42" fill="#7dd3fc" font-size="9" font-weight="800" text-anchor="middle">Step 6: Info Flow (SIPOC)</text>
+        <line x1="704" y1="52" x2="478" y2="162" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrBlue2)"/>
+        <line x1="708" y1="55" x2="672" y2="112" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrBlue2)"/>
+        <line x1="715" y1="53" x2="886" y2="196" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrBlue2)"/>
+
+        <!-- Customer Demand / Takt Time Box (Top Right) -->
+        <rect x="768" y="26" width="184" height="56" rx="6" fill="#450a0a" stroke="#fbbf24" stroke-width="1.8"/>
+        <text x="860" y="47" fill="#fef08a" font-size="10.5" font-weight="800" text-anchor="middle">Customer Demand Box</text>
+        <text x="860" y="68" fill="#fca5a5" font-size="10.5" font-weight="900" text-anchor="middle">Takt Time = Avail / Dem</text>
+
+        <!-- Open Delivery Arrow Left (Into Op 1) -->
+        <path d="M 380 86 L 392 86 L 392 152 L 399 152 L 386 168 L 373 152 L 380 152 Z" fill="none" stroke="#ecfdf5" stroke-width="1.8"/>
+        <text x="386" y="76" fill="#a7f3d0" font-size="8.4" font-weight="700" text-anchor="middle">Step 5: Open</text>
+
+        <!-- Highlighted Operation 1 (Big focus box like Slide 5!) -->
+        <rect x="356" y="174" width="154" height="128" rx="6" fill="#022c22" stroke="#fef08a" stroke-width="2.4"/>
+        <rect x="356" y="174" width="154" height="26" rx="4" fill="#047857"/>
+        <text x="433" y="191" fill="#ffffff" font-size="11.2" font-weight="800" text-anchor="middle">Operation 1 (Step 1)</text>
+        <!-- Operator Icon (Step 2) -->
+        <circle cx="433" cy="222" r="12" fill="none" stroke="#6ee7b7" stroke-width="1.8"/>
+        <path d="M 412 222 A 21 15 0 0 0 454 222" fill="none" stroke="#6ee7b7" stroke-width="1.8"/>
+        <text x="433" y="226" fill="#fef08a" font-size="10.5" font-weight="900" text-anchor="middle">1</text>
+        <text x="494" y="226" fill="#6ee7b7" font-size="8" font-weight="700" text-anchor="end">Step 2</text>
+        <!-- Data Box (Step 3) -->
+        <line x1="356" y1="246" x2="510" y2="246" stroke="#fef08a" stroke-width="1.4"/>
+        <text x="366" y="268" fill="#ecfdf5" font-size="10.8" font-weight="800">C/T: 8 min</text>
+        <text x="366" y="290" fill="#a7f3d0" font-size="10.4" font-weight="700">C/O: 24 min</text>
+        <text x="498" y="290" fill="#fef08a" font-size="8" font-weight="700" text-anchor="end">Step 3</text>
+
+        <!-- Striped Push Arrow + Yellow Inventory Triangle 15 pc (Steps 4 & 5) -->
+        <rect x="510" y="228" width="84" height="10" fill="none" stroke="#ffffff" stroke-width="1.4"/>
+        <rect x="510" y="228" width="14" height="10" fill="#ffffff"/>
+        <rect x="538" y="228" width="14" height="10" fill="#ffffff"/>
+        <rect x="566" y="228" width="14" height="10" fill="#ffffff"/>
+        <polygon points="594,222 608,233 594,244" fill="#ffffff"/>
+        <!-- Yellow Inventory Triangle -->
+        <polygon points="556,204 536,242 576,242" fill="#facc15" stroke="#713f12" stroke-width="2"/>
+        <text x="556" y="236" fill="#422006" font-size="11" font-weight="900" text-anchor="middle">I</text>
+        <text x="556" y="262" fill="#fef08a" font-size="11.2" font-weight="900" text-anchor="middle">15 pc (Step 4)</text>
+        <text x="556" y="196" fill="#fdba74" font-size="8.4" font-weight="700" text-anchor="middle">Push (Striped)</text>
+
+        <!-- Op 2..5 (Secondary boxes matching Slide 5 layout) -->
+        <rect x="614" y="114" width="96" height="72" rx="5" fill="#064e3b" stroke="#6ee7b7" stroke-width="1.2"/>
+        <text x="662" y="131" fill="#ecfdf5" font-size="9.5" font-weight="800" text-anchor="middle">Operation 2</text>
+        <text x="662" y="147" fill="#fef08a" font-size="8.6" text-anchor="middle">(1 Op)</text>
+        <text x="622" y="164" fill="#d1fae5" font-size="8.5">C/T: 4 min</text>
+        <text x="622" y="178" fill="#a7f3d0" font-size="8.5">C/O: 12 min</text>
+
+        <rect x="614" y="198" width="96" height="84" rx="5" fill="#064e3b" stroke="#6ee7b7" stroke-width="1.2"/>
+        <text x="662" y="216" fill="#ecfdf5" font-size="9.5" font-weight="800" text-anchor="middle">Operation 3</text>
+        <text x="662" y="234" fill="#fef08a" font-size="8.6" text-anchor="middle">(1 Op)</text>
+        <text x="622" y="254" fill="#d1fae5" font-size="8.6">C/T: 6 min</text>
+        <text x="622" y="270" fill="#a7f3d0" font-size="8.6">C/O: 16 min</text>
+
+        <rect x="726" y="198" width="102" height="84" rx="5" fill="#064e3b" stroke="#fbbf24" stroke-width="1.5"/>
+        <text x="777" y="216" fill="#fef08a" font-size="9.5" font-weight="800" text-anchor="middle">Operation 4</text>
+        <text x="777" y="234" fill="#fef08a" font-size="8.6" text-anchor="middle">(1 Op)</text>
+        <text x="734" y="254" fill="#fef08a" font-size="8.8" font-weight="800">C/T: 20 min</text>
+        <text x="734" y="270" fill="#fde68a" font-size="8.6">C/O: 2 min</text>
+
+        <rect x="844" y="198" width="96" height="84" rx="5" fill="#064e3b" stroke="#6ee7b7" stroke-width="1.2"/>
+        <text x="892" y="216" fill="#ecfdf5" font-size="9.5" font-weight="800" text-anchor="middle">Operation 5</text>
+        <text x="892" y="234" fill="#fef08a" font-size="8.6" text-anchor="middle">(1 Op)</text>
+        <text x="852" y="254" fill="#d1fae5" font-size="8.6">C/T: 4 min</text>
+        <text x="852" y="270" fill="#a7f3d0" font-size="8.6">C/O: 4 min</text>
+
+        <!-- Open Arrow Out of Op 5 -->
+        <path d="M 914 196 L 914 120 L 907 120 L 920 104 L 933 120 L 926 120 L 926 196 Z" fill="none" stroke="#ecfdf5" stroke-width="1.8"/>
+
+        <!-- Step 7: Timeline Bottom -->
+        <polyline points="356,338 510,338 510,376 608,376 608,338" fill="none" stroke="#6ee7b7" stroke-width="2.6"/>
+        <line x1="620" y1="338" x2="938" y2="338" stroke="#6ee7b7" stroke-width="2" stroke-dasharray="5,5"/>
+        <text x="433" y="330" fill="#6ee7b7" font-size="10.5" font-weight="800" text-anchor="middle">8 min (VA)</text>
+        <text x="559" y="395" fill="#fca5a5" font-size="10.5" font-weight="800" text-anchor="middle">2 Days (Delay)</text>
+
+        <!-- Summary KPI Box Bottom Right -->
+        <rect x="698" y="346" width="248" height="62" rx="6" fill="#022c22" stroke="#fef08a" stroke-width="1.5"/>
+        <text x="712" y="365" fill="#fef08a" font-size="9.8" font-weight="800">Total Cycle Time = 38 min</text>
+        <text x="712" y="382" fill="#fca5a5" font-size="9.8" font-weight="800">Total Lead Time = 1.718 min</text>
+        <text x="712" y="399" fill="#6ee7b7" font-size="9.8" font-weight="800">Process Cycle Efficiency = 2,2%</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng Hướng Dẫn Thực Thi 7 Bước Lập Current State VSM (Chuẩn Slide 5)</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Bước<span class="th-vi">Step</span></th>
+            <th>Hành Động Trên Sàn Xưởng<span class="th-vi">Shop-Floor Execution</span></th>
+            <th>Ký Hiệu / Dữ Liệu Chuẩn<span class="th-vi">Icon &amp; Metric Standard</span></th>
+            <th>Bẫy Phổ Biến Cần Tránh<span class="th-vi">Common Mapping Trap</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Bước 1</strong><span class="td-sub">Process Boxes</span></td>
+            <td>Xác định &amp; gom nhóm các bước thành Hộp Quy trình (hình chữ nhật đơn giản).</td>
+            <td>Gom nơi vật liệu bị <strong>ngắt kết nối hoặc dừng lại</strong>; nhãn Động từ&ndash;Danh từ (vd: <em>Trim Edges</em>).</td>
+            <td>Vẽ quá vụn từng thao tác tay giống Flowchart khiến bản đồ rối tung hàng trăm hộp.</td>
+          </tr>
+          <tr>
+            <td><strong>Bước 2</strong><span class="td-sub">Operators</span></td>
+            <td>Đặt biểu tượng người vận hành vào trong từng hộp quy trình.</td>
+            <td>Số lượng nhân sự thực tế hỗ trợ công đoạn (vd: <code>1</code> nhân sự tại Op 1..5).</td>
+            <td>Ghi theo định biên trên giấy thay vì đếm số người thực sự đang đứng hỗ trợ hoặc vận chuyển.</td>
+          </tr>
+          <tr>
+            <td><strong>Bước 3</strong><span class="td-sub">Data Boxes</span></td>
+            <td>Gắn Hộp Dữ liệu dưới mỗi quy trình: bắt buộc có <code>C/T</code>; thêm <code>C/O</code>, <code>%Uptime</code>, <code>Shifts</code>, <code>Defect Rate</code>.</td>
+            <td>Thống nhất công thức <code>C/T</code> (phân bổ Setup nếu chạy lô; tách Manual/Auto) <strong>trước khi bắt đầu</strong>.</td>
+            <td>Mỗi thành viên đo <code>C/T</code> theo một định nghĩa khác nhau hoặc chép định mức chuẩn từ ERP.</td>
+          </tr>
+          <tr>
+            <td><strong>Bước 4</strong><span class="td-sub">Inventory</span></td>
+            <td>Khảo sát nguyên liệu cấp vào và sản phẩm rời đi; đếm tồn kho WIP/Kanban trước &amp; sau mỗi bước.</td>
+            <td><strong>Tam giác màu vàng</strong> ghi số lượng đếm thực tế tại thời điểm quan sát (vd: <code>15 pc</code>).</td>
+            <td>Ước lượng bằng mắt hoặc lấy số tồn kho sổ sách vốn lệch xa số đếm thực trên sàn.</td>
+          </tr>
+          <tr>
+            <td><strong>Bước 5</strong><span class="td-sub">Material Flow</span></td>
+            <td>Nối dòng chảy vật lý giữa các công đoạn, nhà cung cấp và khách hàng.</td>
+            <td><strong>Mũi tên sọc (Striped):</strong> Đẩy (Push); <strong>Mũi tên mở (Open):</strong> Giao/vận chuyển ngoài hoặc Kéo (Pull).</td>
+            <td>Vẽ nhầm mũi tên đẩy thành mũi tên kéo chỉ vì xưởng có treo bảng &ldquo;Kanban&rdquo; hình thức.</td>
+          </tr>
+          <tr>
+            <td><strong>Bước 6</strong><span class="td-sub">Info Flow</span></td>
+            <td>Truy tìm thông tin giấy tờ hoặc điện tử kích hoạt hành động bằng <strong>SIPOC</strong>.</td>
+            <td>Bắt đầu từ Process &rarr; lần Input về Supplier &amp; Output tới Customer; <strong>Mũi tên xanh liền</strong> / tia sét điện tử.</td>
+            <td>Bỏ qua các nhóm Zalo, email dục hàng hoặc bảng Excel tay &ldquo;chữa cháy&rdquo; ngoài hệ thống ERP!</td>
+          </tr>
+          <tr>
+            <td><strong>Bước 7</strong><span class="td-sub">Timeline &amp; Takt</span></td>
+            <td>Vẽ thước thời gian 2 tầng (VA trên, Delay dưới) &amp; thêm Hộp Nhu cầu Khách hàng.</td>
+            <td>Tính <code>Total C/T</code>, <code>Total LT</code>, <code>PCE</code> và <code>Takt Time = Avail Time / Demand</code>.</td>
+            <td>Không đối chiếu <code>C/T</code> từng công đoạn với Takt Time nên bỏ lọt nút thắt thực sự.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Black Belt Tool Recipe: Mẫu Excel Thu Thập Dữ Liệu Hiện Trường Current State VSM (Data Box &amp; Takt Audit)</div>
+      <p><strong>1. Thiết lập bảng Data Box &amp; Bottleneck Check trên Excel:</strong> Nhập <code>$B$1 = 420</code> (Available min/day) và <code>$B$2 = 30</code> (Customer Demand/day) &rArr; <code>Takt_Time ($B$3) = $B$1/$B$2</code> (= 14,0 min/pc). Với từng công đoạn ở hàng 6..10, tạo cột <code>Work_Time (C)</code>, <code>Setup_CO (D)</code>, <code>Batch_Size (E)</code>, <code>Effective_CT (F) = C6 + D6/E6</code>, <code>Observed_WIP (G)</code>, <code>Delay_Days (H) = G6/$B$2</code>, và cột cảnh báo nút cổ chai <code>Bottleneck (I) = IF(F6>$B$3, "OVER TAKT!", "OK")</code>.</p>
+      <p><strong>2. Dùng Minitab vẽ biểu đồ so sánh Cycle Time vs. Takt Time (Operator Balance Chart):</strong> Sau khi đo 10&ndash;15 chu kỳ thực tại hiện trường thay vì chỉ bấm 1 lần, vào <code>Graph &gt; Bar Chart &gt; Values from a table</code> chọn cột <code>Effective_CT</code>, sau đó nhấp chuột phải &rarr; <code>Add &gt; Reference Lines &gt; Y Scale</code> điền giá trị <code>Takt Time</code> để trực quan hóa ngay những công đoạn vượt nhịp khách hàng!</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY GEMBA &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Cú Lật Ngược Nhờ &ldquo;Fresh Eyes&rdquo; &amp; SIPOC Thông Tin: Cắt 340.000 USD Chi Phí Chạy Lô Ảo</h2>
+    <div class="section-subheading">Tại sao 1 nhân sự kế toán đi cùng đội VSM lại phát hiện ra lỗ hổng 15 năm không ai thấy trong xưởng ép nhựa?</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Xưởng ép nhựa kỹ thuật &mdash; Nhầm lẫn C/T theo lô và &ldquo;mệnh lệnh ngầm&rdquo; ngoài ERP</h4>
+      <p><strong>Hiện trạng trước khi đi sàn:</strong> Một nhà máy ép nhựa có thời gian làm việc ròng <code>420 phút/ngày</code> và nhu cầu khách hàng <code>30 bộ vỏ/ngày</code> (<strong>Takt Time = 14 phút/bộ</strong>). Báo cáo kỹ thuật ghi máy ép chạy <code>8 phút/bộ</code> nên Giám đốc khẳng định không thể thiếu năng lực và từ chối điều tra nguyên nhân giao trễ.</p>
+      <p><strong>Phát hiện nhờ 7 bước Current State VSM &amp; Fresh Eyes:</strong> Master Black Belt lập nhóm đa chức năng gồm đại diện 5 bộ phận và mời thêm 1 chuyên viên kế toán chi phí (<strong>Fresh Eyes</strong>). Khi thực hiện Bước 3 &amp; Bước 4 trực tiếp trên sàn, đội phát hiện: (1) Xưởng liên tục đổi khuôn nhỏ theo lô <code>B = 4 bộ</code> với <code>C/O = 24 phút</code> &rArr; <strong>C/T hiệu dụng thực tế nhảy lên 8 + 24/4 = 14,0 phút/bộ</strong> (đụng trần Takt!), còn công đoạn lắp ráp hoàn thiện Op 4 tốn <code>20 phút/bộ</code> (vượt Takt 43%!); (2) Tại Bước 6 dùng <strong>SIPOC</strong> truy dòng thông tin, thành viên Fresh Eyes hỏi thẳng tổ trưởng: <em>&ldquo;Trên ERP báo lệnh sản xuất chiều mai mới cần, tại sao anh đang chạy lô này?&rdquo;</em> &mdash; phơi bày toàn bộ hệ thống gọi điện miệng &ldquo;đẩy hàng dự phòng&rdquo; tạo ra <strong>6 ngày WIP tồn đọng</strong>! Khóa dòng thông tin một đầu mối, gom lô hợp lý kèm cải tiến SMED và cân bằng lại Op 4 đã cắt 65% WIP, loại bỏ toàn bộ tăng ca cuối tuần và mang về <strong>340.000 USD/năm Hard Savings</strong> kiểm toán được!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Vẽ Current State Trong Phòng Họp</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Chỉ mời toàn quản lý lão luyện trong cùng một khu vực (mù trước thói quen cũ), không có Value Stream Manager hay Fresh Eyes.</li>
+          <li>Bỏ qua thời gian đổi khuôn <code>C/O</code> khi tính <code>C/T</code> của hoạt động theo lô, hoặc lấy số tồn kho trên phần mềm ERP thay vì ra sàn đếm thực.</li>
+          <li>Chỉ vẽ các mũi tên thông tin &ldquo;chính thống&rdquo; trên quy trình ISO mà bỏ sót giấy tờ tay, email thúc ép và cuộc gọi đẩy hàng ngoài luồng.</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Quy Trình 7 Bước Chuẩn SSMI</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Khóa rõ biên phạm vi, cử Value Stream Manager, đi bộ nhanh quan sát rồi vẽ tại sàn xưởng cùng nhóm đa chức năng + <strong>Fresh Eyes</strong>.</li>
+          <li>Thống nhất trước bộ chỉ số Data Box; tính đúng <code>C/T + Setup/Batch</code>, đếm trực tiếp từng chi tiết trong tam giác tồn kho vàng.</li>
+          <li>Áp dụng <strong>SIPOC</strong> lần ngược mọi thông tin kích hoạt hành động và đặt <strong>Customer Demand Box</strong> đối chiếu trực tiếp với Takt Time.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định đội ngũ Fresh Eyes, bản chất n = 1, tính C/T theo lô, Takt Time, mũi tên VSM và truy thông tin SIPOC</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Cơ Cấu Đội Ngũ VSM &amp; Ý Nghĩa &ldquo;Random Sample of One&rdquo;</span>
+      <div class="quiz-question">Câu 1: Theo chuẩn SSMI (Slide 5), tại sao đội lập Current State VSM nên bao gồm <strong>1&ndash;2 thành viên &ldquo;Fresh Eyes&rdquo;</strong> và câu nói Current State VSM là <strong>&ldquo;một mẫu ngẫu nhiên kích thước n = 1&rdquo;</strong> mang hàm ý gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-vs02-1', 'Incorrect. Fresh Eyes are NOT auditing HR discipline, and a sample of one CANNOT statistically detect system error &mdash; it gives a quick rough benchmark.', 'Chưa chính xác. Fresh Eyes không đóng vai thanh tra kỷ luật nhân sự, và một mẫu quan sát n = 1 không thể phát hiện hết sai số hệ thống mà chỉ cung cấp đường cơ sở nhanh.')">A. Fresh Eyes nhằm chấm công kỷ luật các trưởng ca, còn mẫu n = 1 đủ để phát hiện 100% sai số hệ thống dài hạn trên toàn dây chuyền</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-vs02-1', 'Correct! Fresh Eyes (people with zero prior knowledge of the stream) challenge hidden blind spots, while n = 1 means it cannot detect full system error yet gives a fast factual benchmark of today&rsquo;s reality.', 'Chính xác! Fresh Eyes (người hoàn toàn chưa biết quy trình) giúp nhìn ra các điểm mù quen mắt, còn mẫu n = 1 nhắc rằng bản đồ chưa phát hiện hết lỗi hệ thống nhưng tạo ngay chuẩn mực sơ bộ thực tế.')">B. Fresh Eyes đem lại góc nhìn mới phá vỡ điểm mù quen mắt, còn mẫu n = 1 không phát hiện hết lỗi hệ thống nhưng cho chuẩn mực nhanh thực trạng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-vs02-1', 'Incorrect. Fresh Eyes are specifically people with NO understanding of the value stream (not senior process engineers), and Current State VSM does NOT replace statistical capability studies.', 'Chưa chính xác. Fresh Eyes phải là người hoàn toàn không hiểu gì về chuỗi giá trị (không phải kỹ sư trưởng lâu năm), và VSM không thể thay thế kiểm định năng lực thống kê Cpk.')">C. Fresh Eyes là các kỹ sư trưởng lâu năm nhất xưởng để sửa lỗi tức thì, còn mẫu n = 1 chứng minh quy trình không cần làm phân tích năng lực Cpk</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-vs02-1', 'Incorrect. Fresh Eyes do NOT replace cross-functional advocates (&ldquo;skin in the game&rdquo;); you need BOTH area representatives and 1&ndash;2 fresh-eyed outsiders together.', 'Chưa chính xác. Fresh Eyes tuyệt đối không thay thế đại diện chức năng có quyền lợi sát sườn; đội VSM bắt buộc phải kết hợp cả hai nhóm dưới sự dẫn dắt của Value Stream Manager.')">D. Fresh Eyes thay thế hoàn toàn toàn bộ đại diện các phòng ban chức năng để rút ngắn buổi vẽ VSM xuống còn một lần khảo sát duy nhất</button>
+      </div>
+      <div id="fb-vs02-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Ký Hiệu Mũi Tên Vật Liệu &amp; Công Cụ Truy Dòng Thông Tin (Slide 5)</span>
+      <div class="quiz-question">Câu 2: Trên Bản đồ Trạng thái Hiện tại (Slide 5), sự khác biệt chính xác giữa <strong>Mũi tên Sọc (Striped Arrow)</strong> và <strong>Mũi tên Mở (Open Arrow)</strong> là gì, đồng thời Alan Leduc khuyên dùng công cụ nào ở Bước 6 để lần ra toàn bộ <strong>Dòng chảy Thông tin</strong>?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-vs02-2', 'Incorrect. Reversed! Striped arrows indicate PUSHED material between processes, whereas open arrows represent external delivery/shipment or internal PULL &mdash; and SIPOC (not FMEA) maps information triggers.', 'Chưa chính xác. Đã đảo ngược hoàn toàn: mũi tên sọc là Đẩy (Push), mũi tên mở là Giao ngoài/Kéo (Pull); ngoài ra công cụ truy thông tin được khuyên dùng là SIPOC chứ không phải FMEA.')">A. Mũi tên sọc biểu diễn hàng được kéo nội bộ (Pull), mũi tên mở biểu diễn hàng bị đẩy (Push), và dùng bảng FMEA để truy tìm dòng thông tin</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-vs02-2', 'Incorrect. Striped and open arrows both belong to the MIDDLE Material Flow layer (NOT electronic vs. paper info flow), and Fishbone diagrams are for root cause brainstorming, not info tracing.', 'Chưa chính xác. Cả mũi tên sọc và mũi tên mở đều thuộc tầng Dòng Vật liệu (không phải dòng thông tin giấy/điện tử), còn Biểu đồ Xương cá dùng phân tích nguyên nhân chứ không lần luồng thông tin.')">B. Mũi tên sọc biểu diễn dữ liệu ERP điện tử, mũi tên mở biểu diễn chứng từ giấy thủ công, và dùng biểu đồ Xương cá để truy nguồn thông tin</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-vs02-2', 'Incorrect. Neither arrow represents scrap rework loops; and although Spaghetti diagrams map physical foot travel, SIPOC is the specific tool taught for tracing Information Inputs/Outputs.', 'Chưa chính xác. Mũi tên sọc không biểu diễn luồng phế phẩm trả lại, còn sơ đồ Spaghetti theo dõi quãng đường đi bộ chứ không phải công cụ lần nguồn thông tin đầu vào/đầu ra như SIPOC.')">C. Mũi tên sọc biểu diễn sản phẩm lỗi quay vòng sửa lại, mũi tên mở biểu diễn tồn kho an toàn, và dùng sơ đồ Spaghetti để vẽ dòng thông tin</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-vs02-2', 'Correct! Striped Arrow = Pushed material; Open Arrow = Delivered/shipped outside or Pulled inside; and SIPOC starts at each process to trace triggering paperwork/electronic Inputs back to Suppliers and Outputs to Customers!', 'Chính xác! Mũi tên sọc = Đẩy vật liệu (Push); Mũi tên mở = Giao/vận chuyển ngoài hoặc Kéo (Pull); và dùng SIPOC bắt đầu từ quy trình để lần ngược thông tin đầu vào về Nhà cung cấp, đầu ra tới Khách hàng!')">D. Mũi tên sọc chỉ vật liệu bị đẩy (Push), mũi tên mở chỉ giao ngoài hoặc kéo (Pull), và dùng SIPOC bắt đầu từ quy trình để lần dòng thông tin</button>
+      </div>
+      <div id="fb-vs02-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính Toán Cycle Time Hiệu Dụng Cho Hoạt Động Theo Lô (Batch Operation)</span>
+      <div class="quiz-question">Câu 3: Tại <strong>Operation 1</strong> (Slide 5), thời gian gia công thực trên mỗi chi tiết là <strong>8 phút</strong> (gồm <code>3 phút Manual C/T</code> công nhân gá phôi và <code>5 phút Automatic C/T</code> máy tự cắt), còn thời gian thiết lập khuôn <strong>C/O = 24 phút</strong> cho mỗi lô sản xuất <strong>16 chi tiết</strong>. Hãy tính <strong>Tổng Cycle Time hiệu dụng trên mỗi chi tiết</strong> theo đúng quy tắc của bài giảng?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-vs02-3', 'Correct! Setup per part = 24 min / 16 parts = 1.5 min/part. Adding work time per part (3 + 5 = 8.0 min) yields Effective C/T = 8.0 + 1.5 = 9.5 min/part!', 'Chính xác! Phân bổ thời gian thiết lập cho mỗi chi tiết = 24 / 16 = 1,5 phút/chi tiết. Cộng với thời gian gia công 8 phút (3 phút thủ công + 5 phút tự động) ra C/T hiệu dụng = 9,5 phút/chi tiết!')">A. Tổng Cycle Time hiệu dụng bằng 9,5 phút/chi tiết (8,0 phút gia công cộng thêm 24 / 16 = 1,5 phút thời gian setup phân bổ trên từng chi tiết)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-vs02-3', 'Incorrect. Trap: Adding the FULL 24-min changeover time to a single unit without dividing by batch size 16 massively overstates per-part Cycle Time as 32.0 min!', 'Chưa chính xác. Bẫy cộng trọn 24 phút đổi khuôn vào từng chi tiết mà quên chia cho cỡ lô 16 chi tiết, làm thổi phồng sai lệch Cycle Time lên tới 32,0 phút/chi tiết!')">B. Tổng Cycle Time hiệu dụng bằng 32,0 phút/chi tiết (cộng toàn bộ 8,0 phút gia công với trọn vẹn 24,0 phút thời gian đổi khuôn của cả lô hàng)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-vs02-3', 'Incorrect. Trap: Counting ONLY Manual C/T (3 min) while ignoring Automatic C/T (5 min) understates true machine occupancy per unit (3 + 1.5 = 4.5 min instead of 9.5 min)!', 'Chưa chính xác. Bẫy bỏ quên 5 phút Automatic C/T của máy và chỉ tính 3 phút Manual C/T cộng 1,5 phút setup = 4,5 phút, làm đánh giá sai nặng năng lực thực tế của máy!')">C. Tổng Cycle Time hiệu dụng bằng 4,5 phút/chi tiết (chỉ lấy 3,0 phút thao tác thủ công của công nhân cộng thêm 1,5 phút thời gian setup phân bổ)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-vs02-3', 'Incorrect. Trap: Ignoring changeover time completely (reporting only 8.0 min) treats a batch setup operation like pure one-piece flow and hides changeover capacity loss.', 'Chưa chính xác. Bẫy bỏ qua hoàn toàn 24 phút thời gian đổi khuôn và chỉ ghi 8,0 phút/chi tiết sẽ che giấu toàn bộ tổn thất năng lực do chạy lô trên Data Box.')">D. Tổng Cycle Time hiệu dụng bằng 8,0 phút/chi tiết (chỉ tính thời gian máy gia công vật lý, còn 24 phút đổi khuôn tách riêng không cộng vào C/T)</button>
+      </div>
+      <div id="fb-vs02-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính Takt Time Từ Customer Demand Box &amp; Phát Hiện Nút Cổ Chai</span>
+      <div class="quiz-question">Câu 4: Một dây chuyền vận hành <strong>1 ca 8 giờ/ngày</strong>, trong đó có <code>30 phút</code> nghỉ trưa, <code>20 phút</code> giải lao giữa ca và <code>10 phút</code> họp đầu ca 5S. Nhu cầu khách hàng là <strong>630 sản phẩm/tháng</strong> (tháng làm việc <strong>21 ngày</strong>). Hãy tính <strong>Takt Time</strong> và đối chiếu với 5 công đoạn trên Slide 5 (<code>C/T = 8, 4, 6, 20, 4 phút</code>) để xác định nút cổ chai?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-vs02-4', 'Incorrect. Trap: Using gross 8-hour shift (480 min) without subtracting 60 min of scheduled breaks/meetings inflates Takt Time to 16.0 min (still < Op 4&rsquo;s 20 min, AND gets the net time wrong!).', 'Chưa chính xác. Bẫy lấy trọn 480 phút (8 giờ) mà quên trừ 60 phút nghỉ trưa, giải lao và họp 5S, làm sai lệch Takt Time lên 16,0 phút/sp thay vì 14,0 phút/sp!')">A. Takt Time = 16,0 phút/sản phẩm (dùng trọn 480 phút/ca); cả 5 công đoạn đều đáp ứng kịp nhịp khách hàng nên dây chuyền không có nút cổ chai</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-vs02-4', 'Incorrect. Trap: Dividing Net Available Time (420 min) by MONTHLY demand (630 units) instead of DAILY demand (30 units/day) gives 0.67 min/unit &mdash; an impossible unit mismatch!', 'Chưa chính xác. Bẫy chia thời gian 1 ngày (420 phút) cho nhu cầu cả tháng (630 sản phẩm) mà quên quy về 30 sp/ngày, ra kết quả vô lý 0,67 phút/sp khiến mọi công đoạn đều bị báo quá tải!')">B. Takt Time = 0,67 phút/sản phẩm (420 phút chia 630 sp); toàn bộ cả 5 công đoạn trên dây chuyền đều vượt xa Takt Time và phải tăng ca gấp</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-vs02-4', 'Correct! Net Available Time = 480 - 60 = 420 min/day; Daily Demand = 630 / 21 = 30 units/day -> Takt Time = 420 / 30 = 14.0 min/unit. Only Op 4 (C/T = 20 min > 14 min) is the true bottleneck!', 'Chính xác! Thời gian ròng = 480 - 60 = 420 phút/ngày; Nhu cầu ngày = 630 / 21 = 30 sp/ngày &rArr; Takt Time = 420 / 30 = 14,0 phút/sp. Duy nhất Operation 4 (20 phút &gt; 14 phút) là nút cổ chai!')">C. Takt Time = 14,0 phút/sản phẩm (420 phút ròng / 30 sp mỗi ngày); duy nhất Operation 4 (C/T = 20 phút &gt; 14 phút) là nút cổ chai thực sự</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-vs02-4', 'Incorrect. Trap: Inverting the Takt Time formula (Demand / Time = 30 / 420 = 0.071 units/min) calculates production rate, NOT Takt Time (minutes per unit)!', 'Chưa chính xác. Bẫy đảo ngược công thức Takt Time lấy Nhu cầu chia Thời gian (30 / 420 = 0,071 sp/phút &mdash; đây là tốc độ tiêu thụ chứ không phải Takt Time tính bằng phút/sản phẩm).')">D. Takt Time = 0,071 sản phẩm/phút (30 sp chia 420 phút); chỉ cần nhìn Operation 1 có C/O = 24 phút là kết luận ngay Op 1 là nút cổ chai duy nhất</button>
+      </div>
+      <div id="fb-vs02-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Quy Đổi Số Lượng Tồn Kho Đếm Thực Tế Sang Thời Gian Trễ &amp; Vốn Bị Giam</span>
+      <div class="quiz-question">Câu 5: Khi đi sàn đếm trực tiếp ở Bước 4 trên dòng sản phẩm có nhu cầu <strong>30 bộ/ngày</strong> (giá trị bán thành phẩm trung bình <strong>120 USD/bộ</strong>), nhóm VSM đếm được 3 tam giác tồn kho nối tiếp gồm <code>60 bộ</code> (sau Op 1), <code>45 bộ</code> (sau Op 3) và <code>15 bộ</code> (sau Op 4). Hãy tính <strong>Tổng số ngày trễ tồn kho</strong> trên Timeline và <strong>tổng giá trị vốn lưu động đang bị giam giữ</strong> trong 3 điểm này?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-vs02-5', 'Incorrect. Trap: Counting only the largest triangle (60 / 30 = 2.0 days) applies the parallel-branch rule wrongly to SERIAL inventory points; serial buffers MUST be summed!', 'Chưa chính xác. Bẫy áp nhầm quy tắc chọn nhánh lớn nhất cho 3 kho đệm NỐI TIẾP nhau: với các điểm tồn kho nối tiếp trên cùng dòng chính bắt buộc phải cộng dồn tổng 120 bộ = 4,0 ngày!')">A. Tổng thời gian trễ bằng 2,0 ngày (lấy điểm lớn nhất 60 / 30) và tổng giá trị vốn lưu động bị giam trong 3 tam giác tồn kho bằng 7.200 USD</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-vs02-5', 'Correct! Serial WIP delays sum directly: 60/30 (2.0d) + 45/30 (1.5d) + 15/30 (0.5d) = 120/30 = 4.0 days; tied-up working capital = 120 units * USD 120 = USD 14,400!', 'Chính xác! Ba điểm tồn kho nối tiếp cộng dồn: 60/30 (2,0 ngày) + 45/30 (1,5 ngày) + 15/30 (0,5 ngày) = 4,0 ngày trễ; tổng vốn lưu động bị giam = 120 bộ x 120 USD = 14.400 USD!')">B. Tổng thời gian trễ bằng 4,0 ngày (2,0 + 1,5 + 0,5 ngày) và tổng giá trị vốn lưu động đang bị giam giữ tại 3 điểm tồn kho bằng 14.400 USD</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-vs02-5', 'Incorrect. Trap: Dividing total WIP (120) by monthly working days (20) instead of daily demand (30/day) gives a bogus 6.0 days of supply!', 'Chưa chính xác. Bẫy chia tổng 120 bộ cho 20 ngày làm việc trong tháng thay vì chia cho nhu cầu tiêu thụ mỗi ngày (30 bộ/ngày), làm sai lệch thời gian trễ thành 6,0 ngày!')">C. Tổng thời gian trễ bằng 6,0 ngày (120 bộ chia cho 20 ngày làm việc) và tổng giá trị vốn lưu động bị giam giữ tại 3 điểm bằng 14.400 USD</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-vs02-5', 'Incorrect. Trap: Averaging the 3 inventory points (40 units = 1.33 days) hides two-thirds of actual serial queuing delay and understates trapped working capital by 67%!', 'Chưa chính xác. Bẫy lấy trung bình cộng 3 điểm tồn kho (40 bộ = 1,33 ngày) che giấu mất hai phần ba thời gian chờ thực tế và đánh giá thấp hai phần ba vốn lưu động bị giam.')">D. Tổng thời gian trễ bằng 1,33 ngày (trung bình 40 bộ / 30 bộ mỗi ngày) và tổng giá trị vốn lưu động bị giam giữ tại 3 điểm bằng 4.800 USD</button>
+      </div>
+      <div id="fb-vs02-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Quản Trị Chiến Lược Vẽ Cá Nhân Đối Soát &amp; Chống Bỏ Sót Chi Tiết</span>
+      <div class="quiz-question">Câu 6: Khi chuẩn bị dẫn đội 6 người đa chức năng đi sàn vẽ Current State VSM cho một dây chuyền phức tạp có nhiều công đoạn rẽ nhánh và chứng từ chồng chéo, bạn nhận thấy hai quản lý kỳ cựu thường lấn át tiếng nói của kỹ sư trẻ và thành viên Fresh Eyes trong các buổi họp chung. Theo bài giảng Alan Leduc, chiến lược tổ chức vẽ nào tối ưu nhất để tránh bỏ sót chi tiết?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-vs02-6', 'Correct! Alan Leduc highlights having each team member independently draw their own map on the floor and then reconciling conflicts at the end &mdash; minimizing omitted details and preventing vocal dominance!', 'Chính xác! Alan Leduc chỉ rõ chiến lược để từng thành viên tự đi sàn vẽ bản đồ cá nhân trước rồi cả nhóm đối chiếu giải quyết các điểm xung đột vào cuối buổi giúp giảm tối đa bỏ sót chi tiết và chống áp đặt!')">A. Cho cả đội đi bộ nhanh chung trước, sau đó từng thành viên tự vẽ bản đồ cá nhân tại sàn xưởng rồi cả nhóm đối chiếu giải quyết điểm vênh</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-vs02-6', 'Incorrect. Appointing only the two senior managers to hold the pen silences Fresh Eyes and operational staff, reproducing executive blind spots.', 'Chưa chính xác. Giao trọn bút vẽ cho hai quản lý kỳ cựu sẽ triệt tiêu góc nhìn khách quan của thành viên Fresh Eyes và nhân viên hiện trường, làm lặp lại đúng các điểm mù cũ.')">B. Giao duy nhất hai quản lý kỳ cựu cầm bút vẽ đại diện cho cả nhóm trên một tờ giấy để đảm bảo tiến độ nhanh và tránh tranh luận kéo dài</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-vs02-6', 'Incorrect. Moving the entire mapping exercise into a quiet conference room directly violates the cardinal rule that Current State VSM is drawn on the process floor, NOT in a conference room.', 'Chưa chính xác. Đưa cả đội vào phòng họp kín vẽ theo trí nhớ vi phạm nguyên tắc sống còn: Current State VSM bắt buộc phải thực hiện trực tiếp trên sàn quy trình chứ không phải trong phòng họp.')">C. Hủy hoàn toàn chuyến đi sàn xưởng và tổ chức bỏ phiếu kín trong phòng hội nghị để mọi thành viên thoải mái góp ý mà không sợ bị lấn át</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-vs02-6', 'Incorrect. Splitting the line into 6 separate segments contradicts Lesson 01&rsquo;s anti-silo rule &mdash; individual maps must cover the full scoped stream, not isolated departmental pieces.', 'Chưa chính xác. Cắt dây chuyền thành 6 đoạn riêng biệt giao từng người vẽ rồi ghép lại vi phạm quy tắc chống ốc đảo chức năng; mỗi bản đồ cá nhân phải bao quát xuyên suốt phạm vi dự án.')">D. Chia dây chuyền thành 6 đoạn rời giao mỗi người phụ trách đúng 1 công đoạn để không ai phải tranh cãi với quản lý kỳ cựu trong quá trình vẽ</button>
+      </div>
+      <div id="fb-vs02-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Bẫy Gom Nhóm Quá Vụn Hộp Quy Trình (Process Box Aggregation)</span>
+      <div class="quiz-question">Câu 7: Trong Bước 1 vẽ Current State VSM cho xưởng lắp ráp bảng điện, một kỹ sư vừa học xong Flowchart bắt đầu vẽ <strong>42 hộp quy trình riêng lẻ</strong> cho từng thao tác nhỏ như <em>&ldquo;lấy tuốc-nơ-vít&rdquo;, &ldquo;siết ốc 1&rdquo;, &ldquo;siết ốc 2&rdquo;</em> dù cả 10 thao tác đó do cùng 1 công nhân làm liên tục không hề dừng hay tồn kho ở giữa. Master Black Belt chấn chỉnh theo nguyên tắc nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-vs02-7', 'Incorrect. Keeping 42 micro-motion boxes turns a macro Value Stream Map into a cluttered micro-flowchart, burying inventory triangles and information flow under noise.', 'Chưa chính xác. Giữ 42 hộp thao tác siêu nhỏ biến bản đồ chuỗi giá trị tầm vĩ mô thành lưu đồ thao tác vi mô rối rắm, nhấn chìm các tam giác tồn kho và dòng thông tin cốt lõi.')">A. Giữ nguyên toàn bộ 42 hộp thao tác chi tiết để đảm bảo không bỏ sót bất kỳ chuyển động tay nào của công nhân theo tiêu chuẩn biểu đồ dòng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-vs02-7', 'Incorrect. Aggregating the entire factory into just ONE single box erases all internal bottlenecks, push arrows, and WIP triangles between disconnected stations!', 'Chưa chính xác. Gom toàn bộ cả nhà máy thành đúng 1 hộp duy nhất sẽ xóa sổ mọi nút cổ chai nội bộ, mũi tên đẩy và tam giác tồn kho giữa các phân xưởng bị ngắt kết nối!')">B. Xóa toàn bộ các hộp trung gian và gộp cả nhà máy thành đúng 1 hộp quy trình lớn duy nhất để bản đồ chuỗi giá trị trở nên tối giản nhất</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-vs02-7', 'Incorrect. Grouping strictly by HR organizational chart departments ignores where material actually stops or disconnects inside a department!', 'Chưa chính xác. Gom hộp cứng nhắc theo sơ đồ phòng ban nhân sự sẽ che khuất hàng loạt điểm dừng và kho đệm WIP nằm ngay bên trong cùng một phân xưởng lớn.')">C. Cứ mỗi phòng ban trên sơ đồ tổ chức nhân sự thì vẽ đúng 1 hộp quy trình cố định bất kể vật liệu có bị đứt quãng hay tồn kho bên trong</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-vs02-7', 'Correct! Both Lessons 01 and 02 define the exact aggregation rule: combine continuous steps into one Process Box and split boxes ONLY where processes are disconnected or where material stops and accumulates.', 'Chính xác! Nguyên tắc tổng hợp chuẩn SSMI rất rõ ràng: gộp các thao tác nối tiếp liền mạch vào chung 1 Hộp Quy trình và chỉ tách hộp mới tại những điểm quy trình bị ngắt kết nối hoặc vật liệu dừng lại!')">D. Gộp các thao tác liên tục không dừng vào chung 1 Hộp Quy trình, chỉ tách hộp mới tại nơi quy trình bị ngắt kết nối hoặc vật liệu dừng lại</button>
+      </div>
+      <div id="fb-vs02-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Phát Hiện &ldquo;Lệnh Sản Xuất Ma&rdquo; Bằng SIPOC Trong Bước 6</span>
+      <div class="quiz-question">Câu 8: Trên bản vẽ kiến trúc CNTT, phòng Kế hoạch khẳng định nhà máy đã vận hành theo hệ thống Kéo chuẩn mực qua ERP. Tuy nhiên khi thực hiện Bước 5 &amp; Bước 6 trên sàn xưởng, bạn thấy giữa Op 3 và Op 4 tồn 3 ngày hàng đẩy, và tổ trưởng Op 3 thú nhận mỗi sáng anh ta chạy theo một <strong>tờ danh sách viết tay của phòng Kinh doanh</strong> gửi qua tin nhắn để &ldquo;ưu tiên khách VIP&rdquo;. Master Black Belt ghi nhận lên Current State VSM ra sao?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-vs02-8', 'Incorrect. Drawing only the official ERP line hides the exact informal scheduling override that is causing the 3-day push pileup!', 'Chưa chính xác. Chỉ vẽ đường ERP chính thống theo quy trình ISO sẽ che giấu đúng nguyên nhân gốc rễ đang gây ra 3 ngày hàng đẩy tồn đọng giữa Op 3 và Op 4!')">A. Chỉ vẽ đường thông tin ERP chính thống và mũi tên kéo chuẩn ISO để giữ sự thống nhất với tài liệu kiểm toán chất lượng của nhà máy</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-vs02-8', 'Incorrect. Ignoring verbal/chat overrides as non-process HR issues misses the core purpose of VSM: exposing how actual information triggers drive actual physical inventory.', 'Chưa chính xác. Gạt tin nhắn dục hàng ra khỏi bản đồ vì coi là vấn đề nhân sự sẽ đánh mất sức mạnh lớn nhất của VSM: chỉ rõ chính thông tin sai lệch là thứ tạo ra tồn kho vật lý.')">B. Ghi nhận 3 ngày tồn kho nhưng bỏ qua tờ danh sách tay của phòng Kinh doanh vì đây là vấn đề kỷ luật cá nhân chứ không thuộc bản đồ VSM</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-vs02-8', 'Correct! Current State VSM MUST document reality as it actually is: draw a Striped Push Arrow + actual yellow inventory count, AND use SIPOC to draw the real manual info arrow from Sales directly to Op 3!', 'Chính xác! Bản đồ hiện trạng phải vẽ đúng thực tế diễn ra: dùng mũi tên sọc Đẩy + số đếm tồn kho vàng thực tế, đồng thời dùng SIPOC vẽ luôn mũi tên thông tin thủ công thực từ Kinh doanh chọc thẳng vào Op 3!')">C. Vẽ đúng thực tế gồm mũi tên sọc Đẩy, số đếm tồn kho vàng thực và vẽ rõ mũi tên thông tin thủ công từ Kinh doanh kích hoạt thẳng Op 3</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-vs02-8', 'Incorrect. Reprimanding the supervisor and forcing immediate deletion of the list before documenting the current state destroys psychological safety and conceals systemic sales-planning conflict.', 'Chưa chính xác. Lập biên bản tổ trưởng ngay khi đang đi sàn vẽ bản đồ sẽ phá vỡ tâm lý an toàn khiến nhân viên giấu sự thật, đồng thời không giải quyết được xung đột giữa Kinh doanh và Kế hoạch.')">D. Dừng ngay buổi vẽ VSM để lập biên bản kỷ luật tổ trưởng Op 3 vì vi phạm lệnh ERP rồi chờ tuần sau quay lại vẽ bản đồ khi xưởng sạch hơn</button>
+      </div>
+      <div id="fb-vs02-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Quy Tắc Bất Biến Khi Dựng Current State VSM</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem chuẩn thực thi Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">4 Yếu tố quản trị bắt buộc trước khi vẽ Current State VSM?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">1) <strong>Clear Scope</strong> (phạm vi &amp; mục tiêu rõ). 2) <strong>Value Stream Manager</strong>. 3) Đại diện đa chức năng có <em>skin in the game</em>. 4) 1&ndash;2 thành viên <strong>Fresh Eyes</strong> không định kiến.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Cách tính Cycle Time cho hoạt động theo lô &amp; tách Manual/Auto?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>Batch C/T = Work Time + (Setup Time / Batch Size)</strong>. Có thể tách thành <em>Manual C/T</em> (công nhân phải đứng máy) và <em>Automatic C/T</em> (từ lúc bấm Start đến khi máy xong).</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Phân biệt Mũi tên Sọc (Striped) và Mũi tên Mở (Open)?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>Mũi tên sọc (Striped Arrow):</strong> Vật liệu bị ĐẨY (Push) từ công đoạn này sang công đoạn kế tiếp. <strong>Mũi tên mở (Open Arrow):</strong> Giao/vận chuyển bên ngoài hoặc KÉO (Pull) trong quy trình.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Cách dùng SIPOC để lập Dòng Thông Tin (Bước 6)?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Bắt đầu từ <strong>Process</strong> &rarr; xác định thông tin giấy tờ/điện tử nào kích hoạt hành động (Inputs) rồi lần ngược về <strong>Suppliers</strong>, làm tương tự với Outputs lần xuôi tới <strong>Customers</strong>.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Công thức Takt Time &amp; vai trò của Customer Demand Box?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>Takt Time = Thời gian sản xuất khả dụng ròng / Nhu cầu khách hàng</strong> (cùng khung ngày/ca). Giúp đối chiếu trực tiếp với <code>C/T</code> từng công đoạn để chỉ mặt nút cổ chai vượt nhịp khách hàng!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước triển khai ngay buổi vẽ Current State VSM chuẩn SSMI trên sàn quy trình</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1: Chốt Điều Lệ Phạm Vi, Bổ Nhiệm Value Stream Manager &amp; Mời 2 &ldquo;Fresh Eyes&rdquo;:</strong> Viết rõ điểm bắt đầu &ndash; kết thúc dòng sản phẩm mục tiêu, thống nhất danh mục chỉ số Data Box (<code>C/T</code>, <code>C/O</code>, <code>%Uptime</code>, <code>Defect Rate</code>) và công thức phân bổ Setup theo lô trước ngày đi sàn.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2: Đi Bộ Quan Sát Nhanh &amp; Thực Thi Trọn 7 Bước Bằng Bút Chì Trên Sàn Quy Trình:</strong> Đếm tay từng tam giác tồn kho vàng, bấm giờ thực tại các hộp quy trình nơi vật liệu dừng lại, và dùng <strong>SIPOC</strong> vạch trần toàn bộ các luồng giấy tờ/tin nhắn đẩy hàng ngoài ERP.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3: Gắn Customer Demand Box Tính Takt Time &amp; Xác Nhận Nút Cổ Chai Với Nhóm:</strong> Quy đổi tồn kho đếm được sang ngày trễ (<code>WIP / Daily Demand</code>), hoàn thiện thước thời gian PCE và khoanh đỏ mọi công đoạn có <code>Effective C/T &gt; Takt Time</code> làm đầu vào cho Future State VSM.</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

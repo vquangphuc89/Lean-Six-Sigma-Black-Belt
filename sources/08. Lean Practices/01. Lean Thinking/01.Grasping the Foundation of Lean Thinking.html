@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 01: Nắm Bắt Nền Tảng Tư Duy Tinh Gọn — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 940px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.94rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 14px 16px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 18px 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+  }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.08rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.92rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) {
+    background: #f1f5f9;
+    border-color: var(--emerald);
+    color: var(--wood-dark);
+  }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard {
+    height: 220px;
+    perspective: 1000px;
+    cursor: pointer;
+  }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.12rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.94rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Six Sigma Lean Practices &bull; Lean Thinking &bull; Lesson 01</div>
+    <h1 class="hero-title">BÀI 01: NẮM BẮT NỀN TẢNG TƯ DUY TINH GỌN</h1>
+    <div class="hero-title-en">Grasping the Foundation of Lean Thinking</div>
+    <p class="hero-desc">Giải mã nền tảng triết lý Tư Duy Tinh Gọn (Lean Thinking) của Tiến sĩ Mikel J. Harry: biến Lean từ khái niệm sản xuất thành phương thức vận hành toàn diện trên kim tự tháp B-O-P-I qua 4 nguyên tắc cốt lõi &mdash; triệt tiêu Quy Trình Ẩn (Hidden Process), tập trung vào người tạo giá trị, dòng chảy Kéo (Pull) và tinh thần &ldquo;Lean, Green with Cash, and Mean toward Defects&rdquo;.</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 &bull; TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Nền Tảng Triết Lý Tư Duy Tinh Gọn</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Lean Là &ldquo;Phương Thức Thực Thi&rdquo; Toàn Tổ Chức:</strong> Khởi nguồn từ sản xuất tinh gọn (Lean Manufacturing), Tiến sĩ Mikel J. Harry định nghĩa <strong>Lean Practices</strong> là một <em>&ldquo;way of doing something&rdquo;</em> &mdash; cách thức vận hành xuyên suốt 4 tầng <strong>B-O-P-I</strong> (Business &ndash; Operations &ndash; Process &ndash; Individual) chứ không chỉ giới hạn trong nhà xưởng.</li>
+        <li><strong>Nguyên Tắc 1 &mdash; Chỉ Thêm Giá Trị &amp; Xóa Bỏ Quy Trình Ẩn (Add Nothing But Value):</strong> Giữa Hoạt động 1 và Hoạt động 2, mọi vòng lặp kiểm tra thất bại &rarr; <strong>Phân tích (Analyze)</strong> &rarr; <strong>Sửa chữa (Fix)</strong> &rarr; kiểm tra lại rồi đẩy ngược về quy trình đều là <strong>Quy Trình Ẩn (Hidden Process)</strong>. Nó hoàn toàn không tạo thêm giá trị mà chỉ là lãng phí thuần túy phải triệt tiêu.</li>
+        <li><strong>Nguyên Tắc 2 &mdash; Tập Trung Vào Người Tạo Giá Trị (Focus on People):</strong> Trong một chuỗi công đoạn 1 &ndash; 2 &ndash; 3, nguồn lực, hỗ trợ và đầu tư tri thức phải xoay quanh chính những cá nhân trực tiếp đứng ở tuyến đầu biến đổi sản phẩm/dịch vụ cho khách hàng.</li>
+        <li><strong>Nguyên Tắc 3 &amp; 4 &mdash; Dòng Chảy Kéo (Pull) &amp; Tối Ưu Toàn Tổ Chức:</strong> Hoạt động số 2 phải <strong>kéo (Pull)</strong> công việc từ Hoạt động số 1 khi có nhu cầu thực, tuyệt đối không để Hoạt động 1 tự <strong>đẩy (Push)</strong> cả lô 1.000 đơn vị theo lịch trình chủ quan; đồng thời thực thi đồng bộ 3 động từ vàng: <strong>Giảm (Reduce)</strong> thời gian chu kỳ &amp; lãng phí, <strong>Tăng (Increase)</strong> năng lực tri thức nhân sự và <strong>Tối ưu (Optimize)</strong> hệ thống kéo trên toàn doanh nghiệp.</li>
+        <li><strong>Tuyên Ngôn Tài Chính &ldquo;Lean, Green &amp; Mean&rdquo;:</strong> Mượn tinh thần Thủy quân Lục chiến Hoa Kỳ, Dr. Harry chốt hạ đích đến P&amp;L của Lean Six Sigma: quy trình phải <strong>Lean</strong> (tinh gọn không mỡ thừa), <strong>Green</strong> (xanh rì dòng tiền mặt &amp; EBITDA) và <strong>Mean</strong> (quyết liệt không khoan nhượng với mọi khuyết tật).</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight)</div>
+      <p class="pro-tip-desc">Sai lầm chết người của nhiều doanh nghiệp khi nghe từ &ldquo;Lean&rdquo; là đánh đồng nó với <strong>cắt giảm nhân sự cơ học (Headcount Slashing)</strong>. Lean chuẩn SSMI không phải là &ldquo;nhịn ăn đến kiệt sức&rdquo;, mà là cắt bỏ khối u <em>Hidden Process</em> (phân tích &ndash; sửa lỗi &ndash; làm lại) và xóa cơ chế đẩy lô lớn để dòng tiền mặt tự do chảy về bảng cân đối kế toán trong khi người tạo giá trị được nâng tầm năng lực!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">Tuyên Ngôn Ba Trụ Cột &ldquo;Lean &ndash; Green &ndash; Mean&rdquo; Của Tiến Sĩ Mikel J. Harry</h3>
+    <div class="grid-3">
+      <div class="trait-card">
+        <span class="trait-badge">1 &bull; LEAN (TINH GỌN)</span>
+        <h4 class="trait-title">Chỉ Giữ Lại Bước Tạo Giá Trị</h4>
+        <p class="trait-desc">Mọi thao tác không trực tiếp tạo giá trị cho khách hàng đều bị loại bỏ triệt để, thu gọn thời gian chu kỳ (Cycle Time) xuống mức tối thiểu.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">2 &bull; GREEN (XANH TIỀN MẶT)</span>
+        <h4 class="trait-title">Giải Phóng Vốn &amp; Tăng EBITDA</h4>
+        <p class="trait-desc">Chuyển hóa tồn kho bán thành phẩm (WIP) do đẩy lô và chi phí sửa lỗi ẩn thành dòng tiền mặt kiểm toán được trên báo cáo tài chính P&amp;L.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">3 &bull; MEAN (QUYẾT LIỆT)</span>
+        <h4 class="trait-title">Không Khoan Nhượng Với Khuyết Tật</h4>
+        <p class="trait-desc">Chấm dứt văn hóa sống chung với sửa chữa chắp vá; nhắm thẳng vào triệt tiêu vòng lặp Hidden Process để làm đúng ngay từ lần đầu.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: CORE FRAMEWORKS, INLINE SVG, GOVERNANCE TABLE & TOOL RECIPE -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; KIẾN TRÚC 4 NGUYÊN TẮC NỀN TẢNG &amp; KIM TỰ THÁP B-O-P-I</span>
+    <h2 class="section-heading">Bốn Nguyên Tắc Nền Tảng Của Tư Duy Tinh Gọn Chuẩn SSMI</h2>
+    <div class="section-subheading">Hidden Process Loop, Pull vs. Push Flow, B-O-P-I Pyramid &amp; Reduce&ndash;Increase&ndash;Optimize Mandate</div>
+
+    <p>Trên Slide tổng quan chính thức của giáo trình SSMI <em>Lean Thinking</em>, Tiến sĩ Mikel J. Harry tổng hợp toàn bộ nền tảng Tư duy Tinh gọn thành 4 trụ cột liên hoàn: <strong>xóa Quy Trình Ẩn</strong>, <strong>đặt trọng tâm vào người tạo giá trị</strong>, <strong>kéo giá trị theo nhu cầu</strong> và <strong>tối ưu hóa xuyên suốt 4 tầng B-O-P-I</strong>. Sơ đồ dưới đây tái hiện trọn vẹn mô hình gốc của bài giảng:</p>
+
+    <!-- CUSTOM INLINE SVG: SSMI SLIDE 1 LEAN PRINCIPLES OVERVIEW -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Kiến Trúc Nền Tảng Tư Duy Tinh Gọn SSMI: Quy Trình Ẩn, Dòng Kéo (Pull) &amp; Kim Tự Tháp B-O-P-I
+      </div>
+      <svg viewBox="0 0 980 430" width="100%" style="min-width:740px; display:block; margin:0 auto;" role="img" aria-label="SSMI Lean Thinking Foundation Diagram: Hidden Process, Pull Flow, and BOPI Pyramid">
+        <defs>
+          <marker id="arrMint1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#6ee7b7"/>
+          </marker>
+          <marker id="arrRed1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171"/>
+          </marker>
+          <marker id="arrGold1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+          </marker>
+        </defs>
+
+        <!-- TOP-LEFT PANEL: PRINCIPLE 1 - HIDDEN PROCESS LOOP -->
+        <rect x="16" y="14" width="466" height="206" rx="10" fill="#022c22" stroke="#f87171" stroke-width="1.5"/>
+        <text x="249" y="36" fill="#fef08a" font-size="11.5" font-weight="800" text-anchor="middle">1. ADD VALUE: BÓC TRẦN &amp; XÓA QUY TRÌNH ẨN (HIDDEN PROCESS)</text>
+
+        <!-- Op 1 -->
+        <circle cx="88" cy="86" r="24" fill="#10b981" stroke="#ecfdf5" stroke-width="2"/>
+        <text x="88" y="91" fill="#ffffff" font-size="14" font-weight="900" text-anchor="middle">1</text>
+        <text x="88" y="124" fill="#6ee7b7" font-size="9.5" font-weight="700" text-anchor="middle">Operation 1</text>
+        <line x1="112" y1="86" x2="188" y2="86" stroke="#6ee7b7" stroke-width="2.2" marker-end="url(#arrMint1)"/>
+
+        <!-- Inspect Diamond -->
+        <polygon points="244,54 294,86 244,118 194,86" fill="#7f1d1d" stroke="#f87171" stroke-width="2.2"/>
+        <text x="244" y="90" fill="#fef2f2" font-size="11" font-weight="800" text-anchor="middle">Inspect</text>
+
+        <!-- Pass to Op 2 -->
+        <line x1="294" y1="86" x2="366" y2="86" stroke="#6ee7b7" stroke-width="2.2" marker-end="url(#arrMint1)"/>
+        <text x="330" y="78" fill="#6ee7b7" font-size="9" font-weight="700" text-anchor="middle">Pass</text>
+        <circle cx="396" cy="86" r="24" fill="#10b981" stroke="#ecfdf5" stroke-width="2"/>
+        <text x="396" y="91" fill="#ffffff" font-size="14" font-weight="900" text-anchor="middle">2</text>
+        <text x="396" y="124" fill="#6ee7b7" font-size="9.5" font-weight="700" text-anchor="middle">Operation 2</text>
+
+        <!-- Fail loop: A -> F -> back to Op 1 -->
+        <line x1="244" y1="118" x2="244" y2="140" stroke="#f87171" stroke-width="2" marker-end="url(#arrRed1)"/>
+        <rect x="210" y="144" width="68" height="26" rx="4" fill="#450a0a" stroke="#f87171" stroke-width="1.8"/>
+        <text x="244" y="161" fill="#fecaca" font-size="10.5" font-weight="800" text-anchor="middle">A (Analyze)</text>
+
+        <line x1="244" y1="170" x2="244" y2="184" stroke="#f87171" stroke-width="1.8"/>
+        <rect x="210" y="184" width="68" height="26" rx="4" fill="#450a0a" stroke="#f87171" stroke-width="1.8"/>
+        <text x="244" y="201" fill="#fecaca" font-size="10.5" font-weight="800" text-anchor="middle">F (Fix)</text>
+
+        <!-- Loop back line -->
+        <polyline points="210,197 88,197 88,132" fill="none" stroke="#f87171" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arrRed1)"/>
+        <text x="378" y="164" fill="#fca5a5" font-size="9.8" font-weight="800" text-anchor="middle">HIDDEN PROCESS</text>
+        <text x="378" y="179" fill="#fecaca" font-size="9" text-anchor="middle">Không tạo giá trị = 100% Lãng phí</text>
+        <text x="378" y="194" fill="#fecaca" font-size="9" text-anchor="middle">Mục tiêu: Triệt tiêu tận gốc</text>
+
+        <!-- TOP-RIGHT PANEL: PRINCIPLE 3 - FLOW VALUE FROM DEMAND (PULL VS PUSH) -->
+        <rect x="498" y="14" width="466" height="206" rx="10" fill="#022c22" stroke="#34d399" stroke-width="1.5"/>
+        <text x="731" y="36" fill="#fef08a" font-size="11.5" font-weight="800" text-anchor="middle">3. FLOW VALUE FROM DEMAND: HỆ THỐNG KÉO (PULL VS. PUSH)</text>
+
+        <!-- Pull nodes -->
+        <circle cx="576" cy="96" r="24" fill="#065f46" stroke="#6ee7b7" stroke-width="2"/>
+        <text x="576" y="101" fill="#ffffff" font-size="14" font-weight="900" text-anchor="middle">1</text>
+        <text x="576" y="134" fill="#d1fae5" font-size="9.5" font-weight="700" text-anchor="middle">Op #1 (Cung cấp)</text>
+
+        <line x1="602" y1="96" x2="698" y2="96" stroke="#6ee7b7" stroke-width="2.4" marker-end="url(#arrMint1)"/>
+        <text x="652" y="90" fill="#6ee7b7" font-size="9" font-weight="700" text-anchor="middle">Vật tư chảy theo lệnh</text>
+
+        <circle cx="730" cy="96" r="24" fill="#10b981" stroke="#ecfdf5" stroke-width="2.2"/>
+        <text x="730" y="101" fill="#ffffff" font-size="14" font-weight="900" text-anchor="middle">2</text>
+        <text x="730" y="134" fill="#6ee7b7" font-size="9.5" font-weight="700" text-anchor="middle">Op #2 (Kéo hàng)</text>
+
+        <line x1="756" y1="96" x2="852" y2="96" stroke="#6ee7b7" stroke-width="2.4" marker-end="url(#arrMint1)"/>
+
+        <circle cx="884" cy="96" r="24" fill="#065f46" stroke="#6ee7b7" stroke-width="2"/>
+        <text x="884" y="101" fill="#ffffff" font-size="14" font-weight="900" text-anchor="middle">3</text>
+        <text x="884" y="134" fill="#d1fae5" font-size="9.5" font-weight="700" text-anchor="middle">Op #3 (Khách hàng)</text>
+
+        <!-- Pull signal curved arrow from 2 back to 1 -->
+        <path d="M 720 68 Q 652 42 588 68" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-dasharray="5,3" marker-end="url(#arrGold1)"/>
+        <text x="654" y="54" fill="#fde047" font-size="9.5" font-weight="800" text-anchor="middle">Tín hiệu KÉO (Pull Signal)</text>
+
+        <!-- Anti-push callout -->
+        <rect x="524" y="152" width="414" height="52" rx="7" fill="#064e3b" stroke="#fbbf24" stroke-width="1.2"/>
+        <text x="731" y="172" fill="#fef08a" font-size="10.2" font-weight="800" text-anchor="middle">QUY TẮC DR. HARRY: KHÔNG ĐẨY (NO PUSHING) LÔ 1.000 ĐƠN VỊ</text>
+        <text x="731" y="191" fill="#ecfdf5" font-size="9.4" text-anchor="middle">Op #1 chỉ sản xuất khi Op #2 gọi đúng số lượng cần &rarr; Xóa tồn kho WIP ứ đọng</text>
+
+        <!-- BOTTOM-LEFT PANEL: PRINCIPLE 2 & 3 VERBS -->
+        <rect x="16" y="236" width="584" height="178" rx="10" fill="#082f49" stroke="#6ee7b7" stroke-width="1.4"/>
+        <text x="308" y="260" fill="#6ee7b7" font-size="11.5" font-weight="800" text-anchor="middle">2. FOCUS ON PEOPLE &amp; 3 ĐỘNG TỪ TỐI ƯU HÓA TOÀN DOANH NGHIỆP</text>
+
+        <!-- Three action verb boxes -->
+        <rect x="34" y="276" width="174" height="76" rx="8" fill="#022c22" stroke="#f87171" stroke-width="1.4"/>
+        <text x="121" y="298" fill="#fca5a5" font-size="11.5" font-weight="900" text-anchor="middle">REDUCE (GIẢM)</text>
+        <text x="121" y="317" fill="#ecfdf5" font-size="9.4" text-anchor="middle">Thời gian chu kỳ (Cycle Time)</text>
+        <text x="121" y="335" fill="#ecfdf5" font-size="9.4" text-anchor="middle">&amp; Mọi lãng phí quy trình ẩn</text>
+
+        <rect x="221" y="276" width="174" height="76" rx="8" fill="#022c22" stroke="#34d399" stroke-width="1.4"/>
+        <text x="308" y="298" fill="#6ee7b7" font-size="11.5" font-weight="900" text-anchor="middle">INCREASE (TĂNG)</text>
+        <text x="308" y="317" fill="#ecfdf5" font-size="9.4" text-anchor="middle">Tri thức &amp; Năng lực nhân sự</text>
+        <text x="308" y="335" fill="#ecfdf5" font-size="9.4" text-anchor="middle">trực tiếp tạo giá trị tuyến đầu</text>
+
+        <rect x="408" y="276" width="174" height="76" rx="8" fill="#022c22" stroke="#fbbf24" stroke-width="1.4"/>
+        <text x="495" y="298" fill="#fde047" font-size="11.5" font-weight="900" text-anchor="middle">OPTIMIZE (TỐI ƯU)</text>
+        <text x="495" y="317" fill="#ecfdf5" font-size="9.4" text-anchor="middle">Hệ thống Kéo (Pull System)</text>
+        <text x="495" y="335" fill="#ecfdf5" font-size="9.4" text-anchor="middle">&amp; Chia sẻ giá trị toàn tổ chức</text>
+
+        <rect x="34" y="364" width="548" height="36" rx="6" fill="#065f46" stroke="#10b981" stroke-width="1.2"/>
+        <text x="308" y="387" fill="#ffffff" font-size="10.5" font-weight="800" text-anchor="middle">ĐÍCH ĐẾN SSMI: LEAN (TINH GỌN) &bull; GREEN (XANH TIỀN MẶT) &bull; MEAN (QUYẾT LIỆT DIỆT LỖI)</text>
+
+        <!-- BOTTOM-RIGHT PANEL: PRINCIPLE 4 - B-O-P-I PYRAMID -->
+        <rect x="616" y="236" width="348" height="178" rx="10" fill="#022c22" stroke="#fbbf24" stroke-width="1.5"/>
+        <text x="790" y="258" fill="#fef08a" font-size="11.2" font-weight="800" text-anchor="middle">4. OPTIMIZE ACROSS B-O-P-I</text>
+
+        <!-- 4-Tier Pyramid -->
+        <polygon points="790,268 748,302 832,302" fill="#d97706" stroke="#fef08a" stroke-width="1.5"/>
+        <text x="790" y="294" fill="#ffffff" font-size="11" font-weight="900" text-anchor="middle">B</text>
+
+        <polygon points="748,302 832,302 862,334 718,334" fill="#059669" stroke="#a7f3d0" stroke-width="1.4"/>
+        <text x="790" y="323" fill="#ffffff" font-size="11" font-weight="900" text-anchor="middle">O &ndash; Operations</text>
+
+        <polygon points="718,334 862,334 894,366 686,366" fill="#047857" stroke="#a7f3d0" stroke-width="1.4"/>
+        <text x="790" y="355" fill="#ffffff" font-size="11" font-weight="900" text-anchor="middle">P &ndash; Process</text>
+
+        <polygon points="686,366 894,366 926,398 654,398" fill="#065f46" stroke="#6ee7b7" stroke-width="1.5"/>
+        <text x="790" y="387" fill="#ecfdf5" font-size="11" font-weight="900" text-anchor="middle">I &ndash; Individual (Value Adders)</text>
+
+        <text x="888" y="292" fill="#fde047" font-size="9.5" font-weight="700" text-anchor="middle">Business</text>
+        <line x1="825" y1="289" x2="854" y2="289" stroke="#fde047" stroke-width="1.2"/>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng Giải Phẫu 4 Nguyên Tắc Nền Tảng Của Tư Duy Tinh Gọn (SSMI Standard)</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Nguyên Tắc Nền Tảng</th>
+            <th>Tuyên Ngôn Gốc Của Dr. Mikel J. Harry</th>
+            <th>Cơ Chế Thực Thi Tại Hiện Trường (Gemba)</th>
+            <th>Tác Động P&amp;L &amp; Phạm Vi B-O-P-I</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. Add Value</strong><br><em>Chỉ thêm giá trị</em></td>
+            <td><em>&ldquo;Add nothing but value. Remove wasteful hidden processes that add no value.&rdquo;</em></td>
+            <td>Phơi bày và xóa sổ vòng lặp <strong>Inspect &rarr; Analyze &rarr; Fix &rarr; Re-check</strong> ẩn giữa các công đoạn (Hidden Process).</td>
+            <td><strong>Process &amp; Operations:</strong> Cắt trực tiếp chi phí lao động sửa lỗi, phế phẩm và rút ngắn thời gian chu kỳ ngay lập tức.</td>
+          </tr>
+          <tr>
+            <td><strong>2. Focus on People</strong><br><em>Tập trung vào con người</em></td>
+            <td><em>&ldquo;Center on individuals that add value.&rdquo;</em></td>
+            <td>Đặt nhóm nhân viên trực tiếp thực hiện Bước 1, 2, 3 làm trung tâm đầu tư công cụ, đào tạo tri thức và lắng nghe cải tiến.</td>
+            <td><strong>Individual &amp; Process:</strong> Tăng năng suất lao động thật và triệt tiêu sai lỗi lặp lại từ gốc nhờ trí tuệ tuyến đầu.</td>
+          </tr>
+          <tr>
+            <td><strong>3. Flow Value from Demand</strong><br><em>Dòng chảy giá trị theo nhu cầu</em></td>
+            <td><em>&ldquo;Operation #2 pulls from Operation #1 &mdash; no pushing work from earlier operations.&rdquo;</em></td>
+            <td>Thay thế lịch sản xuất đẩy 1.000 đơn vị chủ quan bằng cơ chế kéo từng lô nhỏ theo tín hiệu yêu cầu thực từ công đoạn kế tiếp.</td>
+            <td><strong>Operations &amp; Business:</strong> Giải phóng dòng tiền bị giam trong tồn kho bán thành phẩm (WIP) và giảm diện tích kho bãi.</td>
+          </tr>
+          <tr>
+            <td><strong>4. Optimize Across Organization</strong><br><em>Tối ưu toàn tổ chức</em></td>
+            <td><em>&ldquo;Share the value adding in everything you do &mdash; Reduce, Increase, Optimize.&rdquo;</em></td>
+            <td>Liên thông tối ưu từ cấp cá nhân (I), quy trình (P), vận hành (O) lên cấp doanh nghiệp (B) để xóa bỏ lãng phí liên phòng ban.</td>
+            <td><strong>Toàn bộ B-O-P-I:</strong> Hiện thực hóa tổ chức <strong>Lean, Green &amp; Mean</strong> &mdash; tối đa hóa lợi nhuận EBITDA bền vững.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Công Thức Kiểm Toán Quy Trình Ẩn &amp; Tỷ Lệ Đẩy/Kéo Chuẩn MBB (Excel / Gemba Walk)</div>
+      <p><strong>1. Bóc tách Hidden Process trên bản đồ quy trình hiện trạng:</strong> Đánh dấu màu đỏ mọi nhánh rẽ phát sinh sau điểm kiểm tra (<code>Inspect &rarr; Analyze &rarr; Fix &rarr; Re-test</code>) và đo tổng giờ công tiêu hao thực tế trong 1 tháng thay vì chỉ nhìn định mức chuẩn.</p>
+      <p><strong>2. Tính tỷ trọng chi phí Quy Trình Ẩn trên Excel:</strong> Dùng công thức <code>=SUMIF(Step_Class,"Hidden_Rework",Labor_Cost)/SUM(Labor_Cost)</code> để quy đổi ngay phần trăm quỹ lương đang bị đốt cho công việc không tạo giá trị trình CFO.</p>
+      <p><strong>3. Kiểm định ranh giới Push sang Pull:</strong> Tại mỗi điểm giao nhận giữa Op #1 và Op #2, ghi nhận số lượng WIP đang chất đống chờ xử lý; nếu Op #1 vẫn chạy dù Op #2 chưa phát tín hiệu gọi hàng, gắn cờ đỏ ưu tiên chuyển đổi sang dòng chảy Kéo.</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; TÌNH HUỐNG THỰC CHIẾN &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Đập Tan Quy Trình Ẩn &amp; Cơ Chế Đẩy Lô 1.000 Đơn Vị</h2>
+    <div class="section-subheading">Cách Tư duy Tinh gọn biến một phân xưởng &ldquo;bận rộn nhưng lỗ dòng tiền&rdquo; thành cỗ máy Lean &ndash; Green &ndash; Mean</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Xưởng lắp ráp bo mạch công nghiệp bị ngốn 31% giờ công vào vòng sửa lỗi ẩn</h4>
+      <p><strong>Bối cảnh &amp; Khủng hoảng:</strong> Một nhà máy điện tử luôn tự hào công suất máy hàn (Op #1) đạt 98% nhờ chạy đẩy theo lô 1.000 bo mạch/lần sang khâu kiểm định và lắp vỏ (Op #2). Thế nhưng dòng tiền liên tục căng thẳng, kho bán thành phẩm chật kín 14 ngày hàng và đơn giao gấp luôn trễ hẹn.</p>
+      <p><strong>Đột phá từ 4 Nguyên Tắc Lean Thinking:</strong> Master Black Belt xuống hiện trường bóc tách dòng chảy giữa Op #1 và Op #2. Sự thật phơi bày: mỗi khi lô 1.000 bo mạch đẩy sang trạm Kiểm tra (Inspect), trung bình 14% bo mạch bị lỗi hàn phải rẽ vào <strong>Quy Trình Ẩn (Analyze &rarr; Fix &rarr; Re-check)</strong>, ngốn trọn <strong>31% tổng quỹ giờ công</strong> của xưởng và giam giữ <strong>215.000 USD vốn lưu động</strong> trong hàng chờ sửa. Đội dự án áp dụng đúng 4 nguyên tắc SSMI: trao quyền cho kỹ thuật viên trực tiếp tại Op #1 hiệu chuẩn nhiệt độ hàn để diệt lỗi tại nguồn, hạ cỡ lô đẩy 1.000 xuống cơ chế <strong>Kéo (Pull) 50 bo/lượt</strong> theo tín hiệu từ Op #2. Sau 90 ngày, vòng Hidden Process giảm 82%, vốn lưu động giải phóng <strong>168.000 USD</strong> và tiết kiệm cứng chi phí sửa lỗi đạt <strong>124.000 USD/năm</strong>.</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Hiểu Sai Lean (Cắt Xén Cơ Học &amp; Sản Xuất Đẩy)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Ép Op #1 chạy hết công suất đẩy 1.000 sản phẩm theo kế hoạch tuần bất chấp Op #2 đang ùn tắc và chưa gọi hàng.</li>
+          <li>Coi đội ngũ phân tích và sửa chữa lỗi (Analyze &ndash; Fix) là &ldquo;bộ phận hỗ trợ thiết yếu&rdquo; thay vì nhận diện đó là Quy Trình Ẩn gây lãng phí.</li>
+          <li>Cắt giảm ngẫu nhiên nhân sự trực tiếp tạo giá trị để làm đẹp chi phí ngắn hạn nhưng giữ nguyên toàn bộ lãng phí tầng B-O-P-I.</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Tư Duy Tinh Gọn Chuẩn SSMI (Lean &ndash; Green &ndash; Mean)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Chỉ cho phép Op #2 kéo hàng từ Op #1 khi phát sinh nhu cầu thực tế, triệt tiêu tồn kho WIP và lộ diện lỗi tức thì.</li>
+          <li>Phơi bày và xóa sổ vòng lặp Hidden Process bằng cách xử lý tận gốc nguyên nhân khuyết tật ngay tại Hoạt động tạo giá trị.</li>
+          <li>Tập trung nâng cao tri thức và nguồn lực cho người trực tiếp tạo giá trị, đồng bộ tối ưu hóa xuyên suốt 4 tầng B-O-P-I.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định tư duy 4 Nguyên tắc nền tảng, Quy trình ẩn (Hidden Process), Pull vs. Push, B-O-P-I và tính toán tác động tài chính</div>
+
+    <!-- CÂU 1 (Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Bản Chất Của Tư Duy Tinh Gọn &amp; Khẩu Hiệu Lean&ndash;Green&ndash;Mean</span>
+      <div class="quiz-question">Câu 1: Theo Tiến sĩ Mikel J. Harry, bản chất cốt lõi của Tư duy Tinh gọn (Lean Thinking) và thông điệp &ldquo;Lean, Green, and Mean&rdquo; trong doanh nghiệp được định nghĩa chuẩn xác nhất như thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0101-1', 'Trap: Equating Lean with arbitrary headcount cuts and factory-only scope. Dr. Harry emphasizes Lean is a universal way of doing things across B-O-P-I, not mere layoffs.', 'Bẫy đánh đồng Lean với cắt giảm nhân sự nhà xưởng: Tiến sĩ Harry nhấn mạnh Lean là phương thức thực thi xuyên suốt tổ chức, tuyệt đối không phải chiến dịch sa thải cơ học.')">A. Là kỹ thuật cắt giảm định biên nhân sự sản xuất xuống mức tối thiểu nhằm ép giảm chi phí tiền lương cố định hàng quý</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-lp0101-1', 'Correct! Dr. Harry defines Lean as a way of doing things that adds nothing but value so processes become Lean (waste-free), Green (with cash), and Mean (toward defects).', 'Chính xác! Tiến sĩ Harry khẳng định Lean là phương thức thực thi chỉ thêm giá trị để quy trình trở nên Tinh gọn (Lean), Xanh tiền mặt (Green with cash) và Quyết liệt diệt khuyết tật (Mean toward defects).')">B. Là phương thức thực thi chỉ thêm giá trị để quy trình tinh gọn, dồi dào tiền mặt (Green) và quyết liệt với khuyết tật (Mean)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0101-1', 'Trap: Confusing Green with environmental compliance only. In this lesson Dr. Harry explicitly states Green means green with cash and Mean means tough on defects.', 'Bẫy hiểu sai từ Green trong bối cảnh bài giảng: Ở đây Tiến sĩ Harry diễn giải cụ thể Green là xanh rì dòng tiền mặt (Green with cash), không phải riêng chứng chỉ môi trường.')">C. Là chương trình tuân thủ chứng chỉ môi trường xanh tại nhà máy kết hợp kỷ luật phạt hành chính mạnh tay với công nhân</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0101-1', 'Trap: Limiting Lean exclusively to inventory accounting software. Lean Thinking encompasses people, value flow, hidden process removal, and B-O-P-I optimization.', 'Bẫy thu hẹp Lean thành phần mềm quản lý kho: Tư duy Tinh gọn bao trùm cả con người, dòng kéo, xóa quy trình ẩn và tối ưu hóa toàn tổ chức theo 4 tầng B-O-P-I.')">D. Là phần mềm hoạch định tồn kho tự động giúp phòng cung ứng đặt hàng số lượng lớn để hưởng mức chiết khấu giá mua tốt nhất</button>
+      </div>
+      <div id="fb-lp0101-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Nhận Diện Quy Trình Ẩn (Hidden Process)</span>
+      <div class="quiz-question">Câu 2: Trong Nguyên tắc 1 (Add Value), Tiến sĩ Mikel J. Harry chỉ rõ chuỗi hoạt động nào giữa Hoạt động 1 và Hoạt động 2 cấu thành nên &ldquo;Quy Trình Ẩn&rdquo; (Hidden Process) không tạo giá trị?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0101-2', 'Trap: Confusing frontline capability building with waste. Increasing knowledge of value-adding workers is Principle 2 and an explicit optimization goal, not a hidden process.', 'Bẫy nhầm đào tạo tuyến đầu với lãng phí: Nâng cao tri thức cho người trực tiếp tạo giá trị là trụ cột tối ưu con người của Lean, hoàn toàn không phải Quy Trình Ẩn.')">A. Chuỗi huấn luyện nâng cao tay nghề và cập nhật tiêu chuẩn vận hành định kỳ cho các công nhân trực tiếp đứng tại trạm làm việc</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0101-2', 'Trap: Confusing demand pull signals with hidden waste. Pulling parts from Op 1 when Op 2 requests them is Principle 3, the very mechanism that prevents overproduction.', 'Bẫy nhầm cơ chế Kéo với Quy Trình Ẩn: Việc Hoạt động 2 phát tín hiệu kéo vật tư từ Hoạt động 1 là chuẩn mực dòng chảy tinh gọn nhằm ngăn ứ đọng bán thành phẩm.')">B. Chuỗi phát tín hiệu kéo vật tư theo yêu cầu thực tế từ Hoạt động 2 về Hoạt động 1 nhằm giới hạn lượng bán thành phẩm tồn đọng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0101-2', 'Trap: Confusing cross-functional enterprise alignment with hidden rework. Optimizing across Business, Operations, Process, and Individual levels is Principle 4.', 'Bẫy nhầm liên kết chiến lược B-O-P-I với Quy Trình Ẩn: Kết nối tối ưu giữa các tầng tổ chức là Nguyên tắc 4, không phải vòng lặp tiêu hao nguồn lực sửa lỗi.')">C. Chuỗi kết nối mục tiêu đồng bộ từ cấp chiến lược doanh nghiệp xuống cấp vận hành và từng quy trình nhằm chia sẻ giá trị chung</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-lp0101-2', 'Correct! Dr. Harry maps the Hidden Process explicitly as failing Inspection then looping through Analyze (A), Fix (F), and re-checking before returning to the main flow.', 'Chính xác! Tiến sĩ Harry minh họa Quy Trình Ẩn chính là nhánh không đạt kiểm tra phải đi vòng qua Phân tích (Analyze), Sửa chữa (Fix) rồi kiểm tra lại trước khi quay về dòng chính.')">D. Chuỗi phát sinh khi sản phẩm không đạt kiểm tra phải chuyển sang phân tích lỗi, sửa chữa khắc phục rồi kiểm tra lại dòng chính</button>
+      </div>
+      <div id="fb-lp0101-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Định Lượng Chi Phí Quy Trình Ẩn (Hidden Process Cost)</span>
+      <div class="quiz-question">Câu 3: Một dây chuyền lắp ráp thiết bị y tế có 10.000 sản phẩm/tháng. Giữa Op #1 và Op #2, 12% sản phẩm trượt điểm kiểm tra phải đi vào Quy Trình Ẩn (Phân tích mất 8 phút, Sửa chữa mất 17 phút, Kiểm tra lại mất 5 phút) với chi phí nhân công trực tiếp 36 USD/giờ. Nếu dự án Lean xóa bỏ 75% vòng Quy Trình Ẩn này và cắt giảm tương ứng giờ tăng ca trực tiếp, mức Hard Savings mỗi năm là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-lp0101-3', 'Correct! Rework units = 1,200/month. Time per unit = 8+17+5 = 30 min = 0.5 hr. Monthly cost = 1,200 x 0.5 x 36 = 21,600 USD. Removing 75% saves 16,200 USD/month x 12 = 194,400 USD/year.', 'Chính xác! Số lỗi = 1.200 chiếc/tháng; mỗi chiếc mất 30 phút (0,5 giờ) tức 18 USD, tổng 21.600 USD/tháng. Xóa 75% tiết kiệm 16.200 USD/tháng, quy đổi 12 tháng đạt 194.400 USD/năm.')">A. Mức tiết kiệm cứng đạt 194.400 USD mỗi năm do xóa 75% của 600 giờ công sửa lỗi ẩn mỗi tháng tính theo đơn giá 36 USD mỗi giờ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0101-3', 'Trap: Claiming 100% elimination when only 75% was achieved. 21,600 x 12 = 259,200 USD overstates verified Hard Savings by 64,800 USD.', 'Bẫy tính trọn 100% dù dự án chỉ xóa 75%: Lấy toàn bộ 21.600 USD nhân 12 tháng ra 259.200 USD đã thổi phồng tiết kiệm thực thêm 64.800 USD, sẽ bị Finance bác bỏ.')">B. Mức tiết kiệm cứng đạt 259.200 USD mỗi năm do quy đổi toàn bộ 100% chi phí của 1.200 sản phẩm vào vòng sửa lỗi ẩn mỗi tháng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0101-3', 'Trap: Reporting monthly savings (16,200 USD) instead of annualized savings, or multiplying by an arbitrary quarter instead of 12 months.', 'Bẫy quên quy đổi năm tài chính: Con số 16.200 USD mới chỉ là tiết kiệm của 1 tháng, trong khi chuẩn thẩm định P&amp;L yêu cầu quy đổi theo chu kỳ 12 tháng.')">C. Mức tiết kiệm cứng đạt 16.200 USD mỗi năm vì chỉ hạch toán phần nhân công tăng ca cắt giảm được trên một chu kỳ sản xuất chuẩn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0101-3', 'Trap: Counting only the 17-minute Fix step while ignoring Analyze (8 min) and Re-check (5 min). Hidden Process includes the entire Analyze-Fix-Recheck loop.', 'Bẫy bỏ sót bước Phân tích và Kiểm tra lại: Chỉ tính riêng 17 phút sửa chữa mà quên 8 phút phân tích và 5 phút kiểm tra lại đã làm thiếu 43% chi phí Quy Trình Ẩn.')">D. Mức tiết kiệm cứng đạt 110.160 USD mỗi năm vì chỉ tính riêng 17 phút sửa chữa trực tiếp và loại trừ thời gian phân tích kiểm tra</button>
+      </div>
+      <div id="fb-lp0101-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Giải Phóng Dòng Tiền Từ Chuyển Đổi Đẩy (Push) Sang Kéo (Pull)</span>
+      <div class="quiz-question">Câu 4: Theo ví dụ kinh điển của Tiến sĩ Harry, Op #1 đang chạy theo cơ chế Đẩy (Push) sản xuất sẵn lô 1.000 đơn vị rồi đẩy sang chờ trước Op #2, với giá thành bán thành phẩm 150 USD/đơn vị. Khi chuyển sang Hệ thống Kéo (Pull), Op #1 chỉ giữ đệm tối đa 150 đơn vị theo tín hiệu gọi từ Op #2. Lượng tiền mặt vốn lưu động được giải phóng trực tiếp (Cash Flow Freed) và chi phí tài chính tiết kiệm hàng năm ở mức lãi suất vốn 12%/năm là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0101-4', 'Trap: Calculating on the full 1,000 units instead of the 850-unit reduction. 1,000 x 150 = 150,000 USD ignores the remaining 150-unit Pull buffer.', 'Bẫy quên trừ phần đệm Pull 150 đơn vị: Tính trên trọn 1.000 đơn vị ra 150.000 USD là sai vì hệ thống mới vẫn duy trì 150 đơn vị đệm tương ứng 22.500 USD.')">A. Giải phóng trọn 150.000 USD vốn lưu động và cắt giảm 18.000 USD chi phí lãi vay hàng năm vì đã xóa hoàn toàn tồn kho trên chuyền</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0101-4', 'Trap: Computing value of the remaining buffer (150 x 150 = 22,500 USD) instead of the eliminated Push excess (850 x 150 = 127,500 USD).', 'Bẫy tính nhầm phần tồn kho giữ lại thay vì phần cắt giảm: 22.500 USD là giá trị của 150 đơn vị còn giữ lại, không phải 850 đơn vị vừa giải phóng được.')">B. Giải phóng 22.500 USD vốn lưu động và cắt giảm 2.700 USD chi phí lãi vay hàng năm tương ứng với quy mô lô kéo mới của công đoạn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-lp0101-4', 'Correct! WIP reduction = 1,000 - 150 = 850 units. Cash freed = 850 x 150 = 127,500 USD. Annual financing savings at 12% = 127,500 x 0.12 = 15,300 USD/year.', 'Chính xác! Mức giảm WIP = 1.000 - 150 = 850 đơn vị, giải phóng 850 x 150 = 127.500 USD tiền mặt vốn lưu động; lãi vốn tiết kiệm 12%/năm đạt đúng 15.300 USD/năm.')">C. Giải phóng 127.500 USD vốn lưu động và cắt giảm 15.300 USD chi phí tài chính mỗi năm nhờ xóa 850 đơn vị đẩy thừa giữa hai trạm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0101-4', 'Trap: Misapplying the 12% annual interest rate as 1% monthly (1,275 USD) instead of the full annualized P&amp;L financing impact (15,300 USD).', 'Bẫy nhầm lãi suất tháng với lãi suất năm: Con số 1.275 USD mới chỉ là tiền lãi tiết kiệm của 1 tháng (1%), chưa nhân đủ 12 tháng cho báo cáo năm.')">D. Giải phóng 127.500 USD vốn lưu động nhưng chỉ cắt giảm 1.275 USD chi phí tài chính mỗi năm do hạch toán lãi suất chia theo tháng</button>
+      </div>
+      <div id="fb-lp0101-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Đo Lường Tỷ Trọng Thời Gian Tạo Giá Trị &amp; Rút Ngắn Chu Kỳ</span>
+      <div class="quiz-question">Câu 5: Một quy trình xử lý đơn hàng gồm 3 bước chính tạo giá trị (Op 1: 12 phút, Op 2: 18 phút, Op 3: 10 phút) nhưng đang gánh thêm trung bình 40 phút cho vòng Quy Trình Ẩn sửa chứng từ lỗi và 120 phút chờ đợi do đẩy lô. Nếu dự án Lean loại bỏ hoàn toàn vòng Quy Trình Ẩn và giảm 50% thời gian chờ đợi, tổng thời gian chu kỳ mới và tỷ lệ thời gian tạo giá trị mới đạt mức nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0101-5', 'Trap: Forgetting to cut the 40-minute Hidden Process. Leaving 40 + 60 + 40 = 140 minutes gives 28.6% VA ratio, missing the main Lean elimination.', 'Bẫy quên trừ 40 phút Quy Trình Ẩn: Nếu chỉ giảm nửa thời gian chờ mà giữ nguyên 40 phút sửa lỗi ẩn thì tổng chu kỳ còn 140 phút, sai với đề bài.')">A. Tổng thời gian chu kỳ giảm còn 140 phút và tỷ lệ thời gian tạo giá trị nâng từ mức 20% ban đầu lên đúng mức 28,6% trên mỗi đơn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0101-5', 'Trap: Subtracting 100% of waiting instead of 50%. Reducing waiting to zero yields 40 minutes and 100% VA ratio, which violates the 50% assumption.', 'Bẫy trừ sạch 100% thời gian chờ thay vì 50%: Đề bài chỉ giảm 50% của 120 phút (tức còn 60 phút chờ), không thể giảm tổng chu kỳ xuống còn đúng 40 phút.')">B. Tổng thời gian chu kỳ giảm còn 40 phút và tỷ lệ thời gian tạo giá trị tăng vọt từ 20% ban đầu lên mức tuyệt đối 100% toàn chuỗi</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0101-5', 'Trap: Computing VA divided by NVA (40 / 60 = 66.7%) instead of VA divided by Total Cycle Time (40 / 100 = 40%).', 'Bẫy sai mẫu số tỷ lệ tạo giá trị: Chia 40 phút VA cho 60 phút chờ đợi ra 66,7% là sai định nghĩa; mẫu số phải là tổng chu kỳ mới 100 phút.')">C. Tổng thời gian chu kỳ giảm còn 100 phút và tỷ lệ thời gian tạo giá trị tăng gấp ba lần từ 20% ban đầu lên đúng 66,7% mỗi đơn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-lp0101-5', 'Correct! VA time = 12+18+10 = 40 min. Initial cycle = 40+40+120 = 200 min (20% VA). New cycle = 40 + 0 + 60 = 100 min; new VA ratio = 40 / 100 = 40% (doubled).', 'Chính xác! Thời gian VA = 40 phút. Chu kỳ cũ = 200 phút (VA 20%). Sau cải tiến: 40 phút VA + 0 phút ẩn + 60 phút chờ = 100 phút; tỷ lệ VA mới = 40/100 = 40%, tăng gấp đôi.')">D. Tổng thời gian chu kỳ giảm còn 100 phút và tỷ lệ thời gian tạo giá trị tăng gấp đôi từ mức 20% ban đầu lên đúng 40% trên mỗi đơn</button>
+      </div>
+      <div id="fb-lp0101-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Xung Đột Đẩy Lô (Push) Vì KPI Hiệu Suất Máy</span>
+      <div class="quiz-question">Câu 6: Quản đốc phân xưởng CNC (Op #1) từ chối áp dụng cơ chế Kéo (Pull) theo tín hiệu từ tổ Lắp ráp (Op #2), tuyên bố rằng nếu dừng máy chờ tín hiệu sẽ làm giảm chỉ số &ldquo;hiệu suất chạy máy&rdquo; của tổ ông và ảnh hưởng thưởng tháng, nên ông vẫn tiếp tục chạy đẩy 1.000 chi tiết mỗi đợt. Master Black Belt cần xử lý mâu thuẫn này ra sao?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-lp0101-6', 'Correct! Principle 4 (Optimize Across Organization) requires aligning B-O-P-I metrics with Sponsor/Champion so Op #1 is rewarded for on-time Pull flow and low WIP, not idle-fear overproduction.', 'Chính xác! Nguyên tắc 4 đòi hỏi đồng bộ thước đo theo B-O-P-I cùng Champion để đánh giá Op #1 theo mức đáp ứng đúng hạn cho Op #2 và tồn kho WIP thấp, xóa động lực đẩy lô thừa.')">A. Làm việc với Champion điều chỉnh thước đo từ hiệu suất máy cục bộ sang mức đáp ứng tín hiệu kéo của Op #2 và giảm vốn WIP</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0101-6', 'Trap: Enabling overproduction by building more warehouse space. Renting racks accommodates Push waste and drains cash rather than fixing the misaligned KPI.', 'Bẫy chiều theo lãng phí đẩy lô: Thuê thêm kho chứa hàng đẩy thừa từ Op #1 chỉ làm phình chi phí mặt bằng và giam thêm vốn, đi ngược hoàn toàn tinh thần Lean.')">B. Chấp thuận cho Op #1 tiếp tục chạy đẩy đủ 1.000 chi tiết để giữ thưởng hiệu suất, đồng thời thuê thêm kệ kho chứa bán thành phẩm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0101-6', 'Trap: Forcing compliance by threat without fixing the broken incentive structure. Punishing managers while keeping the old utilization KPI breeds gaming and resentment.', 'Bẫy dùng mệnh lệnh hành chính mà giữ nguyên KPI sai: Ép quản đốc tuân thủ trong khi thưởng tháng vẫn tính theo chạy máy cục bộ sẽ sinh ra chống đối ngầm và gian lận số liệu.')">C. Giữ nguyên cơ chế thưởng hiệu suất máy hiện tại nhưng ban hành biên bản kỷ luật bắt buộc tổ CNC phải dừng máy khi chưa gọi hàng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0101-6', 'Trap: Shifting the bottleneck downstream by forcing Op #2 overtime. Overworking Op #2 to absorb Op #1 overproduction creates finished-goods buildup and labor waste.', 'Bẫy đẩy áp lực sang công đoạn sau: Tăng ca cho tổ Lắp ráp chỉ để tiêu thụ lô đẩy thừa của tổ CNC sẽ biến bán thành phẩm thừa thành tồn kho thành phẩm ế đọng.')">D. Duyệt ngân sách tăng ca tối đa cho tổ Lắp ráp (Op #2) nhằm tiêu thụ kịp toàn bộ lô 1.000 chi tiết do phân xưởng CNC liên tục đẩy sang</button>
+      </div>
+      <div id="fb-lp0101-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Bẫy &ldquo;Tối Ưu Hóa Quy Trình Ẩn&rdquo; Thay Vì Xóa Bỏ</span>
+      <div class="quiz-question">Câu 7: Một tổ trưởng đề xuất chi 65.000 USD mua thêm phần mềm quản lý phiếu sửa lỗi và tuyển thêm 2 kỹ thuật viên chuyên trách để đẩy nhanh tốc độ nhánh &ldquo;Phân tích &ndash; Sửa chữa &ndash; Kiểm tra lại&rdquo; sau điểm Inspect. Dựa trên Nguyên tắc 1 của Tiến sĩ Harry, Master Black Belt cần phản biện quyết sách này thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0101-7', 'Trap: Automating a non-value-added Hidden Process. Making rework faster still consumes cash and labor on defects customers never pay for.', 'Bẫy tự động hóa Quy Trình Ẩn: Đầu tư phần mềm để sửa lỗi nhanh hơn vẫn là đổ tiền nuôi một nhánh hoàn toàn không tạo giá trị thay vì diệt nguyên nhân sinh lỗi.')">A. Phê duyệt khoản đầu tư 65.000 USD vì rút ngắn thời gian sửa lỗi sẽ giúp nâng tổng sản lượng giao hàng mà không cần chạm vào Op #1</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0101-7', 'Trap: Half-measure that legitimizes hidden waste. Recruiting dedicated rework technicians institutionalizes defects as a permanent operating budget item.', 'Bẫy hợp thức hóa lãng phí sửa lỗi: Tuyển thêm 2 nhân sự chuyên sửa hàng lỗi là thừa nhận thất bại chất lượng và khóa cứng chi phí COPQ vào ngân sách vận hành.')">B. Cắt bỏ hạng mục phần mềm để tiết kiệm vốn đầu tư nhưng đồng ý tuyển thêm 2 kỹ thuật viên chuyên trách sửa lỗi để tránh ùn tắc chuyền</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-lp0101-7', 'Correct! Dr. Harry teaches that Analyze-Fix-Recheck is a wasteful Hidden Process that adds zero value; investment must target eliminating defect root causes at Op #1, not accelerating rework.', 'Chính xác! Tiến sĩ Harry nhấn mạnh nhánh Phân tích &ndash; Sửa chữa là Quy Trình Ẩn không tạo giá trị; nguồn vốn phải dồn vào triệt tiêu nguyên nhân sinh lỗi tại Op #1 thay vì tăng tốc sửa lỗi.')">C. Bác bỏ việc mở rộng Quy Trình Ẩn và chuyển hướng nguồn lực vào tìm nguyên nhân gốc tại Op #1 để triệt tiêu hẳn vòng sửa lỗi</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0101-7', 'Trap: Removing the Inspection gate before curing Op #1 defects ships defective units directly to external customers and spikes warranty claims.', 'Bẫy gỡ bỏ kiểm tra trước khi chữa lỗi gốc: Bỏ điểm Inspect khi Op #1 chưa ổn định sẽ đẩy thẳng sản phẩm lỗi ra khách hàng, gây khủng hoảng thu hồi và mất uy tín.')">D. Loại bỏ ngay điểm kiểm tra Inspect giữa hai công đoạn để không còn sản phẩm nào rẽ vào nhánh sửa lỗi và tiết kiệm ngay 65.000 USD</button>
+      </div>
+      <div id="fb-lp0101-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Triển Khai Nguyên Tắc 2 (Focus on People) &amp; Tránh Bẫy Cắt Nhân Sự</span>
+      <div class="quiz-question">Câu 8: Sau khi nghe giới thiệu về &ldquo;Tổ chức Tinh gọn&rdquo;, Giám đốc Nhân sự đề xuất cắt giảm 15% công nhân đứng máy trực tiếp ở 3 công đoạn tạo giá trị (Op 1, 2, 3) để giảm quỹ lương nhanh, trong khi vẫn giữ nguyên toàn bộ bộ máy hành chính giám sát và kiểm tra trùng lặp. Phản hồi chuẩn Master Black Belt là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0101-8', 'Trap: Starving the value-adding core while preserving overhead waste. Cutting frontline operators destroys throughput and violates Principle 2.', 'Bẫy cắt vào &ldquo;cơ bắp&rdquo; tạo giá trị: Sa thải người đứng trực tiếp tại Op 1, 2, 3 làm gãy năng lực giao hàng trong khi giữ nguyên khối lãng phí giám sát thừa.')">A. Ủng hộ cắt giảm 15% công nhân đứng máy trước vì quỹ lương sản xuất trực tiếp là khoản mục dễ nhìn thấy nhất trên báo cáo tài chính</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-lp0101-8', 'Correct! Principle 2 explicitly centers resources and knowledge growth on frontline people who add value; Lean eliminates non-value-added waste across B-O-P-I rather than starving value adders.', 'Chính xác! Nguyên tắc 2 đặt những cá nhân trực tiếp tạo giá trị làm trọng tâm đầu tư và tăng tri thức; Lean cắt bỏ bước lãng phí ở tầng quản trị/quy trình ẩn chứ không cắt người tạo giá trị.')">B. Phản đối cắt người tạo giá trị tuyến đầu; ưu tiên xóa các bước lãng phí không tạo giá trị và đầu tư tăng tri thức cho người đứng máy</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0101-8', 'Trap: Arbitrary across-the-board cuts ignore value vs. non-value distinction. Lean is surgical waste elimination, never blind percentage cuts.', 'Bẫy cào bằng tỷ lệ cắt giảm: Cắt đều 10% mọi bộ phận không phân biệt bước tạo giá trị với lãng phí sẽ làm tổn hại nghiêm trọng cả năng lực lõi lẫn tinh thần đội ngũ.')">C. Đề xuất phương án trung hòa là cắt đều 10% định biên ở cả công nhân trực tiếp lẫn khối văn phòng giám sát để đảm bảo công bằng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0101-8', 'Trap: Outsourcing a broken process transfers hidden waste to a vendor margin without fixing flow, quality, or B-O-P-I optimization.', 'Bẫy đẩy quy trình lỗi ra thuê ngoài: Thuê gia công khi chưa xóa quy trình ẩn và tồn kho đẩy lô chỉ khiến doanh nghiệp trả thêm biên lợi nhuận nhà cung cấp cho chính lãng phí cũ.')">D. Giữ nguyên bộ máy giám sát nội bộ và chuyển toàn bộ 3 công đoạn tạo giá trị sang thuê gia công bên ngoài để đạt trạng thái tinh gọn</button>
+      </div>
+      <div id="fb-lp0101-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Tinh Hoa Nền Tảng Tư Duy Tinh Gọn</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem phân tích chuẩn Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">4 Nguyên tắc nền tảng của Lean Thinking là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">(1) Add Value (Chỉ thêm giá trị, xóa Quy trình ẩn); (2) Focus on People (Tập trung vào người tạo giá trị); (3) Flow Value from Demand (Dòng chảy Kéo); (4) Optimize Across Organization (Tối ưu toàn B-O-P-I).</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Quy Trình Ẩn (Hidden Process) là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Là nhánh vòng lặp phát sinh khi sản phẩm trượt điểm Inspect: chuyển sang Phân tích (Analyze) &rarr; Sửa chữa (Fix) &rarr; Kiểm tra lại rồi quay về chuyền. Nó không thêm giá trị mà 100% là lãng phí.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Hệ thống Kéo (Pull) khác gì Đẩy (Push)?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Trong Pull, Hoạt động #2 vươn sang kéo công việc từ Hoạt động #1 khi thực sự cần; Hoạt động #1 tuyệt đối không đẩy cả lô 1.000 đơn vị chỉ vì có lịch sản xuất sẵn.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">&ldquo;Lean, Green, and Mean&rdquo; của Dr. Harry nghĩa là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Quy trình phải <strong>Lean</strong> (tinh gọn không lãng phí), <strong>Green</strong> (xanh rì tiền mặt &ndash; dòng tiền P&amp;L dồi dào) và <strong>Mean</strong> (quyết liệt không khoan nhượng với mọi khuyết tật).</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">3 Động từ tối ưu hóa trên kim tự tháp B-O-P-I?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>Reduce</strong> (Giảm thời gian chu kỳ &amp; lãng phí), <strong>Increase</strong> (Tăng tri thức cho người tạo giá trị), <strong>Optimize</strong> (Tối ưu hệ thống Kéo &amp; con người xuyên suốt Business &ndash; Operations &ndash; Process &ndash; Individual).</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước kích hoạt Tư duy Tinh gọn và săn lùng Quy Trình Ẩn ngay tuần đầu tiên</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1: Truy Quét Một Vòng Quy Trình Ẩn (Hidden Process):</strong> Chọn 1 công đoạn có tỷ lệ sửa lỗi hoặc hoàn trả hồ sơ cao nhất, đo chính xác số giờ công hàng tháng đang đổ vào chuỗi <em>Inspect &rarr; Analyze &rarr; Fix &rarr; Re-check</em> và quy đổi thành tiền mặt cùng Finance.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2: Phỏng Vấn Trực Tiếp Người Tạo Giá Trị (Focus on People):</strong> Ngồi 30 phút tại hiện trường cùng nhân viên trực tiếp thực hiện Op #1 và Op #2 để ghi nhận 3 rào cản lớn nhất đang buộc họ phải xử lý hàng lỗi hoặc thao tác vòng ngoài.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3: Chọn Một Điểm Chuyển Đổi Đẩy Sang Kéo (Push-to-Pull Pilot):</strong> Khoanh vùng 1 vị trí bán thành phẩm đang chất đống giữa 2 trạm vì sản xuất đẩy theo lô lớn, đề xuất thí điểm giới hạn đệm WIP và cơ chế Op #2 phát tín hiệu gọi hàng từ Op #1.</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

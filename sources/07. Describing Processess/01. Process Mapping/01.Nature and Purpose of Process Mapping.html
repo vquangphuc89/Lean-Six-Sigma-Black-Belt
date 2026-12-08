@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 01: Bản Chất &amp; Mục Đích Của Lập Bản Đồ Quy Trình — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 940px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.94rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 14px 16px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 18px 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+  }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.08rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.92rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) {
+    background: #f1f5f9;
+    border-color: var(--emerald);
+    color: var(--wood-dark);
+  }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard {
+    height: 220px;
+    perspective: 1000px;
+    cursor: pointer;
+  }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.12rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.94rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Six Sigma Describing Processes &bull; Process Mapping &bull; Lesson 01</div>
+    <h1 class="hero-title">BÀI 01: BẢN CHẤT &amp; MỤC ĐÍCH CỦA LẬP BẢN ĐỒ QUY TRÌNH</h1>
+    <div class="hero-title-en">01. Nature and Purpose of Process Mapping</div>
+    <p class="hero-desc">Giải mã bản chất nền tảng của Lập Bản Đồ Quy Trình (Process Mapping) qua học thuyết Tiến sĩ Mikel J. Harry: biến hàm nhân quả Y = f(X1, X2, X3) thành ngôn ngữ hình ảnh chuẩn hóa với 5 ký hiệu cổ điển ASME và hệ ký hiệu ANSI, giúp bóc trần lãng phí ẩn trong sản xuất lẫn dịch vụ ngay từ tuần đầu pha Measure.</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 &bull; TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Bản Chất Hàm Nhân Quả Của Bản Đồ Quy Trình</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Chuyển Hóa Hàm Y = f(X) Thành Dòng Chảy Trực Quan:</strong> Mọi kết quả đầu ra <strong>Y</strong> (như cuộc giao tiếp khi nhấc máy nghe điện thoại từ 3 bước: nghe chuông &rarr; nhấc ống nghe &rarr; nói &ldquo;Xin chào&rdquo;) đều là hàm của chuỗi thao tác đầu vào <strong>X1, X2, X3</strong>. Bước khởi đầu bắt buộc của Lập Bản Đồ Quy Trình là <strong>khai báo hệ ký hiệu chuẩn và xác định rõ kết quả Y</strong>.</li>
+        <li><strong>5 Ký Hiệu Cổ Điển Của Kỹ Thuật Công Nghiệp (Classic ASME Symbols):</strong> Tiến sĩ Mikel J. Harry chuẩn hóa 5 biểu tượng trực quan bất biến cho cả sản xuất lẫn thương mại &ndash; dịch vụ: <strong>Hình tròn</strong> (Operation &ndash; Hoạt động), <strong>Mũi tên</strong> (Transportation &ndash; Vận chuyển), <strong>Hình vuông</strong> (Inspection &ndash; Kiểm tra/Thử nghiệm), <strong>Hình chữ D</strong> (Delay &ndash; Chậm trễ/Tạm dừng) và <strong>Tam giác ngược</strong> (Storage &ndash; Lưu trữ).</li>
+        <li><strong>Phơi Bày Sự Thật &ldquo;Nhà Máy Ẩn&rdquo; (Hidden Factory):</strong> Khi xâu chuỗi thực tế <em>Operation &rarr; Transport &rarr; Inspection &rarr; Transport &rarr; Operation &rarr; Transport &rarr; Storage</em>, lãnh đạo lập tức thấy phần lớn số bước chỉ là di chuyển, chờ đợi, kiểm tra và tồn kho &mdash; những khoản chi phí không tạo thêm giá trị mà khách hàng không sẵn lòng trả tiền.</li>
+        <li><strong>Ba Góc Nhìn Quản Trị As-Is &ndash; Should-Be &ndash; Could-Be:</strong> Một Black Belt chỉ cải tiến được cái mà mình nhìn thấy trung thực. Bản đồ phải phản ánh đúng <strong>Hiện trạng (As-Is)</strong> tại hiện trường Gemba trước khi đối chiếu với quy trình kỳ vọng (<strong>Should-Be</strong>) và thiết kế trạng thái đột phá (<strong>Could-Be</strong>).</li>
+        <li><strong>Đòn Bẩy Tài Chính P&amp;L Tức Thì:</strong> Lập Bản Đồ Quy Trình là công cụ định hướng dự án có chi phí gần như bằng không nhưng mở khóa ngay 20%&ndash;40% cơ hội cắt giảm thời gian chu kỳ, loại bỏ kiểm tra trùng lặp, giảm tồn kho bán thành phẩm (WIP) và giải phóng dòng tiền EBITDA.</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight)</div>
+      <p class="pro-tip-desc">Kẻ thù lớn nhất của Bản Đồ Quy Trình không phải là phần mềm vẽ xấu, mà là <strong>vẽ bản đồ trong phòng máy lạnh dựa trên tài liệu ISO cũ</strong>! Tài liệu quy trình chỉ mô tả cái <em>Should-Be</em> (cái công ty tưởng đang chạy), còn tiền của doanh nghiệp đang chảy máu ở bản đồ <em>As-Is</em> với hàng loạt bước chờ ngầm, vòng sửa lỗi tự phát và kiểm tra chồng chéo ngoài hiện trường.</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">Ba Giá Trị Cốt Lõi Của Process Mapping Trong Lộ Trình DMAIC</h3>
+    <div class="grid-3">
+      <div class="trait-card">
+        <span class="trait-badge">PILLAR 1 &bull; SHARED TRUTH</span>
+        <h4 class="trait-title">Ngôn Ngữ Chung Liên Phòng Ban</h4>
+        <p class="trait-desc">Thay thế tranh cãi cảm tính giữa Sản xuất, QA và Kho vận bằng một bản đồ thống nhất ai làm gì, chuyển đi đâu và ách tắc chính xác ở điểm nào.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">PILLAR 2 &bull; Y = f(X) DISCOVERY</span>
+        <h4 class="trait-title">Truy Vết Đúng Các Biến Đầu Vào X</h4>
+        <p class="trait-desc">Tách rõ từng hoạt động cấu thành nên kết quả Y, cung cấp danh sách đầu vào khoa học cho Ma trận Nhân quả (C&amp;E Matrix) và FMEA ở bước sau.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">PILLAR 3 &bull; WASTE VISIBILITY</span>
+        <h4 class="trait-title">Phơi Bày Tức Thì 4 Dạng Bước NVA</h4>
+        <p class="trait-desc">Chỉ nhìn tỷ lệ giữa Hình tròn (Operation) với 4 ký hiệu còn lại (Transport, Inspection, Delay, Storage) đã nhận diện ngay dư địa cắt giảm COPQ.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: CORE FRAMEWORKS, INLINE SVG, SYMBOL TABLES & TOOL RECIPE -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; HỆ KÝ HIỆU ASME &ndash; ANSI &amp; MÔ HÌNH CHUỖI QUY TRÌNH</span>
+    <h2 class="section-heading">Ngôn Ngữ Hình Ảnh Chuẩn SSMI: Từ Y = f(X) Đến 5 Ký Hiệu Cổ Điển</h2>
+    <div class="section-subheading">Classic Industrial Engineering Symbols, ANSI Governance Mapping &amp; Process Flow Visualization</div>
+
+    <p>Tiến sĩ Mikel J. Harry khởi đầu bằng mô hình 3 bước trả lời điện thoại để minh họa bản chất <strong>Y = f(X1, X2, X3)</strong>, sau đó mở rộng sang <strong>5 ký hiệu cổ điển ASME</strong> để mã hóa mọi loại hình quy trình từ nhà máy cơ khí tới văn phòng giao dịch. Sơ đồ dưới đây mô phỏng chính xác cấu trúc trực quan của bài giảng:</p>
+
+    <!-- CUSTOM INLINE SVG: Y=f(X) SIMPLE PROCESS + 5 CLASSIC ASME SYMBOLS + SAMPLE CHAIN -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Từ Hàm Nhân Quả Y = f(X1, X2, X3) Đến Chuỗi 5 Ký Hiệu Quy Trình Chuẩn SSMI (Dr. Mikel J. Harry)
+      </div>
+      <svg viewBox="0 0 980 410" width="100%" style="min-width:740px; display:block; margin:0 auto;" role="img" aria-label="Process Mapping Y equals f(X) and 5 Classic ASME Symbols">
+        <defs>
+          <marker id="arrMint" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#6ee7b7"/>
+          </marker>
+          <marker id="arrGold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+          </marker>
+        </defs>
+
+        <!-- TOP BAND: 3-Step Answering the Phone Y = f(X1, X2, X3) -->
+        <rect x="16" y="14" width="948" height="114" rx="10" fill="#022c22" stroke="#34d399" stroke-width="1.4"/>
+        <text x="490" y="36" fill="#fef08a" font-size="11.5" font-weight="800" text-anchor="middle">1. MÔ HÌNH CƠ BẢN: QUY TRÌNH TRẢ LỜI ĐIỆN THOẠI &mdash; Y = f(X1, X2, X3)</text>
+
+        <!-- Step 1 -->
+        <rect x="44" y="52" width="180" height="58" rx="8" fill="#065f46" stroke="#6ee7b7" stroke-width="1.5"/>
+        <text x="134" y="75" fill="#6ee7b7" font-size="10.5" font-weight="800" text-anchor="middle">STEP 1 (X1)</text>
+        <text x="134" y="95" fill="#ffffff" font-size="11" font-weight="600" text-anchor="middle">Listen for Ring (Nghe chuông)</text>
+
+        <line x1="224" y1="81" x2="266" y2="81" stroke="#6ee7b7" stroke-width="2.2" marker-end="url(#arrMint)"/>
+
+        <!-- Step 2 -->
+        <rect x="272" y="52" width="180" height="58" rx="8" fill="#065f46" stroke="#6ee7b7" stroke-width="1.5"/>
+        <text x="362" y="75" fill="#6ee7b7" font-size="10.5" font-weight="800" text-anchor="middle">STEP 2 (X2)</text>
+        <text x="362" y="95" fill="#ffffff" font-size="11" font-weight="600" text-anchor="middle">Pick Up Handset (Nhấc máy)</text>
+
+        <line x1="452" y1="81" x2="494" y2="81" stroke="#6ee7b7" stroke-width="2.2" marker-end="url(#arrMint)"/>
+
+        <!-- Step 3 -->
+        <rect x="500" y="52" width="180" height="58" rx="8" fill="#065f46" stroke="#6ee7b7" stroke-width="1.5"/>
+        <text x="590" y="75" fill="#6ee7b7" font-size="10.5" font-weight="800" text-anchor="middle">STEP 3 (X3)</text>
+        <text x="590" y="95" fill="#ffffff" font-size="11" font-weight="600" text-anchor="middle">Say &ldquo;Hello&rdquo; (Nói Xin chào)</text>
+
+        <line x1="680" y1="81" x2="732" y2="81" stroke="#fbbf24" stroke-width="2.6" marker-end="url(#arrGold)"/>
+
+        <!-- Outcome Sun / Badge -->
+        <circle cx="838" cy="81" r="34" fill="#d97706" stroke="#fef08a" stroke-width="2.2"/>
+        <text x="838" y="76" fill="#ffffff" font-size="11" font-weight="900" text-anchor="middle">OUTCOME Y</text>
+        <text x="838" y="92" fill="#fef9c3" font-size="9.5" font-weight="700" text-anchor="middle">Communication</text>
+
+        <!-- MIDDLE BAND: 5 Classic ASME Symbols -->
+        <rect x="16" y="142" width="948" height="146" rx="10" fill="#022c22" stroke="#fbbf24" stroke-width="1.4"/>
+        <text x="490" y="164" fill="#fef08a" font-size="11.5" font-weight="800" text-anchor="middle">2. NĂM KÝ HIỆU CỔ ĐIỂN CHUẨN KỸ THUẬT CÔNG NGHIỆP (CLASSIC ASME SYMBOLS)</text>
+
+        <!-- Symbol 1: Operation (Green Circle) -->
+        <rect x="32" y="178" width="174" height="96" rx="8" fill="#064e3b" stroke="#10b981" stroke-width="1.3"/>
+        <circle cx="119" cy="208" r="18" fill="#10b981" stroke="#ecfdf5" stroke-width="2"/>
+        <text x="119" y="244" fill="#6ee7b7" font-size="11" font-weight="800" text-anchor="middle">OPERATION (Hoạt động)</text>
+        <text x="119" y="261" fill="#d1fae5" font-size="9.2" text-anchor="middle">Đóng đinh, khoan lỗ, gõ thư</text>
+
+        <!-- Symbol 2: Transportation (Orange Arrow) -->
+        <rect x="218" y="178" width="174" height="96" rx="8" fill="#064e3b" stroke="#f97316" stroke-width="1.3"/>
+        <polygon points="282,201 309,201 309,192 328,208 309,224 309,215 282,215" fill="#f97316" stroke="#fff7ed" stroke-width="1.6"/>
+        <text x="305" y="244" fill="#fdba74" font-size="11" font-weight="800" text-anchor="middle">TRANSPORT (Vận chuyển)</text>
+        <text x="305" y="261" fill="#d1fae5" font-size="9.2" text-anchor="middle">Xe tải, xe nâng, mang tay</text>
+
+        <!-- Symbol 3: Inspection (Blue Square) -->
+        <rect x="404" y="178" width="174" height="96" rx="8" fill="#064e3b" stroke="#3b82f6" stroke-width="1.3"/>
+        <rect x="474" y="191" width="34" height="34" rx="2" fill="#2563eb" stroke="#eff6ff" stroke-width="2"/>
+        <text x="491" y="244" fill="#93c5fd" font-size="11" font-weight="800" text-anchor="middle">INSPECTION (Kiểm tra)</text>
+        <text x="491" y="261" fill="#d1fae5" font-size="9.2" text-anchor="middle">Thử nghiệm, rà soát tuân thủ</text>
+
+        <!-- Symbol 4: Delay (Red D-shape) -->
+        <rect x="590" y="178" width="174" height="96" rx="8" fill="#064e3b" stroke="#ef4444" stroke-width="1.3"/>
+        <path d="M 660 191 L 678 191 A 17 17 0 0 1 678 225 L 660 225 Z" fill="#dc2626" stroke="#fef2f2" stroke-width="2"/>
+        <text x="677" y="244" fill="#fca5a5" font-size="11" font-weight="800" text-anchor="middle">DELAY (Chậm trễ)</text>
+        <text x="677" y="261" fill="#d1fae5" font-size="9.2" text-anchor="middle">Dừng tạm thời, xếp hàng chờ</text>
+
+        <!-- Symbol 5: Storage (Gold Inverted Triangle) -->
+        <rect x="776" y="178" width="174" height="96" rx="8" fill="#064e3b" stroke="#eab308" stroke-width="1.3"/>
+        <polygon points="845,192 881,192 863,225" fill="#ca8a04" stroke="#fefce8" stroke-width="2"/>
+        <text x="863" y="244" fill="#fde047" font-size="11" font-weight="800" text-anchor="middle">STORAGE (Lưu trữ)</text>
+        <text x="863" y="261" fill="#d1fae5" font-size="9.2" text-anchor="middle">Kho hàng, két sắt, tủ hồ sơ</text>
+
+        <!-- BOTTOM BAND: Sample 7-Symbol Process Map String -->
+        <rect x="16" y="302" width="948" height="94" rx="10" fill="#082f49" stroke="#6ee7b7" stroke-width="1.4"/>
+        <text x="490" y="324" fill="#6ee7b7" font-size="11" font-weight="800" text-anchor="middle">3. XÂU CHUỖI KÝ HIỆU MẪU (DR. HARRY): CHỈ 2/7 BƯỚC LÀ HOẠT ĐỘNG TẠO GIÁ TRỊ (OPERATION)</text>
+
+        <!-- 1: Op -->
+        <circle cx="92" cy="356" r="16" fill="#10b981" stroke="#fff" stroke-width="1.8"/>
+        <text x="92" y="386" fill="#ecfdf5" font-size="9.5" font-weight="700" text-anchor="middle">1. Operation</text>
+        <line x1="112" y1="356" x2="180" y2="356" stroke="#6ee7b7" stroke-width="2" marker-end="url(#arrMint)"/>
+
+        <!-- 2: Trans -->
+        <polygon points="200,350 222,350 222,343 238,356 222,369 222,362 200,362" fill="#f97316" stroke="#fff" stroke-width="1.4"/>
+        <text x="219" y="386" fill="#fdba74" font-size="9.5" font-weight="700" text-anchor="middle">2. Transport</text>
+        <line x1="244" y1="356" x2="312" y2="356" stroke="#6ee7b7" stroke-width="2" marker-end="url(#arrMint)"/>
+
+        <!-- 3: Inspect -->
+        <rect x="334" y="341" width="30" height="30" rx="2" fill="#2563eb" stroke="#fff" stroke-width="1.8"/>
+        <text x="349" y="386" fill="#93c5fd" font-size="9.5" font-weight="700" text-anchor="middle">3. Inspection</text>
+        <line x1="370" y1="356" x2="438" y2="356" stroke="#6ee7b7" stroke-width="2" marker-end="url(#arrMint)"/>
+
+        <!-- 4: Trans -->
+        <polygon points="458,350 480,350 480,343 496,356 480,369 480,362 458,362" fill="#f97316" stroke="#fff" stroke-width="1.4"/>
+        <text x="477" y="386" fill="#fdba74" font-size="9.5" font-weight="700" text-anchor="middle">4. Transport</text>
+        <line x1="502" y1="356" x2="570" y2="356" stroke="#6ee7b7" stroke-width="2" marker-end="url(#arrMint)"/>
+
+        <!-- 5: Op -->
+        <circle cx="606" cy="356" r="16" fill="#10b981" stroke="#fff" stroke-width="1.8"/>
+        <text x="606" y="386" fill="#ecfdf5" font-size="9.5" font-weight="700" text-anchor="middle">5. Operation</text>
+        <line x1="628" y1="356" x2="696" y2="356" stroke="#6ee7b7" stroke-width="2" marker-end="url(#arrMint)"/>
+
+        <!-- 6: Trans -->
+        <polygon points="716,350 738,350 738,343 754,356 738,369 738,362 716,362" fill="#f97316" stroke="#fff" stroke-width="1.4"/>
+        <text x="735" y="386" fill="#fdba74" font-size="9.5" font-weight="700" text-anchor="middle">6. Transport</text>
+        <line x1="760" y1="356" x2="828" y2="356" stroke="#6ee7b7" stroke-width="2" marker-end="url(#arrMint)"/>
+
+        <!-- 7: Storage -->
+        <polygon points="848,342 880,342 864,371" fill="#ca8a04" stroke="#fff" stroke-width="1.8"/>
+        <text x="864" y="386" fill="#fde047" font-size="9.5" font-weight="700" text-anchor="middle">7. Storage</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng Đối Chiếu Hai Hệ Ký Hiệu Chuẩn: ASME Cổ Điển &amp; ANSI Lưu Đồ Hệ Thống</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Phân Nhóm Ký Hiệu</th>
+            <th>Hình Dạng &amp; Tên Chuẩn</th>
+            <th>Bản Chất Hoạt Động &amp; Ví Dụ Thực Chiến</th>
+            <th>Phân Loại Giá Trị &amp; Trọng Tâm Kiểm Toán MBB</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>ASME 1</strong><br><em>Hoạt động biến đổi</em></td>
+            <td><strong>Hình tròn (Circle)</strong><br><em>Operation</em></td>
+            <td>Biến đổi vật lý hoặc thông tin tạo giá trị: đóng đinh, khoan lỗ, gõ văn bản, hàn mạch, phê duyệt giải ngân.</td>
+            <td><strong>Value-Added (VA) tiềm năng:</strong> Chỉ bước làm thay đổi hình thức/chức năng mà khách hàng sẵn sàng trả tiền.</td>
+          </tr>
+          <tr>
+            <td><strong>ASME 2</strong><br><em>Di chuyển</em></td>
+            <td><strong>Mũi tên (Arrow)</strong><br><em>Transportation</em></td>
+            <td>Di chuyển vật liệu, chứng từ bằng xe tải, xe nâng, băng tải hoặc nhân viên mang bằng tay giữa các trạm.</td>
+            <td><strong>Non-Value-Added (NVA):</strong> Đẩy chi phí nhân công, hư hại va đập và kéo dài thời gian chu kỳ; mục tiêu rút ngắn khoảng cách.</td>
+          </tr>
+          <tr>
+            <td><strong>ASME 3</strong><br><em>Kiểm tra / Thử nghiệm</em></td>
+            <td><strong>Hình vuông (Square)</strong><br><em>Inspection / Test</em></td>
+            <td>Rà soát chất lượng, thử nghiệm thông số kỹ thuật, đối chiếu tuân thủ trước khi chuyển sang bước sau.</td>
+            <td><strong>Business Value-Added / NVA:</strong> Không tự biến đổi sản phẩm; cần dịch chuyển sang phòng lỗi tại nguồn (Poka-yoke).</td>
+          </tr>
+          <tr>
+            <td><strong>ASME 4</strong><br><em>Chậm trễ tạm thời</em></td>
+            <td><strong>Hình chữ D (Partial Circle)</strong><br><em>Delay / Halting</em></td>
+            <td>Bất kỳ sự tạm dừng ngoài kế hoạch nào: bán thành phẩm chờ máy rảnh, hồ sơ chờ ký, xe chờ bốc dỡ.</td>
+            <td><strong>Pure NVA (Lãng phí thuần túy):</strong> Thủ phạm số một kéo dài Lead Time và giam vốn lưu động; ưu tiên triệt tiêu đầu tiên.</td>
+          </tr>
+          <tr>
+            <td><strong>ASME 5</strong><br><em>Lưu trữ có kiểm soát</em></td>
+            <td><strong>Tam giác ngược (Inverted Triangle)</strong><br><em>Storage</em></td>
+            <td>Lưu hàng số lượng lớn trong kho, bảo quản hồ sơ trong két sắt hoặc tủ lưu trữ có kiểm soát nhập xuất.</td>
+            <td><strong>NVA (Giam giữ vốn):</strong> Phân biệt rạch ròi với Delay; tối ưu bằng tồn kho an toàn hợp lý và dòng chảy kéo (Pull).</td>
+          </tr>
+          <tr>
+            <td><strong>ANSI Flowchart</strong><br><em>Mở rộng quy trình số</em></td>
+            <td><strong>Oval &bull; Hình chữ nhật &bull; Hình thoi &bull; Tài liệu &bull; Đầu nối trang</strong></td>
+            <td><strong>Oval</strong> (Bắt đầu/Kết thúc), <strong>Chữ nhật</strong> (Bước xử lý), <strong>Hình thoi</strong> (Quyết định rẽ nhánh), <strong>Tài liệu</strong> (Biểu mẫu), <strong>Vòng tròn nhỏ/Ngũ giác</strong> (Off-page Connector).</td>
+            <td><strong>Chuẩn hóa giao diện DMAIC:</strong> Phổ biến trên Visio, Lucidchart và Minitab Workspace cho quy trình dịch vụ &amp; CNTT.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- PRACTICAL VISIO / LUCIDCHART / EXCEL RECIPE -->
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Công Thức Khởi Tạo &amp; Kiểm Toán Bản Đồ Quy Trình Chuẩn MBB (Visio / Lucidchart / Excel)</div>
+      <p><strong>1. Chọn đúng bộ ký hiệu trước khi vẽ (Symbol Legend First):</strong> Trên <code>Microsoft Visio</code> hoặc <code>Lucidchart</code>, khóa cố định một khung Chú giải (Legend) gồm 5 ký hiệu ASME (hoặc bộ ANSI cơ bản: Terminator, Process, Decision, Document, Delay, Off-page Connector) ở góc phải bản đồ để mọi thành viên đọc cùng một ngôn ngữ.</p>
+      <p><strong>2. Chạy kiểm toán tỷ lệ bước tạo giá trị nhanh trên Excel:</strong> Lập cột <code>Symbol_Type</code> cho từng bước từ 1 đến N và dùng công thức <code>=COUNTIF(C2:C51,"Operation")/COUNTA(C2:C51)</code> để đo ngay tỷ lệ bước tạo giá trị; đếm nhanh số điểm nghẽn chờ đợi bằng <code>=COUNTIF(C2:C51,"Delay")</code>.</p>
+      <p><strong>3. Đối chiếu 3 lớp bản đồ tại cổng Define &ndash; Measure:</strong> Lưu riêng 3 phiên bản đánh dấu rõ ở tiêu đề: <code>As-Is</code> (ghi nhận thực địa Gemba), <code>Should-Be</code> (quy chuẩn SOP mong đợi) và <code>Could-Be</code> (trạng thái đột phá đã cắt bỏ bước thừa) nhằm tránh pha trộn hiện trạng với mong muốn chủ quan.</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; TÌNH HUỐNG THỰC CHIẾN &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Bóc Trần &ldquo;Nhà Máy Ẩn&rdquo; Qua 5 Ký Hiệu Quy Trình Cổ Điển</h2>
+    <div class="section-subheading">Tại sao 70% chi phí vận hành vô hình chỉ lộ diện khi đưa từng thao tác lên bản đồ?</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Xưởng lắp ráp tủ điện công nghiệp mất 11 ngày cho 4 giờ gia công thật</h4>
+      <p><strong>Bối cảnh &amp; Khủng hoảng:</strong> Một nhà máy chế tạo tủ điện điều khiển có thời gian giao hàng trung bình 11 ngày làm việc dù định mức kỹ thuật chỉ cần 4 giờ lắp ráp và đấu dây. Khách hàng liên tục hủy đơn vì chậm tiến độ, còn xưởng phàn nàn thiếu nhân công và đòi tuyển thêm 8 kỹ thuật viên.</p>
+      <p><strong>Đột phá từ Bản Đồ Quy Trình 5 Ký Hiệu:</strong> Thay vì duyệt tuyển người, Master Black Belt dẫn đội xuống xưởng đi bộ theo một đơn hàng thực tế và mã hóa bằng 5 ký hiệu ASME. Kết quả gây sốc cho toàn Ban Giám đốc: tổng chuỗi gồm <strong>28 bước</strong> nhưng chỉ có <strong>5 Hình tròn (Operation)</strong>; 23 bước còn lại gồm 8 Mũi tên vận chuyển giữa 3 phân xưởng, 6 Hình chữ D chờ ký duyệt kỹ thuật/kế toán, 5 Hình vuông kiểm tra chồng chéo và 4 Tam giác lưu kho bán thành phẩm. Bằng việc gom dây chuyền thành ô sản xuất liên hoàn, bãi bỏ 3 khâu kiểm tra trùng và áp dụng duyệt bản vẽ điện tử, thời gian giao hàng rút từ 11 ngày xuống <strong>3,5 ngày</strong>, cắt giảm chi phí tăng ca và thuê vận chuyển nội bộ đạt <strong>148.000 USD Hard Savings/năm</strong> mà không cần tuyển thêm bất kỳ nhân sự nào.</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Vẽ Bản Đồ Hình Thức (Conference-Room Mapping)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Chép lại quy trình lý tưởng trong sổ tay ISO (<em>Should-Be</em>) mà không xuống hiện trường quan sát cách nhân viên thực sự thao tác.</li>
+          <li>Dùng tùy tiện một loại hình hộp cho mọi thứ nên không phân biệt được đâu là hoạt động biến đổi (Operation) và đâu là chờ đợi (Delay).</li>
+          <li>Nhét chung cả bước kiểm tra 100% và lưu kho vào nhóm &ldquo;hoạt động cần thiết&rdquo;, làm biến mất cơ hội cắt giảm lãng phí COPQ.</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Chuẩn Mực Process Mapping Thực Địa (SSMI Standard)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Khai báo rõ kết quả Y và đi bộ theo dòng chảy thực tế tại Gemba để vẽ bản đồ Hiện trạng (<em>As-Is</em>) trung thực 100%.</li>
+          <li>Mã hóa kỷ luật bằng 5 ký hiệu ASME hoặc hệ ANSI thống nhất để phơi bày ngay các chuỗi Transport &ndash; Inspection &ndash; Delay &ndash; Storage.</li>
+          <li>Kết nối trực tiếp các bước X trên bản đồ sang đo lường thời gian chu kỳ, khoảng cách, cơ hội lỗi và giá trị tài chính P&amp;L.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định tư duy Y = f(X), 5 ký hiệu ASME, tính toán tỷ lệ bước tạo giá trị, Hard Savings và xử lý bẫy hiện trường</div>
+
+    <!-- CÂU 1 (Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Bản Chất &amp; Mục Đích Của Process Mapping</span>
+      <div class="quiz-question">Câu 1: Theo Tiến sĩ Mikel J. Harry, mục đích cốt lõi và bước khởi đầu nền tảng nhất khi lập một Bản Đồ Quy Trình (Process Map) trong Six Sigma là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm01-1', 'Trap: Substituting opinion for data. Process maps structure field measurement and expose X variables, never replace quantitative data collection.', 'Bẫy thay thế dữ liệu bằng cảm tính: Bản đồ quy trình là khung dẫn đường cho việc đo lường thực tế, tuyệt đối không thay thế thu thập dữ liệu định lượng.')">A. Thay thế hoàn toàn các bước thu thập dữ liệu định lượng trên hiện trường bằng hình vẽ mô phỏng ý kiến chủ quan của nhóm dự án</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm01-1', 'Trap: Confusing an org chart with a process map. Org charts show vertical hierarchy and pay grades, whereas process maps trace horizontal value flow.', 'Bẫy nhầm với sơ đồ tổ chức: Sơ đồ tổ chức thể hiện cấp bậc hành chính, còn bản đồ quy trình mô tả dòng chảy công việc tạo ra kết quả Y.')">B. Tạo sơ đồ cơ cấu tổ chức nhân sự nhằm phân chia quyền hạn hành chính và mức lương thưởng định kỳ giữa các cấp bậc quản lý</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pm01-1', 'Correct! Dr. Harry teaches that process mapping begins by declaring standard symbols and the outcome Y = f(X1, X2, X3) to visualize operations and uncover hidden waste.', 'Chính xác! Tiến sĩ Harry nhấn mạnh lập bản đồ quy trình khởi đầu bằng việc khai báo ký hiệu chuẩn và kết quả Y = f(X1, X2, X3) để trực quan hóa chuỗi thao tác và phơi bày lãng phí ẩn.')">C. Khai báo hệ ký hiệu chuẩn để trực quan hóa chuỗi thao tác X tạo nên kết quả Y, qua đó phơi bày lãng phí ẩn trong dòng chảy</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm01-1', 'Trap: Confusing process mapping with a warranty incident log. Incident logs track post-shipment failures chronologically rather than end-to-end process flow.', 'Bẫy nhầm với nhật ký sự cố bảo hành: Nhật ký hậu mãi chỉ ghi nhận lỗi sau bán hàng, không phản ánh chuỗi hoạt động đầu cuối tạo ra sản phẩm.')">D. Lưu trữ lịch sử sự cố kỹ thuật theo thứ tự thời gian nhằm phục vụ đối chiếu kiểm toán bảo hành sau khi xuất xưởng sản phẩm</button>
+      </div>
+      <div id="fb-pm01-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Năm Ký Hiệu Cổ Điển ASME</span>
+      <div class="quiz-question">Câu 2: Trong hệ thống 5 ký hiệu lập bản đồ quy trình cổ điển mà Tiến sĩ Mikel J. Harry giới thiệu, sự tương ứng chính xác giữa hình dạng và ý nghĩa là bộ nào dưới đây?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pm01-2', 'Correct! The five classic ASME process mapping symbols are Circle (Operation), Arrow (Transportation), Square (Inspection), D-shape/Partial Circle (Delay), and Inverted Triangle (Storage).', 'Chính xác! Năm ký hiệu cổ điển chuẩn kỹ thuật công nghiệp gồm: Hình tròn (Hoạt động), Mũi tên (Vận chuyển), Hình vuông (Kiểm tra), Hình chữ D (Chờ đợi) và Tam giác ngược (Lưu trữ).')">A. Hình tròn đại diện Hoạt động, Mũi tên là Vận chuyển, Hình vuông là Kiểm tra, Hình chữ D là Chờ đợi và Tam giác ngược là Lưu trữ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm01-2', 'Trap: Swapping Operation and Inspection symbols. In classic ASME notation, a Square represents Inspection/Testing and a Circle represents an Operation.', 'Bẫy tráo đổi ký hiệu cốt lõi: Trong chuẩn ASME, Hình tròn mới là Hoạt động (Operation) còn Hình vuông là Kiểm tra (Inspection), không phải ngược lại.')">B. Hình vuông đại diện Hoạt động, Hình tròn là Kiểm tra, Mũi tên là Chờ đợi, Tam giác ngược là Vận chuyển và Hình chữ D là Lưu trữ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm01-2', 'Trap: Mixing up the D-shape and Circle. The partial circle (D-shape) always signifies a Delay or temporary halt, never a value-creating Operation.', 'Bẫy lệch hoàn toàn hệ ký hiệu: Hình chữ D biểu thị sự chậm trễ tạm dừng (Delay), còn Mũi tên biểu thị vận chuyển (Transportation) chứ không phải chờ đợi.')">C. Hình tròn đại diện Kiểm tra, Hình vuông là Lưu trữ, Hình chữ D là Hoạt động, Mũi tên là Chờ đợi và Tam giác ngược là Vận chuyển</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm01-2', 'Trap: Reversing Storage and Operation. An upside-down triangle always denotes bulk warehouse or cabinet Storage, while a Circle denotes an active Operation.', 'Bẫy ngược định nghĩa lưu trữ: Tam giác ngược luôn đại diện cho Lưu trữ (Storage) trong kho hay tủ hồ sơ, không bao giờ đại diện cho bước Hoạt động.')">D. Tam giác ngược đại diện Hoạt động, Hình chữ D là Kiểm tra, Hình tròn là Lưu trữ, Hình vuông là Vận chuyển và Mũi tên là Chờ đợi</button>
+      </div>
+      <div id="fb-pm01-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Đo Lường Tỷ Lệ Hoạt Động &amp; Thời Gian Tạo Giá Trị</span>
+      <div class="quiz-question">Câu 3: Một lô bán thành phẩm đi qua chuỗi 10 bước được mã hóa theo chuẩn ASME gồm: 3 Hoạt động (Hình tròn), 3 Vận chuyển (Mũi tên), 2 Kiểm tra (Hình vuông), 1 Chờ đợi (Hình chữ D) và 1 Lưu trữ (Tam giác ngược). Tổng thời gian chu kỳ là 200 phút, trong đó 3 bước Hoạt động chiếm đúng 30 phút. Tỷ lệ bước Hoạt động và Tỷ lệ thời gian gia tăng giá trị là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm01-3', 'Trap: Counting Inspection as Value-Added Operation. Adding the 2 inspections inflates the operation step share from 30% to 50% and misstates time efficiency.', 'Bẫy gộp Kiểm tra vào Hoạt động tạo giá trị: Cộng thêm 2 bước Kiểm tra làm thổi phồng tỷ lệ bước lên 50% và che giấu thực trạng hiệu suất thời gian chỉ là 15%.')">A. Tỷ lệ bước Hoạt động đạt 50% (gộp thêm bước Kiểm tra) và Tỷ lệ thời gian gia tăng giá trị trên tổng chu kỳ đạt mức 30%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pm01-3', 'Correct! Operation step proportion = 3 / 10 = 30%. Value-Added Time Ratio = 30 min / 200 min = 15%, exposing that 85% of total cycle time is consumed by NVA steps.', 'Chính xác! Tỷ lệ bước Hoạt động = 3/10 = 30%. Tỷ lệ thời gian gia tăng giá trị = 30 phút / 200 phút = 15%, cho thấy 85% thời gian chu kỳ đang bị nuốt bởi các bước không tạo giá trị.')">B. Tỷ lệ bước Hoạt động đạt 30% (3 trên 10 bước) và Tỷ lệ thời gian gia tăng giá trị trên tổng chu kỳ chỉ đạt đúng mức 15%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm01-3', 'Trap: Dividing VA time by NVA time (30/170 = 17.6%) instead of Total Cycle Time (200 min), and miscounting operation steps.', 'Bẫy sai mẫu số thời gian: Chia 30 phút cho 170 phút NVA ra 17,6% là sai định nghĩa; mẫu số chuẩn phải là tổng thời gian chu kỳ 200 phút.')">C. Tỷ lệ bước Hoạt động đạt 20% (loại trừ bước lưu kho) và Tỷ lệ thời gian gia tăng giá trị trên tổng chu kỳ đạt đúng 17,6%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm01-3', 'Trap: Inverting VA and NVA proportions. 70% of steps (7/10) and 85% of time (170/200) are actually the Non-Value-Added share, not the Operation share.', 'Bẫy đảo ngược phần trăm: 70% số bước và 85% thời gian thực chất là phần Lãng phí (NVA), không phải tỷ lệ Hoạt động tạo giá trị.')">D. Tỷ lệ bước Hoạt động đạt 70% (tính mọi bước di chuyển) và Tỷ lệ thời gian gia tăng giá trị trên tổng chu kỳ đạt tới 85%</button>
+      </div>
+      <div id="fb-pm01-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Mã Hóa Quy Trình Dịch Vụ Theo Chuẩn ASME</span>
+      <div class="quiz-question">Câu 4: Một quy trình phát hành thư bảo lãnh ngân hàng gồm 4 bước liên tiếp: (1) Soạn thảo nội dung hợp đồng, (2) Chuyển tập hồ sơ giấy sang tầng trên, (3) Đối chiếu chữ ký tuân thủ pháp lý, (4) Đưa bản gốc vào két sắt lưu trữ. Thứ tự 4 ký hiệu ASME chính xác là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm01-4', 'Trap: Mislabeling drafting as Inspection and vault archiving as Transport. Typing or drafting a document is an Operation; locking it in a vault is Storage.', 'Bẫy gán nhầm ký hiệu dịch vụ: Soạn thảo văn bản là Hoạt động (Hình tròn), còn cất giữ bản gốc vào két sắt là Lưu trữ (Tam giác ngược) chứ không phải Vận chuyển.')">A. Kiểm tra (Hình vuông) sang Hoạt động (Hình tròn), tiếp đến Chờ đợi (Hình chữ D) và kết thúc tại Vận chuyển (Mũi tên)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm01-4', 'Trap: Confusing physical movement between floors (Transportation) with Delay, and swapping the order of Inspection and Storage.', 'Bẫy nhầm di chuyển với chờ đợi: Chuyển hồ sơ lên tầng trên là Vận chuyển (Mũi tên), và đối chiếu chữ ký diễn ra ở bước 3 là Kiểm tra (Hình vuông) trước khi Lưu trữ.')">B. Hoạt động (Hình tròn) sang Chờ đợi (Hình chữ D), tiếp đến Lưu trữ (Tam giác ngược) và kết thúc tại Kiểm tra (Hình vuông)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm01-4', 'Trap: Reversing Step 1 and Step 2, and misclassifying intentional vault archiving as temporary Delay.', 'Bẫy ngược thứ tự bước đầu và sai bước cuối: Soạn thảo hợp đồng luôn là Hoạt động đầu tiên, còn cất vào két sắt là Lưu trữ có kiểm soát chứ không phải Chờ đợi tạm thời.')">C. Vận chuyển (Mũi tên) sang Hoạt động (Hình tròn), tiếp đến Kiểm tra (Hình vuông) và kết thúc tại Chờ đợi (Hình chữ D)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pm01-4', 'Correct! Dr. Harry explicitly notes that typing/drafting is an Operation (Circle), hand-carrying is Transportation (Arrow), compliance review is Inspection (Square), and vault archiving is Storage (Inverted Triangle).', 'Chính xác! Tiến sĩ Harry nêu rõ quy trình dịch vụ áp dụng trọn vẹn 5 ký hiệu: Soạn thảo (Hoạt động &ndash; Hình tròn) &rarr; Chuyển tầng (Vận chuyển &ndash; Mũi tên) &rarr; Đối chiếu (Kiểm tra &ndash; Hình vuông) &rarr; Két sắt (Lưu trữ &ndash; Tam giác ngược).')">D. Hoạt động (Hình tròn) sang Vận chuyển (Mũi tên), tiếp đến Kiểm tra (Hình vuông) và kết thúc tại Lưu trữ (Tam giác ngược)</button>
+      </div>
+      <div id="fb-pm01-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Quy Đổi Cắt Giảm Chuỗi NVA Ra Hard Savings P&amp;L</span>
+      <div class="quiz-question">Câu 5: Bản đồ quy trình xưởng cơ khí phơi bày mỗi lô hàng đang tốn 18 phút vận chuyển nội bộ thừa (Transport) và 12 phút kiểm tra trùng lặp (Inspection) với đơn giá nhân công thời vụ và thuê xe nâng trực tiếp là 40 USD/giờ. Với sản lượng 120 lô/tháng, khi dự án xóa bỏ hoàn toàn 30 phút NVA này và cắt giảm tương ứng hợp đồng thuê ngoài, mức Hard Savings quy đổi năm là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pm01-5', 'Correct! Total NVA removed = 18 + 12 = 30 min = 0.5 hr/batch. Savings per batch = 0.5 x 40 = 20 USD. Monthly = 20 x 120 = 2,400 USD. Annual Hard Savings = 2,400 x 12 = 28,800 USD/year.', 'Chính xác! Tổng NVA cắt bỏ = 30 phút = 0,5 giờ/lô, tiết kiệm 20 USD/lô. Mỗi tháng tiết kiệm 20 x 120 = 2.400 USD; quy đổi chuẩn 12 tháng đạt 28.800 USD/năm Hard Savings.')">A. Tiết kiệm cứng đạt 28.800 USD mỗi năm vì cắt bỏ 0,5 giờ lãng phí trực tiếp trên mỗi lô nhân 120 lô mỗi tháng trong 12 tháng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm01-5', 'Trap: Partial scope error. Counting only the 18-minute transport waste (0.3 hr x 40 x 120 x 12 = 17,280 USD) ignores the eliminated 12-minute duplicate inspection.', 'Bẫy tính thiếu hạng mục: Chỉ tính 18 phút vận chuyển (0,3 giờ) mà bỏ sót 12 phút kiểm tra trùng lặp đã làm hụt 11.520 USD tiết kiệm cứng thực tế của dự án.')">B. Tiết kiệm cứng đạt 17.280 USD mỗi năm vì chỉ tính riêng 18 phút vận chuyển nội bộ bị loại bỏ mà giữ nguyên kiểm tra trùng lặp</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm01-5', 'Trap: Unit conversion error. Applying the full 40 USD hourly rate to 30 minutes without dividing by 60 doubles the real savings to 57,600 USD.', 'Bẫy quên quy đổi đơn vị phút sang giờ: Nhân thẳng 40 USD/giờ cho 30 phút (0,5 giờ) khiến con số Hard Savings bị thổi phồng gấp đôi, vi phạm kiểm toán CFO.')">C. Tiết kiệm cứng đạt 57.600 USD mỗi năm do áp dụng trọn đơn giá 40 USD mỗi giờ cho từng lô sản xuất mà không quy đổi nửa giờ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm01-5', 'Trap: Omitting the main transport savings. Calculating only 12 minutes of duplicate inspection (0.2 hr x 40 x 120 x 12 = 11,520 USD) misses 60% of the verified P&amp;L impact.', 'Bẫy bỏ sót khoản tiết kiệm chính: Chỉ tính 12 phút kiểm tra trùng lặp (0,2 giờ) mà bỏ quên 18 phút thuê ngoài xe nâng vận chuyển làm thiếu 60% giá trị thực.')">D. Tiết kiệm cứng đạt 11.520 USD mỗi năm vì chỉ hạch toán 12 phút kiểm tra trùng lặp và bỏ qua chi phí thuê ngoài xe nâng nội bộ</button>
+      </div>
+      <div id="fb-pm01-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Bẫy Bản Đồ Phòng Họp (Should-Be) Thay Vì Hiện Trạng (As-Is)</span>
+      <div class="quiz-question">Câu 6: Trong tuần đầu pha Measure, một Green Belt ngồi phòng họp chép nguyên quy trình từ bộ sổ tay ISO 9001 ban hành 3 năm trước để làm Bản Đồ Quy Trình mà không xuống hiện trường, khiến dự án bỏ sót 4 điểm chờ duyệt ngầm và 2 vòng tái chế thực tế. Master Black Belt cần chỉ đạo xử lý ra sao?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm01-6', 'Trap: Blaming operators while ignoring systemic reality. Treating an outdated ISO manual as current truth hides the real X variables driving defects and lead time.', 'Bẫy đổ lỗi nhân sự và mù thực địa: Lấy sổ tay ISO cũ làm hiện trạng sẽ che giấu các điểm nghẽn thực tế khiến nhân viên buộc phải sinh ra thao tác vòng ngoài.')">A. Chấp nhận bản đồ theo tài liệu ISO vì đó là chuẩn pháp lý công ty, sau đó xử phạt kỷ luật nhân viên vận hành nào làm sai quy định</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm01-6', 'Trap: Premature statistical experimentation on a blind process. Running DOE without an accurate As-Is map wastes test budgets on the wrong factors.', 'Bẫy nhảy cóc sang DOE khi chưa hiểu quy trình: Thử nghiệm tốn kém trên một bản đồ thiếu 4 điểm chờ và 2 vòng sửa lỗi sẽ bỏ lọt biến X trọng yếu nhất.')">B. Giữ nguyên bản đồ phòng họp để tiết kiệm thời gian pha Measure rồi chuyển thẳng sang chạy thử nghiệm DOE nhằm tìm nguyên nhân gốc</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm01-6', 'Trap: Delaying process mapping to the Control phase reverses DMAIC logic. Mapping belongs in Define/Measure so improvements target verified bottlenecks.', 'Bẫy đảo ngược lộ trình DMAIC: Đẩy lập bản đồ quy trình sang pha Control làm mất hoàn toàn công cụ chẩn đoán hiện trạng ở pha Measure và Analyze.')">C. Yêu cầu bộ phận QA cập nhật lại bộ tài liệu ISO mới trước khi tiếp tục dự án, đồng thời hoãn việc lập bản đồ quy trình sang pha Control</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pm01-6', 'Correct! A Black Belt must walk the Gemba with frontline operators to map the true As-Is process, exposing hidden delays, workarounds, and rework loops before designing Should-Be improvements.', 'Chính xác! Chuẩn SSMI yêu cầu lập lại bản đồ Hiện trạng (As-Is) trực tiếp tại hiện trường cùng người vận hành để phơi bày trung thực mọi điểm chờ ngầm và vòng sửa lỗi trước khi cải tiến.')">D. Lập lại bản đồ Hiện trạng (As-Is) trực tiếp tại hiện trường cùng người vận hành để phơi bày đúng các biến X và điểm chờ đang tồn tại</button>
+      </div>
+      <div id="fb-pm01-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Xung Đột Chức Năng Về Ký Hiệu Kiểm Tra (Inspection)</span>
+      <div class="quiz-question">Câu 7: Trưởng phòng QA phản đối gay gắt khi Black Belt gắn ký hiệu Hình vuông (Inspection) và xếp khâu &ldquo;kiểm tra 100% ngoại quan cuối chuyền&rdquo; vào nhóm không tạo giá trị gia tăng (NVA), lập luận rằng bước này chặn hàng lỗi ra khách hàng nên phải đổi sang Hình tròn (Operation). Phản hồi chuẩn Master Black Belt là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm01-7', 'Trap: Political compromise that corrupts measurement truth. Relabeling Inspection as Operation hides appraisal COPQ and kills urgency for defect prevention.', 'Bẫy thỏa hiệp làm sai lệch dữ liệu: Đổi ký hiệu Kiểm tra sang Hình tròn để giữ hòa khí sẽ hợp thức hóa chi phí kiểm tra 100% và triệt tiêu động lực phòng lỗi từ gốc.')">A. Nhượng bộ chuyển ký hiệu bước kiểm tra thành Hình tròn để giữ hòa khí liên phòng ban, đồng thời vẫn tiếp tục duy trì kiểm tra 100%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pm01-7', 'Correct! Inspection protects customers temporarily (Business Value-Added) but does not transform the product; keeping the Square symbol focuses the team on mistake-proofing upstream causes.', 'Chính xác! Cần tách bạch tầm quan trọng tạm thời của phòng vệ chất lượng với bản chất biến đổi sản phẩm; giữ đúng ký hiệu Hình vuông để định hướng dự án chặn lỗi ngay tại công đoạn nguồn.')">B. Giải thích rằng kiểm tra giúp phòng vệ ngắn hạn nhưng không biến đổi sản phẩm; cần giữ ký hiệu Hình vuông để định hướng diệt lỗi tại nguồn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm01-7', 'Trap: Reckless removal of containment before root-cause elimination. Canceling inspection before improving process capability ships defects directly to customers.', 'Bẫy cắt bỏ hàng rào phòng vệ quá sớm: Hủy kiểm tra 100% khi năng lực công đoạn đầu vào chưa đạt chuẩn sẽ đẩy thẳng sản phẩm lỗi ra khách hàng và gây khủng hoảng khiếu nại.')">C. Loại bỏ ngay toàn bộ bước kiểm tra cuối chuyền ngay trong tuần đầu tiên mà chưa cải thiện năng lực quy trình đầu vào để cắt giảm chi phí</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm01-7', 'Trap: Deleting real activities from the As-Is map to avoid conflict creates a blind spot and understates true cycle time and labor cost.', 'Bẫy che giấu hiện trạng: Xóa một bước đang tiêu tốn nhân công và thời gian thật khỏi bản đồ As-Is sẽ làm sai lệch đường nền chu kỳ và chi phí chất lượng kém.')">D. Xóa hẳn bước kiểm tra khỏi bản đồ quy trình hiện trạng nhằm làm gọn sơ đồ và tránh gây tranh luận nội bộ với lãnh đạo khối chất lượng</button>
+      </div>
+      <div id="fb-pm01-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Phân Định Rạch Ròi Giữa Chờ Đợi (Delay) Và Lưu Trữ (Storage)</span>
+      <div class="quiz-question">Câu 8: Khi lập bản đồ chuỗi giao nhận, một nhóm dự án gom chung cả việc &ldquo;hàng thành phẩm nhập kho thành phẩm có phiếu quản lý&rdquo; và việc &ldquo;xe nâng phải đứng dừng 45 phút ngoài cửa xưởng chờ thủ kho tìm chìa khóa&rdquo; vào cùng một ký hiệu Lưu trữ (Tam giác ngược). Rủi ro quản trị lớn nhất của việc gộp sai ký hiệu này là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm01-8', 'Trap: Misunderstanding lead-time math. Both Delay and Storage add to end-to-end lead time; the real danger is disguising unplanned halts as legitimate controlled storage.', 'Bẫy hiểu sai công thức Lead Time: Cả Lưu trữ lẫn Chờ đợi đều nằm trong tổng thời gian giao hàng; rủi ro lớn nhất nằm ở việc che khuất bản chất dừng đột xuất ngoài kế hoạch.')">A. Làm sai lệch hoàn toàn cách tính tổng thời gian chu kỳ đầu cuối vì các bước Lưu trữ không được cộng vào tổng thời gian giao hàng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm01-8', 'Trap: Confusing inventory optimization with reckless stock elimination. Misclassification hides delays rather than forcing immediate abolition of safety stock.', 'Bẫy suy diễn cực đoan về kho vận: Gộp sai ký hiệu không bắt buộc doanh nghiệp xóa kho thành phẩm ngay, mà nguy hiểm ở chỗ làm mù các điểm dừng chờ vô lý.')">B. Buộc nhóm dự án phải loại bỏ toàn bộ kho thành phẩm an toàn trước khi xử lý các nút thắt điều phối giao nhận diễn ra tại cửa xưởng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pm01-8', 'Correct! Dr. Harry distinguishes temporary halts (Delay) from intentional bulk/vault Storage; lumping unplanned 45-minute waits into Storage disguises immediate quick-win waste as legitimate inventory.', 'Chính xác! Tiến sĩ Harry phân tách rõ Chờ đợi tạm dừng (Delay) với Lưu trữ có kiểm soát (Storage); gộp cảnh dừng 45 phút vào Lưu trữ sẽ ngụy trang lãng phí cấp bách thành hoạt động kho hợp lệ.')">C. Che khuất các điểm dừng tạm thời ngoài kế hoạch (Delay) cần diệt ngay bằng cách hợp thức hóa chúng thành lưu trữ có kiểm soát (Storage)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pm01-8', 'Trap: Artificial departmental ownership rule. Storage optimization and delay elimination are both cross-functional Lean Six Sigma responsibilities, not Finance-only silos.', 'Bẫy phân chia ranh giới cứng nhắc: Cả cải thiện tồn kho lẫn triệt tiêu chờ đợi đều thuộc phạm vi liên phòng ban của đội dự án, không riêng phòng Kế toán hay Sản xuất.')">D. Gây nhầm lẫn vai trò chịu trách nhiệm vì hoạt động Lưu trữ luôn thuộc phạm vi cải tiến của bộ phận Kế toán còn Chờ đợi thuộc sản xuất</button>
+      </div>
+      <div id="fb-pm01-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Tinh Hoa Bản Chất Lập Bản Đồ Quy Trình</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem phân tích chuẩn Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Process Mapping liên hệ gì với Y = f(X)?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Mọi kết quả đầu ra Y là hàm của chuỗi thao tác X1, X2, X3 nối tiếp nhau. Lập bản đồ bắt đầu bằng việc khai báo ký hiệu chuẩn và kết quả Y để nhìn rõ từng biến X cấu thành.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">5 Ký hiệu cổ điển ASME gồm những gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Hình tròn (Operation &ndash; Hoạt động), Mũi tên (Transport &ndash; Vận chuyển), Hình vuông (Inspection &ndash; Kiểm tra), Hình chữ D (Delay &ndash; Chậm trễ) và Tam giác ngược (Storage &ndash; Lưu trữ).</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Phân biệt Delay (D) và Storage (&nabla;)?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Delay là sự tạm dừng ngoài kế hoạch (đang vận chuyển hay thao tác bị kẹt lại); Storage là lưu trữ có chủ đích và kiểm soát (nhà kho, két sắt, tủ hồ sơ).</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Ba phiên bản bản đồ As-Is, Should-Be, Could-Be?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">As-Is phản ánh sự thật tại hiện trường Gemba; Should-Be là quy trình chuẩn theo tài liệu; Could-Be là thiết kế đột phá sau khi xóa bỏ vận chuyển, kiểm tra thừa và chờ đợi.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">5 Ký hiệu ASME có dùng cho Dịch vụ không?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Có! Dr. Harry khẳng định mọi thao tác như gõ thư, chuyển hồ sơ, kiểm tra tuân thủ, chờ phê duyệt hay cất tủ hồ sơ đều ánh xạ chuẩn xác sang 5 ký hiệu ASME như trong sản xuất.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước kích hoạt chuẩn hóa Bản Đồ Quy Trình 5 ký hiệu ngay tại đơn vị</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1: Chốt Đầu Ra Y &amp; Đi Bộ Hiện Trường (Gemba Walk):</strong> Chọn 1 quy trình hay bị khách hàng phàn nàn trễ hẹn nhất, xác định rõ kết quả Y và đi bộ trực tiếp theo 1 đơn hàng/hồ sơ thật từ đầu tới cuối thay vì đọc lại tài liệu SOP cũ.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2: Mã Hóa Kỷ Luật Bằng 5 Ký Hiệu Cổ Điển ASME:</strong> Gắn nhãn trung thực từng bước thực địa vào đúng 1 trong 5 nhóm (Operation, Transport, Inspection, Delay, Storage) và tính nhanh tỷ lệ % bước Hoạt động trên tổng số bước.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3: Khoanh Vùng Top 3 Điểm Chờ &amp; Quy Đổi P&amp;L Với Finance:</strong> Chọn 3 ký hiệu Hình chữ D (Delay) hoặc Mũi tên (Transport) ngốn nhiều thời gian nhất để định lượng chi phí nhân công/dừng máy và lập mục tiêu cắt giảm cho pha Analyze.</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

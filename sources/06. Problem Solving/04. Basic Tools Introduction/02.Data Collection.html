@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 02: Chiến Lược Thu Thập Dữ Liệu &amp; Thống Kê Mô Tả — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 940px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.94rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 14px 16px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 18px 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+  }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.08rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.92rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) {
+    background: #f1f5f9;
+    border-color: var(--emerald);
+    color: var(--wood-dark);
+  }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard {
+    height: 220px;
+    perspective: 1000px;
+    cursor: pointer;
+  }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.12rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.94rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Six Sigma Problem Solving &bull; Basic Tools Introduction &bull; Lesson 02</div>
+    <h1 class="hero-title">BÀI 02: CHIẾN LƯỢC THU THẬP DỮ LIỆU &amp; THỐNG KÊ MÔ TẢ</h1>
+    <div class="hero-title-en">02. Data Collection</div>
+    <p class="hero-desc">Thiết lập kỷ luật thu thập dữ liệu chuẩn mực SSMI &mdash; từ 5 mục đích cốt lõi (Hiểu thực trạng, Khám phá tương quan, Xác định kiểm soát, Giám sát điều tiết, Kiểm tra nghiệm thu), quy trình 3 bước Thống kê Mô tả đến nghệ thuật lựa chọn dữ liệu Liên tục (Continuous) so với Rời rạc (Discrete) và lập Kế hoạch Thu thập Dữ liệu (Data Collection Plan) chống nhiễu.</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 &bull; TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Nguyên Tắc Tôn Trọng Dữ Liệu SSMI</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Châm Ngôn Sống Còn Của SSMI Về Dữ Liệu:</strong> <em>&ldquo;Respect the data and use it as the basis for decision making and the actions needed for improvement&rdquo;</em> &mdash; Tôn trọng sự trung thực của dữ liệu và biến dữ liệu thành nền tảng duy nhất cho mọi quyết định quản trị và hành động cải tiến.</li>
+        <li><strong>Chuỗi Giá Trị 3 Bước Của Thống Kê Mô Tả (Create Descriptive Statistics):</strong> Mọi chiến dịch thu thập dữ liệu không dừng ở việc cất giữ con số vào kho mà phải phục vụ dòng chảy khép kín: <strong>Đánh giá thực trạng (Evaluating the Situation) &rarr; Ra quyết định (Making Decisions) &rarr; Thực thi hành động (Taking Action)</strong>.</li>
+        <li><strong>5 Mục Đích Cốt Lõi Của Thu Thập Dữ Liệu (Why Collect Data):</strong> Theo chuẩn Ishikawa &amp; SSMI, doanh nghiệp chỉ thu thập dữ liệu khi phục vụ rõ ràng ít nhất một trong 5 mục đích: (1) <em>Understand the situation</em>, (2) <em>Develop relationship</em>, (3) <em>Determine control</em>, (4) <em>Monitor for adjustment or regulation</em>, và (5) <em>Inspection</em>.</li>
+        <li><strong>Chiến Lược Chọn Dữ Liệu Liên Tục (Continuous) vs. Rời Rạc (Discrete):</strong> Luôn ưu tiên dữ liệu <strong>Liên tục</strong> (đo được trên thang liên tục như mm, giây, kg, độ C) thay vì <strong>Rời rạc</strong> (Đạt/Hỏng, số đếm lỗi) bất cứ khi nào khả thi về chi phí, bởi dữ liệu liên tục chứa mật độ thông tin cao gấp nhiều lần và cần cỡ mẫu nhỏ hơn rất nhiều để phát hiện biến động.</li>
+        <li><strong>Kế Hoạch Thu Thập Dữ Liệu (Data Collection Plan) &amp; Bảo Vệ Dòng Tiền:</strong> Thu thập dữ liệu không có Định nghĩa vận hành (<em>Operational Definition</em>) và không có cột Phân tầng (<em>Stratification</em>) là một dạng lãng phí trực tiếp &mdash; tạo ra &ldquo;Rác vào, Rác ra&rdquo; (<em>Garbage In, Garbage Out</em>) khiến dự án chệch hướng và đốt sạch nguồn lực P&amp;L.</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight)</div>
+      <p class="pro-tip-desc">Trong kiểm toán dự án thực tế, quá nửa doanh nghiệp mắc hội chứng &ldquo;Giàu dữ liệu nhưng nghèo thông tin&rdquo; (<em>Data Rich, Information Poor</em>): hệ thống ERP và Excel lưu hàng triệu dòng dữ liệu lịch sử nhưng không ghi rõ ca máy, lô vật liệu hay thước đo thống nhất giữa các kiểm định viên. Trước khi thu thập dù chỉ một điểm dữ liệu mới, hãy khóa chặt câu hỏi: <strong>&ldquo;Mục đích nào trong 5 mục đích SSMI, định nghĩa đo ra sao, và quyết định gì sẽ thay đổi khi nhìn thấy con số này?&rdquo;</strong></p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">Chuỗi Chuyển Hóa Dữ Liệu Thành Quyết Định Thực Thi (Descriptive Statistics Flow)</h3>
+    <div class="grid-3">
+      <div class="trait-card">
+        <span class="trait-badge">GIAI ĐOẠN 1 &bull; EVALUATE</span>
+        <h4 class="trait-title">Evaluating the Situation</h4>
+        <p class="trait-desc">Dùng thống kê mô tả (trung bình, trung vị, độ trải rộng, tỷ lệ lỗi) để định lượng trung thực Baseline hiện tại thay vì nghe cảm tính truyền miệng.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">GIAI ĐOẠN 2 &bull; DECIDE</span>
+        <h4 class="trait-title">Making Decisions</h4>
+        <p class="trait-desc">Dựa trên tín hiệu khách quan từ dữ liệu đã phân tầng để quyết định nên khóa nguyên nhân gốc nào, có cần hiệu chỉnh quy trình hay giữ nguyên trạng thái ổn định.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">GIAI ĐOẠN 3 &bull; ACT</span>
+        <h4 class="trait-title">Taking Action</h4>
+        <p class="trait-desc">Triển khai biện pháp khắc phục, tiêu chuẩn hóa vận hành và tiếp tục giám sát dữ liệu đầu ra để xác nhận lợi ích cải tiến chuyển hóa thành Hard Savings bền vững.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: CORE FRAMEWORKS, INLINE SVG & DATA COLLECTION ARCHITECTURE -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; KIẾN TRÚC THU THẬP DỮ LIỆU &amp; PHÂN LOẠI BIẾN SỐ</span>
+    <h2 class="section-heading">Hệ Thống 5 Mục Đích Thu Thập, Dữ Liệu Liên Tục / Rời Rạc &amp; Kế Hoạch DCP</h2>
+    <div class="section-subheading">Chuẩn hóa đầu vào dữ liệu trước khi vận hành bất kỳ công cụ nào trong Bộ Bảy Công Cụ Tuyệt Vời</div>
+
+    <p>Bảy công cụ chất lượng cơ bản chỉ mạnh bằng chất lượng của dữ liệu nuôi chúng. Sơ đồ kiến trúc dưới đây kết nối trọn vẹn <strong>5 Mục đích thu thập dữ liệu chuẩn SSMI</strong> với cổng phân loại dữ liệu <strong>Continuous vs. Discrete</strong> và kế hoạch tác chiến <strong>Data Collection Plan (DCP)</strong>:</p>
+
+    <!-- CUSTOM INLINE SVG: SSMI DATA COLLECTION & DESCRIPTIVE STATISTICS ARCHITECTURE -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Kiến Trúc Thu Thập Dữ Liệu Chuẩn SSMI: 5 Mục Đích &rarr; Phân Loại Dữ Liệu &amp; Kế Hoạch DCP &rarr; Thống Kê Mô Tả &amp; Hành Động
+      </div>
+      <svg viewBox="0 0 980 350" width="100%" style="min-width:740px; display:block; margin:0 auto;" role="img" aria-label="SSMI Data Collection Pipeline from Five Purposes through Continuous vs Discrete Classification to Action">
+        <defs>
+          <marker id="arr-bt2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#6ee7b7"/>
+          </marker>
+          <marker id="arr-bt2-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+          </marker>
+        </defs>
+
+        <!-- Column 1: Why Collect Data (5 SSMI Purposes) -->
+        <rect x="16" y="18" width="265" height="252" rx="10" fill="#065f46" stroke="#34d399" stroke-width="1.6"/>
+        <text x="148" y="42" fill="#fef08a" font-size="11.5" font-weight="800" text-anchor="middle">1. WHY COLLECT DATA? (5 MỤC ĐÍCH)</text>
+        <rect x="30" y="56" width="237" height="34" rx="6" fill="#022c22" stroke="#34d399" stroke-width="1"/>
+        <text x="148" y="77" fill="#ffffff" font-size="10.4" font-weight="700" text-anchor="middle">1. Understand the Situation (Hiện trạng)</text>
+        <rect x="30" y="98" width="237" height="34" rx="6" fill="#022c22" stroke="#34d399" stroke-width="1"/>
+        <text x="148" y="119" fill="#ffffff" font-size="10.4" font-weight="700" text-anchor="middle">2. Develop Relationship (Quan hệ X&ndash;Y)</text>
+        <rect x="30" y="140" width="237" height="34" rx="6" fill="#022c22" stroke="#34d399" stroke-width="1"/>
+        <text x="148" y="161" fill="#ffffff" font-size="10.4" font-weight="700" text-anchor="middle">3. Determine Control (Tính ổn định SPC)</text>
+        <rect x="30" y="182" width="237" height="34" rx="6" fill="#022c22" stroke="#34d399" stroke-width="1"/>
+        <text x="148" y="203" fill="#ffffff" font-size="10.4" font-weight="700" text-anchor="middle">4. Monitor for Adjustment / Regulation</text>
+        <rect x="30" y="224" width="237" height="34" rx="6" fill="#022c22" stroke="#34d399" stroke-width="1"/>
+        <text x="148" y="245" fill="#ffffff" font-size="10.4" font-weight="700" text-anchor="middle">5. Inspection (Kiểm tra &amp; Nghiệm thu)</text>
+
+        <!-- Arrow Col 1 to Col 2 -->
+        <line x1="281" y1="144" x2="322" y2="144" stroke="#6ee7b7" stroke-width="2.2" marker-end="url(#arr-bt2)"/>
+
+        <!-- Column 2: Data Type Gate & DCP Design -->
+        <rect x="330" y="18" width="320" height="252" rx="12" fill="#022c22" stroke="#fbbf24" stroke-width="2"/>
+        <text x="490" y="42" fill="#fef08a" font-size="11.5" font-weight="800" text-anchor="middle">2. PHÂN LOẠI DỮ LIỆU &amp; KẾ HOẠCH DCP</text>
+
+        <!-- Continuous Box -->
+        <rect x="346" y="56" width="140" height="106" rx="8" fill="#064e3b" stroke="#10b981" stroke-width="1.5"/>
+        <text x="416" y="76" fill="#6ee7b7" font-size="10.5" font-weight="800" text-anchor="middle">CONTINUOUS</text>
+        <text x="416" y="92" fill="#ffffff" font-size="9.6" text-anchor="middle">(Biến số đo lường)</text>
+        <text x="416" y="111" fill="#d1fae5" font-size="9.4" text-anchor="middle">mm, giây, kg, áp suất</text>
+        <text x="416" y="128" fill="#fef08a" font-size="9.4" font-weight="700" text-anchor="middle">&bull; Thông tin rất giàu</text>
+        <text x="416" y="144" fill="#fef08a" font-size="9.4" font-weight="700" text-anchor="middle">&bull; Cỡ mẫu nhỏ hơn</text>
+
+        <!-- Discrete Box -->
+        <rect x="494" y="56" width="140" height="106" rx="8" fill="#082f49" stroke="#38bdf8" stroke-width="1.5"/>
+        <text x="564" y="76" fill="#bae6fd" font-size="10.5" font-weight="800" text-anchor="middle">DISCRETE</text>
+        <text x="564" y="92" fill="#ffffff" font-size="9.6" text-anchor="middle">(Thuộc tính / Đếm)</text>
+        <text x="564" y="111" fill="#e0f2fe" font-size="9.4" text-anchor="middle">Đạt/Hỏng, số lỗi/đơn</text>
+        <text x="564" y="128" fill="#fde68a" font-size="9.4" text-anchor="middle">&bull; Nhanh nhưng ít chi tiết</text>
+        <text x="564" y="144" fill="#fde68a" font-size="9.4" text-anchor="middle">&bull; Cần cỡ mẫu lớn hơn</text>
+
+        <!-- DCP Discipline Box -->
+        <rect x="346" y="174" width="288" height="82" rx="8" fill="#065f46" stroke="#fbbf24" stroke-width="1.2"/>
+        <text x="490" y="194" fill="#fef08a" font-size="10.5" font-weight="800" text-anchor="middle">KỶ LUẬT DATA COLLECTION PLAN (DCP)</text>
+        <text x="358" y="213" fill="#ffffff" font-size="9.7">&bull; Operational Definition (Định nghĩa đo không mơ hồ)</text>
+        <text x="358" y="229" fill="#d1fae5" font-size="9.7">&bull; Stratification Tags (Ca, Máy, Lô, Người đo, Giờ)</text>
+        <text x="358" y="245" fill="#d1fae5" font-size="9.7">&bull; Sampling Plan &amp; MSA Check (Tránh thiên lệch đo)</text>
+
+        <!-- Arrow Col 2 to Col 3 -->
+        <line x1="650" y1="144" x2="692" y2="144" stroke="#fbbf24" stroke-width="2.2" marker-end="url(#arr-bt2-g)"/>
+
+        <!-- Column 3: Descriptive Statistics to Action -->
+        <rect x="700" y="18" width="264" height="252" rx="10" fill="#065f46" stroke="#34d399" stroke-width="1.6"/>
+        <text x="832" y="42" fill="#fef08a" font-size="11.2" font-weight="800" text-anchor="middle">3. DESCRIPTIVE STATISTICS</text>
+        <text x="832" y="58" fill="#a7f3d0" font-size="9.6" text-anchor="middle">Chuyển Hóa Dữ Liệu Thành Kết Quả</text>
+
+        <rect x="720" y="74" width="224" height="44" rx="8" fill="#022c22" stroke="#6ee7b7" stroke-width="1.2"/>
+        <text x="832" y="94" fill="#fef08a" font-size="10.6" font-weight="800" text-anchor="middle">Evaluating the Situation</text>
+        <text x="832" y="110" fill="#d1fae5" font-size="9.4" text-anchor="middle">Đo vị trí tâm, phân tán &amp; Baseline</text>
+
+        <line x1="832" y1="118" x2="832" y2="136" stroke="#6ee7b7" stroke-width="2" marker-end="url(#arr-bt2)"/>
+
+        <rect x="720" y="140" width="224" height="44" rx="8" fill="#022c22" stroke="#6ee7b7" stroke-width="1.2"/>
+        <text x="832" y="160" fill="#fef08a" font-size="10.6" font-weight="800" text-anchor="middle">Making Decisions</text>
+        <text x="832" y="176" fill="#d1fae5" font-size="9.4" text-anchor="middle">Chọn ưu tiên dựa trên sự thật</text>
+
+        <line x1="832" y1="184" x2="832" y2="202" stroke="#6ee7b7" stroke-width="2" marker-end="url(#arr-bt2)"/>
+
+        <rect x="720" y="206" width="224" height="48" rx="8" fill="#082f49" stroke="#fbbf24" stroke-width="1.6"/>
+        <text x="832" y="227" fill="#fef08a" font-size="10.8" font-weight="800" text-anchor="middle">Taking Action</text>
+        <text x="832" y="244" fill="#ffffff" font-size="9.5" text-anchor="middle">Cải tiến quy trình &amp; Thu hồi P&amp;L</text>
+
+        <!-- Bottom Motto Bar -->
+        <rect x="16" y="286" width="948" height="48" rx="8" fill="#082f49" stroke="#fbbf24" stroke-width="1.5"/>
+        <text x="490" y="315" fill="#fef08a" font-size="11.5" font-weight="800" text-anchor="middle">&ldquo;Respect the data and use it as the basis for decision making and the actions needed for improvement.&rdquo; &mdash; SSMI Standard</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">So Sánh Dữ Liệu Liên Tục (Continuous) &amp; Dữ Liệu Rời Rạc (Discrete)</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Tiêu Chí Đánh Giá</th>
+            <th>Dữ Liệu Liên Tục (Continuous / Variables)</th>
+            <th>Dữ Liệu Rời Rạc (Discrete / Attributes)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Bản chất &amp; Thước đo</strong></td>
+            <td>Đo được trên thang liên tục, có thể chia nhỏ vô hạn theo độ phân giải thiết bị (mm, gam, giây, độ C, MPa, VND).</td>
+            <td>Chỉ nhận các giá trị đếm nguyên hoặc phân loại nhị phân/danh mục (Đạt/Hỏng, số lỗi trên mỗi đơn hàng, đúng hạn/trễ hạn).</td>
+          </tr>
+          <tr>
+            <td><strong>Mật độ thông tin &amp; Cỡ mẫu</strong></td>
+            <td><strong>Rất cao:</strong> Cho biết chính xác sản phẩm lệch tâm bao nhiêu và tiến gần giới hạn kỹ thuật ra sao. Yêu cầu cỡ mẫu nhỏ (ví dụ 30&ndash;50 điểm).</td>
+            <td><strong>Thấp hơn:</strong> Hai chi tiết cùng bị gán &ldquo;Đạt&rdquo; nhưng một chiếc ở đúng tâm, chiếc kia mấp mé bờ vực lỗi. Đòi hỏi cỡ mẫu lớn để có ý nghĩa thống kê.</td>
+          </tr>
+          <tr>
+            <td><strong>Công cụ cơ bản tương ứng</strong></td>
+            <td>Histogram, Scatter Diagram, Run Chart, Control Charts biến số (X-bar &amp; R, I-MR), Stratification.</td>
+            <td>Check Sheet, Pareto Diagram, Defect Concentration Diagram, Control Charts thuộc tính (p, np, c, u).</td>
+          </tr>
+          <tr>
+            <td><strong>Quy tắc vàng Black Belt</strong></td>
+            <td><strong>Luôn ưu tiên đo dạng Liên tục</strong> khi có thể. Ví dụ: ghi chính xác số giờ giao hàng (26,4 giờ) thay vì chỉ đánh dấu &ldquo;Trễ hạn&rdquo;.</td>
+            <td>Dùng khi không thể đo vật lý (vết xước thẩm mỹ, lỗi thiếu chữ ký chứng từ) và bắt buộc kèm Định nghĩa vận hành cực kỳ sắc nét.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Khung Ma Trận Kế Hoạch Thu Thập Dữ Liệu Chuẩn (Data Collection Plan &mdash; DCP)</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Hạng Mục DCP</th>
+            <th>Câu Hỏi Kiểm Toán Bắt Buộc</th>
+            <th>Ví Dụ Thực Chiến (Chuỗi Cung Ứng / Sản Xuất)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. Mục đích &amp; Chỉ số (Metric)</strong></td>
+            <td>Phục vụ mục đích nào trong 5 mục đích SSMI? Đo biến Y hay biến X?</td>
+            <td><em>Understand situation &amp; Determine control:</em> Thời gian giao hàng từ lúc chốt đơn đến khi khách ký nhận (Lead Time &mdash; Continuous, đơn vị: giờ).</td>
+          </tr>
+          <tr>
+            <td><strong>2. Định nghĩa vận hành</strong><br><em>Operational Definition</em></td>
+            <td>Hai nhân viên độc lập đo cùng một đối tượng có cho ra kết quả giống hệt nhau không?</td>
+            <td>Mốc bắt đầu: thời điểm hệ thống ERP tạo mã đơn duyệt thanh toán. Mốc kết thúc: thời điểm máy quét cầm tay ghi nhận chữ ký điện tử tại kho khách.</td>
+          </tr>
+          <tr>
+            <td><strong>3. Yếu tố phân tầng</strong><br><em>Stratification Fields</em></td>
+            <td>Ghi kèm những nhãn ngữ cảnh nào để khi thấy bất thường có thể bóc tách ngay?</td>
+            <td>Mã kho xuất, Tuyến vận tải, Đơn vị chuyển phát, Ngày trong tuần, Ca đóng gói, Phân nhóm trọng lượng đơn hàng.</td>
+          </tr>
+          <tr>
+            <td><strong>4. Chiến lược lấy mẫu &amp; Nguồn</strong></td>
+            <td>Ai đo, đo ở đâu, tần suất bao lâu, cỡ mẫu đại diện thế nào để tránh thiên lệch?</td>
+            <td>Trích xuất tự động từ log ERP + kiểm đối chiếu ngẫu nhiên 40 đơn mỗi tuần trong 6 tuần liên tiếp bao trùm cả ngày thường lẫn cao điểm cuối tháng.</td>
+          </tr>
+          <tr>
+            <td><strong>5. Rào chắn tin cậy (Integrity)</strong></td>
+            <td>Làm sao ngăn lỗi nhập tay, làm tròn số hoặc hiệu ứng &ldquo;kính màu hồng&rdquo;?</td>
+            <td>Thử nghiệm biểu mẫu (Pilot test) trên 10 đơn đầu tiên, khóa định dạng ô nhập liệu và kiểm tra độ nhất quán giữa 2 nhân viên nhập liệu trước khi chạy thật.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; PHÂN TÍCH TÌNH HUỐNG &amp; ĐỐI CHIẾU THỰC CHIẾN</span>
+    <h2 class="section-heading">Cạm Bẫy Dữ Liệu Rời Rạc Hóa &amp; Khoảng Trống Định Nghĩa Vận Hành</h2>
+    <div class="section-subheading">Tại sao 100% báo cáo &ldquo;Đạt&rdquo; vẫn đẩy doanh nghiệp vào khủng hoảng khiếu nại khách hàng</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Khoản phạt trễ giao hàng 185.000 USD/năm bị che khuất bởi dữ liệu nhị phân</h4>
+      <p><strong>Bối cảnh thất bại ban đầu:</strong> Một trung tâm phân phối vật tư y tế chỉ thu thập dữ liệu rời rạc &ldquo;Đúng hạn / Trễ hạn&rdquo; so với cam kết 48 giờ, đồng thời thiếu định nghĩa vận hành thống nhất: Kho Miền Bắc tính giờ từ lúc xe rời bãi, còn Kho Miền Nam tính từ lúc nhận đơn đặt hàng. Báo cáo tháng nào cũng hiển thị 94% đúng hạn nhưng khách hàng lớn vẫn phạt hợp đồng 185.000 USD/năm.</p>
+      <p><strong>Bước ngoặt theo kỷ luật Data Collection SSMI:</strong> Black Belt ban hành Kế hoạch Thu thập Dữ liệu chuẩn: (1) Thống nhất duy nhất một <em>Operational Definition</em> tính từ mốc khách gửi đơn đến mốc bàn giao có chữ ký; (2) Chuyển đổi từ dữ liệu Rời rạc (Đạt/Trễ) sang dữ liệu <strong>Liên tục</strong> (đo chính xác theo giờ); (3) Bổ sung cột <em>Stratification</em> theo kho, ca và loại đơn. Ngay sau 3 tuần thu thập mẫu, thống kê mô tả phơi bày sự thật: Kho Miền Bắc có trung bình 45,8 giờ &mdash; sát mép giới hạn 48 giờ đến mức chỉ cần kẹt xe 3 giờ là vỡ cam kết, trong khi khâu duyệt tín dụng ngốn tới 14 giờ chờ vô ích. Tái cấu trúc khâu duyệt giúp kéo trung bình xuống 31,2 giờ và xóa sổ hoàn toàn khoản phạt 185.000 USD/năm.</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Thu Thập Dữ Liệu Tùy Tiện (Data Hoarding)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Gom dữ liệu theo thói quen hành chính mà không xác định rõ mục đích phân tích hay quyết định nào sẽ được đưa ra.</li>
+          <li>Ép các phép đo liên tục thành nhãn &ldquo;Đạt/Hỏng&rdquo; làm mất hoàn toàn tín hiệu dịch tâm và xu hướng xuống cấp sớm của quy trình.</li>
+          <li>Thiếu Định nghĩa vận hành và cột phân tầng; tự ý sửa hoặc bỏ các điểm ngoại lệ xấu để báo cáo trông đẹp mắt hơn.</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Kỷ Luật Thu Thập Dữ Liệu Chuẩn SSMI (Respect the Data)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Gắn chặt từng biến thu thập với 5 mục đích chuẩn SSMI và chuỗi Thống kê Mô tả: Đánh giá &rarr; Quyết định &rarr; Hành động.</li>
+          <li>Ưu tiên tối đa dữ liệu Liên tục (Continuous) kết hợp nhãn Phân tầng đầy đủ để tối đa hóa sức mạnh phát hiện với cỡ mẫu gọn nhẹ.</li>
+          <li>Khóa chặt Operational Definition, kiểm chứng pilot biểu mẫu và tôn trọng tuyệt đối tính trung thực của dữ liệu hiện trường.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định tư duy thiết kế Kế hoạch Thu thập Dữ liệu, phân biệt Continuous/Discrete và 5 mục đích SSMI</div>
+
+    <!-- CÂU 1 (Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; 5 Mục Đích Thu Thập Dữ Liệu Chuẩn SSMI</span>
+      <div class="quiz-question">Câu 1: Theo khung chuẩn &ldquo;Why Collect Data&rdquo; trong học liệu SSMI, tổ hợp nào liệt kê chính xác năm mục đích cốt lõi của việc thu thập dữ liệu trong giải quyết vấn đề chất lượng?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bt02-1', 'Incorrect. Data collection in Six Sigma focuses on understanding, relationships, control, monitoring/regulation, and inspection &mdash; not disciplinary HR punishment or marketing slogans.', 'Chưa chính xác. Thu thập dữ liệu trong Six Sigma phục vụ thấu hiểu, tương quan, kiểm soát, giám sát điều tiết và kiểm tra &mdash; không phải để xử phạt nhân sự hay làm truyền thông.')">A. Xử phạt cá nhân mắc lỗi, làm đẹp hồ sơ đấu thầu, lưu trữ dự phòng kế toán, lập KPI thưởng quý và đối phó thanh tra định kỳ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bt02-1', 'Correct! SSMI defines five exact purposes for collecting data: Understand the situation, Develop relationship, Determine control, Monitor for adjustment or regulation, and Inspection.', 'Chính xác! Học liệu SSMI xác lập đúng năm mục đích cốt lõi: Thấu hiểu thực trạng, Khám phá mối quan hệ, Xác định kiểm soát, Giám sát để điều chỉnh/điều tiết và Kiểm tra nghiệm thu.')">B. Thấu hiểu tình hình thực tế, phát triển mối quan hệ nhân quả, xác định trạng thái kiểm soát, giám sát để điều chỉnh và kiểm tra nghiệm thu</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bt02-1', 'Incorrect. Brainstorming, affinity grouping, and charter drafting are qualitative framing activities, not the five canonical SSMI data collection purposes.', 'Chưa chính xác. Động não, phân nhóm Affinity và viết đề cương Charter là các hoạt động định khung dự án chứ không phải năm mục đích thu thập dữ liệu cốt lõi của SSMI.')">C. Tổ chức động não nhóm, lập sơ đồ Affinity, viết đề cương Project Charter, tổ chức lễ phát động dự án và đào tạo nhận thức đai vàng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bt02-1', 'Incorrect. Focusing exclusively on final inspection and financial accounting misses the vital proactive roles of relationship discovery, process control, and active regulation.', 'Chưa chính xác. Chỉ giới hạn trong kiểm tra cuối chuyền và quyết toán thuế bỏ sót vai trò chủ động của khám phá quan hệ X-Y, kiểm soát thống kê và điều tiết quy trình.')">D. Kiểm đếm tồn kho cuối năm, quyết toán thuế thu nhập, thanh lý máy móc cũ, định giá tài sản cố định và nghiệm thu hóa đơn nhà cung cấp</button>
+      </div>
+      <div id="fb-bt02-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Chuỗi Chuyển Hóa Thống Kê Mô Tả</span>
+      <div class="quiz-question">Câu 2: Trong bài giảng SSMI về Thu thập Dữ liệu, việc tạo lập Thống kê Mô tả (Create Descriptive Statistics) được triển khai để dẫn dắt tổ chức đi qua trình tự ba mắt xích cốt lõi nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bt02-2', 'Incorrect. Collecting data simply to archive spreadsheets and print monthly reports creates administrative overhead without triggering improvement decisions or action.', 'Chưa chính xác. Thu thập dữ liệu chỉ để lưu kho bảng tính và đóng tập báo cáo định kỳ tạo ra lãng phí hành chính mà không sinh ra quyết định hay hành động cải tiến.')">A. Lưu trữ dữ liệu vào kho bảng tính &rarr; Xuất báo cáo trình chiếu cuối tháng &rarr; Đóng hồ sơ lưu hành nội bộ cho các phòng ban chức năng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bt02-2', 'Incorrect. Jumping straight to corrective action before evaluating the situation and making data-driven decisions risks tampering and wasted capital.', 'Chưa chính xác. Nhảy thẳng vào hành động sửa máy trước khi đánh giá thực trạng và ra quyết định dựa trên dữ liệu dễ dẫn tới can nhiễu tùy tiện và lãng phí vốn.')">B. Can thiệp điều chỉnh ngay thông số máy móc &rarr; Đo lại ngẫu nhiên sau một quý &rarr; Bổ sung thêm nhân sự kiểm tra cuối dây chuyền</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bt02-2', 'Incorrect. Auditing operators and assigning individual penalties contradicts systemic data-driven improvement under SSMI methodology.', 'Chưa chính xác. Lập biên bản quy lỗi cá nhân và cắt thưởng năng suất đi ngược lại tinh thần tôn trọng dữ liệu để cải tiến hệ thống quy trình của SSMI.')">C. Truy tìm đích danh nhân viên thao tác sai &rarr; Lập biên bản cắt thưởng thi đua &rarr; Ban hành thêm ba cấp chữ ký phê duyệt vận hành</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bt02-2', 'Correct! The SSMI framework explicitly sequences Descriptive Statistics into three action-oriented stages: Evaluating the Situation, Making Decisions, and Taking Action.', 'Chính xác! Chuẩn SSMI liên kết Thống kê Mô tả theo đúng trình tự ba bước hành động: Đánh giá thực trạng (Evaluating the Situation) &rarr; Ra quyết định (Making Decisions) &rarr; Thực thi hành động (Taking Action).')">D. Đánh giá thực trạng (Evaluating Situation) &rarr; Ra quyết định (Making Decisions) &rarr; Thực thi hành động cải tiến (Taking Action)</button>
+      </div>
+      <div id="fb-bt02-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Chọn Dữ Liệu Continuous vs. Discrete</span>
+      <div class="quiz-question">Câu 3: Bộ phận đóng chai muốn đánh giá độ chính xác thể tích rót chuẩn 500 ml (&plusmn;5 ml). Kỹ thuật viên đề xuất dùng thước đo &ldquo;Đạt / Không đạt&rdquo; thay vì cân ghi chính xác từng mililit để nhập sổ nhanh hơn. Vì sao Black Belt cần phản đối đề xuất này?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bt02-3', 'Correct! Converting continuous volume into binary Pass/Fail destroys information about process centering and spread, forcing much larger sample sizes while hiding gradual drift toward the specification limits.', 'Chính xác! Ép thể tích liên tục thành Đạt/Hỏng làm mất sạch thông tin về độ lệch tâm và độ phân tán, buộc phải lấy cỡ mẫu lớn hơn nhiều và che giấu xu hướng trôi dần sát giới hạn lỗi.')">A. Nhị phân hóa dữ liệu liên tục làm mất sạch thông tin về độ lệch tâm và độ trải rộng, buộc phải lấy cỡ mẫu rất lớn mới phát hiện được xu hướng trôi lệch sớm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bt02-3', 'Incorrect. Pass/Fail attribute data is valid in Six Sigma and has dedicated tools like p-charts; the problem here is unnecessarily sacrificing richer continuous measurements.', 'Chưa chính xác. Dữ liệu thuộc tính Đạt/Hỏng vẫn hoàn toàn dùng được với biểu đồ kiểm soát p-chart; vấn đề ở đây là tự đánh mất lợi thế thông tin vượt trội của dữ liệu liên tục.')">B. Dữ liệu rời rạc dạng Đạt hay Không đạt không bao giờ được phép sử dụng trong Six Sigma vì không có bất kỳ loại biểu đồ kiểm soát nào hỗ trợ được kiểu đo này</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bt02-3', 'Incorrect. Continuous measurements typically require substantially smaller sample sizes than attribute counts to detect the same magnitude of process shift.', 'Chưa chính xác. Ngược lại hoàn toàn: dữ liệu liên tục luôn đòi hỏi cỡ mẫu nhỏ hơn đáng kể so với dữ liệu đếm thuộc tính để phát hiện cùng một mức dịch chuyển quy trình.')">C. Đo chính xác từng mililit tuy đòi hỏi cỡ mẫu lớn gấp năm lần dữ liệu Đạt hoặc Không đạt nhưng giúp bảng báo cáo trông chuyên nghiệp hơn trước đối tác kiểm toán</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bt02-3', 'Incorrect. Operational definitions are essential for both continuous and discrete data; continuous data still requires clear calibration, scale resolution, and weighing procedure.', 'Chưa chính xác. Định nghĩa vận hành là yêu cầu bắt buộc cho cả dữ liệu liên tục lẫn rời rạc; đo mililit vẫn phải quy định rõ thiết bị cân, nhiệt độ chất lỏng và cách trừ bì.')">D. Dữ liệu liên tục giúp đội dự án bỏ qua hoàn toàn bước viết Định nghĩa vận hành và không cần kiểm tra độ tin cậy của cân điện tử trước khi đo mẫu hiện trường</button>
+      </div>
+      <div id="fb-bt02-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Sức Mạnh Của Định Nghĩa Vận Hành (Operational Definition)</span>
+      <div class="quiz-question">Câu 4: Khi thu thập dữ liệu &ldquo;Thời gian phản hồi yêu cầu bảo hành&rdquo; tại hai chi nhánh, Chi nhánh A báo trung bình 4 giờ còn Chi nhánh B báo 19 giờ dù tốc độ xử lý thực tế tương đương. Nguyên nhân kỹ thuật nào trong Kế hoạch Thu thập Dữ liệu dễ gây ra sự vênh số này nhất?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bt02-4', 'Incorrect. Choosing a bar chart versus a line chart changes visual display only; it cannot inflate a calculated average from 4 hours to 19 hours.', 'Chưa chính xác. Sự khác nhau về loại biểu đồ trình bày không thể làm biến dạng giá trị trung bình toán học từ 4 giờ lên thành 19 giờ.')">A. Hai chi nhánh sử dụng hai mẫu biểu đồ khác nhau khi trình chiếu báo cáo, một bên dùng biểu đồ cột còn bên kia dùng biểu đồ đường gấp khúc</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bt02-4', 'Incorrect. Waiting to upgrade ERP software before defining measurement rules leaves the exact same ambiguity embedded in the new software fields.', 'Chưa chính xác. Khác biệt phiên bản phần mềm văn phòng không giải thích được chênh lệch 15 giờ nếu hai nơi cùng tuân thủ một định nghĩa tính giờ thống nhất.')">B. Hai chi nhánh chưa mua chung cùng một gói phần mềm vẽ biểu đồ thống kê chuyên dụng nên công thức tính trung bình cộng cho ra hai giá trị lệch nhau</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bt02-4', 'Correct! Without a crystal-clear Operational Definition specifying exact start/stop triggers and business-hour rules, Branch A may count working hours from ticket assignment while Branch B counts calendar hours from customer email.', 'Chính xác! Thiếu Định nghĩa vận hành chặt chẽ về mốc bắt đầu, mốc kết thúc và cách tính giờ hành chính/giờ liên tục khiến Chi nhánh A chỉ tính giờ làm việc còn Chi nhánh B tính cả đêm và cuối tuần.')">C. Thiếu Định nghĩa vận hành thống nhất về mốc bấm giờ bắt đầu, mốc kết thúc và quy ước tính giờ hành chính so với giờ liên tục hai mươi bốn trên bảy</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bt02-4', 'Incorrect. Collecting data from a single branch eliminates visibility into Branch B rather than fixing the inconsistent measurement criteria across sites.', 'Chưa chính xác. Thu thập dữ liệu song song ở hai chi nhánh là hoàn toàn cần thiết để đối chiếu; lỗi nằm ở việc chưa khóa chung chuẩn đo trước khi thu thập.')">D. Kế hoạch thu thập dữ liệu đã phạm sai lầm khi cho phép cả hai chi nhánh đo đồng thời thay vì chỉ lấy mẫu độc quyền tại chi nhánh có doanh số cao hơn</button>
+      </div>
+      <div id="fb-bt02-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Chọn Cấu Trúc Phân Tầng Khi Lấy Mẫu</span>
+      <div class="quiz-question">Câu 5: Một nhà máy ép nhựa muốn tìm nguyên nhân khiến trọng lượng sản phẩm dao động mạnh giữa các lô giao hàng. Để tránh thu thập dữ liệu xong nhưng vẫn &ldquo;mù mờ&rdquo; ở pha Analyze, bảng ghi nhận dữ liệu bắt buộc phải gắn kèm yếu tố nào ngay tại thời điểm đo?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bt02-5', 'Incorrect. Recording only the daily grand average destroys subgroup variation and erases all clues linking weight swings to specific cavities, machines, or resin lots.', 'Chưa chính xác. Chỉ ghi một con số trung bình cộng cuối ngày sẽ xóa sạch thông tin biến động giữa các máy, lòng khuôn và lô hạt nhựa nguyên sinh.')">A. Chỉ ghi duy nhất giá trị trung bình cộng trọng lượng của toàn xưởng vào cuối mỗi ngày để tối giản dung lượng bảng tính và giảm thao tác ghi chép</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bt02-5', 'Incorrect. Rounding continuous weights to the nearest 10 grams destroys measurement resolution and masks subtle process shifts before they cause rejects.', 'Chưa chính xác. Làm tròn trọng lượng lên hàng chục gam làm mất độ phân giải đo lường, khiến biểu đồ không còn khả năng nhận diện sớm sự trôi lệch của máy ép.')">B. Quy ước làm tròn toàn bộ kết quả cân lên bội số mười gam gần nhất nhằm giúp công nhân đọc nhanh số liệu mà không cần cân điện tử độ phân giải cao</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bt02-5', 'Incorrect. Sampling exclusively during the morning shift when senior technicians are present introduces severe selection bias and hides night-shift variation.', 'Chưa chính xác. Chỉ lấy mẫu vào sáng thứ Ba khi có mặt kỹ thuật viên giỏi tạo ra thiên lệch chọn mẫu nghiêm trọng, bỏ sót hoàn toàn biến động của ca đêm và cuối tuần.')">C. Chỉ lấy mẫu cố định vào khung giờ chín giờ sáng thứ Ba hàng tuần khi điều kiện xưởng ổn định nhất để đảm bảo độ lệch chuẩn báo cáo luôn ở mức tối thiểu</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bt02-5', 'Correct! Embedding Stratification tags (machine ID, mold cavity, resin batch, shift, timestamp) at the point of measurement enables rapid isolation of variation sources during Analyze.', 'Chính xác! Gắn ngay các nhãn Phân tầng (mã máy ép, số lòng khuôn, lô hạt nhựa, ca vận hành, thời điểm đo) tại lúc cân giúp pha Analyze khoanh vùng tức thì nguồn phát sinh biến động.')">D. Gắn đủ nhãn Phân tầng ngay tại thời điểm cân gồm mã máy ép, số lòng khuôn, mã lô hạt nhựa, ca vận hành và mốc thời gian để sẵn sàng bóc tách biến động</button>
+      </div>
+      <div id="fb-bt02-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Chống Thiên Lệch &amp; Hiệu Ứng &ldquo;Làm Đẹp Dữ Liệu&rdquo;</span>
+      <div class="quiz-question">Câu 6: Khi triển khai biểu mẫu ghi chép thời gian dừng máy, tổ trưởng đề nghị cho phép nhân viên nhập lại số liệu vào cuối tuần theo trí nhớ vì &ldquo;ghi ngay tại máy làm gián đoạn sản xuất&rdquo;, đồng thời bỏ qua các lần dừng ngắn dưới 5 phút. Black Belt xử lý khủng hoảng dữ liệu này thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bt02-6', 'Incorrect. Relying on end-of-week memory introduces massive recall bias and omitting micro-stops under 5 minutes hides chronic OEE losses that often sum to hours per shift.', 'Chưa chính xác. Nhập liệu cuối tuần theo trí nhớ gây sai lệch trí nhớ cực nặng, còn bỏ qua các lần dừng nhỏ dưới 5 phút sẽ che lấp tổn thất vi dừng (micro-stop) khổng lồ.')">A. Đồng ý cho nhập liệu cuối tuần và bỏ qua các lần dừng dưới năm phút nhằm giữ tinh thần hợp tác của tổ trưởng và tránh gây áp lực tâm lý tại chuyền</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bt02-6', 'Correct! Respecting the data requires capturing real-time observations including micro-stops while designing a low-friction recording tool (or PLC log) and running a quick pilot so operators are not overloaded.', 'Chính xác! Tôn trọng dữ liệu đòi hỏi ghi nhận sát thời gian thực kể cả các lần dừng ngắn, đồng thời thiết kế phiếu đánh dấu cực gọn hoặc lấy log tự động và chạy thử pilot để không gây quá tải công nhân.')">B. Giữ nguyên yêu cầu ghi nhận tức thời kể cả các lần dừng ngắn, nhưng thiết kế phiếu gạch đếm tối giản hoặc lấy log máy và chạy thử pilot để giảm thao tác</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bt02-6', 'Incorrect. Secretly timing workers without transparency breaks shop-floor trust and triggers defensive behavior rather than building a sustainable data-respecting culture.', 'Chưa chính xác. Cử người đứng bấm giờ bí mật phía sau công nhân phá hủy niềm tin tại hiện trường và tạo tâm lý đối phó thay vì xây dựng văn hóa tôn trọng dữ liệu.')">C. Cử kỹ sư công nghiệp bí mật đứng ghi giờ từ xa suốt một tháng mà không thông báo cho tổ trưởng để thu được bộ dữ liệu khách quan không bị can thiệp</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bt02-6', 'Incorrect. Estimating total downtime by multiplying one sample hour by 40 weekly hours ignores shift changes, setups, and sporadic breakdowns, invalidating the baseline.', 'Chưa chính xác. Nội suy từ một giờ quan sát nhân lên cả tuần hoàn toàn bỏ qua biến động chuyển ca, thay khuôn và sự cố đột xuất, làm sai lệch hoàn toàn đường nền Baseline.')">D. Chỉ đo duy nhất một giờ vận hành mẫu rồi nhân đều cho bốn mươi giờ làm việc trong tuần để vừa có số liệu báo cáo nhanh vừa không làm phiền dây chuyền</button>
+      </div>
+      <div id="fb-bt02-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Kiểm Toán Dữ Liệu Lịch Sử (Historical Data Trap)</span>
+      <div class="quiz-question">Câu 7: Trưởng bộ phận IT tự hào gửi cho đội dự án file xuất từ hệ thống ERP chứa 50.000 dòng dữ liệu chất lượng của 2 năm qua và khuyên &ldquo;không cần xuống xưởng thu thập thêm dữ liệu mới nữa&rdquo;. Master Black Belt cần kiểm định điều gì trước khi chấp nhận tập dữ liệu này?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bt02-7', 'Incorrect. Volume alone never guarantees validity; 50,000 rows recorded under changing definitions, uncalibrated gages, or missing stratification fields will mislead every subsequent analysis.', 'Chưa chính xác. Quy mô năm mươi nghìn dòng không hề đảm bảo tính tin cậy nếu dữ liệu thiếu phân tầng, bị đổi chuẩn đo giữa chừng hoặc chứa lỗi nhập tay hệ thống.')">A. Chấp nhận ngay lập tức để rút ngắn một nửa tiến độ pha Measure vì năm mươi nghìn dòng dữ liệu tự động đảm bảo sai số thống kê tiến về gần bằng không</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bt02-7', 'Incorrect. Rejecting all ERP data blindly without auditing its definitions and integrity wastes potentially valuable baseline context and alienates IT stakeholders.', 'Chưa chính xác. Bác bỏ toàn bộ dữ liệu ERP theo cảm tính mà chưa kiểm định độ tin cậy sẽ gây lãng phí thông tin bối cảnh quý giá và tạo xung đột không cần thiết với phòng IT.')">B. Từ chối tuyệt đối mọi dữ liệu trích xuất từ hệ thống ERP vì nguyên tắc Six Sigma bắt buộc mọi con số phân tích đều phải do Black Belt tự tay ghi giấy</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bt02-7', 'Correct! Always audit historical data for measurement integrity, consistent operational definitions over the 2-year window, required stratification fields, and alignment with the current process before trusting it.', 'Chính xác! Luôn kiểm toán tính toàn vẹn của dữ liệu lịch sử: xác minh định nghĩa đo có nhất quán suốt hai năm, hệ thống đo có đáng tin, có đủ nhãn phân tầng và còn phản ánh quy trình hiện hành hay không.')">C. Kiểm toán tính toàn vẹn dữ liệu: rà soát định nghĩa đo suốt hai năm, độ tin cậy thiết bị đo, các nhãn phân tầng cần thiết và mức độ phản ánh quy trình hiện tại</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bt02-7', 'Incorrect. Filtering out all anomalous months arbitrarily destroys special-cause evidence and fabricates an artificially stable baseline.', 'Chưa chính xác. Cắt bỏ tự do các tháng có biến động cao ra khỏi file ERP để dữ liệu mượt mà hơn sẽ xóa mất dấu vết nguyên nhân đặc biệt và bóp méo thực trạng.')">D. Chỉ giữ lại những tháng có kết quả đẹp nhất trong hai năm và xóa bỏ các giai đoạn biến động bất thường để mô hình thống kê đạt độ phù hợp cao hơn</button>
+      </div>
+      <div id="fb-bt02-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Đạo Đức Dữ Liệu &amp; Áp Lực Tiến Độ CFO</span>
+      <div class="quiz-question">Câu 8: Sau 4 tuần thu thập dữ liệu chuẩn xác, kết quả cho thấy giả thuyết ban đầu của Giám đốc Sản xuất về nguyên nhân lỗi hoàn toàn sai &mdash; lỗi thực sự xuất phát từ khâu duyệt vật tư giá rẻ do chính bộ phận mua hàng đề xuất. Trước áp lực &ldquo;báo cáo khéo lại cho dễ nghe&rdquo;, Black Belt phải hành động ra sao?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bt02-8', 'Correct! Upholding &ldquo;Respect the data&rdquo; means presenting verified stratified facts transparently without personal blame, focusing leadership attention on the P&amp;L tradeoff between cheap raw material and total COPQ.', 'Chính xác! Giữ vững châm ngôn &ldquo;Respect the data&rdquo;: trình bày trung thực dữ liệu đã kiểm chứng không quy kết cá nhân, chuyển trọng tâm cuộc họp sang bài toán tổng chi phí P&amp;L giữa giá vật tư rẻ và thiệt hại COPQ.')">A. Giữ vững nguyên tắc tôn trọng dữ liệu, trình bày minh bạch bằng chứng phân tầng không quy kết cá nhân và đối chiếu trực tiếp chênh lệch giá mua với tổn thất COPQ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bt02-8', 'Incorrect. Diluting clear statistical evidence with diplomatic ambiguity prevents leadership from stopping a defective material stream that drains cash daily.', 'Chưa chính xác. Làm mờ bằng chứng dữ liệu bằng ngôn từ ngoại giao nước đôi khiến doanh nghiệp tiếp tục nhập vật tư kém chuẩn và mất tiền phế phẩm mỗi ngày.')">B. Điều chỉnh nhẹ kết luận báo cáo theo hướng lỗi đến đồng đều từ cả máy móc lẫn vật tư để bảo toàn thể diện cho Giám đốc Sản xuất và phòng Mua hàng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bt02-8', 'Incorrect. Re-collecting data repeatedly until a convenient result appears is p-hacking and confirmation bias, directly violating statistical ethics.', 'Chưa chính xác. Tiếp tục thu thập lại dữ liệu nhiều lần cho đến khi tìm được mẫu ủng hộ giả thuyết của sếp là hành vi thiên lệch xác nhận, vi phạm nghiêm trọng đạo đức thống kê.')">C. Tạm giấu tập dữ liệu hiện tại và tổ chức thu thập lại một đợt mẫu mới thu hẹp hơn với hy vọng xuất hiện tương quan ủng hộ nhận định ban đầu của lãnh đạo</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bt02-8', 'Incorrect. Bypassing project governance to email raw accusations directly to the Board creates political warfare instead of constructive Champion-backed problem solving.', 'Chưa chính xác. Gửi thẳng email quy tội phòng Mua hàng vượt cấp lên Hội đồng Quản trị tạo ra xung đột chính trị gay gắt thay vì giải quyết chuyên nghiệp qua Champion.')">D. Gửi thẳng toàn bộ dữ liệu thô vượt cấp lên Hội đồng Quản trị kèm văn bản đề nghị kỷ luật trưởng phòng Mua hàng vì chọn nhà cung cấp vật tư kém chất lượng</button>
+      </div>
+      <div id="fb-bt02-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Khái Niệm Cốt Tử Về Thu Thập Dữ Liệu</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem phân tích chuẩn Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">5 Mục Đích Thu Thập Dữ Liệu SSMI?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">(1) Understand the situation, (2) Develop relationship, (3) Determine control, (4) Monitor for adjustment/regulation, và (5) Inspection.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">3 Bước Của Descriptive Statistics?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Evaluating the Situation (Đánh giá thực trạng) &rarr; Making Decisions (Ra quyết định khách quan) &rarr; Taking Action (Thực thi hành động cải tiến).</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Continuous vs. Discrete Data?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Continuous đo trên thang liên tục (mm, giây, kg) giàu thông tin và cần cỡ mẫu nhỏ; Discrete là số đếm/nhãn (Đạt/Hỏng) ít chi tiết hơn và đòi hỏi cỡ mẫu lớn hơn.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Operational Definition là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Định nghĩa vận hành cụ thể, không mơ hồ về cái gì được đo, đo bằng thiết bị nào và mốc bắt đầu/kết thúc ra sao để hai người độc lập luôn cho cùng kết quả.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Nguyên Tắc &ldquo;Respect the Data&rdquo;?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Tôn trọng tuyệt đối tính trung thực của dữ liệu hiện trường &mdash; không gọt giũa theo định kiến hay áp lực, dùng dữ liệu làm nền tảng duy nhất cho quyết định và hành động.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước thiết lập kỷ luật thu thập dữ liệu sạch ngay trong tuần đầu tiên pha Measure</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1: Soạn Thảo 1 Trang Kế Hoạch Thu Thập Dữ Liệu (DCP) Cho Biến CTQ Chính:</strong> Xác định rõ mục đích thu thập trong 5 mục đích SSMI, chuyển đổi tối đa thước đo sang dạng Liên tục (Continuous) và liệt kê ít nhất 3 cột Phân tầng (Ca, Máy, Lô vật tư/Tuyến xử lý).</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2: Chạy Kiểm Thử Pilot &amp; Khóa Định Nghĩa Vận Hành (Operational Definition Test):</strong> Cho 2 nhân viên vận hành độc lập đo thử cùng 10 sản phẩm/đơn hàng bằng biểu mẫu mới để phát hiện mọi điểm mơ hồ về mốc thời gian, cách đọc số hay cách phân loại lỗi trước khi thu thập đại trà.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3: Kiểm Toán 1 Tập Dữ Liệu Lịch Sử Trước Khi Tin Dùng:</strong> Đối chiếu mẫu dữ liệu trích xuất từ ERP/Excel với 20 quan sát thực tế tại Gemba để chắc chắn không có tình trạng bỏ sót lỗi vi dừng, làm tròn số hay làm đẹp báo cáo.</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

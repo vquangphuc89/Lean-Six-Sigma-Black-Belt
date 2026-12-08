@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 01: Biến Hiệu Suất và Hiệu Ứng Pareto — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 940px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  /* Pure Native Math Styling */
+  .math-card {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 20px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.25);
+  }
+  .math-card .title {
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--emerald-mint);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .math-equation {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-family: 'Cambria Math', Georgia, serif;
+    font-size: 1.28rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 8px 18px 14px 0;
+    line-height: 1.4;
+  }
+  .math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    padding: 0 8px;
+  }
+  .math-num {
+    border-bottom: 2px solid var(--emerald-mint);
+    padding-bottom: 4px;
+    color: #ffffff;
+    font-size: 1.12rem;
+  }
+  .math-den {
+    padding-top: 4px;
+    color: var(--emerald-mint);
+    font-size: 1.12rem;
+  }
+  .math-var { font-style: italic; color: #ffffff; }
+  .math-card .desc {
+    font-size: 0.92rem;
+    color: #d1fae5;
+    margin-top: 10px;
+    line-height: 1.6;
+    border-top: 1px dashed rgba(110,231,183,0.3);
+    padding-top: 10px;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+  .math-card .desc strong { color: #ffffff; }
+  .math-card .desc em { color: var(--emerald-mint); font-style: normal; font-weight: 600; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.94rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 14px 16px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi { display: block; color: #a7f3d0; font-style: italic; font-weight: 500; font-size: 0.78rem; margin-top: 2px; }
+  .data-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+  .data-table tr.vital-row td { background: #ecfdf5; font-weight: 600; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 18px 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+  }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.08rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.92rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) {
+    background: #f1f5f9;
+    border-color: var(--emerald);
+    color: var(--wood-dark);
+  }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard {
+    height: 220px;
+    perspective: 1000px;
+    cursor: pointer;
+  }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.12rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.94rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Six Sigma Problem Solving &bull; Pareto Charts &bull; Lesson 01</div>
+    <h1 class="hero-title">BÀI 01: BIẾN HIỆU SUẤT VÀ HIỆU ỨNG PARETO</h1>
+    <div class="hero-title-en">01. Performance Variables and the Pareto Effect</div>
+    <p class="hero-desc">Giải mã quy luật bất đối xứng cốt lõi bên trong hàm truyền đạt Y = f(X) của Tiến sĩ Mikel J. Harry: tách bạch rạch ròi 20% biến độc lập &ldquo;Số ít quan trọng&rdquo; (Vital Few) khỏi 80% biến &ldquo;Số nhiều tầm thường&rdquo; (Trivial Many) để cô lập đúng danh mục lỗi mang lại đòn bẩy giảm DPU và tối đa hóa Hard Savings trên báo cáo P&amp;L.</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE SUMMARY -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 &bull; TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Phân Loại Biến Hiệu Suất Theo Hiệu Ứng Pareto</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Hàm Truyền Đạt Cốt Lõi Y = f(X) Dưới Lăng Kính Pareto:</strong> Trong phương trình nền tảng của Six Sigma, <strong>Y</strong> là biến phụ thuộc (<em>dependent variable</em> &mdash; kết quả đầu ra, tổng số lỗi trên đơn vị sản phẩm/dịch vụ DPU hoặc độ biến động của Y), còn <strong>X</strong> là tập hợp các biến độc lập (<em>independent variables</em> &mdash; các nguyên nhân và danh mục lỗi có thể xảy ra sai sót).</li>
+        <li><strong>Quy Luật 80/20 Trong Biến Thiên &amp; Lỗi Sản Phẩm/Dịch Vụ:</strong> Tiến sĩ Mikel J. Harry chỉ rõ nguyên lý Pareto khẳng định khoảng <strong>80% kết quả Y hoặc 80% sự biến thiên của Y</strong> (và 80% tổng số khuyết tật trong sản phẩm hay dịch vụ) bắt nguồn từ chỉ <strong>20% số biến X</strong> hay 20% số danh mục lỗi (<em>defect categories</em>).</li>
+        <li><strong>Hai Nhóm Phân Loại Nhị Phân Của Biến X (Vital Few vs. Trivial Many):</strong> Mọi biến đầu vào X đều rơi vào đúng 1 trong 2 phân loại: nhóm <strong>Vital Few (20% &mdash; Số ít quan trọng)</strong> kiểm soát phần lớn biên độ biến động và phế phẩm; nhóm <strong>Trivial Many (80% &mdash; Số nhiều tầm thường)</strong> đóng góp phần đuôi nhỏ lẻ.</li>
+        <li><strong>Đòn Bẩy Tài Chính P&amp;L &amp; Phân Bổ Vốn Cải Tiến:</strong> Thay vì trải ngân sách và thời gian kỹ sư dàn đều cho 100% danh mục lỗi, Black Belt dùng nguyên lý phân loại X này để tập trung hỏa lực vào 20% biến Vital Few &mdash; giải phóng tới 80% chi phí chất lượng kém (COPQ) ngay trong chu kỳ dự án 90&ndash;120 ngày.</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight)</div>
+      <p class="pro-tip-desc">Sai lầm tốn kém nhất của các đội cải tiến non trẻ là xem mọi biến X trong phương trình Y = f(X) đều bình đẳng như nhau! Khi bạn cố sửa cả 10 danh mục lỗi cùng lúc, ngân sách và năng lực kỹ sư bị xé nhỏ cho 80% biến <em>Trivial Many</em>, khiến tổng DPU và COPQ gần như đứng yên. Nhiệm vụ tối thượng của Black Belt ở pha Measure&ndash;Analyze là <strong>lọc phễu (Funneling)</strong> để giam lỏng đúng 20% biến <em>Vital Few</em> trước khi đầu tư bất kỳ đồng vốn CAPEX nào!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">Ba Tư Duy Cốt Tử Khi Phân Loại Biến X Trong Bài Toán Hiệu Suất</h3>
+    <div class="grid-3">
+      <div class="trait-card">
+        <span class="trait-badge">PILLAR 1 &bull; Y = f(X)</span>
+        <h4 class="trait-title">Tách Rạch Ròi Y Và X</h4>
+        <p class="trait-desc">Không bao giờ sửa trực tiếp Y (kết quả, DPU, phế phẩm). Chỉ có thể cải thiện Y một cách bền vững bằng cách kiểm soát chính xác các biến nguyên nhân X.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">PILLAR 2 &bull; VITAL FEW (20%)</span>
+        <h4 class="trait-title">Định Vị 20% Cốt Tử</h4>
+        <p class="trait-desc">Khoanh vùng nhóm nhỏ danh mục lỗi hoặc biến công nghệ gây ra khoảng 80% tổng số lỗi và độ biến động đầu ra trong cả sản xuất lẫn dịch vụ.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">PILLAR 3 &bull; RESOURCE FOCUS</span>
+        <h4 class="trait-title">Tạm Gác Trivial Many (80%)</h4>
+        <p class="trait-desc">Biến Trivial Many không phải vô hại vĩnh viễn, nhưng phải được xếp hàng sau để tránh phân tán nhân lực, ngân sách và làm chậm tốc độ hoàn vốn dự án.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: CORE FRAMEWORKS, PURE MATH, INLINE SVG & WORKED EXAMPLE -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; TOÁN HỌC ĐỊNH LƯỢNG PARETO &amp; PHỄU PHÂN LOẠI BIẾN Y = f(X)</span>
+    <h2 class="section-heading">Phương Trình Tỷ Trọng Danh Mục Lỗi, Tổng Tích Lũy &amp; Phễu Vital Few</h2>
+    <div class="section-subheading">Archetype A &bull; Chuẩn toán học SSMI/ASQ cho phân loại biến hiệu suất &amp; đòn bẩy COPQ</div>
+
+    <p>Để chuyển hóa định tính &ldquo;số ít quan trọng&rdquo; thành bằng chứng thống kê kiểm toán được trước CFO và Hội đồng Tollgate, Black Belt sử dụng bộ phương trình tỷ trọng đóng góp (<em>Relative Frequency</em>), tỷ trọng tích lũy (<em>Cumulative Percentage</em>) và tỷ lệ danh mục Vital Few chuẩn ASQ/SSMI dưới đây:</p>
+
+    <!-- PURE CSS MATH CARD -->
+    <div class="math-card">
+      <div class="title">Bộ Phương Trình Định Lượng Hiệu Ứng Pareto Trên Biến Hiệu Suất (SSMI / ASQ Standard)</div>
+      <div class="math-equation">
+        <span class="math-var">Y</span> = <span class="math-var">f</span>(<span class="math-var">X</span><sub>Vital Few</sub> , <span class="math-var">X</span><sub>Trivial Many</sub>)
+      </div>
+      <br>
+      <div class="math-equation">
+        <span class="math-var">p<sub>i</sub></span> =
+        <div class="math-frac">
+          <span class="math-num"><span class="math-var">d<sub>i</sub></span></span>
+          <span class="math-den"><span class="math-var">N</span></span>
+        </div>
+        &times; 100%
+        <span style="margin:0 10px; color:#6ee7b7;">|</span>
+        <span class="math-var">P<sub>k</sub></span> (Cum %) =
+        <div class="math-frac">
+          <span class="math-num">&Sigma;<sub>i=1..k</sub> <span class="math-var">d<sub>i</sub></span></span>
+          <span class="math-den"><span class="math-var">N</span></span>
+        </div>
+        &times; 100%
+        <span style="margin:0 10px; color:#6ee7b7;">|</span>
+        <span class="math-var">Share<sub>Vital</sub></span> =
+        <div class="math-frac">
+          <span class="math-num"><span class="math-var">k</span></span>
+          <span class="math-den"><span class="math-var">M</span></span>
+        </div>
+        &times; 100%
+      </div>
+      <div class="desc">
+        Trong đó: <strong>d<sub>i</sub></strong> là số lượng lỗi (hoặc chi phí COPQ) của danh mục lỗi thứ <em>i</em> sau khi sắp xếp giảm dần; <strong>N = &Sigma;d<sub>i</sub></strong> là tổng số lỗi (hoặc tổng COPQ) quan sát được; <strong>P<sub>k</sub></strong> là tỷ lệ phần trăm tích lũy của <em>k</em> danh mục đứng đầu; <strong>M</strong> là tổng số danh mục lỗi. Hiệu ứng Pareto điển hình xuất hiện khi <em>Share<sub>Vital</sub> = k/M &approx; 20%</em> nhưng tạo ra <em>P<sub>k</sub> &approx; 80%</em>.
+      </div>
+    </div>
+
+    <!-- CUSTOM INLINE SVG: Y=f(X) CLASSIFICATION FUNNEL + PARETO BAR & CUMULATIVE LINE CHART -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Sơ Đồ Phân Loại Biến X Trong Y = f(X) &amp; Biểu Đồ Pareto Minh Họa Quy Luật 80/20 (10 Danh Mục Lỗi &bull; N = 500 Lỗi)
+      </div>
+      <svg viewBox="0 0 980 340" width="100%" style="min-width:740px; display:block; margin:0 auto;" role="img" aria-label="Y equals f of X Vital Few vs Trivial Many Pareto Chart">
+        <!-- Left Panel: Y = f(X) Variable Classification -->
+        <rect x="14" y="14" width="316" height="312" rx="10" fill="#022c22" stroke="#34d399" stroke-width="1.5"/>
+        <text x="172" y="38" fill="#fef08a" font-size="11.5" font-weight="800" text-anchor="middle">PHÂN LOẠI BIẾN ĐỘC LẬP X TRONG Y = f(X)</text>
+
+        <!-- Box Y -->
+        <rect x="40" y="54" width="264" height="54" rx="8" fill="#065f46" stroke="#6ee7b7" stroke-width="1.5"/>
+        <text x="172" y="76" fill="#ffffff" font-size="12" font-weight="800" text-anchor="middle">BIẾN PHỤ THUỘC Y (DEPENDENT)</text>
+        <text x="172" y="96" fill="#a7f3d0" font-size="10" text-anchor="middle">Tổng DPU / Biến thiên đầu ra / COPQ</text>
+
+        <!-- Arrow up -->
+        <line x1="172" y1="138" x2="172" y2="112" stroke="#fbbf24" stroke-width="2"/>
+        <polygon points="166,116 178,116 172,108" fill="#fbbf24"/>
+        <text x="234" y="128" fill="#fef08a" font-size="9.5" font-weight="700">Y = f(X)</text>
+
+        <!-- Split into Vital Few and Trivial Many -->
+        <rect x="28" y="142" width="136" height="168" rx="8" fill="#064e3b" stroke="#fbbf24" stroke-width="2"/>
+        <text x="96" y="166" fill="#fef08a" font-size="11" font-weight="800" text-anchor="middle">VITAL FEW</text>
+        <text x="96" y="182" fill="#fde68a" font-size="9.5" font-weight="700" text-anchor="middle">(Số Ít Quan Trọng)</text>
+        <circle cx="96" cy="218" r="24" fill="#d97706" stroke="#fef08a" stroke-width="1.5"/>
+        <text x="96" y="216" fill="#ffffff" font-size="12.5" font-weight="900" text-anchor="middle">~20%</text>
+        <text x="96" y="230" fill="#fefce8" font-size="8.5" font-weight="700" text-anchor="middle">số biến X</text>
+        <text x="96" y="262" fill="#6ee7b7" font-size="10.5" font-weight="800" text-anchor="middle">&rarr; Gây ~80%</text>
+        <text x="96" y="278" fill="#d1fae5" font-size="9.2" text-anchor="middle">tổng lỗi &amp; biến động Y</text>
+        <text x="96" y="298" fill="#fef08a" font-size="9" font-weight="700" text-anchor="middle">ƯU TIÊN HỎA LỰC!</text>
+
+        <rect x="176" y="142" width="140" height="168" rx="8" fill="#082f49" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="4,3"/>
+        <text x="246" y="166" fill="#bae6fd" font-size="11" font-weight="800" text-anchor="middle">TRIVIAL MANY</text>
+        <text x="246" y="182" fill="#7dd3fc" font-size="9.5" font-weight="600" text-anchor="middle">(Số Nhiều Tầm Thường)</text>
+        <circle cx="246" cy="218" r="24" fill="#1e3a5f" stroke="#7dd3fc" stroke-width="1.2"/>
+        <text x="246" y="216" fill="#e0f2fe" font-size="12.5" font-weight="800" text-anchor="middle">~80%</text>
+        <text x="246" y="230" fill="#bae6fd" font-size="8.5" font-weight="600" text-anchor="middle">số biến X</text>
+        <text x="246" y="262" fill="#93c5fd" font-size="10.5" font-weight="700" text-anchor="middle">&rarr; Chỉ gây ~20%</text>
+        <text x="246" y="278" fill="#cbd5e1" font-size="9.2" text-anchor="middle">tổng lỗi &amp; biến động Y</text>
+        <text x="246" y="298" fill="#94a3b8" font-size="9" font-weight="700" text-anchor="middle">XỬ LÝ GIAI ĐOẠN SAU</text>
+
+        <!-- Right Panel: Pareto Bar + Cumulative Line Chart -->
+        <rect x="344" y="14" width="622" height="312" rx="10" fill="#022c22" stroke="#34d399" stroke-width="1.5"/>
+        <text x="655" y="38" fill="#fef08a" font-size="11.5" font-weight="800" text-anchor="middle">BIỂU ĐỒ PARETO: 2/10 DANH MỤC (20%) TẠO 81% TỔNG LỖI (N = 500)</text>
+
+        <!-- Axes -->
+        <!-- Left Y: 0..300 -> y=276 (0) to y=66 (300), scale 0.70 px per unit -->
+        <!-- Right Y: 0%..100% -> y=276 (0%) to y=66 (100%), scale 2.10 px per % -->
+        <line x1="406" y1="66" x2="406" y2="276" stroke="#6ee7b7" stroke-width="1.4"/>
+        <line x1="406" y1="276" x2="906" y2="276" stroke="#6ee7b7" stroke-width="1.4"/>
+        <line x1="906" y1="66" x2="906" y2="276" stroke="#fbbf24" stroke-width="1.4"/>
+
+        <!-- Left Y ticks -->
+        <text x="398" y="70" fill="#a7f3d0" font-size="9" text-anchor="end">300</text>
+        <text x="398" y="140" fill="#a7f3d0" font-size="9" text-anchor="end">200</text>
+        <text x="398" y="210" fill="#a7f3d0" font-size="9" text-anchor="end">100</text>
+        <text x="398" y="279" fill="#a7f3d0" font-size="9" text-anchor="end">0</text>
+        <text x="364" y="175" fill="#6ee7b7" font-size="9.5" font-weight="700" text-anchor="middle" transform="rotate(-90 364 175)">Số Lượng Lỗi (Count)</text>
+
+        <!-- Right Y ticks -->
+        <text x="914" y="70" fill="#fde68a" font-size="9">100%</text>
+        <text x="914" y="112" fill="#fbbf24" font-size="9.5" font-weight="800">80%</text>
+        <text x="914" y="175" fill="#fde68a" font-size="9">50%</text>
+        <text x="914" y="279" fill="#fde68a" font-size="9">0%</text>
+        <text x="954" y="175" fill="#fbbf24" font-size="9.5" font-weight="700" text-anchor="middle" transform="rotate(90 954 175)">Tích Lũy (Cum %)</text>
+
+        <!-- 80% Horizontal Cutoff Line (y = 276 - 80*2.1 = 108) -->
+        <line x1="406" y1="108" x2="906" y2="108" stroke="#fbbf24" stroke-width="1.4" stroke-dasharray="5,4"/>
+        <text x="896" y="102" fill="#fef08a" font-size="9.2" font-weight="800" text-anchor="end">Ngưỡng 80% Pareto</text>
+
+        <!-- Vertical Vital Few Divider after 2nd bar (x=511) -->
+        <line x1="511" y1="54" x2="511" y2="276" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="3,3"/>
+        <rect x="412" y="48" width="94" height="16" rx="3" fill="#d97706"/>
+        <text x="459" y="59" fill="#ffffff" font-size="8.5" font-weight="800" text-anchor="middle">VITAL FEW (20%)</text>
+        <text x="708" y="59" fill="#94a3b8" font-size="8.8" font-weight="700" text-anchor="middle">TRIVIAL MANY (80% danh mục &rarr; chỉ 19% lỗi)</text>
+
+        <!-- 10 Bars: counts = [245, 160, 25, 18, 14, 12, 10, 8, 5, 3], sum=500 -->
+        <!-- Bar width = 36, step = 49, x starts at 416 -->
+        <!-- Bar 1: X1=245 -> h=171.5, y=104.5 -->
+        <rect x="416" y="105" width="36" height="171" rx="3" fill="#f59e0b"/>
+        <text x="434" y="100" fill="#fef08a" font-size="9" font-weight="800" text-anchor="middle">245</text>
+        <text x="434" y="291" fill="#fef08a" font-size="9" font-weight="700" text-anchor="middle">X1</text>
+
+        <!-- Bar 2: X2=160 -> h=112, y=164 -->
+        <rect x="465" y="164" width="36" height="112" rx="3" fill="#f59e0b"/>
+        <text x="483" y="159" fill="#fef08a" font-size="9" font-weight="800" text-anchor="middle">160</text>
+        <text x="483" y="291" fill="#fef08a" font-size="9" font-weight="700" text-anchor="middle">X2</text>
+
+        <!-- Bars 3..10 (Trivial Many) -->
+        <rect x="514" y="258" width="36" height="18" rx="2" fill="#10b981"/>
+        <text x="532" y="254" fill="#a7f3d0" font-size="8.5" text-anchor="middle">25</text>
+        <text x="532" y="291" fill="#a7f3d0" font-size="8.8" text-anchor="middle">X3</text>
+
+        <rect x="563" y="263" width="36" height="13" rx="2" fill="#10b981"/>
+        <text x="581" y="259" fill="#a7f3d0" font-size="8.5" text-anchor="middle">18</text>
+        <text x="581" y="291" fill="#a7f3d0" font-size="8.8" text-anchor="middle">X4</text>
+
+        <rect x="612" y="266" width="36" height="10" rx="2" fill="#059669"/>
+        <text x="630" y="262" fill="#a7f3d0" font-size="8.5" text-anchor="middle">14</text>
+        <text x="630" y="291" fill="#a7f3d0" font-size="8.8" text-anchor="middle">X5</text>
+
+        <rect x="661" y="268" width="36" height="8" rx="2" fill="#059669"/>
+        <text x="679" y="264" fill="#a7f3d0" font-size="8.5" text-anchor="middle">12</text>
+        <text x="679" y="291" fill="#a7f3d0" font-size="8.8" text-anchor="middle">X6</text>
+
+        <rect x="710" y="269" width="36" height="7" rx="2" fill="#047857"/>
+        <text x="728" y="265" fill="#a7f3d0" font-size="8.5" text-anchor="middle">10</text>
+        <text x="728" y="291" fill="#a7f3d0" font-size="8.8" text-anchor="middle">X7</text>
+
+        <rect x="759" y="270" width="36" height="6" rx="2" fill="#047857"/>
+        <text x="777" y="266" fill="#a7f3d0" font-size="8.5" text-anchor="middle">8</text>
+        <text x="777" y="291" fill="#a7f3d0" font-size="8.8" text-anchor="middle">X8</text>
+
+        <rect x="808" y="272" width="36" height="4" rx="1" fill="#065f46"/>
+        <text x="826" y="268" fill="#a7f3d0" font-size="8.5" text-anchor="middle">5</text>
+        <text x="826" y="291" fill="#a7f3d0" font-size="8.8" text-anchor="middle">X9</text>
+
+        <rect x="857" y="274" width="36" height="2" rx="1" fill="#065f46"/>
+        <text x="875" y="269" fill="#a7f3d0" font-size="8.5" text-anchor="middle">3</text>
+        <text x="875" y="291" fill="#a7f3d0" font-size="8.8" text-anchor="middle">X10</text>
+
+        <!-- Cumulative Line: Cum% = [49.0, 81.0, 86.0, 89.6, 92.4, 94.8, 96.8, 98.4, 99.4, 100.0] -->
+        <!-- y = 276 - cum%*2.1 => [173.1, 105.9, 95.4, 87.8, 82.0, 76.9, 72.7, 69.4, 67.3, 66.0] -->
+        <polyline fill="none" stroke="#fef08a" stroke-width="2.5" points="434,173 483,106 532,95 581,88 630,82 679,77 728,73 777,69 826,67 875,66"/>
+        <circle cx="434" cy="173" r="4" fill="#fbbf24" stroke="#022c22" stroke-width="1.2"/>
+        <circle cx="483" cy="106" r="4.5" fill="#ef4444" stroke="#fef08a" stroke-width="1.5"/>
+        <circle cx="532" cy="95" r="3.2" fill="#fef08a"/>
+        <circle cx="581" cy="88" r="3.2" fill="#fef08a"/>
+        <circle cx="630" cy="82" r="3.2" fill="#fef08a"/>
+        <circle cx="679" cy="77" r="3.2" fill="#fef08a"/>
+        <circle cx="728" cy="73" r="3.2" fill="#fef08a"/>
+        <circle cx="777" cy="69" r="3.2" fill="#fef08a"/>
+        <circle cx="826" cy="67" r="3.2" fill="#fef08a"/>
+        <circle cx="875" cy="66" r="3.5" fill="#fef08a"/>
+
+        <!-- Labels on Cum line -->
+        <text x="434" y="191" fill="#ffffff" font-size="9" font-weight="800" text-anchor="middle">49.0%</text>
+        <text x="483" y="96" fill="#fef08a" font-size="9.5" font-weight="900" text-anchor="middle">81.0%</text>
+        <text x="875" y="58" fill="#fef08a" font-size="8.8" font-weight="700" text-anchor="middle">100%</text>
+
+        <text x="655" y="314" fill="#a7f3d0" font-size="9.5" text-anchor="middle">Danh Mục Lỗi (Defect Categories &mdash; Xếp Hạng Giảm Dần Từ Trái Sang Phải)</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng Dữ Liệu Thực Chiến: Phân Tầng Vital Few Trên 10 Danh Mục Lỗi Dây Chuyền Bo Mạch (SMT)</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Hạng &amp; Danh Mục Lỗi<span class="th-vi">Rank &amp; Defect Category (X)</span></th>
+            <th>Số Lỗi (d<sub>i</sub>)<span class="th-vi">Observed Count</span></th>
+            <th>Tỷ Trọng (p<sub>i</sub>)<span class="th-vi">Relative %</span></th>
+            <th>Tích Lũy (P<sub>k</sub>)<span class="th-vi">Cumulative %</span></th>
+            <th>Chi Phí/Lỗi<span class="th-vi">Unit Rework (USD)</span></th>
+            <th>COPQ Tháng<span class="th-vi">Monthly Loss (USD)</span></th>
+            <th>Phân Loại Biến X<span class="th-vi">Pareto Classification</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="vital-row">
+            <td><strong>1. X1 &mdash; Cầu thiếc chân IC (Solder Bridge)</strong></td>
+            <td>245</td>
+            <td>49.0%</td>
+            <td><strong>49.0%</strong></td>
+            <td>72 USD</td>
+            <td><strong>17.640 USD</strong></td>
+            <td><span style="color:#b45309; font-weight:800;">Vital Few (10% X)</span></td>
+          </tr>
+          <tr class="vital-row">
+            <td><strong>2. X2 &mdash; Lệch vị trí linh kiện (Misalignment)</strong></td>
+            <td>160</td>
+            <td>32.0%</td>
+            <td><strong>81.0%</strong></td>
+            <td>65 USD</td>
+            <td><strong>10.400 USD</strong></td>
+            <td><span style="color:#b45309; font-weight:800;">Vital Few (20% X)</span></td>
+          </tr>
+          <tr>
+            <td>3. X3 &mdash; Thiếu thiếc mối hàn (Insufficient Solder)</td>
+            <td>25</td>
+            <td>5.0%</td>
+            <td>86.0%</td>
+            <td>50 USD</td>
+            <td>1.250 USD</td>
+            <td>Trivial Many</td>
+          </tr>
+          <tr>
+            <td>4. X4 &mdash; Dựng bia tụ điện (Tombstoning)</td>
+            <td>18</td>
+            <td>3.6%</td>
+            <td>89.6%</td>
+            <td>45 USD</td>
+            <td>810 USD</td>
+            <td>Trivial Many</td>
+          </tr>
+          <tr>
+            <td>5. X5 &mdash; Nứt thân điện trở (Cracked Resistor)</td>
+            <td>14</td>
+            <td>2.8%</td>
+            <td>92.4%</td>
+            <td>40 USD</td>
+            <td>560 USD</td>
+            <td>Trivial Many</td>
+          </tr>
+          <tr>
+            <td>6. X6 &ndash; X10 (5 danh mục nhỏ lẻ cộng gộp)</td>
+            <td>38</td>
+            <td>7.6%</td>
+            <td>100.0%</td>
+            <td>35 USD</td>
+            <td>1.330 USD</td>
+            <td>Trivial Many (50% X)</td>
+          </tr>
+          <tr style="background:#f0fdf4; font-weight:700;">
+            <td><strong>TỔNG CỘNG (10 Danh Mục Lỗi)</strong></td>
+            <td><strong>500</strong></td>
+            <td><strong>100.0%</strong></td>
+            <td><strong>100.0%</strong></td>
+            <td>&mdash;</td>
+            <td><strong>31.990 USD/tháng</strong></td>
+            <td><strong>2/10 X = 87.7% COPQ!</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- TOOL RECIPE BOX -->
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Công Thức Thực Thi Black Belt Trên Excel &amp; Minitab (Tool Recipe)</div>
+      <p><strong>1. Công thức Excel phân loại Vital Few (Giả sử Cột A: Danh mục, Cột B: Số lỗi <code>B2:B11</code> đã xếp giảm dần, Tổng ở <code>B12 = SUM(B2:B11)</code>):</strong><br>
+      &bull; Cột C (Tỷ trọng %): <code>=B2/$B$12</code> (khóa tuyệt đối mẫu số bằng dấu khóa hàng/cột trước khi kéo xuống).<br>
+      &bull; Cột D (Tích lũy %): <code>=SUM($C$2:C2)</code> (khóa điểm đầu dải cộng dồn) &rarr; Bôi đậm toàn bộ các dòng cho đến điểm cắt đạt <strong>~80%</strong>.<br>
+      &bull; Cột F (COPQ): <code>=B2*E2</code> để kiểm tra đối chiếu <em>Cost-Weighted Pareto</em>, bảo đảm không bỏ sót lỗi ít gặp nhưng cực đắt tiền.</p>
+      <p><strong>2. Đường dẫn Minitab chuẩn ASQ/SSMI:</strong> Vào <code>Stat &gt; Quality Tools &gt; Pareto Chart</code> &rarr; Chọn <code>Defects or attribute data in:</code> (Cột Danh mục lỗi) &rarr; <code>Frequencies in:</code> (Cột Số lỗi hoặc Cột Chi phí COPQ) &rarr; Chọn <code>Combine remaining defects into one category after this percent: 95</code> để giữ phần đuôi gọn gàng và đọc ngay bảng <code>Count / Percent / Cum %</code> bên dưới biểu đồ.</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; TÌNH HUỐNG GEMBA &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Bẫy Dàn Trải Nguồn Lực Vào Trivial Many &amp; Đòn Bẩy P&amp;L Của Vital Few</h2>
+    <div class="section-subheading">Tại sao giảm 100% số lỗi ở 8 danh mục nhỏ lẻ lại mang về ít tiền hơn việc giảm một nửa ở 2 danh mục cốt tử?</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Nhà máy điện tử SMT và cuộc đối đầu 383.880 USD/năm chi phí COPQ</h4>
+      <p><strong>Bối cảnh khủng hoảng:</strong> Nhà máy ghi nhận 500 lỗi bo mạch mỗi tháng (thiệt hại 31.990 USD/tháng, tương đương <strong>383.880 USD/năm</strong>). Ban đầu, Quản đốc sản xuất lập &ldquo;Chiến dịch Không Khuyết Tật&rdquo; yêu cầu 5 nhóm kỹ thuật chia nhau xử lý đồng loạt cả 10 loại lỗi. Sau 2 tháng, 4 nhóm triệt tiêu thành công 6 lỗi nhỏ (X5&ndash;X10) &mdash; tốn 22.000 USD chi phí gá lắp và hàng trăm giờ họp, nhưng tổng số lỗi chỉ giảm vỏn vẹn 52 lỗi (10.4%) và CFO từ chối ghi nhận Hard Savings vì tỷ lệ phế phẩm vẫn vượt ngưỡng ngân sách.</p>
+      <p><strong>Can thiệp của Black Belt theo chuẩn Y = f(X):</strong> Black Belt dừng ngay các hoạt động dàn trải, chạy bảng Pareto phân loại biến X và chỉ ra đúng <strong>2 biến Vital Few (X1 Cầu thiếc &amp; X2 Lệch linh kiện = 20% danh mục)</strong> đang nuốt <strong>81.0% tổng số lỗi và 87.7% tổng COPQ (28.040 USD/tháng)</strong>. Khi dồn toàn lực tinh chỉnh góc dao gạt kem hàn (Stencil Printing) cho X1 và hiệu chuẩn đầu hút chân không (Pick &amp; Place Nozzle) cho X2, hai lỗi này giảm 75% trong 6 tuần &mdash; tạo ra <strong>21.030 USD/tháng (~252.360 USD/năm) Hard Savings</strong> được CFO ký duyệt thẳng vào EBITDA.</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Tư Duy Dàn Trải (Peanut-Butter Improvement)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Đối xử bình đẳng với 100% danh mục lỗi, chia nhỏ ngân sách và kỹ sư vào 80% biến <em>Trivial Many</em> vì chúng dễ sửa trước.</li>
+          <li>Cố gắng tác động trực tiếp vào biến đầu ra Y bằng cách tăng kiểm tra 100% cuối chuyền thay vì cô lập biến nguyên nhân X.</li>
+          <li>Báo cáo thành tích theo &ldquo;số lượng hạng mục lỗi đã đóng&rdquo; thay vì tỷ trọng giảm DPU và dòng tiền COPQ thực thu.</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Kỷ Luật Phân Loại Biến Vital Few (Chuẩn SSMI)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Phân tích hàm Y = f(X) để khoanh vùng đúng ~20% biến <em>Vital Few</em> chịu trách nhiệm cho ~80% độ biến thiên và tổng lỗi.</li>
+          <li>Áp dụng nhất quán trên cả quy trình sản xuất (DPU sản phẩm) lẫn dịch vụ giao dịch (lỗi hóa đơn, trễ giao hàng).</li>
+          <li>Kiểm chứng song song Tần suất lỗi và Trọng số tài chính (COPQ) để đảm bảo mọi hành động cải tiến chuyển hóa thành Hard Savings.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định năng lực phân loại biến Y = f(X), tính toán tỷ trọng Pareto và ra quyết định phân bổ nguồn lực tại Gemba</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Phương trình Y = f(X) &amp; Bản chất Biến</span>
+      <div class="quiz-question">Câu 1: Trong bài giảng về Biến Hiệu Suất và Hiệu Ứng Pareto của Tiến sĩ Mikel J. Harry, vai trò của biến Y và hai phân loại nhị phân của biến X trong phương trình Y = f(X) được xác định chính xác như thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr01-1', 'Trap: Inverted variable definitions. Y is the dependent output variable (defects/variability), whereas X represents the independent input causes.', 'Bẫy ngược biến số: Y mới là biến phụ thuộc (kết quả, lỗi đầu ra), còn X là các biến nguyên nhân độc lập chứ không phải ngược lại.')">A. Y là biến độc lập đại diện cho nguyên nhân lỗi, còn X là biến phụ thuộc được chia thành hai nhóm là Lỗi Ngẫu Nhiên và Lỗi Hệ Thống</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pr01-1', 'Correct! Dr. Harry defines Y as the dependent performance outcome/variability and X as independent variables classified into Vital Few (~20%) or Trivial Many (~80%).', 'Chính xác! Tiến sĩ Harry định nghĩa Y là biến phụ thuộc (kết quả, DPU, biến thiên) và X là biến độc lập thuộc đúng một trong hai nhóm: Vital Few hoặc Trivial Many.')">B. Y là biến phụ thuộc phản ánh kết quả và biến thiên, còn X là biến độc lập được phân loại thành hai nhóm là Vital Few hoặc Trivial Many</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr01-1', 'Trap: Confusing variable classification with SPC control states. In-control and Out-of-control describe process stability over time, not Pareto X classification.', 'Bẫy nhầm sang SPC: Trạng thái Ổn định và Mất kiểm soát dùng để mô tả biểu đồ kiểm soát theo thời gian, không phải phân loại Pareto cho biến X.')">C. Y là biến phụ thuộc đo lường ngân sách dự án, còn X là biến độc lập được phân chia thành hai nhóm là Trong Kiểm Soát và Ngoài Kiểm Soát</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr01-1', 'Trap: Limiting Pareto to continuous manufacturing specs only. Dr. Harry explicitly states Pareto applies to defect categories across both products and services.', 'Bẫy thu hẹp phạm vi: Tiến sĩ Harry khẳng định nguyên lý Pareto áp dụng rộng rãi cho các danh mục lỗi trong cả sản phẩm sản xuất lẫn quy trình dịch vụ.')">D. Y là biến phụ thuộc chỉ dùng trong nhà máy sản xuất, còn X là biến độc lập được phân chia thành hai nhóm là Biến Liên Tục và Biến Rời Rạc</button>
+      </div>
+      <div id="fb-pr01-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Nguyên lý 80/20 &amp; Phạm vi Danh mục Lỗi</span>
+      <div class="quiz-question">Câu 2: Theo diễn giải trực tiếp của Tiến sĩ Mikel J. Harry về Hiệu ứng Pareto đối với tổng số lỗi trên đơn vị sản phẩm hoặc dịch vụ (Total DPU), phát biểu nào phản ánh chính xác bản chất quy luật 80/20?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr01-2', 'Trap: Flipping the 80/20 ratio. 80% of defect categories are the Trivial Many accounting for only ~20% of total defects, not 80% of defects.', 'Bẫy đảo ngược tỷ lệ 80/20: 80% số danh mục lỗi là nhóm Trivial Many và chúng chỉ gây ra khoảng 20% tổng số lỗi, không phải 80% tổng số lỗi.')">A. Khoảng 80% số danh mục lỗi thuộc nhóm Số ít quan trọng sẽ tạo ra xấp xỉ 80% tổng số khuyết tật đo được trong sản phẩm và dịch vụ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr01-2', 'Trap: Misinterpreting 20% as target defect rate. Pareto describes uneven cause concentration, not an acceptable 20% scrap target.', 'Bẫy hiểu sai bản chất: Con số 20% mô tả tỷ trọng các nhóm nguyên nhân cốt tử, tuyệt đối không phải mức tỷ lệ lỗi chấp nhận được của quy trình.')">B. Doanh nghiệp chỉ cần giữ tỷ lệ khuyết tật trên đơn vị sản phẩm ở mức 20% là đã đạt chuẩn cân bằng tối ưu theo nguyên lý của Pareto</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr01-2', 'Trap: Assuming uniform defect distribution. The entire essence of the Pareto Effect is that defect categories contribute unequally to Y.', 'Bẫy giả định phân bố đồng đều: Toàn bộ bản chất của Hiệu ứng Pareto bác bỏ giả định chia đều vì phần lớn lỗi luôn tập trung vào một số ít danh mục.')">C. Mọi danh mục lỗi trong cùng một sản phẩm hay quy trình dịch vụ đều có xác suất phát sinh đồng đều nhau nếu hệ thống vận hành đủ lâu</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pr01-2', 'Correct! About 80% of total defects (or variability in Y) are attributable to roughly 20% of the defect categories (the Vital Few), while 80% of categories are the Trivial Many.', 'Chính xác! Khoảng 80% tổng số khuyết tật (hoặc biến thiên của Y) xuất phát từ khoảng 20% danh mục lỗi thuộc nhóm Vital Few, còn 80% danh mục còn lại là Trivial Many.')">D. Khoảng 80% tổng số khuyết tật trong sản phẩm hoặc dịch vụ bắt nguồn từ khoảng 20% danh mục lỗi thuộc nhóm Vital Few, còn 80% là Trivial Many</button>
+      </div>
+      <div id="fb-pr01-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính Toán Tỷ Trọng Tích Lũy &amp; Share Vital Few</span>
+      <div class="quiz-question">Câu 3: Một trung tâm xử lý đơn hàng ghi nhận 400 lỗi dịch vụ trong tháng phân bổ trên 15 danh mục lỗi khác nhau. Ba danh mục đứng đầu lần lượt có 156 lỗi, 104 lỗi và 64 lỗi. Tỷ lệ phần trăm danh mục Vital Few (k/M) và tỷ lệ tích lũy tổng lỗi (P<sub>k</sub>) của 3 danh mục này là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pr01-3', 'Correct! Category share = 3 / 15 = 20.0%. Cumulative defects = 156 + 104 + 64 = 324; Cumulative % = (324 / 400) x 100% = 81.0% — textbook 80/20 Pareto effect!', 'Chính xác! Tỷ lệ danh mục = 3 / 15 = 20.0%. Tổng 3 lỗi đầu = 156 + 104 + 64 = 324 lỗi; Tỷ lệ tích lũy = (324 / 400) x 100% = 81.0% — khớp chuẩn quy luật 80/20.')">A. Nhóm 3 danh mục đầu chiếm đúng 20.0% tổng số danh mục lỗi nhưng đóng góp tới 81.0% tổng số lỗi dịch vụ phát sinh trong tháng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr01-3', 'Trap: Subtracting the third category instead of summing all three, or dividing 324 by 500. (156+104)/400 = 65.0% only covers the top 2 categories.', 'Bẫy cộng thiếu hạng mục thứ 3: (156 + 104) / 400 = 65.0% mới là tổng của 2 danh mục đầu; khi cộng đủ 64 lỗi thứ ba phải đạt 324 / 400 = 81.0%.')">B. Nhóm 3 danh mục đầu chiếm đúng 20.0% tổng số danh mục lỗi nhưng chỉ đóng góp khoảng 65.0% tổng số lỗi dịch vụ phát sinh trong tháng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr01-3', 'Trap: Dividing 3 by 12 remaining categories (25.0%) instead of total M = 15 categories, and miscalculating 324/400 as 78.5%.', 'Bẫy chia sai mẫu số danh mục: Phải chia k = 3 cho tổng M = 15 (được 20.0%), không chia cho 12 danh mục còn lại (25.0%); đồng thời 324/400 bằng 81.0%.')">C. Nhóm 3 danh mục đầu chiếm tới 25.0% tổng số danh mục lỗi và chỉ đóng góp khoảng 78.5% tổng số lỗi dịch vụ phát sinh trong tháng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr01-3', 'Trap: Dividing 156/400 (39.0%) for the first bar only while taking 3/10 (30.0%) as the category share.', 'Bẫy lấy riêng tỷ trọng thanh thứ nhất: 156/400 = 39.0% chỉ là đóng góp riêng của danh mục đứng đầu chứ không phải tỷ lệ tích lũy của cả 3 danh mục.')">D. Nhóm 3 danh mục đầu chiếm tới 30.0% tổng số danh mục lỗi và chỉ đóng góp khoảng 39.0% tổng số lỗi dịch vụ phát sinh trong tháng</button>
+      </div>
+      <div id="fb-pr01-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Bài Toán P&amp;L: Tần Suất Lỗi So Với Trọng Số COPQ</span>
+      <div class="quiz-question">Câu 4: Dây chuyền gia công có 4 lỗi: Lỗi M = 120 lần (chi phí 10 USD/lỗi), Lỗi N = 60 lần (chi phí 20 USD/lỗi), Lỗi P = 15 lần (chi phí 480 USD/lỗi), Lỗi Q = 5 lần (chi phí 80 USD/lỗi). Nếu so sánh Pareto theo Tần suất với Pareto theo Chi phí (COPQ), kết luận nào chính xác nhất?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr01-4', 'Trap: Ignoring unit cost. M has 60% of defect count (120/200), but only 1,200 USD out of 10,000 USD total COPQ (12.0%).', 'Bẫy chỉ nhìn tần suất: Lỗi M chiếm 60% số lần đếm nhưng chỉ tốn 1.200 USD trên tổng 10.000 USD COPQ (tức 12.0%), không phải biến cốt tử về dòng tiền.')">A. Lỗi M vừa chiếm 60.0% tổng tần suất xuất hiện vừa chiếm trên 60.0% tổng thiệt hại tài chính nên phải là ưu tiên số một duy nhất</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr01-4', 'Trap: Summing M and N counts (180/200 = 90%) and assuming they also represent 90% of COPQ. Together M+N cost only 2,400 USD (24%).', 'Bẫy mặc định tần suất đồng nhất với tiền: Gộp M và N đạt 90% số lỗi nhưng tổng thiệt hại chỉ là 1.200 + 1.200 = 2.400 USD (24% tổng COPQ).')">B. Hai lỗi M và N cộng lại chiếm 90.0% tổng số lần lỗi nên chắc chắn cũng chiếm xấp xỉ 90.0% tổng chi phí chất lượng kém toàn chuyền</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pr01-4', 'Correct! Total COPQ = 1,200 + 1,200 + 7,200 + 400 = 10,000 USD. Defect P is only 7.5% of counts (15/200) yet drives 7,200/10,000 = 72.0% of total financial loss!', 'Chính xác! Tổng COPQ = 1.200 + 1.200 + 7.200 + 400 = 10.000 USD. Lỗi P chỉ chiếm 7.5% tần suất (15/200) nhưng ngốn tới 7.200 USD (72.0% tổng COPQ) — đây mới là Vital Few tài chính!')">C. Lỗi P chỉ chiếm 7.5% tổng tần suất lỗi nhưng gây thiệt hại 7.200 USD (72.0% tổng COPQ) nên là biến Vital Few ưu tiên số một về P&amp;L</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr01-4', 'Trap: Arithmetic error on total COPQ. Q costs 5 x 80 = 400 USD (4.0% of 10,000 USD), far smaller than P at 7,200 USD.', 'Bẫy nhầm phép nhân: Chi phí của lỗi Q chỉ là 5 x 80 = 400 USD (4.0% tổng COPQ), nhỏ hơn tới 18 lần so với mức thiệt hại 7.200 USD của lỗi P.')">D. Lỗi Q tuy chỉ xảy ra 5 lần nhưng có đơn giá sửa chữa cao thứ hai nên chiếm tới 40.0% tổng chi phí chất lượng kém của cả dây chuyền</button>
+      </div>
+      <div id="fb-pr01-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính Toán Hiệu Quả Đòn Bẩy DPU</span>
+      <div class="quiz-question">Câu 5: Một quy trình sản xuất 1.000 sản phẩm có 250 tổng lỗi (DPU = 0.25) thuộc 10 loại lỗi. Hai loại lỗi Vital Few chiếm 80% tổng lỗi (200 lỗi), 8 loại Trivial Many chiếm 20% (50 lỗi). Nếu đội A giảm 50% ở 2 loại Vital Few, còn đội B xóa sổ 100% cả 8 loại Trivial Many, kết quả DPU mới ra sao?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr01-5', 'Trap: Confusing number of categories closed (8 vs 2) with actual defect count eliminated (50 vs 100). Team A eliminates twice as many defects.', 'Bẫy đếm số danh mục thay vì số lỗi: Đội B xóa 8 danh mục nhưng chỉ bớt 50 lỗi (DPU = 0.20), trong khi đội A chỉ giảm 50% ở 2 danh mục Vital Few đã bớt tới 100 lỗi (DPU = 0.15).')">A. Đội B thắng áp đảo vì xóa sạch 8 danh mục lỗi giúp DPU giảm sâu hơn gấp đôi so với phương án chỉ cải thiện một nửa của đội A</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pr01-5', 'Correct! Team A cuts 100 defects (new DPU = 150/1,000 = 0.15), achieving DOUBLE the DPU reduction of Team B who cut only 50 defects (new DPU = 200/1,000 = 0.20).', 'Chính xác! Đội A loại bỏ 100 lỗi (DPU hạ xuống 0.15), mang lại mức giảm lỗi gấp đôi đội B (chỉ bớt 50 lỗi, DPU còn 0.20) dù đội A chỉ tập trung vào đúng 2 biến X!')">B. Đội A giảm được 100 lỗi (DPU hạ từ 0.25 xuống 0.15), đạt hiệu quả cải thiện gấp đôi đội B (chỉ giảm 50 lỗi, DPU xuống 0.20)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr01-5', 'Trap: Miscomputing 50% of 200 as 50 instead of 100. 50% x 200 = 100 defects removed, whereas 100% x 50 = 50 defects removed.', 'Bẫy tính nhẩm sai: 50% của 200 lỗi là 100 lỗi chứ không phải 50 lỗi; hai phương án không bao giờ cho kết quả DPU bằng nhau trong kịch bản này.')">C. Hai đội đạt mức giảm DPU hoàn toàn bằng nhau ở mốc 0.20 vì một bên giảm 50% nhóm lớn còn một bên triệt tiêu toàn bộ 100% nhóm nhỏ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr01-5', 'Trap: Calculating remaining DPU as 200/1,000 for Team A and 0/1,000 for Team B. Removing 100 of 250 leaves 150 defects (0.15).', 'Bẫy trừ ngược phần còn lại: Sau khi đội A bớt 100 lỗi trong tổng 250 lỗi thì còn 150 lỗi (DPU = 0.15), không phải 0.05; còn đội B vẫn còn nguyên 200 lỗi Vital Few.')">D. Đội A đưa DPU xuống 0.05 nhưng đội B đưa DPU về mức 0.00 vì toàn bộ tám danh mục lỗi phổ biến nhất đã được giải quyết dứt điểm</button>
+      </div>
+      <div id="fb-pr01-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Khủng Hoảng Gemba: Áp Lực Sửa Dàn Trải Từ Quản Đốc</span>
+      <div class="quiz-question">Câu 6: Tại cuộc họp rà soát pha Analyze, Quản đốc yêu cầu Black Belt không được bỏ qua 8 lỗi Trivial Many mà phải chia nhóm 10 kỹ sư thành 10 tổ nhỏ để sửa song song cả 10 loại lỗi cho &ldquo;công bằng với các chuyền&rdquo;. Phản ứng chuẩn Master Black Belt là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr01-6', 'Trap: Capitulating to political fairness destroys Six Sigma leverage. Spreading 10 engineers across 10 defects dilutes capacity on the 2 Vital Few.', 'Bẫy chiều lòng chính trị nội bộ: Xé nhỏ 10 kỹ sư vào 10 lỗi để giữ hòa khí sẽ làm loãng nguồn lực trên 2 biến Vital Few và khiến dự án trượt KPI tài chính.')">A. Đồng ý chia đều 10 kỹ sư cho cả 10 loại lỗi ngay lập tức nhằm duy trì sự đồng thuận chính trị và tinh thần thi đua giữa các phân xưởng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr01-6', 'Trap: Fixing Trivial Many first for quick wins wastes momentum and delays Hard Savings while 80% of scrap keeps bleeding cash.', 'Bẫy ham thắng nhanh giả tạo: Dồn người sửa 8 lỗi nhỏ trước chỉ tạo cảm giác bận rộn trong khi 80% dòng tiền phế phẩm vẫn tiếp tục chảy máu mỗi ngày.')">B. Đề xuất dồn toàn bộ 10 kỹ sư xử lý dứt điểm 8 loại lỗi Trivial Many trước để tạo chiến thắng nhanh rồi mới quay sang xử lý 2 lỗi lớn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr01-6', 'Trap: Adding 100% final inspection treats symptom Y rather than controlling root causes X, inflating labor cost without fixing the process.', 'Bẫy kiểm tra 100% cuối chuyền: Bổ sung nhân sự KCS để nhặt lỗi đầu ra Y chỉ làm phình chi phí nhân công chứ không giải quyết biến nguyên nhân X.')">C. Dừng dự án tìm biến X và đề nghị tuyển thêm nhân viên KCS kiểm tra 100% cuối chuyền cho toàn bộ 10 danh mục lỗi để chặn hàng hỏng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pr01-6', 'Correct! Show the COPQ Pareto to the Champion and Plant Manager: allocate concentrated resources to the 2 Vital Few Xs (~80% impact) first, and schedule the 8 Trivial Many into Wave 2.', 'Chính xác! Trình bày biểu đồ Pareto quy đổi ra tiền COPQ với Champion và Quản đốc: tập trung nguồn lực đánh sập 2 biến Vital Few (80% tác động) ở Đợt 1 và đưa 8 lỗi nhỏ vào lộ trình Đợt 2.')">D. Trình bày Pareto quy đổi tiền COPQ cùng Champion để tập trung nguồn lực xử lý dứt điểm 2 biến Vital Few ở Đợt 1 và xếp 8 lỗi nhỏ vào Đợt 2</button>
+      </div>
+      <div id="fb-pr01-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Chẩn Đoán Biểu Đồ Pareto Phẳng (Flat Pareto)</span>
+      <div class="quiz-question">Câu 7: Khi vẽ biểu đồ Pareto cho 8 danh mục lỗi dịch vụ bảo hành, Black Belt thấy cả 8 cột cao gần bằng nhau (mỗi cột chiếm từ 11% đến 14%, không xuất hiện nhóm Vital Few rõ rệt). Bước chẩn đoán chuyên sâu chuẩn MBB cần làm tiếp theo là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pr01-7', 'Correct! A flat Pareto signals over-aggregation or poor stratification; re-stratify the data by shift, region, product family, or weight by financial cost (COPQ) to expose hidden Vital Few Xs.', 'Chính xác! Biểu đồ Pareto phẳng báo hiệu phân loại danh mục hiện tại đang bị gộp quá thô; cần phân tầng lại (Re-stratify) theo ca làm việc, dòng sản phẩm, khu vực hoặc quy đổi theo trọng số chi phí COPQ.')">A. Phân tầng lại dữ liệu theo chiều khác như ca kíp, dòng sản phẩm, khu vực hoặc quy đổi theo trọng số chi phí COPQ để làm lộ biến Vital Few ẩn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr01-7', 'Trap: Concluding Six Sigma does not apply. A flat frequency Pareto almost always reveals a sharp Vital Few once properly stratified or cost-weighted.', 'Bẫy từ bỏ công cụ quá sớm: Một biểu đồ tần suất phẳng hiếm khi chứng tỏ không có đòn bẩy mà thường báo hiệu cách phân nhóm hiện tại chưa chạm đúng chiều biến X.')">B. Kết luận quy trình dịch vụ bảo hành này không tuân theo quy luật tự nhiên của Pareto và đóng dự án vì không thể tìm ra đòn bẩy cải tiến</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr01-7', 'Trap: Arbitrarily picking the first 2 bars by alphabet or 1% noise difference violates statistical rigor and risks attacking a trivial cause.', 'Bẫy chọn đại theo nhiễu: Cố ép lấy 2 cột đầu chỉ nhỉnh hơn 1&ndash;2% một cách ngẫu nhiên sẽ dẫn đội dự án đi sai hướng mà không có nền tảng thống kê.')">C. Tự ý chọn ngẫu nhiên 2 cột cao nhất chênh lệch 1% làm nhóm Vital Few để đủ điều kiện trình bày báo cáo vượt cổng Tollgate Measure</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr01-7', 'Trap: Merging 6 categories into one giant bin artificially manufactures an 80% bar without actually isolating an actionable root cause X.', 'Bẫy gộp cưỡng bức: Nhét chung 6 loại lỗi khác bản chất vào một tên danh mục mới chỉ tạo ra cột 80% giả tạo, hoàn toàn vô dụng khi truy tìm nguyên nhân gốc.')">D. Gộp cưỡng bức 6 danh mục lỗi bất kỳ thành một nhóm tên chung để tạo ra cột cao trên 75% cho giống hình dáng chuẩn của biểu đồ Pareto</button>
+      </div>
+      <div id="fb-pr01-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Quản Trị Tranh Luận Về Tính Tạm Thời Của Vital Few</span>
+      <div class="quiz-question">Câu 8: Sau khi đội Six Sigma triệt tiêu thành công 90% lỗi ở 2 danh mục Vital Few (giảm tổng lỗi toàn xưởng từ 500 xuống còn 140 lỗi/tháng), một kỹ sư hỏi có nên xóa sổ hoàn toàn biểu đồ Pareto không vì &ldquo;Vital Few đã hết rồi&rdquo;. Master Black Belt giải thích ra sao?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr01-8', 'Trap: Stopping continuous improvement prematurely. After eliminating the first Vital Few, Pareto is dynamic and reveals the NEXT Vital Few wave among remaining defects.', 'Bẫy dừng cải tiến quá sớm: Pareto là công cụ động theo từng chu kỳ; khi lớp lỗi lớn nhất bị bóc đi, 140 lỗi còn lại sẽ tự hình thành một nhóm Vital Few mới.')">A. Đúng vậy, vì 2 danh mục cốt tử ban đầu đã được triệt tiêu nên 140 lỗi còn lại thuộc nhóm tầm thường vĩnh viễn không cần đo lường nữa</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr01-8', 'Trap: Keeping obsolete baseline charts frozen forever hides new emerging defect spikes and blinds Control-phase governance.', 'Bẫy đóng băng biểu đồ cũ: Giữ nguyên biểu đồ trước cải tiến chỉ dùng để đối chiếu Before-After, không thể dùng để phát hiện các biến X mới nổi lên.')">B. Nên giữ nguyên biểu đồ Pareto gốc thời điểm 500 lỗi treo cố định tại xưởng và không cần vẽ biểu đồ mới trên tập 140 lỗi còn lại của dây chuyền</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pr01-8', 'Correct! Pareto is iterative (Before-After & Next-Wave): first build a Before-After Pareto to validate Hard Savings, then re-rank the remaining 140 defects to expose the next Vital Few wave if financially justified.', 'Chính xác! Cần vẽ Pareto đối chiếu Trước&ndash;Sau để kiểm toán Hard Savings, đồng thời chạy lại Pareto trên 140 lỗi còn lại để lộ diện nhóm Vital Few của Đợt 2 nếu chi phí COPQ vẫn đủ lớn để đầu tư.')">C. Vẽ Pareto đối chiếu Trước&ndash;Sau để kiểm toán Hard Savings, đồng thời xếp hạng lại 140 lỗi còn lại nhằm nhận diện nhóm Vital Few kế tiếp nếu đủ hiệu quả P&amp;L</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pr01-8', 'Trap: Lowering spec limits to hide remaining defects corrupts customer CTQ standards and triggers warranty returns later.', 'Bẫy nới lỏng tiêu chuẩn chất lượng: Tự ý mở rộng giới hạn dung sai để coi 140 lỗi còn lại là hàng đạt sẽ đẩy rủi ro khiếu nại và bảo hành trực tiếp sang khách hàng.')">D. Không cần vẽ Pareto nữa mà nên nới lỏng tiêu chuẩn kiểm tra chất lượng nội bộ để đưa 140 lỗi còn lại trở về mức bằng không ngay lập tức</button>
+      </div>
+      <div id="fb-pr01-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Tinh Hoa Biến Hiệu Suất &amp; Hiệu Ứng Pareto</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem phân tích chuẩn Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Y và X trong Y = f(X) là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Y là biến phụ thuộc (kết quả đầu ra, tổng DPU hoặc độ biến động). X là biến độc lập (các nguyên nhân và danh mục lỗi tạo nên kết quả Y).</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Vital Few (Số Ít Quan Trọng) là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Khoảng 20% số biến X (hoặc 20% danh mục lỗi) nhưng gây ra tới khoảng 80% tổng số khuyết tật hoặc sự biến thiên của biến đầu ra Y.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Trivial Many (Số Nhiều Tầm Thường)?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Khoảng 80% danh mục lỗi còn lại nhưng chỉ đóng góp xấp xỉ 20% tổng số lỗi. Cần xếp hàng ưu tiên sau để tránh xé lẻ ngân sách và nguồn lực kỹ sư.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Khi nào Pareto Tần Suất bị &ldquo;bẫy&rdquo;?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Khi chi phí sửa chữa hoặc mức độ nghiêm trọng của mỗi loại lỗi chênh lệch rất lớn. Bắt buộc chạy song song Pareto Trọng số Tài chính (Cost-Weighted COPQ Pareto).</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Xử lý Biểu đồ Pareto Phẳng ra sao?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Khi các cột cao ngang nhau (không rõ Vital Few), hãy phân tầng lại dữ liệu (Re-stratify) theo ca làm việc, máy, dòng sản phẩm, địa điểm hoặc trọng số tiền COPQ.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước triển khai ngay kỷ luật phân loại biến Vital Few vào dự án Six Sigma hiện tại</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1: Trích Xuất Danh Mục Lỗi 30&ndash;90 Ngày Gần Nhất:</strong> Kéo toàn bộ bảng mã lỗi (Defect Categories) của sản phẩm hoặc quy trình dịch vụ trọng điểm, đảm bảo mọi lỗi đều được đếm rõ số lượng và gắn đơn giá phế phẩm/làm lại (COPQ/lỗi).</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2: Chạy Song Song Pareto Tần Suất &amp; Pareto COPQ:</strong> Sắp xếp giảm dần, tính cột Tỷ trọng (%) và Tích lũy (%) để khoanh vùng rạch ròi 20% danh mục <em>Vital Few</em> (gây ~80% lỗi hoặc ~80% thiệt hại tiền mặt) khỏi 80% <em>Trivial Many</em>.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3: Chốt Phạm Vi Project Charter &amp; Đóng Băng Việc Dàn Trải:</strong> Trình bày biểu đồ phân loại Vital Few với Champion và CFO để khóa phạm vi dự án tập trung 100% nguồn lực vào nhóm cốt tử, đưa danh mục <em>Trivial Many</em> sang Đợt 2.</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

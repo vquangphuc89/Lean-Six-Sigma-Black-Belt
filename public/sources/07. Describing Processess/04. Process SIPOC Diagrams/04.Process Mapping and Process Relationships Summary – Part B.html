@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 04: Xác Thực Bản Đồ Quy Trình Bằng SIPOC &amp; Chia Để Trị (Phần B) — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 940px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.91rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 13px 14px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 18px 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+  }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.08rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.92rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) {
+    background: #f1f5f9;
+    border-color: var(--emerald);
+    color: var(--wood-dark);
+  }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard {
+    height: 220px;
+    perspective: 1000px;
+    cursor: pointer;
+  }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.1rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.93rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Six Sigma Describing Processes &bull; Process SIPOC Diagrams &bull; Lesson 04</div>
+    <h1 class="hero-title">BÀI 04: XÁC THỰC BẢN ĐỒ QUY TRÌNH BẰNG SIPOC &amp; CHIA ĐỂ TRỊ (PHẦN B)</h1>
+    <div class="hero-title-en">04. Process Mapping and Process Relationships Summary &ndash; Part B</div>
+    <p class="hero-desc">Nâng tầm SIPOC từ sơ đồ khóa phạm vi thành &ldquo;máy kiểm toán đối soát dòng chảy&rdquo; (Process Mapping Validation): vận dụng chiến lược Chia để Trị (Divide and Conquer), thu thập trọn bộ 6 chỉ số đặc trưng vận hành ngay khi lập bản đồ, giải mã các thao tác vô thức ngoài hiện trường, nhận diện đa khách hàng nội bộ và đối soát chuỗi SIPOC liền kề để phơi bày mọi khoảng trống thông tin và dòng chảy bị che giấu.</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 &bull; TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Cơ Chế Xác Thực Bản Đồ Quy Trình Bằng Chuỗi SIPOC</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Chiến Lược Chia Để Trị (Divide &amp; Conquer Strategy):</strong> Thay vì máy móc luôn bắt đầu từ Bước 1, Black Belt có thể khởi hành tại <strong>bất kỳ điểm nào trong phạm vi dự án</strong> &mdash; ưu tiên <em>giữa quy trình</em>, <em>công đoạn có cơ hội cải tiến lớn nhất</em> hoặc <em>công đoạn phức tạp nhất</em> (như Trạm 7 trên Slide 4). Điều này mang lại <strong>nhiều thời gian theo lịch hơn</strong> cho các nút khó nhất và dành các bước dễ để giải quyết những lúc gặp rào cản dữ liệu.</li>
+        <li><strong>Thu Thập Sớm 6 Chỉ Số Đặc Trưng Quy Trình (Slide 4 Core Metrics):</strong> Ngay khi mô tả và khóa ranh giới bước quy trình, hãy gom tối đa 6 dữ liệu vàng (dù chưa cần để vẽ sơ đồ ban đầu nhưng sống còn cho các pha sau): <strong>Process / Cycle Time</strong>, <strong>Changeover Time</strong>, <strong>Queue / Waiting Time</strong>, <strong>Takt Time (nhịp nhu cầu)</strong>, <strong>Uptime</strong> và <strong>Complexity (WIP &ndash; số đối tượng trong quy trình)</strong>.</li>
+        <li><strong>Phương Pháp Khám Phá Heuristic &amp; Thao Tác Vô Thức:</strong> Ngay cả nhân sự kỳ cựu nhất cũng không thể nhớ hết hay diễn đạt bằng lời mọi chi tiết phức tạp vì nhiều thao tác được làm <strong>một cách vô thức (unconsciously)</strong>, dẫn đến chênh lệch lớn giữa điều quản lý nghĩ và thực tế. Tự đi thu thập dữ liệu giúp <strong>Black Belt trở thành chuyên gia thật sự của quy trình</strong> đồng thời đánh thức nhu cầu thay đổi ở người trực tiếp vận hành.</li>
+        <li><strong>Nhận Diện Toàn Diện 3 Kênh Dòng Chảy &amp; Đa Khách Hàng Nội Bộ:</strong> Bắt đầu từ Đầu vào hay Đầu ra đều được, nhưng bắt buộc ghi nhận đủ cả <strong>yếu tố vật lý, yếu tố máy tính/CNTT và giao tiếp không chính thức</strong>. Hầu hết khách hàng là <strong>khách hàng nội bộ</strong> và một đầu ra có thể phục vụ nhiều khách hàng &mdash; ví dụ <em>1 biểu mẫu cần 3 chữ ký phê duyệt thì mỗi người ký là 1 khách hàng riêng biệt</em>.</li>
+        <li><strong>Đối Soát Khớp Nối Chuỗi SIPOC Liền Kề &amp; Đòn Bẩy P&amp;L:</strong> Khi hoàn tất SIPOC cho một trạm rồi chuyển sang trạm kế tiếp (thuận hay ngược đều được), <strong>Nhà cung cấp của bước sau phải khớp với Khách hàng/bên giao của bước trước</strong> và <strong>Đầu vào bước sau phải khớp với Đầu ra bước trước</strong>. Mọi độ vênh giữa hai bản SIPOC liền kề lập tức tố cáo khoảng trống thông tin, báo cáo thừa và các thao tác vòng ngoài đang ngốn chi phí COPQ.</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight)</div>
+      <p class="pro-tip-desc">Mỗi khi thấy Trạm trước khẳng định &ldquo;chúng tôi gửi đủ 100% thông tin chuẩn&rdquo; còn Trạm sau tố ngược &ldquo;chúng tôi toàn nhận dữ liệu thiếu phải gọi điện hỏi lại&rdquo;, đừng tổ chức họp cãi tay đôi! Hãy kích hoạt ngay <strong>Kiểm toán Đối soát Chuỗi SIPOC (Chained SIPOC Cross-Check)</strong>: đặt cột <em>Outputs (Bước N)</em> song song cột <em>Inputs (Bước N+1)</em>. Chỉ sau 30 phút đối chiếu chéo, toàn bộ các tệp Excel ngầm, cuộc gọi sửa tay và báo cáo dư thừa sẽ tự phơi bày trắng đen rõ ràng mà không ai chối cãi nổi.</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">Ba Năng Lực Kiểm Toán Quy Trình Đỉnh Cao Của Bài 04</h3>
+    <div class="grid-3">
+      <div class="trait-card">
+        <span class="trait-badge">PROTOCOL 1 &bull; DIVIDE &amp; CONQUER</span>
+        <h4 class="trait-title">Đánh Trúng Nút Phức Tạp Nhất Trước</h4>
+        <p class="trait-desc">Tận dụng tối đa thời gian lịch cho công đoạn phức tạp hoặc giàu cơ hội nhất; giữ các bước đơn giản làm bộ đệm khi vướng rào cản dữ liệu.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">PROTOCOL 2 &bull; HEURISTIC IMMERSION</span>
+        <h4 class="trait-title">Giải Mã Thao Tác Vô Thức &amp; 6 Chỉ Số</h4>
+        <p class="trait-desc">Thu thập sớm Process/Changeover/Queue/Takt Time, Uptime và WIP giúp xóa khoảng cách giữa niềm tin quản lý và thực tại hiện trường.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">PROTOCOL 3 &bull; HANDOFF RECONCILIATION</span>
+        <h4 class="trait-title">Đối Soát Chéo Output(N) &harr; Input(N+1)</h4>
+        <p class="trait-desc">Ghép cặp Khách hàng/Nhà cung cấp giữa hai bước nối tiếp nhau giúp tóm gọn mọi khoảng trống bàn giao, giao tiếp ngầm và sản xuất thừa.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: CORE FRAMEWORKS, INLINE SVG (SLIDE 4 STATION 7 + 6 METRICS + CHAINED VALIDATION), 6-METRIC TABLE & TOOL RECIPE -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; KIẾN TRÚC XÁC THỰC SIPOC LIỀN KỀ, TRẠM 7 &amp; 6 CHỈ SỐ ĐẶC TRƯNG</span>
+    <h2 class="section-heading">Mô Hình Xác Thực Bản Đồ Quy Trình (Slide 4) &amp; Cơ Chế Đối Soát Khớp Nối Hai Bước Liền Kề</h2>
+    <div class="section-subheading">Divide-and-Conquer Station 7 Node, 6 Essential Characterization Metrics &amp; Chained SIPOC Gap Detection</div>
+
+    <p>Trang trình chiếu số 4 của SSMI (<em>Process Mapping Validation</em>) minh họa trực tiếp chiến lược <strong>Chia để Trị</strong> ngay tại nút giao phức tạp <strong>Trạm 7</strong> (kết nối với <em>Service Routing Sheet</em> và <em>Đồng Hồ Cát COPIS/SIPOC</em> nổi bật vùng <strong>Outputs</strong>), kết hợp 6 chỉ số vận hành bắt buộc và cơ chế đối soát chéo giữa quy trình trước và quy trình kế tiếp:</p>
+
+    <!-- CUSTOM INLINE SVG: SLIDE 4 STATION 7 NODE + 6 METRICS + CHAINED SIPOC HANDOFF VALIDATION -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Cơ Chế Xác Thực Bản Đồ Quy Trình Bằng SIPOC: Nút Chia Để Trị (Trạm 7), 6 Chỉ Số &amp; Đối Soát Chéo Liền Kề (SSMI Slide 4)
+      </div>
+      <svg viewBox="0 0 980 465" width="100%" style="min-width:760px; display:block; margin:0 auto;" role="img" aria-label="Process Mapping Validation via Station 7 Divide and Conquer, 6 Metrics, and Chained SIPOC Handoff Pairing">
+        <defs>
+          <marker id="arrMint4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#6ee7b7"/>
+          </marker>
+          <marker id="arrGold4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+          </marker>
+          <marker id="arrRed4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171"/>
+          </marker>
+          <marker id="arrBlue4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+          </marker>
+        </defs>
+
+        <!-- TOP LEFT PANEL: SLIDE 4 STATION 7 DIVIDE & CONQUER NODE -->
+        <rect x="16" y="14" width="536" height="236" rx="10" fill="#022c22" stroke="#34d399" stroke-width="1.4"/>
+        <text x="284" y="36" fill="#fef08a" font-size="11.2" font-weight="800" text-anchor="middle">1. CHIA ĐỂ TRỊ TẠI NÚT PHỨC TẠP (TRẠM 7 &ndash; SLIDE 4 ROUTING)</text>
+
+        <!-- Incoming Flow Labels -->
+        <text x="48" y="218" fill="#fca5a5" font-size="9" font-weight="700">G từ 09</text>
+        <line x1="66" y1="202" x2="66" y2="152" stroke="#f87171" stroke-width="2" marker-end="url(#arrRed4)"/>
+        <text x="104" y="218" fill="#7dd3fc" font-size="9" font-weight="700">B từ 15</text>
+        <line x1="120" y1="202" x2="120" y2="152" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrBlue4)"/>
+        <text x="160" y="218" fill="#6ee7b7" font-size="9" font-weight="700">I-J từ 23 &bull; P từ 19</text>
+        <line x1="184" y1="202" x2="184" y2="152" stroke="#6ee7b7" stroke-width="2.2" marker-end="url(#arrMint4)"/>
+
+        <!-- Incoming Flow Chevron Blocks (B G I J P) and (K) -->
+        <polygon points="44,116 196,116 212,132 196,148 44,148" fill="#0369a1" stroke="#7dd3fc" stroke-width="1.4"/>
+        <text x="122" y="136" fill="#ffffff" font-size="10.5" font-weight="800" text-anchor="middle">B G I J P (Inputs)</text>
+
+        <polygon points="218,116 286,116 300,132 286,148 218,148" fill="#047857" stroke="#6ee7b7" stroke-width="1.4"/>
+        <text x="255" y="136" fill="#ffffff" font-size="10.5" font-weight="800" text-anchor="middle">K</text>
+
+        <!-- Station 7 Circle -->
+        <circle cx="334" cy="132" r="28" fill="#065f46" stroke="#fbbf24" stroke-width="2.6"/>
+        <text x="334" y="128" fill="#fef08a" font-size="14" font-weight="900" text-anchor="middle">7</text>
+        <text x="334" y="144" fill="#d1fae5" font-size="8.2" font-weight="700" text-anchor="middle">START HERE</text>
+
+        <!-- Outgoing Arrows matching Slide 4 -->
+        <!-- P to 21 -->
+        <polyline points="334,104 334,64 114,64" fill="none" stroke="#f87171" stroke-width="2" marker-end="url(#arrRed4)"/>
+        <text x="72" y="68" fill="#fca5a5" font-size="9.5" font-weight="800">P tới 21</text>
+
+        <!-- I to 2 -->
+        <line x1="316" y1="108" x2="286" y2="78" stroke="#f472b6" stroke-width="2.4" marker-end="url(#arrGold4)"/>
+        <text x="260" y="75" fill="#f9a8d4" font-size="9.5" font-weight="800">I tới 2</text>
+
+        <!-- G out -->
+        <line x1="354" y1="110" x2="394" y2="76" stroke="#f97316" stroke-width="2.4" marker-end="url(#arrGold4)"/>
+        <text x="418" y="75" fill="#fdba74" font-size="9.5" font-weight="800">G ra ngoài</text>
+
+        <!-- B to 13 & J to 08 -->
+        <polyline points="354,152 354,174 446,174" fill="none" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrBlue4)"/>
+        <text x="488" y="178" fill="#7dd3fc" font-size="9.5" font-weight="800">B tới 13</text>
+
+        <polyline points="344,158 344,198 446,198" fill="none" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrBlue4)"/>
+        <text x="488" y="202" fill="#7dd3fc" font-size="9.5" font-weight="800">J tới 08</text>
+
+        <!-- K to 05 -->
+        <line x1="322" y1="158" x2="306" y2="212" stroke="#6ee7b7" stroke-width="2" marker-end="url(#arrMint4)"/>
+        <text x="304" y="232" fill="#6ee7b7" font-size="9.5" font-weight="800" text-anchor="middle">K tới 05</text>
+
+        <!-- TOP RIGHT PANEL: 6 ESSENTIAL CHARACTERIZATION METRICS (SLIDE 4) -->
+        <rect x="566" y="14" width="398" height="236" rx="10" fill="#082f49" stroke="#fbbf24" stroke-width="1.4"/>
+        <text x="765" y="36" fill="#fef08a" font-size="11.2" font-weight="800" text-anchor="middle">2. SÁU CHỈ SỐ BẮT BUỘC THU THẬP SỚM (SLIDE 4)</text>
+
+        <rect x="584" y="50" width="174" height="52" rx="6" fill="#065f46" stroke="#6ee7b7" stroke-width="1.1"/>
+        <text x="671" y="70" fill="#fef08a" font-size="10" font-weight="800" text-anchor="middle">1. Process / Cycle Time</text>
+        <text x="671" y="88" fill="#d1fae5" font-size="8.6" text-anchor="middle">Thời gian xử lý / chu kỳ</text>
+
+        <rect x="772" y="50" width="174" height="52" rx="6" fill="#065f46" stroke="#6ee7b7" stroke-width="1.1"/>
+        <text x="859" y="70" fill="#fef08a" font-size="10" font-weight="800" text-anchor="middle">2. Changeover Time</text>
+        <text x="859" y="88" fill="#d1fae5" font-size="8.6" text-anchor="middle">Thời gian chuyển đổi mã</text>
+
+        <rect x="584" y="112" width="174" height="52" rx="6" fill="#065f46" stroke="#6ee7b7" stroke-width="1.1"/>
+        <text x="671" y="132" fill="#fef08a" font-size="10" font-weight="800" text-anchor="middle">3. Queue / Wait Time</text>
+        <text x="671" y="150" fill="#d1fae5" font-size="8.6" text-anchor="middle">Thời gian xếp hàng chờ</text>
+
+        <rect x="772" y="112" width="174" height="52" rx="6" fill="#065f46" stroke="#6ee7b7" stroke-width="1.1"/>
+        <text x="859" y="132" fill="#fef08a" font-size="10" font-weight="800" text-anchor="middle">4. Takt Time</text>
+        <text x="859" y="150" fill="#d1fae5" font-size="8.6" text-anchor="middle">Nhịp nhu cầu (Demand Rate)</text>
+
+        <rect x="584" y="174" width="174" height="52" rx="6" fill="#065f46" stroke="#6ee7b7" stroke-width="1.1"/>
+        <text x="671" y="194" fill="#fef08a" font-size="10" font-weight="800" text-anchor="middle">5. Uptime (%)</text>
+        <text x="671" y="212" fill="#d1fae5" font-size="8.6" text-anchor="middle">Độ sẵn sàng máy / hệ thống</text>
+
+        <rect x="772" y="174" width="174" height="52" rx="6" fill="#065f46" stroke="#6ee7b7" stroke-width="1.1"/>
+        <text x="859" y="194" fill="#fef08a" font-size="10" font-weight="800" text-anchor="middle">6. Complexity / WIP</text>
+        <text x="859" y="212" fill="#d1fae5" font-size="8.6" text-anchor="middle">Độ phức tạp &amp; lượng tồn dở</text>
+
+        <!-- BOTTOM PANEL: CHAINED SIPOC CROSS-VALIDATION (PROCESS N vs PROCESS N+1) -->
+        <rect x="16" y="264" width="948" height="188" rx="10" fill="#022c22" stroke="#6ee7b7" stroke-width="1.4"/>
+        <text x="490" y="286" fill="#6ee7b7" font-size="11.4" font-weight="800" text-anchor="middle">3. CƠ CHẾ ĐỐI SOÁT CHÉO CHUỖI SIPOC LIỀN KỀ: PHÁT HIỆN KHOẢNG TRỐNG &amp; ĐỘ VÊNH THÔNG TIN</text>
+
+        <!-- Process N Box -->
+        <rect x="34" y="302" width="356" height="92" rx="8" fill="#064e3b" stroke="#34d399" stroke-width="1.4"/>
+        <text x="212" y="322" fill="#fef08a" font-size="10.5" font-weight="900" text-anchor="middle">QUY TRÌNH TRƯỚC (PROCESS N)</text>
+        <rect x="46" y="332" width="58" height="48" rx="5" fill="#022c22" stroke="#34d399" stroke-width="1"/>
+        <text x="75" y="360" fill="#a7f3d0" font-size="10" font-weight="800" text-anchor="middle">S(N)</text>
+        <rect x="112" y="332" width="58" height="48" rx="5" fill="#022c22" stroke="#34d399" stroke-width="1"/>
+        <text x="141" y="360" fill="#a7f3d0" font-size="10" font-weight="800" text-anchor="middle">I(N)</text>
+        <rect x="178" y="332" width="60" height="48" rx="5" fill="#047857" stroke="#fbbf24" stroke-width="1.4"/>
+        <text x="208" y="360" fill="#ffffff" font-size="10" font-weight="900" text-anchor="middle">P(N)</text>
+        <rect x="246" y="332" width="64" height="48" rx="5" fill="#92400e" stroke="#fbbf24" stroke-width="1.8"/>
+        <text x="278" y="354" fill="#fef08a" font-size="10" font-weight="900" text-anchor="middle">O(N)</text>
+        <text x="278" y="370" fill="#ffffff" font-size="8" text-anchor="middle">Đầu ra N</text>
+        <rect x="318" y="332" width="62" height="48" rx="5" fill="#082f49" stroke="#38bdf8" stroke-width="1.8"/>
+        <text x="349" y="354" fill="#7dd3fc" font-size="10" font-weight="900" text-anchor="middle">C(N)</text>
+        <text x="349" y="370" fill="#e0f2fe" font-size="8" text-anchor="middle">Khách N</text>
+
+        <!-- Cross-Validation Check Center Badge -->
+        <rect x="410" y="302" width="160" height="92" rx="8" fill="#450a0a" stroke="#f87171" stroke-width="1.8"/>
+        <text x="490" y="324" fill="#fef08a" font-size="10.2" font-weight="900" text-anchor="middle">CỔNG ĐỐI SOÁT CHÉO</text>
+        <text x="490" y="346" fill="#ffffff" font-size="9.8" font-weight="800" text-anchor="middle">O(N) &harr; I(N+1)</text>
+        <text x="490" y="366" fill="#7dd3fc" font-size="9.8" font-weight="800" text-anchor="middle">C(N) &harr; S(N+1)</text>
+        <text x="490" y="384" fill="#fecaca" font-size="8.4" font-weight="700" text-anchor="middle">Lệch = Khoảng trống / Rò rỉ!</text>
+
+        <line x1="390" y1="348" x2="408" y2="348" stroke="#fbbf24" stroke-width="2.2" marker-end="url(#arrGold4)"/>
+        <line x1="570" y1="348" x2="588" y2="348" stroke="#fbbf24" stroke-width="2.2" marker-end="url(#arrGold4)"/>
+
+        <!-- Process N+1 Box -->
+        <rect x="590" y="302" width="356" height="92" rx="8" fill="#064e3b" stroke="#34d399" stroke-width="1.4"/>
+        <text x="768" y="322" fill="#fef08a" font-size="10.5" font-weight="900" text-anchor="middle">QUY TRÌNH KẾ TIẾP (PROCESS N+1)</text>
+        <rect x="602" y="332" width="64" height="48" rx="5" fill="#082f49" stroke="#38bdf8" stroke-width="1.8"/>
+        <text x="634" y="354" fill="#7dd3fc" font-size="10" font-weight="900" text-anchor="middle">S(N+1)</text>
+        <text x="634" y="370" fill="#e0f2fe" font-size="8" text-anchor="middle">NCC N+1</text>
+        <rect x="674" y="332" width="64" height="48" rx="5" fill="#92400e" stroke="#fbbf24" stroke-width="1.8"/>
+        <text x="706" y="354" fill="#fef08a" font-size="10" font-weight="900" text-anchor="middle">I(N+1)</text>
+        <text x="706" y="370" fill="#ffffff" font-size="8" text-anchor="middle">Đầu vào N+1</text>
+        <rect x="746" y="332" width="62" height="48" rx="5" fill="#047857" stroke="#fbbf24" stroke-width="1.4"/>
+        <text x="777" y="360" fill="#ffffff" font-size="10" font-weight="900" text-anchor="middle">P(N+1)</text>
+        <rect x="816" y="332" width="58" height="48" rx="5" fill="#022c22" stroke="#34d399" stroke-width="1"/>
+        <text x="845" y="360" fill="#a7f3d0" font-size="10" font-weight="800" text-anchor="middle">O(N+1)</text>
+        <rect x="882" y="332" width="54" height="48" rx="5" fill="#022c22" stroke="#34d399" stroke-width="1"/>
+        <text x="909" y="360" fill="#a7f3d0" font-size="10" font-weight="800" text-anchor="middle">C(N+1)</text>
+
+        <!-- Footer Legend Note -->
+        <text x="490" y="422" fill="#d1fae5" font-size="9.6" font-weight="700" text-anchor="middle">Thu thập đủ 3 kênh: Yếu tố vật lý &bull; Dữ liệu máy tính / IT &bull; Giao tiếp không chính thức (điện thoại, ghi chú tay, email ngầm)</text>
+        <text x="490" y="440" fill="#fef08a" font-size="9.4" font-weight="700" text-anchor="middle">Quy tắc Đa Khách Hàng: 1 biểu mẫu cần 3 chữ ký phê duyệt = 3 Khách hàng nội bộ độc lập cho cùng 1 Đầu ra!</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng Tiêu Chuẩn Thu Thập 6 Chỉ Số Đặc Trưng Quy Trình Ngay Khi Xác Thực SIPOC</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Chỉ Số (Slide 4)</th>
+            <th>Bản Chất &amp; Đơn Vị Chuẩn</th>
+            <th>Cách Đo Thực Địa (Gemba Capture)</th>
+            <th>Tín Hiệu Chẩn Đoán Nút Thắt &amp; P&amp;L</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. Process / Cycle Time</strong><br><em>Thời gian quy trình / chu kỳ</em></td>
+            <td>Thời lượng thực hiện hoàn chỉnh 1 đơn vị sản phẩm/hồ sơ (giây/phút).</td>
+            <td>Bấm giờ thực tế qua nhiều lượt tại trạm, tránh lấy số định mức trên giấy.</td>
+            <td>So sánh trực tiếp với <strong>Takt Time</strong> để nhận diện ngay trạm cổ chai (bottleneck).</td>
+          </tr>
+          <tr>
+            <td><strong>2. Changeover Time</strong><br><em>Thời gian chuyển đổi</em></td>
+            <td>Thời gian từ sản phẩm tốt cuối lô cũ đến sản phẩm tốt đầu lô mới (phút/giờ).</td>
+            <td>Đo toàn bộ quá trình tháo lắp, vệ sinh, hiệu chỉnh và chạy thử đạt chuẩn.</td>
+            <td>Changeover dài ép xưởng chạy lô lớn, đẩy tồn kho WIP và chi phí lưu kho tăng vọt.</td>
+          </tr>
+          <tr>
+            <td><strong>3. Queue / Wait Time</strong><br><em>Thời gian chờ đợi</em></td>
+            <td>Thời gian vật phẩm/hồ sơ nằm chờ trước khi được công đoạn kế tiếp xử lý.</td>
+            <td>Ghi dấu thời gian (timestamp) lúc đến trạm trừ lúc bắt đầu thao tác thực.</td>
+            <td>Thường chiếm 70%&ndash;95% tổng Lead Time; mỏ vàng số 1 để giải phóng tốc độ giao hàng.</td>
+          </tr>
+          <tr>
+            <td><strong>4. Takt Time</strong><br><em>Nhịp nhu cầu khách hàng</em></td>
+            <td>Thời gian sản xuất khả dụng chia cho nhu cầu khách hàng (<em>Demand Rate</em>).</td>
+            <td>Tính từ kế hoạch đơn hàng thực của khách và thời gian chạy ca ròng.</td>
+            <td>Chuẩn nhịp tuyệt đối: nếu Cycle Time &gt; Takt Time, chắc chắn phát sinh tăng ca hoặc trễ hẹn.</td>
+          </tr>
+          <tr>
+            <td><strong>5. Uptime (%)</strong><br><em>Thời gian sẵn sàng</em></td>
+            <td>Tỷ lệ phần trăm thời gian máy móc/hệ thống IT sẵn sàng chạy so với kế hoạch.</td>
+            <td>Trích nhật ký dừng máy, lỗi phần mềm, sự cố nguồn điện trong 30&ndash;90 ngày.</td>
+            <td>Uptime thấp buộc phải duy trì tồn kho đệm lớn và làm đứt gãy nhịp giao hàng đúng hẹn.</td>
+          </tr>
+          <tr>
+            <td><strong>6. Complexity / WIP</strong><br><em>Độ phức tạp &amp; tồn dở</em></td>
+            <td>Số lượng đối tượng, chủng loại mã hàng hoặc hồ sơ đang nằm trong quy trình.</td>
+            <td>Đếm trực tiếp số lô hàng/hồ sơ nằm giữa các trạm (Work-In-Process) tại hiện trường.</td>
+            <td>Theo định luật dòng chảy, WIP càng phình to thì Lead Time và vốn lưu động bị giam càng lớn.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- PRACTICAL EXCEL HANDOFF VALIDATOR RECIPE -->
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Công Thức Tự Động Đối Soát Chuỗi SIPOC &amp; Phát Hiện Khoảng Trống Trên Excel (Chained SIPOC Auditor)</div>
+      <p><strong>1. Bảng Danh Mục Đầu Ra &ndash; Đầu Vào Liền Kề:</strong> Lập Sheet <code>SIPOC_Handoffs</code> gồm cột <code>Process_ID</code>, <code>Item_Name</code>, <code>Channel_Type</code> (<code>Physical</code> / <code>IT_System</code> / <code>Informal_Comm</code>), <code>Role</code> (<code>Output</code> hoặc <code>Input</code>) và <code>Partner_Process</code>.</p>
+      <p><strong>2. Chạy Hàm Tự Động Bắt Lệch Giao Diện:</strong> Để kiểm tra xem mỗi Đầu ra <code>B2</code> của Trạm N có thực sự được khai báo là Đầu vào ở Trạm N+1 hay không (bắt báo cáo thừa / sản xuất thừa), dùng công thức: <code>=IF(COUNTIFS($A$2:$A$200, E2, $D$2:$D$200, "Input", $B$2:$B$200, B2)&gt;0, "MATCH", "GAP_UNUSED_OUTPUT")</code>. Tương tự kiểm ngược từng Đầu vào của Trạm N+1 để tóm gọn <code>GAP_SHADOW_INPUT</code> (đầu vào cần thiết nhưng Trạm trước không chính thức bàn giao).</p>
+      <p><strong>3. Ghép Cột 6 Chỉ Số Chuẩn Slide 4:</strong> Tạo bảng hồ sơ trạm chứa đủ 6 cột <code>Cycle_Time</code>, <code>Changeover</code>, <code>Queue_Time</code>, <code>Takt_Time</code>, <code>Uptime</code>, <code>WIP_Count</code> ngay bên cạnh <code>Service Routing Sheet</code> để làm nguồn dữ liệu sạch cho Value Stream Mapping và phân tích nút thắt.</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; TÌNH HUỐNG THỰC CHIẾN &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Phá Vỡ Nút Thắt Duyệt Hồ Sơ 3 Chữ Ký Nhờ Chia Để Trị &amp; Đối Soát Chuỗi SIPOC</h2>
+    <div class="section-subheading">Làm thế nào đối soát Output(N) với Input(N+1) bóc trần thao tác vô thức và cắt giảm 58% thời gian chờ?</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Quy trình phê duyệt đơn mua thiết bị vốn mất 9 ngày vì 3 chữ ký khách hàng nội bộ và 2 đầu vào ngầm</h4>
+      <p><strong>Bối cảnh &amp; Khủng hoảng:</strong> Một tập đoàn sản xuất mất trung bình 9 ngày làm việc chỉ để phê duyệt một yêu cầu mua thiết bị thay thế, khiến dây chuyền nhiều lần phải chịu chi phí thuê ngoài hoặc dừng máy chờ phụ tùng. Nhóm cải tiến cũ tốn 3 tuần lập bản đồ tuần tự từ Bước 1 (điền đơn), đến tuần thứ 4 mới đụng nút phức tạp nhất ở giữa (Bước 5 &ndash; Thẩm định Kỹ thuật &amp; Tài chính) và bị kẹt cứng vì thiếu dữ liệu ERP.</p>
+      <p><strong>Đột phá từ Chiến Lược Chia Để Trị &amp; Xác Thực Chuỗi SIPOC:</strong> Master Black Belt tái cấu trúc dự án theo đúng phương pháp của Alan Leduc: áp dụng <strong>Chia để Trị</strong> đánh thẳng vào nút phức tạp nhất ở giữa ngay tuần 1, đo đầy đủ <strong>6 chỉ số</strong> (phát hiện <em>Process Time</em> chỉ 25 phút nhưng <em>Queue Time</em> lên tới 42 giờ và <em>WIP</em> tồn đọng 85 hồ sơ). Khi áp dụng <strong>Đối soát Chuỗi SIPOC</strong> từ Bước 4 sang Bước 5 và Bước 6, đội phát hiện 3 sự thật chấn động: (1) Biểu mẫu trình duyệt cần <strong>3 chữ ký khác nhau</strong> (Kỹ thuật, Kế toán, Giám đốc Khối) &mdash; tức 3 khách hàng nội bộ có tiêu chí kiểm tra khác nhau nhưng chỉ dùng 1 bản giấy luân chuyển tuần tự; (2) Bước 5 cần <strong>2 thông số tồn kho và lịch sử hỏng máy</strong> không có trong Đầu ra chính thức của Bước 4 nên nhân viên phải gọi điện và nhắn tin không chính thức (<em>informal comms</em>) mất 2 ngày chờ hồi âm; (3) Bước 4 đang tốn 40 phút mỗi bộ hồ sơ để lập một bảng phụ lục mà không có khách hàng nào ở Bước 5 sử dụng. Khi tích hợp 2 dữ liệu tồn kho vào biểu mẫu điện tử duyệt song song 3 chữ ký và xóa phụ lục thừa, thời gian duyệt giảm từ 9 ngày xuống <strong>3,8 ngày (giảm 58%)</strong>, cắt giảm chi phí mua gấp và dừng máy đạt <strong>164.000 USD Hard Savings/năm</strong>.</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Vẽ Tuyến Tính Bước 1 &amp; Tin Lời Kể Phòng Họp</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Luôn vẽ tuần tự từ Bước 1 đến cuối nên cạn sạch thời gian dự án trước khi kịp xử lý nút phức tạp nhất ở giữa.</li>
+          <li>Chỉ phỏng vấn quản lý trong phòng họp mà bỏ qua các thao tác vô thức và giao tiếp không chính thức ngoài hiện trường.</li>
+          <li>Lập SIPOC đơn lẻ cho 1 trạm mà không đối soát chéo Đầu ra(N) với Đầu vào(N+1), để lọt khoảng trống bàn giao và báo cáo thừa.</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Chia Để Trị &amp; Đối Soát Chuỗi SIPOC (SSMI Standard)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Đánh thẳng vào công đoạn phức tạp nhất hoặc cơ hội lớn nhất trước; giữ bước dễ làm vùng đệm tiến độ khi vướng rào cản.</li>
+          <li>Thu thập sớm đủ <strong>6 chỉ số</strong> (Cycle, Changeover, Queue, Takt, Uptime, Complexity/WIP) và đủ 3 kênh vật lý &ndash; CNTT &ndash; giao tiếp ngầm.</li>
+          <li>Đối chiếu cặp <strong>O(N) &harr; I(N+1)</strong> và <strong>C(N) &harr; S(N+1)</strong> xuyên suốt chuỗi để xác thực bản đồ và tóm gọn mọi độ vênh thông tin.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định chiến lược Chia để Trị, 6 chỉ số vận hành, quy tắc đa khách hàng nội bộ, đối soát chuỗi SIPOC và bài toán P&amp;L</div>
+
+    <!-- CÂU 1 (Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Chiến Lược Chia Để Trị (Divide &amp; Conquer) Khi Lập Bản Đồ</span>
+      <div class="quiz-question">Câu 1: Theo Alan Leduc, chiến lược &ldquo;Chia để Trị&rdquo; (Divide and Conquer) khuyến nghị đội cải tiến nên chọn điểm khởi đầu ở đâu trong phạm vi dự án và lợi ích quản trị thời gian cốt lõi của cách làm này là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-si04-1', 'Trap: Enforcing rigid Step-1 sequential mapping violates Divide and Conquer. Starting with easy early steps burns calendar time before uncovering complex bottlenecks.', 'Bẫy cứng nhắc tuần tự: Bắt buộc đi từ Bước 1 sẽ ngốn thời gian vào các khâu đơn giản đầu chuỗi, khiến đội bị dồn ép tiến độ khi đụng phải công đoạn khó nhất ở cuối lịch trình.')">A. Luôn bắt buộc khởi đầu từ Bước 1 đơn giản nhất để nhanh chóng có kết quả báo cáo sớm rồi mới lần lượt tiến dần sang các khâu khó hơn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-si04-1', 'Trap: Restricting the starting point strictly to the final shipping step ignores Alan Leduc guidance that you may start anywhere, prioritizing middle, highest-opportunity, or most complex processes.', 'Bẫy đóng khung điểm bắt đầu: Không bắt buộc chỉ xuất phát từ khâu giao hàng cuối; Alan Leduc nhấn mạnh có thể bắt đầu ở giữa, điểm cơ hội lớn nhất hoặc phức tạp nhất.')">B. Chỉ được phép khởi đầu tại khâu xuất xưởng cuối cùng và đi ngược từng bước cố định để đảm bảo tuyệt đối không bỏ sót dữ liệu đơn hàng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-si04-1', 'Trap: Treating Divide and Conquer as splitting the project across uncoordinated teams without a shared boundary breaks end-to-end validation.', 'Bẫy hiểu sai bản chất Chia để Trị: Mục tiêu chiến lược này là ưu tiên thời gian lịch cho các công đoạn khó/cơ hội lớn nhất và để dành bước dễ lúc gặp rào cản, không phải xóa ranh giới chung.')">C. Giao mỗi phòng ban tự chọn một bước bất kỳ ngoài phạm vi dự án để lập bản đồ song song mà không cần xác định ranh giới dự án ban đầu</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-si04-1', 'Correct! Divide and Conquer starts in the middle, at the biggest opportunity, or at the most complex step, buying more calendar time for difficult elements while saving easier steps for when roadblocks arise.', 'Chính xác! Có thể bắt đầu ở giữa, ở quy trình giàu cơ hội nhất hoặc phức tạp nhất để có thêm nhiều thời gian theo lịch xử lý nút khó nhất, còn các bước dễ để dành xử lý khi gặp trở ngại.')">D. Bắt đầu ở giữa, công đoạn cơ hội lớn nhất hoặc phức tạp nhất nhằm có thêm thời gian lịch cho nút khó và dành bước dễ khi gặp rào cản</button>
+      </div>
+      <div id="fb-si04-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Bộ 6 Chỉ Số Đặc Trưng Quy Trình (Slide 4) &amp; Bản Chất Heuristic</span>
+      <div class="quiz-question">Câu 2: Danh sách đầy đủ 6 nhóm thông tin đặc trưng mà Alan Leduc khuyến nghị thu thập sớm ngay trong quá trình mô tả và xác thực bản đồ quy trình (SSMI Slide 4) là bộ nào dưới đây?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-si04-2', 'Correct! Slide 4 explicitly lists: Process/Cycle Time, Changeover Time, Queue/Waiting Time, Takt Time (demand rate), Uptime, and Complexity (work-in-process / items in process).', 'Chính xác! Slide 4 liệt kê trọn bộ 6 chỉ số vận hành cốt lõi: Thời gian quy trình/chu kỳ, Thời gian chuyển đổi, Thời gian chờ đợi, Nhịp Takt Time, Thời gian sẵn sàng (Uptime) và Độ phức tạp/WIP.')">A. Process/Cycle Time, Changeover Time, Queue/Waiting Time, Takt Time (nhịp nhu cầu), Uptime và Complexity (lượng tồn dở WIP)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-si04-2', 'Trap: Substituting corporate financial accounting ratios (EBITDA, ROE, depreciation) for the 6 operational flow metrics specified on Slide 4.', 'Bẫy nhầm sang chỉ số tài chính vĩ mô: Doanh thu, khấu hao hay tỷ suất nợ thuộc báo cáo kế toán công ty, không phải 6 thông số đặc trưng dòng chảy quy trình được thu thập tại hiện trường trên Slide 4.')">B. Doanh thu quý, Chi phí khấu hao tài sản cố định, Hệ số nợ vay, Tỷ suất lợi nhuận ròng, Số lượng nhân sự và Định mức thưởng tháng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-si04-2', 'Trap: Confusing downstream statistical test outputs (p-value, R-squared, F-statistic) from Analyze with early flow characterization metrics in Define/Measure.', 'Bẫy nhầm sang đầu ra kiểm định thống kê pha Analyze: p-value, R-squared hay ANOVA chỉ phát sinh sau khi phân tích dữ liệu, còn bước xác thực bản đồ cần thu thập 6 chỉ số vận hành dòng chảy.')">C. Giá trị p-value, Hệ số tương quan R-squared, Chỉ số Cpk, Biến thiên Gage R&amp;R, Số bậc tự do ANOVA và Ngưỡng kiểm soát 3-Sigma</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-si04-2', 'Trap: Missing Changeover Time, Takt Time, and Uptime while mixing in HR satisfaction and marketing scores unrelated to process flow mechanics.', 'Bẫy bỏ sót chỉ số dòng chảy: Thiếu hoàn toàn Changeover Time, Takt Time và Uptime trong khi trộn vào điểm hài lòng nhân sự và ngân sách tiếp thị không giúp chẩn đoán nút thắt công đoạn.')">D. Thời gian chu kỳ, Mức độ hài lòng nhân viên, Ngân sách tiếp thị, Số khiếu nại bảo hành, Diện tích mặt bằng và Tỷ lệ nghỉ việc năm</button>
+      </div>
+      <div id="fb-si04-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Quy Tắc Đa Khách Hàng Nội Bộ &amp; 3 Kênh Dòng Chảy Đầu Vào / Đầu Ra</span>
+      <div class="quiz-question">Câu 3: Trong một quy trình phê duyệt thanh toán nội bộ, Trạm 3 xuất ra 1 bộ hồ sơ đề nghị thanh toán (1 Đầu ra duy nhất) cần đi qua đúng 3 người ký duyệt độc lập (Trưởng bộ phận, Kế toán trưởng và Giám đốc Tài chính), đồng thời sử dụng 2 bản cứng, 1 bản ghi ERP và 1 tin nhắn xác nhận qua điện thoại. Theo Alan Leduc, số lượng Khách hàng cho đầu ra này là bao nhiêu và kênh nào cần đưa vào SIPOC?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-si04-3', 'Trap: Counting only 1 customer because it is a single form, and excluding informal phone messages that often hide critical undocumented handoffs.', 'Bẫy đếm gộp 3 người ký thành 1 khách hàng và bỏ qua kênh ngầm: Alan Leduc nêu đích danh 1 biểu mẫu có 3 người ký thì mỗi người ký là 1 khách hàng riêng, và giao tiếp không chính thức bắt buộc phải ghi nhận.')">A. Chỉ tính 1 Khách hàng duy nhất đại diện cho phòng Tài chính và chỉ ghi nhận bản cứng cùng bản ghi ERP, loại bỏ tin nhắn điện thoại</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-si04-3', 'Correct! Alan Leduc explicit example: if a form requires 3 different signatories, each signatory is a separate customer (3 internal customers) for that single output, and ALL physical, computer, and informal elements must be captured.', 'Chính xác! Đúng ví dụ kinh điển của Alan Leduc: 1 biểu mẫu có 3 người ký thì có đúng 3 khách hàng nội bộ cho đầu ra đó, và phải ghi đủ cả 3 kênh: vật lý (bản cứng), máy tính (ERP) và giao tiếp không chính thức (tin nhắn).')">B. Có đúng 3 Khách hàng nội bộ độc lập tương ứng 3 người ký duyệt, và bắt buộc ghi đủ cả bản cứng, bản ghi ERP lẫn tin nhắn không chính thức</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-si04-3', 'Trap: Counting only external paying clients as Customers ignores internal customers who represent the majority of SIPOC handoffs inside an organization.', 'Bẫy bỏ qua khách hàng nội bộ: Phần lớn khách hàng trong các quy trình nội bộ là khách hàng nội bộ; gạt 3 người ký ra khỏi cột C sẽ làm mất toàn bộ điểm kiểm soát phê duyệt.')">C. Không tính ai trong 3 người ký là Khách hàng vì họ đều là nhân sự nội bộ công ty; chỉ khi hồ sơ chuyển ra ngân hàng mới phát sinh Khách hàng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-si04-3', 'Trap: Treating only the final executive signatory as the customer hides approval rework and waiting delays caused by the first two internal signatories.', 'Bẫy chỉ tính người ký cuối cùng: Nếu bỏ qua Trưởng bộ phận và Kế toán trưởng, nhóm sẽ không thấy lý do hồ sơ bị trả lại sửa chữa trước khi lên được bàn Giám đốc Tài chính.')">D. Chỉ tính duy nhất Giám đốc Tài chính là Khách hàng vì đây là chữ ký cuối cùng, còn hai người ký trước chỉ được xem là Nhà cung cấp</button>
+      </div>
+      <div id="fb-si04-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Kiểm Toán Đối Soát Chuỗi SIPOC Liền Kề (Process 7 &harr; Process 8)</span>
+      <div class="quiz-question">Câu 4: Khi thực hiện đối soát chuỗi SIPOC giữa Quy trình 7 (liền trước) và Quy trình 8 (liền sau), nhóm ghi nhận: Quy trình 7 báo cáo xuất ra 6 Đầu ra sang Quy trình 8; Quy trình 8 báo cáo cần 7 Đầu vào từ Quy trình 7. Khi ghép từng cặp tên mục, chỉ có đúng 5 mục khớp nhau hoàn toàn. Kết quả đối soát vạch trần chính xác bao nhiêu hạng mục bất thường và bản chất của chúng là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-si04-4', 'Trap: Subtracting totals (7 - 6 = 1) instead of set-matching individual items. Total-count comparison hides BOTH 1 unused output from P7 AND 2 undocumented shadow inputs required by P8.', 'Bẫy trừ tổng số lượng (7 - 6 = 1): So sánh tổng số sẽ che giấu sự thật rằng có tới 3 độ vênh độc lập gồm 1 đầu ra thừa từ Quy trình 7 và 2 đầu vào thiếu nguồn chính thức ở Quy trình 8.')">A. Chỉ phát hiện đúng 1 độ vênh duy nhất (chênh lệch 7 trừ 6) nên quy trình bàn giao giữa hai trạm được đánh giá đã khớp chuẩn gần như hoàn toàn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-si04-4', 'Trap: Reversing which side has the extra unused items (2 unused outputs and 1 missing input) misdirects the team to audit the wrong station.', 'Bẫy đảo ngược hai vế sai lệch: Quy trình 7 xuất 6 mà khớp 5 nên có 1 đầu ra không ai dùng; Quy trình 8 cần 7 mà khớp 5 nên đang thiếu tới 2 đầu vào chính thức, không phải ngược lại.')">B. Phát hiện tổng cộng 3 độ vênh gồm 2 đầu ra thừa từ Quy trình 7 không ai dùng và 1 đầu vào ngầm ở Quy trình 8 chưa được bàn giao chính thức</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-si04-4', 'Correct! P7 outputs = 6 (5 matched -> 1 unused/overproduced output). P8 inputs = 7 (5 matched -> 2 shadow/missing inputs not formally output by P7). Total = 3 concrete flow discrepancies uncovered by Chained SIPOC.', 'Chính xác! Quy trình 7 có 6 - 5 = 1 đầu ra thừa không ai dùng (lãng phí sản xuất thừa); Quy trình 8 có 7 - 5 = 2 đầu vào thiếu nguồn chính thức (phải lấy qua kênh ngầm). Tổng cộng bắt gọn 3 độ vênh bàn giao.')">C. Phát hiện tổng cộng 3 độ vênh gồm 1 đầu ra thừa từ Quy trình 7 không ai sử dụng và 2 đầu vào ở Quy trình 8 không có nguồn bàn giao chính thức</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-si04-4', 'Trap: Counting matched items (5) as discrepancies or summing all 13 items (6 + 7) without subtracting the 5 paired matches.', 'Bẫy cộng sai số mục khớp: 5 mục là các hạng mục đã khớp đúng giữa hai bước, không phải sai lệch; chỉ những mục không tìm thấy cặp tương ứng ở trạm liền kề mới là khoảng trống quy trình.')">D. Phát hiện tổng cộng 5 độ vênh bàn giao cần điều tra khẩn cấp dựa trên số lượng cặp mục trùng tên xuất hiện đồng thời trên cả hai bảng SIPOC</button>
+      </div>
+      <div id="fb-si04-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Định Lượng Takt Time &amp; Hard Savings Từ Cắt Giảm Changeover &amp; Đầu Ra Thừa</span>
+      <div class="quiz-question">Câu 5: Một xưởng vận hành 450 phút khả dụng/ca để đáp ứng nhu cầu khách hàng 90 đơn vị/ca. Nhờ đối soát chuỗi SIPOC và thu thập 6 chỉ số Slide 4, đội loại bỏ một báo cáo nội bộ thừa và rút ngắn thời gian chuyển đổi (Changeover) giúp tiết kiệm trực tiếp 3 giờ tăng ca thuê ngoài mỗi ngày (đơn giá 50 USD/giờ, làm việc 22 ngày/tháng). Takt Time chuẩn của xưởng và mức Hard Savings quy đổi năm là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-si04-5', 'Correct! Takt Time = 450 min / 90 units = 5.0 min/unit. Daily savings = 3 hr x 50 = 150 USD. Monthly = 150 x 22 = 3,300 USD. Annual Hard Savings = 3,300 x 12 = 39,600 USD/year.', 'Chính xác! Takt Time = 450 phút / 90 đơn vị = 5,0 phút/đơn vị. Tiết kiệm tăng ca = 3 giờ x 50 USD x 22 ngày/tháng = 3.300 USD/tháng, quy đổi 12 tháng đạt đúng 39.600 USD/năm Hard Savings.')">A. Takt Time đạt đúng 5,0 phút mỗi đơn vị và mức tiết kiệm cứng quy đổi năm từ cắt giảm giờ tăng ca thuê ngoài đạt 39.600 USD/năm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-si04-5', 'Trap: Inverting the Takt Time ratio (90 / 450 = 0.2 units/min) and reporting monthly savings (3,300 USD) instead of annualized savings.', 'Bẫy chia ngược Takt Time và quên quy đổi năm: 90/450 = 0,2 đơn vị/phút là tốc độ dòng chảy chứ không phải Takt Time (phút/đơn vị), còn 3.300 USD mới là tiết kiệm của 1 tháng.')">B. Takt Time đạt đúng 0,2 phút mỗi đơn vị và mức tiết kiệm cứng quy đổi năm từ cắt giảm giờ tăng ca thuê ngoài đạt 3.300 USD/năm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-si04-5', 'Trap: Using 30 calendar days instead of 22 actual working days/month (3 x 50 x 30 x 12 = 54,000 USD), inflating CFO-audited Hard Savings by 36%.', 'Bẫy nhân sai số ngày làm việc: Dùng 30 ngày lịch thay vì 22 ngày làm việc thực tế mỗi tháng đã thổi phồng Hard Savings lên 54.000 USD và sẽ bị CFO bác bỏ ngay khi kiểm toán.')">C. Takt Time đạt đúng 5,0 phút mỗi đơn vị và mức tiết kiệm cứng quy đổi năm tính trên 30 ngày lịch mỗi tháng đạt tới 54.000 USD/năm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-si04-5', 'Trap: Forgetting the 3 hours saved per day (computing 1 hr x 50 x 22 x 12 = 13,200 USD), understating verified annual savings by two-thirds.', 'Bẫy quên nhân 3 giờ tiết kiệm mỗi ngày: Tính 50 x 22 x 12 = 13.200 USD đã bỏ mất hai phần ba số giờ tăng ca cắt giảm được thực tế (3 giờ/ngày chứ không phải 1 giờ/ngày).')">D. Takt Time đạt đúng 5,0 phút mỗi đơn vị và mức tiết kiệm cứng quy đổi năm từ cắt giảm chi phí tăng ca thuê ngoài chỉ đạt 13.200 USD/năm</button>
+      </div>
+      <div id="fb-si04-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Hóa Giải Thiên Kiến &ldquo;Tôi Làm 15 Năm Rồi, Cứ Ngồi Phòng Họp Tôi Kể Cho!&rdquo;</span>
+      <div class="quiz-question">Câu 6: Quản đốc phân xưởng với 15 năm kinh nghiệm từ chối cho đội Black Belt xuống đứng cạnh chuyền đo 6 chỉ số vận hành và phỏng vấn công nhân, khẳng định ông thuộc lòng mọi chi tiết nên chỉ cần ngồi phòng họp nghe ông đọc lại để vẽ SIPOC là đủ chính xác. Master Black Belt dùng lập luận nào của Alan Leduc để thuyết phục ông?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-si04-6', 'Trap: Surrendering Gemba observation to management authority guarantees the map captures only what management thinks happens, missing unconscious operator steps.', 'Bẫy nhượng bộ thẩm quyền: Ngồi phòng họp nghe kể sẽ chỉ thu được thứ quản lý nghĩ đang diễn ra, bỏ lọt toàn bộ thao tác vô thức và sai lệch hiện trường mà Alan Leduc đặc biệt cảnh báo.')">A. Tôn trọng thâm niên 15 năm của Quản đốc bằng cách lập trọn bộ bản đồ SIPOC từ buổi phỏng vấn phòng họp và bỏ qua khâu bấm giờ đo đạc trực tiếp ngoài hiện trường</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-si04-6', 'Correct! Alan Leduc teaches that even those most familiar with a process cannot retain or communicate all details because many actions are unconscious, and management perception often differs from reality; direct heuristic collection builds Black Belt expertise and team buy-in.', 'Chính xác! Alan Leduc nhấn mạnh ngay cả người am hiểu quy trình nhất cũng không thể truyền đạt hết mọi chi tiết vì nhiều thao tác diễn ra vô thức, và luôn có khoảng cách giữa điều quản lý nghĩ với thực tế; đi hiện trường giúp cả hai cùng thấy rõ cơ hội cải tiến.')">B. Giải thích rằng ngay cả người thạo việc nhất cũng làm nhiều bước vô thức và luôn có độ vênh giữa quản lý nghĩ với thực tế, nên cần cùng ông xuống chuyền kiểm chứng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-si04-6', 'Trap: Secretly spying on the shop floor without involving the Supervisor destroys psychological safety and guarantees active resistance during the Improve and Control phases.', 'Bẫy đối đầu ngầm với chủ quy trình: Tự ý xuống xưởng ghi chép sau lưng Quản đốc sẽ phá hủy lòng tin, khiến đội vận hành giấu dữ liệu và cản trở quyết liệt khi bước vào pha Improve và Control.')">C. Chấm dứt làm việc với Quản đốc rồi bí mật cử nhóm dự án xuống quay lén thao tác công nhân vào ca đêm nhằm thu thập bằng chứng báo cáo lên Ban Giám đốc</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-si04-6', 'Trap: Relying solely on historical ERP log averages misses informal communications, physical queue pileups, and unconscious manual workarounds never typed into the software.', 'Bẫy ỷ lại hoàn toàn vào dữ liệu phần mềm: Dữ liệu lịch sử ERP không bao giờ ghi lại các thao tác sửa tay vô thức, cuộc gọi ngầm hay cảnh hàng chờ thực tế ngoài mặt bằng xưởng.')">D. Chỉ cần trích xuất báo cáo trung bình năm trước từ hệ thống ERP là đủ thay thế cả buổi phỏng vấn Quản đốc lẫn việc xuống quan sát trực tiếp ngoài chuyền</button>
+      </div>
+      <div id="fb-si04-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Giải Cứu Tiến Độ Khi Gặp Rào Cản Dữ Liệu Ở Công Đoạn Khó Nhất</span>
+      <div class="quiz-question">Câu 7: Đội dự án áp dụng đúng chiến lược Chia để Trị bằng cách bắt đầu xác thực SIPOC tại công đoạn phức tạp nhất ở giữa (Trạm 7) ngay trong tuần đầu tiên. Đến ngày thứ 4, hệ thống trích xuất dữ liệu Uptime và Changeover của Trạm 7 bị phòng CNTT khóa bảo trì mất 5 ngày mới cấp lại. Theo đúng tinh thần Chia để Trị của Alan Leduc, đội dự án nên làm gì trong 5 ngày chờ này?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-si04-7', 'Trap: Freezing the entire project during a localized roadblock wastes 5 calendar days and misses the core scheduling buffer built into Divide and Conquer.', 'Bẫy đóng băng dự án: Ngồi chờ thụ động suốt 5 ngày làm lãng phí lịch dự án và đi ngược hoàn toàn lợi ích điều phối linh hoạt của chiến lược Chia để Trị.')">A. Tạm dừng toàn bộ hoạt động lập bản đồ của cả dự án suốt 5 ngày để chờ phòng CNTT mở khóa dữ liệu xong mới tiếp tục xử lý Trạm 7</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-si04-7', 'Trap: Fabricating or guessing Uptime and Changeover figures corrupts the quantitative Measure baseline and fails CFO/Champion tollgate validation.', 'Bẫy tự ước lượng số liệu giả: Bịa ra con số Uptime và Changeover ước chừng để hoàn thành gấp Trạm 7 sẽ làm sai lệch đường nền đo lường và hỏng toàn bộ phân tích nút thắt phía sau.')">B. Tự ước lượng bằng cảm tính hai chỉ số Uptime và Changeover cho Trạm 7 rồi đóng luôn hồ sơ trạm này để không bị chậm tiến độ tuần</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-si04-7', 'Trap: Dropping the most complex bottleneck step from project scope because of a temporary IT delay destroys the entire project value proposition.', 'Bẫy né tránh điểm nghẽn cốt lõi: Gạch bỏ Trạm 7 phức tạp nhất ra khỏi phạm vi dự án chỉ vì sự cố bảo trì IT 5 ngày sẽ khiến dự án đánh mất nguồn Hard Savings lớn nhất.')">C. Đề xuất Champion loại bỏ hoàn toàn Trạm 7 ra khỏi phạm vi dự án và chuyển trọng tâm cải tiến sang các công đoạn phụ ít biến động hơn hẳn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-si04-7', 'Correct! Alan Leduc explicitly designed Divide and Conquer so teams tackle complex elements early and save the easier processes specifically to work on when hitting a roadblock, maintaining zero dead time.', 'Chính xác! Đúng kịch bản Alan Leduc thiết kế cho Chia để Trị: tận dụng ngay 5 ngày gặp rào cản dữ liệu để chuyển sang hoàn tất lập bản đồ và SIPOC cho các bước đơn giản đã để dành, giữ tiến độ thông suốt 100%.')">D. Chuyển ngay sang hoàn thiện SIPOC và thu thập 6 chỉ số cho các công đoạn dễ đã để dành, sau đó quay lại chốt nốt Trạm 7 ngay khi CNTT mở dữ liệu</button>
+      </div>
+      <div id="fb-si04-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Hóa Giải Xung Đột Đổ Lỗi Liên Phòng Ban Bằng Đối Soát Chuỗi SIPOC</span>
+      <div class="quiz-question">Câu 8: Trong buổi họp giao ban, Phòng Kinh doanh khẳng định họ luôn xuất đầy đủ 100% thông tin đặt hàng sang Phòng Kế hoạch Sản xuất, nhưng Phòng Kế hoạch phản bác rằng mỗi tuần phải gọi điện hỏi bổ sung tới hơn 30 đơn hàng bị thiếu quy cách đóng gói. Master Black Belt dùng cơ chế xác thực nào của SIPOC để chấm dứt cuộc tranh cãi cảm tính này?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-si04-8', 'Trap: Siding with one department based on seniority or eloquence without objective interface verification escalates political warfare between Sales and Planning.', 'Bẫy phán xử cảm tính theo cấp bậc: Đứng về phía một trong hai phòng ban mà không đối soát dữ liệu giao diện sẽ đẩy căng thẳng chính trị nội bộ lên đỉnh điểm và không giải quyết gốc rễ thiếu thông tin.')">A. Đề nghị Giám đốc Khối ban hành ngay quyết định xử phạt hành chính Phòng Kinh doanh dựa trên phản ánh số lượng cuộc gọi của Phòng Kế hoạch</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-si04-8', 'Trap: Adding a manual clerk to make 30 follow-up calls faster institutionalizes rework waste rather than fixing the Output-to-Input specification mismatch.', 'Bẫy nuôi dưỡng lãng phí sửa lỗi: Tuyển thêm nhân viên chuyên đi gọi điện hỏi bù 30 đơn thiếu mỗi tuần là hợp thức hóa chi phí tái chế thông tin thay vì sửa dứt điểm tiêu chuẩn bàn giao.')">B. Bổ sung thêm một nhân sự điều phối trung gian chuyên trực điện thoại hỏi bổ sung quy cách đóng gói cho 30 đơn hàng thiếu mỗi tuần</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-si04-8', 'Correct! Running Chained SIPOC cross-validation pairs Outputs of Sales directly against Inputs required by Planning (including informal calls), objectively exposing the exact missing fields and formalizing one shared handoff standard.', 'Chính xác! Thực hiện đối soát chuỗi SIPOC ghép trực tiếp Đầu ra của Kinh doanh với Đầu vào cần thiết của Kế hoạch (kể cả 30 cuộc gọi ngầm) để vạch trần khách quan trường thông tin bị vênh và khóa chuẩn bàn giao chung.')">C. Thực hiện đối soát chuỗi SIPOC ghép trực tiếp Đầu ra của Kinh doanh với Đầu vào của Kế hoạch (gồm cả kênh gọi điện ngầm) để khóa chuẩn giao diện chung</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-si04-8', 'Trap: Letting each department build separate isolated SIPOCs without cross-comparing Outputs(N) to Inputs(N+1) leaves the handoff discrepancy completely invisible.', 'Bẫy làm SIPOC rời rạc không đối chiếu: Để hai phòng tự lập hai bảng SIPOC độc lập mà không đặt Đầu ra bước trước cạnh Đầu vào bước sau sẽ không bao giờ lộ ra điểm vênh về quy cách đóng gói.')">D. Yêu cầu hai phòng tự lập hai bảng SIPOC độc lập lưu riêng trong thư mục mỗi phòng nhằm đảm bảo tính khách quan rồi nộp tách biệt cho Champion</button>
+      </div>
+      <div id="fb-si04-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Tinh Hoa Xác Thực Quy Trình Bằng SIPOC (Phần B)</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem phân tích chuẩn Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Tại sao áp dụng Chia để Trị (Divide &amp; Conquer)?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Bắt đầu ở giữa, ở bước có cơ hội lớn nhất hoặc phức tạp nhất giúp đội có <strong>nhiều thời gian lịch hơn</strong> cho yếu tố khó nhất, và để dành bước dễ làm khi gặp rào cản dữ liệu.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">6 chỉ số bắt buộc thu thập sớm trên Slide 4?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">1) <strong>Process/Cycle Time</strong>; 2) <strong>Changeover Time</strong>; 3) <strong>Queue/Wait Time</strong>; 4) <strong>Takt Time</strong> (demand rate); 5) <strong>Uptime</strong>; 6) <strong>Complexity / WIP</strong> (số đối tượng đang trong quy trình).</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Tại sao người làm lâu năm vẫn kể thiếu bước?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Vì nhiều thao tác được làm <strong>một cách vô thức (unconsciously)</strong> và luôn tồn tại chênh lệch giữa điều quản lý nghĩ với thực tế. Phương pháp khám phá <em>heuristic</em> trực tiếp giúp Black Belt làm chủ sự thật.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">1 biểu mẫu cần 3 chữ ký có mấy Khách hàng?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>3 Khách hàng nội bộ độc lập!</strong> Một đầu ra có thể có nhiều khách hàng và phải ghi nhận đủ cả 3 kênh: yếu tố vật lý, yếu tố máy tính/IT và giao tiếp không chính thức.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Quy tắc ghép cặp xác thực chuỗi SIPOC liền kề?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>Nhà cung cấp của bước sau</strong> phải khớp với <strong>Khách hàng/bên giao của bước trước</strong>, và <strong>Đầu vào bước sau</strong> phải khớp với <strong>Đầu ra bước trước</strong> &mdash; mọi sai lệch đều là khoảng trống thông tin và dòng chảy cần sửa!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước kích hoạt Chiến lược Chia để Trị &amp; Kiểm toán Đối soát Chuỗi SIPOC ngay tại dự án</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1: Chọn Đúng Điểm Khởi Hành Phức Tạp Nhất &amp; Đo Trọn Bộ 6 Chỉ Số:</strong> Xác định nút cổ chai hoặc công đoạn phức tạp nhất ở giữa quy trình dự án, đi xuống hiện trường ghi nhận đủ <em>Cycle Time, Changeover, Queue Time, Takt Time, Uptime và WIP</em> thay vì chờ làm tuần tự từ Bước 1.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2: Lập Danh Mục Đủ 3 Kênh Dòng Chảy &amp; Toàn Bộ Khách Hàng Nội Bộ:</strong> Ghi chép không sót bất kỳ yếu tố vật lý, hệ thống IT hay giao tiếp không chính thức nào (điện thoại, tin nhắn, file Excel ngầm) và tách riêng từng chữ ký phê duyệt thành từng Khách hàng nội bộ độc lập.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3: Chạy Bảng Đối Soát Chéo O(N) &harr; I(N+1) Giữa Hai Phòng Ban Hay Tranh Chấp Nhất:</strong> Đưa 2 bản SIPOC liền kề vào bảng Excel đối chiếu chéo để phơi bày ngay các báo cáo thừa không ai đọc và các đầu vào thiếu nguồn chính thức, quy đổi thời gian chờ cắt giảm thành Hard Savings báo cáo CFO.</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

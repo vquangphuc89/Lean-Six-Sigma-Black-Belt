@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 01: Tổng Quan Về Bảo Trì Năng Suất Toàn Diện (TPM) — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 960px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.93rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 14px 16px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.78rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table td .td-sub {
+    display: block;
+    color: var(--vi-green-2);
+    font-style: italic;
+    font-size: 0.84rem;
+    margin-top: 2px;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 18px 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+  }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.08rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.92rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) {
+    background: #f1f5f9;
+    border-color: var(--emerald);
+    color: var(--wood-dark);
+  }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard {
+    height: 225px;
+    perspective: 1000px;
+    cursor: pointer;
+  }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.06rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.92rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Six Sigma Lean Practices &bull; Total Productive Maintenance &bull; Lesson 01</div>
+    <h1 class="hero-title">BÀI 01: TỔNG QUAN VỀ BẢO TRÌ NĂNG SUẤT TOÀN DIỆN (TPM)</h1>
+    <div class="hero-title-en">01. Overview of Total Productive Maintenance (TPM)</div>
+    <p class="hero-desc">Nắm trọn kiến trúc hệ thống <strong>Total Productive Maintenance (TPM)</strong> trên Slide 1 giáo trình SSMI: chuyển dịch văn hóa từ <em>Bảo trì Phản ứng (&ldquo;Tôi vận hành, bạn sửa khi hỏng&rdquo;)</em> sang <strong>Bảo trì Chủ động</strong> toàn tổ chức; mở rộng nền tảng <strong>5S &amp; Quản lý Trực quan</strong> thành kỷ luật <strong>&ldquo;Vệ sinh để Kiểm tra&rdquo; (Cleaning to Inspect)</strong>; chinh phục 3 mục tiêu tối thượng <strong>Zero Accidents, Zero Breakdowns, Zero Defects</strong> và giải phẫu trọn bộ <strong>6 Tổn thất Lớn (Six Major Losses)</strong> tàn phá chỉ số <strong>OEE</strong>!</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 &bull; TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Bản Chất Hệ Thống Bảo Trì Năng Suất Toàn Diện (TPM)</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Định Nghĩa Cốt Lõi Trên Slide 1 SSMI:</strong> <strong>TPM (Total Productive Maintenance)</strong> là một <em>hệ thống toàn diện nhằm đạt được Hiệu quả Thiết bị Tổng thể (OEE)</em> bằng cách huy động <strong>tất cả mọi người trong tổ chức</strong> &mdash; từ Ban lãnh đạo (Management), Kỹ sư (Engineers), Công nhân vận hành (Operators) cho tới Đội ngũ Bảo trì (Maintenance Staff) &mdash; thay vì dồn gánh nặng hỏng máy lên riêng phòng bảo trì!</li>
+        <li><strong>Cuộc Cách Mạng Văn Hóa &mdash; Từ Phản Ứng Sang Chủ Động:</strong> TPM đoạn tuyệt hoàn toàn tư duy <strong>Bảo trì Phản ứng (Reactive Maintenance)</strong> kiểu <em>&ldquo;Tôi vận hành, anh sửa khi nó hỏng&rdquo; (I operate, you fix when it breaks)</em> để chuyển sang <strong>Bảo trì Chủ động (Proactive Maintenance)</strong>: mỗi nhân sự coi từng cỗ máy như tài sản của chính mình và hành động theo tinh thần đội nhóm liên chức năng.</li>
+        <li><strong>Nền Tảng 5S &amp; Quản Lý Trực Quan &mdash; &ldquo;Cleaning to Inspect&rdquo;:</strong> TPM đứng trên móng nhà <strong>5S và Visual Management</strong> mở rộng trực tiếp vào bên trong thiết bị. Điểm đột phá cốt tử do Alan Leduc nhấn mạnh là nâng cấp 5S từ <em>&ldquo;làm cho sạch đẹp bề ngoài&rdquo; (just looking good)</em> sang <strong>&ldquo;Vệ sinh để Kiểm tra&rdquo; (Cleaning to Inspect)</strong>: tháo mở các nắp che, vệ sinh sâu mọi cụm chi tiết để phát hiện sớm rò rỉ, lỏng bu-lông, mài mòn trước khi bùng phát thành sự cố dừng máy!</li>
+        <li><strong>Mái Nhà 3 Không &amp; Hệ Thống 8 Trụ Cột Hỗ Trợ:</strong> Trên nền 5S và Quản lý Trực quan, TPM được chống đỡ bởi <strong>8 trụ cột chuyên sâu</strong> (<em>Safety/Health/Environment, Autonomous Maintenance, Focused Improvement, Planned Maintenance, Early Equipment Management, Quality Maintenance, Education &amp; Training, và Office TPM</em>) cùng hướng lên mái nhà 3 mục tiêu tuyệt đối: <strong>Zero Accidents (Không Tai nạn), Zero Breakdowns (Không Hỏng hóc), Zero Defects (Không Khuyết tật)</strong>.</li>
+        <li><strong>Bản Đồ 6 Tổn Thất Lớn (Six Major Losses) Đánh Thẳng Vào Dòng Tiền P&amp;L:</strong> Mọi khoản thất thoát công suất ẩn trong nhà máy đều quy về <strong>3 nhóm &mdash; 6 tổn thất lớn</strong> ảnh hưởng trực tiếp tới OEE và biên lợi nhuận EBITDA: <strong>(1) Nhóm Khả dụng (Availability)</strong> gồm <em>Hỏng hóc đột xuất (Breakdowns/Unplanned Stops)</em> &amp; <em>Thiết lập/Điều chỉnh (Setup &amp; Adjustments)</em>; <strong>(2) Nhóm Hiệu suất (Performance)</strong> gồm <em>Dừng nhỏ (Small Stoppages)</em> &amp; <em>Giảm tốc độ (Reduced Speed)</em>; <strong>(3) Nhóm Chất lượng (Quality)</strong> gồm <em>Làm lại/Khuyết tật (Rework &amp; Defects)</em> &amp; <em>Hao hụt khởi động (Reduced Startup Yield)</em>!</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight)</div>
+      <p class="pro-tip-desc">Bẫy chết người phổ biến nhất khi lãnh đạo doanh nghiệp nghe đến TPM là hiểu nhầm chữ <em>&ldquo;Maintenance&rdquo;</em> là việc riêng của phòng Bảo trì, rồi giao KPI cho Giám đốc Kỹ thuật tự xoay xở trong khi Sản xuất vẫn ép chạy quá tải bất chấp máy kêu rít, rò dầu! Hãy khắc cốt ghi tâm: trong cụm từ <strong>Total Productive Maintenance</strong>, chữ <strong>Total</strong> đứng đầu tiên mang hai nghĩa chiến lược &mdash; <em>Toàn thể nhân viên</em> cùng gánh vác quyền sở hữu thiết bị và <em>Toàn bộ vòng đời thiết bị</em> nhằm xóa sổ 6 Tổn thất Lớn. Một chiến dịch &ldquo;vệ sinh làm bóng vỏ máy&rdquo; trước ngày kiểm toán mà không tháo nắp kiểm tra sâu bên trong hoàn toàn KHÔNG phải là TPM!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">Ba Cột Trụ Tư Duy Nền Tảng Của Hệ Thống TPM Chuẩn SSMI</h3>
+    <div class="grid-3">
+      <div class="trait-card">
+        <span class="trait-badge">PILLAR 1 &bull; PROACTIVE OWNERSHIP</span>
+        <h4 class="trait-title">Đoạn Tuyệt &ldquo;Tôi Chạy, Anh Sửa&rdquo;</h4>
+        <p class="trait-desc">Xóa rào cản giữa Sản xuất và Bảo trì bằng quyền làm chủ thiết bị toàn diện từ Lãnh đạo, Kỹ sư, Công nhân vận hành đến Kỹ thuật viên bảo trì.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">PILLAR 2 &bull; CLEANING TO INSPECT</span>
+        <h4 class="trait-title">Mở Rộng 5S Vào Sâu Bên Trong Máy</h4>
+        <p class="trait-desc">Tháo nắp che, vệ sinh sâu cụm truyền động và áp dụng Quản lý Trực quan lên máy móc để biến thao tác lau chùi thành radar dò tìm mầm mống lỗi.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">PILLAR 3 &bull; SIX MAJOR LOSSES</span>
+        <h4 class="trait-title">Tấn Công 6 Tổn Thất Cứu Sống OEE</h4>
+        <p class="trait-desc">Phân loại minh bạch 6 tổn thất vào 3 trục Khả dụng, Hiệu suất và Chất lượng để giải phóng &ldquo;nhà máy ẩn&rdquo; mà không cần chi tiền mua máy mới.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: TPM HOUSE ARCHITECTURE SVG + SIX MAJOR LOSSES MATRIX + GOVERNANCE TABLE (ARCHETYPE B) -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; KIẾN TRÚC NGÔI NHÀ TPM &amp; BẢN ĐỒ 6 TỔN THẤT LỚN</span>
+    <h2 class="section-heading">Kiến Trúc Ngôi Nhà TPM (Slide 1 SSMI) &amp; Hệ Quy Chiếu 6 Tổn Thất Lớn Của OEE</h2>
+    <div class="section-subheading">TPM Temple Blueprint on 5S Foundation, Proactive vs. Reactive Governance &amp; Six Major Losses Taxonomy</div>
+
+    <!-- CUSTOM INLINE SVG: TPM HOUSE ARCHITECTURE + 3 CATEGORIES OF SIX MAJOR LOSSES -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Kiến Trúc Tổng Thể TPM (Nền 5S &bull; 8 Trụ Cột &bull; Mái Nhà 3 Không) &amp; Bản Đồ 6 Tổn Thất Lớn Tác Động OEE
+      </div>
+      <svg viewBox="0 0 980 540" width="100%" style="min-width:760px; display:block; margin:0 auto;" role="img" aria-label="TPM Temple Architecture resting on 5S and Visual Management foundation supporting 8 TPM pillars under Zero Accidents Zero Breakdowns Zero Defects roof, paired with Six Major Losses grouped into Availability Performance and Quality">
+        <defs>
+          <marker id="arrMintT1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#6ee7b7"/>
+          </marker>
+          <marker id="arrGoldT1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#fef08a"/>
+          </marker>
+        </defs>
+
+        <!-- TOP HALF: TPM TEMPLE HOUSE (EXACT SSMI SLIDE 1 + 8 PILLARS COMPLETE) -->
+        <rect x="16" y="10" width="948" height="290" rx="10" fill="#022c22" stroke="#10b981" stroke-width="1.6"/>
+
+        <!-- Roof Triangle -->
+        <polygon points="490,22 80,76 900,76" fill="#082f49" stroke="#38bdf8" stroke-width="2"/>
+        <text x="490" y="50" fill="#fef08a" font-size="13.5" font-weight="900" text-anchor="middle">TPM &mdash; TOTAL PRODUCTIVE MAINTENANCE</text>
+        <text x="490" y="69" fill="#e0f2fe" font-size="10.2" font-weight="800" text-anchor="middle">Goals: Zero Accidents (Không Tai Nạn) &bull; Zero Breakdowns (Không Hỏng Hóc) &bull; Zero Defects (Không Khuyết Tật)</text>
+
+        <!-- Roof Architrave Beam -->
+        <rect x="76" y="78" width="828" height="14" rx="3" fill="#047857" stroke="#6ee7b7" stroke-width="1.2"/>
+
+        <!-- 8 Pillars (x from 92 to 888, 8 pillars each width=86, gap=14) -->
+        <rect x="92" y="96" width="86" height="142" rx="5" fill="#065f46" stroke="#6ee7b7" stroke-width="1.3"/>
+        <text x="135" y="138" fill="#fef08a" font-size="8.7" font-weight="900" text-anchor="middle">1. Safety,</text>
+        <text x="135" y="153" fill="#fef08a" font-size="8.7" font-weight="900" text-anchor="middle">Health &amp;</text>
+        <text x="135" y="168" fill="#fef08a" font-size="8.7" font-weight="900" text-anchor="middle">Environment</text>
+        <text x="135" y="196" fill="#a7f3d0" font-size="7.6" text-anchor="middle">(SHE / 0 Tai nạn)</text>
+
+        <rect x="192" y="96" width="86" height="142" rx="5" fill="#065f46" stroke="#6ee7b7" stroke-width="1.3"/>
+        <text x="235" y="145" fill="#ffffff" font-size="8.7" font-weight="900" text-anchor="middle">2. Autonomous</text>
+        <text x="235" y="160" fill="#ffffff" font-size="8.7" font-weight="900" text-anchor="middle">Maintenance</text>
+        <text x="235" y="196" fill="#a7f3d0" font-size="7.6" text-anchor="middle">(Bảo trì Tự chủ)</text>
+
+        <rect x="292" y="96" width="86" height="142" rx="5" fill="#065f46" stroke="#6ee7b7" stroke-width="1.3"/>
+        <text x="335" y="145" fill="#ffffff" font-size="8.7" font-weight="900" text-anchor="middle">3. Focused</text>
+        <text x="335" y="160" fill="#ffffff" font-size="8.7" font-weight="900" text-anchor="middle">Improvement</text>
+        <text x="335" y="196" fill="#a7f3d0" font-size="7.6" text-anchor="middle">(Cải tiến Tập trung)</text>
+
+        <rect x="392" y="96" width="86" height="142" rx="5" fill="#065f46" stroke="#6ee7b7" stroke-width="1.3"/>
+        <text x="435" y="145" fill="#ffffff" font-size="8.7" font-weight="900" text-anchor="middle">4. Planned</text>
+        <text x="435" y="160" fill="#ffffff" font-size="8.7" font-weight="900" text-anchor="middle">Maintenance</text>
+        <text x="435" y="196" fill="#a7f3d0" font-size="7.6" text-anchor="middle">(Bảo trì Kế hoạch)</text>
+
+        <rect x="492" y="96" width="86" height="142" rx="5" fill="#065f46" stroke="#6ee7b7" stroke-width="1.3"/>
+        <text x="535" y="138" fill="#ffffff" font-size="8.7" font-weight="900" text-anchor="middle">5. Early</text>
+        <text x="535" y="153" fill="#ffffff" font-size="8.7" font-weight="900" text-anchor="middle">Equipment</text>
+        <text x="535" y="168" fill="#ffffff" font-size="8.7" font-weight="900" text-anchor="middle">Management</text>
+        <text x="535" y="196" fill="#a7f3d0" font-size="7.6" text-anchor="middle">(Thiết bị Ban đầu)</text>
+
+        <rect x="592" y="96" width="86" height="142" rx="5" fill="#065f46" stroke="#6ee7b7" stroke-width="1.3"/>
+        <text x="635" y="145" fill="#ffffff" font-size="8.7" font-weight="900" text-anchor="middle">6. Quality</text>
+        <text x="635" y="160" fill="#ffffff" font-size="8.7" font-weight="900" text-anchor="middle">Maintenance</text>
+        <text x="635" y="196" fill="#a7f3d0" font-size="7.6" text-anchor="middle">(Bảo trì Chất lượng)</text>
+
+        <rect x="692" y="96" width="86" height="142" rx="5" fill="#065f46" stroke="#6ee7b7" stroke-width="1.3"/>
+        <text x="735" y="145" fill="#ffffff" font-size="8.7" font-weight="900" text-anchor="middle">7. Education</text>
+        <text x="735" y="160" fill="#ffffff" font-size="8.7" font-weight="900" text-anchor="middle">&amp; Training</text>
+        <text x="735" y="196" fill="#a7f3d0" font-size="7.6" text-anchor="middle">(Giáo dục Đào tạo)</text>
+
+        <rect x="792" y="96" width="86" height="142" rx="5" fill="#065f46" stroke="#6ee7b7" stroke-width="1.3"/>
+        <text x="835" y="145" fill="#ffffff" font-size="8.7" font-weight="900" text-anchor="middle">8. Office</text>
+        <text x="835" y="160" fill="#ffffff" font-size="8.7" font-weight="900" text-anchor="middle">TPM</text>
+        <text x="835" y="196" fill="#a7f3d0" font-size="7.6" text-anchor="middle">(TPM Văn phòng)</text>
+
+        <!-- Foundation Bar -->
+        <rect x="76" y="244" width="828" height="44" rx="6" fill="#78350f" stroke="#fbbf24" stroke-width="2"/>
+        <text x="490" y="264" fill="#fef08a" font-size="11" font-weight="900" text-anchor="middle">FOUNDATION: 5S AND VISUAL MANAGEMENT (MỞ RỘNG VÀO THIẾT BỊ)</text>
+        <text x="490" y="280" fill="#fde68a" font-size="8.8" font-weight="700" text-anchor="middle">&ldquo;Cleaning to Inspect&rdquo; (Vệ sinh để Kiểm tra): Tháo nắp che, vệ sinh sâu cụm máy để phát hiện sớm mọi dấu hiệu bất thường!</text>
+
+        <!-- BOTTOM HALF: SIX MAJOR LOSSES -> 3 OEE CATEGORIES -->
+        <rect x="16" y="314" width="948" height="216" rx="10" fill="#082f49" stroke="#38bdf8" stroke-width="1.6"/>
+        <text x="490" y="338" fill="#fef08a" font-size="11.2" font-weight="900" text-anchor="middle">MỤC TIÊU HỆ THỐNG TPM: TRIỆT TIÊU 6 TỔN THẤT LỚN (SIX MAJOR LOSSES) ĐỂ TỐI ĐA HÓA OEE</text>
+
+        <!-- Category 1: Availability -->
+        <rect x="36" y="354" width="286" height="134" rx="8" fill="#022c22" stroke="#fbbf24" stroke-width="1.8"/>
+        <rect x="36" y="354" width="286" height="30" rx="7" fill="#b45309"/>
+        <text x="179" y="373" fill="#ffffff" font-size="10.2" font-weight="900" text-anchor="middle">1. AVAILABILITY LOSSES (KHẢ DỤNG)</text>
+        <text x="179" y="400" fill="#fde68a" font-size="8.2" font-style="italic" text-anchor="middle">(Ngoài thời gian dừng đã lên lịch trước)</text>
+        <rect x="52" y="410" width="254" height="28" rx="5" fill="rgba(251,191,36,0.16)" stroke="#fbbf24" stroke-width="1"/>
+        <text x="179" y="428" fill="#ffffff" font-size="9.2" font-weight="800" text-anchor="middle">Tổn thất #1: Breakdowns / Unplanned Stops</text>
+        <rect x="52" y="446" width="254" height="28" rx="5" fill="rgba(251,191,36,0.16)" stroke="#fbbf24" stroke-width="1"/>
+        <text x="179" y="464" fill="#ffffff" font-size="9.2" font-weight="800" text-anchor="middle">Tổn thất #2: Setup &amp; Adjustments</text>
+
+        <!-- Category 2: Performance -->
+        <rect x="347" y="354" width="286" height="134" rx="8" fill="#022c22" stroke="#38bdf8" stroke-width="1.8"/>
+        <rect x="347" y="354" width="286" height="30" rx="7" fill="#0369a1"/>
+        <text x="490" y="373" fill="#ffffff" font-size="10.2" font-weight="900" text-anchor="middle">2. PERFORMANCE LOSSES (HIỆU SUẤT)</text>
+        <text x="490" y="400" fill="#bae6fd" font-size="8.2" font-style="italic" text-anchor="middle">(Suy giảm tốc độ &amp; nhịp chạy thực tế)</text>
+        <rect x="363" y="410" width="254" height="28" rx="5" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1"/>
+        <text x="490" y="428" fill="#ffffff" font-size="9.2" font-weight="800" text-anchor="middle">Tổn thất #3: Small Stoppages (Dừng nhỏ)</text>
+        <rect x="363" y="446" width="254" height="28" rx="5" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1"/>
+        <text x="490" y="464" fill="#ffffff" font-size="9.2" font-weight="800" text-anchor="middle">Tổn thất #4: Reduced Speed (Giảm tốc độ)</text>
+
+        <!-- Category 3: Quality -->
+        <rect x="658" y="354" width="286" height="134" rx="8" fill="#022c22" stroke="#c084fc" stroke-width="1.8"/>
+        <rect x="658" y="354" width="286" height="30" rx="7" fill="#7e22ce"/>
+        <text x="801" y="373" fill="#ffffff" font-size="10.2" font-weight="900" text-anchor="middle">3. QUALITY LOSSES (CHẤT LƯỢNG)</text>
+        <text x="801" y="400" fill="#e9d5ff" font-size="8.2" font-style="italic" text-anchor="middle">(Sản phẩm không đạt chuẩn ngay từ đầu)</text>
+        <rect x="674" y="410" width="254" height="28" rx="5" fill="rgba(192,132,252,0.16)" stroke="#c084fc" stroke-width="1"/>
+        <text x="801" y="428" fill="#ffffff" font-size="9.2" font-weight="800" text-anchor="middle">Tổn thất #5: Rework &amp; Defects (Phế phẩm)</text>
+        <rect x="674" y="446" width="254" height="28" rx="5" fill="rgba(192,132,252,0.16)" stroke="#c084fc" stroke-width="1"/>
+        <text x="801" y="464" fill="#ffffff" font-size="9.2" font-weight="800" text-anchor="middle">Tổn thất #6: Reduced Startup Yield</text>
+
+        <!-- Bottom synthesis strip -->
+        <text x="490" y="514" fill="#6ee7b7" font-size="9.4" font-weight="800" text-anchor="middle">Bản chất SSMI: TPM = Nền 5S (Cleaning to Inspect) + Toàn thể 4 nhóm nhân sự + 8 Trụ cột &rArr; Xóa 6 Tổn thất &rArr; Tối ưu OEE!</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng Ma Trận Phân Vai Sở Hữu Thiết Bị (Reactive vs. Proactive TPM Governance)</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Nhóm Nhân Sự Trong TPM<span class="th-vi">Four Involved Employee Groups (SSMI)</span></th>
+            <th>Tư Duy Cũ: Bảo Trì Phản Ứng<span class="th-vi">Reactive Maintenance Trap</span></th>
+            <th>Chuẩn Mực TPM: Bảo Trì Chủ Động<span class="th-vi">Proactive Team Ownership</span></th>
+            <th>Tác Động Trực Tiếp Đến 6 Tổn Thất &amp; P&amp;L<span class="th-vi">Direct OEE &amp; Financial Impact</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. Ban Lãnh Đạo (Management)</strong><span class="td-sub">Sponsor &amp; Resource Allocation</span></td>
+            <td>Chỉ chú ý khi máy nút cổ chai sập nguồn làm trễ đơn hàng; cắt ngân sách bảo trì phòng ngừa để làm đẹp báo cáo quý.</td>
+            <td>Cấp thời gian dừng máy định kỳ có kế hoạch, ngân sách đào tạo và công nhận văn hóa phòng ngừa sự cố thay vì khen thưởng &ldquo;chữa cháy&rdquo;.</td>
+            <td>Chặn đứng khoản lỗ dừng chuyền khẩn cấp, tránh đầu tư CapEx mua thêm máy mới khi máy cũ đang chạy dưới công suất.</td>
+          </tr>
+          <tr>
+            <td><strong>2. Kỹ Sư (Engineers)</strong><span class="td-sub">Reliability &amp; Design for Maintenance</span></td>
+            <td>Mua thiết bị theo giá rẻ nhất ban đầu mà bỏ qua khả năng dễ vệ sinh, dễ tháo lắp bảo trì và chi phí vòng đời.</td>
+            <td>Thiết kế nắp che trong suốt dễ quan sát, điểm tra dầu tập trung, cải tiến Poka-Yoke/SMED và áp dụng bài học TPM vào máy mới.</td>
+            <td>Rút ngắn mạnh Setup &amp; Adjustments (#2), xóa nguồn gốc giảm tốc độ (#4) và hao hụt khởi động (#6).</td>
+          </tr>
+          <tr>
+            <td><strong>3. Công Nhân Vận Hành (Operators)</strong><span class="td-sub">Equipment Owner &amp; Early Sensor</span></td>
+            <td><em>&ldquo;Tôi vận hành, anh sửa khi hỏng&rdquo;</em>; chỉ lau vỏ ngoài cho đẹp mắt, mặc kệ rò rỉ dầu và tiếng kêu lạ cho tới khi cháy bạc đạn.</td>
+            <td>Coi cỗ máy như tài sản của mình; thực hành <strong>Cleaning to Inspect</strong> (tháo nắp kiểm tra sâu), bôi trơn cơ bản và gắn thẻ cảnh báo sớm.</td>
+            <td>Triệt tiêu tới 75% mầm mống Breakdowns (#1) và Small Stoppages (#3) ngay từ giai đoạn trứng nước!</td>
+          </tr>
+          <tr>
+            <td><strong>4. Đội Ngũ Bảo Trì (Maintenance Staff)</strong><span class="td-sub">Prevention Specialist &amp; Coach</span></td>
+            <td>Quá tải 80% thời gian chạy chữa cháy sự cố đột xuất, không còn quỹ giờ lập kế hoạch phòng ngừa hay đào tạo vận hành.</td>
+            <td>Huấn luyện vận hành tự chăm sóc cấp cơ bản; tập trung phân tích nguyên nhân gốc rễ, bảo trì định kỳ/dự đoán và đại tu khôi phục chuẩn gốc.</td>
+            <td>Kéo dài tuổi thọ thiết bị, giảm chi phí phụ tùng khẩn cấp và triệt tiêu phế phẩm do máy rơ lỏng (#5).</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Black Belt Tool Recipe: Giao Thức Gemba &ldquo;Cleaning to Inspect&rdquo; &amp; Săn 6 Tổn Thất Lớn</div>
+      <p><strong>1. Nâng cấp Checklist 5S sang &ldquo;Cleaning to Inspect&rdquo; (Tháo nắp &mdash; Vệ sinh sâu &mdash; Gắn thẻ đỏ):</strong> Lập kế hoạch dừng máy an toàn (khóa nguồn LOTO), tháo toàn bộ nắp che bụi/nhớt của 1 máy trọng điểm. Yêu cầu đội liên chức năng (Vận hành + Bảo trì + Kỹ sư) vệ sinh sạch sâu từng cụm van, xy-lanh, vòng bi và gắn thẻ <code>Fuguai Tag</code> (Thẻ Bất Thường) lên mọi bu-lông lỏng, rò rỉ, nứt dây đai hoặc mất nắp bảo vệ an toàn.</p>
+      <p><strong>2. Triển khai Quản Lý Trực Quan Trực Tiếp Lên Thiết Bị:</strong> Dán vạch xanh-đỏ lên toàn bộ đồng hồ áp suất/nhiệt độ, vẽ vạch kiểm tra độ xoay bu-lông (<code>Match Marks</code>), đánh số và mã màu từng điểm tra dầu mỡ để công nhân phát hiện sai lệch chỉ trong 3 giây nhìn lướt qua!</p>
+      <p><strong>3. Nhật Ký Phân Loại 6 Tổn Thất (Six Losses Tally Sheet):</strong> Đặt bảng ghi nhận ngay cạnh máy phân rạch rõ 6 cột: <code>#1 Breakdowns</code>, <code>#2 Setup/Adjust</code>, <code>#3 Small Stops</code>, <code>#4 Reduced Speed</code>, <code>#5 Defects/Rework</code>, <code>#6 Startup Yield</code> &mdash; tách biệt hoàn toàn với <code>Scheduled Loss</code> (nghỉ trưa/giải lao theo lịch) để chuẩn bị dữ liệu sạch cho bước tính OEE!</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY GEMBA &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Phá Vỡ Tư Duy &ldquo;Tôi Vận Hành, Anh Sửa&rdquo; Tại Xưởng Ép Nhựa Chính Xác Bằng Cleaning To Inspect</h2>
+    <div class="section-subheading">Cách 1 buổi tháo nắp vệ sinh sâu phơi bày 64 lỗi tiềm ẩn và cắt 72% sự cố dừng máy đột xuất trong 90 ngày</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Xưởng ép nhựa 18 máy &mdash; Bề ngoài bóng loáng chuẩn 5S nhưng hỏng đột xuất 4 lần/tuần</h4>
+      <p><strong>Hiện trạng Bảo trì Phản ứng:</strong> Một nhà máy ép nhựa linh kiện ô tô tự hào đạt điểm 5S tới 92/100 nhờ sàn xưởng sạch bóng và vỏ máy lau chùi láng mượt. Tuy nhiên, mỗi tuần dây chuyền nút cổ chai vẫn hứng chịu trung bình <strong>4 sự cố dừng máy đột xuất</strong> (bể ống thủy lực, kẹt van kẹp khuôn, quá nhiệt dầu) làm đội ngũ bảo trì làm thêm giờ kiệt sức và đốt sạch <strong>195.000 USD/năm</strong> chi phí sửa chữa khẩn cấp, phụ tùng giao nhanh và phế phẩm khởi động lại khuôn. Khi hỏi công nhân vận hành về tiếng rít bất thường trước lúc máy vỡ ống, câu trả lời quen thuộc là: <em>&ldquo;Việc của tôi là bấm nút lấy hàng, sửa máy là việc của tổ Bảo trì!&rdquo;</em></p>
+      <p><strong>Can thiệp TPM chuẩn SSMI:</strong> Master Black Belt lập tức chấm dứt văn hóa 5S hình thức, tổ chức nhóm liên chức năng (Lãnh đạo, Kỹ sư, Vận hành, Bảo trì) thực hiện 4 giờ <strong>Cleaning to Inspect</strong> trên cụm 4 máy nút cổ chai. Khi tháo toàn bộ nắp che bảo vệ bên dưới cụm thủy lực, cả nhóm chấn động khi phát hiện <strong>64 bất thường bị che khuất</strong>: 19 điểm rò rỉ dầu âm ỉ, 14 bu-lông khung khuôn lỏng ren, 11 cảm biến phủ đầy bụi nhựa gây dừng nhỏ và 7 ống dẫn dầu nứt chân chim sát mép vỡ! Nhóm xử lý dứt điểm 64 thẻ lỗi, gắn nắp mica trong suốt kết hợp vạch áp suất trực quan và đưa checklist kiểm tra sâu vào 5S đầu ca. Sau 90 ngày kiểm toán bởi CFO: sự cố hỏng đột xuất giảm <strong>72%</strong>, dừng nhỏ cảm biến giảm <strong>81%</strong>, phế phẩm khởi động khuôn giảm <strong>58%</strong>, mang về <strong>142.000 USD/năm Hard Savings</strong> và mở thêm 14% công suất bán hàng!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Bảo Trì Phản Ứng &amp; 5S Bề Mặt (&ldquo;Tôi Chạy, Anh Sửa&rdquo;)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Chia cắt cứng nhắc Sản xuất và Bảo trì; công nhân vận hành làm ngơ trước dấu hiệu rò rỉ, rung lắc cho đến khi thiết bị vỡ hỏng hoàn toàn.</li>
+          <li>Triển khai 5S kiểu đánh bóng vỏ ngoài để đối phó kiểm toán mà không bao giờ tháo nắp kiểm tra sâu các cụm chi tiết bên trong máy.</li>
+          <li>Gộp chung mọi thời gian chết thành &ldquo;máy hỏng&rdquo;, bỏ lọt hoàn toàn các tổn thất âm thầm như dừng nhỏ (Small Stops), chạy chậm tốc độ và hao hụt khởi động.</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Hệ Thống TPM Chủ Động Chuẩn SSMI (Slide 1)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Huy động đủ <strong>4 nhóm nhân sự</strong> (Lãnh đạo, Kỹ sư, Vận hành, Bảo trì) cùng làm chủ thiết bị với tinh thần bảo trì chủ động theo đội nhóm.</li>
+          <li>Mở rộng <strong>5S &amp; Visual Management</strong> vào tận ruột thiết bị bằng kỷ luật <strong>Cleaning to Inspect</strong> nhằm phát hiện sớm mọi mầm mống sự cố.</li>
+          <li>Phân rã minh bạch <strong>6 Tổn thất Lớn</strong> theo 3 trục Khả dụng &ndash; Hiệu suất &ndash; Chất lượng để chinh phục <strong>Zero Accidents, Zero Breakdowns, Zero Defects</strong>!</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định bản chất TPM Slide 1, kỷ luật Cleaning to Inspect, phân loại 6 Tổn thất Lớn và bài toán tài chính P&amp;L của bảo trì chủ động</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Bản Chất Hệ Thống TPM &amp; Chuyển Dịch Văn Hóa (Slide 1 SSMI)</span>
+      <div class="quiz-question">Câu 1: Theo bài giảng SSMI về <strong>Total Productive Maintenance (TPM)</strong>, định nghĩa chính xác nhất của TPM và sự chuyển dịch văn hóa cốt lõi mà hệ thống này hướng tới là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-lp1401-1', 'Correct! SSMI defines TPM as a system for achieving OEE by involving ALL employees (management, engineers, operators, maintenance staff), shifting from reactive (I operate, you fix) to proactive team ownership!', 'Chính xác! SSMI định nghĩa TPM là hệ thống đạt OEE bằng cách huy động toàn bộ nhân sự (lãnh đạo, kỹ sư, vận hành, bảo trì), chuyển từ phản ứng (tôi vận hành, anh sửa) sang bảo trì chủ động theo nhóm!')">A. Là hệ thống đạt OEE bằng cách huy động toàn bộ lãnh đạo, kỹ sư, vận hành và bảo trì; chuyển từ phản ứng sang bảo trì chủ động theo nhóm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp1401-1', 'Trap: Confining maintenance strictly to specialized repair technicians reinforces the exact reactive silo (I operate, you fix) that TPM is designed to eliminate!', 'Bẫy duy trì tư duy chia cắt phòng ban: Dồn toàn bộ trách nhiệm lên phòng bảo trì chuyên trách chính là mô hình phản ứng &ldquo;tôi vận hành, anh sửa&rdquo; mà TPM sinh ra để xóa bỏ!')">B. Là chương trình chuyên môn hóa phòng bảo trì độc lập nhằm đảm bảo công nhân vận hành chỉ tập trung bấm máy còn kỹ thuật viên lo sửa chữa</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp1401-1', 'Trap: TPM does NOT replace equipment prematurely every 3 years! TPM extends equipment life and maximizes OEE through 5S, Cleaning to Inspect, and proactive care.', 'Bẫy nhầm TPM với chiến lược thay mới thiết bị tốn kém: TPM tối đa hóa hiệu quả và kéo dài tuổi thọ tài sản hiện hữu nhờ chăm sóc chủ động, không phải cứ hỏng là thay mới!')">C. Là chính sách thay mới đồng loạt máy móc theo chu kỳ 3 năm nhằm đảm bảo nhà máy luôn sở hữu thiết bị hiện đại và triệt tiêu chi phí sửa</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp1401-1', 'Trap: Outsourcing maintenance breaks internal equipment ownership! SSMI explicitly stresses having each employee see each piece of equipment as their own.', 'Bẫy thuê ngoài để né trách nhiệm nội bộ: Giáo trình SSMI nhấn mạnh mỗi nhân viên phải coi mỗi thiết bị như của chính mình; thuê ngoài hoàn toàn làm đứt gãy quyền làm chủ thiết bị!')">D. Là mô hình thuê ngoài toàn bộ dịch vụ sửa chữa thiết bị cho nhà cung cấp bên thứ ba để cắt giảm biên chế kỹ thuật viên cơ điện nội bộ</button>
+      </div>
+      <div id="fb-lp1401-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Nền Tảng 5S, Cleaning To Inspect &amp; Mái Nhà 3 Không (Slide 1 SSMI)</span>
+      <div class="quiz-question">Câu 2: Trong kiến trúc ngôi nhà TPM chuẩn SSMI, hai yếu tố nào tạo nên <strong>nền móng (Foundation)</strong>, khái niệm <strong>&ldquo;Cleaning to Inspect&rdquo;</strong> đòi hỏi hành động gì và <strong>3 mục tiêu mái nhà</strong> là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp1401-2', 'Trap: Kanban and Heijunka are Pull/Leveling tools, not the TPM foundation! On Slide 1 SSMI, the TPM foundation is explicitly 5S and Visual Management.', 'Bẫy nhầm nền móng của ngôi nhà TPM: Kanban và Heijunka thuộc hệ thống Kéo/San bằng, còn trên Slide 1 SSMI nền móng bắt buộc của TPM là 5S và Quản lý Trực quan (Visual Management)!')">A. Nền móng là Kanban và Heijunka; Cleaning to Inspect là lau bóng vỏ ngoài; mục tiêu mái nhà là Tồn kho bằng 0, Chờ đợi bằng 0 và Tăng ca bằng 0</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp1401-2', 'Trap: Cleaning to Inspect is NOT cosmetic exterior wiping! Alan Leduc explicitly defines it as removing covers and deep cleaning equipment to spot hidden potential issues.', 'Bẫy hiểu sai Cleaning to Inspect thành lau đẹp bề mặt: Alan Leduc nêu rõ Cleaning to Inspect là phải tháo nắp che, vệ sinh sâu toàn bộ thiết bị để kiểm tra phát hiện sớm sự cố tiềm ẩn!')">B. Nền móng là 5S và Quản lý Trực quan; Cleaning to Inspect là lau sạch vỏ ngoài cho đẹp; mục tiêu mái nhà là 0 Tồn kho, 0 Chậm trễ, 0 Chi phí</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-lp1401-2', 'Correct! Foundation = 5S &amp; Visual Management; Cleaning to Inspect = removing covers &amp; deep cleaning equipment to spot hidden issues; Roof Goals = Zero Accidents, Zero Breakdowns, Zero Defects!', 'Chính xác! Nền móng là 5S &amp; Quản lý Trực quan; Cleaning to Inspect là tháo nắp che vệ sinh sâu tìm mầm mống lỗi; Mái nhà là 3 mục tiêu Zero Accidents, Zero Breakdowns và Zero Defects!')">C. Nền móng là 5S và Quản lý Trực quan; Cleaning to Inspect là tháo nắp vệ sinh sâu dò lỗi; mục tiêu mái nhà là 0 Tai nạn, 0 Hỏng hóc, 0 Khuyết tật</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp1401-2', 'Trap: FMEA and SPC are analytical tools used inside pillars (like Planned Maintenance), NOT the foundation of the TPM house on Slide 1!', 'Bẫy trộn lẫn công cụ phân tích với nền móng TPM: FMEA và SPC là công cụ kỹ thuật hỗ trợ trong các trụ cột, còn nền móng TPM trên Slide 1 luôn là 5S và Quản lý Trực quan!')">D. Nền móng là FMEA và Biểu đồ kiểm soát SPC; Cleaning to Inspect là thay dầu tự động; mục tiêu mái nhà là 0 Tai nạn, 0 Hỏng hóc, 0 Khuyết tật</button>
+      </div>
+      <div id="fb-lp1401-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Phân Loại Định Lượng 6 Tổn Thất Lớn Vào 3 Trục OEE</span>
+      <div class="quiz-question">Câu 3: Trong một tuần sản xuất 35 giờ theo kế hoạch, dây chuyền đóng gói ghi nhận: <strong>1,5 giờ</strong> cháy động cơ đột xuất; <strong>1,0 giờ</strong> đổi khuôn &amp; căn chỉnh; <strong>2,0 giờ</strong> kẹt cảm biến dừng ngắn dưới 2 phút; <strong>4,0 giờ</strong> tổn thất do chạy 80% tốc độ; và <strong>5%</strong> phế phẩm lúc khởi động + chạy hàng. Cách quy nhóm định lượng chuẩn SSMI vào 3 loại tổn thất là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp1401-3', 'Trap: Placing Small Stoppages (2.0h) into Availability Loss! Under SSMI&rsquo;s Six Major Losses, Small Stoppages belong to PERFORMANCE Loss alongside Reduced Speed (2.0 + 4.0 = 6.0h).', 'Bẫy xếp nhầm Dừng nhỏ (2,0 giờ) sang Tổn thất Khả dụng: Theo SSMI, Dừng nhỏ (Small Stoppages) và Giảm tốc độ đều thuộc nhóm HIỆU SUẤT (2,0 + 4,0 = 6,0 giờ), không thuộc Khả dụng!')">A. Tổn thất Khả dụng = 4,5 giờ (hỏng máy + đổi khuôn + dừng nhỏ); Tổn thất Hiệu suất = 4,0 giờ (chạy chậm); và Tổn thất Chất lượng = 5% phế phẩm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-lp1401-3', 'Correct! Availability Loss = Breakdowns (1.5h) + Setup &amp; Adjustments (1.0h) = 2.5h; Performance Loss = Small Stoppages (2.0h) + Reduced Speed (4.0h) = 6.0h; Quality Loss = Rework/Defects + Startup Yield = 5%!', 'Chính xác! Tổn thất Khả dụng = Hỏng máy (1,5h) + Đổi khuôn (1,0h) = 2,5 giờ; Tổn thất Hiệu suất = Dừng nhỏ (2,0h) + Giảm tốc độ (4,0h) = 6,0 giờ; Tổn thất Chất lượng = 5% phế phẩm!')">B. Tổn thất Khả dụng = 2,5 giờ (hỏng máy + đổi khuôn); Tổn thất Hiệu suất = 6,0 giờ (dừng nhỏ + chạy chậm); và Tổn thất Chất lượng = 5% phế phẩm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp1401-3', 'Trap: Moving Setup &amp; Adjustments (1.0h) out of Availability Loss into Performance Loss! Both Breakdowns AND Setup/Adjustments reduce Availability (1.5 + 1.0 = 2.5h).', 'Bẫy chuyển Đổi khuôn &amp; Căn chỉnh (1,0 giờ) sang nhóm Hiệu suất: Cả Hỏng hóc đột xuất lẫn Thiết lập/Điều chỉnh đều làm máy ngừng hẳn nên cùng thuộc nhóm Tổn thất Khả dụng (2,5 giờ)!')">C. Tổn thất Khả dụng = 1,5 giờ (chỉ tính hỏng máy đột xuất); Tổn thất Hiệu suất = 7,0 giờ (đổi khuôn + dừng nhỏ + chạy chậm); Chất lượng = 5% lỗi</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp1401-3', 'Trap: Excluding Reduced Speed (4.0h) from the Six Major Losses! Reduced speed is one of the two Performance Losses and often represents the single largest hidden time drain in OEE.', 'Bẫy bỏ sót Giảm tốc độ (4,0 giờ) khỏi 6 Tổn thất Lớn: Chạy dưới tốc độ thiết kế là một trong hai Tổn thất Hiệu suất cực kỳ phổ biến và thường là nguồn đốt giờ máy lớn nhất trong OEE!')">D. Tổn thất Khả dụng = 2,5 giờ (hỏng máy + đổi khuôn); Tổn thất Hiệu suất = 2,0 giờ (chỉ tính dừng nhỏ cảm biến); còn chạy chậm không tính vào OEE</button>
+      </div>
+      <div id="fb-lp1401-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Bài Toán Tài Chính P&amp;L: Lợi Ích Ròng Của Bảo Trì Chủ Động TPM</span>
+      <div class="quiz-question">Câu 4: Một máy dập nút cổ chai hiện gặp <strong>24 sự cố hỏng đột xuất/năm</strong>, mỗi sự cố gây thiệt hại trực tiếp <strong>3.500 USD</strong> (phụ tùng giao gấp, tăng ca sửa chữa và phế phẩm dập lỗi). Chương trình TPM <em>Cleaning to Inspect</em> giúp triệt tiêu <strong>75%</strong> số sự cố này với chi phí vật tư bảo trì phòng ngừa và đào tạo là <strong>15.000 USD/năm</strong>. Mức tiết kiệm ròng <strong>Hard Savings</strong> mỗi năm đạt bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp1401-4', 'Trap: Reporting gross breakdown savings (18 * 3,500 = 63,000 USD) while forgetting to deduct the 15,000 USD annual preventive maintenance &amp; training cost! CFO audits always require NET savings.', 'Bẫy chỉ báo cáo tổng tiết kiệm gộp (18 x 3.500 = 63.000 USD) mà quên trừ 15.000 USD chi phí bảo trì phòng ngừa và đào tạo! Kiểm toán CFO luôn tính lợi ích ròng = 63.000 - 15.000 = 48.000 USD!')">A. Tiết kiệm ròng 63.000 USD mỗi năm do loại bỏ được 18 sự cố hỏng máy đột xuất và không cần trừ chi phí vật tư bảo trì phòng ngừa hàng năm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp1401-4', 'Trap: Computing savings on the REMAINING 25% breakdowns (6 * 3,500 = 21,000 USD) minus 15,000 = 6,000 USD instead of the 75% eliminated breakdowns (18 * 3,500 = 63,000 USD)!', 'Bẫy tính nhầm phần 25% sự cố còn lại (6 x 3.500 = 21.000 USD) thay vì 75% sự cố đã triệt tiêu (18 x 3.500 = 63.000 USD): Lợi ích ròng thực tế đạt tới 48.000 USD/năm chứ không chỉ 6.000 USD!')">B. Tiết kiệm ròng chỉ đạt 6.000 USD mỗi năm sau khi lấy 21.000 USD chi phí của 6 sự cố còn tồn đọng trừ đi 15.000 USD chi phí bảo trì định kỳ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp1401-4', 'Trap: Adding the 15,000 USD preventive cost to the 63,000 USD savings (78,000 USD) instead of subtracting it! Program costs must reduce gross savings to yield true P&amp;L Hard Savings.', 'Bẫy cộng ngược 15.000 USD chi phí triển khai vào 63.000 USD tiền tiết kiệm (ra 78.000 USD): Chi phí bảo trì phòng ngừa là dòng tiền chi ra nên phải TRỪ khỏi tiết kiệm gộp để ra 48.000 USD!')">C. Tiết kiệm ròng 78.000 USD mỗi năm bằng cách cộng 63.000 USD giảm hỏng đột xuất với 15.000 USD ngân sách đầu tư vật tư bảo trì phòng ngừa</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-lp1401-4', 'Correct! Eliminated breakdowns = 24 * 75% = 18 events &rarr; Gross savings = 18 * 3,500 = 63,000 USD/yr. Subtracting 15,000 USD/yr preventive &amp; training cost yields 48,000 USD/yr net Hard Savings!', 'Chính xác! Số sự cố xóa bỏ = 24 x 75% = 18 lần &rArr; Tiết kiệm gộp = 18 x 3.500 = 63.000 USD/năm. Trừ 15.000 USD chi phí bảo trì phòng ngừa &amp; đào tạo &rArr; Tiết kiệm ròng 48.000 USD/năm!')">D. Tiết kiệm ròng 48.000 USD mỗi năm sau khi lấy 63.000 USD tiết kiệm từ xóa bỏ 18 sự cố hỏng đột xuất trừ đi 15.000 USD chi phí phòng ngừa</button>
+      </div>
+      <div id="fb-lp1401-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tách Bạch Thời Gian Dừng Theo Lịch (Scheduled Loss) vs. Tổn Thất Khả Dụng</span>
+      <div class="quiz-question">Câu 5: Một xưởng vận hành 1 ca <strong>40 giờ/tuần</strong>, trong đó có <strong>5,0 giờ/tuần</strong> nghỉ ăn trưa và giải lao theo lịch. Trong 35 giờ sản xuất kế hoạch còn lại, máy phát sinh <strong>2,0 giờ</strong> đổi khuôn căn chỉnh, <strong>1,5 giờ</strong> hỏng đột xuất và <strong>3,0 giờ</strong> dừng nhỏ gỡ phôi kẹt. Tổng <strong>Tổn thất Khả dụng (Availability Loss)</strong> chuẩn SSMI là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-lp1401-5', 'Correct! Availability Loss covers ONLY unplanned stops/breakdowns (1.5h) and setup/adjustments (2.0h) BEYOND scheduled non-productive time = 3.5 hours! Breaks are Scheduled Loss; minor jams are Performance Loss.', 'Chính xác! Tổn thất Khả dụng chỉ tính các dừng máy ngoài thời gian nghỉ theo lịch gồm Đổi khuôn (2,0 giờ) + Hỏng đột xuất (1,5 giờ) = 3,5 giờ; còn dừng nhỏ 3,0 giờ thuộc Tổn thất Hiệu suất!')">A. Đúng 3,5 giờ (gồm 2,0 giờ đổi khuôn căn chỉnh cộng 1,5 giờ hỏng đột xuất); 5,0 giờ nghỉ là Scheduled Loss còn 3,0 giờ kẹt phôi là Hiệu suất</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp1401-5', 'Trap: Counting 5.0h planned breaks/lunch as Availability Loss! SSMI explicitly states Availability Losses are those affecting availability BEYOND scheduled non-productive time.', 'Bẫy cộng cả 5,0 giờ nghỉ trưa giải lao vào Tổn thất Khả dụng: Giáo trình SSMI định nghĩa rõ Tổn thất Khả dụng chỉ tính NGOÀI thời gian không sản xuất theo lịch trình (Scheduled Loss)!')">B. Tổng cộng 8,5 giờ (gồm 5,0 giờ nghỉ theo lịch cộng 2,0 giờ đổi khuôn và 1,5 giờ hỏng đột xuất) vì máy đều không chạy trong khoảng thời gian đó</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp1401-5', 'Trap: Merging 3.0h of Small Stoppages into Availability Loss (2.0 + 1.5 + 3.0 = 6.5h)! Small stops belong strictly to Performance Loss, NOT Availability Loss.', 'Bẫy gộp 3,0 giờ dừng nhỏ gỡ phôi kẹt vào Tổn thất Khả dụng (ra 6,5 giờ): Trong phân loại 6 Tổn thất Lớn của SSMI, Dừng nhỏ (Small Stoppages) nằm ở nhóm Hiệu suất chứ không phải Khả dụng!')">C. Tổng cộng 6,5 giờ (gồm 2,0 giờ đổi khuôn cộng 1,5 giờ hỏng đột xuất cộng 3,0 giờ dừng nhỏ gỡ phôi kẹt) vì toàn bộ đều xảy ra trong ca chạy máy</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp1401-5', 'Trap: Counting ONLY the 1.5h breakdown and ignoring 2.0h of Setup &amp; Adjustments! Both Breakdowns AND Setup/Adjustments are the two official Availability Losses in TPM.', 'Bẫy bỏ quên 2,0 giờ Đổi khuôn &amp; Căn chỉnh mà chỉ tính 1,5 giờ hỏng máy: Nhóm Tổn thất Khả dụng của TPM luôn gồm cả hai hạng mục là Hỏng hóc đột xuất VÀ Thiết lập/Điều chỉnh!')">D. Chỉ tính 1,5 giờ hỏng đột xuất vì 2,0 giờ đổi khuôn căn chỉnh là thao tác bắt buộc của sản xuất nên được xếp vào thời gian dừng theo lịch</button>
+      </div>
+      <div id="fb-lp1401-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Xử Lý Kháng Cự Của Quản Đốc Sản Xuất (&ldquo;Tôi Vận Hành, Anh Sửa&rdquo;)</span>
+      <div class="quiz-question">Câu 6: Khi khởi động TPM, Quản đốc Sản xuất phản đối gay gắt: <em>&ldquo;Công nhân của tôi được trả lương để tạo ra sản lượng, không phải để tháo nắp lau dầu thay việc cho phòng Bảo trì!&rdquo;</em> Master Black Belt xử lý cuộc đối đầu văn hóa này thế nào theo chuẩn SSMI?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp1401-6', 'Trap: Surrendering operator ownership keeps the exact reactive silo alive! Without operator participation, TPM degenerates into traditional reactive maintenance and OEE stays trapped around 40%.', 'Bẫy nhượng bộ quay lại tư duy phản ứng cũ: Nếu tách công nhân vận hành ra khỏi TPM, hệ thống sẽ tụt về bảo trì chữa cháy truyền thống và OEE mãi mắc kẹt quanh vùng 40%!')">A. Đồng ý miễn toàn bộ công việc chăm sóc máy cho tổ vận hành và tăng thêm biên chế kỹ thuật viên bảo trì để trực gác liên tục tại mọi chuyền</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp1401-6', 'Trap: Forcing operators to perform heavy mechanical overhauls beyond their training is unsafe and misses TPM&rsquo;s point! Operators own low-level Cleaning to Inspect, not complex rebuilds.', 'Bẫy ép công nhân vận hành thay thế hoàn toàn thợ sửa máy: TPM chia sẻ trách nhiệm theo nhóm (vận hành vệ sinh kiểm tra &amp; phát hiện sớm; bảo trì xử lý chuyên sâu), không ép thợ vận hành đại tu phức tạp!')">B. Ký lệnh hành chính buộc công nhân vận hành phải tự tháo lắp đại tu toàn bộ động cơ và hộp số bị hỏng thay cho phòng bảo trì kể từ tháng sau</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp1401-6', 'Trap: Cutting 10 minutes of daily inspection only saves pennies while leaving catastrophic 4-hour breakdowns untouched! True throughput requires stopping unplanned downtime first.', 'Bẫy chỉ cho phép làm 5S vào ngày Chủ nhật tăng ca: Gạt bảo trì ra khỏi nhịp vận hành hằng ngày khiến công nhân không coi thiết bị là của mình và đốt thêm ngân sách tăng ca!')">C. Chỉ cho phép công nhân vận hành tham gia vệ sinh máy vào ngày Chủ nhật tăng ca có trả lương gấp đôi để không ảnh hưởng sản lượng ca ngày</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-lp1401-6', 'Correct! Show the Production Manager how 10 minutes of operator Cleaning to Inspect prevents hours of catastrophic unplanned breakdowns that destroy their own shift output, and align KPIs around OEE &amp; team ownership!', 'Chính xác! Dùng dữ liệu thực tế chứng minh 10 phút Cleaning to Inspect đầu ca cứu lại hàng giờ dừng máy đột xuất đang phá nát sản lượng ca của chính Quản đốc, đồng thời gắn KPI chung quanh OEE và sở hữu đội nhóm!')">D. Dùng dữ liệu chứng minh 10 phút Cleaning to Inspect giúp ngăn hàng giờ dừng máy phá sản lượng ca, rồi gắn KPI chung OEE cho cả Sản xuất và Bảo trì</button>
+      </div>
+      <div id="fb-lp1401-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Bóc Trần Bẫy 5S Hình Thức (&ldquo;Just Looking Good&rdquo;) Sau Sự Cố Vỡ Ống Thủy Lực</span>
+      <div class="quiz-question">Câu 7: Chỉ 2 ngày sau khi phân xưởng đạt giải Nhất thi đua 5S nhờ vỏ máy bóng loáng và sàn xưởng kẻ vạch sắc nét, một đường ống thủy lực nằm sau nắp chắn bị nứt ngầm đã vỡ tung làm dừng máy 6 giờ và tràn dầu gây nguy cơ trượt ngã. Master Black Belt chỉ ra sai lầm hệ thống nào đã xảy ra?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp1401-7', 'Trap: Blaming 5S itself as useless for equipment reliability! 5S &amp; Visual Management IS the official foundation of TPM, provided it evolves from looking good to Cleaning to Inspect.', 'Bẫy quy chụp 5S vô dụng với máy móc: 5S và Quản lý Trực quan chính là nền móng chính thức của ngôi nhà TPM &mdash; lỗi nằm ở việc mới dừng ở lau đẹp bề mặt chứ chưa làm Cleaning to Inspect!')">A. Hệ thống 5S hoàn toàn không có tác dụng phòng ngừa hỏng máy nên cần hủy bỏ chương trình 5S để chuyển toàn bộ nguồn lực sang mua cảm biến đắt tiền</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-lp1401-7', 'Correct! Exact SSMI Slide 1 diagnosis: the plant stopped 5S at just looking good instead of extending 5S &amp; Visual Management into equipment through Cleaning to Inspect (removing covers &amp; deep cleaning to spot hidden leaks/cracks)!', 'Chính xác! Chẩn đoán trúng huyệt bài giảng SSMI: Xưởng mới làm 5S để &ldquo;trông cho đẹp mắt&rdquo; mà chưa mở rộng 5S &amp; Trực quan vào thiết bị qua kỷ luật Cleaning to Inspect (tháo nắp che vệ sinh sâu dò rò rỉ)!')">B. Phân xưởng chỉ làm 5S dừng ở mức đẹp bề mặt mà chưa mở rộng 5S vào thiết bị theo kỷ luật Cleaning to Inspect (tháo nắp che, vệ sinh sâu dò lỗi)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp1401-7', 'Trap: Punishing the operator who cleaned the exterior misses the systemic governance gap: the 5S checklist never authorized or scheduled cover removal and visual inspection points!', 'Bẫy kỷ luật cá nhân công nhân lau vỏ máy: Công nhân làm đúng bảng kiểm 5S hình thức được giao; gốc rễ nằm ở hệ thống chưa nâng cấp chuẩn 5S thành tháo nắp vệ sinh kiểm tra sâu có hướng dẫn an toàn!')">C. Công nhân vận hành đã cố tình che giấu sự cố rò rỉ dầu sau nắp chắn nên cần kỷ luật hành chính cá nhân và giữ nguyên tiêu chuẩn chấm điểm 5S cũ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp1401-7', 'Trap: Removing safety guards permanently violates Pillar 1 (Safety, Health, Environment — Zero Accidents)! Instead use transparent guards or scheduled LOTO cover-removal checklists.', 'Bẫy tháo bỏ vĩnh viễn nắp bảo vệ gây mất an toàn lao động: Hành động này phá vỡ ngay mục tiêu Zero Accidents của TPM! Chuẩn mực là dùng nắp mica trong suốt hoặc lịch tháo kiểm tra khóa nguồn an toàn!')">D. Cần tháo bỏ vĩnh viễn toàn bộ nắp chắn bảo vệ trên tất cả máy móc trong xưởng để quản đốc đi ngang qua dễ nhìn thấy ống thủy lực mỗi ngày</button>
+      </div>
+      <div id="fb-lp1401-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Trình Bày Với CFO Về Tầm Quan Trọng Của Kiến Trúc Toàn Diện 8 Trụ Cột TPM</span>
+      <div class="quiz-question">Câu 8: Trong buổi thẩm định ngân sách TPM, Giám đốc Tài chính đặt câu hỏi: <em>&ldquo;Nếu mục tiêu chỉ là sửa máy bớt hỏng, tại sao phải đưa cả Trụ cột An toàn (SHE), Quản lý Thiết bị Ban đầu (EEM) và TPM Văn phòng vào dự án cho rườm rà?&rdquo;</em> Master Black Belt phản biện thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp1401-8', 'Trap: Stripping TPM down to repair-only pillars ignores administrative OEE bottlenecks (slow spare-part purchasing) and design flaws baked into new equipment!', 'Bẫy cắt xén TPM chỉ còn mỗi sửa máy tại xưởng: Nếu bỏ TPM Văn phòng (trễ mua phụ tùng, lịch sản xuất giật cục) và Thiết bị Ban đầu (mua máy lỗi thiết kế), xưởng vẫn liên tục sập OEE!')">A. Đồng ý cắt bỏ ngay ba trụ cột trên khỏi phạm vi TPM vì An toàn lao động, mua sắm máy mới và quy trình văn phòng hoàn toàn không ảnh hưởng tới OEE</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp1401-8', 'Trap: Treating the 8 pillars merely as a bureaucratic compliance checklist to win an award destroys executive buy-in! Every pillar protects Zero Accidents/Breakdowns/Defects and hard OEE dollars.', 'Bẫy giải thích kiểu hình thức để lấy chứng chỉ: CFO chỉ phê duyệt ngân sách khi thấy rõ mối liên kết giữa từng trụ cột với Zero Accidents/Breakdowns/Defects và dòng tiền OEE thực tế!')">B. Giải thích rằng phải giữ đủ cả 8 trụ cột chỉ vì tiêu chuẩn học thuật yêu cầu đủ tên gọi để công ty đủ điều kiện nộp hồ sơ tranh giải thưởng chất lượng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-lp1401-8', 'Correct! TPM targets Zero Accidents, Zero Breakdowns, and Zero Defects across the whole system: SHE eliminates accident stoppages, EEM prevents buying hard-to-maintain new machines, and Office TPM removes administrative delays hurting OEE!', 'Chính xác! Ba mục tiêu TPM gắn chặt toàn hệ thống: SHE ngăn dừng chuyền do tai nạn, EEM ngăn rước lỗi bảo trì vào máy mới, còn Office TPM xóa các thủ tục hành chính và mua sắm chậm đang kéo tụt OEE!')">C. Chứng minh cả 8 trụ cột cùng bảo vệ mục tiêu 3 Không và OEE: SHE chặn dừng do tai nạn, EEM tối ưu máy mới, còn Office TPM xóa thủ tục làm trễ phụ tùng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp1401-8', 'Trap: Claiming TPM requires zero investment or that Office TPM replaces ERP/Finance is factually wrong and undermines Master Black Belt credibility in front of the CFO!', 'Bẫy phóng đại thiếu trung thực trước CFO: Office TPM không nhằm thay thế phần mềm kế toán/ERP mà nhằm tinh gọn các chính sách và thủ tục hành chính đang tác động xấu đến OEE tại hiện trường!')">D. Cam kết rằng triển khai TPM Văn phòng sẽ giúp thay thế hoàn toàn hệ thống phần mềm ERP kế toán hiện tại và cắt giảm 50% nhân sự phòng tài chính</button>
+      </div>
+      <div id="fb-lp1401-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Chân Lý Cốt Lõi Của Tổng Quan TPM</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem chuẩn định nghĩa Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Định nghĩa chuẩn SSMI của TPM và 4 nhóm nhân sự bắt buộc tham gia?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>TPM</strong> là hệ thống đạt <strong>OEE</strong> bằng cách huy động toàn tổ chức: <strong>(1) Management, (2) Engineers, (3) Operators, (4) Maintenance Staff</strong> &mdash; chuyển từ <em>&ldquo;I operate, you fix&rdquo;</em> sang bảo trì chủ động theo nhóm!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Nền móng (Foundation) của TPM là gì và &ldquo;Cleaning to Inspect&rdquo; khác gì 5S thông thường?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Nền móng là <strong>5S và Visual Management</strong> mở rộng lên thiết bị. <strong>Cleaning to Inspect</strong> vượt khỏi mức <em>&ldquo;trông cho đẹp&rdquo;</em> bằng cách <strong>tháo nắp che &amp; vệ sinh sâu</strong> để phát hiện sớm mọi bất thường tiềm ẩn!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Ba mục tiêu tuyệt đối trên mái nhà TPM (Roof Goals) trên Slide 1 SSMI?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">1) <strong>Zero Accidents</strong> (Không Tai nạn) &bull; 2) <strong>Zero Breakdowns</strong> (Không Hỏng hóc) &bull; 3) <strong>Zero Defects</strong> (Không Khuyết tật) &mdash; được nâng đỡ bởi 8 Trụ cột trên móng 5S!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Liệt kê chính xác 6 Tổn thất Lớn (Six Major Losses) theo đúng 3 nhóm OEE của SSMI?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>Khả dụng:</strong> Breakdowns + Setup &amp; Adjustments. <strong>Hiệu suất:</strong> Small Stoppages + Reduced Speed. <strong>Chất lượng:</strong> Rework &amp; Defects + Reduced Startup Yield!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Tên đầy đủ của 8 Trụ cột (Eight Pillars) nâng đỡ ngôi nhà TPM chuẩn SSMI?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">(1) Safety, Health, Environment; (2) Autonomous Maintenance; (3) Focused Improvement; (4) Planned Maintenance; (5) Early Equipment Management; (6) Quality Maintenance; (7) Education &amp; Training; (8) Office TPM!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước triển khai tức thì để chuyển xưởng sản xuất từ bảo trì chữa cháy sang văn hóa Cleaning to Inspect chuẩn TPM</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1: Tổ Chức Buổi &ldquo;Cleaning to Inspect&rdquo; Đầu Tiên Trên 1 Máy Nút Cổ Chai:</strong> Huy động đủ 4 vai trò (Quản lý, Kỹ sư, Vận hành, Bảo trì), khóa nguồn an toàn LOTO, tháo các nắp che để vệ sinh sâu và dán thẻ đánh dấu mọi rò rỉ, lỏng ốc, thiếu nắp bảo vệ an toàn.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2: Lắp Bảng Theo Dõi 6 Tổn Thất Lớn Tách Bạch Scheduled Loss:</strong> Triển khai biểu mẫu ghi nhận ngay tại máy theo đúng 3 nhóm (<em>Khả dụng: Hỏng máy/Đổi khuôn</em>; <em>Hiệu suất: Dừng nhỏ/Chạy chậm</em>; <em>Chất lượng: Phế phẩm/Khởi động</em>) trong 2 tuần để chuẩn bị dữ liệu sạch cho đo lường OEE.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3: Chấm Dứt KPI &ldquo;Tôi Vận Hành, Anh Sửa&rdquo; Cùng Ban Giám Đốc &amp; CFO:</strong> Lượng hóa tổng chi phí sự cố đột xuất 12 tháng gần nhất (phụ tùng gấp, tăng ca, phế phẩm dừng chuyền) và đề xuất gắn chỉ số OEE chung cho cả bộ phận Sản xuất lẫn Bảo trì!</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

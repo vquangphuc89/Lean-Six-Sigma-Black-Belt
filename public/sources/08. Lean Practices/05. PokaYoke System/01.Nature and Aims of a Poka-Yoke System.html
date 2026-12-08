@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 01: Bản Chất &amp; Mục Tiêu Của Hệ Thống Poka-Yoke (Chống Sai Lỗi) — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 960px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.93rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 14px 16px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.78rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table td .td-sub {
+    display: block;
+    color: var(--vi-green-2);
+    font-style: italic;
+    font-size: 0.84rem;
+    margin-top: 2px;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 18px 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+  }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.08rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.92rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) {
+    background: #f1f5f9;
+    border-color: var(--emerald);
+    color: var(--wood-dark);
+  }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard {
+    height: 225px;
+    perspective: 1000px;
+    cursor: pointer;
+  }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.08rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.92rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Six Sigma Lean Practices &bull; Poka-Yoke System &bull; Lesson 01</div>
+    <h1 class="hero-title">BÀI 01: BẢN CHẤT &amp; MỤC TIÊU CỦA HỆ THỐNG POKA-YOKE (CHỐNG SAI LỖI)</h1>
+    <div class="hero-title-en">01. Nature and Aims of a Poka-Yoke System</div>
+    <p class="hero-desc">Giải mã học thuyết <strong>Poka-Yoke (Mistake-Proofing / Fail-Safing)</strong> do kỹ sư huyền thoại <strong>Shigeo Shingo</strong> sáng lập và Tiến sĩ Mikel J. Harry hệ thống hóa trong giáo trình chuẩn SSMI: từ mô hình kinh điển <strong>Đồ gá máy khoan bàn 2&Prime; &times; 3&Prime;</strong> (Slide 1) giúp ngăn chặn sai lỗi tại nguồn, kiến trúc <strong>Zero Quality Control (ZQC)</strong> với <strong>3 phương pháp</strong> (Contact &bull; Fixed-Value &bull; Motion-Step) và <strong>2 chức năng</strong> (Control vs. Warning), đến chiến lược <strong>trao quyền trực tiếp cho công nhân sàn xưởng</strong> nhằm triệt tiêu phế phẩm và bảo vệ biên lợi nhuận P&amp;L.</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 &bull; TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Bản Chất Triết Lý Chống Sai Lỗi Poka-Yoke</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Di Sản Kỹ Sư Shigeo Shingo (Mistake-Proofing / Fail-Safing):</strong> Thuật ngữ <strong>Poka-Yoke</strong> (tiền thân là <em>Baka-Yoke</em>, sau được Shingo đổi tên nhân văn thành &ldquo;tránh sai sót vô ý&rdquo;) có bản chất cốt tử là <strong>chống lỗi (mistake-proofing)</strong> và <strong>bảo vệ an toàn chống sai hỏng (fail-safing)</strong>. Trọng tâm của <em>Zero Quality Control (ZQC)</em> là tách bạch hoàn toàn <strong>Sai sót con người (Error)</strong> với <strong>Khuyết tật sản phẩm (Defect)</strong> để một thao tác trượt tay không bao giờ kịp biến thành sản phẩm lỗi.</li>
+        <li><strong>Kinh Điển Máy Khoan Bàn 2&Prime; &times; 3&Prime; (Slide 1 SSMI):</strong> Khi yêu cầu khoan một lỗ chính xác cách cạnh bên <strong>2 inch</strong> và cạnh kia <strong>3 inch</strong>, thao tác căn tay tự do chắc chắn tạo ra lỗ khoan lệch &mdash; kéo theo đắp hàn, giũa phẳng, khoan lại (rework) hoặc tệ hơn là vứt phế phẩm (scrap). Giải pháp Poka-Yoke của Dr. Mikel J. Harry vô cùng đơn giản: <strong>bắt vít một đồ gá chữ L (locating fixture) cố định xuống mặt bàn máy</strong>. Công nhân chỉ cần trượt phôi chạm góc đồ gá và kéo tay khoan &mdash; lỗ khoan đi vào đúng một tọa độ duy nhất ở mọi chu kỳ: <strong>Ngăn chặn (Prevent)</strong> thay vì sửa hậu quả!</li>
+        <li><strong>Ba Trụ Cột Trao Quyền Nhân Sự Sàn Xưởng (Slide 1 SSMI):</strong> Poka-Yoke không phải là đặc quyền của kỹ sư phòng thiết kế mà vận hành trên 3 nền tảng quản trị: (1) <strong>Thừa nhận chuyên môn thực tế</strong> của người trực tiếp làm việc; (2) <strong>Xây dựng kênh tiếp nhận</strong> để họ bày tỏ tri thức hiện trường; và (3) <strong>Thúc đẩy cải tiến xuất phát từ người lao động</strong> cho các lỗi con người đơn giản &mdash; hiện thực hóa mệnh lệnh: <em>&ldquo;Empower employees to do something about their issues.&rdquo;</em></li>
+        <li><strong>Kiến Trúc Phân Loại Shingo (3 Phương Pháp &amp; 2 Chức Năng):</strong> Mọi cơ cấu Poka-Yoke đều thuộc một trong 3 phương pháp phát hiện: <strong>Tiếp xúc (Contact)</strong>, <strong>Giá trị cố định (Fixed-Value)</strong>, hoặc <strong>Trình tự thao tác (Motion-Step)</strong>; và thực thi qua 2 cấp chức năng: <strong>Kiểm soát chặn dừng (Control / Shutdown &mdash; ưu tiên tối thượng)</strong> hoặc <strong>Cảnh báo tín hiệu (Warning / Alert &mdash; đèn, còi khi chưa thể chặn cứng)</strong>.</li>
+        <li><strong>Đòn Bẩy Tài Chính P&amp;L &amp; Đánh Sập COPQ:</strong> Kiểm tra thủ công 100% cuối chuyền vừa tốn biên chế QA vừa để lọt <strong>15%&ndash;20%</strong> phế phẩm do mệt mỏi thị giác. Một đồ gá định vị trị giá vài trăm USD chặn đứng 100% lỗi ngay tại nguồn, xóa sạch chi phí sửa chữa, phế phẩm và bảo hành trực tiếp trên báo cáo lợi nhuận EBITDA.</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight)</div>
+      <p class="pro-tip-desc">Sai lầm phổ biến nhất của quản lý nhà máy sau mỗi khiếu nại khách hàng là họp kỷ luật công nhân và dán khẩu hiệu <em>&ldquo;Hãy cẩn thận hơn!&rdquo;</em>. Trong học thuyết Shingo &amp; SSMI, <strong>con người không thể duy trì 100% tập trung suốt 8 giờ mỗi ca</strong>; bất kỳ hệ thống nào phụ thuộc vào trí nhớ và sự cẩn thận đều chắc chắn sinh lỗi. Nhiệm vụ của Black Belt là sửa <strong>quy trình và đồ gá</strong> bằng Poka-Yoke để ngay cả khi công nhân mệt mỏi nhất, việc tạo ra phế phẩm vẫn bất khả thi về mặt vật lý!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">Ba Trụ Cột Nền Tảng Của Một Hệ Thống Poka-Yoke Chuẩn SSMI</h3>
+    <div class="grid-3">
+      <div class="trait-card">
+        <span class="trait-badge">PILLAR 1 &bull; PREVENTION AT SOURCE</span>
+        <h4 class="trait-title">Ngăn Chặn Tại Nguồn (Zero Defects)</h4>
+        <p class="trait-desc">Dịch chuyển hoàn toàn ngân sách chất lượng từ kiểm tra lọc phế phẩm cuối chuyền (Detection) sang thiết kế đồ gá chặn đứng sai sót trước khi mũi khoan chạm phôi.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">PILLAR 2 &bull; SHINGO TAXONOMY</span>
+        <h4 class="trait-title">3 Phương Pháp &amp; 2 Chức Năng</h4>
+        <p class="trait-desc">Lựa chọn chuẩn xác giữa Contact, Fixed-Value, Motion-Step và luôn ưu tiên chức năng Control (chặn cứng/dừng máy) trên Warning (cảnh báo đèn còi).</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">PILLAR 3 &bull; WORKER EMPOWERMENT</span>
+        <h4 class="trait-title">Khai Phóng Trí Tuệ Sàn Xưởng</h4>
+        <p class="trait-desc">Tôn trọng kinh nghiệm thực chiến của người vận hành, thiết lập kênh đề xuất nhanh và trao quyền tự chế đồ gá chi phí thấp ngay tại trạm sản xuất.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: ENGINEERING VISUALIZATION SVG, SHINGO TAXONOMY MATRIX & FIELD RECIPE (ARCHETYPE B) -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; BẢN VẼ KỸ THUẬT SLIDE 1 &amp; MA TRẬN PHÂN LOẠI SHINGO ZQC</span>
+    <h2 class="section-heading">Đồ Gá Máy Khoan Bàn 2&Prime; &times; 3&Prime; &amp; Hệ Thống Phân Loại Poka-Yoke Chuẩn Quốc Tế</h2>
+    <div class="section-subheading">Engineering Sketch (SSMI Slide 1), Zero Quality Control (ZQC) &amp; Ma Trận Chọn Cơ Cấu Chống Sai Lỗi</div>
+
+    <p>Tiến sĩ Mikel J. Harry sử dụng ngay mô hình máy khoan bàn (<em>Drill Press</em>) với tọa độ lỗ khoan <strong>2 inch &times; 3 inch</strong> trên Slide 1 để chứng minh rằng Poka-Yoke không đòi hỏi tự động hóa triệu USD, mà bắt đầu từ tư duy kỹ thuật sắc bén: biến một thao tác dễ sai do con người thành một cơ cấu cơ khí không thể sai.</p>
+
+    <!-- CUSTOM INLINE SVG: SLIDE 1 DRILL PRESS BEFORE vs AFTER FIXTURE + ERROR-TO-DEFECT GATE -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Tái Hiện Slide 1 SSMI: Ngăn Chặn Lỗi Khoan Lệch Tọa Độ 2&Prime; &times; 3&Prime; Bằng Đồ Gá Định Vị &amp; Cổng Chặn ZQC
+      </div>
+      <svg viewBox="0 0 980 430" width="100%" style="min-width:760px; display:block; margin:0 auto;" role="img" aria-label="SSMI Slide 1 Drill Press Poka-Yoke Fixture comparing freehand misalignment defect versus bolted L-shaped locating fixture enforcing exact 2 inch by 3 inch hole coordinates">
+        <defs>
+          <marker id="arrMintPY1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#6ee7b7"/>
+          </marker>
+          <marker id="arrRedPY1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171"/>
+          </marker>
+          <marker id="arrGoldPY1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+          </marker>
+        </defs>
+
+        <!-- LEFT PANEL: BEFORE POKA-YOKE (FREEHAND DRILLING) -->
+        <rect x="16" y="14" width="444" height="290" rx="10" fill="rgba(69,10,10,0.45)" stroke="#f87171" stroke-width="1.6"/>
+        <rect x="16" y="14" width="444" height="30" rx="8" fill="#991b1b"/>
+        <text x="238" y="34" fill="#ffffff" font-size="11.2" font-weight="800" text-anchor="middle">TRƯỚC POKA-YOKE: CĂN TAY TỰ DO (PHỤ THUỘC CON NGƯỜI)</text>
+
+        <!-- Drill press spindle & chuck (left) -->
+        <rect x="210" y="54" width="52" height="36" rx="4" fill="#334155" stroke="#cbd5e1" stroke-width="1.4"/>
+        <line x1="170" y1="68" x2="210" y2="68" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="166" cy="68" r="6" fill="#f59e0b"/>
+        <text x="150" y="64" fill="#fde68a" font-size="9" font-weight="700" text-anchor="end">Tay kéo</text>
+        <text x="272" y="72" fill="#e2e8f0" font-size="9" font-weight="700">Spindle (Trục chính)</text>
+        <rect x="220" y="90" width="32" height="24" rx="2" fill="#475569" stroke="#cbd5e1" stroke-width="1.2"/>
+        <text x="262" y="106" fill="#cbd5e1" font-size="9">Chuck (Đầu kẹp)</text>
+        <line x1="236" y1="114" x2="236" y2="162" stroke="#e2e8f0" stroke-width="3.5"/>
+
+        <!-- Bare Tabletop (no fixture) -->
+        <polygon points="88,186 388,186 420,248 56,248" fill="#1e293b" stroke="#94a3b8" stroke-width="1.6"/>
+        <text x="238" y="240" fill="#94a3b8" font-size="9.5" font-weight="700" text-anchor="middle">Mặt bàn khoan trơn &mdash; Không có điểm tựa định vị</text>
+
+        <!-- Misaligned Part drifting left -->
+        <polygon points="154,196 290,196 306,226 170,226" fill="#475569" stroke="#fca5a5" stroke-width="1.8" stroke-dasharray="4,2"/>
+        <!-- Target Ghost Hole -->
+        <circle cx="212" cy="211" r="6" fill="none" stroke="#6ee7b7" stroke-width="1.6" stroke-dasharray="2,2"/>
+        <!-- Actual Drilled Wrong Hole -->
+        <circle cx="236" cy="211" r="6.5" fill="#ef4444" stroke="#ffffff" stroke-width="1.5"/>
+        <line x1="236" y1="168" x2="236" y2="200" stroke="#f87171" stroke-width="1.8" marker-end="url(#arrRedPY1)"/>
+
+        <!-- Callout error -->
+        <rect x="44" y="258" width="388" height="36" rx="6" fill="#450a0a" stroke="#ef4444" stroke-width="1.2"/>
+        <text x="238" y="274" fill="#fecaca" font-size="9.8" font-weight="800" text-anchor="middle">&times; PHÔI TRƯỢT LỆCH TỌA ĐỘ 2&Prime; &times; 3&Prime; &rarr; LỖ KHOAN SAI VỊ TRÍ!</text>
+        <text x="238" y="288" fill="#fca5a5" font-size="9" text-anchor="middle">Hậu quả: Đắp hàn + Giũa phẳng + Khoan lại (Rework) hoặc Vứt bỏ Phế phẩm (Scrap)</text>
+
+        <!-- CENTER TRANSFORMATION ARROW -->
+        <polygon points="468,148 494,148 494,136 514,159 494,182 494,170 468,170" fill="#fbbf24" stroke="#fefce8" stroke-width="1.4"/>
+        <text x="490" y="128" fill="#fef08a" font-size="9" font-weight="800" text-anchor="middle">POKA-YOKE</text>
+
+        <!-- RIGHT PANEL: AFTER POKA-YOKE (SLIDE 1 BOLTED FIXTURE 2" x 3") -->
+        <rect x="520" y="14" width="444" height="290" rx="10" fill="rgba(6,78,59,0.58)" stroke="#10b981" stroke-width="1.8"/>
+        <rect x="520" y="14" width="444" height="30" rx="8" fill="#047857"/>
+        <text x="742" y="34" fill="#ffffff" font-size="11.2" font-weight="800" text-anchor="middle">SAU POKA-YOKE (SLIDE 1): ĐỒ GÁ CHỮ L BẮT VÍT ĐỊNH VỊ 2&Prime; &times; 3&Prime;</text>
+
+        <!-- Drill press spindle & chuck (right) -->
+        <rect x="716" y="54" width="52" height="36" rx="4" fill="#065f46" stroke="#6ee7b7" stroke-width="1.5"/>
+        <line x1="676" y1="68" x2="716" y2="68" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="672" cy="68" r="6" fill="#f59e0b"/>
+        <rect x="726" y="90" width="32" height="24" rx="2" fill="#047857" stroke="#6ee7b7" stroke-width="1.3"/>
+        <line x1="742" y1="114" x2="742" y2="162" stroke="#fef08a" stroke-width="3.5"/>
+        <text x="778" y="75" fill="#a7f3d0" font-size="9" font-weight="700">Mũi khoan cố định</text>
+
+        <!-- Tabletop with L-shaped Bolted Fixture -->
+        <polygon points="592,182 892,182 924,248 560,248" fill="#022c22" stroke="#6ee7b7" stroke-width="1.6"/>
+
+        <!-- Bolted L-Shaped Fixture (Gold/Amber hard stops) -->
+        <polygon points="642,186 814,186 820,196 664,196 678,228 656,228" fill="#d97706" stroke="#fef08a" stroke-width="1.6"/>
+        <!-- Fixture Mounting Screws -->
+        <circle cx="658" cy="191" r="3.5" fill="#fef08a" stroke="#78350f" stroke-width="1"/>
+        <circle cx="796" cy="191" r="3.5" fill="#fef08a" stroke="#78350f" stroke-width="1"/>
+        <circle cx="667" cy="220" r="3.5" fill="#fef08a" stroke="#78350f" stroke-width="1"/>
+        <text x="608" y="176" fill="#fef08a" font-size="8.8" font-weight="800">Đồ gá bắt vít cố định</text>
+
+        <!-- Part Seated Flush into L-Corner -->
+        <polygon points="665,197 804,197 819,227 680,227" fill="#059669" stroke="#ecfdf5" stroke-width="1.8"/>
+        <text x="782" y="220" fill="#ecfdf5" font-size="8.6" font-weight="700">Part (Phôi)</text>
+
+        <!-- Exact Hole 2" x 3" -->
+        <circle cx="742" cy="211" r="6.5" fill="#fef08a" stroke="#022c22" stroke-width="1.8"/>
+        <line x1="742" y1="168" x2="742" y2="200" stroke="#6ee7b7" stroke-width="1.8" marker-end="url(#arrMintPY1)"/>
+
+        <!-- Dimension lines: 2" and 3" -->
+        <line x1="673" y1="211" x2="734" y2="211" stroke="#fef08a" stroke-width="1.3" stroke-dasharray="3,2"/>
+        <text x="703" y="207" fill="#fef08a" font-size="9.5" font-weight="900" text-anchor="middle">3&Prime;</text>
+        <line x1="742" y1="197" x2="742" y2="205" stroke="#fef08a" stroke-width="1.3"/>
+        <text x="758" y="206" fill="#fef08a" font-size="9.5" font-weight="900">2&Prime;</text>
+
+        <!-- Slide arrow showing operator sliding part in -->
+        <line x1="856" y1="226" x2="824" y2="215" stroke="#6ee7b7" stroke-width="2" marker-end="url(#arrMintPY1)"/>
+        <text x="862" y="232" fill="#a7f3d0" font-size="8.6" font-weight="700">Trượt vào góc</text>
+
+        <!-- Success Callout -->
+        <rect x="548" y="258" width="388" height="36" rx="6" fill="#022c22" stroke="#10b981" stroke-width="1.4"/>
+        <text x="742" y="274" fill="#6ee7b7" font-size="9.8" font-weight="800" text-anchor="middle">&check; NGĂN CHẶN TẠI NGUỒN: CHÍNH XÁC 2&Prime; &times; 3&Prime; Ở 100% CHU KỲ!</text>
+        <text x="742" y="288" fill="#d1fae5" font-size="9" text-anchor="middle">Chi phí đồ gá cực thấp &bull; Công nhân trực tiếp nghĩ ra &bull; Không thể khoan lệch dù thao tác nhanh</text>
+
+        <!-- BOTTOM BAR: SHINGO ZQC FLOW (ERROR -> POKA-YOKE GATE -> ZERO DEFECTS) -->
+        <rect x="16" y="318" width="948" height="98" rx="10" fill="#082f49" stroke="#38bdf8" stroke-width="1.5"/>
+        <text x="490" y="339" fill="#fef08a" font-size="11" font-weight="800" text-anchor="middle">CƠ CHẾ ZERO QUALITY CONTROL (SHIGEO SHINGO): CẮT ĐỨT CHUỖI TỪ SAI SÓT (ERROR) SANG KHUYẾT TẬT (DEFECT)</text>
+
+        <rect x="34" y="352" width="198" height="50" rx="7" fill="#7f1d1d" stroke="#fca5a5" stroke-width="1.4"/>
+        <text x="133" y="373" fill="#ffffff" font-size="10.2" font-weight="800" text-anchor="middle">1. HUMAN ERROR (Sai sót)</text>
+        <text x="133" y="390" fill="#fecaca" font-size="8.8" text-anchor="middle">Quên bước, mệt mỏi, đặt lệch phôi</text>
+
+        <line x1="232" y1="377" x2="278" y2="377" stroke="#fbbf24" stroke-width="2.4" marker-end="url(#arrGoldPY1)"/>
+
+        <rect x="284" y="350" width="386" height="54" rx="7" fill="#065f46" stroke="#fef08a" stroke-width="1.8"/>
+        <text x="477" y="370" fill="#fef08a" font-size="10.4" font-weight="900" text-anchor="middle">2. CỔNG POKA-YOKE (KIỂM TRA TẠI NGUỒN 100%)</text>
+        <text x="477" y="387" fill="#ecfdf5" font-size="9" text-anchor="middle">Contact (Tiếp xúc) &bull; Fixed-Value (Đếm số) &bull; Motion-Step (Trình tự)</text>
+        <text x="477" y="399" fill="#6ee7b7" font-size="8.4" font-weight="700" text-anchor="middle">Chức năng: CONTROL (Chặn dừng ngay) &gt; WARNING (Cảnh báo đèn/còi)</text>
+
+        <line x1="670" y1="377" x2="716" y2="377" stroke="#6ee7b7" stroke-width="2.4" marker-end="url(#arrMintPY1)"/>
+
+        <rect x="722" y="352" width="224" height="50" rx="7" fill="#047857" stroke="#6ee7b7" stroke-width="1.8"/>
+        <text x="834" y="373" fill="#ffffff" font-size="10.5" font-weight="900" text-anchor="middle">3. ZERO DEFECTS (0 Lỗi)</text>
+        <text x="834" y="390" fill="#d1fae5" font-size="8.8" text-anchor="middle">Không lọt phế phẩm &bull; Bảo toàn P&amp;L</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Ma Trận Hệ Thống Phân Loại Poka-Yoke Của Shigeo Shingo (ZQC Architecture)</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Phân Nhóm ZQC<span class="th-vi">Shingo Taxonomy</span></th>
+            <th>Cơ Chế Hoạt Động<span class="th-vi">Detection / Regulatory Mechanism</span></th>
+            <th>Ví Dụ Thực Chiến Hiện Trường<span class="th-vi">Shop-Floor &amp; Service Examples</span></th>
+            <th>Tiêu Chuẩn Áp Dụng MBB<span class="th-vi">Master Black Belt Governance</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Phương pháp 1: Contact</strong><span class="td-sub">Phương pháp Tiếp xúc</span></td>
+            <td>Phát hiện bất thường bằng tiếp xúc vật lý dựa trên hình dạng, kích thước, vị trí hoặc trọng lượng của chi tiết.</td>
+            <td>Đồ gá chữ L 2&Prime; &times; 3&Prime; trên bàn khoan (Slide 1), chốt định vị bất đối xứng, thanh gạt chiều cao, công tắc hành trình (limit switch).</td>
+            <td><strong>Lựa chọn số 1:</strong> Rẻ, bền bỉ, hoạt động cơ học thuần túy, không cần trí nhớ hay thị lực công nhân.</td>
+          </tr>
+          <tr>
+            <td><strong>Phương pháp 2: Fixed-Value</strong><span class="td-sub">Giá trị / Số lượng Cố định</span></td>
+            <td>Đếm và kiểm soát số lần thao tác hoặc số lượng linh kiện bắt buộc phải sử dụng trong một chu kỳ công việc.</td>
+            <td>Khay kitting khoét sẵn đúng 6 ô bu-lông (còn thừa 1 bu-lông là biết thiếu bước siết), súng siết lực đếm đủ 4 xung mới nhả phôi.</td>
+            <td><strong>Đặc trị lỗi bỏ sót (Omission):</strong> Lý tưởng cho lắp ráp nhiều ốc vít, hàn điểm, đóng gói phụ kiện theo bộ.</td>
+          </tr>
+          <tr>
+            <td><strong>Phương pháp 3: Motion-Step</strong><span class="td-sub">Trình tự Thao tác</span></td>
+            <td>Xác minh công nhân thực hiện đúng thứ tự các bước thao tác chuẩn trong khoảng thời gian quy định.</td>
+            <td>Rèm sáng quang học (light curtain) trước hộp linh kiện, hệ thống <em>Pick-to-Light</em>, khóa liên động PLC bước 1 xong mới mở bước 2.</td>
+            <td><strong>Đặc trị lỗi sai thứ tự:</strong> Hiệu quả cao cho quy trình lắp ráp đa bước phức tạp và quy trình vận hành dịch vụ/ERP.</td>
+          </tr>
+          <tr>
+            <td><strong>Chức năng A: Control</strong><span class="td-sub">Kiểm soát / Chặn dừng</span></td>
+            <td>Ngăn không cho thao tác sai diễn ra ngay từ đầu hoặc lập tức ngắt máy/khóa băng tải để phế phẩm không thể trôi tiếp.</td>
+            <td>Đồ gá không cho đặt ngược phôi; cảm biến phát hiện thiếu chi tiết lập tức dừng chu kỳ ép/hàn và khóa kẹp giữ phôi.</td>
+            <td><strong>Hiệu lực cao nhất (Ưu tiên bắt buộc):</strong> Bắt buộc dùng cho các lỗi an toàn (Severity 9&ndash;10) và lỗi CTQ trọng yếu.</td>
+          </tr>
+          <tr>
+            <td><strong>Chức năng B: Warning</strong><span class="td-sub">Cảnh báo Tín hiệu</span></td>
+            <td>Bật còi hú, đèn tháp nhấp nháy hoặc thông báo màn hình khi phát hiện bất thường nhưng không cưỡng bức dừng máy.</td>
+            <td>Đèn LED báo quên đóng chốt, còi báo nhiệt độ lệch biên, thông báo cảnh báo mềm trên biểu mẫu nhập liệu.</td>
+            <td><strong>Chỉ dùng khi chưa thể chặn cứng:</strong> Dễ bị phớt lờ khi xưởng ồn hoặc chạy gấp tiến độ; cần nâng cấp lên Control càng sớm càng tốt.</td>
+          </tr>
+          <tr>
+            <td><strong>Hệ thống Kiểm tra ZQC</strong><span class="td-sub">Source &gt; Self &gt; Successive</span></td>
+            <td>Phân tầng 3 cấp kiểm tra: <strong>Kiểm tại nguồn</strong> (chặn Error trước khi thành Defect) &gt; <strong>Tự kiểm</strong> &gt; <strong>Kiểm kế tiếp</strong> (loại bỏ kiểm tra phán xét cuối chuyền).</td>
+            <td>Nguồn: đồ gá 2&Prime; &times; 3&Prime;. Tự kiểm: dưỡng Go/No-Go ngay tại máy. Kế tiếp: trạm sau thử lắp ngay chi tiết trạm trước vừa làm.</td>
+            <td>Kiểm tra cuối chuyền (Judgment Inspection) chỉ đếm xác phế phẩm; chỉ <strong>Source Inspection</strong> mới triệt tiêu tận gốc COPQ!</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Black Belt Field Protocol: Quy Trình 4 Bước Triển Khai Poka-Yoke Chi Phí Thấp &amp; Kiểm Chứng &ldquo;Red Rabbit&rdquo;</div>
+      <p><strong>1. Lọc điểm nóng từ FMEA &amp; Pareto lỗi hiện trường:</strong> Chọn các dạng lỗi có chỉ số <code>Occurrence</code> cao xuất phát từ sai sót con người (quên lắp, lắp ngược, sai tọa độ, nhầm mã). Mời trực tiếp công nhân vận hành trạm đó tham gia theo đúng triết lý <em>worker-originated improvement</em> (Slide 1).</p>
+      <p><strong>2. Chọn cơ cấu theo thứ tự ưu tiên Shingo:</strong> Xác định phương pháp phù hợp (<code>Contact</code> cho hình học/tọa độ, <code>Fixed-Value</code> cho đếm số lượng, <code>Motion-Step</code> cho thứ tự bước) và thiết kế chức năng <strong>Control (chặn cứng/khóa liên động)</strong> trước khi nghĩ đến Warning.</p>
+      <p><strong>3. Kiểm định bằng bài thử &ldquo;Thỏ Đỏ&rdquo; (Red Rabbit / Error-Seeding Test):</strong> Tuyệt đối không nghiệm thu Poka-Yoke trên giấy! Chế tạo một phôi lỗi mẫu cố ý sơn đỏ (<em>Red Rabbit</em>) đưa vào đầu mỗi ca để xác minh đồ gá/cảm biến <strong>chặn đứng 100% phôi lỗi</strong> mà không ảnh hưởng nhịp máy chạy phôi chuẩn.</p>
+      <p><strong>4. Khóa vào Kế hoạch Kiểm soát (Control Plan):</strong> Ghi tần suất thử <em>Red Rabbit</em> hàng ca, người chịu trách nhiệm bảo trì đồ gá và phương án dự phòng nếu cảm biến hỏng vào Control Plan của pha Control (DMAIC).</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY GEMBA &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Xóa Sổ 14.500 DPMO Lỗi Khoan Giá Đỡ Nhờ Đồ Gá 120 USD Do Công Nhân Đề Xuất</h2>
+    <div class="section-subheading">Tại sao 2 nhân viên kiểm tra 100% vẫn để lọt phế phẩm, còn một đồ gá cơ khí đơn giản đạt 0 lỗi suốt 18 tháng?</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Xưởng gia công giá đỡ thép chịu lực &mdash; 165.000 USD/năm chảy máu vì căn khoan thủ công</h4>
+      <p><strong>Khủng hoảng &amp; phản ứng sai lầm truyền thống:</strong> Một nhà máy cơ khí cung ứng giá đỡ thép cho khách hàng ô tô ghi nhận tỷ lệ lỗi khoan lệch tâm hoặc đặt ngược chiều lên tới <strong>1,45% (14.500 DPMO)</strong>. Sau 2 lô hàng bị khách phạt trả về, Giám đốc Chất lượng triển khai 2 giải pháp truyền thống: tổ chức đào tạo lại công nhân kèm phạt trừ điểm KPI và bố trí thêm <strong>2 nhân viên kiểm tra 100% cuối chuyền</strong>. Kết quả sau 3 tháng: chi phí nhân công kiểm tra tăng thêm 44.000 USD/năm, nhưng do kiểm tra bằng mắt thủ công chỉ chặn được khoảng <strong>82%</strong> lỗi, hàng trăm chi tiết lỗi vẫn lọt tới nhà máy lắp ráp của khách!</p>
+      <p><strong>Đột phá từ Poka-Yoke &amp; trao quyền sàn xưởng (Slide 1 SSMI):</strong> Master Black Belt xuống đứng cạnh máy khoan trò chuyện trực tiếp với thợ đứng máy 12 năm kinh nghiệm. Anh thợ chỉ ngay: phôi thép có một lỗ thoát dầu lệch tâm ở góc dưới, nhưng bàn máy phẳng trơn nên lúc mệt dễ đặt xoay 180 độ hoặc xê dịch vài milimet khi kéo cần khoan. Chính công nhân đề xuất hàn một <strong>đồ gá chữ L bắt vít cố định xuống bàn máy kèm một chốt dẫn hướng bất đối xứng</strong> chui đúng vào lỗ thoát dầu và nối công tắc hành trình khóa mô-tơ khoan (<strong>Contact + Control</strong>). Tổng chi phí gia công đồ gá ngay tại xưởng cơ khí nội bộ chỉ hết <strong>120 USD</strong>. Kết quả: tỷ lệ lỗi khoan lệch rơi từ 14.500 DPMO xuống <strong>0 DPMO liên tục 18 tháng</strong>, điều chuyển 2 kiểm tra viên sang dây chuyền mới và CFO xác nhận <strong>142.000 USD/năm Hard Savings</strong> từ cắt sạch phế phẩm, làm lại và phí phạt bảo hành!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Tư Duy Đổ Lỗi &amp; Kiểm Tra Cuối Chuyền</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Quy kết mọi sản phẩm lỗi là do công nhân cẩu thả, phản ứng bằng cách ra văn bản nhắc nhở, phạt lương hoặc đào tạo lặp lại.</li>
+          <li>Bổ sung nhân sự kiểm tra 100% cuối chuyền (<em>Judgment Inspection</em>) vốn tốn kém và luôn để lọt 15%&ndash;20% khuyết tật do mệt mỏi.</li>
+          <li>Khóa chặt quyền thiết kế đồ gá trong phòng kỹ thuật, bỏ qua tri thức thực tế của người trực tiếp cầm tay khoan mỗi ngày.</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Hệ Thống Poka-Yoke &amp; ZQC Chuẩn SSMI</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Chấp nhận con người có thể trượt tay nhưng xây hàng rào vật lý (Contact / Fixed-Value / Motion-Step) cắt đứt đường từ Error sang Defect.</li>
+          <li>Triển khai kiểm tra tại nguồn 100% bằng đồ gá giá rẻ ưu tiên chức năng <strong>Control</strong> (chặn dừng) và kiểm chứng bằng mẫu <em>Red Rabbit</em>.</li>
+          <li>Mở kênh tiếp nhận và trao quyền để chính công nhân sàn xưởng kiến tạo các cải tiến chống lỗi đơn giản, hiệu quả tức thì.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định nền tảng Shigeo Shingo, Slide 1 SSMI, phân loại 3 phương pháp ZQC, phân tích COPQ và xử lý khủng hoảng hiện trường</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Nguồn Gốc Shigeo Shingo &amp; Bản Chất Poka-Yoke</span>
+      <div class="quiz-question">Câu 1: Hệ thống <strong>Poka-Yoke</strong> do kỹ sư Nhật Bản nào phát triển, được dịch sang tiếng Anh bằng hai thuật ngữ chuẩn nào trong giáo trình SSMI, và mục tiêu cốt lõi nhất của nó là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0501-1', 'Trap: Confusing Taiichi Ohno and Statistical Sampling with Poka-Yoke. Shigeo Shingo created Poka-Yoke to prevent defects at the source, not to expand end-of-line sampling.', 'Bẫy nhầm tác giả và mục đích: Taiichi Ohno nổi tiếng với TPS/Kanban, còn Poka-Yoke do Shigeo Shingo sáng lập nhằm ngăn lỗi tại nguồn chứ không phải lấy mẫu thống kê cuối chuyền.')">A. Do Taiichi Ohno phát triển, dịch là lấy mẫu thống kê hoặc kiểm soát biên, nhằm tăng tỷ lệ kiểm tra sản phẩm ở cuối dây chuyền</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0501-1', 'Trap: Confusing Kaoru Ishikawa (Fishbone/Cause-and-Effect) with Shigeo Shingo. Poka-Yoke focuses on preventing human slips from becoming defects, not post-defect rework lines.', 'Bẫy nhầm với Kaoru Ishikawa (Biểu đồ Xương cá): Poka-Yoke tập trung chặn đứng sai sót trước khi thành khuyết tật, hoàn toàn không phải tối ưu tốc độ khu vực sửa hàng lỗi.')">B. Do Kaoru Ishikawa phát triển, dịch là phân tích nhân quả hoặc sửa lỗi nhanh, nhằm rút ngắn thời gian tái chế phế phẩm tại xưởng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-lp0501-1', 'Correct! Shigeo Shingo developed Poka-Yoke (translated as mistake-proofing or fail-safing) to prevent simple human errors from ever turning into defective items at the source.', 'Chính xác! Kỹ sư Shigeo Shingo sáng lập Poka-Yoke (chống lỗi / bảo vệ chống sai hỏng) nhằm ngăn chặn sai sót con người biến thành khuyết tật ngay tại nguồn bằng cơ cấu đơn giản.')">C. Do Shigeo Shingo phát triển, dịch là mistake-proofing hoặc fail-safing, nhằm ngăn chặn sai sót con người trở thành sản phẩm lỗi</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0501-1', 'Trap: Confusing Genichi Taguchi (Robust Parameter Design) with Shigeo Shingo. Poka-Yoke relies on simple physical/process constraints, not costly high-end tolerance tightening alone.', 'Bẫy nhầm với Genichi Taguchi (Thiết kế bền vững): Poka-Yoke sử dụng các ràng buộc quy trình đơn giản chống sai lỗi con người, không phải siết chặt dung sai bằng máy CNC đắt tiền.')">D. Do Genichi Taguchi phát triển, dịch là thiết kế bền vững hoặc siết dung sai, nhằm thay thế toàn bộ thợ thủ công bằng robot tự động</button>
+      </div>
+      <div id="fb-lp0501-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Ba Trụ Cột Tư Duy Trao Quyền (Slide 1 SSMI)</span>
+      <div class="quiz-question">Câu 2: Theo phần <em>&ldquo;The Idea behind Poka-Yoke&rdquo;</em> trên Slide 1 giáo trình SSMI của Tiến sĩ Mikel J. Harry, triết lý quản trị con người nào là nền tảng cốt lõi đằng sau hệ thống Poka-Yoke?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-lp0501-2', 'Correct! Slide 1 explicitly lists three people pillars: recognize the expertise of people doing the actual work, provide channels to express that knowledge, and empower worker-originated improvements for simple human errors.', 'Chính xác! Slide 1 SSMI nêu đúng 3 trụ cột: thừa nhận chuyên môn của người trực tiếp thao tác, tạo kênh bày tỏ tri thức và trao quyền để họ tự cải tiến các sai sót con người đơn giản.')">A. Thừa nhận chuyên môn của người trực tiếp làm việc, tạo kênh tiếp nhận tri thức và trao quyền để họ đề xuất cải tiến chống lỗi đơn giản</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0501-2', 'Trap: Top-down engineering elitism directly contradicts Slide 1! Poka-Yoke succeeds precisely by empowering frontline workers, not restricting improvement solely to corporate R&amp;D.', 'Bẫy tư duy kỹ trị áp đặt từ trên xuống: Độc quyền hóa thiết kế trong phòng R&amp;D và cấm công nhân góp ý đi ngược hoàn toàn mệnh lệnh trao quyền trên Slide 1 SSMI.')">B. Tập trung toàn bộ quyền thiết kế đồ gá cho phòng kỹ thuật trung tâm và nghiêm cấm công nhân vận hành tự đề xuất điều chỉnh tại trạm máy</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0501-2', 'Trap: Punitive management treats errors as moral failings. Shingo and Dr. Harry teach that Poka-Yoke fixes the work process and empowers workers instead of penalizing them.', 'Bẫy quản trị trừng phạt: Phạt tiền và trừ thưởng mỗi khi công nhân trượt tay chỉ khiến nhân viên che giấu lỗi, hoàn toàn trái ngược triết lý trao quyền của Poka-Yoke.')">C. Thiết lập chế tài phạt lương lũy tiến cho mọi sai sót thao tác nhằm buộc nhân viên duy trì mức độ tập trung tuyệt đối suốt ca làm việc</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0501-2', 'Trap: Outsourcing quality to third-party auditors creates costly Judgment Inspection after defects are already made, violating worker empowerment and source prevention.', 'Bẫy đẩy trách nhiệm ra bên ngoài: Thuê đơn vị kiểm định độc lập sàng lọc thành phẩm cuối lô chỉ là kiểm tra hậu kiểm tốn kém, không trao quyền ngăn lỗi tại nguồn cho công nhân.')">D. Thuê đơn vị kiểm định độc lập thực hiện kiểm tra mẫu ngẫu nhiên cuối mỗi lô hàng để giảm áp lực trách nhiệm chất lượng cho tổ sản xuất</button>
+      </div>
+      <div id="fb-lp0501-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Phân Loại Kỹ Thuật Mô Hình Máy Khoan 2&Prime; &times; 3&Prime; (Slide 1)</span>
+      <div class="quiz-question">Câu 3: Trong ví dụ máy khoan bàn trên Slide 1, việc bắt vít cố định một <strong>đồ gá chữ L (locating fixture)</strong> lên mặt bàn sao cho phôi luôn trượt vào đúng tọa độ <strong>2 inch &times; 3 inch</strong> dưới mũi khoan thuộc <strong>Phương pháp</strong> và <strong>Chức năng</strong> Poka-Yoke nào theo phân loại của Shigeo Shingo?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0501-3', 'Trap: Confusing Fixed-Value (counting) and Warning (alerting). A bolted locating fixture does not count repetitions or flash a warning light; it physically positions the part.', 'Bẫy nhầm Fixed-Value và Warning: Đồ gá chữ L không đếm số lần khoan và cũng không phát đèn còi cảnh báo, mà dùng tiếp xúc cơ khí để cố định tuyệt đối tọa độ phôi.')">A. Phương pháp Giá trị cố định (Fixed-Value) kết hợp chức năng Cảnh báo (Warning) giúp đếm đủ số lỗ khoan và báo đèn khi bị khoan lệch</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-lp0501-3', 'Correct! The L-shaped fixture uses physical contact against the part edges (Contact Method) to prevent misalignment before drilling occurs (Control / Prevention Function).', 'Chính xác! Đồ gá chữ L dựa trên tiếp xúc hình học với hai cạnh phôi (Contact Method) và ngăn tuyệt đối việc đặt sai vị trí trước khi mũi khoan hạ xuống (Control Function).')">B. Phương pháp Tiếp xúc (Contact) kết hợp chức năng Kiểm soát (Control) dùng gờ cơ khí ép phôi vào đúng tọa độ trước khi mũi khoan hạ xuống</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0501-3', 'Trap: Motion-Step verifies a sequence of multi-step actions, and Warning only alerts after/during an error; the Slide 1 drill fixture is a pure physical Contact Control jig.', 'Bẫy nhầm Motion-Step và Warning: Đồ gá bàn khoan không theo dõi chuỗi nhiều bước thao tác liên tiếp mà khóa cứng vị trí hình học của phôi trước khi gia công.')">C. Phương pháp Trình tự thao tác (Motion-Step) kết hợp chức năng Cảnh báo (Warning) nhằm kiểm tra công nhân có kéo cần khoan đúng nhịp không</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0501-3', 'Trap: Statistical Judgment Inspection sorts good from bad AFTER drilling. The bolted fixture is Source Inspection (Control), eliminating rework and scrap altogether.', 'Bẫy nhầm với Kiểm tra phán xét cuối chuyền: Đồ gá định vị ngăn lỗi ngay từ lúc đặt phôi (Source Inspection), hoàn toàn khác với việc đo kiểm sàng lọc sau khi đã khoan xong.')">D. Phương pháp Kiểm tra phán xét (Judgment Inspection) kết hợp chức năng Tự kiểm nhằm đo lại khoảng cách 2 inch và 3 inch sau khi khoan xong</button>
+      </div>
+      <div id="fb-lp0501-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Chọn Đúng Phương Pháp Shingo Cho Lỗi Bỏ Sót Ốc Vít (Omission)</span>
+      <div class="quiz-question">Câu 4: Một công đoạn lắp nắp hộp số đòi hỏi công nhân siết đúng <strong>6 bu-lông</strong> mỗi sản phẩm, nhưng khách hàng liên tục khiếu nại hộp số bị thiếu 1 bu-lông gây rò dầu. Giải pháp lắp <strong>khay kitting khoét sẵn đúng 6 lỗ bu-lông</strong> kết hợp <strong>súng siết lực chỉ nhả khóa đồ gá khi đếm đủ 6 xung đạt chuẩn</strong> ứng dụng phương pháp Poka-Yoke nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0501-4', 'Trap: Contact method checks physical shape/orientation of a single part, whereas tracking whether exactly 6 bolts were consumed and torqued is the textbook Fixed-Value method.', 'Bẫy nhầm Contact Method: Phương pháp Tiếp xúc kiểm tra hình dạng/hướng đặt chi tiết, còn kiểm soát đủ số lượng đúng 6 bu-lông và 6 xung siết là đặc trưng của Fixed-Value.')">A. Phương pháp Tiếp xúc (Contact) kết hợp chức năng Cảnh báo vì khay kitting chỉ dùng để so sánh hình dạng ren của từng loại bu-lông khác nhau</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0501-4', 'Trap: Successive Check means the downstream station inspects upstream work AFTER the defect already happened; here the torque-counter interlock prevents release at the source station!', 'Bẫy nhầm Kiểm tra kế tiếp: Hệ thống khóa đồ gá chặn ngay tại trạm siết chứ không để hộp số thiếu bu-lông trôi sang công đoạn tiếp theo mới nhờ người khác kiểm hộ.')">B. Phương pháp Kiểm tra kế tiếp (Successive Check) kết hợp chức năng Cảnh báo để trạm lắp ráp phía sau phát hiện hộp số bị thiếu bu-lông</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0501-4', 'Trap: Motion-Step enforces a specific sequence of distinct steps (e.g., A before B before C), whereas ensuring a constant count of 6 identical bolts is Fixed-Value (Constant Number).', 'Bẫy nhầm Motion-Step: Trình tự thao tác giám sát thứ tự các bước khác nhau (A trước B), còn đếm đủ số lượng cố định 6 bu-lông lặp lại chuẩn xác thuộc Fixed-Value.')">C. Phương pháp Trình tự thao tác (Motion-Step) kết hợp chức năng Cảnh báo vì súng siết chỉ nhắc công nhân đọc lại bảng hướng dẫn chuẩn SOP</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-lp0501-4', 'Correct! Tracking a fixed quantity (6-slot kitting tray + 6-pulse torque counter) is Shingo&rsquo;s Fixed-Value Method, and locking the fixture until count = 6 is the Control Function.', 'Chính xác! Đếm số lượng cố định (khay 6 lỗ và bộ đếm 6 xung lực) là Phương pháp Giá trị cố định (Fixed-Value), còn khóa đồ gá không cho nhả phôi là chức năng Kiểm soát (Control).')">D. Phương pháp Giá trị cố định (Fixed-Value) kết hợp chức năng Kiểm soát (Control) bảo đảm đủ đúng 6 bu-lông mới mở khóa nhả hộp số ra chuyền</button>
+      </div>
+      <div id="fb-lp0501-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Kiểm Toán COPQ: Kiểm Tra 100% Thủ Công vs. Đồ Gá Poka-Yoke Tại Nguồn</span>
+      <div class="quiz-question">Câu 5: Một trạm gia công <strong>50.000 chi tiết/năm</strong> có tỷ lệ đặt ngược phôi <strong>2%</strong> (1.000 lỗi/năm). Hiện nhà máy thuê 1 nhân viên kiểm tra 100% tốn <strong>22.000 USD/năm</strong>, nhưng chỉ lọc được <strong>80%</strong> lỗi (800 lỗi sửa lại mất 25 USD/chi tiết; 200 lỗi lọt tới khách gây phí bảo hành 150 USD/chi tiết). Nếu lắp đồ gá <strong>Contact + Control</strong> giá <strong>2.000 USD</strong> chặn 100% lỗi và điều chuyển nhân viên kiểm tra sang dây chuyền mở rộng, lợi ích tài chính ròng năm đầu là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-lp0501-5', 'Correct! Current COPQ = 22,000 (inspection) + 800*25 (20,000 rework) + 200*150 (30,000 warranty) = 72,000 USD/yr. Subtracting 2,000 USD fixture cost yields 70,000 USD net Year-1 Hard Savings!', 'Chính xác! COPQ hiện tại = 22.000 (kiểm tra) + 20.000 (800 x 25 sửa lỗi) + 30.000 (200 x 150 bảo hành) = 72.000 USD/năm; trừ 2.000 USD làm đồ gá còn 70.000 USD lợi ích ròng năm đầu!')">A. Tổng COPQ hiện tại là 72.000 USD/năm; trừ 2.000 USD chi phí đồ gá giúp thu về 70.000 USD lợi ích tài chính ròng ngay trong năm đầu tiên</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0501-5', 'Trap: Forgetting both the 22,000 USD inspection wage AND the 20,000 USD internal rework cost, counting only the 30,000 USD external warranty minus 2,000 USD fixture = 28,000 USD.', 'Bẫy bỏ sót chi phí nội bộ: Chỉ tính 30.000 USD bảo hành ngoài mà quên cộng 22.000 USD lương kiểm tra và 20.000 USD sửa lỗi nội bộ làm đánh giá thấp nghiêm trọng giá trị Poka-Yoke.')">B. Tổng COPQ hiện tại là 30.000 USD/năm; trừ 2.000 USD chi phí đồ gá giúp thu về 28.000 USD lợi ích tài chính ròng ngay trong năm đầu tiên</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0501-5', 'Trap: Assuming manual 100% inspection catches 100% of defects (ignoring the 200 escaped warranty units = 30,000 USD) and computing only 22,000 + 25,000 - 2,000 = 45,000 USD.', 'Bẫy ảo giác kiểm tra 100% chặn hết lỗi: Quên tính 200 phế phẩm lọt lưới bảo hành (30.000 USD) khiến bài toán bị lệch mạnh so với dòng tiền thực tế trên báo cáo P&amp;L.')">C. Tổng COPQ hiện tại là 47.000 USD/năm; trừ 2.000 USD chi phí đồ gá giúp thu về 45.000 USD lợi ích tài chính ròng ngay trong năm đầu tiên</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0501-5', 'Trap: Forgetting to include the 22,000 USD redeployed inspection labor cost (counting only 20,000 rework + 30,000 warranty - 2,000 = 48,000 USD).', 'Bẫy quên khoản lương kiểm tra 22.000 USD/năm đã được giải phóng khi nhân viên kiểm tra được điều chuyển sang dây chuyền mở rộng (tránh tuyển mới = Hard Savings hợp lệ).')">D. Tổng COPQ hiện tại là 50.000 USD/năm; trừ 2.000 USD chi phí đồ gá giúp thu về 48.000 USD lợi ích tài chính ròng ngay trong năm đầu tiên</button>
+      </div>
+      <div id="fb-lp0501-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Xung Đột Quản Trị: Kỷ Luật Công Nhân &amp; Thêm Kiểm Tra 100% vs. Poka-Yoke</span>
+      <div class="quiz-question">Câu 6: Sau khi khách hàng khiếu nại lô linh kiện bị khoan lệch, Giám đốc Chất lượng tuyên bố trong cuộc họp giao ban: &ldquo;Lỗi hoàn toàn do công nhân thiếu tập trung! Hãy phạt trừ thưởng ca đêm, yêu cầu toàn xưởng ký cam kết cẩn thận hơn và bổ sung thêm một nhân viên kiểm tra 100% cuối chuyền.&rdquo; Master Black Belt phản biện thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0501-6', 'Trap: Endorsing punishment plus double-inspection inflates COPQ while leaving the root error-prone fixture untouched; human inspectors still miss 15%-20% of defects under fatigue.', 'Bẫy đồng thuận với giải pháp vá lỗi tốn kém: Phạt công nhân và tăng kiểm tra kép chỉ thổi phồng chi phí chất lượng kém (COPQ) mà hoàn toàn không ngăn được phôi bị đặt lệch.')">A. Đồng ý phạt trừ thưởng và thêm kiểm tra 100% ở giai đoạn đầu, đồng thời tổ chức đào tạo kỹ năng tập trung tâm lý cho công nhân ca đêm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-lp0501-6', 'Correct! Dr. Harry and Shingo prove that blame memos and manual 100% inspection fail against normal human fatigue; MBB redirects the team to design a physical Contact/Control fixture at the drill station with operator input.', 'Chính xác! Ký cam kết cẩn thận và kiểm tra 100% không chống nổi sự mệt mỏi sinh lý; MBB chuyển hướng ngay sang cùng công nhân thiết kế đồ gá chặn lỗi tại nguồn và kiểm chứng bằng mẫu Red Rabbit.')">B. Bác bỏ phạt lỗi và tăng kiểm tra cuối chuyền; dẫn nhóm xuống máy cùng công nhân làm đồ gá chặn lỗi tại nguồn và kiểm chứng bằng mẫu Red Rabbit</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0501-6', 'Trap: Replacing night-shift operators with day-shift veterans assumes the problem is individual competence rather than a process lacking physical mistake-proofing.', 'Bẫy đổ lỗi do nhân sự ca đêm: Đổi người sang làm ca đêm không thay đổi được sự thật là bàn máy trơn không có đồ gá định vị, sớm muộn thợ lâu năm cũng sẽ trượt tay khi mệt.')">C. Hủy lệnh phạt tiền nhưng điều chuyển toàn bộ công nhân ca đêm sang bộ phận đóng gói và đưa thợ tay nghề cao nhất xuống đứng máy khoan</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0501-6', 'Trap: Moving to 5% statistical sampling after a customer complaint actually increases defect escape risk when the process itself is unstable and prone to human orientation slips.', 'Bẫy dùng lấy mẫu thống kê cho lỗi định vị ngẫu nhiên: Khi bàn máy chưa có Poka-Yoke, chuyển sang lấy mẫu 5% chỉ làm lọt nhiều phế phẩm hơn tới tay khách hàng và tăng phạt bảo hành.')">D. Không thuê thêm nhân sự kiểm tra 100% mà chuyển sang lấy mẫu ngẫu nhiên 5% mỗi lô để tiết kiệm chi phí nhân công trong khi chờ mùa thấp điểm</button>
+      </div>
+      <div id="fb-lp0501-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Bẫy Độc Quyền Kỹ Thuật &amp; Kháng Cự Ý Tưởng Từ Sàn Xưởng</span>
+      <div class="quiz-question">Câu 7: Một công nhân đứng máy đề xuất gắn miếng chặn nhôm định vị trị giá <strong>60 USD</strong> để chặn lỗi kẹp ngược phôi ngay trong tuần này. Tuy nhiên, Trưởng phòng Kỹ thuật gạt đi vì cho rằng &ldquo;đồ gá tự chế trông thiếu chuyên nghiệp&rdquo; và đòi chờ 6 tháng duyệt ngân sách <strong>48.000 USD</strong> lắp camera AI nhận diện hình ảnh. Master Black Belt xử lý ra sao theo tinh thần Slide 1?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0501-7', 'Trap: Waiting 6 months for a 48,000 USD vision camera destroys P&amp;L via ongoing scrap, adds complex maintenance overhead, and crushes worker empowerment!', 'Bẫy sùng bái công nghệ đắt tiền: Chờ 6 tháng cho hệ thống camera 48.000 USD vừa làm chảy máu phế phẩm suốt nửa năm vừa giết chết động lực sáng kiến của công nhân sàn xưởng.')">A. Ủng hộ đề xuất lắp camera AI 48.000 USD của phòng Kỹ thuật vì hệ thống quang học tự động hóa cao luôn đáng tin cậy hơn đồ gá cơ khí thủ công</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0501-7', 'Trap: Rejecting the worker&rsquo;s idea with a polite thank-you note still leaves defects flowing and violates Slide 1&rsquo;s mandate to empower employees to act on their issues.', 'Bẫy khen thưởng hình thức nhưng gạt bỏ ý tưởng: Chỉ gửi thư cảm ơn mà không cho chế tạo thử khiến kênh đóng góp tri thức của công nhân trở nên vô nghĩa và lỗi tiếp tục tái diễn.')">B. Ghi nhận thiện chí của công nhân bằng giấy khen nội bộ nhưng vẫn tạm dừng làm đồ gá để chờ phòng Kỹ thuật hoàn tất hồ sơ đầu tư camera</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-lp0501-7', 'Correct! Slide 1 emphasizes worker-originated, low-cost mistake-proofing. A 60 USD physical Contact Control stop immediately prevents defects (stronger than an AI camera that only detects!) and empowers the operator.', 'Chính xác! Slide 1 tôn vinh giải pháp đơn giản xuất phát từ người trực tiếp làm việc: miếng chặn cơ khí 60 USD chặn vật lý ngay tuần này (mạnh hơn camera chỉ phát hiện!) và trao quyền thực chất cho thợ.')">C. Bảo trợ làm ngay miếng chặn 60 USD của công nhân trong tuần để chặn lỗi vật lý tức thì, phối hợp kỹ thuật chuẩn hóa độ bền và tiết kiệm 48.000 USD</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0501-7', 'Trap: Buying BOTH the 48,000 USD AI camera and the 60 USD mechanical stop wastes CAPEX when the mechanical stop already makes inverted loading physically impossible!', 'Bẫy lãng phí CAPEX kép: Khi miếng chặn cơ khí 60 USD đã làm cho việc đặt ngược phôi bất khả thi về mặt vật lý, việc chi thêm 48.000 USD mua camera AI chỉ là lãng phí đầu tư.')">D. Trình CFO duyệt song song cả đồ gá 60 USD lẫn hệ thống camera AI 48.000 USD để tạo ra hai lớp bảo vệ độc lập theo tiêu chuẩn tự động hóa</button>
+      </div>
+      <div id="fb-lp0501-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Kiểm Chứng Hiệu Lực Poka-Yoke &amp; Bẫy Đèn Cảnh Báo Bị Phớt Lờ</span>
+      <div class="quiz-question">Câu 8: Một trạm lắp ráp mới gắn cảm biến quang báo lỗi bằng <strong>đèn LED vàng nhỏ trên tủ điện</strong> (chức năng Warning, không dừng máy), nhưng sau 1 tháng lỗi vẫn lọt sang công đoạn sau. Khi kiểm tra hiện trường, Black Belt phát hiện cảm biến bị lỏng dây 2 tuần trước mà không ai biết, và công nhân cũng ít để ý đèn LED khi chạy gấp. Giải pháp khắc phục chuẩn MBB là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0501-8', 'Trap: Merely making the LED slightly larger keeps it a passive Warning device and fails to detect silent sensor failure when wires loosen.', 'Bẫy vẫn giữ nguyên cơ chế Cảnh báo thụ động: Chỉ thay đèn to hơn không ngăn được phế phẩm trôi đi lúc gấp rút và không phát hiện được lúc cảm biến bị chết ngầm.')">A. Thay đèn LED nhỏ bằng đèn tháp kích thước lớn hơn ở vị trí ngang tầm mắt nhưng giữ nguyên dây chuyền chạy liên tục để tránh giảm sản lượng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0501-8', 'Trap: Removing the Poka-Yoke sensor and reverting to paper checklists abandons mistake-proofing entirely and relies back on fallible human memory.', 'Bẫy bước lùi về giấy tờ thủ công: Tháo bỏ cảm biến để quay lại đánh dấu phiếu kiểm tra trên giấy là đánh mất cơ chế Poka-Yoke và phụ thuộc hoàn toàn vào trí nhớ con người.')">B. Tháo bỏ cảm biến quang vì hay lỏng dây, thay bằng phiếu kiểm tra giấy yêu cầu công nhân ký xác nhận từng sản phẩm trước khi chuyển công đoạn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp0501-8', 'Trap: Annual maintenance checks leave a broken sensor undetected for months! Poka-Yoke devices require shift-start Red Rabbit verification to ensure continuous fail-safe integrity.', 'Bẫy tần suất kiểm tra quá thưa: Chờ bảo trì định kỳ mỗi quý hoặc mỗi năm khiến cảm biến hỏng hàng tuần trời mà không ai hay biết, làm sụp đổ hoàn toàn màng chắn ZQC.')">C. Giữ nguyên mạch đèn LED hiện tại nhưng bổ sung lịch bảo trì siết lại đầu dây cảm biến mỗi quý một lần trong kế hoạch bảo dưỡng tổng thể</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-lp0501-8', 'Correct! Upgrade from passive Warning to fail-safe Control (machine stops/locks on fault or sensor disconnect) AND institutionalize shift-start Red Rabbit verification in the Control Plan!', 'Chính xác! Nâng cấp từ Warning lên Control an toàn ngược (mất tín hiệu hoặc lỗi lập tức khóa chu kỳ) và áp dụng bài thử phôi lỗi Red Rabbit đầu mỗi ca trong Control Plan!')">D. Nâng cấp từ Warning lên Control an toàn ngược (dừng khóa máy khi lỗi hoặc đứt dây) và bắt buộc thử mẫu lỗi Red Rabbit đầu mỗi ca sản xuất</button>
+      </div>
+      <div id="fb-lp0501-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Chân Lý Cốt Lõi Của Hệ Thống Poka-Yoke</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem chuẩn định nghĩa Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Poka-Yoke do ai phát triển &amp; hai từ khóa dịch chuẩn trong SSMI là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Phát triển bởi kỹ sư Nhật Bản <strong>Shigeo Shingo</strong>; dịch chuẩn là <strong>Mistake-Proofing</strong> (chống sai lỗi) hoặc <strong>Fail-Safing</strong> (bảo vệ an toàn chống sai hỏng) nhằm ngăn lỗi ngay tại nguồn.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Phân biệt cốt tử giữa Sai sót (Error) và Khuyết tật (Defect) trong ZQC?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>Error</strong> là sai sót vô ý của con người (trượt tay, quên bước) vốn khó tránh 100%; <strong>Defect</strong> là sản phẩm hỏng sinh ra từ Error. Poka-Yoke cắt đứt cầu nối để Error <strong>không bao giờ</strong> biến thành Defect!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Ba Phương pháp (Methods) Poka-Yoke kinh điển của Shigeo Shingo?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">1) <strong>Contact (Tiếp xúc):</strong> hình dạng, kích thước, đồ gá định vị. 2) <strong>Fixed-Value (Giá trị cố định):</strong> đếm số lượng/xung lực. 3) <strong>Motion-Step (Trình tự):</strong> xác minh đúng thứ tự các bước thao tác.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Sự khác biệt giữa chức năng Control và Warning trong Poka-Yoke?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>Control (Kiểm soát)</strong> ngăn thao tác sai xảy ra hoặc lập tức dừng máy/khóa phôi (mạnh nhất, luôn ưu tiên). <strong>Warning (Cảnh báo)</strong> chỉ bật đèn/còi báo hiệu nên dễ bị bỏ qua khi chạy gấp.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Ba trụ cột trao quyền con người trên Slide 1 SSMI &amp; bài thử Red Rabbit?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Slide 1: Thừa nhận chuyên môn người làm trực tiếp, mở kênh bày tỏ tri thức và <strong>trao quyền cải tiến lỗi đơn giản</strong>. <strong>Red Rabbit</strong> là mẫu lỗi sơn đỏ chạy thử đầu mỗi ca để chứng minh Poka-Yoke còn sống 100%!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 hành động tức thì tại Gemba để khởi chạy hệ thống Poka-Yoke và cắt giảm COPQ</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1: Kiểm Toán 3 Điểm Lỗi Con Người Lớn Nhất Trên Sàn Xưởng / Văn Phòng:</strong> Trích báo cáo phế phẩm &amp; sửa lỗi 30 ngày gần nhất, chọn 3 lỗi lặp lại do quên bước, đặt lệch hoặc nhầm lẫn thao tác và tính rõ tổng chi phí COPQ hàng năm (sửa lỗi + bảo hành + nhân công kiểm tra 100%).</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2: Mở Phiên Đối Thoại Trao Quyền 30 Phút Ngay Tại Trạm Máy Với Người Trực Tiếp Vận Hành:</strong> Thực hành đúng Slide 1 SSMI &mdash; lắng nghe kinh nghiệm của thợ vận hành để phác thảo ngay 1 cơ cấu <strong>Contact / Fixed-Value / Motion-Step</strong> ưu tiên chức năng <strong>Control</strong> chi phí dưới 200 USD thay vì chờ đầu tư tự động hóa đắt tiền.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3: Thiết Lập Mẫu Thử &ldquo;Red Rabbit&rdquo; Cho Toàn Bộ Cơ Cấu Poka-Yoke Hiện Có:</strong> Rà soát mọi đồ gá và cảm biến chống lỗi đang vận hành, tạo bộ mẫu lỗi chuẩn sơn đỏ để kiểm chứng độ nhạy đầu mỗi ca và khóa trách nhiệm xác minh vào tài liệu Control Plan.</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

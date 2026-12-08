@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 02: Tính Toán Hiệu Quả Thiết Bị Tổng Thể (OEE) — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 960px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .math-card {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 20px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.25);
+  }
+  .math-card .title {
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--emerald-mint);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .math-equation {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-family: 'Cambria Math', Georgia, serif;
+    font-size: 1.16rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 8px 0 14px;
+    line-height: 1.4;
+  }
+  .math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    padding: 0 8px;
+  }
+  .math-num {
+    border-bottom: 2px solid var(--emerald-mint);
+    padding-bottom: 4px;
+    color: #ffffff;
+    font-size: 1.02rem;
+  }
+  .math-den {
+    padding-top: 4px;
+    color: var(--emerald-mint);
+    font-size: 1.02rem;
+  }
+  .math-var { font-style: italic; color: #ffffff; }
+  .math-card .desc {
+    font-size: 0.92rem;
+    color: #d1fae5;
+    margin-top: 10px;
+    line-height: 1.6;
+    border-top: 1px dashed rgba(110,231,183,0.3);
+    padding-top: 10px;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+  .math-card .desc strong { color: #ffffff; }
+  .math-card .desc em { color: var(--emerald-mint); font-style: normal; font-weight: 600; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.93rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 14px 16px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.78rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table td .td-sub {
+    display: block;
+    color: var(--vi-green-2);
+    font-style: italic;
+    font-size: 0.84rem;
+    margin-top: 2px;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 18px 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+  }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.08rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.92rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) {
+    background: #f1f5f9;
+    border-color: var(--emerald);
+    color: var(--wood-dark);
+  }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard {
+    height: 225px;
+    perspective: 1000px;
+    cursor: pointer;
+  }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.06rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.92rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Six Sigma Lean Practices &bull; Total Productive Maintenance &bull; Lesson 02</div>
+    <h1 class="hero-title">BÀI 02: TÍNH TOÁN HIỆU QUẢ THIẾT BỊ TỔNG THỂ (OEE)</h1>
+    <div class="hero-title-en">02. Calculating Overall Equipment Effectiveness (OEE)</div>
+    <p class="hero-desc">Làm chủ trọn bộ phương pháp định lượng <strong>Overall Equipment Effectiveness (OEE)</strong> trên Slide 2 giáo trình SSMI: giải mã <strong>Thác thời gian 5 tầng (40h &rarr; 35h &rarr; 32,25h &rarr; 23,25h &rarr; 22,09h)</strong>, hiểu rõ vì sao SSMI chuẩn hóa thuật ngữ <strong>Net Availability (Khả dụng Ròng)</strong> thay vì Availability thông thường, bấm chính xác từng bước bài toán gốc <strong>OEE = 92,14% &times; 72,09% &times; 95,00% = 63,10%</strong> và đối chiếu <strong>4 mốc chuẩn World-Class OEE (100% / 85% / 60% / 40%)</strong> để giải phóng &ldquo;nhà máy ẩn&rdquo; tránh chi CapEx mua máy mới!</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 &bull; TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Thước Đo Định Lượng Hiệu Quả Thiết Bị Tổng Thể (OEE)</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Định Nghĩa Cốt Tử Của OEE Trên Slide 2 SSMI:</strong> <strong>OEE (Overall Equipment Effectiveness)</strong> là thước đo duy nhất cho biết <strong>tỷ lệ phần trăm thời gian sản xuất theo kế hoạch thực sự tạo ra giá trị (truly productive)</strong> &mdash; tức thời gian máy chạy đúng tốc độ thiết kế và làm ra 100% sản phẩm đạt chất lượng ngay từ đầu!</li>
+        <li><strong>Điểm Tinh Hoa Thuật Ngữ SSMI &mdash; Net Availability:</strong> Thay vì dùng chữ <em>Availability</em> mập mờ như nhiều tài liệu thông thường, giáo trình SSMI sử dụng chính xác <strong>Net Availability (Tính Khả dụng Ròng)</strong> = <code>Run Time / Planned Production Time</code>. Như Alan Leduc phân tích: bản thân thiết bị đã sẵn sàng trong suốt <em>Planned Production Time</em>, nên sau khi trừ đi <em>Availability Loss</em> (Hỏng máy + Đổi khuôn) ta phải gọi tỷ lệ còn lại là <strong>Net Availability</strong> mới chuẩn xác về bản chất đo lường!</li>
+        <li><strong>Bản Chất Nhân Tích Của Phương Trình OEE:</strong> <code>OEE = Net Availability &times; Performance &times; Quality</code>. Do ba thừa số nhân với nhau, một nhà máy tưởng chừng rất tốt với từng chỉ số đạt 90% thực chất chỉ đạt <code>0,90 &times; 0,90 &times; 0,90 = 72,9%</code>! Cấu trúc tích số này chặn đứng mọi mánh khóe đánh đổi (như chạy chậm máy để né lỗi hoặc tăng tốc bất chấp phế phẩm).</li>
+        <li><strong>Bài Toán Chuẩn Slide 2 SSMI (Tuần 40 Giờ &rarr; 22,09 Giờ Hiệu Quả):</strong> Từ <strong>40 giờ</strong> tổng thời gian, trừ <strong>5 giờ</strong> nghỉ trưa/giải lao theo lịch còn <strong>35 giờ</strong> sản xuất kế hoạch; trừ <strong>2,75 giờ</strong> tổn thất khả dụng (1,25h setup + 1,50h hỏng máy) còn <strong>32,25 giờ</strong> Run Time (<code>92,14%</code>); trừ <strong>9,0 giờ</strong> tổn thất hiệu suất (6,5h chạy 80% tốc độ + 2,5h dừng nhỏ) còn <strong>23,25 giờ</strong> Net Run Time (<code>72,09%</code>); nhân <strong>95%</strong> chất lượng còn <strong>22,09 giờ</strong> Operating Time &rArr; <strong>OEE = 63,10%</strong>!</li>
+        <li><strong>4 Mốc Chuẩn OEE &amp; Đòn Bẩy Tránh Chi CapEx:</strong> Slide 2 SSMI xác lập 4 chuẩn đối chiếu: <strong>Perfect Production = 100%</strong>, <strong>World Class = 85%</strong>, doanh nghiệp <strong>có áp dụng TPM ~ 60%</strong> và doanh nghiệp <strong>không dùng TPM ~ 40%</strong>. Nâng OEE từ 40% lên 60% đồng nghĩa tăng vọt <strong>+50% sản lượng thực tế</strong> ngay trên máy cũ mà không tốn một đồng đầu tư mua thêm thiết bị!</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight)</div>
+      <p class="pro-tip-desc">Hãy nhìn thật kỹ bài toán gốc trên Slide 2 SSMI: <strong>Net Availability = 92,14%</strong> và <strong>Quality = 95,00%</strong> đều rất cao, nhưng <strong>Performance chỉ đạt 72,09%</strong> (đốt sạch 9,0 giờ/tuần vì chạy chậm 80% tốc độ và dừng nhỏ 30 phút/ngày)! Nếu một xưởng chỉ chăm chăm sửa các sự cố hỏng lớn (Breakdowns 1,5 giờ) mà bỏ qua <strong>Performance Loss</strong>, OEE gần như dậm chân tại chỗ. Một Master Black Belt luôn tách rạch 3 thừa số OEE để đánh thẳng vào <strong>mắt xích thấp nhất</strong> (trong ví dụ này là tốc độ máy &amp; dừng nhỏ), đồng thời kiểm toán chặt <strong>Scheduled Loss</strong> để cấm tuyệt đối việc giấu thời gian đổi khuôn hay hỏng máy vào mục &ldquo;nghỉ theo lịch&rdquo; nhằm thổi phồng OEE giả!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">Ba Quy Tắc Vàng Khi Kiểm Toán &amp; Sử Dụng Chỉ Số OEE Trong Doanh Nghiệp</h3>
+    <div class="grid-3">
+      <div class="trait-card">
+        <span class="trait-badge">RULE 1 &bull; CLEAN DENOMINATOR</span>
+        <h4 class="trait-title">Bảo Vệ Mẫu Số Planned Production Time</h4>
+        <p class="trait-desc">Chỉ trừ khỏi All Time các khoảng dừng có lịch thực sự (ăn trưa, giải lao, không có đơn hàng); tuyệt đối không giấu Setup hay Breakdown vào Scheduled Loss.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">RULE 2 &bull; MULTIPLICATIVE TRUTH</span>
+        <h4 class="trait-title">Phơi Bày Sự Đánh Đổi Giữa A &times; P &times; Q</h4>
+        <p class="trait-desc">Không bao giờ chỉ báo cáo 1 con số OEE gộp hay cộng trung bình 3 thừa số; luôn hiển thị đủ cả 3 nhân tố để chỉ đích danh tổn thất nào đang kéo tụt nhà máy.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">RULE 3 &bull; HIDDEN FACTORY CAPEX</span>
+        <h4 class="trait-title">Quy Đổi Điểm OEE Thành Tiền Mặt P&amp;L</h4>
+        <p class="trait-desc">Trước khi duyệt mua máy mới hàng trăm nghìn USD cho điểm nghẽn, hãy tính OEE cần thiết trên máy hiện tại để khai thác &ldquo;nhà máy ẩn&rdquo; với chi phí gần bằng 0.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: PURE CSS MATH CARDS, INLINE SVG (SLIDE 2 EXACT WATERFALL), BENCHMARK TABLE & EXCEL RECIPE (ARCHETYPE A) -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; PHƯƠNG TRÌNH OEE THUẦN CSS, THÁC THỜI GIAN SLIDE 2 &amp; CÔNG THỨC EXCEL</span>
+    <h2 class="section-heading">Định Lượng Thác Thời Gian 5 Tầng, Phương Trình OEE &amp; Bảng Chuẩn Đối Chiếu SSMI</h2>
+    <div class="section-subheading">Pure CSS OEE Equations, Exact Slide 2 Waterfall (40h &rarr; 22.09h = 63.10%) &amp; Four SSMI OEE Benchmarks</div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 1: Chuỗi Thác Khấu Trừ 5 Tầng Thời Gian (SSMI Slide 2 Time Waterfall)</div>
+      <div class="math-equation">
+        <span class="math-var">PPT</span> = <span class="math-var">All Time</span> &minus; <span class="math-var">Scheduled Loss</span>
+        <span style="margin:0 10px; color:var(--emerald-mint);">&rarr;</span>
+        <span class="math-var">RT</span> = <span class="math-var">PPT</span> &minus; <span class="math-var">Avail. Loss</span>
+        <span style="margin:0 10px; color:var(--emerald-mint);">&rarr;</span>
+        <span class="math-var">NRT</span> = <span class="math-var">RT</span> &minus; <span class="math-var">Perf. Loss</span>
+        <span style="margin:0 10px; color:var(--emerald-mint);">&rarr;</span>
+        <span class="math-var">OT</span> = <span class="math-var">NRT</span> &times; <span class="math-var">Yield</span>
+      </div>
+      <div class="desc">
+        <strong>Bấm số chính xác từng bước theo ví dụ gốc trên Slide 2 SSMI (1 ca &times; 8 giờ/ngày &times; 5 ngày = 40 giờ/tuần):</strong><br>
+        &bull; <strong>Tầng 1 &rarr; Tầng 2 (Planned Production Time &mdash; PPT):</strong> Nghỉ trưa có lương 30 phút + 2 lần nghỉ 15 phút = <code>1 giờ/ngày = 5,0 giờ/tuần</code> &rArr; <code>PPT = 40 &minus; 5 = <strong>35,00 giờ</strong></code>.<br>
+        &bull; <strong>Tầng 2 &rarr; Tầng 3 (Run Time &mdash; RT):</strong> Setup đầu ngày 15 phút/ngày (<code>1,25 giờ/tuần</code>) + Hỏng hóc đột xuất 90 phút/tuần (<code>1,50 giờ/tuần</code>) = <code>2,75 giờ</code> &rArr; <code>RT = 35,00 &minus; 2,75 = <strong>32,25 giờ</strong></code>.<br>
+        &bull; <strong>Tầng 3 &rarr; Tầng 4 (Net Run Time &mdash; NRT):</strong> Chạy ~80% tốc độ (<code>6,50 giờ/tuần</code>) + Dừng nhỏ 30 phút/ngày (<code>2,50 giờ/tuần</code>) = <code>9,00 giờ</code> &rArr; <code>NRT = 32,25 &minus; 9,00 = <strong>23,25 giờ</strong></code>.<br>
+        &bull; <strong>Tầng 4 &rarr; Tầng 5 (Operating Time &mdash; OT):</strong> Tỷ lệ đạt chất lượng khởi động &amp; sản xuất = <code>95%</code> (Tổn thất Chất lượng = <code>1 &minus; 0,95 = 5%</code>) &rArr; <code>OT = 23,25 &times; 0,95 = 22,0875 &approx; <strong>22,09 giờ</strong></code>.
+      </div>
+    </div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 2: Công Thức Nhân Tích OEE (Net Availability &times; Performance &times; Quality) &amp; Kiểm Chứng Rút Gọn</div>
+      <div class="math-equation">
+        <span class="math-var">OEE</span> =
+        <div class="math-frac">
+          <span class="math-num">Run Time</span>
+          <span class="math-den">Planned Prod. Time</span>
+        </div>
+        &times;
+        <div class="math-frac">
+          <span class="math-num">Net Run Time</span>
+          <span class="math-den">Run Time</span>
+        </div>
+        &times;
+        <div class="math-frac">
+          <span class="math-num">Operating Time</span>
+          <span class="math-den">Net Run Time</span>
+        </div>
+        =
+        <div class="math-frac">
+          <span class="math-num">Operating Time</span>
+          <span class="math-den">Planned Prod. Time</span>
+        </div>
+      </div>
+      <div class="desc">
+        <strong>Thay số trực tiếp ví dụ Slide 2 SSMI (Alan Leduc):</strong><br>
+        &bull; <strong>Net Availability (Khả dụng Ròng):</strong> <code>32,25 / 35,00 = <strong>92,14%</strong></code> (không gọi là Availability thuần vì thiết bị vốn khả dụng toàn bộ 35 giờ kế hoạch).<br>
+        &bull; <strong>Performance (Hiệu suất):</strong> <code>23,25 / 32,25 = <strong>72,09%</strong></code> (mắt xích yếu nhất &mdash; đốt sạch 9,0 giờ mỗi tuần!).<br>
+        &bull; <strong>Quality (Chất lượng):</strong> <code>22,09 / 23,25 = <strong>95,00%</strong></code> (5% tổn thất do phế phẩm khởi động &amp; sản xuất).<br>
+        &bull; <strong>Kết quả OEE tổng hợp:</strong> <code>OEE = 92,14% &times; 72,09% &times; 95,00% = <strong>63,10%</strong></code> (kiểm chứng rút gọn: <code>22,0875 / 35 = 63,11%</code> &mdash; sai khác 0,01% thuần do làm tròn 2 chữ số thập phân từng bước!).
+      </div>
+    </div>
+
+    <!-- CUSTOM INLINE SVG: EXACT RECREATION OF SLIDE 2 SSMI OEE WATERFALL + BENCHMARK SCALE -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Tái Hiện Chính Xác Thác Thời Gian OEE Slide 2 SSMI (40,00 Giờ &rarr; 22,09 Giờ = 63,10%) &amp; 4 Mốc Chuẩn OEE
+      </div>
+      <svg viewBox="0 0 980 510" width="100%" style="min-width:760px; display:block; margin:0 auto;" role="img" aria-label="Exact recreation of SSMI Slide 2 OEE Time Waterfall showing All Time 40h minus 5h Scheduled Loss equals 35h Planned Production Time, minus 2.75h Availability Loss equals 32.25h Run Time (92.14%), minus 9.0h Performance Loss equals 23.25h Net Run Time (72.09%), minus 5% Quality Loss equals 22.09h Operating Time (95.00%), yielding OEE 63.10%, alongside SSMI 4-tier OEE Benchmarks 40% 60% 85% 100%">
+        <defs>
+          <marker id="arrMintO2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#6ee7b7"/>
+          </marker>
+        </defs>
+
+        <!-- TOP SECTION: 5-TIER WATERFALL (Scale: 40 hrs = 720 px => 18 px/hr; start x=176) -->
+        <rect x="16" y="10" width="948" height="316" rx="10" fill="#022c22" stroke="#10b981" stroke-width="1.6"/>
+        <text x="490" y="34" fill="#fef08a" font-size="11.4" font-weight="900" text-anchor="middle">1. THÁC THỜI GIAN 5 TẦNG &amp; 6 TỔN THẤT LỚN (VÍ DỤ CHUẨN SLIDE 2 SSMI &mdash; 1 CA 40 GIỜ/TUẦN)</text>
+
+        <!-- Row 1: All Time 40h = 720px (176..896) -->
+        <text x="166" y="75" fill="#d1fae5" font-size="9.6" font-weight="800" text-anchor="end">All Time</text>
+        <rect x="176" y="54" width="720" height="34" rx="5" fill="#047857" stroke="#6ee7b7" stroke-width="1.5"/>
+        <text x="536" y="75" fill="#ffffff" font-size="10.2" font-weight="900" text-anchor="middle">ALL TIME = 40,00 GIỜ / TUẦN (8 giờ/ngày &times; 5 ngày)</text>
+
+        <!-- Row 2: Planned Production Time 35h = 630px (176..806) | Scheduled Loss 5h = 90px (806..896) -->
+        <text x="166" y="123" fill="#d1fae5" font-size="9.6" font-weight="800" text-anchor="end">Planned Prod. Time</text>
+        <rect x="176" y="102" width="630" height="34" rx="5" fill="#059669" stroke="#a7f3d0" stroke-width="1.5"/>
+        <text x="491" y="123" fill="#ffffff" font-size="10" font-weight="900" text-anchor="middle">PLANNED PRODUCTION TIME (AVAILABILITY) = 35,00 GIỜ (100% MẪU SỐ OEE)</text>
+        <rect x="808" y="102" width="88" height="34" rx="5" fill="#475569" stroke="#cbd5e1" stroke-width="1.2"/>
+        <text x="852" y="117" fill="#f1f5f9" font-size="8.1" font-weight="800" text-anchor="middle">Scheduled Loss</text>
+        <text x="852" y="130" fill="#fef08a" font-size="8.2" font-weight="900" text-anchor="middle">&minus;5,00h (Nghỉ)</text>
+
+        <!-- Row 3: Run Time 32.25h = 580.5px (176..756.5) | Availability Loss 2.75h = 49.5px (756.5..806) -->
+        <text x="166" y="171" fill="#fde68a" font-size="9.6" font-weight="800" text-anchor="end">Run Time</text>
+        <rect x="176" y="150" width="580" height="34" rx="5" fill="#10b981" stroke="#fef08a" stroke-width="1.5"/>
+        <text x="466" y="171" fill="#022c22" font-size="10" font-weight="900" text-anchor="middle">RUN TIME = 32,25 GIỜ &rArr; Net Availability = 32,25 / 35 = 92,14%</text>
+        <rect x="758" y="150" width="138" height="34" rx="5" fill="#b45309" stroke="#fde68a" stroke-width="1.3"/>
+        <text x="827" y="165" fill="#ffffff" font-size="8" font-weight="900" text-anchor="middle">Avail. Loss = &minus;2,75h</text>
+        <text x="827" y="178" fill="#fef08a" font-size="7.5" text-anchor="middle">Setup 1,25h + Hỏng 1,50h</text>
+
+        <!-- Row 4: Net Run Time 23.25h = 418.5px (176..594.5) | Performance Loss 9.0h = 162px (594.5..756.5) -->
+        <text x="166" y="219" fill="#7dd3fc" font-size="9.6" font-weight="800" text-anchor="end">Net Run Time</text>
+        <rect x="176" y="198" width="418" height="34" rx="5" fill="#0369a1" stroke="#7dd3fc" stroke-width="1.6"/>
+        <text x="385" y="219" fill="#ffffff" font-size="9.8" font-weight="900" text-anchor="middle">NET RUN TIME = 23,25 GIỜ &rArr; Performance = 72,09%</text>
+        <rect x="596" y="198" width="160" height="34" rx="5" fill="#dc2626" stroke="#fecaca" stroke-width="1.5"/>
+        <text x="676" y="213" fill="#ffffff" font-size="8.4" font-weight="900" text-anchor="middle">Perf. Loss = &minus;9,00h (LỚN NHẤT!)</text>
+        <text x="676" y="226" fill="#fef08a" font-size="7.6" text-anchor="middle">Chạy chậm 6,5h + Dừng nhỏ 2,5h</text>
+
+        <!-- Row 5: Operating Time 22.09h = 397.6px (176..573.6) | Quality Loss 1.16h (5%) -->
+        <text x="166" y="267" fill="#e9d5ff" font-size="9.6" font-weight="800" text-anchor="end">Operating Time</text>
+        <rect x="176" y="246" width="398" height="34" rx="5" fill="#7e22ce" stroke="#e9d5ff" stroke-width="1.6"/>
+        <text x="375" y="267" fill="#ffffff" font-size="9.8" font-weight="900" text-anchor="middle">OPERATING TIME = 22,09 GIỜ &rArr; Quality = 95,00%</text>
+        <rect x="576" y="246" width="142" height="34" rx="5" fill="#581c87" stroke="#d8b4fe" stroke-width="1.3"/>
+        <text x="647" y="261" fill="#ffffff" font-size="8" font-weight="900" text-anchor="middle">Quality Loss = 5% (&minus;1,16h)</text>
+        <text x="647" y="274" fill="#e9d5ff" font-size="7.5" text-anchor="middle">Phế phẩm &amp; Khởi động</text>
+
+        <!-- Big OEE Result Pill inside top panel -->
+        <rect x="742" y="242" width="204" height="44" rx="8" fill="#064e3b" stroke="#fef08a" stroke-width="2"/>
+        <text x="844" y="261" fill="#fef08a" font-size="11.5" font-weight="900" text-anchor="middle">OEE = 63,10%</text>
+        <text x="844" y="277" fill="#a7f3d0" font-size="8.2" font-weight="700" text-anchor="middle">92,14% &times; 72,09% &times; 95,00%</text>
+
+        <!-- Footnote -->
+        <text x="490" y="310" fill="#a7f3d0" font-size="9" font-weight="800" text-anchor="middle">Ý nghĩa thực chiến: Trong 35 giờ sản xuất theo kế hoạch, chỉ có đúng 22,09 giờ (63,10%) thực sự làm ra sản phẩm đạt chuẩn ở tốc độ chuẩn!</text>
+
+        <!-- BOTTOM SECTION: 4 OFFICIAL SSMI BENCHMARKS (SLIDE 2 TABLE) -->
+        <rect x="16" y="340" width="948" height="160" rx="10" fill="#082f49" stroke="#38bdf8" stroke-width="1.6"/>
+        <text x="490" y="364" fill="#fef08a" font-size="11.2" font-weight="900" text-anchor="middle">2. THANG ĐO CHUẨN ĐỐI CHIẾU OEE CHÍNH THỨC CỦA SSMI (SLIDE 2 BENCHMARKS)</text>
+
+        <!-- 4 Benchmark Bars -->
+        <!-- Without TPM 40% -->
+        <rect x="42" y="382" width="212" height="96" rx="8" fill="#7f1d1d" stroke="#f87171" stroke-width="1.6"/>
+        <text x="148" y="405" fill="#fecaca" font-size="9.4" font-weight="900" text-anchor="middle">WITHOUT TPM (KHÔNG TPM)</text>
+        <text x="148" y="438" fill="#ffffff" font-size="24" font-weight="900" text-anchor="middle">40%</text>
+        <text x="148" y="462" fill="#fee2e2" font-size="8.2" text-anchor="middle">Bảo trì chữa cháy &bull; Lãng phí 60%!</text>
+
+        <!-- With TPM 60% -->
+        <rect x="272" y="382" width="212" height="96" rx="8" fill="#78350f" stroke="#fbbf24" stroke-width="1.6"/>
+        <text x="378" y="405" fill="#fef08a" font-size="9.4" font-weight="900" text-anchor="middle">WITH TPM (PHỔ BIẾN)</text>
+        <text x="378" y="438" fill="#ffffff" font-size="24" font-weight="900" text-anchor="middle">60%</text>
+        <text x="378" y="462" fill="#fde68a" font-size="8.2" text-anchor="middle">Ví dụ Slide 2: 63,10% (Vùng này)</text>
+
+        <!-- World Class 85% -->
+        <rect x="502" y="382" width="212" height="96" rx="8" fill="#065f46" stroke="#10b981" stroke-width="2"/>
+        <text x="608" y="405" fill="#6ee7b7" font-size="9.4" font-weight="900" text-anchor="middle">WORLD CLASS (ĐẲNG CẤP TG)</text>
+        <text x="608" y="438" fill="#fef08a" font-size="24" font-weight="900" text-anchor="middle">85%</text>
+        <text x="608" y="462" fill="#d1fae5" font-size="8.2" text-anchor="middle">Mục tiêu chiến lược (90% &times; 95% &times; 99,9%)</text>
+
+        <!-- Perfect Production 100% -->
+        <rect x="732" y="382" width="206" height="96" rx="8" fill="#022c22" stroke="#38bdf8" stroke-width="1.6"/>
+        <text x="835" y="405" fill="#7dd3fc" font-size="9.4" font-weight="900" text-anchor="middle">PERFECT PRODUCTION</text>
+        <text x="835" y="438" fill="#ffffff" font-size="24" font-weight="900" text-anchor="middle">100%</text>
+        <text x="835" y="462" fill="#bae6fd" font-size="8.2" text-anchor="middle">Lý tưởng tuyệt đối: 0 dừng, 0 chậm, 0 lỗi</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng Giải Phẫu 3 Thừa Số OEE, Bẫy Đo Lường &amp; Đòn Bẩy Khắc Phục Theo 6 Tổn Thất</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Thừa Số OEE Chuẩn SSMI<span class="th-vi">OEE Factor &amp; Formula</span></th>
+            <th>2 Tổn Thất Lớn Chi Phối<span class="th-vi">Paired Six Major Losses</span></th>
+            <th>Kết Quả Ví Dụ Slide 2<span class="th-vi">SSMI Worked Benchmark</span></th>
+            <th>Bẫy Đo Lường (MSA Trap) &amp; Đòn Bẩy Cải Tiến<span class="th-vi">Audit Trap &amp; MBB Improvement Lever</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. Net Availability</strong><span class="td-sub">Run Time / Planned Prod. Time</span></td>
+            <td>(1) Breakdowns / Unplanned Stops<br>(2) Setup &amp; Adjustments</td>
+            <td><code>32,25 / 35,00 = <strong>92,14%</strong></code><span class="td-sub">(Mất 1,50h hỏng + 1,25h setup)</span></td>
+            <td><strong>Bẫy:</strong> Giấu đổi khuôn và sửa máy vặt vào mục Scheduled Loss để làm đẹp mẫu số.<br><strong>Đòn bẩy:</strong> SMED (đổi khuôn &lt; 10 phút) + Autonomous &amp; Planned Maintenance.</td>
+          </tr>
+          <tr>
+            <td><strong>2. Performance</strong><span class="td-sub">Net Run Time / Run Time</span></td>
+            <td>(3) Small Stoppages (Dừng nhỏ)<br>(4) Reduced Speed (Giảm tốc độ)</td>
+            <td><code>23,25 / 32,25 = <strong>72,09%</strong></code><span class="td-sub">(Mất 6,50h chạy chậm + 2,50h dừng nhỏ)</span></td>
+            <td><strong>Bẫy:</strong> Công nhân hạ tốc độ máy xuống 80% để đỡ kẹt phôi làm Performance tụt sâu nhưng không ghi sổ.<br><strong>Đòn bẩy:</strong> Khôi phục tốc độ thiết kế chuẩn (Nameplate Speed), căn chỉnh cảm biến/cơ cấu cấp phôi.</td>
+          </tr>
+          <tr>
+            <td><strong>3. Quality</strong><span class="td-sub">Operating Time / Net Run Time</span></td>
+            <td>(5) Rework &amp; Defects<br>(6) Reduced Startup Yield</td>
+            <td><code>22,09 / 23,25 = <strong>95,00%</strong></code><span class="td-sub">(Mất 5% = 1,16h phế phẩm)</span></td>
+            <td><strong>Bẫy:</strong> Chỉ đếm phế phẩm bỏ thùng rác mà quên tính sản phẩm phải sửa lại (Rework) và phôi hỏng lúc chạy rà khởi động.<br><strong>Đòn bẩy:</strong> Poka-Yoke, Jidoka, Quality Maintenance &amp; SPC kiểm soát biến đầu vào.</td>
+          </tr>
+          <tr>
+            <td><strong>Tổng hợp OEE</strong><span class="td-sub">Net Avail. &times; Perf. &times; Quality</span></td>
+            <td>Toàn bộ 6 Tổn thất Lớn trên khung Planned Production Time</td>
+            <td><code><strong>63,10%</strong></code><span class="td-sub">(22,09h hiệu quả / 35,00h kế hoạch)</span></td>
+            <td><strong>Bẫy:</strong> Chia cho All Time (40h) hoặc lấy trung bình cộng 3 thừa số.<br><strong>Đòn bẩy:</strong> Dùng Pareto 6 tổn thất tấn công thẳng vào nhân tố thấp nhất (ở đây là Performance 72,09%)!</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Black Belt Tool Recipe: Bảng Tính Tự Động OEE Waterfall &amp; Kiểm Chứng Rút Gọn Trên Excel</div>
+      <p><strong>1. Thiết lập 5 ô Thác Thời Gian trên Excel (giả định cột B):</strong> <code>B2 = All_Time (40)</code>, <code>B3 = Scheduled_Loss (5)</code> &rArr; <code>B4 = B2 - B3</code> (<em>Planned Prod. Time = 35</em>). Tiếp tục nhập <code>B5 = Setup_Loss (1.25)</code>, <code>B6 = Breakdown_Loss (1.50)</code> &rArr; <code>B7 = B4 - (B5 + B6)</code> (<em>Run Time = 32.25</em>). Nhập <code>B8 = Reduced_Speed (6.5)</code>, <code>B9 = Small_Stops (2.5)</code> &rArr; <code>B10 = B7 - (B8 + B9)</code> (<em>Net Run Time = 23.25</em>). Nhập <code>B11 = Yield_Pct (0.95)</code> &rArr; <code>B12 = B10 * B11</code> (<em>Operating Time = 22.09</em>).</p>
+      <p><strong>2. Công thức 3 thừa số &amp; Kiểm toán chéo tự động:</strong> <code>Net_Availability = B7 / B4</code> (92,14%), <code>Performance = B10 / B7</code> (72,09%), <code>Quality = B12 / B10</code> (95,00%), và <code>OEE = (B7/B4) * (B10/B7) * (B12/B10)</code> (63,10%). Luôn thêm ô kiểm chứng chéo <code>Check = B12 / B4</code>: nếu lệch quá 0,1% là công thức đo đếm đếm trùng hoặc lệch đơn vị!</p>
+      <p><strong>3. Tính tốc độ chuẩn khi thiếu đồng hồ đo thời gian chạy chậm:</strong> Tại hiện trường, đo Performance trực tiếp từ sản lượng: <code>Performance = (Ideal_Cycle_Time * Total_Pieces) / Run_Time</code>, trong đó <code>Ideal_Cycle_Time</code> là chu kỳ thiết kế tối ưu của nhà sản xuất (OEM Nameplate Rate), tuyệt đối không dùng tốc độ trung bình lịch sử đã bị chai lì!</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY GEMBA &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Khai Phá &ldquo;Nhà Máy Ẩn&rdquo; Qua Thác OEE: Tránh Đầu Tư 520.000 USD Mua Dây Chuyền Đóng Gói Mới</h2>
+    <div class="section-subheading">Từ OEE 54,6% lên 81,2% trong 4 tháng bằng cách đánh thẳng vào tổn thất giảm tốc độ &amp; dừng nhỏ</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Yêu cầu duyệt mua máy chiết rót thứ hai trị giá 520.000 USD do &ldquo;quá tải công suất&rdquo;</h4>
+      <p><strong>Hiện trạng &ldquo;ảo giác quá tải&rdquo;:</strong> Giám đốc Sản xuất một nhà máy đồ uống trình CFO đề xuất chi <strong>520.000 USD CapEx</strong> mua thêm dây chuyền chiết rót số 2 vì dây chuyền số 1 chạy kín 2 ca mà vẫn thiếu 30% sản lượng phục vụ hợp đồng mới. Báo cáo xưởng chỉ ghi chung chung <em>&ldquo;tỷ lệ chạy máy đạt 88%&rdquo;</em>. Master Black Belt lập tức kiểm toán bằng <strong>Thác OEE 5 tầng chuẩn SSMI</strong> và phơi bày sự thật gây choáng: con số 88% thực chất chỉ là <code>Net Availability = 88,0%</code>! Vì thợ vận hành chủ động giảm tốc băng tải từ 200 chai/phút xuống 140 chai/phút để né đổ chai và phải gỡ kẹt nắp 40 phút mỗi ca, <code>Performance</code> chỉ còn <strong>66,0%</strong> và <code>Quality</code> đạt <strong>94,0%</strong> &rArr; <strong>OEE thực chỉ là 88% &times; 66% &times; 94% = 54,6%</strong>!</p>
+      <p><strong>Chiến dịch giải phóng &ldquo;Nhà máy ẩn&rdquo; không tốn CapEx:</strong> Thay vì mua máy mới, nhóm liên chức năng khóa dự án TPM &amp; Six Sigma tấn công đúng <strong>mắt xích thấp nhất (Performance 66%)</strong>: thay thanh dẫn hướng mòn bằng cơ cấu định tâm Poka-Yoke, căn chỉnh lại mắt thần cảm biến nắp chai và khôi phục tốc độ chạy ổn định ở mức <strong>190 chai/phút</strong>; đồng thời áp dụng SMED cắt một nửa thời gian đổi khổ chai. Sau 4 tháng: <code>Net Availability</code> lên <strong>93,5%</strong>, <code>Performance</code> nhảy vọt từ 66% lên <strong>89,0%</strong>, <code>Quality</code> đạt <strong>97,6%</strong> &rArr; <strong>OEE tăng lên 81,2%</strong> (tăng <strong>+48,7% sản lượng ròng</strong> ngay trên máy cũ!). CFO hủy hoàn toàn đơn mua máy mới, ghi nhận <strong>520.000 USD CapEx Avoidance</strong> cộng <strong>118.000 USD/năm Hard Savings</strong> từ giảm tăng ca và phế phẩm!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Báo Cáo OEE Hình Thức &amp; Thổi Phồng Mẫu Số</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Đẩy thời gian đổi khuôn, chờ nguyên liệu hoặc sửa máy nhỏ vào &ldquo;Scheduled Loss&rdquo; để bóp nhỏ mẫu số và thổi phồng Net Availability lên 95%.</li>
+          <li>Lấy tốc độ chạy chậm lịch sử làm chuẩn tốc độ thiết kế, che giấu hoàn toàn tổn thất chạy chậm 20&ndash;30% công suất mỗi ca.</li>
+          <li>Ép thưởng KPI theo mốc 95&ndash;100% OEE bất hợp lý từ nền 45%, kích thích hiện trường giấu dừng nhỏ và khai khống tỷ lệ đạt chuẩn.</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Đo Lường &amp; Quản Trị OEE Chuẩn SSMI (Slide 2)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Khóa chặt chuẩn định nghĩa 5 tầng thời gian: chỉ trừ nghỉ theo lịch khỏi All Time; giữ nguyên toàn bộ 6 Tổn thất Lớn trong khung OEE.</li>
+          <li>Báo cáo tường minh cả 3 nhân tố <strong>Net Availability &times; Performance &times; Quality</strong> để tập trung nguồn lực đánh vào thừa số thấp nhất.</li>
+          <li>Đặt mục tiêu tăng trưởng từng bậc thực tế theo thang chuẩn SSMI (<strong>40% &rarr; 60% &rarr; 85% World Class</strong>) gắn liền với bài toán CapEx &amp; P&amp;L!</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định thuật ngữ Net Availability, 4 mốc chuẩn SSMI, bấm số Thác OEE 5 tầng, bài toán CapEx Avoidance và chống gian lận số liệu OEE</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Bản Chất OEE &amp; Lý Do SSMI Sử Dụng Thuật Ngữ Net Availability (Slide 2)</span>
+      <div class="quiz-question">Câu 1: Theo Slide 2 và lời giải thích của giảng viên Alan Leduc (SSMI), <strong>OEE</strong> đo lường chính xác điều gì và vì sao giáo trình dùng thuật ngữ <strong>Net Availability (Tính Khả dụng Ròng)</strong> thay vì chỉ gọi là Availability?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp1402-1', 'Trap: OEE measures the % of PLANNED production time (not total calendar time 24/7) that is truly productive! And Net Availability deducts availability losses from Planned Production Time, not scheduled breaks from Run Time.', 'Bẫy nhầm mẫu số OEE thành toàn bộ thời gian lịch 24/7: OEE đo tỷ lệ thời gian sản xuất THEO KẾ HOẠCH (Planned Production Time) thực sự hiệu quả, chứ không chia cho 24/7!')">A. OEE đo tỷ lệ thời gian lịch 24/7 máy bật nguồn; dùng Net Availability để loại trừ toàn bộ thời gian dừng máy ngoài kế hoạch khỏi mẫu số tính toán</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-lp1402-1', 'Correct! OEE measures % of planned production time truly productive. SSMI uses Net Availability (Run Time / Planned Prod. Time) because equipment IS available all planned time; calling Run Time availability after deducting losses makes no sense!', 'Chính xác! OEE đo % thời gian sản xuất kế hoạch thực sự hiệu quả; dùng Net Availability (Run Time / Planned Prod. Time) vì thiết bị vốn khả dụng cả thời gian kế hoạch nên sau khi trừ tổn thất phải gọi là Khả dụng Ròng!')">B. OEE đo % thời gian sản xuất kế hoạch thực sự hiệu quả; dùng Net Availability vì máy vốn sẵn sàng cả kỳ kế hoạch, trừ tổn thất còn Run Time là ròng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp1402-1', 'Trap: OEE does NOT measure financial ROI directly, and Net Availability does NOT deduct Quality Loss! Quality Loss is deducted at the very final stage (Operating Time / Net Run Time).', 'Bẫy nhầm OEE với chỉ số tài chính ROI và gộp Tổn thất Chất lượng vào Net Availability: Chất lượng là nhân tố thứ ba độc lập (Operating Time / Net Run Time), không trừ trong Net Availability!')">C. OEE đo tỷ suất hoàn vốn trên tài sản cố định; dùng Net Availability vì đã khấu trừ sẵn cả tổn thất hỏng máy lẫn tỷ lệ phế phẩm sản xuất đầu ca</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp1402-1', 'Trap: Reversing the numerator and denominator (Planned Production Time / Run Time) would yield a score OVER 100%! Net Availability is strictly Run Time divided by Planned Production Time.', 'Bẫy đảo ngược tử số và mẫu số (chia Planned Production Time cho Run Time sẽ ra kết quả lớn hơn 100%): Net Availability luôn bằng Run Time chia cho Planned Production Time!')">D. OEE đo tốc độ trung bình của dây chuyền; dùng Net Availability bằng Planned Production Time chia cho Run Time để phản ánh dư địa công suất</button>
+      </div>
+      <div id="fb-lp1402-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Bốn Mốc Chuẩn Đối Chiếu OEE Chính Thức (Slide 2 SSMI)</span>
+      <div class="quiz-question">Câu 2: Theo bảng chuẩn đối chiếu chính thức trên Slide 2 giáo trình SSMI, bốn mốc điểm <strong>OEE</strong> tương ứng với <em>Sản xuất Hoàn hảo (Perfect Production)</em>, <em>Đẳng cấp Thế giới (World Class)</em>, <em>Doanh nghiệp có TPM</em> và <em>Doanh nghiệp không dùng TPM</em> là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp1402-2', 'Trap: Inflating World Class to 95% and TPM/No-TPM ranges to 80%/60%! Slide 2 SSMI explicitly defines World Class at 85%, With TPM at 60%, and Without TPM at 40%.', 'Bẫy thổi phồng thang chuẩn SSMI lên quá cao: Slide 2 quy định rất rõ World Class là 85% (không phải 95%), phổ biến có TPM quanh mức 60% và không dùng TPM quanh mức 40%!')">A. Sản xuất Hoàn hảo = 100%, Đẳng cấp Thế giới = 95%, Doanh nghiệp áp dụng TPM phổ biến = 80%, và Doanh nghiệp không dùng TPM = 60%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp1402-2', 'Trap: Setting World Class at 75% understates the universal SSMI benchmark! World Class OEE is 85%, With TPM is 60%, and Without TPM is 40%.', 'Bẫy hạ thấp chuẩn Đẳng cấp Thế giới xuống 75%: Mốc World Class kinh điển trên Slide 2 SSMI là 85%, còn mức 60% là vùng phổ biến của các nhà máy đang vận hành TPM!')">B. Sản xuất Hoàn hảo = 100%, Đẳng cấp Thế giới = 75%, Doanh nghiệp áp dụng TPM phổ biến = 55%, và Doanh nghiệp không dùng TPM = 35%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp1402-2', 'Trap: Mixing up Without TPM (50%) and With TPM (70%)! Remember the exact SSMI 4-tier ladder: 100% Perfect / 85% World Class / 60% With TPM / 40% Without TPM.', 'Bẫy nhớ lệch bậc thang chuẩn SSMI: Bộ bốn con số chuẩn xác tuyệt đối trên Slide 2 là 100% (Hoàn hảo), 85% (World Class), 60% (Có TPM) và 40% (Không TPM)!')">C. Sản xuất Hoàn hảo = 100%, Đẳng cấp Thế giới = 85%, Doanh nghiệp áp dụng TPM phổ biến = 70%, và Doanh nghiệp không dùng TPM = 50%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-lp1402-2', 'Correct! Exact Slide 2 SSMI benchmarks: Perfect Production = 100%, World Class = 85%, Typical companies With TPM = 60% range, Typical companies Without TPM = 40% range!', 'Chính xác! Đúng 100% bảng chuẩn Slide 2 SSMI: Perfect Production = 100%, World Class = 85%, Doanh nghiệp có TPM trong vùng 60%, và Doanh nghiệp không dùng TPM trong vùng 40%!')">D. Sản xuất Hoàn hảo = 100%, Đẳng cấp Thế giới = 85%, Doanh nghiệp áp dụng TPM phổ biến = 60%, và Doanh nghiệp không dùng TPM = 40%</button>
+      </div>
+      <div id="fb-lp1402-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Bấm Số Thác Thời Gian OEE 5 Tầng Từ Dữ Liệu Ca Sản Xuất</span>
+      <div class="quiz-question">Câu 3: Một máy gia công có <strong>All Time = 40 giờ/tuần</strong> và <strong>Scheduled Loss = 4 giờ/tuần</strong>. Trong 36 giờ kế hoạch, phát sinh <strong>1,5 giờ setup</strong> + <strong>2,1 giờ hỏng máy</strong>; tiếp theo tổn thất tốc độ chậm <strong>4,86 giờ</strong> + dừng nhỏ <strong>1,62 giờ</strong>; và tỷ lệ sản phẩm đạt chất lượng (<strong>Yield</strong>) là <strong>90%</strong>. Chỉ số <strong>Net Availability, Performance, Quality và OEE</strong> lần lượt là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-lp1402-3', 'Correct! PPT=36h; RT=36-3.6=32.4h (Net Avail=90.00%); NRT=32.4-6.48=25.92h (Perf=80.00%); OT=25.92*0.90=23.328h (Qual=90.00%) &rarr; OEE = 90% * 80% * 90% = 64.80% (23.328/36)!', 'Chính xác! PPT=36h; RT=32,4h (Net Avail = 90%); NRT=25,92h (Perf = 80%); OT=23,328h (Qual = 90%) &rArr; OEE = 90% x 80% x 90% = 64,80% (khớp 23,328 / 36)!')">A. Net Availability = 90,00%, Performance = 80,00%, Quality = 90,00% &rArr; Operating Time = 23,33 giờ và OEE chính xác bằng 64,80%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp1402-3', 'Trap: Dividing Operating Time (23.328h) by All Time (40h) instead of Planned Production Time (36h) yields 58.32% (TEEP), NOT OEE! OEE denominator is strictly Planned Production Time (36h).', 'Bẫy chia Operating Time (23,328 giờ) cho All Time (40 giờ) thay vì Planned Production Time (36 giờ) nên ra 58,32%: Mẫu số của OEE luôn là 36 giờ sản xuất kế hoạch &rArr; 64,80%!')">B. Net Availability = 81,00%, Performance = 80,00%, Quality = 90,00% &rArr; Operating Time = 23,33 giờ và OEE chia cho 40 giờ bằng 58,32%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp1402-3', 'Trap: Computing the simple arithmetic average (90% + 80% + 90%) / 3 = 86.67% instead of multiplying! OEE is strictly multiplicative (A * P * Q = 64.80%), NEVER an average!', 'Bẫy lấy trung bình cộng (90% + 80% + 90%) / 3 = 86,67% thay vì nhân ba thừa số với nhau: OEE luôn là phép nhân tích A x P x Q = 64,80%, tuyệt đối không cộng chia 3!')">C. Net Availability = 90,00%, Performance = 80,00%, Quality = 90,00% &rArr; lấy trung bình cộng ba chỉ số cho OEE đạt đẳng cấp 86,67%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp1402-3', 'Trap: Multiplying Net Availability (90%) * Quality (90%) = 81.00% while forgetting to multiply Performance (80%)! Dropping Performance hides 6.48 hours of speed and minor-stop losses.', 'Bẫy bỏ quên nhân thừa số Performance (80%) mà chỉ lấy 90% x 90% = 81,00%: Làm vậy sẽ xóa sổ 6,48 giờ chạy chậm và dừng nhỏ khỏi kết quả OEE thực tế là 64,80%!')">D. Net Availability = 90,00%, Performance bỏ qua do máy vẫn quay, Quality = 90,00% &rArr; OEE bằng tích 90% x 90% đạt 81,00%</button>
+      </div>
+      <div id="fb-lp1402-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Mô Phỏng Cải Tiến Performance Trên Chính Ví Dụ Gốc Slide 2 SSMI</span>
+      <div class="quiz-question">Câu 4: Quay lại đúng ví dụ gốc trên Slide 2 SSMI (<code>PPT = 35h</code>, <code>RT = 32,25h</code>, <code>Net Avail. = 92,14%</code>, <code>Perf. = 72,09%</code>, <code>Qual. = 95,00%</code>, <code>OEE = 63,10%</code>). Nếu nhóm TPM khôi phục tốc độ máy giúp giảm tổn thất <em>Reduced Speed</em> từ <strong>6,5 giờ xuống 2,0 giờ</strong> (thu hồi 4,5 giờ vào Net Run Time), giữ nguyên Availability và Quality, thì <strong>Performance mới, Operating Time mới và OEE mới</strong> là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp1402-4', 'Trap: Adding all 4.5 recovered hours straight into Operating Time (22.09 + 4.50 = 26.59h) forgets that the 5% Quality Loss still applies to those 4.5h (4.5 * 0.95 = +4.28h &rarr; 26.36h)!', 'Bẫy cộng nguyên 4,5 giờ thu hồi vào Operating Time (ra 26,59 giờ) mà quên rằng tỷ lệ lỗi 5% vẫn tác động lên 4,5 giờ chạy thêm đó: Operating Time mới = 27,75 x 0,95 = 26,36 giờ (OEE = 75,32%)!')">A. Performance tăng lên 86,05%, Operating Time tăng đủ 4,50 giờ lên 26,59 giờ và OEE mới đạt 75,97% (vượt thêm 12,87 điểm %)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp1402-4', 'Trap: Adding 4.5h to Run Time instead of Net Run Time would push Run Time to 36.75h &gt; 35h Planned Time (impossible &gt;100% Availability)! Reduced Speed is a Performance Loss, NOT Availability Loss.', 'Bẫy cộng 4,5 giờ vào Run Time khiến Run Time vượt quá 35 giờ kế hoạch (vô lý về mặt toán học!): Giảm tốc độ là Tổn thất Hiệu suất nên chỉ làm tăng Net Run Time từ 23,25 lên 27,75 giờ!')">B. Net Availability tăng vượt lên 100%, Performance giữ nguyên 72,09%, Operating Time đạt 25,18 giờ và OEE mới đạt 71,94%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-lp1402-4', 'Correct! New Net Run Time = 23.25 + 4.5 = 27.75h &rarr; New Performance = 27.75 / 32.25 = 86.05%. New Operating Time = 27.75 * 0.95 = 26.36h (+4.28h) &rarr; New OEE = 92.14% * 86.05% * 95% = 75.32%!', 'Chính xác! Net Run Time mới = 23,25 + 4,5 = 27,75 giờ &rArr; Performance = 27,75 / 32,25 = 86,05%. Operating Time = 27,75 x 0,95 = 26,36 giờ &rArr; OEE mới = 92,14% x 86,05% x 95% = 75,32%!')">C. Performance tăng từ 72,09% lên 86,05%, Operating Time tăng thêm 4,28 giờ lên 26,36 giờ và OEE mới nhảy vọt lên 75,32%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp1402-4', 'Trap: Dividing the new 26.36h Operating Time by 40h All Time instead of 35h Planned Production Time gives 65.91%! Always keep the denominator anchored at 35h Planned Production Time.', 'Bẫy lấy Operating Time mới (26,36 giờ) chia nhầm cho All Time (40 giờ) thay vì Planned Production Time (35 giờ) nên chỉ ra 65,91%, che mất phần lớn thành quả cải tiến thực là 75,32%!')">D. Performance tăng từ 72,09% lên 86,05%, Operating Time đạt 26,36 giờ nhưng chia cho tuần 40 giờ nên OEE mới chỉ đạt 65,91%</button>
+      </div>
+      <div id="fb-lp1402-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Bài Toán Tránh Chi Đầu Tư CapEx (Hidden Factory OEE Target)</span>
+      <div class="quiz-question">Câu 5: Một cụm máy CNC nút cổ chai hiện đang chạy ở mức <strong>OEE = 60%</strong> và sản xuất được <strong>600 sản phẩm đạt/tuần</strong>. Doanh số tăng yêu cầu đạt <strong>800 sản phẩm đạt/tuần</strong> trên cùng khung thời gian sản xuất kế hoạch; phòng Kỹ thuật xin chi <strong>450.000 USD</strong> mua máy CNC thứ hai. Máy hiện tại cần đạt tối thiểu <strong>OEE bao nhiêu %</strong> để đáp ứng 800 sản phẩm/tuần mà KHÔNG cần mua máy mới?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp1402-5', 'Trap: Adding +33.3 percentage points directly (60% + 33.3% = 93.3%) instead of multiplying proportionally! Going from 600 to 800 is a 1.333x increase: 60% * (800/600) = 80.0%, NOT 93.3%!', 'Bẫy cộng thẳng +33,3 điểm phần trăm vào 60% (ra 93,3%) thay vì nhân tỷ lệ thuận: Tăng từ 600 lên 800 sản phẩm là gấp 4/3 lần &rArr; OEE cần đạt = 60% x (800 / 600) = 80,0%!')">A. Phải tăng thêm 33,3 điểm phần trăm lên OEE = 93,3%, vượt xa chuẩn World Class 85% nên bắt buộc phải duyệt chi 450.000 USD mua máy mới</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp1402-5', 'Trap: Calculating 60% * (1 + 200/800) = 75.0% uses the wrong base (800 instead of 600)! At 75% OEE, output is only 600 * (75/60) = 750 parts/week, still short 50 parts.', 'Bẫy chia 200 sản phẩm tăng thêm cho 800 thay vì 600 (ra 75%): Nếu OEE chỉ đạt 75% thì máy mới làm được 750 sp/tuần (vẫn thiếu 50 sp); cần đạt chính xác 80,0% OEE mới đủ 800 sp/tuần!')">B. Chỉ cần nâng OEE lên 75,0% để đạt đủ 800 sản phẩm/tuần vì lượng tăng 200 sản phẩm chiếm đúng 25% sản lượng mục tiêu mới của dây chuyền</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp1402-5', 'Trap: Assuming World Class (85%) is the minimum required threshold! At 85% OEE the machine actually produces 850 parts/week; the exact minimum required for 800 parts/week is 80.0% OEE.', 'Bẫy lấy cứng mốc 85% World Class thay vì tính đúng theo tỷ lệ năng suất: Ở mức 85% OEE máy làm tới 850 sp/tuần, còn ngưỡng tối thiểu để đạt đủ 800 sp/tuần là chính xác 80,0% OEE!')">C. Phải đạt đúng ngưỡng tối thiểu World Class 85,0% thì mới đủ năng lực giao 800 sản phẩm/tuần và giúp công ty tránh chi 450.000 USD đầu tư</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-lp1402-5', 'Correct! Since output is directly proportional to OEE at fixed Planned Production Time: Required OEE = 60% * (800 / 600) = 80.0% &mdash; safely below the 85% World Class benchmark, saving 450,000 USD CapEx!', 'Chính xác! Trên cùng thời gian kế hoạch, sản lượng tỷ lệ thuận với OEE: OEE mục tiêu = 60% x (800 / 600) = 80,0% &mdash; hoàn toàn khả thi dưới ngưỡng 85% World Class, tiết kiệm ngay 450.000 USD CapEx!')">D. Cần nâng OEE lên đúng 80,0% (thấp hơn mốc World Class 85%), hoàn toàn khả thi qua TPM/SMED giúp tiết kiệm trọn 450.000 USD CapEx</button>
+      </div>
+      <div id="fb-lp1402-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Kiểm Toán Gian Lận Số Liệu OEE (Hiding Losses Inside Scheduled Loss)</span>
+      <div class="quiz-question">Câu 6: Trong buổi báo cáo tháng, Quản đốc phấn khởi công bố <strong>Net Availability</strong> tăng vọt từ 82% lên 96% chỉ sau 2 tuần mà không cần dự án kỹ thuật nào. Kiểm tra bảng Excel, Master Black Belt phát hiện toàn bộ <strong>15 phút setup đầu ngày</strong> và các đợt <strong>dừng sửa vặt dưới 20 phút</strong> đã bị chuyển sang cột <em>Scheduled Loss</em>. Bạn phải xử lý thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-lp1402-6', 'Correct! Reclassifying setups and minor breakdowns into Scheduled Loss artificially shrinks Planned Production Time and corrupts OEE measurement! Restore strict SSMI definitions so all Availability Losses stay visible for SMED/TPM.', 'Chính xác! Đẩy setup và dừng sửa vào Scheduled Loss là bóp méo mẫu số tạo OEE ảo! Phải khôi phục định nghĩa chuẩn SSMI (Scheduled Loss chỉ gồm nghỉ theo lịch), trả toàn bộ tổn thất về đúng chỗ để triển khai SMED/TPM!')">A. Bác bỏ số liệu ảo, khôi phục định nghĩa chuẩn SSMI (chỉ tính nghỉ theo lịch vào Scheduled Loss) và trả toàn bộ setup/sửa máy về Availability Loss</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp1402-6', 'Trap: Allowing daily setups to be classified as Scheduled Loss hides massive changeover waste from SMED! On Slide 2 SSMI, daily 15-min setup (1.25h/wk) is explicitly an Availability Loss.', 'Bẫy chấp nhận xếp setup đầu ngày vào Scheduled Loss: Trên Slide 2 SSMI, 15 phút setup mỗi ngày (1,25 giờ/tuần) được tính trực tiếp vào Availability Loss để ép tổ chức cải tiến SMED!')">B. Chấp thuận xếp 15 phút setup đầu ngày vào Scheduled Loss vì đây là thao tác xảy ra đều đặn hàng ngày, chỉ trả phần dừng sửa máy về Availability</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp1402-6', 'Trap: Approving inflated OEE numbers to preserve morale destroys data integrity and misleads C-Suite capacity planning! OEE is an improvement microscope, not a vanity scoreboard.', 'Bẫy bỏ qua sai lệch số liệu để giữ hòa khí: OEE là kính hiển vi phơi bày lãng phí để cải tiến chứ không phải bảng điểm tô hồng; số liệu ảo sẽ đánh lừa toàn bộ kế hoạch năng lực của Ban Giám đốc!')">C. Tạm công nhận kết quả 96% trong tháng này để khích lệ tinh thần phân xưởng, rồi âm thầm điều chỉnh lại cách ghi nhận ở quý tiếp theo</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp1402-6', 'Trap: Switching the OEE denominator to All Time (40h) violates the SSMI OEE formula (which uses Planned Production Time) and mixes HR break policies with equipment losses.', 'Bẫy sửa công thức OEE lấy mẫu số bằng All Time 40 giờ: Cách này phá vỡ chuẩn tính OEE quốc tế và trộn lẫn thời gian nghỉ trưa theo luật lao động với tổn thất thiết bị!')">D. Đổi công thức tính OEE của riêng nhà máy sang chia cho All Time 40 giờ để Quản đốc không thể thao túng cột Scheduled Loss thêm lần nào nữa</button>
+      </div>
+      <div id="fb-lp1402-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Bóc Trần Ảo Giác &ldquo;Chạy Chậm Để Đẹp Chỉ Số Availability &amp; Quality&rdquo;</span>
+      <div class="quiz-question">Câu 7: Tổ trưởng máy chiết rót khoe thành tích đạt <strong>Net Availability = 98%</strong> và <strong>Quality = 99%</strong> suốt cả tháng nhờ bí quyết <em>chủ động giảm tốc độ chạy máy từ 100 chai/phút xuống còn 72 chai/phút</em> để khỏi bị đổ chai kẹt nắp. Master Black Belt đánh giá chiến thuật này thế nào dưới lăng kính OEE?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp1402-7', 'Trap: Rewarding 98% Availability and 99% Quality while ignoring the 28% speed cut hides a massive Performance Loss! True OEE drops to 0.98 * 0.72 * 0.99 = 69.9%, wasting nearly 30% capacity.', 'Bẫy khen thưởng cục bộ hai chỉ số đẹp mà bỏ sót tổn thất tốc độ 28%: Khi nhân đủ ba thừa số, OEE thực rớt xuống còn 98% x 72% x 99% = 69,9%, lãng phí gần một phần ba công suất máy!')">A. Khen thưởng sáng kiến vận hành thông minh của Tổ trưởng vì giữ được Net Availability 98% và Quality 99% giúp dây chuyền cực kỳ êm ái và ít hỏng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp1402-7', 'Trap: Redefining the ideal speed downward to 72 bottles/min institutionalized Reduced Speed waste forever! Ideal cycle time must stay anchored to the OEM design capability (100 bottles/min).', 'Bẫy hạ thấp tốc độ chuẩn thiết kế từ 100 xuống 72 chai/phút để làm đẹp Performance lên 100%: Hành động này hợp thức hóa vĩnh viễn khoản lãng phí tốc độ và che mắt lãnh đạo!')">B. Cập nhật lại tốc độ chuẩn thiết kế trong hệ thống ERP từ 100 xuống 72 chai/phút để chỉ số Performance của dây chuyền cũng đạt 100% đồng bộ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-lp1402-7', 'Correct! Multiplying all three factors exposes the hidden 28% Performance Loss (OEE = 0.98 * 0.72 * 0.99 = 69.9%)! Keep ideal speed at 100 bottles/min and launch Focused Improvement/TPM to eliminate the jam root cause at full speed!', 'Chính xác! Phép nhân 3 thừa số phơi bày ngay tổn thất Hiệu suất 28% (OEE thực chỉ còn 69,9%)! Giữ nguyên tốc độ chuẩn 100 chai/phút và triển khai Focused Improvement/TPM xử lý tận gốc lỗi đổ chai ở tốc độ tối đa!')">C. Phơi bày tổn thất Hiệu suất 28% khiến OEE thực chỉ còn 69,9%; giữ nguyên chuẩn 100 chai/phút và mở dự án TPM trị tận gốc lỗi kẹt ở tốc độ tối đa</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp1402-7', 'Trap: Forcing the machine back to 100 bottles/min immediately WITHOUT fixing the mechanical jam root cause will simply crash Availability and Quality back down! Solve the root cause first.', 'Bẫy ép vặn tốc độ lên 100 chai/phút ngay lập tức mà chưa xử lý gốc rễ gây đổ chai: Cách làm nóng vội này sẽ làm vỡ chai tràn lan, kéo sập cả Quality lẫn Availability!')">D. Lập tức khóa núm điều tốc cố định ở mức 100 chai/phút ngay trong ca chiều nay mà không cần tìm hiểu nguyên nhân cơ khí gây đổ chai kẹt nắp</button>
+      </div>
+      <div id="fb-lp1402-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Thiết Lập Mục Tiêu OEE Thực Tế Chống Hiện Tượng &ldquo;Làm Đẹp Báo Cáo&rdquo;</span>
+      <div class="quiz-question">Câu 8: Một nhà máy chưa từng làm TPM vừa đo OEE nền lần đầu chỉ đạt <strong>42%</strong>. Quá sốc trước con số này, Tổng Giám đốc muốn ra nghị quyết thưởng quý bắt buộc toàn bộ phân xưởng phải đạt <strong>OEE &ge; 95% trong vòng 90 ngày</strong>. Master Black Belt cần tham mưu lại mục tiêu thế nào dựa trên chuẩn SSMI?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp1402-8', 'Trap: Supporting a 95% 90-day mandate from a 42% baseline violates SSMI benchmarks (World Class = 85%, With TPM = 60%) and virtually guarantees widespread data falsification on the shop floor!', 'Bẫy cổ vũ mục tiêu phi thực tế 95% trong 90 ngày: Ngay cả chuẩn World Class SSMI mới là 85% và các nhà máy làm TPM phổ biến ở vùng 60% &mdash; ép mốc 95% chỉ khiến hiện trường đồng loạt làm giả số liệu!')">A. Ủng hộ ngay mục tiêu 95% trong 90 ngày để tạo áp lực đột phá mạnh nhất lên các quản đốc và sớm đưa nhà máy vượt xa chuẩn đẳng cấp thế giới</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-lp1402-8', 'Correct! Cite Slide 2 SSMI benchmarks (40% No TPM &rarr; 60% With TPM &rarr; 85% World Class; 100% Perfect is theoretical). Warn that tying bonuses to 95% in 90 days causes data gaming; set phased targets (42% &rarr; 60% &rarr; 75% &rarr; 85%) backed by Pareto loss projects!', 'Chính xác! Dẫn chứng chuẩn Slide 2 SSMI (40% chưa TPM &rarr; 60% có TPM &rarr; 85% World Class), cảnh báo thưởng theo mốc 95% gây làm giả số liệu và đề xuất lộ trình từng bậc (42% &rarr; 60% &rarr; 75% &rarr; 85%) gắn dự án Pareto 6 tổn thất!')">B. Dẫn chứng thang SSMI (40% &rarr; 60% &rarr; 85% World Class), cảnh báo nguy cơ làm giả số liệu và đề xuất lộ trình nâng bậc 42% &rarr; 60% &rarr; 75% &rarr; 85%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp1402-8', 'Trap: Refusing to set any OEE goals at all defeats the purpose of measuring OEE! Step 4 of the TPM Pathway explicitly requires measuring OEE and setting realistic improvement goals.', 'Bẫy cực đoan không đặt mục tiêu OEE nào cả: Lộ trình TPM chuẩn SSMI yêu cầu đo lường OEE đi kèm đặt mục tiêu cải tiến cụ thể, chỉ cần mục tiêu đó thực tế theo đúng năng lực và lộ trình!')">C. Đề nghị không đặt bất kỳ chỉ tiêu OEE nào cho nhà máy trong năm đầu tiên mà chỉ đo ghi nhận tham khảo để tránh gây áp lực tâm lý lên nhân sự</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-lp1402-8', 'Trap: Switching from OEE to simple machine-uptime % hides Performance and Quality losses! Never abandon OEE just because the first baseline looks painfully low (42% is normal without TPM).', 'Bẫy vứt bỏ OEE quay về đo % thời gian chạy máy đơn giản vì sợ con số 42% quá xấu: Mức 42% là hoàn toàn bình thường ở nhà máy chưa làm TPM &mdash; chính con số thật đó mở ra kho vàng cải tiến!')">D. Chuyển sang chỉ báo cáo tỷ lệ giờ bật máy thay cho OEE trong 6 tháng đầu để số liệu trình Hội đồng Quản trị không bị sốc ở mức 42%</button>
+      </div>
+      <div id="fb-lp1402-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Chân Lý Cốt Lõi Của Tính Toán OEE</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem chuẩn định nghĩa Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Định nghĩa ngắn gọn nhất của OEE trên Slide 2 giáo trình SSMI là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>OEE</strong> đo lường <strong>tỷ lệ phần trăm Thời gian Sản xuất Theo Kế hoạch (Planned Production Time) thực sự hiệu quả (truly productive)</strong>: <code>OEE = Net Availability &times; Performance &times; Quality</code>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Tại sao SSMI gọi thừa số thứ nhất là &ldquo;Net Availability&rdquo; thay vì chỉ &ldquo;Availability&rdquo;?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Vì thiết bị vốn khả dụng trong suốt <strong>Planned Production Time</strong>; sau khi trừ tổn thất khả dụng (Setup + Breakdowns) còn <strong>Run Time</strong>, gọi tỷ lệ <code>Run Time / Planned Prod. Time</code> là <strong>Net Availability</strong> mới chính xác!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Chuỗi 5 tầng thời gian trong ví dụ chuẩn Slide 2 SSMI (40 giờ/tuần)?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>All Time (40h)</strong> &minus; 5h Nghỉ = <strong>PPT (35h)</strong> &minus; 2,75h Avail. Loss = <strong>Run Time (32,25h)</strong> &minus; 9h Perf. Loss = <strong>Net Run Time (23,25h)</strong> &times; 95% Qual. = <strong>Operating Time (22,09h)</strong> &rArr; <strong>OEE = 63,10%</strong>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">4 mốc chuẩn OEE chính thức của SSMI trên Slide 2 là những con số nào?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>100%</strong> = Perfect Production (Hoàn hảo lý thuyết) &bull; <strong>85%</strong> = World Class (Đẳng cấp thế giới) &bull; <strong>60%</strong> = Doanh nghiệp có dùng TPM &bull; <strong>40%</strong> = Doanh nghiệp không dùng TPM!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Công thức kiểm chứng rút gọn của OEE và tác dụng kiểm toán của nó?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><code>OEE = Operating Time / Planned Production Time</code> (các tử-mẫu trung gian Run Time &amp; Net Run Time triệt tiêu nhau). Dùng để kiểm toán chéo công thức nhân 3 thừa số phát hiện ngay lỗi đếm trùng!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước triển khai tức thì để đo chuẩn Thác OEE 5 tầng và khóa chặt tính trung thực dữ liệu trên máy nút cổ chai</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1: Chuẩn Hóa Định Nghĩa 5 Tầng Thời Gian &amp; Tốc Độ Thiết Kế (Nameplate Speed):</strong> Rà soát tài liệu nhà sản xuất (OEM) của máy nút cổ chai để khóa cứng chu kỳ lý tưởng chuẩn và ban hành quy ước tách bạch <code>Scheduled Loss</code> (chỉ gồm nghỉ theo lịch) khỏi 6 Tổn thất Lớn.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2: Dựng Bảng Tính OEE Waterfall Trên Excel &amp; Xác Định Mắt Xích Yếu Nhất:</strong> Thu thập dữ liệu 2 tuần liên tục, tính rạch ròi 3 thừa số <code>Net Availability</code>, <code>Performance</code>, <code>Quality</code> và vẽ biểu đồ Pareto 6 tổn thất để khoanh vùng đúng nguồn đốt giờ máy lớn nhất (như Performance 72,09% trên Slide 2).</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3: Trình Lộ Trình Khai Thác &ldquo;Nhà Máy Ẩn&rdquo; Với CFO &amp; Ban Giám Đốc:</strong> Đối chiếu OEE hiện tại với thang chuẩn SSMI (<code>40% &rarr; 60% &rarr; 85%</code>), quy đổi mỗi +10 điểm % OEE thành sản lượng tăng thêm và khoản tiền tránh chi đầu tư CapEx mua máy mới!</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

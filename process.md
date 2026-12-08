@@ -8,7 +8,7 @@
 
 ## 1. Bản Tuyên Ngôn & Tư Duy Thiết Kế (The Master Black Belt Manifesto)
 
-Khi chuyển hóa bất kỳ tài liệu, video hay transcript nào của khóa học Lean Six Sigma thành bài học chuẩn mực, một **Master Black Belt (MBB)** phải tuân thủ 5 nguyên tắc cô động hóa:
+Khi chuyển hóa bất kỳ tài liệu, video hay transcript nào của khóa học Lean Six Sigma thành bài học chuẩn mực, một **Master Black Belt (MBB)** phải tuân thủ 6 nguyên tắc cô đọng hóa:
 
 1. **Tỷ số Tín hiệu trên Nhiễu (Signal-to-Noise Ratio) cực đại:**
    * Loại bỏ 100% câu chào rườm rà, ví dụ cảm tính hoặc câu chuyện kể lê thê.
@@ -324,13 +324,16 @@ Khi tiếp nhận một bài học mới (Video, bài nói chuyện, tài liệu
 │  - Firebase Authentication: Xác thực đa kênh (Email/Password & Google)  │
 │  - Cloud Firestore: Tự động đồng bộ 2 chiều (Real-time Listener)       │
 │    + Collection 'users/{uid}': Hồ sơ học viên, đai mục tiêu, doanh nghiệp│
-│    + Collection 'study_data/{uid}': Tiến độ 228 bài, ghi chú, điểm test│
+│    + Collection 'study_data/{uid}': Tiến độ bài học, checklist, quiz,  │
+│      flashcardMastery và Hồ sơ dự án DMAIC (projectWorkbook)           │
 ├────────────────────────────────────────────────────────────────────────┤
 │  CƠ CHẾ BẢO TOÀN THÔNG MINH                                            │
 │  - Smart Merge: Tự động gộp tiến độ khi đổi thiết bị, không mất bài cũ  │
-│  - Debounce 1.2s: Gom các thao tác ghi liên tục, tối ưu chi phí và mạng │
+│  - Debounce 800ms: Gom ghi chú/checklist/flashcard; lưu ngay cho quiz/ │
+│    complete/bookmark                                                   │
 │  - Graceful Fallback: Luôn chạy mượt ở Local Mode nếu ngắt kết nối     │
-│  - Huy hiệu Header: Trạng thái 🟢 Cloud Synced | 🔵 Cloud Ready | 🟡 Local│
+│  - Huy hiệu Header: 🟢 Cloud Synced | 🔵 Đang Đồng Bộ / Offline |      │
+│                     🔴 ⚠️ Lỗi Đồng Bộ Cloud                            │
 └────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -349,7 +352,7 @@ Khi tiếp nhận một bài học mới (Video, bài nói chuyện, tài liệu
 ## 8. Bộ Quy Tắc Bắt Buộc Cho Mọi Bài Học Mới Tạo (Mandatory Rules for All Future Lessons)
 
 > [!IMPORTANT]
-> **Cam Kết Bất Biến (Strict Protocol):** Bất kỳ bài học mới nào được khởi tạo hoặc biên soạn bổ sung trong toàn bộ hệ thống Black Belt Masterclass đều **bắt buộc tuân thủ 100%** 6 quy tắc nền tảng dưới đây. Tuyệt đối không tự ý thay đổi quy chuẩn này để đảm bảo tính đồng bộ hoàn hảo giữa nội dung tĩnh (HTML), SPA React, Đấu Trường Luyện Đề và Cloud Sync.
+> **Cam Kết Bất Biến (Strict Protocol):** Bất kỳ bài học mới nào được khởi tạo hoặc biên soạn bổ sung trong toàn bộ hệ thống Black Belt Masterclass đều **bắt buộc tuân thủ 100%** các quy tắc nền tảng dưới đây (Quy tắc 0 → Quy tắc 5) và Quy luật Hệ thống tại Mục 9. Tuyệt đối không tự ý thay đổi quy chuẩn này để đảm bảo tính đồng bộ hoàn hảo giữa nội dung tĩnh (HTML), SPA React, Đấu Trường Luyện Đề và Cloud Sync.
 
 ### Quy Tắc 0: Chuẩn Hóa Trụ Cột 1 — Tóm Tắt Điều Hành 60 Giây (Executive Briefing Protocol)
 * Trụ Cột 1 là gương mặt đại diện của bài học, giúp học viên và lãnh đạo C-Suite thấu suốt tinh hoa trước khi đào sâu vào toán học và tình huống. Mọi bài học **bắt buộc** hiển thị chuẩn bộ 3 yếu tố:
@@ -470,8 +473,66 @@ Hệ thống hỗ trợ học viên học tập và triển khai dự án liền
    ```
 
 4. **Trung Tâm Kiểm Soát & Chuẩn Đoán (Cloud Sync Center):**
-   * Huy hiệu trên thanh điều hướng phản ánh trung thực trạng thái: 🟢 `Cloud Synced` | 🔄 `Đang Đồng Bộ...` | 🔴 `⚠️ Lỗi Đồng Bộ Cloud`.
+   * Huy hiệu trên thanh điều hướng phản ánh trung thực trạng thái: 🟢 `Cloud Synced` | 🔄 `Đang Đồng Bộ...` / `Chế Độ Offline` | 🔴 `⚠️ Lỗi Đồng Bộ Cloud`.
    * Cung cấp nút **`[⬆️ Đẩy Lên Cloud (Push)]`** và **`[⬇️ Tải Về Từ Cloud (Pull)]`** để chủ động đồng bộ giữa các thiết bị bất kỳ lúc nào.
+
+---
+
+## 9. Quy Luật Kỹ Thuật Toàn Dự Án, Chỉ Mục Hóa & Vận Hành (Project Engineering & Deployment Rules)
+
+> [!NOTE]
+> **Tóm tắt nhanh cho mọi Dev / Agent mới vào dự án:** Toàn bộ hệ thống vận hành theo mô hình **Static Content Pipeline (`sources/`) + React/Vite SPA (`src/`) + Firebase Hybrid Sync**. Không sửa tay sản phẩm build/index sinh tự động.
+
+### 9.1. Nguồn Chân Lý Duy Nhất (`sources/`) & Quy Luật Sinh Chỉ Mục
+1. **Không sửa tay tệp tự sinh:** Mọi nội dung bài học chỉ thêm/sửa trong `sources/`. Các thành phần dưới đây được `scripts/generate-curriculum.js` sinh lại hoàn toàn mỗi khi chạy `index-curriculum` hoặc `build`:
+   * `public/sources/` — script xóa sạch rồi `fs.cpSync` 1:1 từ `sources/` để Vite phục vụ tĩnh qua `/sources/...`. (Lưu ý: file phụ như `.vtt`, `.xlsx` trong `sources/` cũng đi theo khi `cpSync`, nhưng **không** được đưa vào mục lục JSON).
+   * `src/data/curriculum.json` — mục lục phân cấp 3 cấp (Module → Subtopic → Item) kèm số lượng `quizCount`, `flashcardCount`, `checklistCount`, `readTimeMin`.
+   * `src/data/flashcards.json` — kho thẻ trích xuất tự động từ mọi khối `.flashcard` trên toàn khóa học.
+2. **Phân loại 3 dạng học liệu được Indexer nhận diện:**
+   * **`lesson` (Bài học chuẩn):** Đặt tại `sources/<Module>/<Subtopic>/<Số>.<Tên>.html` → đánh nhãn `Bài 01..N:` độc lập theo từng Subtopic.
+   * **`playbook` (Biểu mẫu thực chiến):** Đặt trong thư mục con cấp 4 như `Playbooks & Templates/*.html` (hoặc tên chứa `playbook`/`template`) → đánh nhãn `Playbook 01..N:`, không bị ép có 8 câu quiz, tự lưu checkbox và **không** tính vào KPI "Chưa nộp đề" trong `PracticeArena.jsx` nếu `quizCount === 0`.
+   * **`review` (Đề tổng ôn):** File `Quiz - ... Review.html` đặt ở cấp Module (tự gom vào chuyên đề ảo `99. Tổng Ôn & Kiểm Định Phân Hệ`) hoặc cuối Subtopic → đánh nhãn `Đề Kiểm Định Phân Hệ:` / `Đề Tổng Ôn:`.
+3. **Định danh ID bền vững & Tương thích ngược (`normalizeStudyData`):**
+   * `generate-curriculum.js` tạo `id` cố định theo đường dẫn dạng `lss-<module>-<subtopic>-<slug>` (loại hậu tố `_Done`) và giữ `legacyId` (`lss-1..293` cho bài trực tiếp) để `src/services/storage.js` tự di trú tiến độ cũ mà không mất hay lệch dữ liệu khi chèn thêm bài mới vào giữa.
+4. **Chuẩn DOM tối thiểu để Indexer & Flashcard Extractor hoạt động:**
+   * Metadata bài học: `<title>`, `<h1 class="hero-title">`, `<div class="hero-title-en">` (hoặc `.sub-en`), `<p class="hero-desc">` (hoặc `.desc`).
+   * Bộ đếm tự động: `.quiz-card` (hoặc mảng `questionsData` / `.ans-btn.ans-true`), `.flashcard`, `.action-item` / `.checklist-item`.
+   * Cấu trúc `.flashcard` chuẩn để trích xuất sang `flashcards.json`: `<div class="flashcard">` chứa mặt trước (`.flashcard-front` / `.fc-front` / `.front`) và mặt sau (`.flashcard-back` / `.fc-back` / `.back`).
+
+### 9.2. Quy Luật Giao Tiếp SPA & Iframe Bridge 2.0 (`src/`)
+1. **Không hardcode số lượng tĩnh trong UI:** Mọi component (`Dashboard.jsx`, `Sidebar.jsx`, `PracticeArena.jsx`, `CloudSyncModal.jsx`) **bắt buộc** đọc động `curriculum.totalLessons`, `curriculum.totalModules`, `curriculum.modules` — tuyệt đối không ghi cứng số cũ như `228 bài` hay `4 phân hệ`.
+2. **Iframe Bridge (`src/components/LessonReader.jsx`):**
+   * Dùng `iframeWin.__quizBridgeLessonId` làm khóa chống gắn lại listener làm mất đáp án đang chọn dở.
+   * Tự xáo trộn Fisher–Yates các nút `.quiz-btn` và đánh lại nhãn `A. / B. / C. / D.` khi mở bài chưa nộp hoặc khi nhấn `Làm Lại Bài Thi` (chống học vẹt theo vị trí).
+   * Tự động tương thích thêm **3 định dạng Đề Tổng Ôn** (`questionsData` + `updateStats`, `submitQuiz()` + `.card.revealed`, `answerQuestion()` + `.btn-choice`).
+   * Đồng bộ 2 chiều trạng thái mọi ô `<input type="checkbox">` trong `.action-item` và `.checklist-item` vào `studyData.checklists[lessonId]`.
+   * Lưu ý an toàn JS trong thuộc tính `onclick="checkQuiz(...)"`: **không** dùng dấu `"` trần, dấu `'` chưa escape (dùng `&rsquo;` / `&ldquo;` / `&rdquo;`), hay chuỗi rác `')` cuối text nút.
+3. **Đấu Trường & Thực Chiến (`src/components/PracticeArena.jsx`):**
+   * Gồm 3 tab đồng bộ Cloud: **Đề Thi Tình Huống** (lọc động theo toàn bộ Phân hệ + 3 trạng thái Cam/Xanh/Đỏ), **Ôn Phản Xạ Flashcards** (Spaced Repetition 3 mức *Chưa nhớ / Nhớ mang máng / Đã thuộc lòng* lưu vào `flashcardMastery`), và **Hồ Sơ Dự Án DMAIC** (`projectWorkbook`, tự lưu Cloud + xuất `.md`).
+4. **Quy ước kỹ thuật Auth, Storage, Build & Deploy:**
+   * **`src/services/auth.js`:** `updateUserProfile(...)` và `logout()` là hàm `async` → nơi gọi (`UserProfileModal.jsx`, `App.jsx`) **bắt buộc `await`**; tài khoản demo offline mặc định là `blackbelt@mindpro.vn / 123`.
+   * **`src/services/storage.js`:** Khóa lưu trữ `lss_study_data_<uid|guest>`; giữ điểm quiz cao nhất khi merge, giữ bản `projectWorkbook` có `updatedAt` mới hơn; đồng bộ Firestore có `debounce 800ms` (ghi chú, checklist, flashcard, workbook, activeLesson, studyTime) hoặc `immediate: true` (hoàn thành bài, bookmark, nộp quiz).
+   * **`firestore.rules` & `.env.local`:** Quy tắc bảo mật khóa theo từng UID (`request.auth != null && request.auth.uid == userId`) trên `study_data/{userId}` và `users/{userId}` (project `.firebaserc`: `lean-six-sigma-22598`). Khóa cấu hình Firebase nằm trong `.env.local` (được `.gitignore` loại trừ qua `*.local`, không commit).
+   * **`vite.config.js` & `vercel.json`:** Giữ tách `manualChunks` (`vendor-react`, `vendor-firebase`, `vendor-icons`, `data-curriculum`, `data-flashcards`) để bundle luôn gọn dưới ngưỡng cảnh báo `1000 kB`; `vercel.json` rewrite `/sources/:path*` trước `/(.*)` → `/index.html`.
+
+### 9.3. Bộ Lệnh Vận Hành, Cổng Kiểm Định & Bản Đồ Scripts (`scripts/`)
+> [!TIP]
+> Trên Windows PowerShell nếu `ExecutionPolicy` chặn `npm.ps1`, dùng **`npm.cmd`** / **`npx.cmd`** hoặc chạy trực tiếp **`node scripts/...`**.
+
+1. **Quy trình kiểm định bắt buộc sau khi thêm/sửa học liệu hoặc mã nguồn:**
+   ```powershell
+   npm.cmd run audit-msa               # Kiểm định phân bố A/B/C/D, 0 bài trùng 1 chữ cái, 0 rác ')
+   node scripts/check-quizzes.js       # Kiểm tra cú pháp JS trong toàn bộ onclick qua vm.Script
+   node scripts/audit-feedback-ids.js  # Đối soát mọi feedbackId tồn tại trong DOM
+   node scripts/verify-all-scripts.js  # Kiểm tra cú pháp toàn bộ khối <script> trong HTML
+   npm.cmd run build                   # Sinh curriculum.json + flashcards.json + copy public/sources + vite build (0 lỗi, 0 warning)
+   ```
+2. **Công cụ sửa tự động & tham khảo trong `scripts/`:**
+   * `npm.cmd run fix-msa` (`node scripts/upgrade-quiz-msa.js --fix`): Cân bằng lại vị trí đáp án đúng & dọn ký tự thừa `')`.
+   * `scripts/repair-all-quizzes.js`: Chuẩn hóa lại dấu ngoặc trong các tham số `checkQuiz(...)` khi phát hiện lỗi từ `check-quizzes.js`.
+   * `scripts/audit-math-and-quizzes.js` & nhóm `scripts/clean-*-latex.js`: Kiểm tra và làm sạch dấu vết lệnh LaTeX thô (đảm bảo không dùng MathJax/KaTeX).
+   * Lưu ý: Không cần commit bản sao build `dist/` (đã có trong `.gitignore`); Vercel tự chạy `npm run build` khi push lên GitHub.
+
 
 
 

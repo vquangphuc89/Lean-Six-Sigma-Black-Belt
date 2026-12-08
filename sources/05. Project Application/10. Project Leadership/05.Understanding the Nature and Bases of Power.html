@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 05: Bản Chất và Năm Cơ Sở Quyền Lực Trong Dẫn Dắt Dự Án — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 920px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 14px 16px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 18px 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+  }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.08rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.92rem; color: #334155; margin: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col {
+    border-radius: 10px;
+    padding: 20px 22px;
+  }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) {
+    background: #f1f5f9;
+    border-color: var(--emerald);
+    color: var(--wood-dark);
+  }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard {
+    height: 220px;
+    perspective: 1000px;
+    cursor: pointer;
+  }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.12rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.94rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Project Leadership &bull; Lesson 05</div>
+    <h1 class="hero-title">BÀI 05: BẢN CHẤT VÀ NĂM CƠ SỞ QUYỀN LỰC TRONG DẪN DẮT DỰ ÁN</h1>
+    <div class="hero-title-en">05. Understanding the Nature and Bases of Power</div>
+    <p class="hero-desc">Làm chủ đòn bẩy dịch chuyển trường lực để tạo thay đổi bền vững: phân tích 5 cơ sở quyền lực của Dr. Mikel J. Harry (Reward, Coercive, Economic, Referent, Expert) ở cả hai chiều Chính thức (Formal) và Phi chính thức (Informal), vận hành theo kim chỉ nam "Kiên định &bull; Công bằng &bull; Nhất quán" hướng tới Win-Win-Win.</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- PHẦN 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 &bull; TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Đòn Bẩy Quyền Lực Dịch Chuyển Trường Lực</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Bản Chất Của Quyền Lực (Power as Force-Field Lever):</strong> Trong Phân tích Trường lực, muốn mở rộng Lực thúc đẩy (Driving Forces) và thu hẹp Lực kìm hãm (Restraining Forces) để thay đổi điểm đặt cân bằng (set point of equilibrium) và đóng khoảng cách nhu cầu của đội ngũ, nhà lãnh đạo bắt buộc phải có <strong>Quyền lực (Power)</strong>.</li>
+        <li><strong>Năm Cơ Sở Quyền Lực &amp; Hai Chiều Formal / Informal:</strong> Tiến sĩ Mikel J. Harry xác lập 5 cơ sở quyền lực: <strong>Reward Power</strong> (Khen thưởng), <strong>Coercive Power</strong> (Cưỡng chế), <strong>Economic Power</strong> (Kinh tế/Hầu bao), <strong>Referent Power</strong> (Tham chiếu/Uy tín liên kết) và <strong>Expert Power</strong> (Chuyên môn/Tri thức) &mdash; mỗi loại đều tồn tại ở dạng <em>Chính thức (Formal &mdash; do chức vụ cấp)</em> và <em>Phi chính thức (Informal &mdash; tự thân kiến tạo)</em>.</li>
+        <li><strong>Vũ Khí Sống Còn Của Black Belt Khi Không Có Quyền Hành Chính Trực Tiếp:</strong> Vì các thành viên dự án đa phần không phải cấp dưới trực tiếp, Black Belt thành công nhờ kết hợp <strong>Expert Power</strong> (kiến thức thống kê/quy trình), <strong>Informal Economic Power</strong> (nhạy bén kinh doanh &amp; bài toán P&amp;L sắc sảo), <strong>Informal Reward/Referent Power</strong> (sự khích lệ, hài hước tích cực, uy tín cá nhân) và mượn <strong>Formal Power</strong> từ Champion khi cần.</li>
+        <li><strong>Kim Chỉ Nam "Firm, Fair, and Consistent" &amp; Chân Lý Đàm Phán:</strong> Mọi quyền lực phải thực thi một cách <strong>Kiên định, Công bằng, Nhất quán</strong> (<em>ethical, moral, legal, judicious</em>) với bàn tay điềm tĩnh vững vàng; đồng thời khắc cốt ghi tâm thực tế thương trường: <em>"Đôi khi bạn không nhận được thứ công bằng, bạn chỉ nhận được những gì bạn đàm phán được!"</em> để kiến tạo <strong>Win-Win-Win</strong> (Cá nhân &bull; Đội nhóm &bull; Doanh nghiệp).</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight)</div>
+      <p class="pro-tip-desc">Cái chết nhanh nhất của một tân Black Belt là lạm dụng <em>Informal Coercive Power</em> (lớn tiếng hù dọa lấy mác "dự án của Tổng giám đốc" để bắt nạt trưởng ca sản xuất như một "kẻ bắt nạt khu phố" &mdash; bully). Sự ép buộc chỉ đẻ ra tuân thủ giả tạo trước mặt và phá hoại ngầm sau lưng; hãy dùng <strong>Expert Power</strong> và <strong>Informal Economic Savvy</strong> để chứng minh cải tiến giúp ca sản xuất nhẹ việc hơn và đạt thưởng năng suất cao hơn!</p>
+    </div>
+  </section>
+
+  <!-- PHẦN 2: CORE FRAMEWORKS, MATRIX & INLINE SVG -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; MA TRẬN 5&times;2 CƠ SỞ QUYỀN LỰC &amp; CƠ CHẾ TÁC ĐỘNG</span>
+    <h2 class="section-heading">Khung 5 Cơ Sở Quyền Lực (Formal vs. Informal) Của Dr. Mikel J. Harry</h2>
+    <div class="section-subheading">Altering the Set Point of Equilibrium Through Ethical, Firm, Fair &amp; Consistent Power</div>
+
+    <p>Tiến sĩ Mikel J. Harry bóc tách rành mạch cách thức mỗi cơ sở quyền lực biểu hiện ở cấp điều hành có chức danh (Formal) so với người dẫn dắt dự án không nắm quyền nhân sự trực tiếp (Informal):</p>
+
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Kiến Trúc 5 Cơ Sở Quyền Lực (Formal &amp; Informal) Dịch Chuyển Điểm Cân Bằng Tới Win-Win-Win
+      </div>
+      <svg viewBox="0 0 960 310" width="100%" style="min-width:700px; display:block; margin:0 auto;" role="img" aria-label="Dr. Mikel J. Harry 5 Bases of Power Formal vs Informal Architecture">
+        <defs>
+          <marker id="pl05-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+          </marker>
+        </defs>
+
+        <!-- Left Zone: 5 Bases of Power (Formal vs Informal) -->
+        <rect x="14" y="14" width="586" height="282" rx="12" fill="#065f46" stroke="#34d399" stroke-width="1.5"/>
+        <text x="307" y="37" fill="#fef08a" font-size="11.8" font-weight="800" text-anchor="middle">5 BASES OF POWER: FORMAL AUTHORITY VS. INFORMAL INFLUENCE</text>
+
+        <!-- Sub-headers -->
+        <text x="92" y="58" fill="#a7f3d0" font-size="10" font-weight="800" text-anchor="middle">CƠ SỞ QUYỀN LỰC</text>
+        <text x="262" y="58" fill="#fde68a" font-size="10" font-weight="800" text-anchor="middle">FORMAL (Chính thức / Chức danh)</text>
+        <text x="480" y="58" fill="#7dd3fc" font-size="10" font-weight="800" text-anchor="middle">INFORMAL (Phi chính thức / Tự thân)</text>
+
+        <!-- Row 1: Reward -->
+        <rect x="26" y="66" width="132" height="38" rx="5" fill="#022c22" stroke="#6ee7b7" stroke-width="1"/>
+        <text x="92" y="89" fill="#ffffff" font-size="10.5" font-weight="800" text-anchor="middle">1. REWARD</text>
+        <rect x="166" y="66" width="194" height="38" rx="5" fill="#022c22" stroke="#fbbf24" stroke-width="0.9"/>
+        <text x="263" y="89" fill="#fef9c3" font-size="9.6" text-anchor="middle">CEO duyệt thưởng, tăng lương, thăng chức</text>
+        <rect x="368" y="66" width="218" height="38" rx="5" fill="#082f49" stroke="#38bdf8" stroke-width="0.9"/>
+        <text x="477" y="89" fill="#e0f2fe" font-size="9.6" text-anchor="middle">Khiếu hài hước, khích lệ làm đồng đội vui</text>
+
+        <!-- Row 2: Coercive -->
+        <rect x="26" y="110" width="132" height="38" rx="5" fill="#450a0a" stroke="#f87171" stroke-width="1"/>
+        <text x="92" y="133" fill="#fca5a5" font-size="10.5" font-weight="800" text-anchor="middle">2. COERCIVE</text>
+        <rect x="166" y="110" width="194" height="38" rx="5" fill="#022c22" stroke="#fbbf24" stroke-width="0.9"/>
+        <text x="263" y="133" fill="#fef9c3" font-size="9.6" text-anchor="middle">Giám đốc kỷ luật / Cảnh sát thực thi luật</text>
+        <rect x="368" y="110" width="218" height="38" rx="5" fill="#450a0a" stroke="#f87171" stroke-width="0.9"/>
+        <text x="477" y="133" fill="#fecaca" font-size="9.6" text-anchor="middle">Kẻ bắt nạt ("bully") cậy vóc dáng/to tiếng</text>
+
+        <!-- Row 3: Economic -->
+        <rect x="26" y="154" width="132" height="38" rx="5" fill="#022c22" stroke="#6ee7b7" stroke-width="1"/>
+        <text x="92" y="177" fill="#ffffff" font-size="10.5" font-weight="800" text-anchor="middle">3. ECONOMIC</text>
+        <rect x="166" y="154" width="194" height="38" rx="5" fill="#022c22" stroke="#fbbf24" stroke-width="0.9"/>
+        <text x="263" y="177" fill="#fef9c3" font-size="9.6" text-anchor="middle">Nắm hầu bao ("purse strings"), cấp ngân sách</text>
+        <rect x="368" y="154" width="218" height="38" rx="5" fill="#082f49" stroke="#38bdf8" stroke-width="1.2"/>
+        <text x="477" y="177" fill="#bae6fd" font-size="9.6" font-weight="700" text-anchor="middle">Nhạy bén kinh doanh &amp; bài toán ROI sắc bén</text>
+
+        <!-- Row 4: Referent -->
+        <rect x="26" y="198" width="132" height="38" rx="5" fill="#022c22" stroke="#6ee7b7" stroke-width="1"/>
+        <text x="92" y="221" fill="#ffffff" font-size="10.5" font-weight="800" text-anchor="middle">4. REFERENT</text>
+        <rect x="166" y="198" width="194" height="38" rx="5" fill="#022c22" stroke="#fbbf24" stroke-width="0.9"/>
+        <text x="263" y="221" fill="#fef9c3" font-size="9.6" text-anchor="middle">Vị thế liên kết cấp cao (Charter từ CEO)</text>
+        <rect x="368" y="198" width="218" height="38" rx="5" fill="#082f49" stroke="#38bdf8" stroke-width="1.2"/>
+        <text x="477" y="221" fill="#bae6fd" font-size="9.6" font-weight="700" text-anchor="middle">Uy tín đạo đức, nhân cách thu phục lòng người</text>
+
+        <!-- Row 5: Expert -->
+        <rect x="26" y="242" width="132" height="38" rx="5" fill="#047857" stroke="#fbbf24" stroke-width="1.5"/>
+        <text x="92" y="265" fill="#fef08a" font-size="10.5" font-weight="800" text-anchor="middle">5. EXPERT ★</text>
+        <rect x="166" y="242" width="194" height="38" rx="5" fill="#022c22" stroke="#fbbf24" stroke-width="0.9"/>
+        <text x="263" y="265" fill="#fef9c3" font-size="9.6" text-anchor="middle">Bằng cấp, chứng nhận chuẩn BB / MBB</text>
+        <rect x="368" y="242" width="218" height="38" rx="5" fill="#082f49" stroke="#38bdf8" stroke-width="1.5"/>
+        <text x="477" y="265" fill="#fef08a" font-size="9.6" font-weight="800" text-anchor="middle">Tri thức &amp; kỹ năng giải quyết gốc rễ thực tế</text>
+
+        <!-- Arrow to Right Engine -->
+        <line x1="600" y1="155" x2="632" y2="155" stroke="#fbbf24" stroke-width="2.5" marker-end="url(#pl05-arr)"/>
+
+        <!-- Right Zone: Governance Filter & Win-Win-Win Outcome -->
+        <rect x="638" y="14" width="308" height="282" rx="12" fill="#022c22" stroke="#fbbf24" stroke-width="1.8"/>
+        <text x="792" y="38" fill="#fef08a" font-size="11.5" font-weight="800" text-anchor="middle">BỘ LỌC ĐẠO ĐỨC &amp; ĐÍCH ĐẾN</text>
+
+        <rect x="656" y="52" width="272" height="68" rx="8" fill="#065f46" stroke="#34d399" stroke-width="1.3"/>
+        <text x="792" y="73" fill="#ffffff" font-size="11" font-weight="800" text-anchor="middle">FIRM &bull; FAIR &bull; CONSISTENT</text>
+        <text x="792" y="91" fill="#a7f3d0" font-size="9.6" text-anchor="middle">Ethical &bull; Moral &bull; Legal &bull; Judicious</text>
+        <text x="792" y="108" fill="#fde68a" font-size="9.2" text-anchor="middle">"You only get what you negotiate"</text>
+
+        <line x1="792" y1="120" x2="792" y2="144" stroke="#fbbf24" stroke-width="2" marker-end="url(#pl05-arr)"/>
+
+        <rect x="656" y="146" width="272" height="54" rx="8" fill="#082f49" stroke="#38bdf8" stroke-width="1.3"/>
+        <text x="792" y="168" fill="#7dd3fc" font-size="10.8" font-weight="800" text-anchor="middle">DỊCH CHUYỂN TRƯỜNG LỰC</text>
+        <text x="792" y="186" fill="#e0f2fe" font-size="9.6" text-anchor="middle">Tăng Driving &uarr; &bull; Giảm Restraining &darr;</text>
+
+        <line x1="792" y1="200" x2="792" y2="222" stroke="#fbbf24" stroke-width="2" marker-end="url(#pl05-arr)"/>
+
+        <rect x="656" y="224" width="272" height="56" rx="8" fill="#78350f" stroke="#fbbf24" stroke-width="1.8"/>
+        <text x="792" y="245" fill="#fef08a" font-size="11.5" font-weight="800" text-anchor="middle">WIN &ndash; WIN &ndash; WIN</text>
+        <text x="792" y="264" fill="#fef9c3" font-size="9.8" text-anchor="middle">1. Individual &bull; 2. Group/Team &bull; 3. Business</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng Giải Phẫu 5 Cơ Sở Quyền Lực &amp; Chiến Thuật Vận Dụng Của Black Belt</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Cơ Sở Quyền Lực (Base of Power)</th>
+            <th>Biểu Hiện Chính Thức (Formal Power)</th>
+            <th>Biểu Hiện Phi Chính Thức (Informal Power)</th>
+            <th>Chiến Thuật Chuẩn Cho Black Belt</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. Reward Power</strong><br><span style="font-size:0.84rem; color:#047857;">Quyền lực Khen thưởng</span></td>
+            <td>CEO hoặc Giám đốc khối có thẩm quyền ký duyệt tiền thưởng, tăng lương, thăng chức chính thức.</td>
+            <td><strong>Ví dụ của Dr. Harry:</strong> Công nhân tuyến đầu dùng khiếu hài hước, nụ cười và lời khen chân thành giúp đồng đội thấy vui vẻ, tự hào.</td>
+            <td>Tận dụng tối đa <em>Informal Reward</em> hàng ngày và đề xuất Champion kích hoạt <em>Formal Reward</em> ở cổng Closeout.</td>
+          </tr>
+          <tr>
+            <td><strong>2. Coercive Power</strong><br><span style="font-size:0.84rem; color:#047857;">Quyền lực Cưỡng chế</span></td>
+            <td>Lãnh đạo cấp cao tước bỏ đặc quyền/chức vụ, hoặc <em>sĩ quan thực thi pháp luật (law enforcement officer)</em> trấn áp tội phạm hợp pháp.</td>
+            <td><strong>Ví dụ của Dr. Harry:</strong> Kẻ bắt nạt khu phố (<em>"bully on the block"</em>) dùng vóc dáng to lớn hoặc thái độ hung hăng chèn ép người khác.</td>
+            <td><strong>Tuyệt đối tránh</strong> đóng vai "bully" phi chính thức; chỉ nhờ Champion dùng chế tài chính thức như phương sách cuối cùng khi vi phạm kỷ luật nghiêm trọng.</td>
+          </tr>
+          <tr>
+            <td><strong>3. Economic Power</strong><br><span style="font-size:0.84rem; color:#047857;">Quyền lực Kinh tế / Tài chính</span></td>
+            <td>Có 100 triệu USD trong ngân hàng, hoặc nắm tay hòm chìa khóa (<em>"control over the purse strings"</em>) cấp phát ngân sách dự án.</td>
+            <td><strong>Ví dụ của Dr. Harry:</strong> Không có quyền ký duyệt tiền nhưng xoay chuyển quyết định đầu tư nhờ <em>sự nhạy bén kinh doanh sắc sảo (business sense &amp; savvy)</em>.</td>
+            <td>Rèn giũa <em>Informal Economic Power</em>: quy đổi mọi biến thiên kỹ thuật sang ngôn ngữ COPQ/ROI thuyết phục CFO mở hầu bao.</td>
+          </tr>
+          <tr>
+            <td><strong>4. Referent Power</strong><br><span style="font-size:0.84rem; color:#047857;">Quyền lực Tham chiếu</span></td>
+            <td>Sức nặng từ mối liên kết định chế (<em>VD của Dr. Harry: làm trong chính phủ và có anh trai là Tổng thống</em> &mdash; hay sự ủy nhiệm chính thức từ CEO).</td>
+            <td>Sự ngưỡng mộ tự nguyện dành cho nhân cách chính trực, bản lĩnh điềm tĩnh và sự tận tâm vì tập thể của người dẫn đầu.</td>
+            <td>Xây dựng <em>Informal Referent</em> bền vững qua sự chính trực, kết hợp khéo léo uy tín bảo trợ từ Project Charter của Champion.</td>
+          </tr>
+          <tr>
+            <td><strong>5. Expert Power</strong><br><span style="font-size:0.84rem; color:#047857;">Quyền lực Chuyên môn</span></td>
+            <td>Chứng chỉ Master Black Belt / Black Belt chính danh, học vị kỹ thuật và chức danh chuyên gia được tổ chức công nhận.</td>
+            <td>Năng lực thực chiến giải mã trúng nguyên nhân gốc rễ tại hiện trường khiến công nhân và kỹ sư tâm phục khẩu phục.</td>
+            <td><strong>Trụ cột quyền lực số 1 của Black Belt:</strong> dùng dữ liệu khách quan và tri thức thống kê dẫn dắt đội ngũ tự nguyện đi theo.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="grid-3">
+      <div class="trait-card">
+        <span class="trait-badge">CHUẨN MỰC 1</span>
+        <h4 class="trait-title">Firm (Kiên Định Nguyên Tắc)</h4>
+        <p class="trait-desc">Đứng vững trên nền tảng niềm tin phương pháp luận, chuẩn mực chất lượng dữ liệu và ranh giới đạo đức &mdash; không thỏa hiệp trước số liệu giả.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">CHUẨN MỰC 2</span>
+        <h4 class="trait-title">Fair &amp; Negotiated Reality (Công Bằng &amp; Đàm Phán)</h4>
+        <p class="trait-desc">Đối xử công tâm với mọi phòng ban, nhưng luôn thực tế: <em>"Đôi khi bạn không nhận được thứ công bằng &mdash; bạn chỉ nhận được những gì bạn thương lượng được!"</em></p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">CHUẨN MỰC 3</span>
+        <h4 class="trait-title">Consistent ("Steady Hand" Nhất Quán)</h4>
+        <p class="trait-desc">Giữ bàn tay cầm lái điềm tĩnh, nhất quán giữa lời nói và hành động ở mọi thời điểm (ethical, moral, legal, judicious) để đội ngũ an tâm đi theo.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PHẦN 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; THỰC TIỄN DOANH NGHIỆP &amp; ĐỐI CHIẾU TƯ DUY</span>
+    <h2 class="section-heading">Thương Lượng Nguồn Lực Liên Phòng Ban Khi Không Nắm "Hầu Bao" Chính Thức</h2>
+    <div class="section-subheading">Kết hợp Informal Economic Power + Expert Power để mở khóa 280.000 USD Hard Savings</div>
+
+    <p>Trong dự án giảm tỷ lệ trả hàng tại hệ thống kho lạnh phân phối (tiềm năng <strong>280.000 USD/năm</strong>), Black Belt không có quyền nhân sự đối với đội xe giao nhận và không có thẩm quyền ký ngân sách mua thiết bị ghi nhiệt độ tự động trị giá 9.000 USD (thiếu <em>Formal Reward, Coercive</em> và <em>Formal Economic Power</em>). Thay vì than phiền "không công bằng vì thiếu quyền", Black Belt nhớ lời Tiến sĩ Harry &mdash; <em>"Bạn chỉ nhận được những gì bạn đàm phán được"</em> &mdash; và tung đòn bẩy kép: dùng <strong>Expert Power</strong> chứng minh 78% hàng hỏng xảy ra ở 20 phút mở cửa xe chờ kiểm đếm, đồng thời dùng <strong>Informal Economic Savvy</strong> trình bày bảng tính hoàn vốn trong đúng 12 ngày cho Giám đốc Logistics (người nắm <em>Formal Purse Strings</em>). Ngân sách được duyệt ngay trong buổi chiều, đội tài xế giảm được 25 phút chờ đợi mỗi chuyến (Individual &amp; Team Win) và công ty thu hồi trọn vẹn 280.000 USD (Business Win).</p>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Lạm Quyền Cưỡng Chế &amp; Thụ Động Đòi Công Bằng</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li><strong>Hành xử kiểu "Bully" phi chính thức:</strong> Cậy thế gần gũi Ban giám đốc để quát tháo, dọa nạt nhân sự phòng ban khác khiến lực cản ngầm tăng vọt.</li>
+          <li><strong>Than vãn chờ đợi sự công bằng tự đến:</strong> Ngồi chờ các trưởng phòng tự nguyện nhường nhân sự giỏi nhất cho dự án mà không chuẩn bị bài toán thương lượng lợi ích chung.</li>
+          <li><strong>Sáng nắng chiều mưa (Thiếu Consistent):</strong> Thay đổi tiêu chuẩn đánh giá tùy hứng theo cảm xúc cá nhân làm xói mòn lòng tin của đội dự án.</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Vận Dụng Quyền Lực Đạo Đức Chuẩn SSMI</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li><strong>Dẫn dắt bằng Expert + Informal Referent/Reward:</strong> Thu phục đội ngũ bằng năng lực giải quyết vấn đề thực chất, nhân cách chính trực và sự khích lệ tích cực hàng ngày.</li>
+          <li><strong>Đàm phán Win-Win-Win bằng Informal Economic Savvy:</strong> Chủ động thương lượng nguồn lực dựa trên lợi ích kinh tế sắc bén cho cả phòng ban phối hợp lẫn công ty.</li>
+          <li><strong>Firm, Fair &amp; Consistent ("Steady Hand"):</strong> Luôn kiên định chuẩn mực, công tâm, điềm tĩnh và hợp pháp để mọi người tự nguyện bước theo.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- PHẦN 4: 8 SCENARIO-BASED QUIZZES + 5 FLASHCARDS -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; ÔN TẬP 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt</h2>
+    <div class="section-subheading">8 kịch bản thực chiến kiểm định bản lĩnh sử dụng quyền lực và đàm phán của Black Belt</div>
+
+    <!-- Câu 1: Correct = B -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; 5 Cơ sở Quyền lực Theo Chuẩn Dr. Mikel J. Harry</span>
+      <div class="quiz-question">Câu 1: Trong bài giảng về bản chất quyền lực giúp dịch chuyển các lực lượng trong Force Field Analysis, Tiến sĩ Mikel J. Harry xác định chính xác 5 cơ sở quyền lực (Five Bases of Power) nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pl05-1', 'Incorrect. Political lobbying, media control, and seniority tenure are not Dr. Harry&rsquo;s five bases of power.', 'Chưa chính xác. Quyền lực thâm niên, truyền thông hay vận động hành lang không phải là 5 cơ sở quyền lực chuẩn được Tiến sĩ Harry định nghĩa.')">A. Quyền lực Thâm niên (Seniority), Quyền lực Chính trị (Political), Quyền lực Thông tin (Media), Quyền lực Mạng lưới và Quyền lực Hành chính</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pl05-1', 'Correct! Dr. Harry explicitly lists the five bases of power as: Reward power, Coercive power, Economic power, Referent power, and Expert power—each existing in both Formal and Informal forms.', 'Chính xác! Tiến sĩ Harry liệt kê nguyên văn 5 cơ sở quyền lực gồm: Reward (Khen thưởng), Coercive (Cưỡng chế), Economic (Kinh tế), Referent (Tham chiếu) và Expert (Chuyên môn), đều có dạng Chính thức và Phi chính thức.')">B. Quyền lực Khen thưởng (Reward), Cưỡng chế (Coercive), Kinh tế (Economic), Tham chiếu (Referent) và Chuyên môn (Expert) ở cả dạng Formal lẫn Informal</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pl05-1', 'Incorrect. Military, Legislative, Judicial, Executive, and Press belong to state governance theory, not Six Sigma team leadership.', 'Chưa chính xác. Lập pháp, Hành pháp, Tư pháp và Quân sự là khái niệm phân quyền nhà nước, không phải khung quyền lực lãnh đạo nhóm dự án của SSMI.')">C. Quyền lực Lập quy (Legislative), Chấp hành (Executive), Phán quyết (Judicial), Kiểm toán (Audit) và Quyền lực Công nghệ (Technical)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pl05-1', 'Incorrect. Dr. Harry explicitly emphasizes that EVERY base of power exists in BOTH formal and informal forms, not formal executive-only.', 'Chưa chính xác. Sai cả về tên gọi lẫn bản chất vì Tiến sĩ Harry chỉ rõ quyền lực tồn tại ở cả cấp độ phi chính thức của người công nhân chứ không riêng cấp giám đốc.')">D. Chỉ gồm duy nhất các quyền lực chính thức gắn liền với con dấu của Tổng giám đốc, Giám đốc Tài chính và Giám đốc Nhân sự trong công ty</button>
+      </div>
+      <div id="fb-pl05-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- Câu 2: Correct = C -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Phân biệt Formal Power và Informal Power</span>
+      <div class="quiz-question">Câu 2: Tiến sĩ Harry sử dụng cặp ví dụ sinh động nào để phân biệt giữa "Quyền lực khen thưởng phi chính thức" (Informal Reward Power) và "Quyền lực cưỡng chế phi chính thức" (Informal Coercive Power)?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pl05-2', 'Incorrect. Both a CEO granting bonuses and a police officer enforcing law are explicitly cited by Dr. Harry as FORMAL power examples, not informal.', 'Chưa chính xác. Cả Tổng giám đốc ký thưởng và sĩ quan cảnh sát trấn áp tội phạm đều được Tiến sĩ Harry xếp vào nhóm quyền lực Chính thức (Formal Power).')">A. Tổng giám đốc ký quyết định thưởng cuối năm cho cấp dưới và sĩ quan cảnh sát sử dụng công cụ pháp luật trấn áp tội phạm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pl05-2', 'Incorrect. Controlling corporate budget purse strings is Formal Economic Power, while certified engineering degrees represent Formal Expert Power.', 'Chưa chính xác. Nắm hầu bao cấp phát ngân sách là Formal Economic Power, còn văn bằng chứng nhận chính quy thuộc về Formal Expert Power.')">B. Giám đốc Tài chính nắm quyền phê duyệt ngân sách dự án và chuyên gia kỹ thuật sở hữu bằng Tiến sĩ được hội đồng công nhận</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pl05-2', 'Correct! Dr. Harry illustrates Informal Reward Power with a first-line worker whose sense of humor makes teammates laugh and feel good about themselves, and Informal Coercive Power with neighborhood bullies intimidating others via physical size.', 'Chính xác! Tiến sĩ Harry minh họa Informal Reward Power bằng người công nhân tuyến đầu có khiếu hài hước làm đồng nghiệp vui vẻ tự tin, còn Informal Coercive Power là những kẻ bắt nạt (bullies) cậy vóc dáng chèn ép người khác.')">C. Người công nhân tuyến đầu có khiếu hài hước làm đồng nghiệp thấy vui vẻ tự hào (Informal Reward) và kẻ bắt nạt cậy vóc dáng chèn ép người khác (Informal Coercive)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pl05-2', 'Incorrect. Having 100 million dollars in the bank is Formal Economic Power, and having a brother who is President in government illustrates Formal Referent Power.', 'Chưa chính xác. Có 100 triệu USD trong ngân hàng là Formal Economic Power, còn ví dụ anh trai làm Tổng thống minh họa cho Formal Referent Power.')">D. Cá nhân sở hữu một trăm triệu đô la trong tài khoản ngân hàng và công chức làm việc trong chính phủ có anh trai là Tổng thống</button>
+      </div>
+      <div id="fb-pl05-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- Câu 3: Correct = A -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Vận dụng "Informal Economic Power" Của Black Belt</span>
+      <div class="quiz-question">Câu 3: Theo định nghĩa của Tiến sĩ Harry, làm thế nào một chuyên gia Black Belt không nắm quyền phê duyệt ngân sách ("no control over the purse strings") vẫn có thể thực thi "Quyền lực Kinh tế Phi chính thức" (Informal Economic Power) mạnh mẽ?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pl05-3', 'Correct! Dr. Harry defines Informal Economic Power as influencing economic decisions without formal budget authority through sheer business sense and financial savvy—building compelling ROI/COPQ cases that move purse-string holders.', 'Chính xác! Tiến sĩ Harry định nghĩa Informal Economic Power là khả năng tác động đến bài toán kinh tế và phân bổ nguồn lực dù không có thẩm quyền ký duyệt chính thức, nhờ sự nhạy bén kinh doanh và tư duy tài chính sắc sảo (sheer business sense and savvy).')">A. Sử dụng sự nhạy bén kinh doanh và tư duy tài chính sắc sảo (business sense &amp; savvy) lập bài toán dòng tiền thuyết phục người nắm ngân sách giải ngân</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pl05-3', 'Incorrect. Paying for corporate industrial equipment out of personal salary is unsustainable and completely misinterprets Informal Economic Power.', 'Chưa chính xác. Tự bỏ tiền túi cá nhân mua sắm máy móc cho nhà máy không phải là khái niệm quyền lực kinh tế phi chính thức trong quản trị dự án.')">B. Tự trích tiền lương cá nhân của bản thân để mua sắm thiết bị đo lường cho nhà máy nhằm không phải trình ký qua bộ phận Tài chính</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pl05-3', 'Incorrect. Splitting invoices to bypass financial approval limits violates legal, ethical, and corporate policy rules strictly mandated by Dr. Harry.', 'Chưa chính xác. Chia nhỏ hóa đơn để lách quy định kiểm soát tài chính là hành vi vi phạm pháp규 và đạo đức mà Tiến sĩ Harry nghiêm cấm tuyệt đối.')">C. Chia nhỏ các khoản chi phí thử nghiệm thành nhiều hóa đơn lẻ dưới mức kiểm soát để lách qua quy trình phê duyệt của phòng Kế toán</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pl05-3', 'Incorrect. Threatening to freeze departmental budgets you do not even control is an empty bluff that destroys Referent credibility.', 'Chưa chính xác. Hù dọa cắt ngân sách của phòng ban khác trong khi bản thân không có thẩm quyền tài chính chỉ làm Black Belt mất sạch uy tín.')">D. Nhân danh ban dự án gửi thông báo dọa cắt giảm kinh phí hoạt động hàng quý của các bộ phận phối hợp nếu họ chậm cung cấp số liệu</button>
+      </div>
+      <div id="fb-pl05-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- Câu 4: Correct = D -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Bài toán Thương lượng Nguồn lực: "You Only Get What You Negotiate"</span>
+      <div class="quiz-question">Câu 4: Dự án giảm phế phẩm của bạn sẽ giúp xưởng Đóng gói tiết kiệm 120.000 USD/năm vật tư và giảm 300 giờ làm lại/tháng, nhưng Quản đốc xưởng từ chối cử 1 kỹ thuật viên tham gia nhóm 6 giờ/tuần (tương đương chi phí lương quy đổi chỉ 4.800 USD trong suốt 4 tháng dự án). Vận dụng câu nói của Tiến sĩ Harry "Đôi khi bạn không nhận được thứ công bằng, bạn chỉ nhận được những gì bạn đàm phán được", bước đi nào tối ưu nhất?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pl05-4', 'Incorrect. Passively accepting zero shop-floor engineering support complains about unfairness while leaving 120,000 USD/year on the table.', 'Chưa chính xác. Chấp nhận làm một mình mà không có kỹ thuật viên hiện trường sẽ làm hỏng chất lượng giải pháp và bỏ lỡ cơ hội đàm phán đôi bên cùng thắng.')">A. Im lặng tự làm một mình toàn bộ phần việc kỹ thuật dưới xưởng vì ngại tranh luận với Quản đốc dù biết rõ sự phân công đó thiếu công bằng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pl05-4', 'Incorrect. Immediately demanding punitive termination/reprimand before negotiating mutual operational gains triggers fierce defensive resistance.', 'Chưa chính xác. Lập tức đòi kỷ luật Quản đốc ngay khi chưa đàm phán lợi ích thực tế sẽ biến đối tác vận hành thành lực cản ngầm suốt vòng đời dự án.')">B. Gửi đơn tố cáo Quản đốc thiếu tinh thần hợp tác lên phòng Nhân sự yêu cầu kỷ luật cảnh cáo ngay lập tức mà không cần ngồi lại trao đổi</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pl05-4', 'Incorrect. Offering to falsify OEE metrics in exchange for staff hours violates legal, ethical, and judicious leadership standards.', 'Chưa chính xác. Thỏa thuận làm đẹp số liệu báo cáo OEE để đổi lấy giờ công kỹ thuật viên là hành vi gian lận vi phạm nghiêm trọng đạo đức nghề nghiệp.')">C. Thương lượng ngầm sẽ giúp Quản đốc làm đẹp con số báo cáo hiệu suất thiết bị tháng này để đổi lấy 6 giờ làm việc mỗi tuần của kỹ thuật viên</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pl05-4', 'Correct! Instead of whining about fairness, negotiate a Win-Win-Win using Informal Economic Savvy: show the Manager how investing 24 hours/month (4,800 USD total) unlocks 300 freed rework hours/month + 120,000 USD/year for HIS department KPI, scheduling hours off-peak.', 'Chính xác! Thay vì than phiền thiếu công bằng, hãy đàm phán Win-Win-Win bằng con số sắc bén: đầu tư 24 giờ/tháng (4.800 USD) thu về giải phóng 300 giờ sửa hàng/tháng + 120.000 USD/năm tính thẳng vào KPI của xưởng Đóng gói, kèm cam kết bố trí lịch họp ngoài giờ cao điểm.')">D. Chủ động đàm phán Win-Win-Win: chứng minh đầu tư 4.800 USD giờ công thu hồi 120.000 USD/năm + giải phóng 300 giờ sửa lỗi/tháng cho chính KPI của xưởng, đồng thời xếp lịch họp tránh giờ cao điểm</button>
+      </div>
+      <div id="fb-pl05-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- Câu 5: Correct = B -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Ba Nguyên tắc Vàng Thực thi Quyền lực</span>
+      <div class="quiz-question">Câu 5: Để người khác tâm phục khẩu phục và tự nguyện đi theo ("people will follow you"), Tiến sĩ Harry khẳng định nhà lãnh đạo khi vận dụng 5 cơ sở quyền lực phải luôn giữ vững bộ 3 phẩm chất hành xử nào ở vị trí hàng đầu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pl05-5', 'Incorrect. Aggressiveness, unpredictability, and secrecy breed fear and paralysis—the exact opposite of Dr. Harry&rsquo;s steady-hand principle.', 'Chưa chính xác. Sự quyết liệt áp đảo, khó đoán định và giữ bí mật thông tin tạo ra nỗi sợ hãi bất an, hoàn toàn trái ngược với bàn tay điềm tĩnh vững vàng.')">A. Quyết liệt áp đảo (Aggressive), Khó đoán định (Unpredictable) và Bảo mật tuyệt đối (Secretive) để duy trì uy quyền trước cấp dưới</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pl05-5', 'Correct! Dr. Harry states verbatim: above all, with these bases of power, you must be Firm, Fair, and Consistent at all times—with a steady hand, in an ethical, moral, legal, and judicious way.', 'Chính xác! Tiến sĩ Harry nhấn mạnh nguyên văn: trên hết, khi sử dụng các cơ sở quyền lực, nhà lãnh đạo phải luôn Kiên định, Công bằng và Nhất quán (Firm, Fair, and Consistent) với bàn tay vững chắc, hợp đạo đức, hợp pháp và thận trọng.')">B. Kiên định, Công bằng và Nhất quán (Firm, Fair, and Consistent) mọi lúc, trên nền tảng đạo đức, hợp pháp, thận trọng với một "bàn tay vững vàng"</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pl05-5', 'Incorrect. Unconditional permissiveness sacrifices the Firm and Consistent pillars needed to uphold statistical and operational standards.', 'Chưa chính xác. Nhượng bộ vô điều kiện mọi yêu cầu sai chuẩn sẽ đánh mất tính Kiên định (Firm) và Nhất quán (Consistent) của người cầm lái dự án.')">C. Mềm mỏng nhượng bộ (Permissive), Chiều lòng số đông (Popular) và Linh hoạt thay đổi chuẩn mực liên tục theo cảm xúc từng ngày</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pl05-5', 'Incorrect. Cold detachment and heavy reliance on punishment ignore need fulfillment and Win-Win-Win alignment.', 'Chưa chính xác. Giữ khoảng cách lạnh lùng và ưu tiên trừng phạt hành chính sẽ phá vỡ khả năng lấp đầy khoảng cách nhu cầu cho đội ngũ.')">D. Lạnh lùng giữ khoảng cách (Detached), Ưu tiên chế tài phạt (Punitive) và Tuyệt đối không đàm phán với các bộ phận ngang cấp</button>
+      </div>
+      <div id="fb-pl05-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- Câu 6: Correct = D -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Sửa chữa Sai lầm Lạm dụng Quyền lực Cưỡng chế (Coercive Trap)</span>
+      <div class="quiz-question">Câu 6: Một Black Belt trẻ vừa được Tổng giám đốc giao dự án trọng điểm đã liên tục mang tên Tổng giám đốc ra quát nạt các kỹ sư phòng QA và dọa "ai trái ý tôi sẽ bị đưa vào danh sách cắt giảm". Kết quả là phòng QA chỉ làm đúng tối thiểu theo lệnh, ngừng hẳn việc cảnh báo sớm các bất thường nguyên liệu. Dưới góc nhìn Bài 05, Black Belt đã mắc lỗi gì và phải xoay chuyển thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pl05-6', 'Incorrect. Escalating coercive threats even further turns passive resistance into total project gridlock and ethical misconduct.', 'Chưa chính xác. Đẩy mức độ đe dọa cưỡng chế lên cao hơn nữa chỉ biến sự kháng cự thụ động thành tê liệt hoàn toàn và vi phạm đạo đức lãnh đạo.')">A. Đang dùng đúng Formal Expert Power nhưng cường độ chưa đủ mạnh; cần yêu cầu Tổng giám đốc ký quyết định kỷ luật làm gương một kỹ sư QA</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pl05-6', 'Incorrect. Paying cash bribes out of pocket is improper; sustainable followership comes from closing esteem/social gaps via Expert and Referent power.', 'Chưa chính xác. Dùng quà cáp vật chất riêng tư để chuộc lỗi không tạo ra uy tín bền vững bằng việc thay đổi phương thức lãnh đạo sang chuyên môn và tôn trọng.')">B. Đang lạm dụng Informal Economic Power; cần tự bỏ tiền cá nhân mua quà tặng riêng từng nhân viên QA để xoa dịu căng thẳng trước cổng kiểm soát</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pl05-6', 'Incorrect. Excluding QA engineers from a quality improvement project blinds the team to critical measurement and defect insights.', 'Chưa chính xác. Gạt bỏ hoàn toàn bộ phận QA ra khỏi dự án chất lượng sẽ làm đội ngũ mù thông tin kiểm nghiệm và phá vỡ mục tiêu Win-Win-Win.')">C. Đang dùng sai Reward Power; cần loại bỏ toàn bộ kỹ sư QA khỏi nhóm dự án để tránh phải giao tiếp với những thành viên thiếu thiện chí</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pl05-6', 'Correct! Misusing borrowed Formal Referent association to act as an Informal Coercive bully opened Esteem/Security gaps and raised restraining forces. Shift immediately to Expert Power, Informal Reward (respect/recognition), and Firm-Fair-Consistent partnership.', 'Chính xác! Black Belt đã biến tướng uy tín ủy nhiệm thành hành vi bắt nạt cưỡng chế (Informal Coercive bully), làm toác khoảng cách nhu cầu Security/Esteem của đội QA. Cần chấm dứt ngay sự hù dọa, chuyển sang thuyết phục bằng Expert Power, tôn trọng công nhận (Informal Reward) và thái độ Firm-Fair-Consistent.')">D. Biến tướng quyền tham chiếu thành hành vi cưỡng chế bắt nạt (Coercive bully) gây phản kháng ngầm; phải chuyển sang dẫn dắt bằng Expert Power, sự ghi nhận tôn trọng và chuẩn mực Firm-Fair-Consistent</button>
+      </div>
+      <div id="fb-pl05-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- Câu 7: Correct = C -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Thu phục Thợ Lành Nghề Lâu Năm Bằng Expert &amp; Informal Referent Power</span>
+      <div class="quiz-question">Câu 7: Khi triển khai SPC tại phân xưởng tiện CNC, ông Tổ trưởng 28 năm tuổi nghề (người có Informal Referent Power rất lớn với toàn bộ thợ trẻ) hoài nghi: "Mấy cậu kỹ sư văn phòng đeo đai đen chỉ giỏi vẽ biểu đồ trên máy tính chứ biết gì về dao cắt bị mòn nhiệt!". Là Black Belt, cách vận dụng cơ sở quyền lực nào giúp thu phục ông Tổ trưởng thành đồng minh đắc lực?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pl05-7', 'Incorrect. Pulling rank via Champion coercion humiliates a respected veteran (opening a huge Esteem gap) and turns the whole shift against SPC.', 'Chưa chính xác. Dùng mệnh lệnh hành chính ép buộc và bẽ mặt người thợ cả uy tín trước mặt đàn em sẽ kích hoạt sức ỳ tập thể của cả ca sản xuất.')">A. Nhờ Champion dùng Formal Coercive Power ra văn bản khiển trách ông Tổ trưởng ngay trước ca sản xuất để khẳng định thẩm quyền của chứng chỉ Đai Đen</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pl05-7', 'Incorrect. Flaunting academic diplomas in the meeting room relies on hollow Formal credentials rather than practical Gemba Expert Power.', 'Chưa chính xác. Đem bằng cấp và chứng chỉ treo lên phòng họp để tranh cãi lý thuyết suông không bao giờ thuyết phục được những người thợ thực chiến tại Gemba.')">B. Dành trọn 2 giờ chiếu các công thức xác suất thống kê phức tạp và bằng cấp quốc tế để chứng minh trình độ học vấn vượt trội của mình</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pl05-7', 'Correct! Combine practical Informal Expert Power at the machine (linking thermal tool wear directly to X-bar drift before scrap occurs) with Informal Reward/Esteem fulfillment (honoring his 28-year domain wisdom in co-designing OCAP rules), winning both him and his followers!', 'Chính xác! Kết hợp Informal Expert Power ngay bên máy CNC (chứng minh biểu đồ X-bar phát hiện sớm đúng hiện tượng mòn nhiệt dao cắt mà ông trăn trở) với việc tôn vinh kinh nghiệm 28 năm của ông vào bộ quy tắc xử lý OCAP — biến uy tín của ông thành lực đẩy cho cả phân xưởng!')">C. Xuống trực tiếp đứng máy cùng ông chứng minh SPC bắt trúng dấu hiệu mòn nhiệt dao cắt sớm hơn phế phẩm (Informal Expert), đồng thời trân trọng mời ông đồng thiết kế quy tắc chỉnh dao OCAP</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pl05-7', 'Incorrect. Bypassing the shift leader to talk secretly only to junior operators alienates the informal leader and fractures shift consistency.', 'Chưa chính xác. Lách qua mặt ông Tổ trưởng để chỉ làm việc riêng với thợ mới sẽ gây chia rẽ nội bộ ca sản xuất và làm hỏng pha Control sau bàn giao.')">D. Phớt lờ hoàn toàn ông Tổ trưởng và chỉ âm thầm hướng dẫn riêng cho hai công nhân trẻ mới vào nghề ghi chép biểu đồ kiểm soát</button>
+      </div>
+      <div id="fb-pl05-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- Câu 8: Correct = A -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Bảo vệ Chữ "Consistent &amp; Judicious" Trước Áp lực Ngoại lệ</span>
+      <div class="quiz-question">Câu 8: Trong dự án chuẩn hóa kiểm tra xuất xưởng, bạn đã thiết lập quy tắc nhất quán với toàn đội: mọi lô hàng có C<sub>pk</sub> &lt; 1.33 trên kích thước an toàn phanh đều phải giữ lại phân loại. Tuy nhiên, vào chiều cuối quý, một Trưởng phòng Bán hàng thân thiết riêng với bạn đề nghị "linh động cho lọt 1 lô C<sub>pk</sub> = 0.92 để kịp doanh số quý, lần sau sẽ bù". Quyết định nào thể hiện đúng chuẩn mực lãnh đạo của Tiến sĩ Harry?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pl05-8', 'Correct! Dr. Harry stresses standing firm on beliefs and remaining Firm, Fair, and Consistent at all times in an ethical, moral, legal, and judicious manner. Compromising safety CTQ rules for personal friendship destroys consistency, legal safety, and leadership credibility.', 'Chính xác! Tiến sĩ Harry đòi hỏi nhà lãnh đạo phải kiên định niềm tin chuẩn mực (Firm, Fair, Consistent) một cách đạo đức, hợp pháp và thận trọng mọi lúc. Cho lọt lô phanh lỗi vì quan hệ riêng sẽ phá nát tính nhất quán, uy tín lãnh đạo và gây rủi ro pháp lý nghiêm trọng.')">A. Kiên định từ chối cho lọt lô hàng không đạt chuẩn an toàn (Firm, Consistent, Ethical &amp; Legal), đồng thời huy động ngay phương án sàng lọc 100% khẩn cấp để hỗ trợ giao phần hàng đạt chuẩn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pl05-8', 'Incorrect. Granting a secret exception on a safety-critical brake dimension violates legal, ethical, moral, and consistent leadership principles.', 'Chưa chính xác. Châm chước ngầm cho lô linh kiện phanh dưới chuẩn an toàn là vi phạm trực diện tính Nhất quán, Đạo đức và Pháp lý của người lãnh đạo.')">B. Chấp nhận ký duyệt ngoại lệ một lần duy nhất để củng cố Informal Referent Power với phòng Bán hàng rồi siết chặt lại vào đầu quý sau</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pl05-8', 'Incorrect. Dumping the decision onto a junior QC inspector abdicates leadership accountability and firm belief.', 'Chưa chính xác. Đẩy quả bóng trách nhiệm sang cho nhân viên kiểm tra cấp dưới tự ký chịu rủi ro là hành vi thiếu bản lĩnh, trốn tránh vai trò cầm lái.')">C. Tạm lánh mặt khỏi xưởng kiểm tra trong buổi chiều hôm đó để nhân viên QC tự ký giấy xuất kho nhằm giữ hòa khí với bạn đồng nghiệp</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pl05-8', 'Incorrect. Lowering customer safety specification limits arbitrarily to make Cpk look > 1.33 on paper is data fraud.', 'Chưa chính xác. Tự ý nới rộng dung sai kỹ thuật trên bảng tính để con số Cpk nhảy lên trên 1.33 là gian lận số liệu cực kỳ nguy hiểm.')">D. Tạm thời mở rộng giới hạn dung sai trên phần mềm tính toán để chỉ số C<sub>pk</sub> hiển thị đạt 1.35 giúp hợp thức hóa hồ sơ xuất hàng</button>
+      </div>
+      <div id="fb-pl05-8" class="quiz-fb"></div>
+    </div>
+
+    <hr style="border:none; border-top:1.5px dashed #a7f3d0; margin:36px 0 28px;">
+
+    <span class="section-num">ÔN TẬP PHẢN XẠ NHANH</span>
+    <h3 style="color:var(--wood-dark); font-size:1.35rem; margin:4px 0 6px; font-weight:800;">Flashcards 3D: Năm Cơ Sở Quyền Lực &amp; Nghệ Thuật Đàm Phán</h3>
+    <p style="color:var(--vi-green); font-style:italic; margin:0 0 18px; font-weight:600;">Chạm vào từng thẻ để lật mặt sau ôn tập hệ thống quyền lực của Dr. Mikel J. Harry</p>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">5 Bases of Power của Dr. Mikel J. Harry?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">1. Reward Power (Khen thưởng)<br>2. Coercive Power (Cưỡng chế)<br>3. Economic Power (Kinh tế)<br>4. Referent Power (Tham chiếu)<br>5. Expert Power (Chuyên môn).</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Informal Economic Power là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Khả năng gây ảnh hưởng và xoay chuyển nguồn lực dù không nắm quyền ký ngân sách chính thức, nhờ sự nhạy bén kinh doanh và tư duy tài chính sắc sảo (business sense &amp; savvy).</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Informal Reward vs Informal Coercive?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Informal Reward: khiếu hài hước, sự khích lệ giúp đồng đội thấy tốt đẹp về bản thân. Informal Coercive: kẻ bắt nạt ("bully") dùng vóc dáng hoặc sự hung hăng chèn ép người khác.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Chân lý về chữ "Fair" (Công bằng) của Dr. Harry?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Hãy luôn hành xử công bằng, nhưng phải nhớ thực tế: "Đôi khi bạn không nhận được thứ công bằng — bạn chỉ nhận được những gì bạn đàm phán được!" (You only get what you negotiate).</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Kim chỉ nam thực thi quyền lực &amp; Win-Win-Win?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Luôn Kiên định, Công bằng, Nhất quán (Firm, Fair, Consistent) một cách đạo đức, hợp pháp, thận trọng nhằm mang lại lợi ích cho: 1. Cá nhân, 2. Tập thể nhóm, 3. Doanh nghiệp.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PHẦN 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước kiểm toán hồ sơ quyền lực cá nhân và chuẩn bị kịch bản đàm phán Win-Win-Win</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1: Tự Kiểm Toán 5 Cơ Sở Quyền Lực Trên Dự Án Hiện Tại (Power Profile Audit):</strong> Đánh giá thẳng thắn xem bạn đang dẫn dắt đội ngũ nhờ <em>Expert, Informal Economic Savvy &amp; Referent Power</em> bền vững hay đang vô tình dựa dẫm vào mệnh lệnh ép buộc (<em>Coercive</em>); lên kế hoạch xuống Gemba củng cố uy tín chuyên môn thực tế.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2: Soạn Bản Đề Xuất Thương Lượng Win-Win-Win Cho Các Trưởng Bộ Phận Liên Quan:</strong> Trước khi xin giờ công nhân sự hoặc khung giờ thử nghiệm máy từ các Process Owner/Trưởng phòng ngang cấp, tính sẵn lợi ích cụ thể mà bộ phận của họ nhận được (giảm giờ làm lại, giảm phế phẩm tính vào KPI phòng họ) để đàm phán thuyết phục.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3: Thiết Lập Quy Tắc Hành Xử Nhất Quán ("Steady Hand Charter"):</strong> Công bố minh bạch ngay từ đầu dự án các tiêu chuẩn dữ liệu không thỏa hiệp (Firm), cơ chế ghi nhận công bằng cho mọi phòng ban (Fair) và duy trì thái độ điềm tĩnh nhất quán qua mọi cổng Tollgate (Consistent).</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

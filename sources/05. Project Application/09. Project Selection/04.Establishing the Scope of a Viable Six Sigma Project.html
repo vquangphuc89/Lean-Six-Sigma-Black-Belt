@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 04: Xác Định Phạm Vi Cho Một Dự Án Six Sigma Khả Thi — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 940px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .recipe-box {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--water-ocean) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 20px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .recipe-title {
+    font-size: 0.86rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.1px;
+    color: var(--emerald-mint);
+    margin-bottom: 8px;
+  }
+  .recipe-code {
+    font-family: 'Consolas', 'Menlo', monospace;
+    background: rgba(0,0,0,0.28);
+    border: 1px solid rgba(110,231,183,0.35);
+    padding: 10px 14px;
+    border-radius: 6px;
+    color: #fef08a;
+    font-size: 0.96rem;
+    margin: 8px 0;
+    overflow-x: auto;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.94rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 13px 16px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi { display: block; font-size: 0.8rem; font-weight: 500; color: #a7f3d0; font-style: italic; margin-top: 2px; }
+  .data-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 18px 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.08rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.92rem; color: #334155; margin: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    line-height: 1.5;
+  }
+  .quiz-btn:hover:not(:disabled) {
+    background: #f1f5f9;
+    border-color: var(--emerald);
+    color: var(--wood-dark);
+  }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard { height: 220px; perspective: 1000px; cursor: pointer; }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.12rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.94rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Six Sigma Project Selection &bull; Lesson 04</div>
+    <h1 class="hero-title">BÀI 04: XÁC ĐỊNH PHẠM VI CHO MỘT DỰ ÁN SIX SIGMA KHẢ THI</h1>
+    <div class="hero-title-en">04. Establishing the Scope of a Viable Six Sigma Project</div>
+    <p class="hero-desc">Định cỡ chính xác &ldquo;điểm ngọt&rdquo; phạm vi dự án khả thi: tránh hai cực quá rộng gây sa lầy (hội chứng tiến sĩ hụt PhD-ABD) hoặc quá hẹp không tạo đột phá vốn đầu tư, chuẩn hóa khung thời gian theo từng cấp Đai (BB 1&ndash;3 tháng ~ 350.000 USD, GB 1 tuần&ndash;1 tháng, WB 1 ngày&ndash;1 tuần), gắn chặt chỉ số kinh doanh và đảm bảo hiển thị kép cho Quản lý cùng Khách hàng kế tiếp.</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 &bull; TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Nghệ Thuật Định Cỡ Phạm Vi Khả Thi</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Cân Bằng Hai Cực Phạm Vi (Avoiding Scope Extremes):</strong> Phạm vi quá lớn khiến người thực thi bị nuốt chửng vì cố làm việc quá sức; ngược lại, phạm vi quá hẹp sẽ không tạo ra bất kỳ đột phá hay <em>&ldquo;lợi ích đáng kể nào cho đồng vốn bỏ ra&rdquo; (bang for the buck)</em>.</li>
+        <li><strong>Chuẩn Khung Thời Gian Ngắn Tương Đối &amp; Định Mức 350.000 USD (Relative Short Duration):</strong> &ldquo;Ngắn hạn&rdquo; được định cỡ tương đối theo từng cấp Đai: <strong>Black Belt từ 1 đến 3 tháng (~350.000 USD tiết kiệm/dự án)</strong>; <strong>Green Belt từ 1 tuần đến 1 tháng</strong>; và <strong>White Belt từ 1 ngày đến 1 tuần</strong>.</li>
+        <li><strong>Tương Quan Trực Tiếp Với Số Liệu Kinh Doanh (Business Metric Correlation):</strong> Chỉ số thành công của dự án bắt buộc phải tương quan chặt với các chỉ số kinh doanh cấp đơn vị; nếu không có sự tương quan này, dự án sẽ tự tồn tại cô lập ngoài rìa P&amp;L.</li>
+        <li><strong>Triết Lý &ldquo;Tầm Nhìn Dài Hạn, Kết Quả Ngắn Hạn&rdquo; &amp; Hiển Thị Kép (Dual Visibility):</strong> Đừng trách lãnh đạo &ldquo;thiển cận&rdquo; khi họ đòi hỏi tốc độ và dòng tiền (<em>Money, money, time, time, time</em>) &mdash; doanh nghiệp phải giao kết quả và tiền mặt cho khách hàng/cổ đông <strong>ngay hôm nay</strong> để tồn tại mà vươn tới lợi nhuận <strong>ngày mai</strong>. Dự án phải có <strong>khả năng hiển thị (visibility)</strong> với cả <strong>Quản lý (Process Owner)</strong> lẫn <strong>Khách hàng (người đứng ở công đoạn kế tiếp trên dây chuyền)</strong>.</li>
+        <li><strong>Một Mục Tiêu Duy Nhất &amp; Phòng Tránh Hội Chứng &ldquo;PhD, ABD&rdquo; (Single Objective Rule):</strong> Nhồi nhét 10 &ndash; 15 mục tiêu làm phạm vi phình to mất kiểm soát, biến ứng viên Đai Đen thành <em>&ldquo;PhD, ABD &mdash; All But Dissertation&rdquo;</em> (học xong 4 năm nhưng vĩnh viễn không hoàn thành nổi luận án tiến sĩ vì chọn đề tài quá rộng).</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight)</div>
+      <p class="pro-tip-desc">Mỗi khi thấy một bản Project Charter liệt kê từ 4 gạch đầu dòng mục tiêu trở lên, hãy lập tức rút bút đỏ gạch bỏ và giữ lại đúng 1 mục tiêu sắc lẹm nhất! Một Black Belt chốt gọn 4 dự án đơn mục tiêu trong năm (mỗi dự án 3 tháng &times; 350.000 USD = 1,4 triệu USD dòng tiền thật) có giá trị gấp vô hạn lần một kỹ sư ôm siêu đề tài 12 mục tiêu suốt 2 năm nhưng mang về 0 USD nghiệm thu!</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: CORE FRAMEWORKS, VISUAL SVG & SCOPE MATRIX -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; KHUNG PHƯƠNG PHÁP LUẬN &amp; MA TRẬN ĐỊNH CỠ PHẠM VI</span>
+    <h2 class="section-heading">Cửa Sổ Phạm Vi Tối Ưu (Sweet Spot) &amp; Chuẩn Định Cỡ Theo Cấp Đai SSMI</h2>
+    <div class="section-subheading">Kết nối tốc độ thực thi 1&ndash;3 tháng, định mức 350.000 USD và chuỗi hiển thị kép trên dây chuyền</div>
+
+    <p>Sơ đồ trực quan dưới đây thể hiện cách Tiến sĩ Mikel J. Harry khoanh vùng <strong>Điểm Ngọt Khả Thi (Viable Scope Sweet Spot)</strong> nằm giữa vực hẹp lãng phí chi phí cơ hội và vực rộng &ldquo;PhD-ABD&rdquo;, đồng thời chiếu sáng kết quả lên cả hai mắt xích Quản lý &mdash; Khách hàng nội bộ:</p>
+
+    <!-- INLINE SVG DIAGRAM: VIABLE SCOPE SWEET SPOT & DUAL VISIBILITY -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+         Phổ Định Cỡ Phạm Vi SSMI: Tránh Cực Quá Hẹp &amp; Hội Chứng &ldquo;PhD-ABD&rdquo; &bull; Đảm Bảo Hiển Thị Kép (Dual Visibility)
+      </div>
+      <svg viewBox="0 0 960 285" width="100%" style="min-width:720px; display:block; margin:0 auto;" role="img" aria-label="SSMI Viable Project Scope Sweet Spot and Dual Visibility Diagram">
+        <defs>
+          <marker id="arr-ps04" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#6ee7b7"/>
+          </marker>
+        </defs>
+
+        <!-- Left Danger Zone: Too Narrow -->
+        <rect x="16" y="22" width="215" height="148" rx="10" fill="#450a0a" stroke="#f87171" stroke-width="1.5"/>
+        <text x="123" y="47" fill="#fecaca" font-size="11.5" font-weight="800" text-anchor="middle">❌ QUÁ HẸP (TOO NARROW)</text>
+        <text x="123" y="72" fill="#ffffff" font-size="10.2" font-weight="700" text-anchor="middle">Không tạo đột phá (No Breakthrough)</text>
+        <text x="123" y="94" fill="#fee2e2" font-size="9.5" text-anchor="middle">&bull; Thiếu &ldquo;Bang for the Buck&rdquo;</text>
+        <text x="123" y="112" fill="#fee2e2" font-size="9.5" text-anchor="middle">&bull; Không tương quan Business Metric</text>
+        <text x="123" y="130" fill="#fee2e2" font-size="9.5" text-anchor="middle">&bull; Tự tồn tại cô lập, vô hình với</text>
+        <text x="123" y="146" fill="#fee2e2" font-size="9.5" text-anchor="middle">Quản lý và Khách hàng</text>
+
+        <!-- Center Goldilocks Sweet Spot -->
+        <rect x="249" y="14" width="462" height="164" rx="12" fill="#065f46" stroke="#10b981" stroke-width="2.5"/>
+        <text x="480" y="39" fill="#fef08a" font-size="12.2" font-weight="800" text-anchor="middle">✅ CỬA SỔ PHẠM VI KHẢ THI CHUẨN SSMI (VIABLE SWEET SPOT)</text>
+        <text x="480" y="59" fill="#a7f3d0" font-size="10.2" font-weight="700" text-anchor="middle">1 Mục Tiêu Duy Nhất (Single Objective) &bull; Tương Quan Số Liệu Kinh Doanh</text>
+
+        <!-- 3 Belt Tiers inside Sweet Spot -->
+        <rect x="265" y="72" width="140" height="90" rx="7" fill="#022c22" stroke="#fbbf24" stroke-width="1.4"/>
+        <text x="335" y="93" fill="#fef08a" font-size="10.8" font-weight="800" text-anchor="middle">BLACK BELT</text>
+        <text x="335" y="113" fill="#ffffff" font-size="10.5" font-weight="700" text-anchor="middle">1 &ndash; 3 Tháng</text>
+        <text x="335" y="133" fill="#6ee7b7" font-size="10.2" font-weight="800" text-anchor="middle">~$350,000 / dự án</text>
+        <text x="335" y="150" fill="#d1fae5" font-size="9" text-anchor="middle">Đột phá P&amp;L chủ lực</text>
+
+        <rect x="415" y="72" width="136" height="90" rx="7" fill="#022c22" stroke="#6ee7b7" stroke-width="1.2"/>
+        <text x="483" y="93" fill="#6ee7b7" font-size="10.8" font-weight="800" text-anchor="middle">GREEN BELT</text>
+        <text x="483" y="113" fill="#ffffff" font-size="10.5" font-weight="700" text-anchor="middle">1 Tuần &ndash; 1 Tháng</text>
+        <text x="483" y="133" fill="#a7f3d0" font-size="9.8" font-weight="700" text-anchor="middle">Cải tiến cấp bộ phận</text>
+        <text x="483" y="150" fill="#d1fae5" font-size="9" text-anchor="middle">Nhanh, gọn, đo cứng</text>
+
+        <rect x="561" y="72" width="134" height="90" rx="7" fill="#022c22" stroke="#38bdf8" stroke-width="1.2"/>
+        <text x="628" y="93" fill="#bae6fd" font-size="10.8" font-weight="800" text-anchor="middle">WHITE BELT</text>
+        <text x="628" y="113" fill="#ffffff" font-size="10.5" font-weight="700" text-anchor="middle">1 Ngày &ndash; 1 Tuần</text>
+        <text x="628" y="133" fill="#e0f2fe" font-size="9.8" font-weight="700" text-anchor="middle">Xử lý lỗi tại vị trí</text>
+        <text x="628" y="150" fill="#d1fae5" font-size="9" text-anchor="middle">Phản hồi tức thời</text>
+
+        <!-- Right Danger Zone: Too Broad / PhD ABD -->
+        <rect x="729" y="22" width="215" height="148" rx="10" fill="#450a0a" stroke="#f87171" stroke-width="1.5"/>
+        <text x="836" y="47" fill="#fecaca" font-size="11.5" font-weight="800" text-anchor="middle">❌ QUÁ RỘNG (&ldquo;PhD, ABD&rdquo;)</text>
+        <text x="836" y="72" fill="#ffffff" font-size="10.2" font-weight="700" text-anchor="middle">Tất cả trừ Luận án (Never Done)</text>
+        <text x="836" y="94" fill="#fee2e2" font-size="9.5" text-anchor="middle">&bull; Ôm đồm 10 &ndash; 15 mục tiêu</text>
+        <text x="836" y="112" fill="#fee2e2" font-size="9.5" text-anchor="middle">&bull; Kéo dài lê thê nhiều năm</text>
+        <text x="836" y="130" fill="#fee2e2" font-size="9.5" text-anchor="middle">&bull; Đổ lỗi &ldquo;lãnh đạo thiển cận&rdquo;</text>
+        <text x="836" y="146" fill="#fee2e2" font-size="9.5" text-anchor="middle">nhưng 0 USD tiền về hôm nay</text>
+
+        <!-- Bottom Dual Visibility Chain -->
+        <rect x="85" y="196" width="790" height="74" rx="10" fill="#022c22" stroke="#fbbf24" stroke-width="1.5"/>
+        <text x="480" y="218" fill="#fef08a" font-size="11.2" font-weight="800" text-anchor="middle">CHUỖI HIỂN THỊ KÉP BẮT BUỘC (DUAL VISIBILITY): LONG-TERM VISION, SHORT-TERM RESULTS</text>
+        <text x="275" y="246" fill="#6ee7b7" font-size="10.5" font-weight="700" text-anchor="middle">1. Hiển thị với Quản lý (Process Owner)</text>
+        <text x="275" y="261" fill="#d1fae5" font-size="9.2" text-anchor="middle">Ra quyết định kịp thời bằng chỉ số dự án &harr; Kinh doanh</text>
+        <line x1="455" y1="246" x2="505" y2="246" stroke="#6ee7b7" stroke-width="2" marker-end="url(#arr-ps04)"/>
+        <text x="690" y="246" fill="#bae6fd" font-size="10.5" font-weight="700" text-anchor="middle">2. Hiển thị với Khách hàng (Next Person in Line)</text>
+        <text x="690" y="261" fill="#e0f2fe" font-size="9.2" text-anchor="middle">Công đoạn kế tiếp nhận trực tiếp đầu ra đã tối ưu</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">1. Ma Trận Chuẩn Hóa Phạm Vi &amp; Khung Thời Gian Tương Đối Theo Cấp Đai</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Cấp Bậc Thực Thi<span class="th-vi">Belt Application Tier</span></th>
+            <th>Khung Thời Gian Lý Tưởng<span class="th-vi">Relative Short Timeframe</span></th>
+            <th>Định Mức Tiết Kiệm Tham Chiếu<span class="th-vi">Target Financial Yield</span></th>
+            <th>Đặc Trưng Phạm Vi &amp; Yêu Cầu Hiển Thị<span class="th-vi">Scope Profile &amp; Visibility Requirement</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Black Belt Project<br>(Dự án Đai Đen)</strong></td>
+            <td><strong>1 &ndash; 3 Tháng</strong><br>(Tối ưu tốc độ quay vòng vốn)</td>
+            <td><strong>~350.000 USD / dự án</strong><br>(Tương đương ~1,4 triệu USD/năm nếu hoàn tất 4 dự án)</td>
+            <td>Tập trung <strong>1 mục tiêu đột phá</strong> tương quan trực tiếp với P&amp;L đơn vị; hiển thị số liệu thời gian thực cho Ban quản lý/Process Owner và khách hàng đầu ra.</td>
+          </tr>
+          <tr>
+            <td><strong>Green Belt Project<br>(Dự án Đai Xanh)</strong></td>
+            <td><strong>1 Tuần &ndash; 1 Tháng</strong><br>(Thực thi kiêm nhiệm tại chỗ)</td>
+            <td><strong>25.000 &ndash; 75.000 USD / dự án</strong><br>(Đóng góp giảm COPQ cấp bộ phận)</td>
+            <td>Thu gọn trong phân đoạn quy trình hàng ngày của phòng ban; hiển thị trực tiếp cho Trưởng bộ phận và tổ vận hành công đoạn kế tiếp (<em>next person in line</em>).</td>
+          </tr>
+          <tr>
+            <td><strong>White Belt Project<br>(Dự án Đai Trắng)</strong></td>
+            <td><strong>1 Ngày &ndash; 1 Tuần</strong><br>(Xử lý nhanh điểm nghẽn thao tác)</td>
+            <td><strong>Khắc phục lãng phí tức thời</strong><br>(Hỗ trợ ổn định chuẩn công việc)</td>
+            <td>Xử lý đúng 1 điểm bất hợp lý cụ thể tại trạm làm việc dưới sự bảo trợ của Quản đốc và phản hồi ngay cho người nhận bán thành phẩm kế cận.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:30px;">2. Khung Kiểm Toán Vận Tốc Dòng Tiền &amp; Chống Bẫy &ldquo;PhD-ABD&rdquo; (Scope Velocity Audit)</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Tiêu Chí Kiểm Toán Phạm Vi<span class="th-vi">Scope Viability Dimension</span></th>
+            <th>Trọng Số<span class="th-vi">Weight</span></th>
+            <th>Chuẩn Khả Thi SSMI (Điểm 5)<span class="th-vi">Viable High-Velocity Scope</span></th>
+            <th>Triệu Chứng Lệch Pha (Điểm 1)<span class="th-vi">Over-Scoped ABD or Trivial Scope</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Số lượng mục tiêu trong Charter</td>
+            <td><strong>25%</strong></td>
+            <td>Đúng <strong>1 mục tiêu cốt lõi</strong> rõ nét, đơn hướng</td>
+            <td>Nhồi nhét 10 &ndash; 15 mục tiêu phân tán (hội chứng PhD-ABD)</td>
+          </tr>
+          <tr>
+            <td>Độ khớp khung thời gian cấp Đai</td>
+            <td><strong>25%</strong></td>
+            <td>BB: 1&ndash;3 tháng &bull; GB: 1 tuần&ndash;1 tháng &bull; WB: 1 ngày&ndash;1 tuần</td>
+            <td>Kéo dài trên 6 &ndash; 18 tháng chưa hẹn ngày đóng sổ</td>
+          </tr>
+          <tr>
+            <td>Tương quan chỉ số kinh doanh &amp; ROI</td>
+            <td><strong>25%</strong></td>
+            <td>Tương quan chặt P&amp;L (~350k USD cho dự án BB)</td>
+            <td>Tự tồn tại cô lập hoặc quá vụn vặt không bù nổi chi phí</td>
+          </tr>
+          <tr>
+            <td>Hiển thị Quản lý (Process Owner)</td>
+            <td><strong>15%</strong></td>
+            <td>Người ra quyết định thấy rõ biến chuyển số liệu hàng tuần</td>
+            <td>Ẩn kín trong phòng kỹ thuật, lãnh đạo mù thông tin</td>
+          </tr>
+          <tr>
+            <td>Hiển thị Khách hàng (Next in Line)</td>
+            <td><strong>10%</strong></td>
+            <td>Công đoạn kế tiếp cảm nhận và xác nhận ngay đầu ra tốt lên</td>
+            <td>Tối ưu cục bộ đẩy rắc rối sang công đoạn nhận hàng phía sau</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="recipe-box">
+      <div class="recipe-title">🛠 Công Thức Kiểm Tra Tốc Độ Quay Vòng Dòng Tiền Danh Mục Trên Excel</div>
+      <div class="recipe-code">=IF(OR(Objectives_Count&gt;2, Duration_Months&gt;3), "SPLIT SCOPE (Nguy cơ PhD-ABD!)", ROUND((12/Duration_Months)*Net_Savings_Per_Project, 0))</div>
+      <div style="font-size:0.9rem; color:#d1fae5;">
+        <strong>Bài toán vận tốc tài chính:</strong> Khi giữ chu kỳ dự án Black Belt ở mức <code>Duration_Months = 3</code> và chỉ tập trung 1 mục tiêu (<code>~$350,000</code>), vận tốc tạo giá trị năm hóa của 1 Đai Đen đạt <code>4 &times; $350,000 = $1,400,000/năm</code> &mdash; hiện thực hóa trọn vẹn châm ngôn <em>&ldquo;Long-term vision, short-term results&rdquo;</em> của Dr. Harry.
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; NGHIÊN CỨU TÌNH HUỐNG &amp; ĐỐI CHIẾU THỰC CHIẾN</span>
+    <h2 class="section-heading">Hội Chứng Tiến Sĩ Hụt &ldquo;PhD, ABD&rdquo; &amp; Chân Lý Kinh Doanh &ldquo;Hôm Nay Phải Sống Đã!&rdquo;</h2>
+    <div class="section-subheading">Tại sao giới kỹ sư hay trách nhầm lãnh đạo thiển cận và cách định nghĩa lại khách hàng nội bộ</div>
+
+    <div class="grid-3">
+      <div class="trait-card">
+        <span class="trait-badge">HỘI CHỨNG PhD, ABD</span>
+        <h4 class="trait-title">Tất Cả Trừ Luận Án (All But Dissertation)</h4>
+        <p class="trait-desc">Hàng nghìn nghiên cứu sinh vượt qua 4 năm học nhưng vĩnh viễn không lấy được bằng Tiến sĩ chỉ vì chọn đề tài luận án ôm tới 10&ndash;15 mục tiêu. Dự án Six Sigma không thu hẹp về 1 mục tiêu cũng sẽ chết yểu y hệt như vậy.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">GÓC NHÌN C-SUITE</span>
+        <h4 class="trait-title">Tầm Nhìn Dài Hạn, Kết Quả Ngắn Hạn</h4>
+        <p class="trait-desc">Dr. Harry bác bỏ lời than vãn của kỹ sư rằng quản lý &ldquo;thiển cận&rdquo;: nếu việc chưa xong ngày hôm qua nghĩa là đã quá lâu! Doanh nghiệp phải mang tiền và sản phẩm đúng hạn cho cổ đông/khách hàng hôm nay mới sống sót tới ngày mai.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">NEXT PERSON IN LINE</span>
+        <h4 class="trait-title">Người Kế Tiếp Chính Là Khách Hàng</h4>
+        <p class="trait-desc">Hiển thị cho khách hàng không có nghĩa lúc nào cũng phải ra tận người mua lẻ ngoài thị trường: ngay trên dây chuyền sản xuất, người đứng ở trạm kế tiếp đón nhận bán thành phẩm của bạn chính là Khách hàng cần thấy rõ cải tiến.</p>
+      </div>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Định Cỡ Phạm Vi Sai Lệch ( ABD / Isolated Trap )</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Gom 10 &ndash; 15 mục tiêu khác nhau vào một dự án khiến thời gian kéo lê hàng năm trời không bao giờ đóng được (<em>PhD, ABD</em>).</li>
+          <li>Hoặc chọn việc quá vụn vặt cho Black Belt không mang lại đồng lợi tức đáng kể nào trên vốn đầu tư, tách rời hoàn toàn khỏi chỉ số kinh doanh.</li>
+          <li>Kỹ sư đóng cửa nghiên cứu một mình, chê lãnh đạo &ldquo;thiển cận&rdquo; và bỏ mặc công đoạn kế tiếp trên chuyền không hề hay biết sự thay đổi.</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Phạm Vi Khả Thi Chuẩn SSMI (Viable Breakthrough Scope)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Khóa chặt đúng <strong>1 mục tiêu trọng tâm</strong>, hoàn tất gọn trong <strong>1 &ndash; 3 tháng</strong> cho Black Belt (~350.000 USD), 1 tuần &ndash; 1 tháng cho GB, 1 ngày &ndash; 1 tuần cho WB.</li>
+          <li>Chỉ số thành công dự án tương quan trực diện với chỉ số kinh doanh, phục vụ đắc lực phương châm <em>&ldquo;Tầm nhìn dài hạn, kết quả ngắn hạn&rdquo;</em>.</li>
+          <li>Đảm bảo khả năng hiển thị xuyên suốt cho cả <strong>Quản lý (Process Owner)</strong> ra quyết định lẫn <strong>Khách hàng (công đoạn kế tiếp)</strong> thụ hưởng kết quả.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt &amp; Thẻ Ghi Nhớ Phản Xạ</h2>
+    <div class="section-subheading">8 kịch bản thực chiến phân tầng chuẩn kiểm định quốc tế (ASQ / SSMI)</div>
+
+    <!-- CÂU 1 (Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Khung Thời gian Tương đối &amp; Định mức Tài chính</span>
+      <div class="quiz-question">Câu 1: Theo chuẩn định cỡ phạm vi dự án khả thi của Tiến sĩ Mikel J. Harry, khung thời gian hoàn thành lý tưởng và quy mô tiết kiệm tham chiếu theo từng cấp Đai được xác lập như thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ps04-1', 'Trap: 6-12 months for BB and 3-6 months for GB exceed Dr. Harrys high-velocity short-timeframe guidelines.', 'Bẫy kéo giãn tiến độ: Khung 6 đến 12 tháng quá dài so với chuẩn tốc độ ngắn hạn mà Tiến sĩ Harry thiết lập cho từng cấp Đai.')">A. Dự án Black Belt kéo dài từ sáu đến mười hai tháng, Green Belt từ ba đến sáu tháng và White Belt kéo dài tối thiểu một tháng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ps04-1', 'Trap: Dr. Harry emphasizes that short duration is relative to each belt tier rather than identical across WB, GB, and BB.', 'Bẫy cào bằng: Tiến sĩ Harry chỉ rõ khái niệm thời gian ngắn mang tính tương đối theo từng cấp Đai chứ không áp đồng loạt 350.000 USD cho Đai Trắng.')">B. Mọi cấp Đai từ White Belt, Green Belt đến Black Belt đều áp dụng chung khung ba tháng và cùng định mức tiết kiệm 350.000 USD</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ps04-1', 'Trap: Inverted the duration hierarchy between Black Belt and Green Belt projects.', 'Bẫy đảo ngược cấp bậc: Đảo lộn hoàn toàn khung thời gian giữa dự án chuyên trách của Black Belt và dự án cấp bộ phận của Green Belt.')">C. Dự án Black Belt làm trong một tuần đến một tháng đem về 50.000 USD, còn dự án Green Belt kéo dài từ một đến hai năm liên tục</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ps04-1', 'Correct! Dr. Harry specifies: Black Belt = 1 to 3 months (~$350,000 savings per project); Green Belt = roughly 1 week to 1 month; White Belt = 1 day to 1 week.', 'Chính xác! Chuẩn nguyên gốc của Dr. Harry: Black Belt từ 1 đến 3 tháng (~350.000 USD/dự án), Green Belt từ 1 tuần đến 1 tháng và White Belt từ 1 ngày đến 1 tuần.')">D. Black Belt từ 1 đến 3 tháng (~350.000 USD/dự án), Green Belt từ 1 tuần đến 1 tháng và White Belt gói gọn từ 1 ngày đến 1 tuần</button>
+      </div>
+      <div id="fb-ps04-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Khả năng Hiển thị Kép (Management &amp; Customer Visibility)</span>
+      <div class="quiz-question">Câu 2: Khi tối ưu hóa một quy trình vận hành nội bộ, Tiến sĩ Harry định nghĩa hai đối tượng bắt buộc phải có &ldquo;khả năng hiển thị&rdquo; (Visibility) đối với các số liệu và kết quả của dự án là những ai?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ps04-2', 'Trap: External PR media has nothing to do with operational process decision-making and downstream handoff.', 'Bẫy truyền thông bề nổi: Cơ quan báo chí bên ngoài không phải là chủ thể ra quyết định vận hành hay tiếp nhận bán thành phẩm trên chuyền.')">A. Chỉ duy nhất Ban Kiểm toán độc lập bên ngoài và các cơ quan truyền thông báo chí nhằm quảng bá hình ảnh thương hiệu doanh nghiệp</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ps04-2', 'Correct! Visibility must reach Management (the Process Owner who makes decisions) AND the Customer — defined pragmatically in process work as the next person in line receiving the output.', 'Chính xác! Dự án cần hiển thị rõ với Quản lý (Process Owner — người ra quyết định) và với Khách hàng — mà trong tối ưu quy trình chính là người đứng kế tiếp trên dây chuyền nhận kết quả.')">B. Cấp quản lý ra quyết định (Process Owner) và Khách hàng nhận kết quả đầu ra — chính là người đứng ở công đoạn kế tiếp trên chuyền</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ps04-2', 'Trap: Isolating metrics inside a closed R&amp;D lab blinds both management decision-makers and downstream receivers.', 'Bẫy khép kín: Giấu kín số liệu trong phòng thí nghiệm sẽ làm mù thông tin đối với cả người quản lý quy trình lẫn công đoạn tiếp nhận.')">C. Chỉ riêng nhóm kỹ sư nghiên cứu R&amp;D trong phòng thí nghiệm kín để tránh lộ thông tin cải tiến cho các bộ phận sản xuất kế cận</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ps04-2', 'Trap: Neglecting the internal Process Owner and immediate downstream customer breaks operational visibility.', 'Bẫy lệch hướng: Bỏ quên Process Owner tại chỗ và công đoạn nhận hàng kế cận sẽ làm đứt gãy hoàn toàn khả năng điều hành dự án.')">D. Toàn bộ các nhà cung cấp nguyên liệu đầu vào bậc ba ở nước ngoài thay vì đội ngũ quản lý trực tiếp và công đoạn nhận bán thành phẩm</button>
+      </div>
+      <div id="fb-ps04-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính toán Hiệu suất Danh mục Theo Khung Thời gian 1&ndash;3 Tháng</span>
+      <div class="quiz-question">Câu 3: Một Black Belt chuyên trách triển khai danh mục dự án theo đúng chuẩn phạm vi của Dr. Harry suốt 12 tháng: hoàn thành nối tiếp các dự án có chu kỳ đúng 3 tháng/dự án, mỗi dự án mang lại mức tiết kiệm năm hóa đã xác thực 350.000 USD và tiêu tốn 15.000 USD chi phí thực nghiệm/đo kiểm. Hỏi tổng lợi ích ròng năm hóa (Net Verified Annualized Savings) từ các dự án hoàn tất trong năm của Black Belt này đạt bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ps04-3', 'Correct! 12 months / 3 months per project = 4 completed projects. Gross annualized savings = 4 x $350,000 = $1,400,000. Less total implementation cost 4 x $15,000 = $60,000 yields $1,340,000 net verified annualized value.', 'Chính xác! Trong 12 tháng hoàn thành 12 / 3 = 4 dự án. Tổng tiết kiệm gộp = 4 x 350.000 = 1.400.000 USD; trừ tổng chi phí 4 x 15.000 = 60.000 USD thu về đúng 1.340.000 USD lợi ích ròng.')">A. Đạt 1.340.000 USD lợi ích ròng năm hóa nhờ hoàn tất trọn vẹn 4 dự án chu kỳ ba tháng (1,40 triệu USD trừ 60.000 USD chi phí)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ps04-3', 'Calculation Trap: Reported gross savings ($1,400,000) while omitting the $60,000 ($15,000 x 4) experimental/testing cost.', 'Bẫy tính gộp: Chỉ cộng 1.400.000 USD tiền tiết kiệm gộp mà quên khấu trừ 60.000 USD chi phí thực nghiệm của bốn dự án.')">B. Đạt 1.400.000 USD lợi ích ròng năm hóa do cộng gộp doanh số tiết kiệm của 4 dự án nhưng bỏ sót 60.000 USD chi phí triển khai</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ps04-3', 'Calculation Trap: Deducted only 1 projects cost ($15,000) instead of all 4 projects ($60,000), overstating net benefit by $45,000.', 'Bẫy trừ thiếu: Chỉ trừ 15.000 USD chi phí của một dự án thay vì trừ đủ 60.000 USD cho cả bốn dự án hoàn thành trong năm.')">C. Đạt 1.385.000 USD lợi ích ròng năm hóa vì chỉ khấu trừ chi phí thực hiện của một dự án đầu tiên thay vì trừ đủ cả bốn dự án</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ps04-3', 'Calculation Trap: Confused a 3-month cycle with 3 projects/year instead of 12 / 3 = 4 projects/year (3 x $335k = $1,005,000).', 'Bẫy chia chu kỳ: Nhầm chu kỳ 3 tháng/dự án thành mỗi năm chỉ làm 3 dự án thay vì 12 / 3 = 4 dự án, làm hụt mất 335.000 USD.')">D. Đạt 1.005.000 USD lợi ích ròng năm hóa do nhầm lẫn chu kỳ ba tháng mỗi đề tài thành tổng cộng chỉ làm được ba dự án một năm</button>
+      </div>
+      <div id="fb-ps04-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Bẫy Phạm vi Quá Hẹp (No Bang for the Buck)</span>
+      <div class="quiz-question">Câu 4: Để chắc chắn hoàn thành sớm hạn ngạch dự án, một Black Belt chuyên trách chọn đề tài &ldquo;Kẻ lại vạch sơn để xe đẩy tay tại góc xưởng phụ&rdquo; giúp tiết kiệm 1.800 USD/năm, trong khi tiền lương chuyên trách và chi phí tổ chức họp dự án suốt 2 tháng tiêu tốn của nhà máy 18.000 USD. Theo lý thuyết định cỡ phạm vi của Dr. Harry, đề tài này mắc lỗi cốt tử nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ps04-4', 'Trap: Painting floor lines at one corner is micro-scoped, the polar opposite of an over-broad PhD dissertation.', 'Bẫy ngược chiều: Đề tài kẻ vạch để xe ở một góc xưởng là quá vụn vặt chứ hoàn toàn không phải lỗi ôm đồm quá rộng như luận án tiến sĩ.')">A. Phạm vi dự án quá rộng lớn tương tự một luận án tiến sĩ ôm đồm nhiều mục tiêu khiến ứng viên không bao giờ có thể hoàn thành</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ps04-4', 'Trap: Two months falls inside the 1-to-3-month Black Belt window, so calendar duration is not the violation; the tiny ROI is.', 'Bẫy nhầm tiêu chí: Hai tháng vẫn nằm trong khung 1 đến 3 tháng của Đai Đen; cái sai cốt tử nằm ở quy mô lợi ích quá bé so với nguồn lực.')">B. Thời gian thực hiện hai tháng vượt quá khung quy định từ một đến ba tháng mà Tiến sĩ Harry khuyến nghị cho một dự án Đai Đen</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ps04-4', 'Correct! Dr. Harry warns that if scope is too narrow, you achieve zero breakthrough and no bang for the buck ($1,800 return vs $18,000 cost, far below the ~$350k BB benchmark; this is a 2-day White Belt / 5S task).', 'Chính xác! Khi phạm vi quá hẹp, dự án không tạo ra đột phá hay lợi ích xứng đáng cho đồng vốn bỏ ra (thu 1.800 USD nhưng tốn 18.000 USD); việc này chỉ hợp làm đầu việc 5S/White Belt vài ngày.')">C. Phạm vi quá hẹp cho cấp Black Belt nên không tạo ra đột phá hay lợi ích xứng đáng trên đồng vốn bỏ ra; chỉ hợp làm Đai Trắng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ps04-4', 'Trap: Trivial corner tasks suffer from LOW management visibility, not excessive boardroom pressure.', 'Bẫy suy diễn ngược: Đề tài quá nhỏ lẻ thực chất bị hạn chế khả năng hiển thị với cấp quản lý chứ không hề gây áp lực hội đồng quản trị.')">D. Dự án có mức độ hiển thị quá cao trước Hội đồng Quản trị làm gia tăng áp lực tâm lý không cần thiết cho tổ công nhân cơ khí</button>
+      </div>
+      <div id="fb-ps04-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tương quan Chỉ số Dự án với Chỉ số Kinh doanh</span>
+      <div class="quiz-question">Câu 5: Một dự án tối ưu máy cấp phôi phụ trợ (không phải cổ chai của dây chuyền) giúp tăng tốc độ máy này từ 50 lên 65 chi tiết/phút, nhưng trạm lắp ráp chính phía sau chỉ nhận tối đa 45 chi tiết/phút nên tổng sản lượng nhà máy, giá thành đơn vị và thời gian giao hàng đều không đổi. Đề tài này đã vi phạm nguyên tắc phạm vi nào của Dr. Harry?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ps04-5', 'Trap: Machine speed (parts/minute) is a single metric, so multi-objective scope creep is not the root failure here.', 'Bẫy chẩn đoán lệch: Tốc độ cấp phôi chỉ là một chỉ tiêu đơn lẻ, lỗi ở đây nằm ở sự đứt gãy liên kết với hiệu quả kinh doanh tổng thể.')">A. Vi phạm quy định tối đa một mục tiêu duy nhất vì việc đo nhịp chạy máy trên phút đòi hỏi tới mười lăm chỉ tiêu kỹ thuật khác nhau</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ps04-5', 'Correct! Dr. Harry states plainly: project success metrics must correlate with business metrics; without correlation, the project exists all by itself with zero business impact.', 'Chính xác! Tiến sĩ Harry nhấn mạnh các số liệu thành công của dự án phải tương quan với số liệu kinh doanh; thiếu sự tương quan đó, dự án chỉ tự tồn tại cô lập mà không đóng góp vào P&amp;L.')">B. Số liệu thành công của dự án không tương quan với chỉ số kinh doanh nên dự án tự tồn tại cô lập và vô nghĩa với kết quả tài chính</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ps04-5', 'Trap: Green Belt projects target 1 week to 1 month, never a mandatory 18-month minimum.', 'Bẫy sai định mức: Dự án Đai Xanh có khung chuẩn từ 1 tuần đến 1 tháng chứ tuyệt đối không có quy định bắt buộc kéo dài 18 tháng.')">C. Vi phạm khung thời gian tương đối của cấp Đai Xanh vì mọi cải tiến tốc độ máy đều bắt buộc phải kéo dài tối thiểu mười tám tháng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ps04-5', 'Trap: Over-speeding a non-bottleneck builds WIP inventory without generating shareholder value or surface-finish defects.', 'Bẫy ngụy tạo hệ quả: Tăng tốc máy không phải điểm nghẽn chỉ gây tồn đọng bán thành phẩm chứ không tạo ra tầm nhìn dài hạn cho cổ đông.')">D. Tạo ra tầm nhìn dài hạn quá mức cho cổ đông nhưng lại làm giảm sút nghiêm trọng chất lượng bề mặt chi tiết ở công đoạn tiếp theo</button>
+      </div>
+      <div id="fb-ps04-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Hóa giải Định kiến &ldquo;Quản lý Thiển cận&rdquo; (Long-Term Vision, Short-Term Results)</span>
+      <div class="quiz-question">Câu 6: Trong buổi duyệt phạm vi dự án, nhóm kỹ sư bất bình cho rằng Ban Giám đốc quá &ldquo;thiển cận và đầu óc hạn hẹp&rdquo; khi từ chối đề tài nghiên cứu 2 năm và đòi hỏi cắt gọn thành dự án 3 tháng có dòng tiền ngay trong quý. Dựa trên quan điểm trực diện của Dr. Harry, Master Black Belt cần định hướng lại tư duy cho đội ngũ thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ps04-6', 'Trap: Hiding a 2-year timeline deceives sponsors and ignores the economic reality that customers and shareholders require results today.', 'Bẫy đối kháng ngầm: Hùa theo tâm lý đổ lỗi và giấu giếm tiến độ thật sẽ phá vỡ niềm tin quản trị và làm lỡ nhịp cạnh tranh của công ty.')">A. Đồng tình với nhóm kỹ sư rằng lãnh đạo cấp cao luôn thiếu tầm nhìn chiến lược nên đội dự án cần giấu kín tiến độ thực tế hai năm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ps04-6', 'Trap: Without short-term cash generation and on-time low-cost delivery today, the business will not survive to see tomorrow.', 'Bẫy duy ý chí học thuật: Bỏ mặc dòng tiền ngắn hạn hôm nay sẽ khiến doanh nghiệp cạn kiệt nguồn lực trước khi kịp chạm tới tương lai.')">B. Khuyên Ban Giám đốc từ bỏ hoàn toàn yêu cầu lợi nhuận ngắn hạn của cổ đông để tài trợ vô điều kiện cho các đề tài hàn lâm dài hạn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ps04-6', 'Correct! Dr. Harry forcefully defends executives: they are NOT short-sighted — business is driven by Long-term vision, short-term results, delivering cash and value today so the firm survives to achieve tomorrows goals.', 'Chính xác! Tiến sĩ Harry khẳng định lãnh đạo không hề thiển cận: bản chất kinh doanh là Tầm nhìn dài hạn nhưng Kết quả ngắn hạn — phải tạo ra tiền và giá trị hôm nay để tồn tại mà đi tới mục tiêu ngày mai.')">C. Quản lý không thiển cận; kinh doanh đòi hỏi tầm nhìn dài hạn đi đôi kết quả ngắn hạn hôm nay để doanh nghiệp tồn tại đến ngày mai</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ps04-6', 'Trap: Cost, quality, and cycle time are directly governed by engineering/operations processes; engineering cannot Wash its hands of P&amp;L.', 'Bẫy tách rời kỹ thuật: Chi phí sản xuất và tốc độ giao hàng nằm ngay trong tay khối Kỹ thuật — Vận hành chứ không thể đẩy hết sang Bán hàng.')">D. Chuyển toàn bộ trách nhiệm tạo dòng tiền ngắn hạn sang bộ phận Bán hàng để khối Kỹ thuật tách rời khỏi áp lực thời gian và chi phí</button>
+      </div>
+      <div id="fb-ps04-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Cấp cứu Dự án Mắc Hội chứng Tiến sĩ Hụt &ldquo;PhD, ABD&rdquo;</span>
+      <div class="quiz-question">Câu 7: Một bản Project Charter trình ký ôm đồm cùng lúc 12 mục tiêu: giảm phế phẩm đúc, tiết kiệm điện lò nung, giảm tai nạn lao động, số hóa kho khuôn, nâng điểm gắn kết nhân sự... khiến Black Belt sa lầy 5 tháng liền vẫn chưa bước qua nổi cổng Define. Vận dụng bài học &ldquo;PhD, ABD&rdquo; của Dr. Harry, can thiệp nào đúng chuẩn nhất?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ps04-7', 'Correct! Just like PhD ABD (All But Dissertation) candidates who never finish because they pick too many objectives, a Six Sigma project must narrow scope down to ONE clear high-value objective.', 'Chính xác! Đúng căn bệnh PhD, ABD (học xong hết nhưng không bao giờ xong luận án vì ôm quá nhiều mục tiêu): phải phẫu thuật cắt gọn Charter về đúng 1 mục tiêu sắc bén nhất để dứt điểm trong 1–3 tháng.')">A. Cắt bỏ sự ôm đồm đa mục tiêu gây hội chứng tiến sĩ hụt ABD; thu hẹp Charter về đúng một mục tiêu trọng tâm có tác động P&amp;L cao nhất</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ps04-7', 'Trap: Adding clerical note-takers to a 12-objective monster Charter only increases administrative overhead without fixing scope explosion.', 'Bẫy hành chính hóa: Bổ sung thêm người ghi biên bản họp cho một dự án 12 mục tiêu chỉ làm phình chi phí chứ không giải quyết được độ loãng phạm vi.')">B. Giữ nguyên cả mười hai mục tiêu trong cùng một Charter nhưng bổ sung thêm mười thư ký hành chính để ghi biên bản họp hàng tuần</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ps04-7', 'Trap: Skipping Measure and Analyze destroys DMAIC methodology and guarantees unverified guesswork across all 12 items.', 'Bẫy nhảy cóc: Bỏ qua đo lường và phân tích thống kê để đánh dấu hoàn thành 12 mục tiêu trên giấy sẽ phá nát toàn bộ kỷ luật DMAIC.')">C. Cho phép Black Belt bỏ qua bước viết luận cứ dữ liệu ở pha Measure và Analyze để chấm điểm hoàn thành nhanh cả mười hai mục tiêu</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ps04-7', 'Trap: Expanding from 12 to 15 objectives accelerates total project paralysis, the exact behavior Dr. Harry warns against.', 'Bẫy đổ dầu vào lửa: Tiến sĩ Harry cảnh báo rõ khi nhồi tới 10–15 mục tiêu thì phạm vi bùng nổ mất kiểm soát, tuyệt đối không cộng dồn thêm.')">D. Gộp thêm ba mục tiêu an toàn môi trường nữa cho chẵn mười lăm mục tiêu để xứng tầm một đại dự án cải tiến toàn diện cấp nhà máy</button>
+      </div>
+      <div id="fb-ps04-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Đứt gãy Hiển thị Khách hàng Nội bộ (Next Person in Line)</span>
+      <div class="quiz-question">Câu 8: Tổ Tiện CNC hoàn thành dự án tăng tốc độ cắt gọt trong 6 tuần và báo cáo số liệu rất đẹp lên Quản đốc phân xưởng Tiện. Thế nhưng Tổ Lắp ráp tinh đứng ngay kế tiếp trên dây chuyền hoàn toàn không được thông báo hay tham gia theo dõi chỉ số dự án, dẫn tới việc ba-via vi mô ở mép lỗ làm kẹt cứng hàng loạt cụm van khi lắp ghép. Sai sót quản trị phạm vi nào đã xảy ra?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ps04-8', 'Trap: Six weeks (1.5 months) sits squarely inside the ideal 1-to-3-month Black Belt duration window.', 'Bẫy bắt lỗi sai chỗ: Sáu tuần nằm hoàn toàn chuẩn xác trong khung thời gian vàng 1 đến 3 tháng của một dự án ứng dụng.')">A. Dự án thất bại do thời gian thực hiện sáu tuần quá ngắn ngủi so với tiêu chuẩn tối thiểu hai năm của một đề tài gia công cơ khí</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ps04-8', 'Trap: Downstream Assembly had ZERO visibility here, not excessive visibility.', 'Bẫy đọc ngược tình huống: Tổ Lắp ráp đang bị mù thông tin hoàn toàn chứ không hề được chia sẻ quá nhiều quyền hiển thị số liệu.')">B. Phân xưởng Gia công đã trao quá nhiều quyền hiển thị số liệu cho công đoạn Lắp ráp khiến họ can thiệp thô bạo vào thông số máy tiện</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ps04-8', 'Trap: The Process Owner IS local management and must always have full project visibility.', 'Bẫy phủ nhận quản lý: Chủ sở hữu quy trình tiện chính là cấp quản lý trực tiếp bắt buộc phải nắm rõ số liệu hiển thị của dự án.')">C. Chủ sở hữu quy trình tiện thô không được phép xem số liệu dự án mà đáng lẽ chỉ nên gửi báo cáo mật trực tiếp cho các cổ đông bên ngoài</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ps04-8', 'Correct! Dr. Harry emphasizes dual visibility: you need visibility not only to Management (Process Owner), but also to the Customer — the next person in line receiving the output of that process.', 'Chính xác! Tiến sĩ Harry nhấn mạnh dự án cần hiển thị cho cả Quản lý (Process Owner) lẫn Khách hàng — chính là người đứng kế tiếp trên dây chuyền (Tổ Lắp ráp) nhận kết quả đầu ra của quy trình tiện.')">D. Chỉ mới đảm bảo hiển thị cho quản lý nội bộ mà bỏ quên khả năng hiển thị cho khách hàng kế tiếp trên chuyền (Phân xưởng Lắp ráp)</button>
+      </div>
+      <div id="fb-ps04-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:36px;">Ôn Tập Phản Xạ 3D: 5 Chuẩn Mực Định Cỡ Phạm Vi Dự Án Khả Thi</h3>
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Chuẩn thời gian &amp; tiền của BB / GB / WB?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Black Belt: 1&ndash;3 tháng (~350.000 USD/dự án).<br>Green Belt: 1 tuần &ndash; 1 tháng.<br>White Belt: 1 ngày &ndash; 1 tuần.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Hai cực sai lầm khi định phạm vi?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Quá rộng: làm quá sức, sa lầy không thể hoàn thành.<br>Quá hẹp: không tạo ra đột phá hay lợi ích xứng đáng trên đồng vốn bỏ ra (no bang for the buck).</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">&ldquo;Long-term vision, short-term results&rdquo;?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Lãnh đạo không hề thiển cận: họ giữ tầm nhìn lợi nhuận dài hạn nhưng bắt buộc phải giao tiền mặt và kết quả hôm nay để doanh nghiệp sống sót tới ngày mai.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Ai là &ldquo;Khách hàng&rdquo; cần hiển thị dự án?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">&ldquo;The next person in line is the customer.&rdquo; Bên cạnh hiển thị cho Quản lý (Process Owner), dự án phải hiển thị rõ cho công đoạn kế tiếp nhận đầu ra của quy trình.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Hội chứng &ldquo;PhD, ABD&rdquo; trong Six Sigma?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">ABD = All But Dissertation: nhồi nhét 10&ndash;15 mục tiêu vào một dự án khiến phạm vi bùng nổ và không bao giờ hoàn tất; hãy khóa chặt đúng 1 mục tiêu duy nhất!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước phẫu thuật phạm vi để đưa mọi dự án vào khung tốc độ cao 1&ndash;3 tháng</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1: Phẫu Thuật &ldquo;1 Dự Án = 1 Mục Tiêu&rdquo; Chống Hội Chứng ABD (Enforce Single Objective):</strong> Rà soát toàn bộ dự thảo Project Charter hiện có; nếu đề tài nào chứa trên 1 mục tiêu, lập tức tách các mục tiêu phụ sang danh sách chờ (Project Hopper) cho đợt sau để giữ đúng 1 mục tiêu chủ lực.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2: Áp Thước Đo Chu Kỳ Cấp Đai &amp; Tương Quan Kinh Doanh (Calibrate Belt Duration &amp; ROI):</strong> Định cỡ lại phạm vi để dự án Black Belt chốt gọn trong 1&ndash;3 tháng (nhắm mốc ~350.000 USD hoặc ngưỡng chuẩn nội bộ tương đương), Green Belt trong 1 tuần&ndash;1 tháng, và kiểm chứng tương quan trực tiếp với KPI kinh doanh.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3: Thiết Lập Bảng Hiển Thị Kép Cho Process Owner &amp; Công Đoạn Kế Tiếp ( Wire Dual Visibility):</strong> Mời đại diện công đoạn kế tiếp trên dây chuyền (<em>next person in line</em>) cùng Process Owner vào kênh theo dõi chỉ số dự án hàng tuần để đảm bảo cải tiến đầu ra không gây tác dụng phụ hạ nguồn.</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 10: Phân Định Vai Trò Chức Năng Trong Nhóm Dự Án — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 940px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.94rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 14px 16px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 18px 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+  }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.08rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.92rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) {
+    background: #f1f5f9;
+    border-color: var(--emerald);
+    color: var(--wood-dark);
+  }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard {
+    height: 220px;
+    perspective: 1000px;
+    cursor: pointer;
+  }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.12rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.94rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Six Sigma Project Leadership &bull; Lesson 10</div>
+    <h1 class="hero-title">BÀI 10: PHÂN ĐỊNH VAI TRÒ CHỨC NĂNG TRONG NHÓM DỰ ÁN</h1>
+    <div class="hero-title-en">10. Functional Roles for Project Team Members</div>
+    <p class="hero-desc">Chuyên môn hóa 7 vai trò chức năng trong hoạt động nhóm dự án Six Sigma (Scribe, Timekeeper/Facilitator, Team Leader, Process Observer, Recorder, Spokesperson, Monitor) và ứng dụng quy luật đòn bẩy chuẩn bị 80/20 (15 phút tư duy cho 60 phút họp) của Tiến sĩ Mikel J. Harry để đưa hiệu suất từ 20% lên 80%.</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 &bull; TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Chuyên Môn Hóa 7 Vai Trò Tác Chiến</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Giải Phóng Trưởng Nhóm Khỏi Bẫy "Ôm Đồm Đa Nhiệm":</strong> Tiến sĩ Mikel J. Harry cảnh báo tuyệt đối không để <strong>Team Leader</strong> (người thực thi Agenda, tháo gỡ rào cản và cung cấp <em>meeting planner</em>) phải kiêm nhiệm việc đứng viết bảng giấy hay gõ biên bản. Phải tách bạch rõ <strong>Scribe</strong> (ghi nhanh ý tưởng trực quan lên bảng Flipchart) và <strong>Recorder</strong> (ghi chép và phát hành biên bản chính thức sau cuộc họp).</li>
+        <li><strong>Bộ Ba Giữ Kỷ Luật Lịch Trình, Hành Vi &amp; Phương Pháp Luận:</strong> <strong>Timekeeper / Facilitator</strong> giữ nhịp thời gian ngay cả khi tranh luận trở nên căng thẳng gay gắt (<em>heated</em>); <strong>Process Observer</strong> thực thi Quy tắc ứng xử (<em>Code of Conduct</em>); và <strong>Monitor</strong> bảo đảm đội dự án luôn giải quyết vấn đề bám chặt <strong>phương pháp luận Six Sigma</strong> thay vì đoán mò cảm tính.</li>
+        <li><strong>Spokesperson &mdash; Vai Trò Bị Bỏ Quên Nhưng Sống Còn Cho Đổi Mới (Internal PR):</strong> <strong>Người phát ngôn (Spokesperson)</strong> truyền thông thành tựu của nhóm ra các đơn vị khác. Các nhóm nhỏ hợp thành nhóm cỡ trung rồi tạo nên đại gia đình tập đoàn; truyền thông thành công giúp chia sẻ tri thức, khơi gợi ý tưởng mới và giữ cho tổ chức luôn đổi mới sáng tạo (<em>innovative</em>).</li>
+        <li><strong>Đòn Bẩy 15 Phút &amp; Quy Luật Năng Lượng 80/20:</strong> Chỉ cần dành <strong>15 phút</strong> suy nghĩ thấu đáo trước một cuộc họp <strong>60 phút</strong> sẽ tạo ra sự khác biệt một trời một vực giữa <strong>20% hiệu quả và 80% hiệu quả</strong>! Hãy đặt <strong>80% tâm sức vào khâu lập kế hoạch</strong> để chỉ tiêu hao <strong>20% năng lượng trong lúc họp</strong> &mdash; vừa giảm <em>Meeting Cycle Time</em>, vừa nâng tầm chất lượng thành quả từ tầm thường (<em>common</em>) lên phi thường (<em>extraordinary</em>).</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight)</div>
+      <p class="pro-tip-desc">Trong phòng thi chứng chỉ quốc tế cũng như ngoài đời thực, 90% kỹ sư nhầm lẫn giữa hai cặp vai trò cốt tử: (1) <strong>Scribe</strong> (đứng ghi trực quan ý tưởng Brainstorming lên bảng Flipchart ngay tại chỗ) khác với <strong>Recorder</strong> (tổng hợp và xuất bản biên bản chính thức gửi đi sau họp); và (2) <strong>Process Observer</strong> (canh giữ chuẩn mực hành vi Code of Conduct) khác với <strong>Monitor</strong> (canh giữ kỷ luật áp dụng đúng công cụ phương pháp luận Six Sigma). Khi đội dự án chỉ có 5 người, có thể luân phiên kiêm nhiệm hợp lý nhưng <strong>Team Leader không bao giờ được làm Scribe hoặc Recorder</strong>!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">Ba Cặp Phân Biệt Ranh Giới Sắc Lẹm Trong Phòng Họp Six Sigma</h3>
+    <div class="grid-3">
+      <div class="trait-card">
+        <span class="trait-badge">PAIR 1 &bull; CAPTURE VS. PUBLISH</span>
+        <h4 class="trait-title">Scribe &ne; Recorder</h4>
+        <p class="trait-desc"><strong>Scribe</strong> làm việc với bảng giấy (Flipchart) để cả nhóm nhìn thấy dòng tư duy tức thời; <strong>Recorder</strong> ghi biên bản chi tiết và xuất bản (publish notes) sau cuộc họp.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">PAIR 2 &bull; BEHAVIOR VS. METHOD</span>
+        <h4 class="trait-title">Process Observer &ne; Monitor</h4>
+        <p class="trait-desc"><strong>Process Observer</strong> chấn chỉnh quy tắc ứng xử (Code of Conduct); <strong>Monitor</strong> giám sát việc tuân thủ đúng chuẩn phương pháp luận Six Sigma khi giải quyết vấn đề.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">PAIR 3 &bull; INTERNAL VS. EXTERNAL</span>
+        <h4 class="trait-title">Team Leader &ne; Spokesperson</h4>
+        <p class="trait-desc"><strong>Team Leader</strong> điều hành Agenda và gỡ rào cản cho nhóm; <strong>Spokesperson</strong> làm PR nội bộ, lan tỏa thành tựu sang các nhóm khác để kích thích đổi mới toàn công ty.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: CORE FRAMEWORKS, INLINE SVG & 7 ROLES MATRIX -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; SƠ ĐỒ BÀN HỌP 7 VAI TRÒ &amp; ĐÒN BẨY 80/20</span>
+    <h2 class="section-heading">Kiến Trúc Phối Hợp 7 Vai Trò Chức Năng &amp; Quy Luật Chuẩn Bị 15 Phút</h2>
+    <div class="section-subheading">Functional Role Architecture &amp; Dr. Mikel J. Harry's 80/20 Meeting Planning Leverage</div>
+
+    <p>Khi 7 vai trò chức năng vận hành đồng bộ quanh một <em>Meeting Planner</em> được chuẩn bị trước 15 phút, cuộc họp thoát khỏi cảnh hỗn loạn và trở thành cỗ máy ra quyết định chất lượng cao:</p>
+
+    <!-- CUSTOM INLINE SVG: 7-ROLE COCKPIT + 80/20 PLANNING LEVERAGE -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Sơ Đồ Bàn Tác Chiến 7 Vai Trò Chức Năng SSMI &amp; Đòn Bẩy Năng Lượng Lập Kế Hoạch 80/20
+      </div>
+      <svg viewBox="0 0 980 325" width="100%" style="min-width:720px; display:block; margin:0 auto;" role="img" aria-label="Seven Functional Roles in Six Sigma Project Meetings and 80/20 Planning Rule">
+        <defs>
+          <marker id="arr-rl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#6ee7b7"/>
+          </marker>
+        </defs>
+
+        <!-- Left 3 Roles -->
+        <rect x="16" y="18" width="216" height="62" rx="8" fill="#065f46" stroke="#34d399" stroke-width="1.4"/>
+        <text x="124" y="39" fill="#fef08a" font-size="11" font-weight="800" text-anchor="middle">1. SCRIBE (THƯ KÝ FLIPCHART)</text>
+        <text x="124" y="58" fill="#d1fae5" font-size="9.8" text-anchor="middle">Ghi nhanh ý tưởng lên bảng giấy</text>
+
+        <rect x="16" y="94" width="216" height="62" rx="8" fill="#065f46" stroke="#34d399" stroke-width="1.4"/>
+        <text x="124" y="115" fill="#fef08a" font-size="11" font-weight="800" text-anchor="middle">2. TIMEKEEPER / FACILITATOR</text>
+        <text x="124" y="134" fill="#d1fae5" font-size="9.8" text-anchor="middle">Hạ nhiệt tranh luận nóng &amp; giữ lịch</text>
+
+        <rect x="16" y="170" width="216" height="62" rx="8" fill="#065f46" stroke="#34d399" stroke-width="1.4"/>
+        <text x="124" y="191" fill="#fef08a" font-size="11" font-weight="800" text-anchor="middle">4. PROCESS OBSERVER</text>
+        <text x="124" y="210" fill="#d1fae5" font-size="9.8" text-anchor="middle">Thực thi nghiêm Code of Conduct</text>
+
+        <!-- Center Hub: Team Leader -->
+        <line x1="232" y1="50" x2="278" y2="96" stroke="#6ee7b7" stroke-width="1.8" marker-end="url(#arr-rl)"/>
+        <line x1="232" y1="125" x2="278" y2="125" stroke="#6ee7b7" stroke-width="1.8" marker-end="url(#arr-rl)"/>
+        <line x1="232" y1="201" x2="278" y2="154" stroke="#6ee7b7" stroke-width="1.8" marker-end="url(#arr-rl)"/>
+
+        <rect x="284" y="64" width="224" height="122" rx="12" fill="#022c22" stroke="#fbbf24" stroke-width="2.2"/>
+        <text x="396" y="90" fill="#fef08a" font-size="12" font-weight="800" text-anchor="middle">3. TEAM LEADER (TRUNG TÂM)</text>
+        <text x="396" y="112" fill="#ffffff" font-size="10.5" text-anchor="middle">&bull; Thực thi Agenda (Execute Agenda)</text>
+        <text x="396" y="132" fill="#ffffff" font-size="10.5" text-anchor="middle">&bull; Xóa bỏ rào cản (Eliminate Barriers)</text>
+        <text x="396" y="152" fill="#6ee7b7" font-size="10.5" font-weight="700" text-anchor="middle">&bull; Cung cấp Meeting Planner</text>
+        <text x="396" y="172" fill="#fca5a5" font-size="9.5" font-weight="700" text-anchor="middle">(KHÔNG kiêm Scribe hay Recorder!)</text>
+
+        <!-- Right 3 Roles -->
+        <line x1="508" y1="96" x2="554" y2="50" stroke="#6ee7b7" stroke-width="1.8" marker-end="url(#arr-rl)"/>
+        <line x1="508" y1="125" x2="554" y2="125" stroke="#6ee7b7" stroke-width="1.8" marker-end="url(#arr-rl)"/>
+        <line x1="508" y1="154" x2="554" y2="201" stroke="#6ee7b7" stroke-width="1.8" marker-end="url(#arr-rl)"/>
+
+        <rect x="560" y="18" width="216" height="62" rx="8" fill="#065f46" stroke="#34d399" stroke-width="1.4"/>
+        <text x="668" y="39" fill="#fef08a" font-size="11" font-weight="800" text-anchor="middle">5. RECORDER (GHI BIÊN BẢN)</text>
+        <text x="668" y="58" fill="#d1fae5" font-size="9.8" text-anchor="middle">Ghi chép &amp; xuất bản Notes sau họp</text>
+
+        <rect x="560" y="94" width="216" height="62" rx="8" fill="#065f46" stroke="#fbbf24" stroke-width="1.6"/>
+        <text x="668" y="115" fill="#fef08a" font-size="11" font-weight="800" text-anchor="middle">6. SPOKESPERSON (PHÁT NGÔN)</text>
+        <text x="668" y="134" fill="#fde68a" font-size="9.8" text-anchor="middle">PR thành tựu sang các nhóm khác</text>
+
+        <rect x="560" y="170" width="216" height="62" rx="8" fill="#065f46" stroke="#34d399" stroke-width="1.4"/>
+        <text x="668" y="191" fill="#fef08a" font-size="11" font-weight="800" text-anchor="middle">7. MONITOR (GIÁM SÁT CHUẨN)</text>
+        <text x="668" y="210" fill="#d1fae5" font-size="9.8" text-anchor="middle">Bảo đảm dùng đúng Six Sigma</text>
+
+        <!-- Far Right: Corporate Innovation Ripple -->
+        <line x1="776" y1="125" x2="808" y2="125" stroke="#6ee7b7" stroke-width="2" marker-end="url(#arr-rl)"/>
+        <rect x="814" y="42" width="150" height="166" rx="10" fill="#022c22" stroke="#10b981" stroke-width="1.8"/>
+        <text x="889" y="68" fill="#6ee7b7" font-size="10.5" font-weight="800" text-anchor="middle">LAN TỎA ĐỔI MỚI</text>
+        <text x="889" y="92" fill="#ffffff" font-size="10" text-anchor="middle">Small Teams</text>
+        <text x="889" y="108" fill="#6ee7b7" font-size="11" text-anchor="middle">&darr;</text>
+        <text x="889" y="124" fill="#ffffff" font-size="10" text-anchor="middle">Midsize Teams</text>
+        <text x="889" y="140" fill="#6ee7b7" font-size="11" text-anchor="middle">&darr;</text>
+        <text x="889" y="156" fill="#fef08a" font-size="10" font-weight="700" text-anchor="middle">Corporate Team</text>
+        <text x="889" y="182" fill="#a7f3d0" font-size="9.5" text-anchor="middle">Khơi gợi ý tưởng mới</text>
+        <text x="889" y="196" fill="#a7f3d0" font-size="9.5" text-anchor="middle">(Stay Innovative)</text>
+
+        <!-- Bottom Bar: 15-Minute / 80-20 Leverage Rule -->
+        <rect x="16" y="250" width="948" height="58" rx="9" fill="#022c22" stroke="#fbbf24" stroke-width="1.6"/>
+        <text x="490" y="273" fill="#fef08a" font-size="11.5" font-weight="800" text-anchor="middle">QUY LUẬT ĐÒN BẨY DR. MIKEL J. HARRY: 15 PHÚT CHUẨN BỊ CHO 60 PHÚT HỌP &rarr; HIỆU QUẢ TĂNG TỪ 20% LÊN 80%</text>
+        <text x="490" y="294" fill="#d1fae5" font-size="10.2" text-anchor="middle">Đầu tư 80% tâm sức vào Lập kế hoạch trước họp &bull; Chỉ tốn 20% năng lượng khi điều hành &bull; Giảm Cycle Time &amp; Tăng Chất lượng Thành quả</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng Ma Trận Trách Nhiệm 7 Vai Trò Chức Năng Trong Nhóm Dự Án Six Sigma</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Vai Trò Chức Năng (SSMI)</th>
+            <th>Nhiệm Vụ Cốt Lõi Theo Dr. Mikel J. Harry</th>
+            <th>Quy Tắc Phân Quyền &amp; Chống Xung Đột</th>
+            <th>Đóng Góp Vào Chất Lượng Thành Quả</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. Scribe</strong><br><em>Thư ký bảng Flipchart</em></td>
+            <td>Ghi chép trực quan các ý tưởng phát sinh lên bảng giấy (Flipchart) ngay trong lúc thảo luận.</td>
+            <td>Tuyệt đối không để Meeting Leader / Team Leader vừa dẫn dắt thảo luận vừa quay lưng viết bảng.</td>
+            <td>Giữ dòng chảy Brainstorming liên tục, mọi thành viên cùng nhìn thấy bức tranh ý tưởng chung.</td>
+          </tr>
+          <tr>
+            <td><strong>2. Timekeeper / Facilitator</strong><br><em>Kiểm giờ &amp; Điều phối nhịp</em></td>
+            <td>Giữ cuộc họp bám sát tiến độ; khéo léo kéo các bên hạ nhiệt lùi lại một bước khi tranh luận căng thẳng (<em>heated</em>).</td>
+            <td>Cần bản lĩnh khách quan, không thiên vị phe phái phòng ban khi yêu cầu tuân thủ khung giờ.</td>
+            <td>Ngăn cháy giáo án cuộc họp và bảo vệ bầu không khí hợp tác chuyên nghiệp khi bất đồng.</td>
+          </tr>
+          <tr>
+            <td><strong>3. Team Leader</strong><br><em>Trưởng nhóm dự án</em></td>
+            <td>Thực thi chương trình nghị sự (<em>Execute agenda</em>), tháo gỡ rào cản và cung cấp bản kế hoạch họp (<em>Meeting planner</em>).</td>
+            <td>Giải phóng khỏi việc ghi bảng/gõ biên bản để toàn tâm định hướng vấn đề và ra quyết định.</td>
+            <td>Dẫn dắt đội ngũ từ trạng thái phổ thông (<em>common</em>) lên đẳng cấp xuất chúng (<em>extraordinary</em>).</td>
+          </tr>
+          <tr>
+            <td><strong>4. Process Observer</strong><br><em>Người quan sát quy trình họp</em></td>
+            <td>Giám sát và thực thi nghiêm Quy tắc ứng xử (<em>Enforce the code of conduct</em>) đã thống nhất.</td>
+            <td>Can thiệp ngay khi có hành vi công kích cá nhân, ngắt lời thô bạo hoặc dùng điện thoại làm xao nhãng.</td>
+            <td>Duy trì kỷ luật hành vi tôn trọng lẫn nhau và an toàn tâm lý trong phòng họp.</td>
+          </tr>
+          <tr>
+            <td><strong>5. Recorder</strong><br><em>Người ghi &amp; xuất bản biên bản</em></td>
+            <td>Ghi nhận chi tiết các quyết định, đầu việc và xuất bản biên bản chính thức (<em>Take and publish notes</em>).</td>
+            <td>Dr. Harry nhấn mạnh: Vai trò này không được giao cho Team Leader kiêm nhiệm.</td>
+            <td>Bảo toàn trí nhớ tổ chức chính xác và cung cấp tài liệu Follow-on minh bạch sau cuộc họp.</td>
+          </tr>
+          <tr>
+            <td><strong>6. Spokesperson</strong><br><em>Người phát ngôn (PR nội bộ)</em></td>
+            <td>Truyền thông thành tựu và tiến trình của nhóm sang các nhóm khác trong hệ thống doanh nghiệp.</td>
+            <td>Thường bị bỏ quên nhất nhưng cực kỳ thiết yếu để kết nối nhóm nhỏ &rarr; nhóm trung &rarr; toàn công ty.</td>
+            <td>Chia sẻ thông tin, kích thích ý tưởng mới ở các đơn vị bạn và giữ doanh nghiệp luôn đổi mới.</td>
+          </tr>
+          <tr>
+            <td><strong>7. Monitor</strong><br><em>Người giám sát phương pháp luận</em></td>
+            <td>Bảo đảm phương pháp luận Six Sigma được áp dụng chuẩn xác để giải quyết vấn đề và cải tiến quy trình.</td>
+            <td>Thường giao cho Black Belt hoặc Green Belt vững chuyên môn nhất khi nhóm có xu hướng nhảy cóc giải pháp.</td>
+            <td>Giữ vững tính khách quan thống kê (Y = f(X)), ngăn nhóm trượt về lối làm việc thử sai cảm tính.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; ĐÒN BẨY 15 PHÚT &amp; LƯỚI ĐỐI CHIẾU THỰC CHIẾN</span>
+    <h2 class="section-heading">Sự Khác Biệt Giữa "Tầm Thường" (20%) Và "Phi Thường" (80%)</h2>
+    <div class="section-subheading">Tại sao 15 phút chuẩn bị trước giờ G lại quyết định chất lượng thành quả của cả dự án?</div>
+
+    <div class="case-box">
+      <h4>📌 Phân tích thực chiến: Căn bệnh "Black Belt Độc Diễn" (One-Man Band Syndrome)</h4>
+      <p><strong>Kịch bản 20% hiệu quả:</strong> Một Green Belt triệu tập cuộc họp phân tích nguyên nhân gốc rễ dài 60 phút mà không tốn phút nào lập <em>Meeting Planner</em> trước. Vào phòng, anh vừa đặt câu hỏi, vừa quay lưng viết bảng trắng, vừa cúi xuống gõ laptop ghi biên bản. Khi đại diện Sản xuất và QA lớn tiếng đổ lỗi cho nhau, không ai canh giờ, không ai nhắc Code of Conduct, còn cả nhóm đòi đổi ngay nhà cung cấp khi chưa kiểm định giả thuyết thống kê. Sau 90 phút mệt nhoài, buổi họp chỉ đạt chưa tới 20% mục tiêu.</p>
+      <p><strong>Kịch bản 80% hiệu quả chuẩn SSMI:</strong> Cũng cuộc họp 60 phút đó, trưởng nhóm dành đúng <strong>15 phút chuẩn bị trước</strong> (tương ứng dồn 80% nỗ lực vào khâu hoạch định): gửi Meeting Planner phân rõ Scribe đứng bảng, Recorder ghi biên bản, Timekeeper giữ nhịp, Process Observer canh quy tắc ứng xử, Monitor kiểm chuẩn thống kê và Spokesperson tóm tắt bản tin thành tựu. Trong phòng họp, trưởng nhóm chỉ tốn 20% năng lượng để điều phối nhẹ nhàng, chốt gọn danh sách biến X cần kiểm định chỉ sau 42 phút với chất lượng quyết định sắc sảo vượt trội!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Trưởng Nhóm Ôm Đồm &amp; Ứng Biến (Looking Common &bull; 20%)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Bước vào cuộc họp 60 phút với 0 phút chuẩn bị, tiêu tốn 80% năng lượng để chữa cháy sự hỗn loạn tại chỗ.</li>
+          <li>Team Leader tự viết Flipchart, tự gõ biên bản nên mất hoàn toàn khả năng quan sát và dẫn dắt thảo luận.</li>
+          <li>Thiếu Monitor giữ chuẩn Six Sigma và bỏ quên vai trò Spokesperson khiến thành tựu dự án bị cô lập trong ốc đảo.</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Phân Vai Chuyên Biệt &amp; Chuẩn Bị 80/20 (Looking Extraordinary &bull; 80%)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Đầu tư 15 phút tư duy lập <em>Meeting Planner</em> trước giờ họp để chỉ cần tiêu hao 20% năng lượng điều hành êm ái.</li>
+          <li>Tách bạch 7 vai trò chức năng rõ ràng: Scribe, Timekeeper/Facilitator, Team Leader, Process Observer, Recorder, Spokesperson, Monitor.</li>
+          <li>Rút ngắn tổng thời gian chu kỳ họp, nâng cao chất lượng quyết định và lan tỏa sáng kiến đổi mới ra toàn doanh nghiệp.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định sự nhạy bén phân vai phòng họp và quy luật đòn bẩy lập kế hoạch 80/20</div>
+
+    <!-- CÂU 1 (Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Phân biệt Scribe &amp; Recorder</span>
+      <div class="quiz-question">Câu 1: Theo định nghĩa vai trò chức năng của Tiến sĩ Mikel J. Harry, điểm khác biệt chuẩn xác nhất giữa vai trò Scribe và vai trò Recorder trong một cuộc họp nhóm dự án là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pl10-1', 'Incorrect. Enforcing behavioral ground rules belongs to the Process Observer, while verifying Six Sigma methodology belongs to the Monitor.', 'Chưa chính xác. Nhiệm vụ thực thi quy tắc ứng xử thuộc về Process Observer, còn kiểm soát phương pháp luận Six Sigma thuộc về vai trò Monitor.')">A. Scribe phụ trách nhắc nhở quy tắc ứng xử hành vi tại chỗ, còn Recorder kiểm tra việc áp dụng đúng các công cụ thống kê của nhóm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pl10-1', 'Incorrect. Communicating accomplishments externally to other corporate groups is the specific duty of the Spokesperson.', 'Chưa chính xác. Hoạt động truyền thông thành tựu dự án sang các bộ phận khác trong tập đoàn là chức năng chuyên biệt của vai trò Spokesperson.')">B. Scribe chịu trách nhiệm bấm giờ cho từng mục nghị sự, còn Recorder đại diện nhóm đi truyền thông thành tựu cho các phòng ban khác</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pl10-1', 'Incorrect. Dr. Harry explicitly warns that NEITHER the Scribe NOR the Recorder role should be performed by the Team Leader.', 'Chưa chính xác. Tiến sĩ Harry cảnh báo rõ cả hai vai trò Scribe và Recorder đều không nên giao cho Trưởng nhóm dự án tự mình kiêm nhiệm.')">C. Scribe bắt buộc do Trưởng nhóm dự án trực tiếp đảm nhận trên bảng trắng, còn Recorder giao cho đại diện bộ phận Kế toán ghi chép</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pl10-1', 'Correct! Dr. Harry defines the Scribe as the member who captures live ideas onto a flipchart during discussion, whereas the Recorder takes and formally publishes the meeting notes afterward.', 'Chính xác! Tiến sĩ Harry phân định rõ: Scribe ghi nhanh các ý tưởng trực quan lên bảng giấy (Flipchart) tại chỗ, còn Recorder ghi chép đầy đủ và xuất bản biên bản chính thức sau cuộc họp.')">D. Scribe ghi nhanh trực quan các ý tưởng lên bảng Flipchart tại phòng họp, còn Recorder ghi chép chi tiết và phát hành biên bản chính thức</button>
+      </div>
+      <div id="fb-pl10-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Phân biệt Process Observer &amp; Monitor</span>
+      <div class="quiz-question">Câu 2: Trong bảy vai trò chức năng của đội dự án, nhiệm vụ của Người quan sát quy trình họp (Process Observer) và Người giám sát (Monitor) khác nhau ở trọng tâm nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pl10-2', 'Incorrect. Eliminating organizational barriers and providing a meeting planner are core responsibilities of the Team Leader.', 'Chưa chính xác. Tháo gỡ rào cản tổ chức và chuẩn bị bản kế hoạch cuộc họp (Meeting planner) là trách nhiệm trực tiếp của vai trò Team Leader.')">A. Process Observer chuẩn bị bản kế hoạch cuộc họp ban đầu, còn Monitor chịu trách nhiệm tháo gỡ các rào cản ngân sách với cấp trên</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pl10-2', 'Correct! The Process Observer enforces the meeting Code of Conduct, while the Monitor assures that Six Sigma methodology is rigorously used for problem solving and process improvement.', 'Chính xác! Process Observer tập trung thực thi Quy tắc ứng xử (Code of Conduct) trong phòng họp, trong khi Monitor bảo đảm nhóm sử dụng đúng phương pháp luận Six Sigma để giải quyết vấn đề.')">B. Process Observer thực thi quy tắc ứng xử (Code of Conduct), còn Monitor đảm bảo phương pháp luận Six Sigma được áp dụng giải quyết vấn đề</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pl10-2', 'Incorrect. Neither Process Observer nor Monitor replaces Finance or Process Owner sign-off at project Closeout.', 'Chưa chính xác. Cả hai vai trò chức năng trong phòng họp này đều không thay thế thẩm quyền ký nghiệm thu đóng dự án của Kế toán và Process Owner.')">C. Process Observer theo dõi biến động thông số máy tại phân xưởng, còn Monitor ký duyệt biên bản hạch toán dòng tiền cuối dự án</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pl10-2', 'Incorrect. Flipchart scribing belongs to the Scribe and external PR communication belongs to the Spokesperson.', 'Chưa chính xác. Ghi ý tưởng lên bảng giấy là việc của Scribe, còn truyền thông kết quả sang đơn vị khác là trách nhiệm của Spokesperson.')">D. Process Observer viết tóm tắt ý tưởng lên bảng Flipchart, còn Monitor phát hành bản tin truyền thông nội bộ tới các chi nhánh khác</button>
+      </div>
+      <div id="fb-pl10-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tầm vóc Chiến lược của Vai trò Spokesperson</span>
+      <div class="quiz-question">Câu 3: Vì sao Tiến sĩ Mikel J. Harry đánh giá vai trò Người phát ngôn (Spokesperson) tuy thường bị các nhóm dự án bỏ qua nhưng lại mang ý nghĩa sống còn đối với toàn doanh nghiệp?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pl10-3', 'Incorrect. Spokesperson focuses on internal cross-group communication of accomplishments, not legal defense in external commercial lawsuits.', 'Chưa chính xác. Vai trò Spokesperson của nhóm dự án tập trung truyền thông thành tựu giữa các đơn vị nội bộ chứ không phải luật sư tranh tụng bên ngoài.')">A. Vì mọi dự án cải tiến nội bộ đều cần một đại diện pháp lý chuyên trách để xử lý các tranh chấp hợp đồng thương mại với khách hàng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pl10-3', 'Incorrect. Exaggerating unverified savings to lobby for budget violates fact-driven Six Sigma integrity.', 'Chưa chính xác. Dùng kỹ thuật đánh bóng truyền thông khi chưa có kết quả thực chất để xin thêm ngân sách là trái với đạo đức dữ liệu Six Sigma.')">B. Vì nhóm dự án cần người khuếch trương sớm các con số tiết kiệm ước tính nhằm gây sức ép buộc phòng Kế toán phê duyệt nghiệm thu nhanh</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pl10-3', 'Correct! Small teams form midsize teams and the total corporate team; communicating accomplishments (PR) shares knowledge, provokes new ideas in others, and keeps the organization innovative.', 'Chính xác! Các nhóm nhỏ tạo nên nhóm vừa và toàn tập đoàn; việc truyền đạt thành tựu sang các nhóm khác giúp lan tỏa thông tin, khơi gợi ý tưởng mới và giữ cho tổ chức luôn đổi mới sáng tạo.')">C. Vì truyền thông thành tựu sang các nhóm khác giúp chia sẻ thông tin xuyên cấp độ, khơi gợi ý tưởng mới và giữ cho tổ chức luôn đổi mới</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pl10-3', 'Incorrect. Spokesperson does not replace the Champion at executive tollgate sign-offs.', 'Chưa chính xác. Người phát ngôn của nhóm không thay thế thẩm quyền phê duyệt cổng kiểm soát Tollgate của Giám đốc Bảo trợ (Champion).')">D. Vì Người phát ngôn được trao quyền thay thế hoàn toàn Giám đốc Bảo trợ trong việc ký duyệt mở khóa tất cả các cổng kiểm soát DMAIC</button>
+      </div>
+      <div id="fb-pl10-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Quy luật 15 Phút &amp; Tỷ lệ Năng lượng 80/20</span>
+      <div class="quiz-question">Câu 4: Theo đòn bẩy quản trị cuộc họp của Tiến sĩ Mikel J. Harry, việc đầu tư 15 phút suy nghĩ lập kế hoạch trước cho một cuộc họp 60 phút tạo ra sự chuyển dịch hiệu suất và năng lượng như thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pl10-4', 'Correct! Dr. Harry states that 15 minutes of planning a 60-minute meeting makes the difference between 20% and 80% effectiveness: put 80% effort into planning so only 20% energy is spent running the meeting.', 'Chính xác! Mười lăm phút chuẩn bị nâng độ hiệu quả từ 20% lên 80%: dồn 80% tâm sức vào khâu lập kế hoạch để chỉ tiêu hao 20% năng lượng trong quá trình điều hành, giúp giảm Cycle Time và tăng chất lượng thành quả.')">A. Nâng hiệu quả từ 20% lên 80%; đặt 80% nỗ lực vào khâu lập kế hoạch để chỉ tốn 20% năng lượng khi điều hành và tăng chất lượng thành quả</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pl10-4', 'Incorrect. Spending 80 percent of the meeting lecturing one-way leaves only 12 minutes for team synergy and suppresses participation.', 'Chưa chính xác. Dành 80% thời lượng trong phòng họp để Trưởng nhóm độc thoại một chiều sẽ bóp nghẹt trí tuệ tập thể của các thành viên.')">B. Cho phép Trưởng nhóm độc thoại suốt 80% thời lượng buổi họp và chỉ dành 20% thời gian cuối giờ cho các thành viên biểu quyết đồng thuận</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pl10-4', 'Incorrect. Eliminating 80 percent of team members down to a solo worker destroys cross-functional representation.', 'Chưa chính xác. Cắt giảm 80% số lượng thành viên để họp riêng hai người không phải là nội dung quy luật lập kế hoạch 80/20 của Tiến sĩ Harry.')">C. Giúp cắt bỏ 80% số lượng thành viên cần mời họp và kéo dài thời lượng thảo luận chi tiết của nhóm cốt lõi thêm hai mươi phần trăm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pl10-4', 'Incorrect. Planning never eliminates the need for Scribe, Recorder, Timekeeper, or Monitor roles inside the meeting.', 'Chưa chính xác. Chuẩn bị tốt trước giờ họp chính là để phân công rõ 7 vai trò chức năng chứ không phải để bãi bỏ các vai trò đó.')">D. Giúp loại bỏ hoàn toàn sự cần thiết của các vai trò Scribe, Recorder, Timekeeper để một mình Trưởng nhóm tự vận hành trọn buổi họp</button>
+      </div>
+      <div id="fb-pl10-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Ba Trách nhiệm Trọng tâm của Team Leader</span>
+      <div class="quiz-question">Câu 5: Khi đã ủy nhiệm hợp lý việc ghi bảng Flipchart cho Scribe và ghi biên bản cho Recorder, ba nhiệm vụ cốt lõi mà Team Leader phải tập trung thực thi đối với cuộc họp là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pl10-5', 'Incorrect. Typing minutes, watching the stopwatch second-by-second, and drafting PR newsletters belong to Recorder, Timekeeper, and Spokesperson.', 'Chưa chính xác. Gõ biên bản chi tiết, cầm đồng hồ bấm giây và viết bản tin PR sang nhóm khác thuộc về Recorder, Timekeeper và Spokesperson.')">A. Trực tiếp gõ biên bản chi tiết từng câu nói, cầm đồng hồ bấm giờ từng mục nhỏ và soạn bản tin truyền thông gửi các đơn vị bạn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pl10-5', 'Correct! Dr. Harry defines the Team Leader role specifically: execute the agenda, try to eliminate barriers, and provide a meeting planner.', 'Chính xác! Tiến sĩ Harry xác định rõ ba trọng trách của Team Leader: điều hành thực thi chương trình nghị sự (execute the agenda), tháo gỡ các rào cản (eliminate barriers) và cung cấp kế hoạch cuộc họp (meeting planner).')">B. Thực thi chương trình nghị sự (Execute agenda), nỗ lực tháo gỡ các rào cản (Eliminate barriers) và cung cấp bản kế hoạch họp (Meeting planner)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pl10-5', 'Incorrect. Auditing accounting ledgers and rewriting HR attendance policies fall outside the Team Leader meeting role.', 'Chưa chính xác. Kiểm toán sổ cái kế toán công ty và ban hành quy chế chấm công nhân sự vượt ra ngoài chức năng điều hành họp của Team Leader.')">C. Kiểm toán trực tiếp sổ cái tài chính của nhà máy, phê duyệt định mức lương ca đêm và lưu trữ toàn bộ hồ sơ gốc của phòng Chất lượng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pl10-5', 'Incorrect. Remaining completely passive while forcing the team to invent an agenda on the spot creates immediate chaos.', 'Chưa chính xác. Ngồi quan sát thụ động và để các thành viên tự nghĩ ra nội dung họp ngay tại bàn sẽ đẩy phòng họp rơi thẳng vào hỗn loạn.')">D. Giữ vai trò quan sát thụ động không can thiệp để các thành viên tự thương lượng chủ đề thảo luận ngay khi bước vào phòng họp</button>
+      </div>
+      <div id="fb-pl10-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Chẩn đoán Lỗi Kiêm nhiệm Trong Phiên Brainstorming</span>
+      <div class="quiz-question">Câu 6: Trong phiên họp xây dựng biểu đồ Nhân — Quả (Ishikawa), Black Belt vừa đặt câu hỏi gợi mở, vừa quay lưng viết từng ý lên giấy A0, vừa tự gõ chú thích vào máy tính, khiến nhịp phát biểu bị ngắt quãng và bỏ sót nhiều ý hay từ kỹ thuật viên. Cần tái cấu trúc thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pl10-6', 'Incorrect. Replacing live synergistic group brainstorming with solo offline emails loses group brainpower and cross-functional interaction.', 'Chưa chính xác. Bỏ họp nhóm để từng người gửi email rời rạc làm triệt tiêu hiệu ứng cộng hưởng trí tuệ tập thể khi phân tích nhánh xương cá.')">A. Dừng họp trực tiếp để từng kỹ thuật viên tự điền phiếu ý kiến cá nhân tại bàn làm việc rồi nộp lại cho Black Belt tổng hợp một mình</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pl10-6', 'Incorrect. Slowing speech down to match one overloaded leader doubles meeting cycle time instead of delegating Scribe and Recorder roles.', 'Chưa chính xác. Bắt cả nhóm ngồi chờ từng khoảng nghỉ 3 phút để Black Belt tự chép kịp làm tăng gấp đôi thời gian chu kỳ cuộc họp vô ích.')">B. Quy định sau mỗi ý kiến phát biểu cả nhóm phải tạm dừng im lặng ba phút để Black Belt kịp hoàn thành cả việc viết bảng lẫn gõ máy</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pl10-6', 'Incorrect. Abandoning visual capture and formal notes altogether causes severe loss of root-cause ideas and post-meeting accountability.', 'Chưa chính xác. Không viết bảng trực quan và không ghi biên bản sẽ làm thất thoát hoàn toàn các giả thuyết nguyên nhân gốc vừa thảo luận.')">C. Bỏ hẳn việc ghi lên bảng giấy lẫn việc ghi biên bản để Black Belt rảnh tay trò chuyện tự do dựa hoàn toàn vào trí nhớ sau buổi họp</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pl10-6', 'Correct! Separate the roles immediately per Dr. Harry: assign a Scribe to capture ideas onto the flipchart and a separate Recorder to take/publish notes, freeing the Black Belt to guide and facilitate discussion.', 'Chính xác! Tách vai ngay theo chuẩn Tiến sĩ Harry: chỉ định một Scribe chuyên ghi nhanh ý tưởng lên bảng giấy và một Recorder ghi biên bản, giải phóng hoàn toàn Black Belt để tập trung dẫn dắt và khơi gợi thảo luận.')">D. Chỉ định ngay một Scribe phụ trách viết bảng Flipchart và một Recorder ghi biên bản, giúp Black Belt toàn tâm dẫn dắt mạch tư duy của nhóm</button>
+      </div>
+      <div id="fb-pl10-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Can thiệp Khi Cuộc Họp Căng Thẳng Quá Nhiệt (Heated Meeting)</span>
+      <div class="quiz-question">Câu 7: Phiên họp phân tích lỗi nứt bề mặt sơn trở nên căng thẳng dữ dội khi hai thành viên công kích cá nhân nhau bằng lời lẽ thiếu kiềm chế và kéo lố khung giờ mục Agenda 15 phút. Cặp vai trò nào cần phối hợp can thiệp trực tiếp ngay lúc này?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pl10-7', 'Correct! The Process Observer enforces the Code of Conduct to stop personal attacks, while the Timekeeper/Facilitator steps in during heated moments to help participants back off and adhere to the schedule.', 'Chính xác! Process Observer thực thi ngay Quy tắc ứng xử (Code of Conduct) để chấm dứt công kích cá nhân, đồng thời Timekeeper/Facilitator giúp các bên lùi lại hạ nhiệt và đưa cuộc họp về đúng lịch trình.')">A. Process Observer nhắc nhở thực thi Quy tắc ứng xử (Code of Conduct), kết hợp Timekeeper/Facilitator giúp các bên hạ nhiệt và bám lại lịch trình</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pl10-7', 'Incorrect. Scribe and Spokesperson are responsible for flipchart capture and external PR, not behavioral enforcement or schedule control.', 'Chưa chính xác. Scribe và Spokesperson phụ trách ghi bảng giấy và truyền thông ra bên ngoài chứ không nắm thẩm quyền chấn chỉnh hành vi và thời lượng.')">B. Scribe xóa toàn bộ nội dung đang viết trên bảng Flipchart, kết hợp Spokesperson phát thông báo sự cố bất đồng ra toàn bộ nhà máy</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pl10-7', 'Incorrect. Recorder should document objective project takeaways, not publish verbatim personal insults to shame team members.', 'Chưa chính xác. Recorder ghi nhận kết luận công việc chứ không phát tán biên bản cãi vã cá nhân lên mạng nội bộ làm trầm trọng thêm mâu thuẫn.')">C. Recorder ghi âm nguyên văn lời công kích để đăng lên bảng tin nội bộ, kết hợp Monitor tuyên bố hủy bỏ toàn bộ dữ liệu đo lường trước đó</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pl10-7', 'Incorrect. Walking out and abandoning the meeting surrenders leadership control and leaves the conflict unresolved.', 'Chưa chính xác. Trưởng nhóm bỏ ra ngoài mặc kệ hai bên tự cãi nhau cho đến khi mệt là buông bỏ trách nhiệm điều hành và tháo gỡ rào cản.')">D. Team Leader cùng các thành viên còn lại lặng lẽ rời khỏi phòng họp để hai cá nhân đang tranh cãi tự giải quyết riêng không giới hạn giờ</button>
+      </div>
+      <div id="fb-pl10-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Bảo vệ Kỷ luật Phương pháp luận Six Sigma</span>
+      <div class="quiz-question">Câu 8: Trong buổi họp đầu pha Analyze, dù mới có biểu đồ Pareto mô tả triệu chứng mà chưa thực hiện kiểm định giả thuyết nguyên nhân gốc, đa số thành viên đã hào hứng biểu quyết chi 80.000 USD thay mới toàn bộ cụm bơm. Vai trò nào có sứ mệnh lên tiếng ngăn chặn bước nhảy cóc này?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pl10-8', 'Incorrect. The Scribe captures ideas onto the flipchart and does not serve as the methodological guardian.', 'Chưa chính xác. Nhiệm vụ của Scribe là ghi nhận trung thực các ý kiến lên bảng giấy chứ không phải chốt chặn thẩm định phương pháp luận.')">A. Scribe từ chối ghi phương án thay cụm bơm lên bảng Flipchart vì cho rằng chữ viết của hạng mục đó chiếm quá nhiều diện tích giấy</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pl10-8', 'Incorrect. Polite voting still complies with behavioral courtesy; the violation here is methodological (skipping root-cause verification), which belongs to the Monitor.', 'Chưa chính xác. Nhóm biểu quyết rất lịch sự nên không vi phạm Code of Conduct của Process Observer; lỗi ở đây là nhảy cóc phương pháp luận.')">B. Process Observer tuýt còi hủy bỏ cuộc biểu quyết vì quy định phòng họp nghiêm cấm các thành viên đạt được sự đồng thuận quá nhanh</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-pl10-8', 'Correct! Dr. Harry defines the Monitor role specifically to assure that Six Sigma methodology is rigorously used for solving problems and improving processes rather than jumping to unverified solutions.', 'Chính xác! Đúng chức năng cốt tử của vai trò Monitor theo Tiến sĩ Harry: đảm bảo nhóm tuân thủ nghiêm ngặt phương pháp luận Six Sigma (kiểm chứng thống kê Y = f(X) ở pha Analyze trước khi đầu tư giải pháp Improve).')">C. Monitor lên tiếng yêu cầu nhóm tuân thủ chuẩn phương pháp luận Six Sigma: phải kiểm chứng thống kê nguyên nhân gốc trước khi chốt giải pháp đầu tư</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-pl10-8', 'Incorrect. Prematurely broadcasting an unverified 80,000 USD capital request via the Spokesperson spreads flawed conclusions across the company.', 'Chưa chính xác. Để Spokesperson lập tức công bố rộng rãi phương án chưa qua kiểm chứng thống kê sẽ gây rủi ro uy tín nghiêm trọng cho đội dự án.')">D. Spokesperson lập tức phát thông cáo thành tích sang các phân xưởng khác để tạo áp lực buộc Ban Giám đốc giải ngân ngay khoản tiền mua bơm</button>
+      </div>
+      <div id="fb-pl10-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 7 Vai Trò Chức Năng &amp; Đòn Bẩy 80/20</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem phân tích chuẩn Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Scribe khác Recorder thế nào?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Scribe ghi nhanh ý tưởng trực quan lên bảng Flipchart ngay trong cuộc họp; Recorder ghi chép đầy đủ và xuất bản biên bản chính thức sau họp. Team Leader không làm cả hai!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Process Observer vs. Monitor?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Process Observer thực thi Quy tắc ứng xử (Code of Conduct); còn Monitor đảm bảo đội dự án áp dụng đúng phương pháp luận Six Sigma để giải quyết vấn đề.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Sứ mệnh của Spokesperson?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Thực hiện PR nội bộ: truyền thông thành tựu của nhóm sang các nhóm khác (Small &rarr; Midsize &rarr; Corporate team), chia sẻ thông tin và kích thích toàn công ty đổi mới.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Timekeeper khi họp quá căng thẳng?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Timekeeper (hoặc Facilitator) giữ vai trò bản lĩnh giúp các thành viên đang tranh cãi gay gắt (heated) lùi lại một nhịp để tuân thủ lịch trình và đi đúng hướng.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Quy luật 15 Phút &amp; Đòn bẩy 80/20?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">15 phút lập kế hoạch cho cuộc họp 60 phút nâng hiệu quả từ 20% lên 80%: đặt 80% tâm sức vào chuẩn bị để chỉ tốn 20% năng lượng khi họp, giảm Cycle Time và tăng chất lượng.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 hành động phân vai phòng họp và kích hoạt đòn bẩy chuẩn bị 15 phút ngay lập tức</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1: Thiết Lập Bảng Phân Vai Luân Phiên Trên Meeting Planner (7-Role Roster):</strong> Đưa 7 ô vai trò (Team Leader, Scribe, Recorder, Timekeeper, Process Observer, Monitor, Spokesperson) vào phần đầu của tờ Meeting Planner và phân công luân phiên cho các thành viên trước mỗi kỳ họp.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2: Khóa Khung Giờ Vàng "15 Phút Hoạch Định Trước Họp" (80/20 Prep Block):</strong> Đặt lịch cố định 15 phút trên lịch làm việc cá nhân trước mọi buổi họp 60 phút để rà soát dữ liệu đầu vào, câu hỏi trọng tâm và dự phòng các điểm nghẽn tranh luận.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3: Kích Hoạt Vai Trò Spokesperson Sau Mỗi Cổng Kiểm Soát (Internal PR Pulse):</strong> Chỉ định 1 thành viên làm Spokesperson phát hành bản tóm tắt thành tựu ngắn gọn (3 gạch đầu dòng bài học &amp; kết quả) gửi tới các nhóm dự án bạn sau mỗi kỳ vượt cổng Tollgate.</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

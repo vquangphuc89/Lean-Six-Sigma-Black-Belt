@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 03: Giải Thích Logic Của Tối Ưu Hóa Hiệu Suất &amp; Con Đường Dốc Nhất — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 960px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .math-card {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 20px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.25);
+  }
+  .math-card .title {
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--emerald-mint);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .math-equation {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-family: 'Cambria Math', Georgia, serif;
+    font-size: 1.14rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 8px 0 14px;
+    line-height: 1.4;
+  }
+  .math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    padding: 0 8px;
+  }
+  .math-num {
+    border-bottom: 2px solid var(--emerald-mint);
+    padding-bottom: 4px;
+    color: #ffffff;
+    font-size: 1.0rem;
+  }
+  .math-den {
+    padding-top: 4px;
+    color: var(--emerald-mint);
+    font-size: 1.0rem;
+  }
+  .math-var { font-style: italic; color: #ffffff; }
+  .math-card .desc {
+    font-size: 0.92rem;
+    color: #d1fae5;
+    margin-top: 10px;
+    line-height: 1.6;
+    border-top: 1px dashed rgba(110,231,183,0.3);
+    padding-top: 10px;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+  .math-card .desc strong { color: #ffffff; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 13px 14px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.77rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 16px 18px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.04rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.91rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) { background: #f1f5f9; border-color: var(--emerald); color: var(--wood-dark); }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard { height: 225px; perspective: 1000px; cursor: pointer; }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.05rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.91rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Quality Tools &bull; Search Patterns &bull; Lesson 03</div>
+    <h1 class="hero-title">BÀI 03: GIẢI THÍCH LOGIC CỦA TỐI ƯU HÓA HIỆU SUẤT &amp; CON ĐƯỜNG DỐC NHẤT</h1>
+    <div class="hero-title-en">Explaining the Logic of Performance Optimization</div>
+    <p class="hero-desc">Từ kết quả <code>4</code> góc mối hàn (<code>Y = 2, 4, 6, 8</code>), chuyển hóa hai <strong>Hiệu Ứng Chính (Main Effects: <code>&Delta;Y<sub>A</sub> = +2</code>, <code>&Delta;Y<sub>B</sub> = +4</code>)</strong> thành vectơ dẫn đường trên <strong>Slide 3 &amp; VTT 03 SSMI</strong>: tiến bước bằng chuỗi <strong><code>3</code> hình vuông thí nghiệm tuần tự (<code>1 &rarr; 2 &rarr; 3</code>)</strong> dọc theo <strong>Con Đường Dốc Nhất (Path of Steepest Ascent)</strong> để leo thẳng lên <em>&ldquo;đỉnh đồi (top of the hill)&rdquo;</em> và khóa chuẩn tọa độ tối ưu <code>(A*, B*)</code> chỉ trong <code>12</code> lần chạy!</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 • TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Logic Leo Đỉnh Đồi Bằng Con Đường Dốc Nhất (Slide 3)</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Bản Chất Của Hiệu Ứng Chính (Main Effect &mdash; VTT 03):</strong> Hiệu ứng chính của một biến là <strong>mức thay đổi trung bình của <code>Y</code></strong> khi đẩy biến đó từ mức Thấp (<code>&minus;</code>) lên mức Cao (<code>+</code>). Với dữ liệu mối hàn Slide 3: <code>A</code> tạo chênh lệch <code>6 &minus; 4 = <strong>+2 đơn vị</strong></code>, còn <code>B</code> tạo chênh lệch <code>7 &minus; 3 = <strong>+4 đơn vị</strong></code>! Nếu độ dốc âm, tăng biến đầu vào sẽ kéo giảm <code>Y</code>.</li>
+        <li><strong>Nhận Diện &ldquo;Tay Đập Chủ Lực&rdquo; (Big Hitter &mdash; More Bang For The Buck):</strong> Thay đổi <code>B</code> mang lại <strong>tác động gấp đôi (<code>2&times;</code>)</strong> so với thay đổi <code>A</code>! Vì cả hai độ dốc đều dương, la bàn tối ưu chỉ rõ: phải <strong>tăng đồng thời cả <code>A</code> lẫn <code>B</code></strong>, trong đó ưu tiên tỷ lệ bước tiến của <code>B</code> mạnh gấp đôi <code>A</code>!</li>
+        <li><strong>Con Đường Dốc Nhất (Path of Steepest Ascent &mdash; Slide 3):</strong> Thay vì đứng yên trong ô vuông ban đầu, ta đẩy hình vuông thí nghiệm <code>4</code> góc tiến lên dọc theo mũi tên độ dốc cực đại: <strong>Thí nghiệm 1 (Đỏ) &rarr; Thí nghiệm 2 (Xanh Dương) &rarr; Thí nghiệm 3 (Xanh Lá)</strong>! Khi hình vuông <code>2</code> đổi hướng mũi tên bẻ chếch xuống phải, ta biết ngay mình vừa đi sát sườn đỉnh đồi và đặt hình vuông <code>3</code> bao trọn vùng cực đại!</li>
+        <li><strong>Hiệu Quả Kinh Tế Vượt Trội So Với OFAT:</strong> Chỉ cần <strong><code>3</code> thí nghiệm tuần tự &times; <code>4</code> góc = <code>12</code> mẫu thử</strong> để vừa xác nhận biến chủ lực vừa chiếu xuống đọc thẳng cài đặt tối ưu <code>(A*, B*)</code> &mdash; tiết kiệm <code>80&ndash;90%</code> chi phí thử nghiệm, thời gian dừng máy và phế phẩm so với thử mò từng biến một (OFAT)!</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight &mdash; Tại Sao Mũi Tên Ở Hình Vuông 2 Lại Đổi Hướng Trên Slide 3?)</div>
+      <p class="pro-tip-desc"><strong>Hãy quan sát cực kỹ Hình vuông <code>2</code> (màu Xanh Dương) trên Slide 3 SSMI!</strong> Hình vuông <code>1</code> (Đỏ) phóng mũi tên Đỏ lên trên&ndash;phải (cả <code>&Delta;A &gt; 0</code> và <code>&Delta;B &gt; 0</code>). Thế nhưng khi ta chạy <code>4</code> góc mới tại Hình vuông <code>2</code>, mũi tên mới (Xanh Dương / Xanh Lá) lại <strong>bẻ hướng đi xuống&ndash;phải</strong>! Điều đó có nghĩa là gì về mặt vật lý quy trình? Nghĩa là <code>A</code> vẫn còn độ dốc dương (tăng thêm <code>A</code> vẫn tốt lên), nhưng <code>B</code> đã <strong>vượt qua sườn đỉnh đồi</strong> (độ dốc của <code>B</code> vừa đảo chiều từ dương sang âm: tăng <code>B</code> nữa sẽ làm giảm <code>Y</code>)! Chính sự <strong>đổi hướng tự động của la bàn <code>4</code> góc</strong> giúp Black Belt khoanh vùng chính xác &ldquo;đỉnh đồi tối ưu&rdquo; mà không bao giờ bị lao xuống vực!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">Bốn Bước Hành Quân Lên Đỉnh Đồi Tối Ưu Hóa (Slide 3 &amp; VTT 03)</h3>
+    <div class="grid-4">
+      <div class="trait-card">
+        <span class="trait-badge">BƯỚC 1 &bull; MEASURE</span>
+        <h4 class="trait-title">Đo Main Effects Tại Ô 1</h4>
+        <p class="trait-desc">Chạy <code>4</code> góc Ô Đỏ (<code>Y = 2, 4, 6, 8</code>), xác định <code>&Delta;A = +2</code> và <code>&Delta;B = +4</code> (<code>B</code> mạnh gấp đôi <code>A</code>).</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">BƯỚC 2 &bull; ASCENT</span>
+        <h4 class="trait-title">Phóng Con Đường Dốc Nhất</h4>
+        <p class="trait-desc">Vẽ vectơ hướng tăng đồng thời <code>A</code> và <code>B</code> theo tỷ lệ độ dốc (<code>&Delta;x<sub>B</sub> / &Delta;x<sub>A</sub> = 2 : 1</code>) tiến lên Ô Xanh Dương <code>2</code>!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">BƯỚC 3 &bull; RE-AIM</span>
+        <h4 class="trait-title">Đo Lại &amp; Đổi Hướng Tại Ô 2</h4>
+        <p class="trait-desc">Chạy <code>4</code> góc mới tại Ô <code>2</code>; phát hiện độ dốc <code>B</code> đổi dấu, bẻ mũi tên hướng xuống&ndash;phải sang Ô Xanh Lá <code>3</code>!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">BƯỚC 4 &bull; LOCK OPTIMUM</span>
+        <h4 class="trait-title">Khoanh Đỉnh &amp; Chiếu (A*, B*)</h4>
+        <p class="trait-desc">Vùng hội tụ chứa đỉnh đồi (<em>top of the hill</em>); chiếu thẳng xuống trục ngang &amp; trục dọc để khóa thông số <code>(A*, B*)</code>!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: PURE CSS MATH CARDS, EXACT SLIDE 3 SVG, DATA TABLE & TOOL RECIPE (ARCHETYPE A) -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; TOÁN HỌC VECTƠ ĐỘ DỐC (GRADIENT), BƯỚC TIẾN DỐC NHẤT &amp; TÁI HIỆN SLIDE 3</span>
+    <h2 class="section-heading">Phương Trình Con Đường Dốc Nhất (Path of Steepest Ascent) &amp; Tái Hiện Chuỗi 3 Thí Nghiệm Slide 3</h2>
+    <div class="section-subheading">Cách Chuyển Hai Độ Dốc Main Effects Thành Tọa Độ Thực Tế Của Thí Nghiệm Tiếp Theo</div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 1: Vectơ Độ Dốc (Gradient Vector) &amp; Tỷ Lệ Bước Tiến Mã Hóa Trên Con Đường Dốc Nhất</div>
+      <div class="math-equation">
+        <span class="math-var">b</span><sub>A</sub> =
+        <div class="math-frac">
+          <span class="math-num">&Delta;Y<sub>A</sub></span>
+          <span class="math-den">2</span>
+        </div> = +1, &nbsp;
+        <span class="math-var">b</span><sub>B</sub> =
+        <div class="math-frac">
+          <span class="math-num">&Delta;Y<sub>B</sub></span>
+          <span class="math-den">2</span>
+        </div> = +2
+        <span style="margin:0 10px; color:var(--emerald-mint);">&rArr;</span>
+        <div class="math-frac">
+          <span class="math-num">&Delta;x<sub>B</sub></span>
+          <span class="math-den">&Delta;x<sub>A</sub></span>
+        </div> =
+        <div class="math-frac">
+          <span class="math-num">b<sub>B</sub></span>
+          <span class="math-den">b<sub>A</sub></span>
+        </div> =
+        <div class="math-frac">
+          <span class="math-num">+4</span>
+          <span class="math-den">+2</span>
+        </div> = <strong>2 : 1</strong>
+      </div>
+      <div class="desc">
+        <strong>Quy đổi trực tiếp ra đơn vị kỹ thuật thực tế tại xưởng (Natural Units):</strong><br>
+        &bull; Giả sử Ô <code>1</code> có tâm <code>(A<sub>0</sub> = 200&deg;C, B<sub>0</sub> = 40 psi)</code> và nửa khoảng thử (<code>1</code> đơn vị mã hóa) là <code>s<sub>A</sub> = 10&deg;C</code> và <code>s<sub>B</sub> = 5 psi</code>.<br>
+        &bull; Khi tiến dọc theo <strong>Con Đường Dốc Nhất</strong> một bước <code>&Delta;x<sub>A</sub> = +1</code> đơn vị mã hóa (<code>A = 200 + 1&times;10 = <strong>210&deg;C</strong></code>), thì biến chủ lực <code>B</code> phải tiến gấp đôi là <code>&Delta;x<sub>B</sub> = +2</code> đơn vị mã hóa (<code>B = 40 + 2&times;5 = <strong>50 psi</strong></code>)! Đây chính là đường đi vuông góc với các đường đồng mức <em>Topology Map of Yield</em>, giúp tăng <code>Y</code> nhanh nhất với ít bước thử nhất!
+      </div>
+    </div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 2: Quy Tắc Dấu Hướng Tìm Kiếm (Maximization Ascent VS Minimization Descent)</div>
+      <div class="math-equation">
+        Mục tiêu <strong>Tối Đa Hóa Y</strong> (Độ bền, Yield): <span class="math-var">&Delta;x</span><sub>i</sub> &prop; <strong>+b<sub>i</sub></strong> (Steepest Ascent)
+        <span style="margin:0 10px; color:var(--emerald-mint);">|</span>
+        Mục tiêu <strong>Tối Thiểu Hóa Y</strong> (Lỗi, Chi phí): <span class="math-var">&Delta;x</span><sub>i</sub> &prop; <strong>&minus;b<sub>i</sub></strong> (Steepest Descent)
+      </div>
+      <div class="desc">
+        <strong>Nguyên tắc bẻ lái tại các thí nghiệm tiếp theo (như Ô <code>2</code> trên Slide 3):</strong><br>
+        &bull; Chừng nào mặt phẳng cục bộ còn dốc đều (<code>b<sub>A</sub>, b<sub>B</sub></code> lớn), tiếp tục tịnh tiến ô vuông dọc mũi tên.<br>
+        &bull; Ngay khi một độ dốc <strong>đảo dấu</strong> (như <code>b<sub>B</sub></code> đổi từ <code>+</code> sang <code>&minus;</code> tại Ô <code>2</code>), mũi tên lập tức xoay hướng dẫn sang Ô <code>3</code>; khi cả hai độ dốc tiến về <code>0</code> và xuất hiện độ cong mạnh, bạn đã đứng ngay trên <strong>đỉnh đồi tối ưu <code>(A*, B*)</code></strong>!
+      </div>
+    </div>
+
+    <!-- CUSTOM INLINE SVG: EXACT RECREATION OF SEARCH PATTERNS SLIDE 3 -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Tái Hiện Chính Xác Slide 3 SSMI: Chuỗi 3 Thí Nghiệm Tuần Tự (1 &rarr; 2 &rarr; 3) Dọc Con Đường Dốc Nhất Lên Đỉnh Đồi Tối Ưu
+      </div>
+      <svg viewBox="0 0 980 480" width="100%" style="min-width:740px; display:block; margin:0 auto;" role="img" aria-label="Exact recreation of SSMI Search Patterns Slide 3 showing progressive stages on the left (Experiment 1 red square with arrow into Experiment 2 blue square, then Experiment 2 turning down-right) and the full 3-experiment sequential search path on the right (1 Red -> 2 Blue -> 3 Green walking up the Path of Steepest Ascent to the peak region and projecting down to optimal A* and B*)">
+        <defs>
+          <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#ef4444"/>
+          </marker>
+          <marker id="arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#38bdf8"/>
+          </marker>
+          <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#10b981"/>
+          </marker>
+          <marker id="arrGold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#fef08a"/>
+          </marker>
+        </defs>
+
+        <!-- LEFT TOP PANEL: STAGE 1 -> 2 (EXP 1 LAUNCHES STEEPEST ASCENT) -->
+        <rect x="14" y="14" width="386" height="216" rx="10" fill="#052e23" stroke="#6ee7b7" stroke-width="1.6"/>
+        <text x="207" y="36" fill="#fef08a" font-size="11.2" font-weight="900" text-anchor="middle">GIAI ĐOẠN 1 &rarr; 2: PHÓNG CON ĐƯỜNG DỐC NHẤT</text>
+
+        <!-- Mini Design Space Box 1 -->
+        <rect x="52" y="48" width="166" height="142" fill="#022c22" stroke="#ecfdf5" stroke-width="1.8"/>
+        <text x="34" y="122" fill="#fef08a" font-size="11" font-weight="900">B</text>
+        <text x="135" y="208" fill="#fef08a" font-size="11" font-weight="900" text-anchor="middle">A</text>
+        <!-- Red Square 1 -->
+        <rect x="86" y="122" width="42" height="42" fill="rgba(239,68,68,0.18)" stroke="#ef4444" stroke-width="2"/>
+        <circle cx="86" cy="164" r="3.5" fill="#022c22" stroke="#ef4444" stroke-width="1.8"/>
+        <circle cx="128" cy="164" r="3.5" fill="#022c22" stroke="#ef4444" stroke-width="1.8"/>
+        <circle cx="86" cy="122" r="3.5" fill="#022c22" stroke="#ef4444" stroke-width="1.8"/>
+        <circle cx="128" cy="122" r="3.5" fill="#022c22" stroke="#ef4444" stroke-width="1.8"/>
+        <!-- Blue Square 2 -->
+        <rect x="114" y="94" width="42" height="42" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="2"/>
+        <!-- Black/Gold Steepest Ascent Arrow -->
+        <line x1="86" y1="164" x2="176" y2="74" stroke="#fef08a" stroke-width="3" marker-end="url(#arrGold)"/>
+
+        <!-- Mini Possible Combinations Table -->
+        <rect x="232" y="54" width="154" height="136" rx="7" fill="#082f49" stroke="#38bdf8" stroke-width="1.2"/>
+        <text x="309" y="74" fill="#fef08a" font-size="9.6" font-weight="900" text-anchor="middle">Ô 1: Possible Comb.</text>
+        <text x="258" y="94" fill="#a7f3d0" font-size="9" font-weight="800">A</text>
+        <text x="298" y="94" fill="#a7f3d0" font-size="9" font-weight="800">B</text>
+        <text x="348" y="94" fill="#fef08a" font-size="9" font-weight="800">Y</text>
+        <line x1="244" y1="100" x2="374" y2="100" stroke="#38bdf8"/>
+        <text x="258" y="116" fill="#fff" font-size="9.5">&minus;</text><text x="298" y="116" fill="#fff" font-size="9.5">&minus;</text><text x="348" y="116" fill="#fef08a" font-size="9.5" font-weight="800">2</text>
+        <text x="258" y="133" fill="#fff" font-size="9.5">+</text><text x="298" y="133" fill="#fff" font-size="9.5">&minus;</text><text x="348" y="133" fill="#fef08a" font-size="9.5" font-weight="800">4</text>
+        <text x="258" y="150" fill="#fff" font-size="9.5">&minus;</text><text x="298" y="150" fill="#fff" font-size="9.5">+</text><text x="348" y="150" fill="#fef08a" font-size="9.5" font-weight="800">6</text>
+        <text x="258" y="167" fill="#fff" font-size="9.5">+</text><text x="298" y="167" fill="#fff" font-size="9.5">+</text><text x="348" y="167" fill="#6ee7b7" font-size="9.5" font-weight="900">8</text>
+        <text x="309" y="184" fill="#bae6fd" font-size="8.6" font-weight="800" text-anchor="middle">&Delta;A=+2 | &Delta;B=+4 (2&times;)</text>
+
+        <!-- LEFT BOTTOM PANEL: STAGE 2 -> 3 (RE-AIMING AT EXP 2) -->
+        <rect x="14" y="242" width="386" height="184" rx="10" fill="#052e23" stroke="#38bdf8" stroke-width="1.6"/>
+        <text x="207" y="264" fill="#bae6fd" font-size="11.2" font-weight="900" text-anchor="middle">GIAI ĐOẠN 2 &rarr; 3: ĐỔI HƯỚNG KHI B ĐẢO DẤU!</text>
+
+        <rect x="52" y="276" width="166" height="132" fill="#022c22" stroke="#ecfdf5" stroke-width="1.8"/>
+        <rect x="82" y="346" width="38" height="38" fill="rgba(239,68,68,0.16)" stroke="#ef4444" stroke-width="1.8"/>
+        <rect x="128" y="298" width="38" height="38" fill="rgba(56,189,248,0.20)" stroke="#38bdf8" stroke-width="2"/>
+        <line x1="82" y1="384" x2="178" y2="288" stroke="#ef4444" stroke-width="2.6" marker-end="url(#arrRed)"/>
+        <line x1="128" y1="298" x2="196" y2="366" stroke="#38bdf8" stroke-width="2.8" marker-end="url(#arrBlue)"/>
+
+        <rect x="232" y="280" width="154" height="124" rx="7" fill="#064e3b" stroke="#6ee7b7" stroke-width="1.2"/>
+        <text x="309" y="300" fill="#fef08a" font-size="9.6" font-weight="900" text-anchor="middle">TÍN HIỆU TẠI Ô 2</text>
+        <text x="242" y="321" fill="#d1fae5" font-size="8.8">&bull; Ô 1 bảo tăng A &amp; B</text>
+        <text x="242" y="339" fill="#d1fae5" font-size="8.8">&bull; Sang Ô 2 chạy 4 góc</text>
+        <text x="242" y="357" fill="#fca5a5" font-size="8.8">&bull; Mũi tên Xanh bẻ</text>
+        <text x="242" y="373" fill="#fca5a5" font-size="8.8">  xuống&ndash;phải (B vượt đỉnh!)</text>
+        <text x="242" y="393" fill="#6ee7b7" font-size="8.8" font-weight="800">&rArr; Đặt Ô 3 theo hướng mới!</text>
+
+        <!-- RIGHT MAIN PANEL: FULL SLIDE 3 SEQUENTIAL SEARCH PATH (1 -> 2 -> 3 + TOP OF THE HILL) -->
+        <rect x="416" y="14" width="550" height="412" rx="10" fill="#052e23" stroke="#fbbf24" stroke-width="2"/>
+        <text x="691" y="38" fill="#fef08a" font-size="12.6" font-weight="900" text-anchor="middle">TỔNG THỂ SLIDE 3: 3 THÍ NGHIỆM (1 &rarr; 2 &rarr; 3) LEO LÊN ĐỈNH ĐỒI (A*, B*)</text>
+
+        <!-- Main Design Space -->
+        <rect x="488" y="54" width="448" height="306" fill="#022c22" stroke="#ecfdf5" stroke-width="2.2"/>
+        <text x="444" y="212" fill="#fef08a" font-size="16" font-weight="900" text-anchor="middle">B</text>
+        <text x="712" y="408" fill="#fef08a" font-size="16" font-weight="900" text-anchor="middle">A</text>
+
+        <!-- Faint Contour Rings ("Top of the Hill" around Experiment 3 / Peak Region!) -->
+        <ellipse cx="838" cy="252" rx="84" ry="62" fill="none" stroke="rgba(110,231,183,0.22)" stroke-width="1.4" stroke-dasharray="5,3"/>
+        <ellipse cx="838" cy="252" rx="54" ry="40" fill="none" stroke="rgba(110,231,183,0.34)" stroke-width="1.4" stroke-dasharray="5,3"/>
+        <ellipse cx="838" cy="252" rx="26" ry="20" fill="rgba(254,240,138,0.12)" stroke="#fef08a" stroke-width="1.4" stroke-dasharray="4,2"/>
+        <text x="838" y="256" fill="#fef08a" font-size="9.5" font-weight="900" text-anchor="middle">ĐỈNH ĐỒI</text>
+
+        <!-- Dotted Guide Lines for Exp 1 (- and + on A and B) -->
+        <line x1="468" y1="226" x2="718" y2="226" stroke="#64748b" stroke-dasharray="2,3"/>
+        <line x1="468" y1="306" x2="718" y2="306" stroke="#64748b" stroke-dasharray="2,3"/>
+        <line x1="566" y1="226" x2="566" y2="378" stroke="#64748b" stroke-dasharray="2,3"/>
+        <line x1="652" y1="226" x2="652" y2="378" stroke="#64748b" stroke-dasharray="2,3"/>
+        <text x="454" y="231" fill="#ffffff" font-size="14" font-weight="900" text-anchor="middle">+</text>
+        <text x="454" y="311" fill="#ffffff" font-size="14" font-weight="900" text-anchor="middle">&minus;</text>
+        <text x="566" y="394" fill="#ffffff" font-size="14" font-weight="900" text-anchor="middle">&minus;</text>
+        <text x="652" y="394" fill="#ffffff" font-size="14" font-weight="900" text-anchor="middle">+</text>
+
+        <!-- EXPERIMENT 1: RED SQUARE -->
+        <rect x="566" y="226" width="86" height="80" fill="rgba(239,68,68,0.18)" stroke="#ef4444" stroke-width="2.6"/>
+        <circle cx="566" cy="306" r="5" fill="#022c22" stroke="#ef4444" stroke-width="2.4"/>
+        <circle cx="652" cy="306" r="5" fill="#022c22" stroke="#ef4444" stroke-width="2.4"/>
+        <circle cx="566" cy="226" r="5" fill="#022c22" stroke="#ef4444" stroke-width="2.4"/>
+        <circle cx="652" cy="226" r="5" fill="#022c22" stroke="#ef4444" stroke-width="2.4"/>
+        <text x="609" y="214" fill="#fca5a5" font-size="14" font-weight="900" text-anchor="middle">1</text>
+
+        <!-- EXPERIMENT 2: BLUE SQUARE -->
+        <rect x="690" y="132" width="76" height="72" fill="rgba(56,189,248,0.18)" stroke="#38bdf8" stroke-width="2.6"/>
+        <text x="728" y="119" fill="#38bdf8" font-size="14" font-weight="900" text-anchor="middle">2</text>
+
+        <!-- EXPERIMENT 3: GREEN SQUARE -->
+        <rect x="782" y="212" width="76" height="72" fill="rgba(16,185,129,0.20)" stroke="#10b981" stroke-width="2.8"/>
+        <text x="820" y="200" fill="#6ee7b7" font-size="14" font-weight="900" text-anchor="middle">3</text>
+
+        <!-- PATH 1: RED STEEPEST ASCENT ARROW THROUGH SQUARE 1 -> SQUARE 2 -->
+        <line x1="566" y1="306" x2="796" y2="98" stroke="#ef4444" stroke-width="3.4" marker-end="url(#arrRed)"/>
+        <text x="644" y="160" fill="#fca5a5" font-size="9.4" font-weight="900" transform="rotate(-41 644 160)">Path of Steepest Ascent</text>
+
+        <!-- PATH 2: GREEN ARROW FROM SQUARE 2 DOWN-RIGHT THROUGH SQUARE 3 -->
+        <line x1="678" y1="120" x2="872" y2="296" stroke="#10b981" stroke-width="3.4" marker-end="url(#arrGreen)"/>
+
+        <!-- OPTIMAL PROJECTION LINES (A*, B*) FROM PEAK REGION -->
+        <line x1="838" y1="252" x2="838" y2="360" stroke="#fef08a" stroke-width="1.8" stroke-dasharray="4,3"/>
+        <line x1="838" y1="252" x2="488" y2="252" stroke="#fef08a" stroke-width="1.8" stroke-dasharray="4,3"/>
+        <circle cx="838" cy="252" r="4.5" fill="#fef08a"/>
+        <text x="838" y="378" fill="#fef08a" font-size="11" font-weight="900" text-anchor="middle">A* (Tối ưu)</text>
+        <text x="480" y="256" fill="#fef08a" font-size="10.2" font-weight="900" text-anchor="end">B*</text>
+
+        <!-- BOTTOM MAXIM BAR -->
+        <rect x="14" y="436" width="952" height="32" rx="8" fill="#064e3b" stroke="#fef08a" stroke-width="1.5"/>
+        <text x="490" y="457" fill="#fef08a" font-size="11.2" font-weight="900" text-anchor="middle">Slide 3 &amp; VTT 03: &ldquo;We are walking our way up to the top of the hill along the Path of Steepest Ascent &mdash; far more efficient than OFAT!&rdquo;</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng Theo Dõi Hành Trình 3 Thí Nghiệm Tuần Tự Trên Con Đường Dốc Nhất (Slide 3)</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Thí Nghiệm<span class="th-vi">Sequential Experiment</span></th>
+            <th>Số Lần Chạy<span class="th-vi">Run Count</span></th>
+            <th>Tín Hiệu Độ Dốc Quan Sát<span class="th-vi">Observed Gradient Signal</span></th>
+            <th>Quyết Định Điều Hướng Tiếp Theo<span class="th-vi">Next Search Action</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Thí nghiệm 1 (Ô Đỏ <code>1</code>)</strong></td>
+            <td><code>4</code> góc (<code>1, 2, 3, 4</code>)</td>
+            <td><code>&Delta;Y<sub>A</sub> = +2</code>, <code>&Delta;Y<sub>B</sub> = +4</code> (cả hai dương, <code>B</code> gấp đôi <code>A</code>)</td>
+            <td>Xác nhận <code>A, B</code> đều quan trọng; phóng vectơ dốc nhất lên trên&ndash;phải sang Ô <code>2</code>!</td>
+          </tr>
+          <tr>
+            <td><strong>Thí nghiệm 2 (Ô Xanh Dương <code>2</code>)</strong></td>
+            <td><code>4</code> góc (<code>1, 2, 3, 4</code>)</td>
+            <td>Độ dốc <code>A</code> còn dương, độ dốc <code>B</code> đảo chiều sang âm</td>
+            <td>Phát hiện đã vượt đỉnh theo phương <code>B</code>; bẻ mũi tên xuống&ndash;phải sang Ô <code>3</code>!</td>
+          </tr>
+          <tr>
+            <td><strong>Thí nghiệm 3 (Ô Xanh Lá <code>3</code>)</strong></td>
+            <td><code>4</code> góc (<code>1, 2, 3, 4</code>)</td>
+            <td>Bao trọn vùng cực đại (<em>top of the hill</em>)</td>
+            <td>Chiếu tọa độ đỉnh đồi xuống hai trục để khóa cài đặt tối ưu <strong><code>(A*, B*)</code></strong>!</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Black Belt Tool Recipe: Tính Bước Tiến Con Đường Dốc Nhất Trên Excel &amp; Minitab</div>
+      <p><strong>1. Bảng tính Con Đường Dốc Nhất trên Excel:</strong> Nhập nửa khoảng thiết kế <code>s<sub>A</sub></code> (ô <code>$B$2</code>), <code>s<sub>B</sub></code> (ô <code>$B$3</code>) và hệ số hồi quy <code>b<sub>A</sub> = &Delta;Y<sub>A</sub>/2</code> (<code>$C$2</code>), <code>b<sub>B</sub> = &Delta;Y<sub>B</sub>/2</code> (<code>$C$3</code>). Chọn bước mã hóa cho biến chủ lực <code>&Delta;x<sub>B</sub> = 1</code>, suy ra <code>&Delta;x<sub>A</sub> = ($C$2/$C$3)*1</code>; tọa độ thực tế ở bước <code>k</code> là <code>=$A$2 + k*$D$2*$B$2</code> cho <code>A</code> và <code>=$A$3 + k*$D$3*$B$3</code> cho <code>B</code>!</p>
+      <p><strong>2. Vẽ bản đồ đồng mức &amp; tìm cực trị trên Minitab:</strong> Sau khi vào vùng đỉnh đồi (Ô <code>3</code>), bổ sung điểm tâm và điểm trục (Central Composite Design) trong <strong><code>Stat &gt; DOE &gt; Response Surface &gt; Analyze Response Surface Design</code></strong> rồi dùng <strong><code>Contour Plot</code></strong> và <strong><code>Response Optimizer</code></strong> để khóa chuẩn tọa độ <code>(A*, B*)</code>!</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY GEMBA &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Leo Đỉnh Năng Suất Ép Nhựa Từ 74% Lên 98.6% Chỉ Trong 12 Mẻ Thử &amp; Tiết Kiệm 380.000 USD/Năm</h2>
+    <div class="section-subheading">Tại sao chạy 3 hình vuông tuần tự dọc Con Đường Dốc Nhất đánh bại hoàn toàn 96 mẻ thử OFAT tốn hàng tháng trời?</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Một xưởng ép phun vỏ linh kiện điện tử bị cong vênh và thiếu liệu khiến tỷ lệ đạt chỉ <code>74%</code> (<code>COPQ = 380.000 USD/năm</code>). Kỹ sư trưởng đề xuất thử từng biến một (OFAT): giữ nguyên Áp suất giữ (<code>B</code>) rồi quét <code>12</code> mức Nhiệt độ khuôn (<code>A</code>), sau đó giữ <code>A</code> quét tiếp <code>8</code> mức <code>B</code> &mdash; tổng cộng <code>96</code> lần đổi khuôn mất <code>3</code> tuần dừng máy!</h4>
+      <p><strong>Thất Bại Của OFAT Khi Đỉnh Đồi Nằm Lệch Chéo:</strong> Vì độ bền và độ phẳng vỏ nhựa chịu tác động đồng thời của cả Nhiệt độ (<code>A</code>) lẫn Áp suất giữ (<code>B</code>), việc chạy OFAT chỉ đi theo đường ngang rồi đường dọc thường bị &ldquo;kẹt lưng chừng đồi&rdquo; ở <code>86%</code> mà không bao giờ leo lên được đỉnh <code>98.6%</code>!</p>
+      <p><strong>Đột Phá Bằng Chuỗi 3 Hình Vuông Slide 3 (Tổng <code>12</code> Lần Thử):</strong> Master Black Belt áp dụng đúng logic Slide 3 SSMI: <strong>Ô 1</strong> (<code>4</code> mẻ) lập tức chỉ ra cả <code>A</code> và <code>B</code> có độ dốc dương với <code>B</code> mạnh gấp đôi <code>A</code>, phóng mũi tên Con Đường Dốc Nhất nâng mạnh Áp suất và nâng vừa Nhiệt độ sang <strong>Ô 2</strong> (<code>4</code> mẻ). Tại Ô 2, độ dốc <code>B</code> đảo chiều do bắt đầu phát sinh ba via (flash), tự động bẻ hướng mũi tên sang <strong>Ô 3</strong> (<code>4</code> mẻ) khoanh trọn đỉnh đồi <strong><code>98.6%</code></strong> chỉ trong <strong><code>1</code> ca làm việc (<code>12</code> mẻ thử)</strong>, giải phóng hoàn toàn <strong><code>380.000 USD/năm</code> Hard Savings</strong>!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Thử Từng Biến Một (OFAT) Hoặc Quét Lưới Mù Quáng</span>
+        <ul style="margin:0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Chạy hàng chục đến hàng trăm mẻ thử rải khắp không gian mù, đốt sạch nguyên liệu và thời gian máy!</li>
+          <li>Dễ kẹt ở cực đại giả dọc theo một trục, bỏ lỡ đỉnh đồi thật nằm chéo giữa hai biến <code>A</code> và <code>B</code>.</li>
+          <li>Hoặc tệ hơn: chỉ chạy <code>1</code> ô vuông nhỏ rồi nhảy cóc mù quáng gấp <code>10</code> lần khoảng thử làm hỏng máy!</li>
+          <li>Không định lượng được tỷ số sức mạnh giữa các biến (<em>more bang for the buck</em>).</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Chuỗi Thí Nghiệm Tuần Tự Con Đường Dốc Nhất SSMI</span>
+        <ul style="margin:0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Chỉ <code>4</code> lần thử đầu tiên đã xếp hạng ngay tay đập chủ lực (<code>B</code> gấp <code>2&times;</code> <code>A</code>) và chỉ đúng hướng mũi tên!</li>
+          <li>Tịnh tiến tuần tự từng hình vuông (<code>1 &rarr; 2 &rarr; 3</code>) dọc theo <strong>Con Đường Dốc Nhất</strong> để leo thẳng lên đỉnh đồi!</li>
+          <li>Tự động phát hiện điểm uốn / đảo chiều độ dốc tại Ô <code>2</code> để bẻ lái chính xác về đỉnh <code>(A*, B*)</code>.</li>
+          <li>Đạt tốc độ hội tụ cực đại chỉ với <code>12</code> lần thử &mdash; biến quy trình tối ưu thành lợi thế tài chính P&amp;L!</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA-CERTIFIED QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG THỰC CHIẾN &amp; PHẢN XẠ 3D</span>
+    <h2 class="section-heading">Đấu Trường 8 Câu Hỏi Chuẩn MSA &amp; 5 Thẻ Flashcards 3D</h2>
+    <div class="section-subheading">Kiểm định năng lực tính Hiệu Ứng Chính, Con Đường Dốc Nhất &amp; Điều Hướng 3 Thí Nghiệm Tuần Tự</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Định Nghĩa Hiệu Ứng Chính (Main Effect) &amp; Quy Tắc Dấu Độ Dốc (VTT 03)</span>
+      <div class="quiz-question">Câu 1: Trong <strong>VTT 03</strong>, Dr. Mikel J. Harry định nghĩa <strong>Hiệu Ứng Chính (Main Effect)</strong> của biến đầu vào <code>A</code> như thế nào, và điều gì xảy ra nếu đường nối Hiệu Ứng Chính của <code>A</code> có <strong>độ dốc âm</strong>?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1303-1', 'Trap: A Main Effect is NOT the difference between just two single extreme corners without averaging, nor does a negative slope mean zero effect! Negative slope means increasing A DECREASES Y!', 'Bẫy hiểu sai độ dốc âm: Độ dốc âm KHÔNG phải là biến vô tác dụng! Độ dốc âm nghĩa là A tác động nghịch chiều mạnh lên Y (tăng A làm giảm Y)!')">A. Là hiệu số giữa giá trị lớn nhất và nhỏ nhất của mẫu; nếu độ dốc âm nghĩa là biến A không hề tác động lên Y</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1303-1', 'Trap: Inverted! A negative slope means as A increases from low (-) to high (+), the average response Y DECREASES (not increases)! Always respect the sign of the slope!', 'Bẫy đảo ngược dấu độ dốc: Khi độ dốc âm, đi từ A thấp (&minus;) sang A cao (+) sẽ làm giá trị trung bình của Y GIẢM xuống chứ không phải tăng lên!')">B. Là tỷ số giữa trung bình cao và trung bình thấp của Y; nếu độ dốc âm nghĩa là tăng biến A làm tăng nhanh Y</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt1303-1', 'Correct! Exact VTT 03 definition: The Main Effect of A is the change in average Y going from low A (-) to high A (+); a negative slope means increasing A causes average Y to DECREASE!', 'Chính xác! Đúng định nghĩa VTT 03: Hiệu ứng chính của A là mức chênh lệch trung bình Y khi đi từ A thấp (&minus;) lên A cao (+); nếu độ dốc âm thì tăng A sẽ làm giảm Y!')">C. Là mức thay đổi trung bình Y khi đi từ A thấp (&minus;) lên A cao (+); nếu độ dốc âm thì tăng A làm giảm Y</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1303-1', 'Trap: Vertical range within A- or A+ measures variation caused by OTHER factors (like B) and noise, NOT the Main Effect of A! Main Effect compares the two level MEANS!', 'Bẫy nhầm độ trải dọc với Hiệu ứng chính: Độ trải dọc tại một mức của A là dấu vết của biến B và nhiễu; Hiệu ứng chính của A phải là hiệu hai trung bình mức!')">D. Là khoảng trải dọc tại một mức cố định của A; nếu độ dốc âm nghĩa là dữ liệu đo lường đã bị đảo ngược đơn vị</button>
+      </div>
+      <div id="fb-qt1303-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Bản Chất &amp; Mục Đích Của &ldquo;Con Đường Dốc Nhất&rdquo; (Path of Steepest Ascent &mdash; Slide 3)</span>
+      <div class="quiz-question">Câu 2: Trên <strong>Slide 3 &amp; VTT 03</strong>, khái niệm <strong>&ldquo;Path of Steepest Ascent&rdquo; (Con Đường Dốc Nhất)</strong> đóng vai trò gì trong chuỗi thí nghiệm tối ưu hóa hiệu suất quy trình?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt1303-2', 'Correct! Exact Slide 3 & VTT 03 role: The Path of Steepest Ascent uses the relative slopes of A and B from Experiment 1 to point the fastest uphill direction for placing subsequent 4-corner squares up to the top of the hill!', 'Chính xác! Con Đường Dốc Nhất dùng độ dốc tương đối của A và B từ Thí nghiệm 1 để chỉ đúng hướng leo nhanh nhất lên đỉnh đồi, dẫn đường đặt các hình vuông thí nghiệm kế tiếp!')">A. Chỉ ra hướng dịch chuyển nhanh nhất lên đỉnh đồi dựa trên độ dốc A và B để đặt các hình vuông thí nghiệm kế tiếp</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1303-2', 'Trap: Steepest Ascent is NOT a fixed straight line that you follow forever without running new experiments! As Slide 3 shows, Experiment 2 re-evaluates the local slope and redirects toward Experiment 3!', 'Bẫy lao thẳng mù quáng: Con Đường Dốc Nhất không phải đường thẳng cố định chạy một mạch tới vô cực; tại Ô 2 phải đo lại độ dốc để bẻ hướng sang Ô 3!')">B. Là đường thẳng cố định cho phép tăng tốc hai biến lên mức tối đa của máy mà không cần chạy thêm thí nghiệm nào</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1303-2', 'Trap: Steepest Ascent moves BOTH variables simultaneously in proportion to their slopes (A and B together), the exact opposite of holding one variable frozen (OFAT)!', 'Bẫy nhầm với OFAT: Con Đường Dốc Nhất thay đổi ĐỒNG THỜI cả A và B theo đúng tỷ lệ độ dốc của chúng, hoàn toàn trái ngược với việc khóa cứng từng biến một!')">C. Là quy tắc bắt buộc phải giữ cố định biến B ở mức thấp trong khi chỉ điều chỉnh biến A cho tới khi hết biên máy</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1303-2', 'Trap: Steepest Ascent does NOT guarantee the optimum lies inside Experiment 1! In fact, its whole purpose is moving OUT of Experiment 1 toward the peak region!', 'Bẫy giam mình trong Ô 1: Nếu đỉnh đồi đã nằm sẵn trong Ô 1 thì không cần leo dốc; mục đích của Con Đường Dốc Nhất là dẫn ô thí nghiệm thoát ra ngoài tìm đỉnh thật!')">D. Là đường nối bốn góc nằm gọn bên trong hình vuông đầu tiên để chứng minh điểm tối ưu luôn nằm ở góc trên phải</button>
+      </div>
+      <div id="fb-qt1303-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Định Lượng &ldquo;Big Hitter&rdquo; &amp; Tỷ Lệ Tác Động Từ Dữ Liệu Ô 1 (Y = 2, 4, 6, 8 &mdash; Slide 3)</span>
+      <div class="quiz-question">Câu 3: Từ bảng kết quả <strong>Thí nghiệm 1 trên Slide 3</strong> (<code>(&minus;,&minus;)=2</code>, <code>(+,&minus;)=4</code>, <code>(&minus;,+)=6</code>, <code>(+,+)=8</code>), mức tác động (Main Effect) của <code>A</code> và <code>B</code> lần lượt là bao nhiêu, biến nào là <strong>&ldquo;big hitter&rdquo;</strong>, và hướng điều chỉnh để tối đa hóa độ bền mối hàn <code>Y</code> là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1303-3', 'Trap: Reversed A and B! A goes from mean 4 to 6 (+2 units), while B goes from mean 3 to 7 (+4 units)! Therefore B (not A) has 2x the impact!', 'Bẫy đảo ngược A và B: Biến A chỉ có hiệu ứng +2 (4 &rarr; 6), còn biến B mới là tay đập chủ lực với hiệu ứng +4 (3 &rarr; 7), mạnh gấp đôi A!')">A. Hiệu ứng A = +4 và B = +2; biến A là tay đập chủ lực mạnh gấp đôi B nên cần tăng mạnh A và giữ nguyên B</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1303-3', 'Trap: Never decrease A when its slope is POSITIVE (+2)! Both A (+2) and B (+4) have positive slopes, so maximizing Y requires INCREASING both A and B together!', 'Bẫy giảm biến có độ dốc dương: Vì cả A (+2) lẫn B (+4) đều có độ dốc dương, muốn tăng độ bền mối hàn Y phải TĂNG đồng thời cả A và B!')">B. Hiệu ứng A = +2 và B = +4; biến B là tay đập chủ lực nên cần tăng mạnh B đồng thời giảm A xuống dưới mức thấp</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1303-3', 'Trap: 6 units (8 - 2) is the TOTAL range across BOTH A and B changing simultaneously (+2 + 4 = +6)! Individual main effects are A = +2 and B = +4!', 'Bẫy gộp tổng cả hai biến: Khoảng 8 &minus; 2 = 6 là tổng tác động cộng gộp của cả A (+2) và B (+4); hiệu ứng riêng lẻ là &Delta;A = +2 và &Delta;B = +4!')">C. Hiệu ứng A = +3 và B = +6; cả hai biến bằng nhau về độ dốc nên chỉ cần di chuyển ngang sang phải theo trục A</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt1303-3', 'Correct! Exact VTT 03 math: A changes Y from 4 to 6 (+2 units) and B changes Y from 3 to 7 (+4 units — 2x impact!). B is the big hitter, and both positive slopes tell us to increase both A and B!', 'Chính xác! Đúng từng con số VTT 03: &Delta;Y_A = 6 &minus; 4 = +2 đơn vị, &Delta;Y_B = 7 &minus; 3 = +4 đơn vị (gấp đôi A!). B là tay đập chủ lực và phải tăng đồng thời cả A lẫn B!')">D. Hiệu ứng A = +2 và B = +4; biến B là tay đập chủ lực (gấp 2&times; A) và hướng tối ưu là tăng đồng thời cả A và B</button>
+      </div>
+      <div id="fb-qt1303-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính Tọa Độ Bước Tiến Thực Tế Dọc Theo Con Đường Dốc Nhất (Steepest Ascent Coordinates)</span>
+      <div class="quiz-question">Câu 4: Áp dụng đúng độ dốc <strong><code>&Delta;Y<sub>A</sub> = +2</code></strong> và <strong><code>&Delta;Y<sub>B</sub> = +4</code></strong> (tỷ lệ mã hóa <code>&Delta;x<sub>B</sub> / &Delta;x<sub>A</sub> = 2 : 1</code>) cho máy hàn có tâm Ô <code>1</code> tại <strong><code>A<sub>0</sub> = 200&deg;C</code></strong> (nửa khoảng thử <code>s<sub>A</sub> = 10&deg;C</code>) và <strong><code>B<sub>0</sub> = 40 psi</code></strong> (nửa khoảng thử <code>s<sub>B</sub> = 5 psi</code>). Nếu bước dọc theo <strong>Con Đường Dốc Nhất</strong> một khoảng <code>&Delta;x<sub>A</sub> = +1</code> đơn vị mã hóa (tăng <code>A</code> lên <code>210&deg;C</code>), thì áp lực <code>B</code> phải đặt ở mức nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1303-4', 'Trap: 45 psi only moved B by +1 coded unit (+5 psi), matching a 1:1 diagonal instead of the 2:1 steepest ascent slope! Since B has 2x the effect of A, B must move +2 coded units = +10 psi -> 50 psi!', 'Bẫy đi chéo 45 độ (1:1): Tăng 5 psi lên 45 psi mới chỉ là +1 đơn vị mã hóa; vì B có hiệu ứng gấp đôi A nên B phải tiến +2 đơn vị mã hóa = +10 psi lên đúng 50 psi!')">A. Đặt B = 45 psi (tăng thêm 5 psi tương ứng 1 đơn vị mã hóa để đi đúng đường chéo 45 độ)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt1303-4', 'Correct! Steepest Ascent ratio delta_xB / delta_xA = (+4)/(+2) = 2. For delta_xA = +1 (+10 C -> 210 C), delta_xB = +2 coded units = +2 x 5 psi = +10 psi, so B = 40 + 10 = 50 psi!', 'Chính xác! Tỷ lệ Con Đường Dốc Nhất &Delta;x_B / &Delta;x_A = 4 / 2 = 2. Khi A tiến +1 đơn vị mã hóa (+10&deg;C lên 210&deg;C), B tiến +2 đơn vị mã hóa (+2 &times; 5 = +10 psi) lên đúng 50 psi!')">B. Đặt B = 50 psi (tăng thêm 10 psi tương ứng 2 đơn vị mã hóa vì độ dốc của B gấp đôi A)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1303-4', 'Trap: 60 psi moved B by +4 coded units (+20 psi) — mistakenly multiplying by the raw effect +4 instead of the ratio +4/+2 = 2! Correct step is +2 coded units = +10 psi -> 50 psi!', 'Bẫy nhân nhầm với +4 thay vì tỷ số 4/2 = 2: Tăng +20 psi lên 60 psi là đi tới +4 đơn vị mã hóa; đúng tỷ lệ 2:1 chỉ tăng +2 đơn vị mã hóa = +10 psi lên 50 psi!')">C. Đặt B = 60 psi (tăng thêm 20 psi tương ứng 4 đơn vị mã hóa lấy thẳng theo độ lớn hiệu ứng B)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1303-4', 'Trap: 42.5 psi inverted the ratio (1:2 instead of 2:1, giving delta_xB = +0.5)! Remember B is the STRONGER variable (2x A), so B moves MORE coded units than A -> 50 psi!', 'Bẫy đảo ngược tỷ lệ thành 1:2: Biến B mạnh gấp đôi A nên B phải dịch chuyển số đơn vị mã hóa GẤP ĐÔI A (+2 x 5 = +10 psi lên 50 psi), không phải giảm một nửa!')">D. Đặt B = 42.5 psi (tăng thêm 2.5 psi tương ứng 0.5 đơn vị mã hóa theo tỷ lệ nghịch 1:2 với A)</button>
+      </div>
+      <div id="fb-qt1303-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Giải Mã Hiện Tượng Đổi Hướng Mũi Tên Tại Hình Vuông 2 Trên Slide 3 SSMI</span>
+      <div class="quiz-question">Câu 5: Quan sát kỹ <strong>Slide 3 SSMI</strong>: Mũi tên Đỏ từ <strong>Thí nghiệm <code>1</code></strong> hướng lên trên&ndash;phải tiến vào <strong>Thí nghiệm <code>2</code> (Ô Xanh Dương)</strong>, nhưng sau khi đo <code>4</code> góc tại Ô <code>2</code>, mũi tên mới (Xanh Lá) lại <strong>bẻ hướng đi xuống&ndash;phải</strong> sang <strong>Thí nghiệm <code>3</code></strong>! Dấu của hai Hiệu Ứng Chính <code>(&Delta;Y<sub>A</sub>, &Delta;Y<sub>B</sub>)</code> tại Ô <code>2</code> vừa biến đổi như thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt1303-5', 'Correct! Exact Slide 3 geometry: Moving RIGHT means delta_A is still POSITIVE (> 0), while turning DOWN means delta_B just flipped NEGATIVE (< 0) because Experiment 2 crossed over the ridge/peak in B!', 'Chính xác! Đi sang PHẢI chứng tỏ &Delta;Y_A vẫn DƯƠNG (&gt; 0, tăng A vẫn lợi), còn bẻ XUỐNG DƯỚI chứng tỏ &Delta;Y_B vừa đảo dấu sang ÂM (&lt; 0, đã vượt đỉnh theo phương B cần giảm nhẹ B lại)!')">A. Độ dốc của A vẫn dương (&Delta;Y_A &gt; 0), còn độ dốc của B vừa đảo sang âm (&Delta;Y_B &lt; 0) do vượt đỉnh theo phương B</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1303-5', 'Trap: If delta_A had flipped negative (< 0), the arrow would turn LEFT, NOT right! Turning down-right specifically means A is still positive (right) and B is now negative (down)!', 'Bẫy nhầm trục ngang và dọc: Nếu &Delta;Y_A đảo sang âm thì mũi tên phải quay sang TRÁI; việc mũi tên đi xuống&ndash;phải chứng tỏ A vẫn dương (phải) còn B mới là biến đảo sang âm (xuống)!')">B. Độ dốc của A vừa đảo sang âm (&Delta;Y_A &lt; 0), còn độ dốc của B vẫn tiếp tục dương (&Delta;Y_B &gt; 0) nên phải kéo sang phải</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1303-5', 'Trap: If BOTH delta_A and delta_B were negative, the arrow would point DOWN-LEFT back toward Experiment 1! Moving down-right proves A is positive and only B flipped negative!', 'Bẫy cả hai cùng âm: Nếu cả A và B cùng âm thì mũi tên phải quay ngược xuống&ndash;trái về lại Ô 1; đi xuống&ndash;phải nghĩa là tăng A vẫn tốt lên, chỉ cần hạ B xuống!')">C. Cả hai độ dốc của A và B đều đảo chiều sang âm cùng lúc nên mũi tên buộc phải quay vòng xuống dưới bên phải</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1303-5', 'Trap: If both main effects equaled zero, there would be NO directional arrow at all (you would already be flat on the peak)! The sharp down-right arrow proves clear non-zero gradients!', 'Bẫy độ dốc bằng không: Nếu cả hai độ dốc bằng 0 thì đã dừng hẳn trên đỉnh phẳng không còn mũi tên dẫn hướng; mũi tên xuống&ndash;phải chứng tỏ vẫn còn độ dốc rõ rệt!')">D. Cả hai độ dốc của A và B đều triệt tiêu về đúng bằng không nên kỹ sư chọn ngẫu nhiên góc dưới phải cho Ô 3</button>
+      </div>
+      <div id="fb-qt1303-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Thuyết Phục CFO &amp; Giám Đốc Kỹ Thuật Bỏ Quét Lưới 100 Mẫu Sang 3 Ô Tuần Tự (12 Mẫu)</span>
+      <div class="quiz-question">Câu 6: Phòng R&amp;D đề xuất quét toàn bộ lưới <code>10 &times; 10 = 100</code> tổ hợp nhiệt độ&ndash;áp suất (tốn <code>45.000 USD</code> vật liệu phá hủy) để chắc chắn tìm thấy điểm tối ưu. Bạn là Master Black Belt phản biện bằng kiến trúc <strong>Slide 3 SSMI (<code>3</code> hình vuông tuần tự = <code>12</code> lần thử)</strong>. Lập luận kinh tế &amp; kỹ thuật nào sắc bén nhất?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1303-6', 'Trap: A 100-run full grid DOES eventually map the surface, so calling it mathematically invalid is false! Its flaw is massive waste — burning 88% of budget mapping flat low-yield valleys instead of climbing the gradient!', 'Bẫy phản biện sai học thuật: Quét lưới 100 điểm vẫn vẽ ra được bề mặt, nhưng nó lãng phí 88% chi phí để đo những vùng đáy năng suất thấp thay vì đi thẳng lên đỉnh theo độ dốc!')">A. Quét lưới 100 tổ hợp bị sai hoàn toàn về mặt toán học thống kê nên không bao giờ tìm ra được vùng đỉnh đồi tối ưu</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1303-6', 'Trap: NEVER skip Experiment 2 and Experiment 3! One 4-run square only tells you the local slope, NOT where the hilltop sits — you need the sequential 1 -> 2 -> 3 walk (12 runs)!', 'Bẫy cắt xén quá đà: Chỉ chạy 4 mẫu ở Ô 1 mới biết hướng dốc ban đầu chứ chưa chạm đỉnh đồi; chuẩn Slide 3 là chạy tuần tự 3 ô (12 mẫu) để leo tới đỉnh và xác nhận cực trị!')">B. Chỉ cần chạy duy nhất một ô vuông 4 mẫu rồi dùng công thức tuyến tính ngoại suy ra đỉnh đồi mà không cần Ô 2 hay Ô 3</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt1303-6', 'Correct! Sequential Search Patterns (3 x 4 = 12 runs) invest data ONLY along the uphill Path of Steepest Ascent, slashing experimental cost and cycle time by ~88% while homing directly onto the peak region (A*, B*)!', 'Chính xác! Chuỗi 3 ô tuần tự (12 mẫu) chỉ đầu tư chi phí dọc theo Con Đường Dốc Nhất hướng thẳng lên đỉnh đồi, cắt giảm tới 88% ngân sách phá hủy mẫu và thời gian dừng máy so với quét mù 100 điểm!')">C. Chuỗi 3 ô tuần tự (12 mẫu) chỉ đo dọc Con Đường Dốc Nhất hướng thẳng lên đỉnh, cắt giảm 88% chi phí so với quét mù 100 điểm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1303-6', 'Trap: Reversing back to One-Factor-At-a-Time (OFAT) ignores factor interactions and gets trapped on diagonal ridges! Sequential 2x2 squares outperform BOTH brute-force grids AND OFAT!', 'Bẫy quay về OFAT: Thử từng biến một vừa kém hiệu quả vừa kẹt ở sườn chéo khi có tương tác; mẫu tìm kiếm 4 góc tuần tự vượt trội cả quét lưới lẫn OFAT!')">D. Chuyển sang thử từng biến một (OFAT) với 50 mẫu thử vì cách này giúp kỹ sư vận hành dễ ghi chép bằng tay hơn</button>
+      </div>
+      <div id="fb-qt1303-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Ngăn Chặn Tai Nạn &ldquo;Ngoại Suy Nhảy Cóc Mù Quáng&rdquo; Sau Thí Nghiệm 1</span>
+      <div class="quiz-question">Câu 7: Sau khi chạy xong <strong>Thí nghiệm 1</strong> (<code>&Delta;Y<sub>A</sub> = +2</code>, <code>&Delta;Y<sub>B</sub> = +4</code>), một kỹ sư phấn khích đề xuất: <em>&ldquo;Vì tăng A và B làm mối hàn bền hơn, hãy vặn thẳng nhiệt độ A tăng gấp <code>10</code> lần và áp suất B tăng kịch kim tối đa máy ngay ngày mai để đạt độ bền 50 lbs!&rdquo;</em> Là Master Black Belt, bạn chặn quyết định này vì rủi ro vật lý và thống kê nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1303-7', 'Trap: The linear plane from Experiment 1 is ONLY a local first-order approximation inside the small box — it does NOT stay linear out to machine limits! Pushing 10x overshoots the hill and burns parts!', 'Bẫy tin vào tuyến tính vô hạn: Mô hình từ Ô 1 chỉ đúng cục bộ quanh Ô 1; vặn kịch kim gấp 10 lần chắc chắn lao qua bên kia đỉnh đồi làm cháy mối hàn hoặc vỡ khuôn!')">A. Mô hình tuyến tính từ Ô 1 đúng tới tận giới hạn máy nên chỉ cần xin thêm chữ ký bảo trì trước khi vặn kịch kim</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1303-7', 'Trap: You should NOT freeze A and B forever inside Experiment 1! You SHOULD move uphill along Steepest Ascent, just in disciplined sequential steps (Exp 2, then Exp 3) verifying curvature at each step!', 'Bẫy quá nhát không dám bước khỏi Ô 1: Không được đứng yên trong Ô 1 mà phải tiến từng bước có kiểm soát dọc Con Đường Dốc Nhất sang Ô 2 và Ô 3 để kiểm chứng độ cong!')">B. Tuyệt đối không được phép bước ra khỏi biên của Ô 1 nên phải chấp nhận dừng vĩnh viễn ở độ bền tối đa 8 lbs</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1303-7', 'Trap: Switching from maximizing Y to ignoring B completely discards the verified +4 big hitter! The error is jumping 10x blindly without sequential confirmation runs!', 'Bẫy bỏ luôn biến B: Biến B đã được chứng minh là tay đập chủ lực (+4); lỗi ở đây là nhảy cóc mù quáng gấp 10 lần không có bước xác nhận tuần tự, chứ không phải sai hướng!')">C. Phải bỏ hoàn toàn việc tăng áp suất B mà chỉ tăng nhiệt độ A từ từ vì áp suất cao dễ gây nhiễu hệ thống đo</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt1303-7', 'Correct! First-order slopes from Exp 1 are strictly LOCAL; jumping 10x blindly risks overshooting the peak into the collapse zone (burnt joints / damaged tooling)! Always advance in controlled sequential steps along Steepest Ascent!', 'Chính xác! Độ dốc Ô 1 chỉ có giá trị CỤC BỘ; nhảy cóc gấp 10 lần chắc chắn vượt qua đỉnh đồi rơi sang sườn dốc hỏng sản phẩm/cháy máy &mdash; bắt buộc tiến từng bước kiểm chứng tuần tự sang Ô 2 và Ô 3!')">D. Độ dốc Ô 1 chỉ đúng cục bộ; nhảy cóc 10&times; sẽ lao vượt đỉnh đồi gây cháy hỏng sản phẩm nên phải tiến bước tuần tự Ô 2 &rarr; Ô 3</button>
+      </div>
+      <div id="fb-qt1303-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Đảo Chiều Con Đường Dốc Nhất Khi Mục Tiêu CTQ Là Tối Thiểu Hóa Lỗi / Chi Phí (Steepest Descent)</span>
+      <div class="quiz-question">Câu 8: Thay vì tối đa hóa độ bền mối hàn, lần này CTQ của bạn là <strong>Tỷ lệ phế phẩm <code>Y</code> (%) &mdash; CÀNG THẤP CÀNG TỐT</strong>! Chạy Ô <code>1</code> thu được <code>&Delta;Y<sub>A</sub> = +2%</code> (tăng <code>A</code> làm tăng lỗi) và <code>&Delta;Y<sub>B</sub> = &minus;4%</code> (tăng <code>B</code> làm giảm lỗi). Mũi tên tối ưu <strong>Con Đường Xuống Dốc Nhất (Steepest Descent)</strong> đặt Ô <code>2</code> phải chỉ về hướng nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1303-8', 'Trap: Increasing A raises defects (+2%) and decreasing B raises defects (+4%) — moving UP-RIGHT-inverted (A+, B-) marches straight UPHILL into MAXIMUM defects!', 'Bẫy đi ngược lên đỉnh phế phẩm: Tăng A (+2% lỗi) và giảm B (+4% lỗi) sẽ kéo tỷ lệ phế phẩm vọt lên cực đại thay vì giảm về đáy thung lũng!')">A. Tăng A và giảm B (tỷ lệ 1:2) để đi theo cùng dấu độ dốc của biến A và ngược dấu của biến B</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt1303-8', 'Correct! To MINIMIZE defects Y, move OPPOSITE to positive slopes (DECREASE A since +2% raises defects) and ALONG negative slopes (INCREASE B since -4% cuts defects), stepping 2x faster in B than A (up-left)!', 'Chính xác! Để TỐI THIỂU HÓA lỗi Y (Steepest Descent), phải đi NGƯỢC độ dốc dương (GIẢM A vì tăng A thêm +2% lỗi) và đi THEO độ dốc âm (TĂNG B vì tăng B giảm &minus;4% lỗi), với bước B gấp đôi A!')">B. Giảm A và tăng B (bước mã hóa của B gấp 2&times; A, hướng lên&ndash;trái) để lao nhanh nhất xuống đáy thung lũng lỗi</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1303-8', 'Trap: Increasing BOTH A and B fights itself (+2% from A partially cancels -4% from B)! Always move A downward (-2%) AND B upward (-4%) so both factors reduce defects together!', 'Bẫy triệt tiêu lẫn nhau: Tăng cả A (+2% lỗi) lẫn B (&minus;4% lỗi) làm A phá ngược thành quả của B; phải GIẢM A và TĂNG B để cả hai cùng kéo phế phẩm xuống!')">C. Tăng đồng thời cả A và B (hướng lên&ndash;phải) giống hệt hình Slide 3 vì cả hai biến đều có độ lớn hiệu ứng lớn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1303-8', 'Trap: Decreasing B when delta_B = -4% INCREASES defects by +4%! To lower defects, move B UP (high) and A DOWN (low)!', 'Bẫy kéo giảm B làm lỗi tăng vọt: Vì tăng B giúp giảm &minus;4% lỗi, nếu giảm cả A lẫn B thì phần giảm B sẽ đẩy tỷ lệ phế phẩm tăng ngược trở lại!')">D. Giảm đồng thời cả A và B (hướng xuống&ndash;trái) để hạ thấp cả hai thông số máy về mức an toàn tối thiểu</button>
+      </div>
+      <div id="fb-qt1303-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Chân Lý Cốt Lõi Của Logic Tối Ưu Hóa (Slide 3)</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem chuẩn định nghĩa Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Định nghĩa chuẩn của <strong>Main Effect (Hiệu Ứng Chính)</strong> theo Dr. Mikel J. Harry trong <strong>VTT 03</strong> là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Mức thay đổi của giá trị <strong>trung bình <code>Y</code></strong> khi dịch chuyển một biến đầu vào từ mức Thấp (<code>&minus;</code>) lên mức Cao (<code>+</code>) &mdash; ví dụ <code>&Delta;A = +2</code>, <code>&Delta;B = +4</code>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Cụm từ <strong>&ldquo;More bang for the buck &mdash; Big Hitter&rdquo;</strong> trong VTT 03 chỉ biến nào và vì sao?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Chỉ biến <strong><code>B</code></strong> vì <code>&Delta;Y<sub>B</sub> = +4</code> mang lại <strong>tác động gấp đôi (<code>2&times;</code>)</strong> so với <code>&Delta;Y<sub>A</sub> = +2</code> trên cùng khoảng mã hóa!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q"><strong>Path of Steepest Ascent (Con Đường Dốc Nhất)</strong> hoạt động theo tỷ lệ bước mã hóa nào?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Tỷ lệ bước mã hóa bằng đúng tỷ lệ hiệu ứng chính: <code>&Delta;x<sub>B</sub> / &Delta;x<sub>A</sub> = &Delta;Y<sub>B</sub> / &Delta;Y<sub>A</sub> = 4 / 2 = <strong>2 : 1</strong></code> &mdash; leo lên đỉnh đồi nhanh nhất!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Trên <strong>Slide 3</strong>, việc mũi tên tại <strong>Ô Xanh Dương <code>2</code></strong> bẻ hướng xuống&ndash;phải sang <strong>Ô <code>3</code></strong> báo hiệu điều gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Độ dốc <code>A</code> vẫn dương (tiếp tục tăng <code>A</code>), nhưng <code>B</code> vừa <strong>đảo dấu sang âm</strong> (đã vượt qua sườn đỉnh theo phương <code>B</code>) &rArr; tiến gần sát <em>top of the hill</em>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Lợi thế lớn nhất của <strong>Chuỗi 3 Hình Vuông Tuần Tự (<code>12</code> lần thử)</strong> so với <strong>OFAT</strong> là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Vừa xác nhận biến chủ lực vừa hành quân thẳng lên đỉnh đồi tối ưu <code>(A*, B*)</code> với chi phí, thời gian và phế phẩm thử nghiệm ít hơn gấp nhiều lần so với thử từng biến một!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước triển khai Con Đường Dốc Nhất trên dây chuyền sản xuất để chạm đỉnh hiệu suất trong 12 mẻ thử</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1: Quy Đổi Ngay Hai Độ Dốc Ô 1 Thành Tỷ Lệ Bước Tiến Mã Hóa (<code>&Delta;x<sub>B</sub> / &Delta;x<sub>A</sub></code>):</strong> Không đoán hướng bằng trực giác; tính chính xác <code>b<sub>A</sub> = &Delta;Y<sub>A</sub>/2</code>, <code>b<sub>B</sub> = &Delta;Y<sub>B</sub>/2</code> và kiểm tra chiều mục tiêu (Tối đa hóa &rarr; Ascent; Tối thiểu hóa lỗi &rarr; Descent)!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2: Thiết Kế Bước Tiến Tuần Tự Có Kiểm Soát (Ô 1 &rarr; Ô 2 &rarr; Ô 3) Thay Vì Nhảy Cóc Kịch Kim:</strong> Mỗi lần tịnh tiến <code>1&ndash;2</code> đơn vị mã hóa dọc Con Đường Dốc Nhất, chạy lại <code>4</code> góc để đo lại la bàn độ dốc và phát hiện sớm điểm đảo dấu của biến chủ lực!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3: Khóa Thông Số Tối Ưu <code>(A*, B*)</code> Kèm Cửa Sổ Dung Sai Vận Hành &amp; Chạy Thử Xác Nhận:</strong> Khi đã bao trọn đỉnh đồi ở Ô <code>3</code>, chiếu tọa độ tối ưu <code>(A*, B*)</code>, chạy tối thiểu <code>5&ndash;10</code> mẫu xác nhận (Confirmation Run) rồi cập nhật thẳng vào SOP chuẩn của xưởng!</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

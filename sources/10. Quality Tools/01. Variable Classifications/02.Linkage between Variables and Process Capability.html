@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 02: Liên Kết Giữa Các Biến Số Và Năng Lực Quy Trình — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 960px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .math-card {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 20px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.25);
+  }
+  .math-card .title {
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--emerald-mint);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .math-equation {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-family: 'Cambria Math', Georgia, serif;
+    font-size: 1.18rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 8px 0 14px;
+    line-height: 1.4;
+  }
+  .math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    padding: 0 8px;
+  }
+  .math-num {
+    border-bottom: 2px solid var(--emerald-mint);
+    padding-bottom: 4px;
+    color: #ffffff;
+    font-size: 1.02rem;
+  }
+  .math-den {
+    padding-top: 4px;
+    color: var(--emerald-mint);
+    font-size: 1.02rem;
+  }
+  .math-var { font-style: italic; color: #ffffff; }
+  .math-card .desc {
+    font-size: 0.92rem;
+    color: #d1fae5;
+    margin-top: 10px;
+    line-height: 1.6;
+    border-top: 1px dashed rgba(110,231,183,0.3);
+    padding-top: 10px;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+  .math-card .desc strong { color: #ffffff; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.93rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 14px 16px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.78rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 18px 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.08rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.92rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) { background: #f1f5f9; border-color: var(--emerald); color: var(--wood-dark); }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard { height: 225px; perspective: 1000px; cursor: pointer; }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.06rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.92rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Quality Tools &bull; Variable Classifications &bull; Lesson 02</div>
+    <h1 class="hero-title">BÀI 02: LIÊN KẾT GIỮA CÁC BIẾN SỐ VÀ NĂNG LỰC QUY TRÌNH</h1>
+    <div class="hero-title-en">Linkage between Variables and Process Capability</div>
+    <p class="hero-desc">Giải mã toàn bộ Slide 2 giáo trình SSMI của Dr. Mikel J. Harry: mở rộng <strong>Y = f(X<sub>1</sub>, X<sub>2</sub>, &hellip;, X<sub>n</sub>)</strong> vào cửa sổ đặc tả <strong>LSL (Min) &ndash; Target (T) &ndash; USL (Max)</strong> qua hình ảnh kinh điển <strong>Chiếc xe (Năng lực quy trình) &amp; Cửa nhà xe (Dung sai thiết kế)</strong>; phân rã 4 lớp biến độc lập (<strong>Signal, Noise, Constants, Background</strong>) và cô đọng thành bộ đôi tác chiến <strong>Vital Few Noise Factors (thu hẹp độ trải rộng)</strong> + <strong>Vital Few Signal Factors (định tâm vào Target)</strong> để tối đa hóa Yield!</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 • TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Đòn Bẩy Signal &ndash; Noise Trên Năng Lực Quy Trình</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Hình Ảnh Cửa Nhà Xe &amp; Chiếc Xe (Car vs. Garage Door):</strong> Trong đặc tả hiệu suất của biến phụ thuộc <code>Y</code>, chiều rộng cửa sổ dung sai <strong><code>USL &minus; LSL</code> (Max &minus; Min)</strong> chính là <strong>chiều rộng cửa nhà xe</strong>, còn <strong>Năng lực Quy trình (Process Capability)</strong> là <strong>chiều rộng chiếc xe</strong>. Khi chiếc xe chỉ rộng bằng một nửa cửa nhà xe (chuẩn 6&sigma;), ta có khoảng trống an toàn ở hai bên để lái xe vào mà không quệt hỏng cửa (<code>LSL/USL</code>).</li>
+        <li><strong>Phân Loại 4 Nhóm Biến Độc Lập Trong Y = f(X<sub>1</sub>, X<sub>2</sub>, &hellip;, X<sub>n</sub>):</strong>
+          (1) <strong>Biến Tín Hiệu / Định Tâm (Signal / Centering Variables)</strong> kiểm soát <em>giá trị trung bình (Average)</em> &mdash; dịch xe sang trái/phải;
+          (2) <strong>Biến Nhiễu (Noise Variables)</strong> kiểm soát <em>độ trải rộng (Spread)</em> &mdash; làm chiếc xe to ra hoặc hẹp lại;
+          (3) <strong>Hằng Số (Constants)</strong> được cố định có chủ đích (ví dụ cố định Nhà cung cấp XYZ);
+          (4) <strong>Biến Nền (Background Variables)</strong> không có núm vặn kiểm soát, dao động tự do trong nền (rất giống biến nhiễu).</li>
+        <li><strong>Công Thức Giải Quyết Vấn Đề Tối Thượng Của Dr. Mikel J. Harry:</strong> Dù về cơ bản có 3 nhóm (Signal, Noise, Constants), Dr. Harry thu gọn thực chiến xuống đúng <strong>2 đòn bẩy sinh tử</strong>: <strong>Vital Few Noise Factors</strong> (thu hẹp độ trải rộng <code>&sigma;</code> xuống mức nhỏ nhất) và <strong>Vital Few Signal Factors</strong> (đưa dải trải rộng hẹp đó về đúng tâm mục tiêu <code>Target T</code>).</li>
+        <li><strong>Đòn Bẩy Dòng Tiền P&amp;L (Trình Tự Tối Ưu Hóa):</strong> Nếu chiếc xe đang rộng hơn cửa nhà xe (<code>C<sub>p</sub> &lt; 1,0</code>), việc xoay núm Signal định tâm bao nhiêu cũng vẫn cạ xước hai bên tạo phế phẩm! Black Belt bắt buộc triệt tiêu <strong>Biến Nhiễu (Spread)</strong> trước rồi mới chốt tâm bằng <strong>Biến Tín Hiệu (Average)</strong> để giảm xác suất lỗi về tiệm cận 0 và giải phóng tối đa EBITDA!</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight)</div>
+      <p class="pro-tip-desc">Tại hiện trường Gemba, 80% hành vi &ldquo;can nhiễu phá quy trình&rdquo; (<em>Tampering</em>) xảy ra khi công nhân cứ thấy sản phẩm lệch giới hạn liền vặn liên tục <strong>núm Signal (dịch trung bình)</strong> trong khi nguyên nhân thực sự là <strong>Biến Nhiễu (Noise) đang làm xe rộng hơn cửa nhà xe</strong>! Hãy luôn so sánh hai chỉ số song sinh: <code>C<sub>p</sub></code> (đo độ hẹp của xe so với cửa gara &mdash; phản ánh <strong>Noise</strong>) và <code>C<sub>pk</sub></code> (đo cả độ hẹp lẫn vị trí đỗ &mdash; phản ánh <strong>Noise + Signal</strong>). Nếu <code>C<sub>p</sub> &ge; 2,0</code> mà <code>C<sub>pk</sub> &lt; 1,33</code>, chỉ cần chỉnh <strong>Signal</strong> là thắng ngay với chi phí gần bằng 0; còn nếu <code>C<sub>p</sub> &lt; 1,33</code>, bắt buộc mở dự án săn <strong>Vital Few Noise Factors</strong>!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">Ba Cấp Độ Kiểm Soát Năng Lực Quy Trình Theo Học Thuyết Biến Số SSMI</h3>
+    <div class="grid-3">
+      <div class="trait-card">
+        <span class="trait-badge">CẤP ĐỘ 1 &bull; NOISE (SPREAD)</span>
+        <h4 class="trait-title">Thu Hẹp Chiếc Xe (Giảm &sigma;)</h4>
+        <p class="trait-desc">Săn tìm nhóm nhỏ <em>Vital Few Noise Factors</em> để bóp nhỏ độ trải rộng <code>6&sigma;</code> chỉ còn một nửa cửa sổ dung sai <code>USL &minus; LSL</code> (đạt <code>C<sub>p</sub> = 2,0</code>).</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">CẤP ĐỘ 2 &bull; SIGNAL (AVERAGE)</span>
+        <h4 class="trait-title">Đỗ Xe Đúng Tâm Target (T)</h4>
+        <p class="trait-desc">Dùng <em>Vital Few Signal Factors</em> dịch chuyển giá trị trung bình <code>&mu;</code> trùng khít với tâm danh nghĩa <code>T</code> để <code>C<sub>pk</sub></code> đạt đỉnh bằng <code>C<sub>p</sub></code>.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">CẤP ĐỘ 3 &bull; CONSTANTS &amp; ROBUST</span>
+        <h4 class="trait-title">Khóa Hằng Số &amp; Kháng Biến Nền</h4>
+        <p class="trait-desc">Khóa chặt các hằng số (như Nhà cung cấp XYZ) để không bị đổi ngầm, đồng thời thiết kế quy trình bền vững ít nhạy cảm với biến nền ngoài tầm kiểm soát.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: PURE CSS MATH CARDS, INLINE SVG (SLIDE 2 EXACT), 4-TYPE TABLE & TOOL RECIPE -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; MÔ HÌNH SLIDE 2 SSMI, PHƯƠNG TRÌNH C<sub>p</sub> / C<sub>pk</sub> &amp; BẢNG 4 LOẠI BIẾN ĐỘC LẬP</span>
+    <h2 class="section-heading">Định Lượng Liên Kết Giữa Signal / Noise Với Cửa Sổ Đặc Tả LSL &ndash; T &ndash; USL</h2>
+    <div class="section-subheading">Tái Hiện Chính Xác Slide 2 &ldquo;Types of Variables&rdquo; Của Dr. Mikel J. Harry &amp; Toán Học Cửa Nhà Xe &ndash; Chiếc Xe</div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 1: Mở Rộng Hàm Đa Biến &amp; Liên Kết Chỉ Số Tiềm Năng C<sub>p</sub> (Kiểm Soát Bởi Noise)</div>
+      <div class="math-equation">
+        <span class="math-var">Y</span> = <span class="math-var">f</span>(<span class="math-var">X<sub>1</sub></span>, <span class="math-var">X<sub>2</sub></span>, &hellip;, <span class="math-var">X<sub>n</sub></span>)
+        <span style="margin:0 12px; color:var(--emerald-mint);">|</span>
+        <span class="math-var">C<sub>p</sub></span> =
+        <div class="math-frac">
+          <span class="math-num">USL &minus; LSL</span>
+          <span class="math-den">6&sigma;</span>
+        </div> =
+        <div class="math-frac">
+          <span class="math-num">Chiều rộng Cửa Nhà Xe (Max &minus; Min)</span>
+          <span class="math-den">Chiều rộng Chiếc Xe (Spread)</span>
+        </div>
+      </div>
+      <div class="desc">
+        <strong>Ý nghĩa chuẩn Slide 2 SSMI:</strong><br>
+        &bull; Khi chiều rộng chiếc xe (<code>6&sigma;</code>) bằng đúng <strong>một nửa chiều rộng cửa nhà xe</strong> (<code>USL &minus; LSL</code>) như trên Slide 2, ta có <code>C<sub>p</sub> = <strong>2,00</strong></code> (chính là chuẩn năng lực tiềm năng Six Sigma <code>&plusmn;6&sigma;</code>!).<br>
+        &bull; Chỉ có <strong>Biến Nhiễu (Noise Factors)</strong> mới quyết định mẫu số <code>6&sigma;</code>; nếu <code>C<sub>p</sub> &lt; 1,0</code> (xe rộng hơn cửa), mọi nỗ lực định tâm bằng Signal đều vô phương cứu chữa!
+      </div>
+    </div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 2: Năng Lực Thực Tế C<sub>pk</sub> (Hợp Lực Giữa Signal Định Tâm &amp; Noise Thu Hẹp)</div>
+      <div class="math-equation">
+        <span class="math-var">C<sub>pk</sub></span> = min
+        <span style="font-size:1.5rem;">[</span>
+        <div class="math-frac">
+          <span class="math-num">USL &minus; &mu;</span>
+          <span class="math-den">3&sigma;</span>
+        </div> ,
+        <div class="math-frac">
+          <span class="math-num">&mu; &minus; LSL</span>
+          <span class="math-den">3&sigma;</span>
+        </div>
+        <span style="font-size:1.5rem;">]</span>
+        <span style="margin:0 10px; color:var(--emerald-mint);">&rArr;</span>
+        <span style="font-size:1.02rem;">Tối đa khi &mu; = T (Signal) &amp; &sigma; &rarr; min (Noise)</span>
+      </div>
+      <div class="desc">
+        <strong>Giải phẫu toán học hai bộ công tắc:</strong><br>
+        &bull; <strong>Tử số (<code>USL &minus; &mu;</code> và <code>&mu; &minus; LSL</code>):</strong> Được điều khiển bởi <strong>Signal Factors (Biến định tâm)</strong> đưa trung bình <code>&mu;</code> về đúng <code>Target T</code> để hai khoảng trống an toàn hai bên xe bằng nhau.<br>
+        &bull; <strong>Mẫu số (<code>3&sigma;</code>):</strong> Được điều khiển bởi <strong>Noise Factors (Biến nhiễu)</strong> làm thu nhỏ độ trải rộng. Khi hoàn tất cả hai bước, xác suất lỗi <code>p(d)</code> chạm đáy và Yield đạt cực đại!
+      </div>
+    </div>
+
+    <!-- CUSTOM INLINE SVG: EXACT RECREATION OF SSMI SLIDE 2 -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Tái Hiện Chính Xác Slide 2 SSMI: Types of Variables &mdash; Signal (Average) vs. Noise (Spread) &amp; Cửa Nhà Xe
+      </div>
+      <svg viewBox="0 0 980 450" width="100%" style="min-width:740px; display:block; margin:0 auto;" role="img" aria-label="Exact recreation of SSMI Slide 2 Types of Variables: horizontal Y axis with LSL Min, Target T, USL Max; blue process capability box shifting left and right via Signal factors controlling Average; narrow versus wide green spread bars controlled by Noise factors; equation Y = f(X) expanding to Y = f(X1, X2, ..., Xn); plus Constants and Background variables panel">
+        <defs>
+          <marker id="arrRed2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171"/>
+          </marker>
+          <marker id="arrMint2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#6ee7b7"/>
+          </marker>
+          <marker id="arrGold2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#fef08a"/>
+          </marker>
+        </defs>
+
+        <!-- LEFT MAIN PANEL: EXACT SLIDE 2 VISUAL -->
+        <rect x="14" y="14" width="650" height="422" rx="10" fill="#022c22" stroke="#10b981" stroke-width="1.8"/>
+        <text x="339" y="38" fill="#fef08a" font-size="11.5" font-weight="900" text-anchor="middle">1. MÔ HÌNH SLIDE 2 SSMI: CỬA SỔ ĐẶC TẢ Y &amp; CHIẾC XE NĂNG LỰC QUY TRÌNH</text>
+
+        <!-- Wide vs Narrow Green Spread Bars (NOISE CONTROL) -->
+        <rect x="206" y="56" width="266" height="24" rx="5" fill="#10b981" fill-opacity="0.38" stroke="#6ee7b7" stroke-width="1.5"/>
+        <text x="339" y="72" fill="#ecfdf5" font-size="9.2" font-weight="800" text-anchor="middle">Độ trải rộng LỚN (Wide Spread &mdash; Nhiều Biến Nhiễu Noise)</text>
+
+        <rect x="284" y="90" width="110" height="24" rx="5" fill="#10b981" stroke="#fef08a" stroke-width="1.8"/>
+        <text x="339" y="106" fill="#022c22" font-size="9.4" font-weight="900" text-anchor="middle">Hẹp (Narrow)</text>
+
+        <!-- Labels Min / Max (Garage Door Walls) -->
+        <text x="114" y="114" fill="#fca5a5" font-size="13" font-weight="900" text-anchor="middle">Min</text>
+        <text x="564" y="114" fill="#fca5a5" font-size="13" font-weight="900" text-anchor="middle">Max</text>
+
+        <!-- Horizontal Y Axis -->
+        <line x1="48" y1="176" x2="624" y2="176" stroke="#38bdf8" stroke-width="3.2"/>
+        <text x="640" y="181" fill="#7dd3fc" font-size="16" font-weight="900" font-style="italic">Y</text>
+
+        <!-- Vertical Bars: LSL, T, USL -->
+        <line x1="114" y1="126" x2="114" y2="204" stroke="#f87171" stroke-width="3"/>
+        <text x="114" y="224" fill="#fca5a5" font-size="12" font-weight="900" text-anchor="middle">LSL</text>
+
+        <line x1="564" y1="126" x2="564" y2="204" stroke="#f87171" stroke-width="3"/>
+        <text x="564" y="224" fill="#fca5a5" font-size="12" font-weight="900" text-anchor="middle">USL</text>
+
+        <!-- Blue Process Capability Box (Width = Half of Spec = Car Width) -->
+        <rect x="226" y="152" width="226" height="48" rx="8" fill="#3b82f6" fill-opacity="0.58" stroke="#93c5fd" stroke-width="2.2"/>
+        <text x="339" y="172" fill="#ffffff" font-size="9.6" font-weight="900" text-anchor="middle">Process Capability (Chiếc xe)</text>
+        <text x="339" y="188" fill="#dbeafe" font-size="8.6" font-weight="700" text-anchor="middle">&approx; 1/2 chiều rộng Cửa Nhà Xe (USL &minus; LSL)</text>
+
+        <!-- Target vertical line T -->
+        <line x1="339" y1="114" x2="339" y2="206" stroke="#fef08a" stroke-width="2.6" stroke-dasharray="4,2"/>
+        <text x="339" y="224" fill="#fef08a" font-size="13" font-weight="900" text-anchor="middle">T (Target)</text>
+
+        <!-- Red Left & Right Shift Arrows (SIGNAL CONTROL) -->
+        <line x1="220" y1="164" x2="152" y2="164" stroke="#f87171" stroke-width="2.6" marker-end="url(#arrRed2)"/>
+        <line x1="458" y1="164" x2="526" y2="164" stroke="#f87171" stroke-width="2.6" marker-end="url(#arrRed2)"/>
+        <text x="174" y="152" fill="#fca5a5" font-size="8.5" font-weight="800" text-anchor="middle">Dịch trái</text>
+        <text x="504" y="152" fill="#fca5a5" font-size="8.5" font-weight="800" text-anchor="middle">Dịch phải</text>
+
+        <!-- Equation Expansion -->
+        <rect x="44" y="242" width="590" height="44" rx="8" fill="#082f49" stroke="#38bdf8" stroke-width="1.4"/>
+        <text x="339" y="270" fill="#ffffff" font-size="17" font-weight="900" text-anchor="middle" font-family="Georgia, serif" font-style="italic">Y = f(X)  &rArr;  Y = f(X₁, X₂, &hellip;, Xₙ)</text>
+
+        <!-- Signal vs Noise Callout Boxes -->
+        <line x1="264" y1="322" x2="356" y2="288" stroke="#60a5fa" stroke-width="2.2" marker-end="url(#arrGold2)"/>
+        <line x1="438" y1="322" x2="404" y2="288" stroke="#34d399" stroke-width="2.2" marker-end="url(#arrMint2)"/>
+
+        <rect x="34" y="324" width="286" height="72" rx="8" fill="#1e3a8a" stroke="#60a5fa" stroke-width="2"/>
+        <text x="177" y="346" fill="#fef08a" font-size="11.2" font-weight="900" text-anchor="middle">SIGNAL FACTORS (Vital Few)</text>
+        <text x="177" y="365" fill="#e0f2fe" font-size="9.5" font-weight="700" text-anchor="middle">Kiểm soát TRUNG BÌNH (AVERAGE)</text>
+        <text x="177" y="382" fill="#93c5fd" font-size="8.8" text-anchor="middle">Đưa chiếc xe về đúng tâm Target T!</text>
+
+        <rect x="358" y="324" width="286" height="72" rx="8" fill="#065f46" stroke="#34d399" stroke-width="2"/>
+        <text x="501" y="346" fill="#fef08a" font-size="11.2" font-weight="900" text-anchor="middle">NOISE FACTORS (Vital Few)</text>
+        <text x="501" y="365" fill="#ecfdf5" font-size="9.5" font-weight="700" text-anchor="middle">Kiểm soát ĐỘ TRẢI RỘNG (SPREAD)</text>
+        <text x="501" y="382" fill="#a7f3d0" font-size="8.8" text-anchor="middle">Thu hẹp chiều rộng chiếc xe (giảm &sigma;)!</text>
+
+        <text x="339" y="422" fill="#a7f3d0" font-size="9.4" font-style="italic" font-weight="700" text-anchor="middle">&ldquo;Signal factors &amp; noise factors are used to solve problems.&rdquo; &mdash; Dr. Mikel J. Harry (Slide 2)</text>
+
+        <!-- RIGHT PANEL: FULL 4-VARIABLE TAXONOMY & OPTIMIZATION SEQUENCE -->
+        <rect x="680" y="14" width="286" height="422" rx="10" fill="#082f49" stroke="#6ee7b7" stroke-width="1.6"/>
+        <text x="823" y="38" fill="#6ee7b7" font-size="10.8" font-weight="900" text-anchor="middle">2. 4 NHÓM BIẾN X &amp; TRÌNH TỰ MBB</text>
+
+        <rect x="696" y="54" width="254" height="68" rx="7" fill="#1e3a8a" stroke="#60a5fa" stroke-width="1.3"/>
+        <text x="823" y="73" fill="#fef08a" font-size="9.8" font-weight="900" text-anchor="middle">1. Signal / Centering Variables</text>
+        <text x="823" y="90" fill="#e0f2fe" font-size="8.8" text-anchor="middle">Có núm vặn &bull; Dịch trung bình &mu; &rarr; T</text>
+        <text x="823" y="106" fill="#93c5fd" font-size="8.5" text-anchor="middle">Dùng ở Bước 2 sau khi đã thu hẹp Spread!</text>
+
+        <rect x="696" y="132" width="254" height="68" rx="7" fill="#065f46" stroke="#34d399" stroke-width="1.3"/>
+        <text x="823" y="151" fill="#fef08a" font-size="9.8" font-weight="900" text-anchor="middle">2. Noise Variables (Biến Nhiễu)</text>
+        <text x="823" y="168" fill="#ecfdf5" font-size="8.8" text-anchor="middle">Quyết định độ trải rộng 6&sigma; (Spread)</text>
+        <text x="823" y="184" fill="#a7f3d0" font-size="8.5" text-anchor="middle">Dùng ở Bước 1 để thu hẹp chiếc xe!</text>
+
+        <rect x="696" y="210" width="254" height="68" rx="7" fill="#064e3b" stroke="#6ee7b7" stroke-width="1.3"/>
+        <text x="823" y="229" fill="#fef08a" font-size="9.8" font-weight="900" text-anchor="middle">3. Constants (Hằng Số Cố Định)</text>
+        <text x="823" y="246" fill="#ecfdf5" font-size="8.8" text-anchor="middle">Giữ cố định, ảnh hưởng không đổi lên Y</text>
+        <text x="823" y="262" fill="#a7f3d0" font-size="8.5" text-anchor="middle">VD: Khóa duy nhất Nhà cung cấp XYZ</text>
+
+        <rect x="696" y="288" width="254" height="68" rx="7" fill="#451a03" stroke="#fbbf24" stroke-width="1.3"/>
+        <text x="823" y="307" fill="#fde047" font-size="9.8" font-weight="900" text-anchor="middle">4. Background Variables (Biến Nền)</text>
+        <text x="823" y="324" fill="#fef3c7" font-size="8.8" text-anchor="middle">Không có núm vặn, dao động tự do!</text>
+        <text x="823" y="340" fill="#fde68a" font-size="8.5" text-anchor="middle">Rất giống Noise &rArr; Cần thiết kế bền vững</text>
+
+        <rect x="696" y="368" width="254" height="54" rx="7" fill="#022c22" stroke="#fef08a" stroke-width="1.6"/>
+        <text x="823" y="388" fill="#fef08a" font-size="9.4" font-weight="900" text-anchor="middle">ĐÍCH ĐẾN SIX SIGMA TỐI THƯỢNG</text>
+        <text x="823" y="407" fill="#6ee7b7" font-size="9.2" font-weight="800" text-anchor="middle">Narrowest Spread + Centered on Target!</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng Ma Trận Phân Loại 4 Nhóm Biến Độc Lập Trong Học Thuyết Dr. Mikel J. Harry</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Nhóm Biến Độc Lập<span class="th-vi">Independent Variable Type</span></th>
+            <th>Tác Động Lên Năng Lực<span class="th-vi">Capability Role</span></th>
+            <th>Khả Năng Điều Khiển<span class="th-vi">Control Knob Status</span></th>
+            <th>Ví Dụ Thực Chiến<span class="th-vi">SSMI / Industrial Example</span></th>
+            <th>Chiến Lược Master Black Belt<span class="th-vi">DMAIC Execution Action</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. Biến Tín Hiệu / Định Tâm</strong><br><em>Signal / Centering Variables</em></td>
+            <td>Kiểm soát <strong>Trung bình (&mu;)</strong> &mdash; dịch xe trái/phải trong gara.</td>
+            <td>Có núm vặn rõ ràng, chỉnh dễ và rẻ.</td>
+            <td>Offset dao CNC, áp suất phun định chuẩn, mốc nhiệt cài đặt, định mức phê duyệt.</td>
+            <td>Dùng để khóa trung bình <code>&mu; = Target T</code> ngay sau khi độ trải rộng đã thu hẹp!</td>
+          </tr>
+          <tr>
+            <td><strong>2. Biến Nhiễu</strong><br><em>Noise Variables</em></td>
+            <td>Kiểm soát <strong>Độ trải rộng (&sigma;)</strong> &mdash; làm chiếc xe to ra hay hẹp đi.</td>
+            <td>Khó hoặc tốn kém hơn để kiểm soát trực tiếp.</td>
+            <td>Độ rơ trục máy, dao động độ ẩm nguyên liệu, chênh lệch tay nghề ca ngày/đêm.</td>
+            <td>Săn <em>Vital Few Noise Factors</em> để cắt giảm <code>&sigma;</code> (tăng <code>C<sub>p</sub></code> lên &ge; 2,0)!</td>
+          </tr>
+          <tr>
+            <td><strong>3. Hằng Số</strong><br><em>Constants</em></td>
+            <td>Tác động cố định không đổi lên <code>Y</code> chừng nào còn giữ nguyên.</td>
+            <td>Được khóa cố định theo chính sách chuẩn hóa.</td>
+            <td><strong>Nhà cung cấp XYZ</strong> (Slide 2 transcript), mã hợp kim chuẩn, mẫu khuôn đơn nhất.</td>
+            <td>Khóa trong Control Plan &amp; SOP; cấm Phòng Mua hàng tự ý thay đổi ngầm không thẩm định!</td>
+          </tr>
+          <tr>
+            <td><strong>4. Biến Nền</strong><br><em>Background Variables</em></td>
+            <td>Dao động tự do, tương tự Biến Nhiễu làm phình rộng <code>&sigma;</code>.</td>
+            <td><strong>Không có núm vặn</strong> (no knobs / no controls).</td>
+            <td>Thời tiết bên ngoài, biến động độ ẩm mùa mưa, dao động điện áp lưới công nghiệp.</td>
+            <td>Dùng <em>Robust Design / DOE</em> tìm điểm cài đặt X sao cho Y miễn nhiễm với biến nền!</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Black Belt Tool Recipe: Chẩn Đoán Signal vs. Noise Bằng C<sub>p</sub> &amp; C<sub>pk</sub> Trên Excel / Minitab</div>
+      <p><strong>1. Tính nhanh năng lực Cửa Nhà Xe &ndash; Chiếc Xe trên Excel:</strong> Với dữ liệu đo <code>Y</code> ở cột <code>A2:A101</code>, nhập <code>LSL</code> vào <code>D1</code> và <code>USL</code> vào <code>D2</code>. Tính Trung bình <code>=AVERAGE(A2:A101)</code>, Độ lệch chuẩn <code>=STDEV.S(A2:A101)</code>, tiềm năng chống Nhiễu <code>C<sub>p</sub> = (D2-D1)/(6*STDEV.S(A2:A101))</code> và thực tế <code>C<sub>pk</sub> = MIN((D2-AVERAGE(A2:A101))/(3*STDEV.S(A2:A101)), (AVERAGE(A2:A101)-D1)/(3*STDEV.S(A2:A101)))</code>.</p>
+      <p><strong>2. Chẩn đoán ngay bước đi đầu tiên trong Minitab:</strong> Chạy <code>Stat &gt; Quality Tools &gt; Capability Analysis &gt; Normal</code>. Nếu <strong><code>C<sub>p</sub></code> cao (&ge; 1,67) nhưng <code>C<sub>pk</sub></code> thấp (&lt; 1,00)</strong> &rArr; xe đã hẹp nhưng đỗ lệch, chỉ cần chỉnh <strong>Signal Factor</strong> đưa <code>&mu;</code> về <code>T</code>! Nếu <strong><code>C<sub>p</sub></code> thấp (&lt; 1,00)</strong> &rArr; xe to hơn cửa gara, bắt buộc chạy <code>Stat &gt; DOE</code> hoặc <code>Multi-Vari Chart</code> truy tìm <strong>Vital Few Noise Factors</strong> trước!</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY GEMBA &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Thu Hẹp &ldquo;Chiếc Xe&rdquo; Ép Nhựa Y Tế Trước Khi Định Tâm: Tiết Kiệm 290.000 USD/Năm</h2>
+    <div class="section-subheading">Tại sao 4 tháng liên tục xoay núm Signal định tâm không giảm nổi 1% phế phẩm khi Noise Spread vẫn lớn hơn cửa sổ dung sai?</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Nhà máy ống tiêm y tế chính xác &mdash; C<sub>p</sub> = 0,72 và bẫy chỉnh máy liên tục</h4>
+      <p><strong>Khủng hoảng &ldquo;Xe to hơn cửa gara&rdquo;:</strong> Đường kính ngoài xilanh nhựa có đặc tả <code>LSL = 14,90 mm</code>, <code>Target = 15,00 mm</code>, <code>USL = 15,10 mm</code> (cửa nhà xe rộng <code>0,20 mm</code>). Tuy nhiên, độ lệch chuẩn đo được là <code>&sigma; = 0,046 mm</code> khiến chiều rộng chiếc xe <code>6&sigma; = 0,276 mm</code> (<code>C<sub>p</sub> = 0,72</code> &mdash; rộng hơn cửa gara 38%!). Suốt 4 tháng, mỗi khi QC báo sản phẩm vượt USL, kỹ thuật viên liền vặn núm <strong>Signal (áp suất giữ)</strong> kéo trung bình sang trái &mdash; lập tức lô tiếp theo lại tràn sang dưới LSL! Tỷ lệ phế phẩm đứng cứng ở <strong>3,2%</strong>, đốt <strong>318.000 USD/năm</strong>.</p>
+      <p><strong>Trình tự 2 bước chuẩn Dr. Harry &amp; Hard Savings:</strong> Master Black Belt cấm tuyệt đối hành vi chỉnh tay Signal và mở săn <strong>Vital Few Noise Factors</strong> cùng kiểm tra các <strong>Constants</strong>. Kết quả bóc trần: (1) Phòng Mua hàng đã bí mật trộn thêm 30% hạt nhựa của nhà cung cấp thứ 2 thay vì giữ hằng số Nhà cung cấp XYZ; (2) Độ ẩm hạt nhựa trước khi sấy (Biến nền thời tiết mùa mưa lọt qua phễu hở) dao động dữ dội. Sau khi khóa lại hằng số duy nhất Nhà cung cấp XYZ và lắp bộ sấy kín tách ẩm, độ lệch chuẩn <code>&sigma;</code> rơi xuống <strong><code>0,017 mm</code></strong> (<code>6&sigma; = 0,102 mm</code> &approx; đúng 1/2 cửa nhà xe, <strong><code>C<sub>p</sub> = 1,96</code></strong>!). Cuối cùng, chỉ cần 1 bước chỉnh <strong>Signal</strong> đưa trung bình về <code>15,00 mm</code> đẩy <strong><code>C<sub>pk</sub> = 1,91</code></strong>, giảm phế phẩm từ 3,2% xuống <strong>0,02%</strong> và mang về <strong>290.000 USD/năm Hard Savings</strong> kiểm toán bởi CFO!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Loay Hoay Xoay Núm Signal Khi Xe Còn Quá Rộng</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Chỉnh liên tục biến định tâm (Signal) theo từng mẫu lỗi rời rạc trong khi độ trải rộng 6&sigma; còn lớn hơn dung sai (C<sub>p</sub> &lt; 1).</li>
+          <li>Phớt lờ việc Phòng Mua hàng hoặc bảo trì tự ý thay đổi các Hằng số (như đổi Nhà cung cấp XYZ) để tiết kiệm giá mua lẻ.</li>
+          <li>Đổ lỗi cho Biến nền (nhiệt độ môi trường, thời tiết) là &ldquo;bất khả kháng&rdquo; thay vì thiết kế quy trình bền vững miễn nhiễm với nó.</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Trình Tự Giải Quyết Vấn Đề Chuẩn SSMI (Slide 2)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Bước 1: Săn tìm Vital Few Noise Factors để thu hẹp độ trải rộng 6&sigma; xuống còn ~1/2 cửa sổ dung sai (C<sub>p</sub> &ge; 2,0).</li>
+          <li>Bước 2: Dùng Vital Few Signal Factors định tâm chính xác dải phân phối hẹp đó vào Target T (C<sub>pk</sub> &rarr; C<sub>p</sub>).</li>
+          <li>Bước 3: Khóa chặt các Hằng số (Constants) trong Control Plan và chống nhiễu cho các Biến nền không có núm điều khiển.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định phân loại 4 biến độc lập Slide 2, toán học C<sub>p</sub>/C<sub>pk</sub> Cửa Nhà Xe &ndash; Chiếc Xe và xử lý khủng hoảng đổi ngầm hằng số tại Gemba</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Bản Chất Signal Factors vs. Noise Factors Trên Slide 2 SSMI</span>
+      <div class="quiz-question">Câu 1: Trong bài giảng về mối liên kết giữa các biến số và năng lực quy trình (Slide 2 SSMI), Dr. Mikel J. Harry thu gọn các biến độc lập thành hai đòn bẩy cốt lõi nhất để giải quyết vấn đề &mdash; đó là cặp biến nào và mỗi biến kiểm soát tham số nào của năng lực quy trình?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0102-1', 'Trap: Reversing Signal and Noise! Signal (centering) variables control the AVERAGE (mean location), while Noise variables control the SPREAD (variation width).', 'Bẫy đảo ngược vai trò của Signal và Noise: Chính Biến Tín Hiệu (Signal) mới kiểm soát trung bình (Average), còn Biến Nhiễu (Noise) mới kiểm soát độ trải rộng (Spread)!')">A. Biến Tín Hiệu (Signal) kiểm soát độ trải rộng (Spread) của quy trình, còn Biến Nhiễu (Noise) kiểm soát vị trí trung bình (Average) so với Target</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0102-1', 'Correct! Dr. Harry explicitly narrows problem solving down to Vital Few Signal Factors (controlling the AVERAGE / centering on Target) and Vital Few Noise Factors (controlling the SPREAD / car width)!', 'Chính xác! Dr. Harry thu gọn giải quyết vấn đề vào đúng hai đòn bẩy: Vital Few Signal Factors kiểm soát giá trị trung bình (định tâm vào Target) và Vital Few Noise Factors kiểm soát độ trải rộng (Spread)!')">B. Biến Tín Hiệu (Signal) kiểm soát giá trị trung bình (Average) để định tâm vào Target, còn Biến Nhiễu (Noise) kiểm soát độ trải rộng (Spread) quy trình</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0102-1', 'Trap: Constants and Background variables are NOT the two primary problem-solving levers! Dr. Harry states we solve problems ultimately via Vital Few Signal and Noise factors.', 'Bẫy nhầm sang Hằng số và Biến nền: Dr. Harry nêu rõ hai đòn bẩy cuối cùng để đạt hiệu suất tối đa (spread hẹp nhất, đúng tâm Target) là Vital Few Signal và Noise factors!')">C. Biến Hằng Số (Constants) kiểm soát giới hạn đặc tả trên dưới USL/LSL, còn Biến Nền (Background) kiểm soát trực tiếp giá trị mục tiêu thiết kế Target</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0102-1', 'Trap: Signal and Noise factors NEVER alter customer spec limits (USL/LSL)! Spec limits are the Voice of the Customer (garage door), whereas Signal and Noise govern the process (car).', 'Bẫy nhầm lẫn giữa tiếng nói khách hàng (VOC) và quy trình (VOP): Biến Signal và Noise điều khiển chiếc xe quy trình, hoàn toàn không tự thay đổi chiều rộng cửa nhà xe USL/LSL!')">D. Biến Tín Hiệu (Signal) mở rộng giới hạn đặc tả USL của khách hàng, còn Biến Nhiễu (Noise) dịch chuyển giới hạn đặc tả dưới LSL để giảm phế phẩm</button>
+      </div>
+      <div id="fb-qt0102-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Phân Biệt Hằng Số (Constants) &amp; Biến Nền (Background Variables)</span>
+      <div class="quiz-question">Câu 2: Theo định nghĩa trực tiếp của Dr. Mikel J. Harry trong bài giảng, sự khác biệt bản chất giữa <strong>Hằng Số (Constants)</strong> và <strong>Biến Nền (Background Variables)</strong> nằm ở điểm nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0102-2', 'Trap: Confusing Constants with dependent outputs! Both Constants and Background Variables are types of INDEPENDENT variables X, not dependent variables Y.', 'Bẫy nhầm sang biến phụ thuộc Y: Cả Hằng số (Constants) lẫn Biến nền (Background Variables) đều thuộc tập hợp biến độc lập X trong phương trình Y = f(X1..Xn)!')">A. Hằng Số luôn là biến phụ thuộc Y nằm ở cuối dây chuyền sản xuất, còn Biến Nền là các biến độc lập X đã được lắp sẵn núm điều khiển tự động hóa</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0102-2', 'Trap: Reversing their controllability! Constants are intentionally held fixed (like using Supplier XYZ), whereas Background Variables have NO knobs and fluctuate freely.', 'Bẫy đảo ngược khả năng kiểm soát: Hằng số là biến được giữ cố định có chủ đích (như dùng Nhà cung cấp XYZ), còn Biến nền mới là biến không có núm vặn và dao động tự do!')">B. Hằng Số là các biến không có núm vặn luôn dao động tự do ngoài tầm kiểm soát, còn Biến Nền là các yếu tố cố định như việc chỉ mua từ Nhà cung cấp XYZ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0102-2', 'Trap: Assuming Background Variables have zero effect on Y is dangerous! Dr. Harry notes they are very akin to noise variables because their free fluctuation widens process spread.', 'Bẫy coi nhẹ Biến nền: Dr. Harry nhấn mạnh Biến nền rất giống với Biến nhiễu vì chúng dao động tự do trong nền và âm thầm thổi phồng độ trải rộng của quy trình!')">C. Hằng Số luôn làm phình rộng độ trải rộng Spread của quy trình, còn Biến Nền hoàn toàn không tạo ra bất kỳ tác động hay biến thiên nào lên kết quả Y</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0102-2', 'Correct! Constants are held fixed with a constant effect on Y (e.g., Supplier XYZ), while Background Variables have no controls or knobs and fluctuate freely in the background, akin to noise variables!', 'Chính xác! Hằng số là biến được giữ không đổi tạo ảnh hưởng cố định lên Y (như dùng Nhà cung cấp XYZ), còn Biến nền không có núm điều khiển, tự do dao động rất giống Biến nhiễu!')">D. Hằng Số được giữ cố định tạo tác động không đổi lên Y (như Nhà cung cấp XYZ), còn Biến Nền không có núm điều khiển và tự do dao động tương tự Biến Nhiễu</button>
+      </div>
+      <div id="fb-qt0102-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Bài Toán Cửa Nhà Xe &ndash; Chiếc Xe: Chẩn Đoán C<sub>p</sub> vs. C<sub>pk</sub></span>
+      <div class="quiz-question">Câu 3: Một chi tiết gia công có đặc tả thiết kế <code>LSL = 9,40 mm</code>, <code>Target = 10,00 mm</code> và <code>USL = 10,60 mm</code> (cửa nhà xe rộng <code>1,20 mm</code>). Đo đạc thực tế cho thấy quy trình đạt độ lệch chuẩn ngắn hạn <code>&sigma; = 0,10 mm</code> (chiều rộng chiếc xe <code>6&sigma; = 0,60 mm</code> = đúng 1/2 cửa nhà xe), nhưng giá trị trung bình đang lệch tại <strong><code>&mu; = 10,20 mm</code></strong>. Chỉ số <code>(C<sub>p</sub>, C<sub>pk</sub>)</code> hiện tại bằng bao nhiêu và bước hành động hiệu quả nhất là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0102-3', 'Correct! Cp = (10.60 - 9.40) / (6 * 0.10) = 1.20 / 0.60 = 2.00 (car is already half the garage width!). Cpk = min[(10.60-10.20)/0.30, (10.20-9.40)/0.30] = min[1.33, 2.67] = 1.33. Simply adjust a Signal factor to shift mean -0.20 mm back to 10.00 mm!', 'Chính xác! Cp = 1,20 / 0,60 = 2,00 (xe đã hẹp chuẩn 1/2 cửa gara!). Cpk = min[(10,60-10,20)/0,30; (10,20-9,40)/0,30] = 1,33. Chỉ cần chỉnh Biến Tín Hiệu (Signal) lùi trung bình 0,20 mm về 10,00 mm là đạt Cpk = 2,00!')">A. Quy trình đạt Cp = 2,00 và Cpk = 1,33; chiếc xe đã rất hẹp nên chỉ cần dùng Biến Tín Hiệu (Signal) dịch trung bình giảm 0,20 mm về đúng Target</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0102-3', 'Trap: Using the FAR side (mu - LSL)/3sigma = 0.80/0.30 = 2.67 as Cpk! Cpk ALWAYS takes the MINIMUM of the two sides (the side closest to scraping the garage wall: 1.33).', 'Bẫy lấy phía xa giới hạn làm Cpk: Cpk bắt buộc lấy giá trị NHỎ NHẤT trong hai phía (phía gần sát tường USL nhất = 0,40 / 0,30 = 1,33), không phải phía xa LSL = 2,67!')">B. Quy trình đạt Cp = 2,00 và Cpk = 2,67; chiếc xe đã vượt xa chuẩn Six Sigma ở cả hai phía nên không cần điều chỉnh thêm bất kỳ biến Signal hay Noise nào</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0102-3', 'Trap: Dividing full spec (1.20) by 3sigma (0.30) instead of 6sigma (0.60) doubles Cp falsely to 4.00, and misdiagnoses the needed action as Noise instead of Signal!', 'Bẫy tính sai mẫu số Cp (chia cho 3 sigma thay vì 6 sigma ra 4,00) và chẩn đoán nhầm sang đầu tư giảm Noise khi xe đã đạt chuẩn Cp = 2,00 mà chỉ bị đỗ lệch tâm!')">C. Quy trình đạt Cp = 4,00 và Cpk = 1,33; nhóm cần chi ngân sách lớn săn Biến Nhiễu (Noise) để giảm thêm độ lệch chuẩn thay vì chỉnh Biến Tín Hiệu</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0102-3', 'Trap: Computing Cp = 0.60 / 1.20 = 0.50 inverts the numerator and denominator! Cp = Spec Width / Process Spread = 1.20 / 0.60 = 2.00, NOT 0.50.', 'Bẫy đảo ngược tử số và mẫu số công thức Cp: Phải lấy Chiều rộng cửa nhà xe (1,20 mm) chia cho Chiều rộng chiếc xe (0,60 mm) để ra Cp = 2,00, chứ không phải 0,50!')">D. Quy trình đạt Cp = 0,50 và Cpk = 0,33; chiếc xe đang rộng gấp đôi cửa nhà xe nên bắt buộc dừng máy đại tu loại bỏ hoàn toàn các Biến Nhiễu</button>
+      </div>
+      <div id="fb-qt0102-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Bài Toán &ldquo;Xe Rộng Hơn Cửa Nhà Xe&rdquo;: Giới Hạn Của Định Tâm Signal</span>
+      <div class="quiz-question">Câu 4: Một công đoạn đùn ống có cửa sổ đặc tả <code>USL &minus; LSL = 0,40 mm</code> (<code>&plusmn;0,20 mm</code> quanh Target <code>T</code>). Hiện quy trình đang được định tâm hoàn hảo (<code>&mu; = T</code>) nhưng chịu Biến Nhiễu lớn với <code>&sigma; = 0,10 mm</code> (<code>6&sigma; = 0,60 mm</code>). Hiện tại chỉ số <code>C<sub>p</sub> = C<sub>pk</sub></code> bằng bao nhiêu, tỷ lệ lỗi tối thiểu không thể tránh khỏi là bao nhiêu và phải giảm <code>&sigma;</code> xuống mức nào để chiếc xe rộng đúng 1/2 cửa nhà xe (<code>C<sub>p</sub> = 2,0</code>)?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0102-4', 'Trap: Confusing +/-2 sigma (95.45% inside, 4.55% outside) with +/-3 sigma (0.27% outside)! Here half-spec 0.20 / 0.10 = 2.0 sigma, yielding 4.55% defects, NOT 0.27%!', 'Bẫy nhớ nhầm xác suất 2 sigma với 3 sigma: Nửa dung sai 0,20 / 0,10 = 2 sigma, nên tỷ lệ nằm ngoài hai đuôi là tới 4,55% (45.500 PPM), hoàn toàn không phải 0,27%!')">A. Đạt Cp = Cpk = 0,67 với tỷ lệ lỗi tối thiểu chỉ 0,27% hai đuôi; cần giảm độ lệch chuẩn xuống còn 0,067 mm để chiều rộng xe bằng một nửa cửa nhà xe</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0102-4', 'Trap: Calculating target sigma for Cp = 1.0 (0.40 / 6 = 0.0667 mm) instead of Cp = 2.0 (car = half of garage door, 6sigma = 0.20 mm => sigma = 0.0333 mm)!', 'Bẫy tính nhầm sigma mục tiêu cho Cp = 1,0 (0,0667 mm) thay vì Cp = 2,0 (xe bằng 1/2 cửa): Để 6 sigma = 0,20 mm thì độ lệch chuẩn phải giảm xuống còn 0,0333 mm!')">B. Đạt Cp = Cpk = 0,67 với tỷ lệ lỗi tối thiểu 4,55% hai đuôi; chỉ cần giảm độ lệch chuẩn xuống còn 0,067 mm là chiếc xe đã thu hẹp bằng một nửa cửa gara</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0102-4', 'Correct! Cp = Cpk = 0.40 / 0.60 = 0.67. Half-spec = 0.20 / 0.10 = 2.0 sigma => ~4.55% (45,500 PPM) defective even perfectly centered! To reach Cp = 2.0 (6sigma = 0.20 mm), sigma must drop 3x to 0.0333 mm!', 'Chính xác! Cp = Cpk = 0,40 / 0,60 = 0,67; nửa cửa sổ chỉ chứa +/-2 sigma nên dù đỗ chuẩn tâm vẫn dính ~4,55% lỗi (45.500 PPM)! Muốn xe rộng bằng 1/2 cửa (Cp = 2,0), phải giảm sigma xuống 0,0333 mm!')">C. Đạt Cp = Cpk = 0,67 với tỷ lệ lỗi tối thiểu ~4,55% dù đỗ chuẩn tâm; bắt buộc giảm độ lệch chuẩn xuống còn 0,0333 mm (giảm 3 lần) để đạt chuẩn Cp = 2,0</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0102-4', 'Trap: Computing Cp = 0.60 / 0.40 = 1.50 flips the formula upside down! A car 0.60 mm wide CANNOT fit cleanly inside a 0.40 mm garage door.', 'Bẫy đảo ngược công thức ra Cp = 1,50: Chiếc xe rộng 0,60 mm không thể nào chui lọt êm ái vào cửa nhà xe chỉ rộng 0,40 mm; thực tế Cp chỉ đạt 0,67!')">D. Đạt Cp = Cpk = 1,50 với tỷ lệ lỗi tối thiểu dưới 63 PPM hai đuôi; chỉ cần khóa chặt biến định tâm Signal ở Target T mà không cần giảm thêm biến nhiễu</button>
+      </div>
+      <div id="fb-qt0102-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Bài Toán P&amp;L: Lợi Ích Dòng Tiền Từ Cắt Giảm Biến Nhiễu (3&sigma; &rarr; 4&sigma;)</span>
+      <div class="quiz-question">Câu 5: Một xưởng ép đùn sản xuất <strong>500.000 sản phẩm/năm</strong> (chi phí phế phẩm <code>4 USD/sản phẩm</code>). Bằng cách loại bỏ 2 <em>Vital Few Noise Factors</em> và định tâm bằng 1 <em>Signal Factor</em>, nhóm Black Belt nâng năng lực dài hạn từ <strong>3&sigma; (66.807 DPMO)</strong> lên <strong>4&sigma; (6.210 DPMO)</strong> với chi phí cải tiến một lần <code>18.000 USD</code>. Khoản <strong>Hard Savings ròng năm đầu tiên</strong> mà CFO ghi nhận vào P&amp;L là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0102-5', 'Trap: Using 1,000,000 units instead of 500,000 units doubles the savings! (66,807 - 6,210) * 4 = 242,388 USD applies to 1M units; for 500k units gross savings is half (121,194 USD).', 'Bẫy quên chia đôi cho sản lượng 500.000 sp/năm (vì DPMO tính trên 1 triệu): Con số 224.388 USD bị thổi phồng gấp đôi lợi ích thật từ 500.000 sản phẩm!')">A. Lợi ích tiết kiệm ròng năm đầu đạt đúng 224.388 USD sau khi lấy chênh lệch 60.597 DPMO nhân 4 USD/lỗi rồi trừ đi 18.000 USD chi phí cải tiến máy</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0102-5', 'Correct! DPMO avoided = 66,807 - 6,210 = 60,597 per million. For 500,000 units (0.5M): defects avoided = 30,298.5 (~30,299 units). Gross savings = 30,298.5 * 4 = 121,194 USD. Net = 121,194 - 18,000 = 103,194 USD!', 'Chính xác! Giảm 60.597 DPMO trên sản lượng 0,5 triệu sp tương ứng cắt được 30.298,5 lỗi x 4 USD = 121.194 USD gộp. Trừ 18.000 USD chi phí cải tiến còn đúng 103.194 USD Hard Savings ròng năm đầu!')">B. Lợi ích tiết kiệm ròng năm đầu đạt đúng 103.194 USD sau khi lấy 121.194 USD tiền phế phẩm tránh được trên 500.000 sản phẩm trừ 18.000 USD chi phí dự án</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0102-5', 'Trap: Reporting Gross Savings (121,194 USD) without deducting the 18,000 USD implementation cost! CFO audits strictly require Net First-Year Hard Savings (103,194 USD).', 'Bẫy báo cáo tiết kiệm gộp quên trừ 18.000 USD chi phí đầu tư cải tiến: CFO luôn kiểm toán lợi ích ròng năm đầu bằng 121.194 trừ 18.000 = 103.194 USD!')">C. Lợi ích tiết kiệm ròng năm đầu đạt đúng 121.194 USD nhờ cắt giảm được 30.299 sản phẩm phế phẩm trên quy mô 500.000 đơn vị sản xuất trong cả năm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0102-5', 'Trap: Forgetting to subtract residual 4-sigma defects (6,210 DPMO = 3,105 units * 4 USD = 12,420 USD)! That overstates savings as 133,614 - 18,000 = 115,614 USD.', 'Bẫy quên trừ phần phế phẩm tồn dư ở mức 4 sigma (3.105 lỗi x 4 USD = 12.420 USD): Lấy toàn bộ phế phẩm 3 sigma làm tiết kiệm sẽ đội khống lợi ích lên 115.614 USD!')">D. Lợi ích tiết kiệm ròng năm đầu đạt đúng 115.614 USD do xóa bỏ trọn vẹn 33.404 sản phẩm phế phẩm ban đầu của mức 3&sigma; sau khi trừ 18.000 USD chi phí</button>
+      </div>
+      <div id="fb-qt0102-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Can Nhiễu Tại Gemba: Xoay Núm Signal Liên Tục Khi Độ Trải Rộng Quá Lớn</span>
+      <div class="quiz-question">Câu 6: Tại xưởng tiện CNC có <code>C<sub>p</sub> = 0,78</code>, cứ sau mỗi 30 phút thấy một chi tiết vượt cận trên USL, tổ trưởng lại vặn núm offset (<strong>Signal Factor</strong>) hạ đường kính xuống; nửa giờ sau thấy chi tiết rơi dưới LSL, ông lại vặn tăng lên. Kết quả là tỷ lệ phế phẩm thậm chí tăng thêm 40%! Là Master Black Belt đi thực địa Gemba, bạn chẩn đoán và xử lý ra sao?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0102-6', 'Correct! Classic Tampering / over-adjustment! Adjusting a Signal knob on a wide-spread (Cp = 0.78) process INFLATES variance (up to sqrt(2)x wider!). MBB stops manual tampering immediately, locks the Signal offset at Target, and launches a Noise-reduction investigation!', 'Chính xác! Đây là bẫy can nhiễu (Tampering) kinh điển: vặn núm Signal khi xe còn rộng hơn cửa (Cp = 0,78) chỉ khuếch đại độ trải rộng! MBB phải dừng chỉnh tay ngay, khóa tâm ở Target và mở chiến dịch cắt Biến Nhiễu (Noise)!')">A. Chẩn đoán lỗi can nhiễu (Tampering) làm phình rộng thêm Spread; yêu cầu khóa cứng núm Signal tại Target và lập tức săn Biến Nhiễu (Noise) để tăng Cp</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0102-6', 'Trap: Increasing adjustment frequency to every 5 minutes makes Tampering dramatically WORSE! Deming Funnel Experiment proves over-adjusting common-cause noise explodes spread.', 'Bẫy tăng tần suất can nhiễu: Rút ngắn chu kỳ chỉnh núm Signal xuống 5 phút/lần càng đẩy độ lệch chuẩn phình to dữ dội hơn theo quy luật Thí nghiệm Phễu của Deming!')">B. Yêu cầu tổ trưởng đo và vặn núm offset Signal dày hơn nữa theo chu kỳ 5 phút một lần để bám sát từng dao động tức thời của đường kính chi tiết</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0102-6', 'Trap: Automating continuous single-part feedback adjustment on common-cause variation merely builds a high-speed Tampering robot without fixing underlying Noise factors!', 'Bẫy tự động hóa hành vi can nhiễu sai lầm: Gắn cảm biến tự chỉnh offset theo từng sản phẩm lỗi ngẫu nhiên chỉ biến hành vi Tampering thủ công thành Tampering tốc độ cao!')">C. Lắp đặt hệ thống tự động hóa điều chỉnh núm Signal ngay lập tức sau mỗi chi tiết vượt ngưỡng thay vì để tổ trưởng vặn tay theo chu kỳ 30 phút</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0102-6', 'Trap: Disciplining a well-intentioned supervisor without fixing Cp = 0.78 leaves the car wider than the garage door and fails to address the systemic Noise causes.', 'Bẫy kỷ luật con người thay vì sửa hệ thống: Tổ trưởng vặn máy vì thiếu hiểu biết về Signal/Noise; phạt cá nhân không làm chiếc xe Cp = 0,78 hẹp lại được milimet nào!')">D. Lập biên bản kỷ luật tổ trưởng vì vi phạm quy trình vận hành chuẩn rồi giữ nguyên thông số máy móc hiện hành cho ca sau tiếp tục chạy sản xuất</button>
+      </div>
+      <div id="fb-qt0102-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Xung Đột Phòng Mua Hàng: Tự Ý Phá Vỡ Hằng Số &ldquo;Nhà Cung Cấp XYZ&rdquo;</span>
+      <div class="quiz-question">Câu 7: Quy trình đóng gói dược phẩm đang ổn định ở mức <code>C<sub>pk</sub> = 1,75</code> bỗng dưng bùng phát lỗi hở mép hàn lên 6% trong tuần qua dù toàn bộ thông số máy không hề thay đổi. Kiểm tra kho, Black Belt phát hiện Phòng Mua hàng đã bí mật thay <strong>Hằng Số &ldquo;Nhà cung cấp màng XYZ&rdquo;</strong> bằng một nhà cung cấp giá rẻ hơn 8% để đạt KPI tiết kiệm mua hàng. MBB xử lý khủng hoảng liên phòng ban này thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0102-7', 'Trap: Silently accepting an unvalidated supplier change that destroys Cpk from 1.75 to 6% defects costs far more in scrap and FDA recall risk than an 8% unit-price discount!', 'Bẫy chấp nhận đổi hằng số vô kỷ luật: Khoản giảm 8% giá mua màng bị thiêu rụi gấp nhiều lần bởi 6% phế phẩm dược phẩm và rủi ro thu hồi lô hàng nghiêm trọng!')">A. Chấp nhận nguồn màng giá rẻ mới của Phòng Mua hàng rồi yêu cầu xưởng sản xuất tự điều chỉnh nhiệt độ hàn cho đến khi hết lỗi hở mép</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0102-7', 'Trap: Running a mix of both suppliers simultaneously turns a Constant into a huge bimodal Noise factor, making process spread uncontrollable across shifts!', 'Bẫy trộn lẫn hai nhà cung cấp làm tăng biến nhiễu: Chạy song song 50/50 hai loại màng biến Hằng số thành Biến nhiễu hai đỉnh khổng lồ làm sụp đổ năng lực quy trình!')">B. Đề xuất giải pháp dung hòa là trộn 50% màng từ Nhà cung cấp XYZ và 50% từ nhà cung cấp mới để cân bằng KPI mua hàng và chất lượng đóng gói</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0102-7', 'Correct! Changing a locked Constant (Supplier XYZ) injected massive Noise into Y! MBB immediately restores Supplier XYZ to stop P&amp;L bleeding, quantifies the Total Cost of Ownership (scrap vs 8% discount) for CFO, and enforces a Change-Control Gate requiring capability validation before any Constant is altered!', 'Chính xác! Phá vỡ Hằng số Nhà cung cấp XYZ đã bơm biến nhiễu khổng lồ vào quy trình! MBB phải khôi phục ngay Nhà cung cấp XYZ, tính tổng chi phí TCO (phế phẩm vs giảm giá 8%) trình CFO và khóa cổng Kiểm soát Thay đổi (Change Control) cho mọi Hằng số!')">C. Khôi phục ngay hằng số Nhà cung cấp XYZ để chặn phế phẩm, trình CFO bảng so sánh TCO giữa giảm giá 8% và COPQ, đồng thời khóa cổng Change Control</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0102-7', 'Trap: Permanently banning Procurement from ever seeking competitive suppliers creates organizational hostility; the SSMI solution is governed Change-Control & capability qualification, not an absolute ban.', 'Bẫy cực đoan cấm mọi hoạt động tối ưu mua hàng: Chuẩn MBB không cấm tìm nhà cung cấp mới, mà bắt buộc mọi thay đổi Hằng số đều phải vượt cổng thẩm định năng lực Cpk và TCO trước khi chạy đại trà!')">D. Kiến nghị CEO cấm vĩnh viễn Phòng Mua hàng tìm kiếm hoặc đàm phán bất kỳ nhà cung cấp nguyên liệu thay thế nào trong vòng 5 năm tiếp theo</button>
+      </div>
+      <div id="fb-qt0102-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Chiến Lược Kháng Biến Nền (Background Variables) Không Có Núm Vặn</span>
+      <div class="quiz-question">Câu 8: Một nhà máy sơn khung gầm ô tô ghi nhận độ bám dính lớp sơn (<code>Y</code>) dao động mạnh theo <strong>độ ẩm không khí tự nhiên ngoài trời</strong> (một <strong>Background Variable</strong> &mdash; không có núm vặn kiểm soát thời tiết). Chi phí xây hệ thống điều hòa tách ẩm toàn nhà xưởng 20.000 m&sup2; lên tới <strong>4,5 triệu USD</strong> (vượt xa ngân sách). Là Master Black Belt, bạn chọn chiến lược nào chuẩn nhất theo tư duy Six Sigma?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0102-8', 'Trap: Shutting down production whenever outdoor humidity rises destroys on-time delivery, OEE, and revenue capacity instead of making the process robust!', 'Bẫy đầu hàng trước biến nền: Dừng dây chuyền mỗi khi trời nồm ẩm sẽ tàn phá công suất nhà máy và vi phạm cam kết giao hàng với các hãng xe!')">A. Lập quy định tạm dừng toàn bộ dây chuyền sơn vào những ngày độ ẩm không khí ngoài trời vượt ngưỡng 75% nhằm tránh hoàn toàn rủi ro bong tróc</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0102-8', 'Trap: Ignoring a known Background Variable that drives adhesion defects guarantees seasonal warranty failures and massive field recall COPQ.', 'Bẫy bỏ mặc biến nền: Phớt lờ biến động độ ẩm chỉ vì không vặn được thời tiết sẽ khiến hàng nghìn khung gầm sơn bong tróc khi giao vào mùa mưa!')">B. Gạt biến độ ẩm không khí ra khỏi phạm vi dự án Six Sigma vì không có núm điều khiển và chỉ tập trung báo cáo năng lực quy trình vào mùa khô</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0102-8', 'Trap: Immediately demanding a 4.5M USD capital HVAC overhaul violates lean capital discipline when Robust Parameter Design can desensitize the process at a fraction of the cost!', 'Bẫy giải bài toán bằng vốn đầu tư khổng lồ: Chi 4,5 triệu USD chống chọi trực diện với thời tiết là phương án đắt đỏ nhất khi chưa khai thác Thiết kế Bền vững (Robust Design)!')">C. Kiên quyết yêu cầu Ban Điều hành phê duyệt khoản đầu tư 4,5 triệu USD xây hệ thống tách ẩm toàn nhà xưởng vì đó là cách duy nhất kiểm soát biến nền</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0102-8', 'Correct! Classic Robust Parameter Design (DOE with Noise/Background variables)! Instead of trying to control uncontrollable weather at 4.5M USD, MBB tests controllable X parameters (primer chemistry, flash-off time, spray pressure) across high/low humidity to find settings where Y is insensitive (robust) to humidity fluctuations!', 'Chính xác! Áp dụng Thiết kế Thông số Bền vững (Robust Design / DOE): Thay vì đốt 4,5 triệu USD khống chế thời tiết, MBB thử nghiệm các biến X kiểm soát được (tỷ lệ dung môi, thời gian bay hơi, áp suất phun) trong hai điều kiện ẩm/khô để tìm vùng cài đặt khiến Y miễn nhiễm với biến nền!')">D. Chạy thực nghiệm Thiết kế Bền vững (Robust DOE) với các biến X kiểm soát được để tìm vùng cài đặt giúp lớp sơn miễn nhiễm với biến động độ ẩm nền</button>
+      </div>
+      <div id="fb-qt0102-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Chân Lý Cốt Lõi Về Biến Số &amp; Năng Lực Quy Trình</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem chuẩn định nghĩa Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Trong hình ảnh Cửa Nhà Xe &amp; Chiếc Xe của Dr. Harry, USL&ndash;LSL và Process Capability đại diện cho gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>USL &minus; LSL (Max &minus; Min)</strong> là <em>chiều rộng cửa nhà xe</em>; <strong>Process Capability (6&sigma;)</strong> là <em>chiều rộng chiếc xe</em>. Xe rộng bằng ~1/2 cửa nhà xe (<code>C<sub>p</sub> = 2,0</code>) sẽ có khoảng trống an toàn tránh quệt hai bên!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Biến Tín Hiệu (Signal) và Biến Nhiễu (Noise) kiểm soát tham số nào của năng lực quy trình?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>Signal (Centering) Variables</strong> kiểm soát <em>Trung bình (Average / dịch trái-phải)</em>; <strong>Noise Variables</strong> kiểm soát <em>Độ trải rộng (Spread / xe rộng hay hẹp)</em>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Phân biệt Hằng Số (Constants) và Biến Nền (Background Variables)?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>Constants:</strong> Biến được khóa cố định có ảnh hưởng không đổi lên Y (VD: Nhà cung cấp XYZ). <strong>Background Variables:</strong> Biến <em>không có núm vặn kiểm soát</em>, dao động tự do trong nền (rất giống Biến Nhiễu)!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Trình tự tối ưu hóa 2 bước để đạt hiệu suất cực đại theo Dr. Mikel J. Harry là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>Bước 1:</strong> Săn <em>Vital Few Noise Factors</em> để thu hẹp độ trải rộng <code>&sigma;</code> xuống nhỏ nhất. <strong>Bước 2:</strong> Dùng <em>Vital Few Signal Factors</em> kéo dải hẹp đó về đúng tâm <code>Target T</code>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Khi nào Black Belt biết chỉ cần chỉnh Signal là thắng nhanh, và khi nào phải đánh Noise?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Nếu <strong><code>C<sub>p</sub></code> cao (&ge; 1,67) nhưng <code>C<sub>pk</sub></code> thấp</strong> &rArr; xe đã hẹp, chỉ cần chỉnh <strong>Signal</strong> về tâm Target! Nếu <strong><code>C<sub>p</sub></code> thấp (&lt; 1,33)</strong> &rArr; xe quá rộng, bắt buộc cắt <strong>Noise</strong> trước!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước triển khai tức thì để phân loại đúng Signal/Noise/Constants và chấm dứt chỉnh máy mù quáng</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1: Chạy Chẩn Đoán So Sánh C<sub>p</sub> và C<sub>pk</sub> Cho Top 3 CTQ Phế Phẩm Cao Nhất:</strong> Nhập dữ liệu đo đạc vào Excel/Minitab để tách bạch ngay đâu là quy trình <em>&ldquo;lệch tâm&rdquo; (chỉnh Signal ngay tuần này)</em> và đâu là quy trình <em>&ldquo;xe rộng hơn cửa&rdquo; (mở dự án cắt Noise)</em>.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2: Phân Nhãn 4 Lớp Biến Độc Lập Trên Bảng Control Plan Hiện Trường:</strong> Gắn nhãn rõ ràng cho mọi biến <code>X</code> thành <code>[Signal]</code>, <code>[Noise]</code>, <code>[Constant]</code> hoặc <code>[Background]</code>; dừng ngay hành vi công nhân xoay núm Signal tùy tiện trên các công đoạn đang có <code>C<sub>p</sub> &lt; 1,0</code>.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3: Khóa Cổng Kiểm Soát Thay Đổi (Change Control) Cho Toàn Bộ Hằng Số:</strong> Rà soát danh sách Hằng số trọng yếu (nhà cung cấp nguyên liệu, mã khuôn, phần mềm chuẩn) cùng Phòng Mua hàng &amp; Kỹ thuật để bảo đảm không một Hằng số nào bị thay đổi ngầm khi chưa vượt cổng thẩm định năng lực <code>C<sub>pk</sub></code>!</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

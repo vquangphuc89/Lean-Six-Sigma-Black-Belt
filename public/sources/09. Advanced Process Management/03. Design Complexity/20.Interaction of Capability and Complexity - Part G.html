@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 13: Biến Đổi Logarit DPU-T, Hồi Quy Độ Nhạy &amp; Nguyên Lý Vital Few (Phần G) — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 960px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .math-card {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 20px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.25);
+  }
+  .math-card .title {
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--emerald-mint);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .math-equation {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-family: 'Cambria Math', Georgia, serif;
+    font-size: 1.14rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 8px 0 14px;
+    line-height: 1.4;
+  }
+  .math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    padding: 0 8px;
+  }
+  .math-num {
+    border-bottom: 2px solid var(--emerald-mint);
+    padding-bottom: 4px;
+    color: #ffffff;
+    font-size: 1rem;
+  }
+  .math-den {
+    padding-top: 4px;
+    color: var(--emerald-mint);
+    font-size: 1rem;
+  }
+  .math-var { font-style: italic; color: #ffffff; }
+  .math-card .desc {
+    font-size: 0.92rem;
+    color: #d1fae5;
+    margin-top: 10px;
+    line-height: 1.6;
+    border-top: 1px dashed rgba(110,231,183,0.3);
+    padding-top: 10px;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+  .math-card .desc strong { color: #ffffff; }
+  .math-card .desc em { color: var(--emerald-mint); font-style: normal; font-weight: 600; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.91rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 13px 14px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.76rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table td .td-sub {
+    display: block;
+    color: var(--vi-green-2);
+    font-style: italic;
+    font-size: 0.82rem;
+    margin-top: 2px;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 18px 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+  }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.08rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.92rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) {
+    background: #f1f5f9;
+    border-color: var(--emerald);
+    color: var(--wood-dark);
+  }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard {
+    height: 225px;
+    perspective: 1000px;
+    cursor: pointer;
+  }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.06rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.92rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Advanced Process Management &bull; Design Complexity &bull; Lesson 13</div>
+    <h1 class="hero-title">BÀI 13: BIẾN ĐỔI LOGARIT DPU-T, HỒI QUY ĐỘ NHẠY &amp; NGUYÊN LÝ VITAL FEW (PHẦN G)</h1>
+    <div class="hero-title-en">Interaction of Capability and Complexity - Part G</div>
+    <p class="hero-desc">Biến đổi phân phối DPU lệch phải cực nặng sang chuẩn hình chuông bằng <strong><code>DPU-T = log<sub>10</sub>(DPU)</code></strong> (Cột J, <strong>Excel Template 05</strong>), rồi chạy 3 <strong>Biểu Đồ Đường Phù Hợp (Fitted Line Plots)</strong> để phân rã tổng biến thiên lỗi: <strong>Capability chiếm ~73% (VITAL FEW)</strong>, <strong>Control ~14,2%</strong>, <strong>Complexity ~6,6%</strong> &mdash; tổng 3 hiệu ứng chính giải thích tới <strong>94%</strong> (chỉ <strong>6%</strong> thuộc về tương tác) &mdash; chỉ rõ nơi đổ vốn mang lại hiệu quả giảm lỗi cao nhất!</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 &bull; TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Phân Rã Phương Sai 73% &ndash; 14% &ndash; 7% &ndash; 6% Của Ba Chữ C</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Chuẩn Hóa Dữ Liệu Bằng Biến Đổi Logarit (<code>DPU-T = log<sub>10</sub>(DPU)</code> &mdash; VTT 20):</strong> Vì DPU gốc bị lệch phải dữ dội (Bài 12), Dr. Mikel J. Harry biến đổi toàn bộ 1.000 dòng sang <strong><code>DPU-T</code></strong> (<code>=LOG(I12)</code>, làm tròn 4 chữ số thập phân) để hình thành phân phối gần chuẩn (&ldquo;không hoàn hảo 100%, nhưng đủ tốt để đáp ứng giả định hồi quy!&rdquo;).</li>
+        <li><strong>Giải Mã Phân Phối Có Điều Kiện (Conditional Distribution):</strong> Khi kẻ một đường thẳng đứng trên biểu đồ Fitted Line Plot (ví dụ tại <code>Capability = 4&sigma;</code> hoặc <code>Control = 1,5&sigma;</code>), độ phân tán dọc theo đường thẳng đó chính là <strong>tác động của mọi yếu tố NGOẠI TRỪ biến đang xét</strong>!</li>
+        <li><strong>Bảng Vàng Đóng Góp Phương Sai <code>R&sup2;</code> (VTT 20 vs. Template 05):</strong> Hồi quy đơn biến cho thấy <strong>Capability giải thích ~73%</strong> (mẫu lưu Template 05: <code>70,63%</code>), <strong>Control ~14,2% (&approx; 14%)</strong> (Template 05: <code>15,91%</code>), và <strong>Complexity chỉ ~6,6% (&approx; 7%)</strong> (Template 05: <code>7,67%</code>). Cộng gộp 3 hiệu ứng chính đạt tới <strong><code>94%</code></strong> (Template 05: <code>94,22%</code>), để lại đúng <strong><code>~6%</code></strong> cho toàn bộ tương tác bậc 2 và bậc 3!</li>
+        <li><strong>Chiến Lược Phân Bổ Vốn &ldquo;Most Bang for the Buck&rdquo; (Vital Few vs. Trivial Many):</strong> Trong dải thiết kế <code>3&ndash;5&sigma; / 1&ndash;2&sigma; / 500&ndash;1.500</code>, <strong>Năng lực ngắn hạn (Capability ~73%) là yếu tố <em>Vital Few</em> tuyệt đối</strong> &mdash; nâng trung bình từ <code>4&sigma;</code> lên <code>5&sigma;</code> mang lại đòn bẩy giảm lỗi gấp ~5 lần siết Control và gấp ~10 lần cắt giảm Độ phức tạp!</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight)</div>
+      <p class="pro-tip-desc"><strong>Bí Mật Toán Học Khiến Tổng <code>R&sup2;</code> Ba Hồi Quy Đơn Cộng Lại Đạt ~94% (Và Giới Hạn Của Thang Log):</strong> Sở dĩ ta có thể cộng thẳng <code>R&sup2;<sub>Cap</sub> + R&sup2;<sub>Ctrl</sub> + R&sup2;<sub>Cmp</sub> = 73% + 14% + 7% = 94%</code> là nhờ 3 cột Monte Carlo được sinh <strong>độc lập trực giao (không đa cộng tuyến!)</strong>. Đồng thời, phép biến đổi <code>log<sub>10</sub>(DPU) = log<sub>10</sub>(n) + log<sub>10</sub>(dpo)</code> đã chuyển quan hệ nhân thành quan hệ cộng, nên phần tương tác chỉ còn <code>~6%</code> trên thang Log &mdash; nhưng sang Bài 14 (trên thang DPU vật lý thật gắn trực tiếp với tiền sửa lại), tương tác <code>Capability &times; Control</code> sẽ phình lớn ra sao? Đó chính là cao trào của Bài 14!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">Phân Hạng Pareto Ba Chữ C &amp; Tương Tác Trên Thang <code>DPU-T</code> (VTT 20)</h3>
+    <div class="grid-3">
+      <div class="trait-card" style="border-left-color:#059669;">
+        <span class="trait-badge" style="background:#059669;">VITAL FEW &bull; R&sup2; &approx; 73%</span>
+        <h4 class="trait-title">Short-Term Capability (<code>Z<sub>ST</sub></code>)</h4>
+        <p class="trait-desc">Đòn bẩy số 1 quyết định gần 3/4 toàn bộ biến thiên <code>DPU-T</code>! Cải thiện từ <code>4&sigma; &rarr; 5&sigma;</code> mang lại ROI giảm phế phẩm lớn nhất trên mỗi đồng vốn.</p>
+      </div>
+      <div class="trait-card" style="border-left-color:#d97706;">
+        <span class="trait-badge" style="background:#d97706;">TRIVIAL MANY &bull; R&sup2; &approx; 14%</span>
+        <h4 class="trait-title">Control / Shift &amp; Drift (<code>Z<sub>shift</sub></code>)</h4>
+        <p class="trait-desc">Đứng thứ 2 với <code>14,2%</code> (Template 05: <code>15,91%</code>). Khóa tâm bằng SPC có giá trị lớn nhưng chỉ bằng 1/5 sức mạnh của nâng cấp năng lực ngắn hạn.</p>
+      </div>
+      <div class="trait-card" style="border-left-color:#0284c7;">
+        <span class="trait-badge" style="background:#0284c7;">TRIVIAL MANY &bull; 7% + 6%</span>
+        <h4 class="trait-title">Complexity (7%) &amp; Interactions (6%)</h4>
+        <p class="trait-desc">Ảnh hưởng thuần của Complexity trong dải <code>500&ndash;1.500</code> chỉ <code>6,6% (&approx; 7%)</code>; tất cả tương tác bậc 2 (<code>AB, AC, BC</code>) và bậc 3 (<code>ABC</code>) cộng lại chiếm <code>~6%</code>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: PURE CSS MATH, SVG TRANSFORMATION & 3 FITTED LINE PLOTS, DATA TABLE, TOOL RECIPE -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; PHƯƠNG TRÌNH LOGARIT DPU-T, 3 FITTED LINE PLOTS &amp; PHÂN RÃ R&sup2;</span>
+    <h2 class="section-heading">Biến Đổi Tuyến Tính Hóa <code>DPU-T</code> &amp; Đọc Biểu Đồ Phân Phối Có Điều Kiện</h2>
+    <div class="section-subheading">Kiểm chứng chéo giữa phiên Minitab live của Dr. Harry (VTT 20) và 1.000 dòng gốc trong <code>05.Excel Template Parts B-G.xlsx</code></div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 1: Phép Biến Đổi Logarit Cơ Số 10 (<code>DPU-T</code>) &amp; Cơ Chế Tuyến Tính Hóa Tích Thành Tổng</div>
+      <div class="math-equation">
+        <span class="math-var">DPU-T</span> = log<sub>10</sub>(<span class="math-var">DPU</span>) &approx; log<sub>10</sub>(<span class="math-var">n</span>) + log<sub>10</sub>(<span class="math-var">dpo</span>)
+        <span style="margin:0 12px; color:var(--emerald-mint);">&hArr;</span>
+        <span class="math-var">DPU</span> = 10<sup><span class="math-var">DPU-T</span></sup>
+      </div>
+      <div class="desc">
+        <strong>Giải mã 3 mốc quy đổi trực quan của cột <code>J12:J1011</code> (Template 05 &mdash; 4 chữ số thập phân):</strong><br>
+        &bull; Khi <code>DPU-T = 0,0000</code> &rArr; <code>DPU = 10<sup>0</sup> = <strong>1,00 lỗi/đơn vị</strong></code> (giá trị âm như <code>&minus;0,7144</code> nghĩa là <code>DPU = 0,193 &lt; 1</code>!).<br>
+        &bull; Khi <code>DPU-T = +1,0000</code> &rArr; <code>DPU = 10<sup>1</sup> = <strong>10,00 lỗi/đơn vị</strong></code> (mỗi khi <code>DPU-T</code> tăng thêm <code>+1,0</code>, số lỗi thực tế tăng gấp <strong>10 lần</strong>!).<br>
+        &bull; Khi <code>DPU-T = +1,9168</code> (Max Template 05) &rArr; <code>DPU = 10<sup>1,9168</sup> = <strong>82,56 lỗi/đơn vị</strong></code>! Phép lấy log nén đuôi <code>[0,19 &rarr; 82,56]</code> về hình chuông đẹp <code>[&minus;0,71 &rarr; +1,92]</code> (Mean <code>0,753</code>, Median <code>0,787</code>, SD <code>0,459</code>)!
+      </div>
+    </div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 2: Phân Rã Phương Sai Độc Lập <code>R&sup2;</code> Cho 3 Hiệu Ứng Chính vs. Tương Tác Bậc 2 &amp; Bậc 3</div>
+      <div class="math-equation">
+        <span class="math-var">R&sup2;<sub>Main</sub></span> &approx; <span class="math-var">R&sup2;<sub>Cap</sub></span> + <span class="math-var">R&sup2;<sub>Ctrl</sub></span> + <span class="math-var">R&sup2;<sub>Cmp</sub></span> = 73% + 14% + 7% = 94%
+        <span style="margin:0 12px; color:var(--emerald-mint);">|</span>
+        <span class="math-var">R&sup2;<sub>Inter</sub></span> = 100% &minus; <span class="math-var">R&sup2;<sub>Main</sub></span> &approx; 6%
+      </div>
+      <div class="desc">
+        <strong>Độ ổn định vững chắc qua các hạt giống ngẫu nhiên Monte Carlo (VTT 20 vs. Template 05):</strong><br>
+        &bull; <strong>Phiên Minitab VTT 20 của Dr. Harry:</strong> Capability <code>~73%</code> + Control <code>~14,2% (14%)</code> + Complexity <code>~6,6% (7%)</code> = <strong><code>94%</code> Hiệu ứng chính</strong> vs. <strong><code>6%</code> Tương tác</strong> (<code>AB, AC, BC, ABC</code>).<br>
+        &bull; <strong>Bản lưu 1.000 dòng Excel Template 05:</strong> Capability <code>70,63%</code> + Control <code>15,91%</code> + Complexity <code>7,67%</code> = <strong><code>94,22%</code> Hiệu ứng chính</strong> vs. <strong><code>5,78% (&approx; 6%)</code> Tương tác</strong> &mdash; khẳng định kết luận chiến lược <em>Capability = Vital Few</em> hoàn toàn bất biến theo seed ngẫu nhiên!
+      </div>
+    </div>
+
+    <!-- CUSTOM INLINE SVG: TOP ROW (DPU -> LOG10 -> DPU-T NORMAL) + BOTTOM ROW (3 FITTED LINE PLOTS & 94% vs 6% BAR) -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Quy Trình Phân Tích Độ Nhạy Phần G: Chuẩn Hóa Logarit <code>DPU-T</code> &amp; 3 Biểu Đồ Fitted Line Plot (VTT 20 &amp; Template 05)
+      </div>
+      <svg viewBox="0 0 960 445" width="100%" style="min-width:740px; display:block; margin:0 auto;" role="img" aria-label="Two-row analytical dashboard for Part G: Top row shows right-skewed DPU transforming via base-10 log into the symmetric normal bell curve DPU-T using exact Template 05 bin counts (14, 45, 144, 313, 316, 149, 19); Bottom row displays the 3 Minitab Fitted Line Plots with conditional distribution vertical slices: Capability R-squared 73 percent (steep downward slope, Vital Few), Control R-squared 14.2 percent (upward slope), and Complexity R-squared 6.6 percent (mild upward slope), totaling 94 percent main effects versus 6 percent interactions">
+
+        <!-- TOP LEFT: RAW DPU (SKEWED) -->
+        <rect x="14" y="12" width="380" height="142" rx="10" fill="#291212" stroke="#f87171" stroke-width="1.4"/>
+        <text x="204" y="31" fill="#fca5a5" font-size="9.4" font-weight="900" text-anchor="middle">TRƯỚC BIẾN ĐỔI: DPU GỐC (LỆCH PHẢI NẶNG)</text>
+        <line x1="40" y1="128" x2="368" y2="128" stroke="#94a3b8" stroke-width="1.2"/>
+        <rect x="48" y="48" width="28" height="80" fill="#ef4444"/>
+        <rect x="80" y="78" width="28" height="50" fill="#dc2626"/>
+        <rect x="112" y="102" width="28" height="26" fill="#b91c1c"/>
+        <rect x="144" y="114" width="28" height="14" fill="#991b1b"/>
+        <rect x="176" y="119" width="40" height="9" fill="#991b1b"/>
+        <rect x="220" y="123" width="60" height="5" fill="#7f1d1d"/>
+        <rect x="284" y="125" width="76" height="3" fill="#7f1d1d"/>
+        <text x="204" y="144" fill="#fecaca" font-size="7.6" text-anchor="middle">0,19 &hellip; 82,56 DPU &bull; Vi phạm giả định chuẩn của hồi quy!</text>
+
+        <!-- ARROW LOG10 -->
+        <rect x="408" y="54" width="144" height="58" rx="8" fill="#082f49" stroke="#fef08a" stroke-width="1.6"/>
+        <text x="480" y="76" fill="#fef08a" font-size="9.6" font-weight="900" text-anchor="middle">DPU-T = log&#8321;&#8320;(DPU)</text>
+        <text x="480" y="92" fill="#bae6fd" font-size="7.6" text-anchor="middle">Excel: =LOG(I12)</text>
+        <text x="480" y="105" fill="#6ee7b7" font-size="7.4" font-weight="700" text-anchor="middle">4 chữ số thập phân &rarr;</text>
+
+        <!-- TOP RIGHT: DPU-T (NORMALIZED BELL - EXACT TEMPLATE 05 BINS: 14, 45, 144, 313, 316, 149, 19) -->
+        <rect x="566" y="12" width="380" height="142" rx="10" fill="#022c22" stroke="#10b981" stroke-width="1.5"/>
+        <text x="756" y="31" fill="#6ee7b7" font-size="9.4" font-weight="900" text-anchor="middle">SAU BIẾN ĐỔI: DPU-T (HÌNH CHUÔNG GẦN CHUẨN!)</text>
+        <line x1="600" y1="128" x2="914" y2="128" stroke="#94a3b8" stroke-width="1.2"/>
+        <!-- 7 exact bars scaled h = count/316 * 82 -->
+        <rect x="614" y="124" width="36" height="4" fill="#059669" stroke="#6ee7b7" stroke-width="0.6"/>
+        <rect x="656" y="116" width="36" height="12" fill="#059669" stroke="#6ee7b7" stroke-width="0.6"/>
+        <rect x="698" y="91" width="36" height="37" fill="#10b981" stroke="#a7f3d0" stroke-width="0.6"/>
+        <rect x="740" y="47" width="36" height="81" fill="#34d399" stroke="#ffffff" stroke-width="0.8"/>
+        <rect x="782" y="46" width="36" height="82" fill="#34d399" stroke="#ffffff" stroke-width="0.8"/>
+        <rect x="824" y="89" width="36" height="39" fill="#10b981" stroke="#a7f3d0" stroke-width="0.6"/>
+        <rect x="866" y="123" width="36" height="5" fill="#059669" stroke="#6ee7b7" stroke-width="0.6"/>
+        <text x="758" y="42" fill="#fef08a" font-size="7.4" font-weight="800" text-anchor="middle">313</text>
+        <text x="800" y="42" fill="#fef08a" font-size="7.4" font-weight="800" text-anchor="middle">316</text>
+        <text x="756" y="144" fill="#a7f3d0" font-size="7.6" text-anchor="middle">&minus;0,71 &hellip; +1,92 | Mean = 0,753 | Median = 0,787 &bull; Đủ chuẩn chạy Hồi quy!</text>
+
+        <!-- BOTTOM ROW: 3 FITTED LINE PLOTS -->
+        <!-- PLOT 1: CAPABILITY (R2 = 73%, NEGATIVE SLOPE) -->
+        <rect x="14" y="170" width="298" height="202" rx="10" fill="#022c22" stroke="#10b981" stroke-width="1.8"/>
+        <text x="163" y="190" fill="#6ee7b7" font-size="9.6" font-weight="900" text-anchor="middle">1. DPU-T vs. CAPABILITY</text>
+        <text x="163" y="204" fill="#fef08a" font-size="8.6" font-weight="900" text-anchor="middle">R&sup2; &approx; 73% (VITAL FEW!)</text>
+        <line x1="44" y1="336" x2="294" y2="336" stroke="#94a3b8" stroke-width="1.2"/>
+        <line x1="44" y1="216" x2="44" y2="336" stroke="#94a3b8" stroke-width="1.2"/>
+        <!-- Tight negative scatter band -->
+        <polygon points="56,220 282,310 282,334 56,250" fill="rgba(16,185,129,0.22)"/>
+        <!-- Regression line (steep negative) -->
+        <line x1="56" y1="234" x2="282" y2="324" stroke="#ef4444" stroke-width="2.8"/>
+        <!-- Vertical conditional distribution slice at 4.0 sigma -->
+        <line x1="169" y1="220" x2="169" y2="336" stroke="#fef08a" stroke-width="1.6" stroke-dasharray="3 2"/>
+        <circle cx="169" cy="264" r="3" fill="#fef08a"/>
+        <circle cx="169" cy="279" r="3" fill="#ffffff"/>
+        <circle cx="169" cy="294" r="3" fill="#fef08a"/>
+        <text x="236" y="246" fill="#fef08a" font-size="7.2" font-weight="800" text-anchor="middle">Phân phối có</text>
+        <text x="236" y="256" fill="#fef08a" font-size="7.2" font-weight="800" text-anchor="middle">điều kiện tại 4&sigma;</text>
+        <text x="64" y="350" fill="#cbd5e1" font-size="7.4" text-anchor="middle">3,0&sigma;</text>
+        <text x="169" y="350" fill="#fef08a" font-size="7.8" font-weight="900" text-anchor="middle">4,0&sigma;</text>
+        <text x="276" y="350" fill="#cbd5e1" font-size="7.4" text-anchor="middle">5,0&sigma;</text>
+        <text x="163" y="365" fill="#a7f3d0" font-size="7.4" text-anchor="middle">Dốc giảm cực gắt &bull; Độ phân tán hẹp</text>
+
+        <!-- PLOT 2: CONTROL (R2 = 14.2%, POSITIVE SLOPE) -->
+        <rect x="331" y="170" width="298" height="202" rx="10" fill="#022c22" stroke="#f59e0b" stroke-width="1.5"/>
+        <text x="480" y="190" fill="#fde68a" font-size="9.6" font-weight="900" text-anchor="middle">2. DPU-T vs. CONTROL (SHIFT)</text>
+        <text x="480" y="204" fill="#fbbf24" font-size="8.6" font-weight="900" text-anchor="middle">R&sup2; &approx; 14,2% (TRIVIAL MANY)</text>
+        <line x1="361" y1="336" x2="611" y2="336" stroke="#94a3b8" stroke-width="1.2"/>
+        <line x1="361" y1="216" x2="361" y2="336" stroke="#94a3b8" stroke-width="1.2"/>
+        <!-- Wide upward scatter cloud -->
+        <polygon points="373,248 599,220 599,310 373,330" fill="rgba(245,158,11,0.20)"/>
+        <!-- Moderate positive slope -->
+        <line x1="373" y1="296" x2="599" y2="256" stroke="#f59e0b" stroke-width="2.6"/>
+        <!-- Vertical conditional slice at 1.5 sigma -->
+        <line x1="486" y1="220" x2="486" y2="336" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="3 2"/>
+        <text x="381" y="350" fill="#cbd5e1" font-size="7.4" text-anchor="middle">1,0&sigma;</text>
+        <text x="486" y="350" fill="#fef08a" font-size="7.8" font-weight="900" text-anchor="middle">1,5&sigma;</text>
+        <text x="593" y="350" fill="#cbd5e1" font-size="7.4" text-anchor="middle">2,0&sigma;</text>
+        <text x="480" y="365" fill="#fde68a" font-size="7.4" text-anchor="middle">Phân tán dọc rất rộng (do Cap &amp; Cmp)</text>
+
+        <!-- PLOT 3: COMPLEXITY (R2 = 6.6%, MILD POSITIVE SLOPE) -->
+        <rect x="648" y="170" width="298" height="202" rx="10" fill="#022c22" stroke="#38bdf8" stroke-width="1.5"/>
+        <text x="797" y="190" fill="#7dd3fc" font-size="9.6" font-weight="900" text-anchor="middle">3. DPU-T vs. COMPLEXITY</text>
+        <text x="797" y="204" fill="#38bdf8" font-size="8.6" font-weight="900" text-anchor="middle">R&sup2; &approx; 6,6% (~7% &bull; TRIVIAL MANY)</text>
+        <line x1="678" y1="336" x2="928" y2="336" stroke="#94a3b8" stroke-width="1.2"/>
+        <line x1="678" y1="216" x2="678" y2="336" stroke="#94a3b8" stroke-width="1.2"/>
+        <!-- Very wide nearly horizontal cloud -->
+        <polygon points="690,232 916,218 916,322 690,334" fill="rgba(56,189,248,0.18)"/>
+        <!-- Flat gentle positive slope -->
+        <line x1="690" y1="288" x2="916" y2="266" stroke="#38bdf8" stroke-width="2.5"/>
+        <text x="698" y="350" fill="#cbd5e1" font-size="7.4" text-anchor="middle">500</text>
+        <text x="803" y="350" fill="#fef08a" font-size="7.8" font-weight="900" text-anchor="middle">1.000</text>
+        <text x="910" y="350" fill="#cbd5e1" font-size="7.4" text-anchor="middle">1.500</text>
+        <text x="797" y="365" fill="#bae6fd" font-size="7.4" text-anchor="middle">Độ dốc rất thoai thoải &bull; Ảnh hưởng thuần nhỏ</text>
+
+        <!-- BOTTOM STACKED PARETO BAR: 73% + 14% + 7% = 94% vs 6% -->
+        <rect x="14" y="384" width="932" height="50" rx="8" fill="#082f49" stroke="#fef08a" stroke-width="1.5"/>
+        <!-- Stacked bar inside y=392..414, x=30..930 (width=900 => 9px per 1%) -->
+        <rect x="30" y="392" width="657" height="22" rx="3" fill="#059669"/>
+        <text x="358" y="407" fill="#ffffff" font-size="8.6" font-weight="900" text-anchor="middle">CAPABILITY (VITAL FEW): 73%</text>
+        <rect x="687" y="392" width="126" height="22" fill="#d97706"/>
+        <text x="750" y="407" fill="#ffffff" font-size="8.2" font-weight="900" text-anchor="middle">CONTROL: 14%</text>
+        <rect x="813" y="392" width="63" height="22" fill="#0284c7"/>
+        <text x="844" y="407" fill="#ffffff" font-size="7.8" font-weight="900" text-anchor="middle">CMP 7%</text>
+        <rect x="876" y="392" width="54" height="22" rx="3" fill="#dc2626"/>
+        <text x="903" y="407" fill="#ffffff" font-size="7.4" font-weight="900" text-anchor="middle">INT 6%</text>
+        <text x="480" y="428" fill="#fef08a" font-size="8" font-weight="800" text-anchor="middle">TỔNG 3 HIỆU ỨNG CHÍNH = 73% + 14% + 7% = 94% | TẤT CẢ TƯƠNG TÁC (2-WAY &amp; 3-WAY) = 6% (VTT 20)</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng Tổng Hợp Phân Rã Phương Sai <code>DPU-T</code>: Minitab VTT 20 vs. Excel Template 05</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Nguồn Biến Thiên (Source)<span class="th-vi">Predictor / Effect</span></th>
+            <th><code>R&sup2;</code> Phiên VTT 20<span class="th-vi">Dr. Harry Minitab Live</span></th>
+            <th><code>R&sup2;</code> Template 05 (1.000 dòng)<span class="th-vi">Exact Excel Verification</span></th>
+            <th>Chiều Tác Động<span class="th-vi">Slope Direction</span></th>
+            <th>Phân Hạng Pareto &amp; Thứ Tự Đổ Vốn<span class="th-vi">Strategic Action Priority</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="background:#ecfdf5;">
+            <td><strong>1. Short-Term Capability (<code>Z<sub>ST</sub></code>)</strong><span class="td-sub">Năng lực ngắn hạn (3&ndash;5&sigma;)</span></td>
+            <td><strong style="color:#047857;"><code>~73%</code></strong></td>
+            <td><strong style="color:#047857;"><code>70,63%</code></strong></td>
+            <td><strong>Âm cực gắt (&minus;)</strong><span class="td-sub">Tăng Cap &rarr; DPU sập mạnh</span></td>
+            <td><strong>VITAL FEW (#1 Ưu Tiên Tuyệt Đối)</strong><span class="td-sub">Đòn bẩy cao gấp ~5&times; Control &amp; ~10&times; Complexity</span></td>
+          </tr>
+          <tr>
+            <td><strong>2. Control / Shift &amp; Drift (<code>Z<sub>shift</sub></code>)</strong><span class="td-sub">Dịch chuyển tâm (1&ndash;2&sigma;)</span></td>
+            <td><strong><code>14,2% (&approx; 14%)</code></strong></td>
+            <td><strong><code>15,91%</code></strong></td>
+            <td><strong>Dương vừa (+)</strong><span class="td-sub">Tăng Shift &rarr; DPU tăng</span></td>
+            <td><strong>Trivial Many (#2 Ưu Tiên Kế Tiếp)</strong><span class="td-sub">Khóa tâm SPC sau khi đã nâng cấp năng lực gốc</span></td>
+          </tr>
+          <tr>
+            <td><strong>3. Complexity (<code>n</code>)</strong><span class="td-sub">Số bước/chi tiết (500&ndash;1.500)</span></td>
+            <td><strong><code>6,6% (&approx; 7%)</code></strong></td>
+            <td><strong><code>7,67%</code></strong></td>
+            <td><strong>Dương nhẹ (+)</strong><span class="td-sub">Tăng n &rarr; DPU tăng tuyến tính</span></td>
+            <td><strong>Trivial Many (#3 Sau Cùng Trong Dải Này)</strong><span class="td-sub">Cắt bước tốn chi phí thiết kế lại lớn nhưng giảm ít</span></td>
+          </tr>
+          <tr style="background:#fefce8;">
+            <td><strong>Tổng 3 Hiệu Ứng Chính (Main Effects)</strong><span class="td-sub">Cộng trực tiếp nhờ tính độc lập</span></td>
+            <td><strong><code>94%</code></strong></td>
+            <td><strong><code>94,22%</code></strong></td>
+            <td><em>Độc lập trực giao</em></td>
+            <td><strong>Giải thích áp đảo biến thiên trên thang Log</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Toàn Bộ Tương Tác (2-Way &amp; 3-Way)</strong><span class="td-sub"><code>AB, AC, BC</code> và <code>ABC</code></span></td>
+            <td><strong><code>~6%</code></strong></td>
+            <td><strong><code>5,78%</code></strong></td>
+            <td><em>Phi tuyến cộng hưởng</em></td>
+            <td><strong>Nhỏ trên thang Log, nhưng mạnh trên thang DPU thật (Bài 14)!</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Black Belt Tool Recipe: Biến Đổi <code>DPU-T</code> &amp; Chạy 3 Fitted Line Plots Trên Minitab / Excel</div>
+      <p><strong>1. Biến đổi Logarit &amp; Tính nhanh <code>R&sup2;</code> trên Excel Template 05 (Cột J):</strong><br>
+      &bull; Tại <code>J12</code> gõ: <code>=LOG(I12)</code> (log cơ số 10), kéo xuống <code>J1011</code>, nhấn <code>Ctrl+1 &gt; Number &gt; 4 decimal places</code> (đúng thao tác VTT 20!).<br>
+      &bull; Tính thẳng <code>R&sup2;</code> 3 yếu tố ngay trên Sheet3 Excel bằng hàm <code>=RSQ()</code>: Capability <code>=RSQ(J12:J1011,C12:C1011)</code>, Control <code>=RSQ(J12:J1011,D12:D1011)</code>, Complexity <code>=RSQ(J12:J1011,E12:E1011)</code>!</p>
+      <p><strong>2. Vẽ Histogram &amp; 3 Fitted Line Plots trên Minitab (đúng từng lệnh Dr. Harry trong VTT 20):</strong><br>
+      &bull; Kiểm định chuẩn sau biến đổi: <code>Graph &gt; Histogram &gt; Simple</code> chọn cột <code>DPU-T</code>.<br>
+      &bull; Chạy lần lượt 3 hồi quy đơn: <code>Stat &gt; Regression &gt; Fitted Line Plot</code> &rarr; Response (Y): <code>DPU-T</code>; Predictor (X): lần lượt <code>Capability</code>, <code>Control</code>, <code>Complexity</code>; Model: <code>Linear</code> &rarr; Đọc ngay ô <code>R-Sq</code> ở góc trên bên phải biểu đồ!</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY GEMBA &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Cuộc Đối Đầu Ngân Sách 1,2 Triệu USD: Thiết Kế Lại Để Cắt Linh Kiện (7% R&sup2;) vs. Nâng Năng Lực Quy Trình (73% R&sup2;)</h2>
+    <div class="section-subheading">Cách biểu đồ hồi quy <code>DPU-T</code> đảo ngược một quyết định phân bổ vốn sai lầm tại nhà máy tự động hóa công nghiệp</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Tủ điều khiển tự động hóa 1.000 mối nối đang gánh trung bình 9,3 lỗi/tủ</h4>
+      <p><strong>Đề xuất theo cảm tính tốn 1,2 triệu USD:</strong> Trước áp lực giảm tỷ lệ lỗi của dòng tủ điều khiển (<code>Cap 3&ndash;5&sigma;</code>, <code>Shift 1&ndash;2&sigma;</code>, <code>n = 500&ndash;1.500</code> điểm đấu nối), Giám đốc Thiết kế đề nghị rót <strong>1,2 triệu USD và 14 tháng R&amp;D</strong> để thiết kế lại kiến trúc bo mạch, cắt giảm số điểm kết nối từ 1.000 xuống 700 (giảm 30% độ phức tạp).</p>
+      <p><strong>Cú phản biện bằng Hồi Quy <code>DPU-T</code> (VTT 20):</strong> Master Black Belt chuyển cột DPU sang <code>DPU-T = LOG(DPU)</code> và đặt 3 biểu đồ Fitted Line Plot lên bàn Hội đồng: trong dải thông số của nhà máy, <strong>Complexity chỉ giải thích 6,6% (~7%) biến thiên lỗi</strong> &mdash; cắt 30% linh kiện chỉ giảm được đúng 30% lỗi (từ <code>9,3</code> xuống <code>6,5 DPU</code>, vẫn là thảm họa!). Ngược lại, <strong>Short-Term Capability chiếm tới 73% biến thiên</strong>! Chỉ cần chi <strong>400.000 USD trong 4 tháng</strong> nâng cấp máy hàn chọn lọc và chuẩn hóa lực siết để đẩy trung bình <code>Capability</code> từ <code>4,0&sigma;</code> lên <code>5,0&sigma;</code>, <code>DPU</code> lập tức rơi thẳng từ <code>9,3</code> xuống còn <strong><code>0,23 lỗi/tủ</code> (giảm 97,5% lỗi!)</strong> &mdash; tiết kiệm 800.000 USD vốn CAPEX và thu hồi toàn bộ vốn trong 5 tháng!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Đổ Vốn Vào Trivial Many Theo Cảm Tính</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Chạy hồi quy thẳng trên DPU gốc bị lệch phải nặng hoặc đoán mò thứ tự ưu tiên mà không phân rã <code>R&sup2;</code>.</li>
+          <li>Chi hàng triệu USD thiết kế lại để cắt giảm một phần nhỏ độ phức tạp (<code>~7% R&sup2;</code>) trong khi giữ nguyên năng lực 4&sigma;.</li>
+          <li>Sa lầy vào chủ nghĩa cầu toàn học thuật (đòi <code>DPU-T</code> phải có p-value chuẩn 100% mới dám phân tích độ nhạy).</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Phân Rã Log-Regression &amp; Đánh Vào Vital Few</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Biến đổi <code>DPU-T = LOG(DPU)</code> (4 số thập phân), kiểm chứng hình chuông đủ tốt rồi chạy 3 Fitted Line Plots.</li>
+          <li>Chứng minh định lượng <code>73% + 14% + 7% = 94%</code> (Main Effects) vs. <code>6%</code> (Interactions) để thuyết phục CFO.</li>
+          <li>Tập trung 100% hỏa lực CAPEX vào <strong>Capability (Vital Few &mdash; 73%)</strong> trước để đạt hiệu suất giảm lỗi cao nhất trên mỗi USD!</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định phép biến đổi <code>DPU-T</code>, phân phối có điều kiện, phân rã <code>94% vs. 6%</code> và chiến lược Vital Few</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Bản Chất Của Phân Phối Có Điều Kiện (Conditional Distribution &mdash; VTT 20)</span>
+      <div class="quiz-question">Câu 1: Trên biểu đồ <strong>Fitted Line Plot</strong> của <code>DPU-T</code> theo <strong>Capability</strong> (VTT 20), khi Dr. Mikel J. Harry kẻ một đường thẳng đứng đi qua mốc <code>4 Sigma</code>, độ phân tán theo chiều dọc của các điểm dữ liệu nằm trên đường đó biểu thị điều gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0313-1', 'Correct! Verbatim VTT 20 definition: Holding Capability constant along the vertical slice at 4 Sigma reveals the Conditional Distribution&mdash;vertical scatter driven by EVERYTHING EXCEPT Capability (namely Control shift, Complexity, and interactions)!', 'Chính xác! Đúng định nghĩa VTT 20: Cố định Capability dọc theo đường thẳng đứng tại 4&sigma; sẽ lộ ra Phân phối có điều kiện &mdash; độ phân tán dọc hoàn toàn do MỌI YẾU TỐ NGOẠI TRỪ Capability (Control, Complexity và tương tác) gây ra!')">A. Phân phối có điều kiện do ảnh hưởng tổng hợp của mọi yếu tố ngoại trừ Capability (Control, Complexity và tương tác)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0313-1', 'Trap: Thinking vertical scatter at fixed Capability = 4s is caused BY Capability! Since Capability is fixed at 4.0 along that vertical line, Capability cannot vary there; the vertical spread comes exclusively from Control, Complexity, and interactions!', 'Bẫy tưởng độ phân tán dọc tại 4&sigma; do chính Capability gây ra: Dọc theo đường thẳng đứng x = 4&sigma;, biến Capability đã bị giữ cố định, nên toàn bộ biến thiên dọc là do các biến còn lại (Control, Complexity)!')">B. Độ biến thiên nội tại do chính biến Capability gây ra xung quanh mức năng lực ngắn hạn danh nghĩa 4 Sigma</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0313-1', 'Trap: Blaming rounding precision of 4 decimal places! Rounding DPU-T to 0.0001 introduces +/-0.00005 error, completely invisible compared to the huge vertical spread (~1.0 log unit) driven by Control (14%) and Complexity (7%)!', 'Bẫy đổ lỗi cho việc làm tròn 4 chữ số thập phân: Sai số làm tròn 0,00005 là cực nhỏ không thể thấy bằng mắt; dải phân tán dọc lớn chính là phần 27% biến thiên đến từ Control, Complexity và tương tác!')">C. Sai số làm tròn số học phát sinh từ việc cắt giảm độ chính xác của cột DPU-T xuống còn bốn chữ số thập phân</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0313-1', 'Trap: Confusing conditional vertical scatter with measurement system error (Gage R&amp;R)! This is a pure mathematical Monte Carlo simulation with zero gauge error; vertical spread reflects the unplotted predictors (Control and Complexity)!', 'Bẫy nhầm sang sai số hệ thống đo lường (Gage R&amp;R): Đây là dữ liệu mô phỏng toán học thuần túy không có sai số thước đo; độ tản mạn dọc phản ánh chính xác tác động của Control và Complexity!')">D. Sai số lặp lại và tái lập của hệ thống đo lường (Gage R&amp;R) khi thu thập số liệu lỗi tại trạm kiểm tra cuối chuyền</button>
+      </div>
+      <div id="fb-ap0313-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Phân Hạng Vital Few vs. Trivial Many &amp; Tỷ Trọng Tương Tác (VTT 20)</span>
+      <div class="quiz-question">Câu 2: Theo kết quả 3 hồi quy tuyến tính trên cột <code>DPU-T</code> của Dr. Mikel J. Harry trong VTT 20, yếu tố nào được xếp vào nhóm <strong>Vital Few</strong>, và tổng tỷ trọng phương sai được giải thích bởi <strong>3 hiệu ứng chính</strong> so với <strong>toàn bộ các tương tác</strong> là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0313-2', 'Trap: Naming Complexity as the Vital Few! In VTT 20, Complexity accounts for ONLY ~6.6% (~7%) of DPU-T variation (Trivial Many), whereas Short-Term Capability dominates at ~73% (Vital Few)!', 'Bẫy xếp nhầm Độ phức tạp (Complexity) vào Vital Few: Trong VTT 20, Complexity chỉ chiếm vỏn vẹn ~6,6% (~7% &mdash; Trivial Many), còn Năng lực ngắn hạn (Capability ~73%) mới là Vital Few tuyệt đối!')">A. Complexity là Vital Few (73%), tổng ba hiệu ứng chính giải thích 94% biến thiên còn các tương tác chiếm đúng 6%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0313-2', 'Trap: Flipping main effects (94%) and interactions (6%)! On the log scale (DPU-T), the three main effects explain ~94% (73% + 14% + 7%), while ALL two-way and three-way interactions combined account for only ~6%!', 'Bẫy đảo lộn tỷ trọng Hiệu ứng chính và Tương tác: Trên thang log DPU-T, tổng 3 hiệu ứng chính chiếm tới 94% (73% + 14% + 7%), còn toàn bộ tương tác bậc 2 và bậc 3 gộp lại chỉ chiếm ~6%!')">B. Capability là Vital Few (73%), nhưng các tương tác bậc 2 và bậc 3 chiếm tới 50% biến thiên còn hiệu ứng chính chỉ 50%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0313-2', 'Correct! Exact VTT 20 breakdown: Capability (~73%) is the dominant Vital Few, Control (~14%) and Complexity (~7%) are Trivial Many; all three main effects sum to ~94%, leaving only ~6% for all 2-way and 3-way interactions!', 'Chính xác! Đúng phân rã VTT 20: Capability (~73%) là Vital Few áp đảo, Control (~14%) và Complexity (~7%) là Trivial Many; tổng 3 hiệu ứng chính đạt 94% và toàn bộ tương tác bậc 2 &amp; bậc 3 chiếm 6%!')">C. Capability là Vital Few (~73%), tổng ba hiệu ứng chính giải thích khoảng 94% biến thiên còn toàn bộ tương tác chiếm khoảng 6%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0313-2', 'Trap: Claiming Control (14.2%) is the Vital Few! Control ranks second (~14%) and Dr. Harry explicitly labels BOTH Control and Complexity as Trivial Many relative to Capability&rsquo;s massive ~73% leverage!', 'Bẫy nhầm Control là Vital Few: Control chỉ chiếm ~14,2% (đứng thứ hai) và được Dr. Harry xếp chung với Complexity (~7%) vào nhóm Trivial Many so với đòn bẩy áp đảo ~73% của Capability!')">D. Control (Shift &amp; Drift) là Vital Few (~73%), tổng ba hiệu ứng chính giải thích 80% biến thiên còn các tương tác chiếm 20%</button>
+      </div>
+      <div id="fb-ap0313-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Giải Mã Giá Trị Logarit <code>DPU-T</code> Về Đơn Vị Lỗi Vật Lý (<code>DPU</code>)</span>
+      <div class="quiz-question">Câu 3: Trong <strong>Excel Template 05</strong> (<code>DPU-T = LOG(DPU)</code>, cơ số 10), hai kịch bản thiết kế A và B có chỉ số sau biến đổi lần lượt là <strong><code>DPU-T<sub>A</sub> = &minus;0,3010</code></strong> và <strong><code>DPU-T<sub>B</sub> = +1,3010</code></strong>. Giá trị <strong><code>DPU</code> vật lý</strong> của hai kịch bản này là bao nhiêu (biết <code>10<sup>0,3010</sup> = 2,0</code>)?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0313-3', 'Trap: Thinking a negative DPU-T means negative defects! Because log10(x) &lt; 0 whenever 0 &lt; x &lt; 1, DPU-T = -0.3010 means DPU = 10^-0.3010 = 1/2 = 0.50 defects/unit (excellent!), NOT impossible negative errors!', 'Bẫy hiểu nhầm DPU-T âm là số lỗi âm: Với log cơ số 10, mọi giá trị DPU nằm trong (0; 1) đều có log âm! Cụ thể 10^(&minus;0,3010) = 0,50 lỗi/đơn vị (rất sạch!), còn 10^(1,3010) = 20,0 lỗi/đơn vị!')">A. Kịch bản A bị lỗi dữ liệu âm không hợp lệ, còn kịch bản B có số lỗi vật lý bằng đúng 1,30 lỗi trên mỗi đơn vị</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0313-3', 'Correct! Exact inverse base-10 log: DPU_A = 10^(-0.3010) = 1/2 = 0.50 defects/unit, and DPU_B = 10^(1.3010) = 10^1 * 10^0.3010 = 10 * 2 = 20.0 defects/unit (40x worse despite a 1.60 log gap)!', 'Chính xác! Nghịch đảo log cơ số 10: DPU_A = 10^(&minus;0,3010) = 0,50 lỗi/đơn vị, còn DPU_B = 10^(1,3010) = 10 &times; 2 = 20,0 lỗi/đơn vị &mdash; chênh nhau tới 40 lần lỗi thực tế!')">B. Kịch bản A có DPU bằng 0,50 lỗi/đơn vị và kịch bản B có DPU bằng 20,0 lỗi/đơn vị (cao gấp đúng 40 lần kịch bản A)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0313-3', 'Trap: Using natural base e instead of base 10! Excel&rsquo;s =LOG(I12) uses base 10 (not LN); e^-0.3010 = 0.74 and e^1.3010 = 3.67 would severely underestimate the 40x physical defect explosion!', 'Bẫy nghịch đảo nhầm bằng cơ số tự nhiên e thay vì cơ số 10: Trong Excel, hàm =LOG(I12) mặc định là log cơ số 10 (khác với LN), nên phải lấy 10 mũ DPU-T ra 0,50 và 20,0 lỗi!')">C. Kịch bản A có DPU bằng 0,74 lỗi/đơn vị và kịch bản B có DPU bằng 3,67 lỗi/đơn vị theo hàm mũ tự nhiên e lũy thừa</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0313-3', 'Trap: Treating log differences linearly (1.3010 - (-0.3010) = 1.60 defects)! Each +1.0 step on DPU-T multiplies real DPU by 10x, so +1.602 scales DPU by 10^1.602 = 40x (0.50 &rarr; 20.0 DPU)!', 'Bẫy trừ tuyến tính trực tiếp trên thang log: Mỗi bước tăng +1,0 trên DPU-T tương ứng nhân 10 lần DPU vật lý, nên khoảng cách 1,602 log ứng với mức tăng gấp 40 lần (từ 0,50 lên 20,0 lỗi)!')">D. Kịch bản A có DPU bằng 0,30 lỗi/đơn vị và kịch bản B có DPU bằng 1,90 lỗi/đơn vị do chênh lệch cộng thêm 1,60 lỗi</button>
+      </div>
+      <div id="fb-ap0313-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính Phần Trăm Biến Thiên Của Các Tương Tác Trong Một Dự Án Mới</span>
+      <div class="quiz-question">Câu 4: Khi mô phỏng <code>1.000</code> kịch bản độc lập (không tương quan đầu vào) cho một dây chuyền mới và chạy 3 biểu đồ Fitted Line Plot trên <code>DPU-T</code>, nhóm thu được <code>R&sup2;(Capability) = 64,5%</code>, <code>R&sup2;(Control) = 21,0%</code> và <code>R&sup2;(Complexity) = 8,5%</code>. Theo đúng phương pháp phân rã của Dr. Harry (VTT 20), tổng phần trăm biến thiên thuộc về <strong>Hiệu ứng chính</strong> và <strong>Tất cả các tương tác</strong> lần lượt là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0313-4', 'Trap: Multiplying R-squared values instead of summing them! For independent orthogonal predictors, explained variances ADD: 64.5% + 21.0% + 8.5% = 94.0% Main Effects, leaving 100% - 94.0% = 6.0% for Interactions!', 'Bẫy nhân các R&sup2; với nhau: Với ba biến đầu vào sinh độc lập không tương quan, tỷ trọng phương sai giải thích được CỘNG trực tiếp: 64,5% + 21,0% + 8,5% = 94,0%, còn lại 6,0% thuộc về tương tác!')">A. Hiệu ứng chính giải thích khoảng 11,5% biến thiên (tích ba chỉ số R&sup2;), còn lại 88,5% thuộc về các tương tác</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0313-4', 'Trap: Taking ONLY the largest R-squared (64.5%) as total Main Effects and dumping Control (21%) and Complexity (8.5%) into interactions! All three single-factor R-squared values are Main Effects summing to 94.0%!', 'Bẫy chỉ lấy mỗi biến lớn nhất (64,5%) làm Hiệu ứng chính rồi đẩy Control và Complexity sang nhóm tương tác: Cả ba chỉ số R&sup2; đơn lẻ đều là Hiệu ứng chính, cộng tổng đạt 94,0% vs. 6,0%!')">B. Hiệu ứng chính giải thích 64,5% biến thiên (chỉ tính Capability), còn lại 35,5% thuộc về nhóm tương tác đa biến</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0313-4', 'Trap: Averaging the three R-squared values ((64.5+21+8.5)/3 = 31.3%)! Variance partitions add up to 100%, they are NEVER averaged; total Main Effects = 94.0% and unaccounted Interactions = 6.0%!', 'Bẫy tính trung bình cộng của ba giá trị R&sup2; (31,3%): Tỷ trọng phương sai là phần chia của tổng 100% nên luôn cộng dồn thành 94,0% Hiệu ứng chính và 6,0% Tương tác, tuyệt đối không chia 3!')">C. Hiệu ứng chính giải thích trung bình 31,3% biến thiên (chia đều cho ba biến), còn lại 68,7% thuộc về tương tác</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0313-4', 'Correct! Exact VTT 20 additive variance accounting for independent Monte Carlo inputs: Main Effects = 64.5% + 21.0% + 8.5% = 94.0%, leaving 100% - 94.0% = 6.0% for all two-way (AB, AC, BC) and three-way (ABC) interactions!', 'Chính xác! Đúng phương pháp cộng phương sai độc lập VTT 20: Tổng 3 Hiệu ứng chính = 64,5% + 21,0% + 8,5% = 94,0%, phần dư chưa giải thích 100% &minus; 94,0% = 6,0% thuộc về toàn bộ tương tác 2 chiều và 3 chiều!')">D. Hiệu ứng chính giải thích 94,0% tổng biến thiên (64,5% + 21,0% + 8,5%), còn lại 6,0% thuộc về toàn bộ các tương tác</button>
+      </div>
+      <div id="fb-ap0313-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Điều Kiện Tiên Quyết Để Phép Cộng <code>R&sup2;<sub>1</sub> + R&sup2;<sub>2</sub> + R&sup2;<sub>3</sub></code> Có Giá Trị Thống Kê</span>
+      <div class="quiz-question">Câu 5: Khi kiểm tra một dự án của Green Belt dùng dữ liệu nhà máy lịch sử (không phải mô phỏng Monte Carlo độc lập), thấy <code>R&sup2;(Cap) = 68%</code>, <code>R&sup2;(Ctrl) = 42%</code> và <code>R&sup2;(Cmp) = 19%</code> &mdash; cộng lại vọt lên tới <strong><code>129%</code></strong>! Master Black Belt giải thích vì sao cách cộng <code>R&sup2;</code> của Dr. Harry làm việc chuẩn xác trong VTT 20 nhưng lại vượt quá 100% ở bộ dữ liệu lịch sử kia?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0313-5', 'Correct! Deep MBB statistical rigor: Simple R-squared values are additive ONLY when predictors are mutually independent/uncorrelated (as in Random Mating Monte Carlo!). Correlated observational data (multicollinearity) double-counts shared variance so the sum exceeds 100%!', 'Chính xác! Chân lý hồi quy MBB: Chỉ được cộng thẳng các R&sup2; đơn biến khi đầu vào độc lập không tương quan (như Monte Carlo ghép cặp ngẫu nhiên trong VTT 20!). Dữ liệu lịch sử bị đa cộng tuyến sẽ đếm trùng phương sai làm tổng vượt 100%!')">A. Vì chỉ được cộng thẳng R&sup2; khi các biến đầu vào độc lập như trong Monte Carlo; dữ liệu lịch sử bị đa cộng tuyến nên đếm trùng phương sai</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0313-5', 'Trap: Switching from LOG10 to LN simply multiplies DPU-T by a constant 2.3026, which leaves R-squared 100% UNCHANGED! Exceeding 100% when summing single R-squared values is strictly caused by predictor correlation (multicollinearity)!', 'Bẫy đổ lỗi cho việc dùng nhầm cơ số logarit: Đổi giữa LOG10 và LN chỉ nhân cột Y với hằng số 2,303 nên không hề thay đổi R&sup2;! Tổng vượt 100% hoàn toàn do các biến đầu vào tương quan lẫn nhau (đa cộng tuyến)!')">B. Vì Green Belt đã dùng hàm logarit tự nhiên LN thay vì logarit cơ số 10 làm hệ số xác định R&sup2; bị nhân phóng đại thêm 2,3 lần</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0313-5', 'Trap: Strong interactions NEVER push the sum of three simple main-effect R-squared values above 100% when predictors are independent&mdash;interactions sit inside the residual (100% - Sum R^2)! Exceeding 100% strictly proves predictor collinearity!', 'Bẫy cho rằng tương tác mạnh đẩy tổng R&sup2; vượt 100%: Khi đầu vào độc lập, tương tác chỉ nằm trong phần dư dưới 100%; tổng R&sup2; đơn biến vượt 100% là bằng chứng chắc chắn của hiện tượng đa cộng tuyến!')">C. Vì dữ liệu lịch sử nhà máy có các tương tác bậc 2 và bậc 3 quá mạnh nên cộng dồn vào làm tổng R&sup2; vượt ngưỡng 100%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0313-5', 'Trap: Rounding to 4 decimals cannot inflate R-squared by 29 percentage points! Multicollinearity among observational predictors (e.g., complex products also suffering worse shift/drift in the plant) double-counts variance across simple regressions!', 'Bẫy quy chụp cho số chữ số thập phân: Làm tròn số không bao giờ làm R&sup2; vọt thêm 29 điểm %; nguyên nhân thực là đa cộng tuyến trong dữ liệu thực tế khiến các hồi quy đơn đếm trùng phần phương sai chung!')">D. Vì bộ dữ liệu lịch sử không làm tròn cột DPU-T về đúng bốn chữ số thập phân nên Minitab cộng dồn sai số vào kết quả R&sup2;</button>
+      </div>
+      <div id="fb-ap0313-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Hóa Giải Chủ Nghĩa Cầu Toàn Thống Kê Khi Kiểm Định Tính Chuẩn Của <code>DPU-T</code></span>
+      <div class="quiz-question">Câu 6: Sau khi biến đổi <code>DPU-T = LOG(DPU)</code> cho <code>1.000</code> dòng dữ liệu, Histogram tạo hình chuông cân đối đẹp mắt, nhưng khi chạy kiểm định Anderson&ndash;Darling (Normality Test) với cỡ mẫu lớn <code>N = 1.000</code> thì ra <code>p-value = 0,012 (&lt; 0,05)</code>. Một chuyên viên thống kê đòi hủy toàn bộ mô phỏng vì &ldquo;không chuẩn hoàn hảo!&rdquo; Theo triết lý thực chiến của Dr. Harry (VTT 20), Master Black Belt quyết định ra sao?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0313-6', 'Trap: Paralyzing an engineering decision because an ultra-powered N = 1,000 normality test flags tiny curvature (p = 0.012)! Dr. Harry explicitly teaches in VTT 20: Notice it&rsquo;s not perfectly normal, but it&rsquo;s good enough&mdash;it will get us by!', 'Bẫy cầu toàn học thuật gây tê liệt dự án: Với cỡ mẫu khổng lồ N = 1.000, kiểm định Anderson&ndash;Darling cực nhạy với độ lệch nhỏ vô hại; Dr. Harry nhấn mạnh DPU-T không cần chuẩn tuyệt đối 100%, đủ tốt để phân tích độ nhạy là tiến hành!')">A. Hủy bỏ toàn bộ mô phỏng Monte Carlo vì p-value nhỏ hơn 0,05 chứng tỏ mô hình biến đổi Logarit hoàn toàn vô giá trị</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0313-6', 'Trap: Shrinking N from 1,000 down to 15 rows just to &ldquo;pass&rdquo; a normality p-value destroys statistical power and accuracy of the R-squared sensitivity estimate! Never throw away 98.5% of your data to game a p-value!', 'Bẫy xóa bớt 985 dòng để ép p-value vượt 0,05: Vứt bỏ 98,5% dữ liệu để đánh lừa kiểm định chuẩn sẽ phá tan độ tin cậy của hồi quy độ nhạy R&sup2; &mdash; tuyệt đối cấm làm điều này!')">B. Xóa ngẫu nhiên 985 dòng và chỉ giữ lại 15 dòng dữ liệu nhỏ nhất để kiểm định Anderson&ndash;Darling tự nhảy lên p-value lớn hơn 0,05</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0313-6', 'Correct! Exact Dr. Harry pragmatic mastery (VTT 20): At N = 1,000, normality tests detect trivial deviations; because DPU-T forms a clean symmetric bell, it is good enough for linear sensitivity screening&mdash;proceed to Fitted Line Plots and cross-check with Factorial DOE (Part H)!', 'Chính xác! Đúng tinh thần thực chiến VTT 20 của Dr. Harry: Ở N = 1.000, kiểm định chuẩn quá nhạy với sai lệch vi mô; DPU-T đã tạo hình chuông đủ tốt để chạy Fitted Line Plot tìm Vital Few và kiểm chứng chéo bằng DOE ở Phần H!')">C. Giữ nguyên 1.000 dòng và tiếp tục chạy Fitted Line Plot vì ở N = 1.000 sai lệch nhỏ là bình thường và DPU-T đã đủ chuẩn cho phân tích độ nhạy</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0313-6', 'Trap: Reverting back to raw untransformed DPU (which is catastrophically skewed from 0.19 to 82.6 with p &lt; 0.00001!) makes normality violations 100x WORSE! Keep the clean log-transformed DPU-T!', 'Bẫy quay ngược về cột DPU gốc chưa biến đổi: DPU gốc lệch phải khốc liệt hơn hàng trăm lần (p &lt; 0,00001); quay về DPU gốc sẽ làm hỏng hoàn toàn mô hình tuyến tính!')">D. Bỏ cột DPU-T và quay ngược lại dùng trực tiếp cột DPU gốc chưa biến đổi để tránh bị bắt lỗi bởi phép biến đổi dữ liệu</button>
+      </div>
+      <div id="fb-ap0313-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Phân Bổ Vốn CAPEX Dựa Trên Bằng Chứng <code>73% vs. 14% vs. 7%</code> (VTT 20)</span>
+      <div class="quiz-question">Câu 7: Nhà máy sản xuất bộ biến tần đang nằm trong đúng vùng thông số VTT 20 (<code>Cap 3&ndash;5&sigma;</code>, <code>Shift 1&ndash;2&sigma;</code>, <code>n = 500&ndash;1.500</code>) với ngân sách cải tiến giới hạn <strong>500.000 USD</strong>. Ba trưởng bộ phận đề xuất 3 hướng dùng hết số tiền này: (1) Thiết kế lại cắt giảm số linh kiện; (2) Mua cảm biến tự động siết trôi tâm SPC; (3) Nâng cấp năng lực công đoạn lõi từ 4&sigma; lên 5&sigma;. Master Black Belt phê duyệt phương án nào đầu tiên?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0313-7', 'Trap: Spending the entire budget on Complexity (only ~6.6% R-squared leverage!) yields minimal defect reduction while leaving the massive 73% Capability driver completely untouched!', 'Bẫy đổ toàn bộ ngân sách vào cắt giảm Độ phức tạp: Trong dải thiết kế này Complexity chỉ chiếm ~7% biến thiên, tiêu hết 500.000 USD nhưng bỏ ngỏ đòn bẩy khổng lồ 73% của Capability!')">A. Dồn hết 500.000 USD cho đề xuất cắt giảm độ phức tạp linh kiện vì số linh kiện là gốc rễ của mọi lỗi trong sản xuất</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0313-7', 'Correct! Exact VTT 20 strategic verdict: Short-Term Capability accounts for ~73% of DPU-T variance (Vital Few)&mdash;pushing average capability from 4s toward 5s delivers ~5x more bang for the buck than Control (14%) and ~10x more than Complexity (7%)!', 'Chính xác! Đúng kết luận chiến lược VTT 20: Năng lực ngắn hạn (Capability ~73%) là yếu tố Vital Few &mdash; nâng từ 4&sigma; lên 5&sigma; mang lại hiệu quả giảm lỗi cao gấp ~5 lần siết Control (14%) và gấp ~10 lần cắt giảm Complexity (7%)!')">B. Ưu tiên tuyệt đối nâng năng lực ngắn hạn từ 4&sigma; lên 5&sigma; vì Capability là Vital Few chiếm ~73% biến thiên, ROI cao nhất</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0313-7', 'Trap: Prioritizing Control sensors (~14% R-squared) ahead of Capability (~73% R-squared) leaves 5x higher leverage on the table! Dr. Harry explicitly prioritizes Short-Term Capability FIRST, then Control SECOND!', 'Bẫy ưu tiên siết kiểm soát Control (~14%) trước khi nâng Capability (~73%): Kiểm soát trôi tâm rất quan trọng nhưng chỉ đứng thứ hai; đòn bẩy lớn gấp 5 lần nằm ở năng lực ngắn hạn!')">C. Dồn hết 500.000 USD mua cảm biến SPC khóa trôi tâm trước vì kiểm soát dịch chuyển trung bình quan trọng hơn năng lực gốc</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0313-7', 'Trap: Peanut-butter spreading capital evenly (1/3 each) violates the Pareto Principle! When one Vital Few lever controls 73% of variance, starving it to fund 7% Trivial Many initiatives destroys breakthrough ROI!', 'Bẫy chia bình quân chủ nghĩa 1/3 ngân sách cho mỗi phòng ban: Hành động chiều lòng chính trị này vi phạm trực tiếp nguyên lý Pareto, làm phân tán vốn khỏi yếu tố Vital Few (73%) và giết chết đột phá!')">D. Chia đều ngân sách thành ba phần bằng nhau cho cả ba bộ phận để đảm bảo công bằng nội bộ và giảm xung đột quản lý</button>
+      </div>
+      <div id="fb-ap0313-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Nhận Diện Ranh Giới Hiệu Lực Của Kết Luận <code>73% &ndash; 14% &ndash; 7%</code> (Context Boundary!)</span>
+      <div class="quiz-question">Câu 8: Một Giám đốc khối sau khi nghe Bài 13 liền ban hành quy định toàn tập đoàn: &ldquo;Mọi sản phẩm bất kể ngành nào cũng cấm tốn tiền giảm độ phức tạp vì Six Sigma đã chứng minh Độ phức tạp vĩnh viễn chỉ ảnh hưởng <code>7%</code>!&rdquo; Master Black Belt phải đính chính ranh giới phương pháp luận nào để ngăn sai lầm chiến lược?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0313-8', 'Trap: Treating 73% / 14% / 7% as universal constants of nature! Dr. Harry explicitly repeats in VTT 20 &amp; 21: &ldquo;given the range of characteristics we are currently exploring&rdquo; (Cap 3&ndash;5s, Shift 1&ndash;2s, n = 500&ndash;1,500)!', 'Bẫy biến con số 73% / 14% / 7% thành định luật vũ trụ cố định: Dr. Harry nhấn mạnh lặp lại rằng tỷ trọng này chỉ đúng CHO DẢI BIÊN THIẾT KẾ ĐANG KHẢO SÁT (3&ndash;5&sigma;; 1&ndash;2&sigma;; 500&ndash;1.500)!')">A. Xác nhận quy định này là đúng vì tỷ lệ 73% &ndash; 14% &ndash; 7% là hằng số thống kê bất biến áp dụng cho mọi sản phẩm công nghiệp</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0313-8', 'Trap: Claiming 7% only applies to manufacturing and becomes 70% in services! The proportion depends on the RELATIVE INPUT RANGES (e.g., if n varies 100x from 100 to 10,000 while Cap is locked at 4.5s, Complexity becomes the Vital Few!), NOT manufacturing vs. service!', 'Bẫy phân biệt cơ học giữa sản xuất và dịch vụ: Tỷ trọng R&sup2; phụ thuộc vào BIÊN ĐỘ BIẾN THIÊN TƯƠNG ĐỐI của 3 đầu vào (ví dụ nếu n biến thiên gấp 100 lần trong khi Cap cố định) chứ không phải ngành nghề!')">B. Sửa lại rằng con số 7% chỉ đúng tuyệt đối trong nhà máy sản xuất cơ khí, còn trong ngành dịch vụ độ phức tạp luôn là 70%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0313-8', 'Trap: Denying that Complexity was 7% in VTT 20! Complexity WAS ~6.6% (~7%) in that exact simulation, AND it is NOT universally 7% if another project explores a 100x Complexity range or locks Capability tightly around 5.5s!', 'Bẫy phủ nhận kết quả VTT 20: Trong mô phỏng VTT 20, Độ phức tạp đúng là chỉ chiếm ~7%; điều cần đính chính là tỷ trọng này thay đổi mạnh theo biên độ đầu vào của từng dự án cụ thể!')">C. Đính chính rằng bài giảng Phần G thực ra đã tính nhầm và Complexity luôn chiếm ít nhất 40% trong mọi loại mô phỏng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0313-8', 'Correct! Master Black Belt boundary discipline: Sensitivity R-squared depends strictly on the explored INPUT RANGES! If a design has fixed ~4.5s capability across suppliers but complexity swings 100x (100 to 10,000 parts), Complexity instantly becomes the Vital Few&mdash;always re-simulate per project!', 'Chính xác! Kỷ luật ranh giới MBB: Tỷ trọng 73% &ndash; 14% &ndash; 7% chỉ gắn với dải biên (3&ndash;5&sigma;; 1&ndash;2&sigma;; 500&ndash;1.500); nếu dự án khác có năng lực ổn định nhưng độ phức tạp nhảy gấp 100 lần, Complexity sẽ lập tức trở thành Vital Few &mdash; luôn chạy lại mô phỏng theo từng dự án!')">D. Đính chính rằng tỷ trọng 73%&ndash;14%&ndash;7% phụ thuộc vào dải biên đầu vào đang xét; dự án có n biến thiên gấp 100 lần phải mô phỏng lại riêng</button>
+      </div>
+      <div id="fb-ap0313-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Chân Lý Về Biến Đổi Logarit <code>DPU-T</code> &amp; Vital Few (Phần G)</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem chuẩn định nghĩa Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Tại sao phải biến đổi <code>DPU</code> thành <strong><code>DPU-T = LOG(DPU)</code></strong> trước khi chạy hồi quy?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Vì <code>DPU</code> gốc lệch phải cực mạnh và cong hàm mũ; lấy log cơ số 10 nén phân phối thành <strong>hình chuông gần chuẩn</strong> và chuyển quan hệ nhân thành tuyến tính cộng!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q"><strong>Phân phối có điều kiện (Conditional Distribution)</strong> trên biểu đồ Fitted Line Plot là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Là độ phân tán dọc của <code>DPU-T</code> tại một giá trị X cố định (vd: tại <code>Cap = 4&sigma;</code>), phản ánh toàn bộ ảnh hưởng của <strong>mọi yếu tố NGOẠI TRỪ X</strong>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Tỷ trọng <code>R&sup2;</code> chính xác của 3 chữ C và Tương tác trong VTT 20?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">&bull; <strong>Capability:</strong> <code>~73%</code> (Vital Few)<br>&bull; <strong>Control:</strong> <code>~14,2% (14%)</code> | <strong>Complexity:</strong> <code>~6,6% (7%)</code><br>&bull; <strong>Tổng Main Effects = <code>94%</code></strong> vs. <strong>Interactions (2-way &amp; 3-way) = <code>6%</code></strong>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Khi <code>DPU-T</code> tăng thêm <code>+1,0</code> đơn vị, số lỗi thực tế <code>DPU</code> thay đổi bao nhiêu lần?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Vì <code>DPU-T = log<sub>10</sub>(DPU)</code> nên mỗi bước <code>+1,0</code> tương ứng <code>DPU</code> tăng <strong>gấp 10 lần</strong> (vd: <code>0 &rarr; 1 DPU</code>; <code>+1 &rarr; 10 DPU</code>; <code>&minus;1 &rarr; 0,1 DPU</code>)!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Hàm Excel tính nhanh độ nhạy <code>R&sup2;</code> cho từng chữ C từ 1.000 dòng Template 05?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Tạo cột <code>J12 = LOG(I12)</code> (4 số thập phân), sau đó dùng <code>=RSQ(J12:J1011, C12:C1011)</code> cho Capability, thay <code>D</code> cho Control và <code>E</code> cho Complexity!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước dùng hồi quy độ nhạy <code>DPU-T</code> khóa chặt thứ tự phân bổ vốn cải tiến</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1: Thêm Cột Chuẩn Hóa <code>DPU-T = LOG(DPU)</code> Vào Bảng Monte Carlo Dự Án:</strong> Định dạng 4 chữ số thập phân, vẽ Histogram xác nhận hình chuông cân đối trước khi chạy bất kỳ mô hình tuyến tính nào.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2: Xuất 3 Biểu Đồ Fitted Line Plot &amp; Thanh Pareto <code>R&sup2;</code> Gửi Ban Đầu Tư:</strong> Hiển thị trực tiếp tỷ trọng phương sai của từng chữ C (ví dụ <code>73% / 14% / 7% / 6%</code>) để khóa chặt đồng thuận đâu là yếu tố <em>Vital Few</em> cho dự án hiện tại.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3: Chuyển Sang Kiểm Định Tương Tác Vật Lý Trên Thang DPU Thực (Bài 14):</strong> Sau khi sàng lọc nhanh bằng Monte Carlo Log-Regression, thiết lập ngay thí nghiệm toàn phần <code>2<sup>3</sup> = 8</code> tổ hợp (Bài 14) để đo chính xác tương tác <code>Capability &times; Control</code> trên đơn vị lỗi thật!</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

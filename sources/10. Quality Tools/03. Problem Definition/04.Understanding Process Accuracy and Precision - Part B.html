@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 04: Thấu Hiểu Độ Đúng (Accuracy) Và Độ Chụm (Precision) — Phần B — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 960px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .math-card {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 20px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.25);
+  }
+  .math-card .title {
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--emerald-mint);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .math-equation {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-family: 'Cambria Math', Georgia, serif;
+    font-size: 1.16rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 8px 0 14px;
+    line-height: 1.4;
+  }
+  .math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    padding: 0 8px;
+  }
+  .math-num {
+    border-bottom: 2px solid var(--emerald-mint);
+    padding-bottom: 4px;
+    color: #ffffff;
+    font-size: 1.02rem;
+  }
+  .math-den {
+    padding-top: 4px;
+    color: var(--emerald-mint);
+    font-size: 1.02rem;
+  }
+  .math-var { font-style: italic; color: #ffffff; }
+  .math-card .desc {
+    font-size: 0.92rem;
+    color: #d1fae5;
+    margin-top: 10px;
+    line-height: 1.6;
+    border-top: 1px dashed rgba(110,231,183,0.3);
+    padding-top: 10px;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+  .math-card .desc strong { color: #ffffff; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 13px 14px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.77rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 18px 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.08rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.92rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) { background: #f1f5f9; border-color: var(--emerald); color: var(--wood-dark); }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard { height: 225px; perspective: 1000px; cursor: pointer; }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.06rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.92rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Quality Tools &bull; Problem Definition &bull; Lesson 04</div>
+    <h1 class="hero-title">BÀI 04: THẤU HIỂU ĐỘ ĐÚNG (ACCURACY) VÀ ĐỘ CHỤM (PRECISION) &mdash; PHẦN B</h1>
+    <div class="hero-title-en">Understanding Process Accuracy and Precision - Part B</div>
+    <p class="hero-desc">Chuyển hóa trực tiếp hình tượng <strong>Bia bắn lệch tâm &amp; vòng tròn quá cỡ (khoảng cách <code>&Delta;</code> + đường kính cụm lớn hơn tâm vàng)</strong> trên <strong>Slide 4 (&ldquo;Accuracy vs. Precision&rdquo;)</strong> của Dr. Mikel J. Harry sang <strong>Đường cong Năng lực Quy trình (<code>LSL &ndash; T &ndash; USL</code>)</strong>: biến đổi một quy trình vừa rộng vừa lệch mục tiêu thành phân phối cao, hẹp, trùng khít tâm <code>T</code> để đạt sứ mệnh kép tối thượng của Six Sigma &mdash; <strong>ĐỒNG THỜI Đúng Hơn (More Accurate) &amp; Chụm Hơn (More Precise)</strong>!</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 • TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Chuyển Đổi Bia Bắn Sang Đường Cong Chuẩn: Mục Tiêu Kép Của Six Sigma</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Chẩn Đoán Kép Trên Bia Bắn Slide 4 (Khoảng Cách <code>&Delta;</code> + Kích Cỡ Vòng Tròn Cụm Bắn):</strong> Khi 5 chữ X xanh rơi lệch lên góc 1 giờ của bia bắn và bị bao quanh bởi một vòng tròn lớn hơn hẳn tâm vàng Bullseye, Dr. Mikel J. Harry chỉ thẳng hai căn bệnh song hành: (1) hai trục trung tâm song song vạch ra khoảng cách <strong><code>&Delta;</code></strong> giữa tâm cụm bắn và tâm mục tiêu cần đạt (<strong>thiếu Accuracy</strong>); và (2) <strong>đường kính vòng tròn độ trải rộng lớn hơn nhiều so với kích thước tâm bia</strong> (<strong>thiếu Precision</strong>)!</li>
+        <li><strong>Tương Đương Hình Học Giữa Bia Bắn 2D Và Đường Cong Chuẩn 1D (<code>LSL &ndash; T &ndash; USL</code>):</strong> Bức ảnh bên phải Slide 4 dịch nguyên trạng cụm bắn lệch &amp; rộng thành <strong>đường cong chuẩn màu xanh dẹt, rộng và dịch phải vượt quá <code>USL</code></strong>; còn hành động <em>&ldquo;thu nhỏ cụm bắn và kéo về đúng tâm bia&rdquo;</em> tương đương 100% với việc biến đường cong xanh đó thành <strong>đường cong đen cao vút, hẹp sắc nét và đứng chính giữa Target <code>T</code></strong>!</li>
+        <li><strong>Khẩu Quyết Bất Biến Dưới Chân Slide 4 (<em>Concurrently Accurate &amp; Precise</em>):</strong> Chữ <strong><code>&amp;</code></strong> trên Slide 4 được Dr. Mikel J. Harry gạch chân đặc biệt: <em>&ldquo;The Six Sigma goal is to be more Accurate <u>&amp;</u> more Precise!&rdquo;</em> Bất cứ khi nào quy trình không đáp ứng được đồng thời cả hai tiêu chuẩn này &mdash; tồn tại sai biệt ở tâm (Center) hoặc ở độ rộng (Spread) &mdash; thì ta chính thức đang có một <strong>Vấn đề Quy trình (Process Problem)</strong>!</li>
+        <li><strong>Đòn Bẩy Dòng Tiền P&amp;L (Hàm Tổn Thất Taguchi &mdash; Không Còn Ảo Giác &ldquo;Trong Dung Sai Là Đạt&rdquo;):</strong> Mục tiêu kép <em>vừa Đúng tâm <code>T</code> vừa Hẹp tối đa <code>&sigma;</code></em> xóa sổ hoàn toàn tư duy &ldquo;khung thành bóng đá&rdquo; (<em>Goalpost Mentality</em> &mdash; tưởng chỉ cần lọt trong <code>LSL..USL</code> là không mất tiền). Thực tế theo Hàm tổn thất chất lượng Taguchi (<code>L(y) = k &middot; [(&mu; &minus; T)<sup>2</sup> + &sigma;<sup>2</sup>]</code>), mọi sai lệch tâm <code>&Delta;</code> và mọi đơn vị phương sai <code>&sigma;<sup>2</sup></code> đều gây tổn thất chi phí lắp ráp, bảo hành và hao mòn dây chuyền theo quy luật bình phương!</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight)</div>
+      <p class="pro-tip-desc">Tại sao Slide 4 nhấn mạnh gạch chân chữ <strong><code>&amp;</code> (Đồng thời)</strong>? Vì nếu bạn chỉ chữa một nửa &mdash; ví dụ chỉ <em>căn giữa <code>&mu; &rarr; T</code></em> cho một quy trình quá rộng (<code>C<sub>p</sub> = 0,67</code>), hoặc chỉ <em>thu hẹp <code>&sigma;</code></em> một nửa mà vẫn để tâm lệch sát biên <code>USL</code> &mdash; thì tỷ lệ lỗi <code>PPM</code> vẫn ở mức hàng nghìn tới hàng chục nghìn! Cú bùng nổ giảm lỗi từ <code>100.000+ PPM</code> xuống dưới <code>3,4 PPM</code> CHỈ xảy ra nhờ <strong>hiệu ứng nhân hợp lực</strong> khi cả độ lệch tâm <code>&Delta; &rarr; 0</code> lẫn độ lệch chuẩn <code>&sigma;</code> cùng được thu hẹp đồng bộ!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">Ba Cột Mốc Chuyển Hóa Từ Slide 4 (Bia Bắn &rarr; Đường Cong Chuẩn &rarr; Hàm Tổn Thất)</h3>
+    <div class="grid-3">
+      <div class="trait-card">
+        <span class="trait-badge">CỘT MỐC 1 &bull; CHẨN ĐOÁN 2 CHIỀU</span>
+        <h4 class="trait-title">Đo Đồng Thời <code>&Delta;</code> Và Tỷ Lệ Vòng Tròn</h4>
+        <p class="trait-desc">Luôn đo song song khoảng cách tâm <code>&Delta; = &mu; &minus; T</code> (Accuracy) và tỷ lệ băng thông <code>6&sigma; / (USL &minus; LSL)</code> (Precision) trước khi lập kế hoạch cải tiến!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">CỘT MỐC 2 &bull; HIỆU ỨNG HỢP LỰC &ldquo;&amp;&rdquo;</span>
+        <h4 class="trait-title">Đúng Hơn &amp; Chụm Hơn Đồng Thời</h4>
+        <p class="trait-desc">Sửa mỗi Accuracy hay sửa mỗi Precision chỉ cắt được một phần phế phẩm; chỉ khi đạt cả hai, đường cong mới dựng cao hẹp giữa <code>T</code> và chạm ngưỡng Six Sigma!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">CỘT MỐC 3 &bull; TỔN THẤT TAGUCHI (MSE)</span>
+        <h4 class="trait-title">Sai Số Toàn Phần = Bias<sup>2</sup> + Variance</h4>
+        <p class="trait-desc">Phương trình vàng thống kê <code>MSE = (&mu; &minus; T)<sup>2</sup> + &sigma;<sup>2</sup></code> hợp nhất hoàn hảo Accuracy (<code>Bias<sup>2</sup></code>) và Precision (<code>&sigma;<sup>2</sup></code>) vào chung một thước đo tài chính!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: PURE CSS MATH CARDS, EXACT SLIDE 4 SVG, 2x2 QUADRANT MATRIX & TOOL RECIPE (ARCHETYPE A) -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; PHƯƠNG TRÌNH HỢP NHẤT MSE / TAGUCHI, TÁI HIỆN SLIDE 4 &amp; MA TRẬN 4 GÓC PHẦN TƯ</span>
+    <h2 class="section-heading">Hợp Nhất Accuracy &amp; Precision Qua MSE &amp; Tái Hiện Chuyển Hóa Slide 4 (Bia Bắn &harr; Đường Cong Chuẩn)</h2>
+    <div class="section-subheading">Công Thức Sai Số Bình Phương Trung Bình (MSE = Bias<sup>2</sup> + &sigma;<sup>2</sup>), Ma Trận 2&times;2 Đầy Đủ &amp; Ví Dụ Trước / Sau Chuyển Hóa</div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 1: Hợp Nhất Accuracy &amp; Precision &mdash; Sai Số Toàn Phần MSE &amp; Hàm Tổn Thất Chất Lượng Taguchi</div>
+      <div class="math-equation">
+        <span class="math-var">MSE</span> = ( <span class="math-var">&mu;</span> &minus; <span class="math-var">T</span> )<sup>2</sup> + <span class="math-var">&sigma;<sup>2</sup></span> = <span class="math-var">&Delta;<sup>2</sup></span> + <span class="math-var">&sigma;<sup>2</sup></span>
+        <span style="margin:0 12px; color:var(--emerald-mint);">&rArr;</span>
+        <span class="math-var">E[Loss]</span> = <span class="math-var">k</span> &middot; ( <span class="math-var">&Delta;<sup>2</sup></span> + <span class="math-var">&sigma;<sup>2</sup></span> )
+      </div>
+      <div class="desc">
+        <strong>Chứng minh sức mạnh hợp lực của chữ <u>&amp;</u> trên Slide 4 (Đặc tả <code>LSL = 90</code>, <code>T = 100</code>, <code>USL = 110</code>; hệ số tổn thất <code>k = 0,20 USD/mm<sup>2</sup></code>):</strong><br>
+        &bull; <strong>Trạng thái Trước (Đường cong Xanh Slide 4 &mdash; Rộng &amp; Lệch):</strong> <code>&mu; = 104,0</code> (<code>&Delta; = +4,0</code>), <code>&sigma; = 3,5</code> &rArr; <code>MSE = 4,0<sup>2</sup> + 3,5<sup>2</sup> = 16,0 + 12,25 = <strong>28,25 mm<sup>2</sup></strong></code> (tổn thất <code>5,65 USD/sản phẩm</code>; <code>C<sub>p</sub> = 0,95</code>, <code>C<sub>pk</sub> = 0,57</code> &rArr; <code>4,32%</code> phế phẩm vượt USL!).<br>
+        &bull; <strong>Nếu chỉ sửa Accuracy (đưa <code>&mu; &rarr; 100</code>, giữ <code>&sigma; = 3,5</code>):</strong> <code>MSE = 0 + 12,25 = 12,25</code> (tổn thất giảm 57%, nhưng <code>C<sub>pk</sub> = 0,95</code> vẫn xả <code>4.270 PPM</code> lỗi hai đầu!).<br>
+        &bull; <strong>Trạng thái Sau chuẩn Slide 4 (Đường cong Đen &mdash; Đúng Hơn <u>&amp;</u> Chụm Hơn):</strong> Đưa <code>&mu; &rarr; 100,0</code> (<code>&Delta; = 0</code>) <strong>VÀ</strong> thu hẹp <code>&sigma; &rarr; 1,5</code> &rArr; <code>MSE = 0 + 2,25 = <strong>2,25 mm<sup>2</sup></strong></code> (cắt giảm tới <strong>92% tổn thất Taguchi</strong> xuống <code>0,45 USD/sp</code>, đẩy <code>C<sub>p</sub> = C<sub>pk</sub> = <strong>2,22</strong></code> &mdash; đạt đẳng cấp vượt chuẩn Six Sigma!).
+      </div>
+    </div>
+
+    <!-- CUSTOM INLINE SVG: EXACT RECREATION OF PROBLEM DEFINITION SLIDE 4 -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Tái Hiện Chính Xác Slide 4 SSMI: Chuyển Hóa Cụm Bắn Lệch &amp; Quá Cỡ (&Delta; + Spread) Sang Đường Cong Năng Lực Cao Hẹp Đúng Tâm T
+      </div>
+      <svg viewBox="0 0 980 468" width="100%" style="min-width:740px; display:block; margin:0 auto;" role="img" aria-label="Exact recreation of SSMI Problem Definition Slide 4 Accuracy vs Precision Part B: left panel showing bullseye target with 5 Blue X marks inside an oversized pink-filled blue circle off-center at 1 o'clock, two parallel green centerlines framing the centering gap Delta with green arrows, showing the spread circle is much larger than the yellow bullseye; right panel showing the equivalent normal distribution transformation on LSL-T-USL from a wide right-shifted blue bell curve spilling past USL to a tall, narrow, centered mint/black Six Sigma bell curve right on Target T">
+        <defs>
+          <marker id="arrGrn04" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#4ade80"/>
+          </marker>
+          <marker id="arrGold04" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#fef08a"/>
+          </marker>
+        </defs>
+
+        <!-- LEFT PANEL: EXACT SLIDE 4 BULLSEYE WITH DELTA & OVERSIZED CIRCLE -->
+        <rect x="14" y="14" width="444" height="384" rx="10" fill="#022c22" stroke="#38bdf8" stroke-width="1.8"/>
+        <text x="236" y="37" fill="#fef08a" font-size="10.8" font-weight="900" text-anchor="middle">1. BIA BẮN SLIDE 4: Vừa Lệch Tâm (&Delta;) Vừa Quá Rộng!</text>
+
+        <!-- Concentric Bullseye Rings (Center cx=210, cy=224) -->
+        <circle cx="210" cy="224" r="148" fill="#f8fafc" stroke="#0f172a" stroke-width="2.4"/>
+        <circle cx="210" cy="224" r="118" fill="#cbd5e1" stroke="#64748b" stroke-width="1.2"/>
+        <circle cx="210" cy="224" r="88" fill="#0ea5e9" stroke="#0f172a" stroke-width="1.6"/>
+        <circle cx="210" cy="224" r="56" fill="#fb7185" stroke="#0f172a" stroke-width="1.6"/>
+        <circle cx="210" cy="224" r="25" fill="#facc15" stroke="#0f172a" stroke-width="1.8"/>
+        <circle cx="210" cy="224" r="5" fill="#0f172a"/>
+
+        <!-- Oversized Pink-Filled Blue Circle at ~1 o'clock (cx=258, cy=142, r=48 >> bullseye r=25!) -->
+        <circle cx="258" cy="142" r="48" fill="#f9a8d4" fill-opacity="0.88" stroke="#1d4ed8" stroke-width="3.6"/>
+        <!-- 5 Blue X's inside circle -->
+        <text x="242" y="132" fill="#1d4ed8" font-size="22" font-weight="900" text-anchor="middle">X</text>
+        <text x="278" y="138" fill="#1d4ed8" font-size="22" font-weight="900" text-anchor="middle">X</text>
+        <text x="230" y="158" fill="#1d4ed8" font-size="22" font-weight="900" text-anchor="middle">X</text>
+        <text x="253" y="176" fill="#1d4ed8" font-size="22" font-weight="900" text-anchor="middle">X</text>
+        <text x="282" y="168" fill="#1d4ed8" font-size="22" font-weight="900" text-anchor="middle">X</text>
+
+        <!-- Exact Slide 4 Green Parallel Centerlines & Crosshair Axis -->
+        <!-- Diagonal spine connecting bullseye (210,224) and cluster center (258,142) -->
+        <line x1="176" y1="282" x2="294" y2="80" stroke="#4d7c0f" stroke-width="2.4"/>
+        <!-- Parallel line 1 through cluster center (258,142), perpendicular slope ~ 48/82 = 0.585 -->
+        <line x1="126" y1="68" x2="380" y2="210" stroke="#4d7c0f" stroke-width="2.6"/>
+        <!-- Parallel line 2 through bullseye center (210,224) -->
+        <line x1="78" y1="150" x2="332" y2="292" stroke="#4d7c0f" stroke-width="2.6"/>
+
+        <!-- Two Green Arrows pointing inward to gap Delta (exact Slide 4 style!) -->
+        <line x1="386" y1="146" x2="362" y2="192" stroke="#22c55e" stroke-width="3.6" marker-end="url(#arrGrn04)"/>
+        <line x1="278" y1="336" x2="302" y2="288" stroke="#22c55e" stroke-width="3.6" marker-end="url(#arrGrn04)"/>
+        <text x="372" y="264" fill="#4ade80" font-size="38" font-weight="900" text-anchor="middle">&Delta;</text>
+
+        <text x="236" y="388" fill="#a7f3d0" font-size="8.6" font-weight="700" text-anchor="middle">1. Lệch tâm &Delta; (kém Accuracy) + 2. Vòng cụm lớn hơn tâm vàng (kém Precision)!</text>
+
+        <!-- CENTER EQUIVALENCE ARROW -->
+        <line x1="464" y1="206" x2="504" y2="206" stroke="#fef08a" stroke-width="3.2" marker-end="url(#arrGold04)"/>
+        <text x="484" y="194" fill="#fef08a" font-size="8.2" font-weight="900" text-anchor="middle">Tương</text>
+        <text x="484" y="224" fill="#fef08a" font-size="8.2" font-weight="900" text-anchor="middle">đương</text>
+
+        <!-- RIGHT PANEL: EXACT SLIDE 4 BELL CURVE TRANSFORMATION -->
+        <rect x="514" y="14" width="452" height="384" rx="10" fill="#082f49" stroke="#fef08a" stroke-width="1.8"/>
+        <text x="740" y="37" fill="#fef08a" font-size="10.8" font-weight="900" text-anchor="middle">2. CHUYỂN HÓA ĐƯỜNG CONG NĂNG LỰC (SLIDE 4 PHẢI)</text>
+
+        <!-- Plot Box -->
+        <rect x="534" y="52" width="412" height="236" rx="8" fill="#022c22" stroke="#475569" stroke-width="1.3"/>
+        <!-- Spec Baseline -->
+        <line x1="554" y1="234" x2="930" y2="234" stroke="#ffffff" stroke-width="2.6"/>
+        <!-- LSL, T, USL ticks -->
+        <line x1="582" y1="222" x2="582" y2="246" stroke="#f87171" stroke-width="3"/>
+        <text x="582" y="264" fill="#fca5a5" font-size="11.5" font-weight="900" text-anchor="middle">LSL</text>
+        <line x1="726" y1="222" x2="726" y2="246" stroke="#6ee7b7" stroke-width="3"/>
+        <text x="726" y="264" fill="#6ee7b7" font-size="11.5" font-weight="900" text-anchor="middle">T</text>
+        <line x1="870" y1="222" x2="870" y2="246" stroke="#f87171" stroke-width="3"/>
+        <text x="870" y="264" fill="#fca5a5" font-size="11.5" font-weight="900" text-anchor="middle">USL</text>
+
+        <!-- BEFORE: Wide & Off-Target Blue Curve spilling past USL (Mean at x=786) -->
+        <path d="M 624 234 Q 690 228 730 176 Q 786 98 842 176 Q 882 228 936 234" fill="#2563eb" fill-opacity="0.16" stroke="#60a5fa" stroke-width="3.2"/>
+        <line x1="786" y1="138" x2="786" y2="234" stroke="#60a5fa" stroke-width="2.4" stroke-dasharray="5,4"/>
+        <!-- Red Defect Tail past USL (x > 870) -->
+        <path d="M 870 206 Q 896 229 936 234 L 870 234 Z" fill="#ef4444" fill-opacity="0.65"/>
+        <text x="904" y="200" fill="#fca5a5" font-size="8.2" font-weight="900" text-anchor="middle">Vượt USL!</text>
+
+        <!-- AFTER: Tall, Narrow, Centered Emerald/Mint Curve right on Target T (x=726) -->
+        <path d="M 664 234 Q 696 226 708 158 Q 726 62 744 158 Q 756 226 788 234" fill="#10b981" fill-opacity="0.22" stroke="#6ee7b7" stroke-width="3.6"/>
+        <line x1="726" y1="108" x2="726" y2="234" stroke="#fef08a" stroke-width="2.4" stroke-dasharray="5,4"/>
+
+        <!-- Gap Delta Arrow between Mean_Before (786) and Target T (726) -->
+        <line x1="784" y1="90" x2="732" y2="90" stroke="#fef08a" stroke-width="2.4" marker-end="url(#arrGold04)"/>
+        <text x="758" y="81" fill="#fef08a" font-size="10.2" font-weight="900" text-anchor="middle">Kéo &Delta; &rarr; 0</text>
+        <text x="854" y="128" fill="#93c5fd" font-size="8.8" font-weight="800" text-anchor="middle">Trước: Rộng &amp; Lệch</text>
+        <text x="646" y="114" fill="#6ee7b7" font-size="8.8" font-weight="900" text-anchor="middle">Sau: Hẹp &amp; Đúng T!</text>
+
+        <!-- Summary Transformation Card inside Right Panel -->
+        <rect x="534" y="298" width="412" height="88" rx="8" fill="#064e3b" stroke="#6ee7b7" stroke-width="1.4"/>
+        <text x="740" y="318" fill="#fef08a" font-size="9.6" font-weight="900" text-anchor="middle">SỨ MỆNH KÉP CỦA SIX SIGMA (CHỮ &amp; ĐƯỢC GẠCH CHÂN!):</text>
+        <text x="550" y="338" fill="#ecfdf5" font-size="8.7">&bull; <tspan font-weight="800" fill="#6ee7b7">Thu hẹp cụm bắn (Precision):</tspan> Kéo &sigma; xuống để băng thông nhỏ hơn tâm bia!</text>
+        <text x="550" y="357" fill="#ecfdf5" font-size="8.7">&bull; <tspan font-weight="800" fill="#7dd3fc">Đưa về đúng tâm T (Accuracy):</tspan> Triệt tiêu khoảng cách &Delta; = &mu; &minus; T về 0!</text>
+        <text x="550" y="376" fill="#fde68a" font-size="8.5" font-weight="800">&rArr; Không đạt 1 trong 2 điều kiện &rArr; Tồn tại Vấn đề Quy trình (Process Problem)!</text>
+
+        <!-- BOTTOM MAXIM BAR -->
+        <rect x="14" y="410" width="952" height="44" rx="8" fill="#064e3b" stroke="#fef08a" stroke-width="1.6"/>
+        <text x="490" y="437" fill="#fef08a" font-size="11.6" font-weight="900" text-anchor="middle">&ldquo;The Six Sigma goal is to be more Accurate <tspan text-decoration="underline" fill="#6ee7b7">&amp;</tspan> more Precise.&rdquo; &mdash; Slide 4</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng Ma Trận 4 Góc Phần Tư (2&times;2 Quadrant Matrix) Hợp Nhất Slide 3 &amp; Slide 4</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Trạng Thái Quy Trình (2&times;2)<span class="th-vi">Accuracy &times; Precision Quadrant</span></th>
+            <th>Hình Ảnh Bia Bắn &amp; Đường Cong<span class="th-vi">Visual Signature</span></th>
+            <th>Cặp Chỉ Số C<sub>p</sub> / C<sub>pk</sub> &amp; MSE<span class="th-vi">Statistical Profile</span></th>
+            <th>Mức Độ Rủi Ro Phế Phẩm<span class="th-vi">Defect &amp; Taguchi Loss</span></th>
+            <th>Lộ Trình Hành Động MBB<span class="th-vi">DMAIC Action Plan</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. Không Đúng &amp; Không Chụm</strong><br>(Slide 4 Trước cải tiến)</td>
+            <td>Cụm bắn vừa lệch xa <code>&Delta;</code> vừa rộng hơn tâm bia; đường cong dẹt, lệch tràn USL.</td>
+            <td><code>C<sub>p</sub> &lt; 1,0</code>, <code>C<sub>pk</sub> &ll; C<sub>p</sub></code>; cả <code>&Delta;<sup>2</sup></code> và <code>&sigma;<sup>2</sup></code> đều khổng lồ!</td>
+            <td><strong>Khủng hoảng đỏ</strong> (5%&ndash;30% phế phẩm; tổn thất Taguchi cực đại!).</td>
+            <td>Chỉnh tâm cầm máu ngay + Dự án DMAIC đột phá giảm <code>&sigma;</code> + Khóa tâm <code>&mu; = T</code>!</td>
+          </tr>
+          <tr>
+            <td><strong>2. Đúng nhưng Không Chụm</strong><br>(Slide 3 Chữ X Đỏ)</td>
+            <td>4 phát bắn tản rộng 4 phía nhưng <code>X&#772;</code> rơi giữa tâm vàng; đường cong dẹt đối xứng tại <code>T</code>.</td>
+            <td><code>C<sub>p</sub> &lt; 1,0</code>, <code>C<sub>pk</sub> &asymp; C<sub>p</sub></code>; <code>&Delta;<sup>2</sup> &asymp; 0</code> nhưng <code>&sigma;<sup>2</sup></code> rất lớn!</td>
+            <td><strong>Cao</strong> (xì phế phẩm đều cả hai đầu LSL và USL!).</td>
+            <td>Tấn công toàn lực biến thiên <code>&sigma;</code> bằng Multi-Vari, ANOVA, DOE &amp; MSA!</td>
+          </tr>
+          <tr>
+            <td><strong>3. Chụm nhưng Không Đúng</strong><br>(Slide 3 Chữ X Xanh)</td>
+            <td>5 phát bắn tụ siêu khít trong vòng tròn nhỏ ở góc trên phải; đường cong hẹp nhưng dịch lệch.</td>
+            <td><code>C<sub>p</sub> &ge; 1,67</code> nhưng <code>C<sub>pk</sub> &lt; 1,0</code>; <code>&sigma;<sup>2</sup></code> rất nhỏ nhưng <code>&Delta;<sup>2</sup></code> lớn!</td>
+            <td><strong>Trung bình &ndash; Cao</strong> (lỗi dồn về 1 phía USL hoặc LSL).</td>
+            <td><strong>Quick Win siêu rẻ:</strong> Hiệu chỉnh điểm đặt / Offset về <code>T</code> &amp; khóa quy trình setup!</td>
+          </tr>
+          <tr>
+            <td><strong>4. Đúng Hơn <u>&amp;</u> Chụm Hơn</strong><br>(Slide 4 Mục tiêu Six Sigma!)</td>
+            <td>Toàn bộ cụm bắn gom nhỏ hơn tâm vàng và nằm chết giữa tâm bia; đường cong cao, hẹp tại <code>T</code>!</td>
+            <td><code>C<sub>p</sub> &ge; 2,00</code>, <code>C<sub>pk</sub> &ge; 1,50 &ndash; 2,00</code>; cả <code>&Delta;<sup>2</sup> &rarr; 0</code> &amp; <code>&sigma;<sup>2</sup></code> cực tiểu!</td>
+            <td><strong>Đẳng cấp Thế giới</strong> (&le; 3,4 DPMO dài hạn; tổn thất Taguchi tối thiểu!).</td>
+            <td>Thiết lập Control Plan, biểu đồ SPC <code>Xbar-R</code> &amp; Poka-Yoke giữ vững thành quả!</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Black Belt Tool Recipe: So Sánh Phân Phối Trước &ndash; Sau (Slide 4) Trong Minitab &amp; Tính Hàm Tổn Thất MSE Trên Excel</div>
+      <p><strong>1. Vẽ biểu đồ chồng phân phối Trước vs. Sau đúng chuẩn Slide 4 trên Minitab:</strong> Vào <code>Stat &gt; Quality Tools &gt; Capability Analysis &gt; Normal...</code> (hoặc <code>Assistant &gt; Capability Analysis &gt; Before/After Capability Comparison...</code>) nhập cột <code>Before</code> và cột <code>After</code> cùng <code>LSL, Target, USL</code>. Minitab tự động vẽ chồng đường cong Xanh (Trước) vs. Đen/Xanh lá (Sau), kiểm định đồng thời sự cải thiện cả <strong>Mean (Accuracy)</strong> bằng <code>2-Sample t-Test</code> lẫn <strong>StDev (Precision)</strong> bằng <code>2-Variances Test</code>!</p>
+      <p><strong>2. Tính nhanh chỉ số hợp nhất <code>MSE</code> &amp; <code>Taguchi Loss</code> trên Excel:</strong> Với dữ liệu <code>A2:A101</code> và <code>Target</code> tại <code>C1</code>: tính <code>Bias_Sq = (AVERAGE(A2:A101) - C1)^2</code>, tính <code>Var = VAR.S(A2:A101)</code> &rArr; <code>MSE = Bias_Sq + Var</code>! Dùng tỷ lệ <code>Bias_Sq / MSE</code> để biết ngay bao nhiêu % tổng tổn thất đến từ kém Accuracy và bao nhiêu % (<code>Var / MSE</code>) đến từ kém Precision!</p>
+      <p><strong>3. Chỉ số Năng lực Taguchi <code>C<sub>pm</sub></code> (Hợp nhất Centering &amp; Spread quanh Target):</strong> Khi tính <code>Capability Analysis</code> trong Minitab, mở nút <code>Options...</code> nhập giá trị <code>Target (T)</code> để xuất thêm chỉ số <strong><code>C<sub>pm</sub> = (USL &minus; LSL) / [6 &middot; &radic;(&sigma;<sup>2</sup> + (&mu; &minus; T)<sup>2</sup>)]</code></strong> &mdash; thước đo phản ánh trung thực nhất mục tiêu <em>Accurate &amp; Precise</em> của Slide 4!</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY GEMBA &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Chuyển Hóa Đường Cong Lắp Ráp Hộp Số Từ Rộng &amp; Lệch Sang Đúng &amp; Chụm Chuẩn Slide 4: Tiết Kiệm 540.000 USD/Năm</h2>
+    <div class="section-subheading">Tại sao giảm khe hở ăn khớp về sát Target T cắt sạch 78% khiếu nại tiếng ồn bảo hành dù 95% bánh răng cũ vẫn nằm &ldquo;trong dung sai&rdquo;?</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Nhà máy sản xuất hộp số truyền động &mdash; &ldquo;Đạt dung sai&rdquo; nhưng khách hàng vẫn trả bảo hành ồ ạt!</h4>
+      <p><strong>Bẫy tư duy &ldquo;Khung thành bóng đá&rdquo; (Goalpost Mentality):</strong> Độ dày vòng đệm căn chỉnh bánh răng có đặc tả <code>LSL = 2,40 mm</code>, <code>Target = 2,50 mm</code>, <code>USL = 2,60 mm</code>. Dây chuyền mài cũ chạy với <strong><code>&mu; = 2,55 mm</code> (<code>&Delta; = +0,05 mm</code>) và <code>&sigma; = 0,035 mm</code></strong> &mdash; y hệt đường cong xanh rộng &amp; lệch trên Slide 4! Dù tỷ lệ phế phẩm vượt quá <code>2,60 mm</code> là <code>7,6%</code> (tốn <code>210.000 USD/năm</code> hủy bỏ tại xưởng), nỗi đau lớn hơn nhiều là <strong><code>330.000 USD/năm</code> chi phí bảo hành tiếng hú hộp số</strong> ở những chiếc xe lắp vòng đệm từ <code>2,56 &ndash; 2,59 mm</code> (tuy vẫn &ldquo;đạt trong USL&rdquo; nhưng quá xa Target <code>2,50 mm</code> nên gây ép chặt bánh răng khi chạy nóng!).</p>
+      <p><strong>Thực thi mục tiêu kép Accurate <u>&amp;</u> Precise chuẩn Slide 4 &amp; Thu hồi 540.000 USD/năm:</strong> Master Black Belt đo tổng sai số <code>MSE = 0,05<sup>2</sup> + 0,035<sup>2</sup> = 0,0025 + 0,001225 = <strong>0,003725 mm<sup>2</sup></strong></code> (trong đó <strong>67% tổn thất do lệch Accuracy</strong> và <strong>33% do kém Precision</strong>!). Đội Black Belt triển khai đồng bộ hai mũi tiến công: (1) Hiệu chuẩn lại đầu đo laser tự động bù mòn đá mài kéo tâm <code>&mu;</code> từ <code>2,55 mm</code> về chính xác <strong><code>2,500 mm</code></strong> (<code>&Delta; = 0</code>!); (2) Tối ưu tốc độ tiến dao tinh và lọc sạch dầu tưới nguội qua DOE, thu hẹp <code>&sigma;</code> từ <code>0,035 mm</code> xuống còn <strong><code>0,014 mm</code></strong>! Kết quả: <code>MSE</code> lao dốc từ <code>0,003725</code> xuống chỉ còn <code>0,000196 mm<sup>2</sup></code> (<strong>giảm 94,7% tổn thất Taguchi!</strong>), đẩy <code>C<sub>pk</sub></code> từ <code>0,48</code> lên <strong><code>2,38</code></strong> (vượt 6-Sigma!). Phế phẩm tại xưởng về gần 0 (tiết kiệm <code>210.000 USD/năm</code>) và chi phí bảo hành tiếng hú hộp số rớt thẳng 91% (tiết kiệm <code>330.000 USD/năm</code>) &mdash; tổng <strong>540.000 USD/năm Hard Savings</strong> kiểm toán bởi CFO!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Tư Duy &ldquo;Khung Thành Bóng Đá&rdquo; &amp; Sửa Nửa Vời</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Mặc định mọi sản phẩm nằm giữa <code>LSL</code> và <code>USL</code> đều &ldquo;tốt như nhau&rdquo;, mặc kệ sản phẩm dồn sát mép <code>2,59 mm</code> gây lỗi lắp ráp và bảo hành.</li>
+          <li>Chỉ tập trung chỉnh tâm cho một quy trình rộng toạc (hoặc chỉ thu hẹp độ rộng mà để lệch tâm) khiến tổng lỗi <code>PPM</code> vẫn cao ngất ngưởng.</li>
+          <li>Coi việc cải tiến kết thúc ngay khi vừa chạm ngưỡng <code>C<sub>pk</sub> = 1,00</code> mà không tiếp tục nén <code>MSE = &Delta;<sup>2</sup> + &sigma;<sup>2</sup></code> hướng về mục tiêu <code>T</code>!</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Hiện Thực Hóa Mục Tiêu Kép Accurate &amp; Precise (Slide 4)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Chuyển hóa toàn bộ tư duy từ &ldquo;đạt biên dung sai&rdquo; sang <strong>hội tụ sát tâm <code>T</code> với độ trải rộng tối thiểu</strong> để giảm tổn thất Taguchi theo bình phương!</li>
+          <li>Lượng hóa đồng thời <code>&Delta;<sup>2</sup></code> (Accuracy) và <code>&sigma;<sup>2</sup></code> (Precision) qua <code>MSE</code> và <code>C<sub>pm</sub></code> để phối hợp nhịp nhàng cả hai mũi cải tiến!</li>
+          <li>Khóa chặt đường cong cao, hẹp, trùng tâm <code>T</code> bằng SPC kiểm soát cả <code>Xbar</code> lẫn <code>R/S</code> nhằm duy trì bền vững <strong>&le; 3,4 DPMO</strong>!</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định chẩn đoán kép Slide 4, tương đương bia bắn &harr; đường cong chuẩn, toán học MSE / Taguchi / C<sub>pm</sub> và chiến lược phá bẫy Goalpost</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Mục Tiêu Tối Thượng Của Six Sigma &amp; Hai Sai Biệt Trên Bia Bắn Slide 4</span>
+      <div class="quiz-question">Câu 1: Trên Slide 4 <em>&ldquo;Accuracy vs. Precision (Part B)&rdquo;</em>, Dr. Mikel J. Harry phân tích cụm 5 chữ X xanh nằm trong vòng tròn hồng ở góc trên bên phải tâm bia rồi đối chiếu sang đường cong chuẩn. Hai lỗi đồng thời mà ông chỉ ra và mục tiêu tối thượng của Six Sigma là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0304-1', 'Correct! Exact Slide 4 diagnosis: (1) the cluster center is shifted off the bullseye by gap Delta (lack of Accuracy), AND (2) the spread circle is much larger than the bullseye (lack of Precision) -> the Six Sigma goal is to be concurrently more Accurate AND more Precise!', 'Chính xác! Đúng nguyên văn Slide 4 của Dr. Harry: Cụm bắn vừa lệch khỏi tâm một khoảng &Delta; (thiếu Accuracy) vừa có vòng tròn độ trải lớn hơn nhiều kích thước tâm bia (thiếu Precision) &rArr; mục tiêu Six Sigma là ĐỒNG THỜI Đúng hơn &amp; Chụm hơn!')">A. Cụm bắn vừa lệch tâm một khoảng &Delta; vừa có vòng tròn trải rộng lớn hơn tâm bia; mục tiêu Six Sigma là đồng thời Đúng hơn (Accurate) và Chụm hơn (Precise)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0304-1', 'Trap: Saying the Slide 4 circle is ALREADY smaller than the bullseye contradicts the exact slide visual and VTT (&ldquo;the size of the bullseye is much smaller than the circle of our spread&rdquo;)!', 'Bẫy nhìn ngược hình Slide 4: Dr. Harry nói rất rõ kích thước tâm bia vàng NHỎ HƠN NHIỀU so với vòng tròn độ trải của cụm bắn (tức là Precision cũng đang kém, phải thu nhỏ cụm bắn lại)!')">B. Cụm bắn đã nhỏ hơn tâm bia vàng nên độ chụm đã đạt chuẩn hoàn hảo; mục tiêu duy nhất của Six Sigma trên Slide 4 là dịch chuyển cụm bắn về tâm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0304-1', 'Trap: Six Sigma does NOT trade off Accuracy against Precision (&ldquo;choose one or the other&rdquo;)! Notice Slide 4 explicitly UNDERLINES the ampersand: &ldquo;more Accurate &amp; more Precise&rdquo; &mdash; BOTH concurrently!', 'Bẫy đánh đổi một trong hai: Slide 4 cố tình gạch chân chữ &amp; (&ldquo;more Accurate &amp; more Precise&rdquo;) để khẳng định Six Sigma đòi hỏi ĐỒNG THỜI cả hai, không bao giờ đánh đổi cái này lấy cái kia!')">C. Vì Độ đúng và Độ chụm luôn triệt tiêu lẫn nhau nên mục tiêu của Six Sigma là chọn ưu tiên Độ chụm trong sản xuất và ưu tiên Độ đúng trong dịch vụ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0304-1', 'Trap: Enlarging the bullseye (widening customer specifications) is NEVER the Slide 4 Six Sigma goal! We shrink our spread circle and bring it onto the fixed customer bullseye!', 'Bẫy nới rộng tâm bia khách hàng: Six Sigma không bao giờ đi phóng to tâm bia (nới dung sai USL/LSL); ta phải thu nhỏ vòng tròn độ trải của quy trình và kéo nó vào đúng tâm bia sẵn có!')">D. Vòng tròn cụm bắn quá lớn so với tâm bia chứng tỏ tâm bia được vẽ quá nhỏ; mục tiêu là phóng to tâm bia (nới LSL/USL) cho khớp với vòng tròn cụm bắn</button>
+      </div>
+      <div id="fb-qt0304-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Phép Tương Đương Giữa Bia Bắn 2D (Trái Slide 4) Và Đường Cong Chuẩn 1D (Phải Slide 4)</span>
+      <div class="quiz-question">Câu 2: Trên Slide 4, Dr. Mikel J. Harry đặt cạnh nhau hình bia bắn 2D và đường cong phân phối chuẩn 1D trên trục <code>LSL &ndash; T &ndash; USL</code>. Tương ứng hình học nào dưới đây diễn đạt chính xác 100% phép chuyển đổi đó?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0304-2', 'Trap: Reversing the curves! The wide, right-shifted BLUE curve spilling past USL represents the BEFORE (bad) process, while the tall, narrow centered BLACK curve on T represents the AFTER Six Sigma goal!', 'Bẫy đảo ngược đường cong Trước và Sau trên Slide 4: Đường cong Xanh dẹt và lệch phải vượt USL là trạng thái TRƯỚC (lệch &amp; rộng), còn đường cong Đen cao hẹp ngay tâm T là MỤC TIÊU SAU cải tiến!')">A. Đường cong cao hẹp đứng giữa T đại diện cho cụm bắn lệch góc trên phải, còn đường cong xanh dẹt tràn qua USL là mục tiêu tối ưu hóa Six Sigma</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0304-2', 'Trap: The vertical peak height of a bell curve is NOT the mean! As spread (Precision) narrows, the normal curve becomes NARROWER AND TALLER (because total probability area always equals 1.0)!', 'Bẫy hiểu sai hình học đường cong chuẩn: Khi thu hẹp độ trải rộng &sigma;, vì tổng diện tích dưới đường cong luôn bằng 1 nên đỉnh đường cong tự động DỰNG CAO LÊN và thu hẹp ngang lại!')">B. Khi cải thiện độ chụm (thu hẹp độ trải rộng), đường cong phân phối chuẩn sẽ thấp dẹt xuống và trải ngang dài hơn dọc theo trục LSL &ndash; USL</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0304-2', 'Trap: Gap Delta between the two green parallel axes on the bullseye maps to the HORIZONTAL distance between the blue mean dashed line and Target T, NOT the distance between LSL and USL!', 'Bẫy nhầm khoảng cách &Delta; với cửa sổ dung sai: Khoảng cách &Delta; giữa hai trục xanh trên bia bắn tương ứng chính xác với khoảng cách ngang giữa đường trung bình xanh và Target T (|&mu; &minus; T|)!')">C. Khoảng cách &Delta; giữa hai trục xanh trên bia bắn tương đương với chiều rộng cửa sổ đặc tả (USL &minus; LSL), còn kích cỡ vòng tròn cụm bắn tương đương với Target T</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0304-2', 'Correct! Exact Slide 4 correspondence: off-center gap Delta = horizontal shift (mu - T) of the wide blue curve spilling past USL; shrinking the circle and centering it on the bullseye = transforming the wide shifted blue curve into the tall, narrow curve centered right on T!', 'Chính xác! Đúng phép tương đương Slide 4: Lệch tâm &Delta; &amp; vòng cụm to trên bia tương ứng với đường cong xanh rộng, lệch phải tràn USL; thu nhỏ cụm bắn và kéo về tâm bia tương ứng với đường cong cao, hẹp, đứng chính giữa T!')">D. Cụm bắn lệch &Delta; và rộng tương đương đường cong xanh rộng lệch phải tràn USL; thu nhỏ và đưa vào tâm bia tương đương đường cong cao, hẹp, đứng đúng tâm T</button>
+      </div>
+      <div id="fb-qt0304-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Phân Tích Cơ Cấu Sai Số Toàn Phần MSE = &Delta;<sup>2</sup> + &sigma;<sup>2</sup> Để Chọn Mũi Tấn Công Lớn Nhất</span>
+      <div class="quiz-question">Câu 3: Một công đoạn gia công có mục tiêu <code>T = 50,0 mm</code>, hiện đang chạy tại <code>&mu; = 53,0 mm</code> (<code>&Delta; = +3,0 mm</code>) và <code>&sigma; = 4,0 mm</code>. Áp dụng phương trình hợp nhất Accuracy &amp; Precision (<code>MSE = &Delta;<sup>2</sup> + &sigma;<sup>2</sup></code>), tổng sai số <code>MSE</code> bằng bao nhiêu và tỷ trọng đóng góp của <strong>thiếu Accuracy (<code>&Delta;<sup>2</sup></code>)</strong> vs. <strong>thiếu Precision (<code>&sigma;<sup>2</sup></code>)</strong> là bao nhiêu %?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0304-3', 'Trap: Adding Delta + sigma linearly (3 + 4 = 7 -> 42.9% vs 57.1%) forgets that MSE and Taguchi Loss scale with SQUARES (3^2 = 9, 4^2 = 16 -> MSE = 25 -> 36% vs 64%)!', 'Bẫy cộng tuyến tính &Delta; + &sigma; = 7 (42,9% vs. 57,1%): Sai số toàn phần MSE cộng theo BÌNH PHƯƠNG (&Delta;&sup2; + &sigma;&sup2; = 9 + 16 = 25), nên tỷ trọng đúng là 9/25 = 36% và 16/25 = 64%!')">A. Tổng sai số bằng 7,0 mm, trong đó thiếu Accuracy chiếm 42,9% (3/7) và thiếu Precision chiếm 57,1% (4/7) tổng tổn thất chất lượng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0304-3', 'Correct! MSE = Delta^2 + sigma^2 = 3.0^2 + 4.0^2 = 9.0 + 16.0 = 25.0 mm^2! Lack of Accuracy (Bias^2) drives 9/25 = 36%, while lack of Precision (Variance) drives 16/25 = 64% of total Taguchi quality loss!', 'Chính xác! MSE = &Delta;&sup2; + &sigma;&sup2; = 3,0&sup2; + 4,0&sup2; = 9 + 16 = 25,0 mm&sup2;! Trong đó thiếu Độ đúng (Accuracy: 9/25) đóng góp 36% và thiếu Độ chụm (Precision: 16/25) đóng góp tới 64% tổng tổn thất!')">B. Tổng MSE = 25,0 mm<sup>2</sup> (9 + 16), trong đó thiếu Accuracy (&Delta;<sup>2</sup>) chiếm 36% và thiếu Precision (&sigma;<sup>2</sup>) chiếm tới 64% tổng tổn thất</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0304-3', 'Trap: Taking sqrt(25) = 5.0 is the Root Mean Square Error (RMSE), NOT MSE = 25.0 mm^2 — AND swapping 64% to Accuracy vs 36% to Precision flips the two contributions!', 'Bẫy tráo tỷ trọng hai thành phần và nhầm RMSE sang MSE: MSE = 25,0 mm&sup2; (còn 5,0 mm là căn bậc hai RMSE), và Precision (&sigma;&sup2; = 16) chiếm 64% chứ không phải Accuracy!')">C. Tổng MSE = 5,0 mm<sup>2</sup>, trong đó thiếu Accuracy chiếm 64% và thiếu Precision chiếm 36% vì lệch tâm luôn nguy hiểm hơn phương sai</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0304-3', 'Trap: Computing (3 + 4)^2 = 49 mm^2 wrongly includes a nonexistent cross-term 2*Delta*sigma = 24! Because E[(X - mu)] = 0, MSE decomposes cleanly as Delta^2 + sigma^2 = 9 + 16 = 25!', 'Bẫy bình phương của tổng (3 + 4)&sup2; = 49: Trong thống kê, E[(X &minus; &mu;)] = 0 nên số hạng chéo triệt tiêu hoàn toàn &rArr; MSE = &Delta;&sup2; + &sigma;&sup2; = 9 + 16 = 25,0 mm&sup2;, KHÔNG phải 49!')">D. Tổng MSE = 49,0 mm<sup>2</sup> theo công thức (3 + 4)<sup>2</sup>, trong đó sai số tương tác giữa Độ đúng và Độ chụm chiếm tới 24,0 mm<sup>2</sup></button>
+      </div>
+      <div id="fb-qt0304-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính Chỉ Số Năng Lực Taguchi C<sub>pm</sub> Phản Ánh Đúng Mục Tiêu Kép Slide 4</span>
+      <div class="quiz-question">Câu 4: Tiếp nối số liệu Câu 3 (<code>&mu; = 53,0</code>, <code>T = 50,0</code> &rArr; <code>&Delta; = +3,0</code>; <code>&sigma; = 4,0</code> &rArr; <code>&radic;(&sigma;<sup>2</sup> + &Delta;<sup>2</sup>) = 5,0</code>) với cửa sổ đặc tả <code>LSL = 38,0 mm</code>, <code>USL = 62,0 mm</code> (rộng <code>24,0 mm</code>). So sánh chỉ số năng lực <code>C<sub>p</sub></code> (chỉ nhìn Spread) và <strong><code>C<sub>pm</sub></code> (hợp nhất cả Accuracy &amp; Precision quanh Target <code>T</code>)</strong>?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0304-4', 'Trap: Getting Cp = 2.00 and Cpm = 1.60 uses 3 in the denominator instead of 6! Remember BOTH Cp and Cpm divide (USL - LSL) by 6 times the denominator (6*4 = 24 -> 1.00; 6*5 = 30 -> 0.80)!', 'Bẫy chia mẫu số 3 thay vì 6: Cả C_p và C_pm đều chia chiều rộng đặc tả (USL &minus; LSL = 24) cho 6 lần mẫu số &rArr; C_p = 24/(6&times;4) = 1,00 và C_pm = 24/(6&times;5) = 0,80!')">A. Chỉ số C<sub>p</sub> = 2,00 và C<sub>pm</sub> = 1,60 vì tổng chiều rộng đặc tả 24,0 mm chia cho mẫu số 3&sigma; = 12,0 và chia cho 3 &times; 5,0 = 15,0</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0304-4', 'Trap: Using linear sum (4 + 3 = 7) in the Cpm denominator gives 24/(6*7) = 0.57! Cpm uses the Pythagorean root sqrt(sigma^2 + Delta^2) = sqrt(16 + 9) = 5.0 -> Cpm = 24/30 = 0.80!', 'Bẫy cộng thẳng &sigma; + &Delta; = 7 dưới mẫu C_pm: Công thức C_pm dùng căn bậc hai &radic;(&sigma;&sup2; + &Delta;&sup2;) = &radic;(16 + 9) = 5,0 nên C_pm = 24/(6&times;5) = 0,80, không phải 0,57!')">B. Chỉ số C<sub>p</sub> = 1,00 còn C<sub>pm</sub> tụt xuống 0,57 do mẫu số phải cộng thẳng độ lệch chuẩn và độ lệch tâm thành 6 &times; (4 + 3) = 42,0</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0304-4', 'Correct! Cp = 24/(6*4) = 1.00 (ignores the +3.0 mm centering error!), while Cpm = 24/(6 * sqrt(4^2 + 3^2)) = 24/(6*5) = 0.80 — penalizing BOTH lack of Precision (4.0) and lack of Accuracy (+3.0) in one metric!', 'Chính xác! C_p = 24/(6&times;4) = 1,00 (mù trước độ lệch tâm +3,0 mm), trong khi C_pm = 24/[6&times;&radic;(4&sup2;+3&sup2;)] = 24/30 = 0,80 &mdash; phạt trực tiếp cả thiếu Accuracy lẫn thiếu Precision đúng tinh thần Slide 4!')">C. Chỉ số C<sub>p</sub> = 1,00 (bỏ qua lệch tâm) còn C<sub>pm</sub> = 0,80 = 24/(6 &times; 5,0), phản ánh phạt kép cả thiếu Độ chụm lẫn thiếu Độ đúng quanh T</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0304-4', 'Trap: Cpm can NEVER exceed Cp! Because sqrt(sigma^2 + Delta^2) >= sigma always, Cpm is ALWAYS less than or equal to Cp (here 0.80 < 1.00), reaching equality ONLY when Delta = 0!', 'Bẫy đảo ngược C_pm lớn hơn C_p: Vì &radic;(&sigma;&sup2; + &Delta;&sup2;) luôn &ge; &sigma;, chỉ số C_pm KHÔNG BAO GIỜ lớn hơn C_p (0,80 &lt; 1,00) và chỉ bằng C_p khi tâm trùng khít T (&Delta; = 0)!')">D. Chỉ số C<sub>p</sub> = 0,80 còn C<sub>pm</sub> = 1,00 vì C<sub>pm</sub> luôn lớn hơn C<sub>p</sub> khi giá trị trung bình nằm về phía dương của mục tiêu T</button>
+      </div>
+      <div id="fb-qt0304-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; So Sánh Mức Giảm Tổn Thất Taguchi Giữa 3 Phương Án Cải Tiến (Accuracy vs. Precision vs. Cả Hai)</span>
+      <div class="quiz-question">Câu 5: Với quy trình Câu 3 (<code>&Delta; = +3,0 mm</code>, <code>&sigma; = 4,0 mm</code> &rArr; <code>MSE<sub>0</sub> = 25,0 mm<sup>2</sup></code>), xét 3 kịch bản: <strong>KB1</strong> chỉ đưa <code>&Delta; &rarr; 0</code> (giữ <code>&sigma; = 4,0</code>); <strong>KB2</strong> chỉ cắt một nửa <code>&sigma; &rarr; 2,0</code> (giữ <code>&Delta; = +3,0</code>); <strong>KB3</strong> làm cả hai (<code>&Delta; = 0</code> <u>&amp;</u> <code>&sigma; = 2,0</code>). Tỷ lệ % cắt giảm tổn thất Taguchi của <strong>KB1, KB2 và KB3</strong> lần lượt là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0304-5', 'Correct! Base MSE = 25. KB1 (Delta=0, sigma=4): MSE = 16 -> saves 9/25 = 36%. KB2 (Delta=3, sigma=2): MSE = 9+4 = 13 -> saves 12/25 = 48%. KB3 (Delta=0 &amp; sigma=2): MSE = 4 -> saves 21/25 = 84% (massive dual-goal synergy)!', 'Chính xác! Nền MSE = 25: KB1 (MSE = 16) giảm 9/25 = 36%; KB2 (MSE = 9 + 4 = 13) giảm 12/25 = 48%; KB3 làm ĐỒNG THỜI cả hai (MSE = 4) cắt tới 21/25 = 84% tổn thất chất lượng!')">A. KB1 giảm 36% (MSE còn 16), KB2 giảm 48% (MSE còn 13), và KB3 thực hiện cả hai giảm tới 84% (MSE chỉ còn 4,0 mm<sup>2</sup>)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0304-5', 'Trap: Claiming KB2 cuts 50% forgets that Delta^2 = 9 is untouched AND sigma^2 drops from 16 to 4 (saving 12 out of 25 = 48%, NOT 50%)! And KB3 saves 84%, NOT 100% because sigma = 2 still leaves MSE = 4!', 'Bẫy cộng nhẩm tỷ lệ % sai quy luật bình phương: KB2 cắt từ 25 xuống 13 (giảm 48% chứ không phải 50%), còn KB3 vẫn còn &sigma;&sup2; = 4 nên giảm 84% (chứ không phải 100%)!')">B. KB1 giảm 36% (MSE còn 16), KB2 giảm đúng 50% (MSE còn 12,5), và KB3 kết hợp cả hai giảm trọn vẹn 100% tổn thất về bằng 0</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0304-5', 'Trap: Thinking KB2 only cuts sigma linearly (from 16 to 8 -> MSE = 17 -> 32%) forgets squaring! Cutting sigma in half (4 -> 2) cuts sigma^2 by 4x (16 -> 4), saving 12/25 = 48%!', 'Bẫy giảm tuyến tính phương sai trong KB2: Cắt một nửa &sigma; (4 &rarr; 2) làm phương sai &sigma;&sup2; giảm tới 4 lần (16 &rarr; 4, cứu 12 điểm = 48%), không phải giảm một nửa (16 &rarr; 8 = 32%)!')">C. KB1 giảm 36% (MSE còn 16), KB2 giảm 32% (MSE còn 17), và KB3 thực hiện đồng thời cả hai giảm đúng 68% tổn thất chất lượng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0304-5', 'Trap: Swapping KB1 and KB2 results! Eliminating Delta = 3 removes 9/25 = 36% (KB1), whereas halving sigma = 4 -> 2 removes 12/25 = 48% (KB2) — Precision cut delivers even more reduction here!', 'Bẫy đảo ngược kết quả KB1 và KB2: Xóa &Delta; = 3 chỉ cứu 9/25 = 36% (KB1), còn cắt một nửa &sigma; từ 4 xuống 2 cứu tới 12/25 = 48% (KB2) vì bình phương của 4 lớn hơn bình phương của 3!')">D. KB1 giảm 48% (MSE còn 13), KB2 giảm 36% (MSE còn 16), và KB3 thực hiện đồng thời cả hai giảm 72% (MSE chỉ còn 7,0 mm<sup>2</sup>)</button>
+      </div>
+      <div id="fb-qt0304-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Phá Vỡ &ldquo;Tư Duy Khung Thành Bóng Đá&rdquo; Khi Sản Phẩm Đạt Dung Sai Nhưng Vẫn Gây Lỗi Lắp Ráp</span>
+      <div class="quiz-question">Câu 6: Hai nhà máy cùng cung cấp trục piston đặc tả <code>50,00 &plusmn; 0,10 mm</code>. <strong>Nhà máy X</strong> sản xuất phân phối rộng &amp; lệch nhưng thuê 10 công nhân sàng lọc 100% cắt sạch mọi trục ngoài <code>[49,90; 50,10]</code> (tỷ lệ lỗi giao hàng = 0%, nhưng phần lớn trục dồn sát <code>50,08&ndash;50,10 mm</code>). <strong>Nhà máy Y</strong> đạt <code>&mu; = 50,00 mm</code>, <code>&sigma; = 0,015 mm</code> (<code>C<sub>pk</sub> = 2,22</code>). Tại sao dây chuyền lắp ráp động cơ lại gặp tỷ lệ kẹt lắp cao gấp 6 lần khi dùng trục của Nhà máy X?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0304-6', 'Trap: Believing &ldquo;0% out-of-spec after 100% sorting equals identical assembly quality&rdquo; is the textbook Goalpost Mentality! Parts piled at +0.09 mm stack up with mating cylinder tolerances and cause binding!', 'Bẫy Tư duy Khung thành bóng đá (Goalpost Mentality): Lọc bỏ hàng vượt USL KHÔNG biến các chi tiết dồn sát biên 50,09 mm thành tối ưu; khi cộng dồn dung sai lắp ghép với xi-lanh chúng sẽ gây kẹt cứng!')">A. Do nhân viên lắp ráp có định kiến với Nhà máy X, vì cả hai nhà máy đều giao 100% trục nằm trong [49,90; 50,10] nên chất lượng lắp ghép và độ khít phải hoàn toàn như nhau</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0304-6', 'Trap: Hiring 10 MORE inspectors at Plant X to screen tighter does NOT fix the off-center wide distribution — it only multiplies scrap and appraisal COPQ!', 'Bẫy tăng kiểm tra sàng lọc ở Nhà máy X: Sàng lọc chặt hơn không làm quy trình Nhà máy X đúng tâm hay chụm hơn, mà chỉ làm phế phẩm nội bộ tăng vọt và đội giá bán!')">B. Chỉ cần yêu cầu Nhà máy X thuê thêm 10 công nhân kiểm tra sàng lọc lần hai với dưỡng khít hơn để giữ nguyên công nghệ mài cũ mà giảm hiện tượng kẹt lắp</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0304-6', 'Correct! Tolerance Stack-Up &amp; Taguchi Loss! Plant X piles parts at the upper spec edge (high Bias^2 + truncated Spread -> huge MSE!), causing tolerance stack-up jams with mating bores; Plant Y achieves Slide 4 Accurate &amp; Precise convergence right on Target 50.00 mm (Cpk = 2.22)!', 'Chính xác! Hiệu ứng Cộng dồn Dung sai &amp; Tổn thất Taguchi: Nhà máy X dồn trục sát biên trên 50,09 mm (MSE cực lớn!) nên khi ghép với xi-lanh hơi nhỏ một chút là kẹt ngay; còn Nhà máy Y đạt chuẩn Accurate &amp; Precise của Slide 4 quanh Target 50,00 mm (C_pk = 2,22) nên lắp êm tuyệt đối!')">C. Vì hiệu ứng Cộng dồn Dung sai &amp; Tổn thất Taguchi: trục Nhà máy X dồn sát biên +0,09 mm (MSE lớn) dễ gây kẹt khi ghép xi-lanh, còn Nhà máy Y hội tụ sát Target 50,00 mm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0304-6', 'Trap: Widening the drawing tolerance to +/- 0.20 mm would make engine assembly jamming and oil leakage catastrophically WORSE! The solution is converging parts toward Target 50.00 mm (Slide 4)!', 'Bẫy nới lỏng bản vẽ thiết kế: Nới dung sai trục piston lên &plusmn;0,20 mm sẽ phá hủy độ kín động cơ và gây hỏng hóc hàng loạt; chỉ có đưa quy trình về Đúng &amp; Chụm quanh 50,00 mm mới giải quyết tận gốc!')">D. Bản vẽ kỹ thuật đang thiết kế dung sai &plusmn;0,10 mm quá khắt khe so với thực tế sản xuất nên cần nới dung sai lên &plusmn;0,20 mm để hết hiện tượng kẹt lắp</button>
+      </div>
+      <div id="fb-qt0304-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Khắc Phục Tình Huống &ldquo;Chữa Chụm Mà Quên Chữa Đúng&rdquo; Sau Dự Án Cải Tiến</span>
+      <div class="quiz-question">Câu 7: Một Black Belt chạy thành công thí nghiệm DOE giúp cắt giảm <strong>60% độ lệch chuẩn</strong> công đoạn sấy dược phẩm (từ <code>&sigma; = 2,5%</code> xuống <code>1,0%</code> độ ẩm, đặc tả <code>LSL = 2,0%</code>, <code>T = 5,0%</code>, <code>USL = 8,0%</code>). Tuy nhiên, nhiệt độ tối ưu mới của DOE lại kéo độ ẩm trung bình dịch xuống <code>&mu; = 2,8%</code>, khiến <code>C<sub>pk</sub></code> chỉ đạt <code>0,27</code> (<code>21%</code> mẻ sấy bị quá khô dưới LSL!). Là Master Black Belt cố vấn, bước tiếp theo chuẩn mực của bạn là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0304-7', 'Trap: Throwing away a massive 60% variance reduction (Cp jumped from 0.40 to 1.00!) just because the mean shifted is a huge strategic blunder! Use a separate adjustment factor (e.g. drying time) to center the mean back to 5.0% while KEEPING the low sigma = 1.0%!', 'Bẫy vứt bỏ thành quả giảm 60% biến thiên: Cắt &sigma; từ 2,5% xuống 1,0% là bước đột phá cực khó (nâng C_p gấp 2,5 lần!); KHÔNG được quay lại cài đặt cũ mà phải dùng biến điều chỉnh tâm (Adjustment Factor) kéo &mu; về 5,0%!')">A. Hủy bỏ toàn bộ kết quả thí nghiệm DOE và quay trở về thông số cài đặt sấy cũ (<code>&sigma; = 2,5%</code>) vì tỷ lệ mẻ sấy quá khô vượt LSL đang tăng vọt lên 21%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0304-7', 'Correct! Textbook Taguchi Two-Step Optimization &amp; Slide 4 execution: LOCK IN the DOE settings that slashed sigma by 60% (Precision win!), then use an Adjustment Factor (e.g., drying time / belt speed) that shifts the mean from 2.8% back to Target 5.0% WITHOUT inflating sigma -> Cpk jumps to 1.00+!', 'Chính xác! Chiến lược Tối ưu 2 bước kinh điển (Two-Step Optimization): GIỮ CHẶT tổ hợp biến DOE đã cắt 60% &sigma; (thắng lợi Precision!), sau đó dùng một Biến Điều chỉnh Tâm (như thời gian sấy / tốc độ băng tải) đưa trung bình &mu; từ 2,8% về đúng Target 5,0% mà không làm tăng &sigma;!')">B. Giữ chặt thông số DOE đã cắt 60% độ lệch chuẩn (Precision), sau đó dùng biến điều chỉnh tâm (như thời gian sấy) kéo trung bình từ 2,8% về đúng Target 5,0%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0304-7', 'Trap: Closing the project celebrating a 60% sigma drop while shipping 21% out-of-spec over-dried pharmaceutical batches violates FDA/GMP compliance and Slide 4 (&ldquo;Accurate AND Precise&rdquo;)!', 'Bẫy đóng dự án nửa vời: Tự hào cắt 60% &sigma; trong khi 21% mẻ thuốc bị hỏng quá khô là vi phạm nghiêm trọng tiêu chuẩn GMP và chữ &amp; của Slide 4!')">C. Đóng dự án và ghi nhận thành tích giảm 60% độ lệch chuẩn, đồng thời kiến nghị phòng R&amp;D xin sửa lại hồ sơ đăng ký thuốc hạ LSL xuống còn 1,0%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0304-7', 'Trap: Spraying water manually onto over-dried drug batches introduces severe rework variation, microbial risk, and COPQ instead of cleanly centering the process mean via an adjustment factor!', 'Bẫy tạo thêm công đoạn sửa lỗi thủ công: Phun nước bù ẩm làm tăng rủi ro nhiễm khuẩn GMP và chi phí Rework; chỉ cần rút ngắn thời gian sấy để đưa &mu; về 5,0% ngay trong quy trình chuẩn!')">D. Giữ nguyên thông số sấy quá khô 2,8% nhưng bổ sung thêm một công đoạn phun sương tạo ẩm thủ công cuối chuyền để kéo từng mẻ thuốc về lại 5,0%</button>
+      </div>
+      <div id="fb-qt0304-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Kiểm Chứng Thống Kê Trước &ndash; Sau Cải Tiến (Cổng Control Tollgate Cho Cả Mean &amp; Variance)</span>
+      <div class="quiz-question">Câu 8: Để chứng minh dự án đã hoàn thành trọn vẹn chuyển hóa Slide 4 (<em>Đúng hơn &amp; Chụm hơn đồng thời</em>) tại cổng <strong>Control Tollgate</strong>, một Black Belt trình kết quả so sánh Trước vs. Sau: <code>2-Sample t-Test</code> cho <strong><code>p = 0,001</code></strong> (trung bình đã về sát <code>T</code>), nhưng <code>Test for Equal Variances</code> lại cho <strong><code>p = 0,68</code></strong> (<code>&sigma;</code> hầu như không đổi so với trước!). Là MBB thẩm định, bạn kết luận thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0304-8', 'Trap: Seeing p = 0.001 on the t-Test proves ONLY a Mean (Accuracy) shift — NOT a Precision (Variance) improvement! Because Test for Equal Variances gave p = 0.68 (> 0.05), Spread did NOT significantly narrow!', 'Bẫy chỉ nhìn p = 0,001 của t-Test rồi kết luận đạt cả hai: p = 0,001 chỉ chứng minh Trung bình (Accuracy) đã dịch về T, còn p = 0,68 (&gt; 0,05) chứng minh Độ chụm (Variance) CHƯA HỀ cải thiện có ý nghĩa thống kê!')">A. Phê duyệt hoàn thành trọn vẹn cả Accuracy và Precision vì p = 0,001 &lt; 0,05 đã chứng minh quy trình cải thiện vượt bậc trên toàn diện</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0304-8', 'Trap: Rejecting the entire project AND throwing away a verified statistically significant Mean centering win (p = 0.001) misses half the truth! Recognize the Accuracy win, but check if Cpk meets Charter target — if not, continue reducing sigma!', 'Bẫy phủ nhận sạch trơn kết quả chỉnh tâm: Dự án ĐÃ chứng minh cải thiện Accuracy (p = 0,001); cần kiểm tra xem C_p hiện tại đã đạt mục tiêu Charter chưa &mdash; nếu chưa, phải tiếp tục vòng giảm biến thiên!')">B. Phủ nhận hoàn toàn dự án là thất bại 100% vì cả Độ đúng lẫn Độ chụm đều không có bằng chứng thống kê cải thiện nào tại cổng Control</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0304-8', 'Trap: Interpreting p = 0.68 (> 0.05) on Test for Equal Variances as &ldquo;Variance improved by 68%&rdquo; is a catastrophic p-value fallacy! High p-value (0.68 > 0.05) means FAIL TO REJECT H0 (no significant variance reduction)!', 'Bẫy đọc ngược p-value: p = 0,68 (&gt; 0,05) KHÔNG có nghĩa là phương sai giảm 68%, mà có nghĩa KHÔNG ĐỦ BẰNG CHỨNG bác bỏ H0 (phương sai Trước và Sau chưa khác biệt có ý nghĩa thống kê)!')">C. Xác nhận dự án đã giảm được 68% phương sai (từ p = 0,68 của kiểm định phương sai) kết hợp với cải thiện độ đúng 99,9% để ký thưởng tối đa</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0304-8', 'Correct! Exact dual-hypothesis reading: t-Test p = 0.001 (< 0.05) confirms statistically significant Accuracy (Mean) centering, while Equal Variances p = 0.68 (> 0.05) proves Precision (Spread) has NOT significantly improved! If Cp is still below target, hold Control Tollgate until Variance is narrowed!', 'Chính xác! Đọc chuẩn kiểm định kép: t-Test (p = 0,001 &lt; 0,05) xác nhận dự án ĐÃ cải thiện Độ đúng (Accuracy), nhưng kiểm định phương sai (p = 0,68 &gt; 0,05) cho thấy Độ chụm (Precision) CHƯA giảm có ý nghĩa thống kê &mdash; nếu C_p còn thấp hơn mục tiêu Charter thì chưa đóng dự án mà phải tiếp tục tấn công nguồn biến thiên!')">D. Xác nhận đã cải thiện Độ đúng (t-Test p = 0,001) nhưng CHƯA cải thiện Độ chụm (p = 0,68 &gt; 0,05); nếu C<sub>p</sub> chưa đạt mục tiêu phải tiếp tục giảm biến thiên</button>
+      </div>
+      <div id="fb-qt0304-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Chân Lý Cốt Lõi Về Chuyển Hóa Accuracy &amp; Precision (Slide 4)</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem chuẩn định nghĩa Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Khẩu quyết tối thượng dưới chân Slide 4 (với ký tự được Dr. Mikel J. Harry gạch chân) là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><em>&ldquo;The Six Sigma goal is to be more Accurate <u>&amp;</u> more Precise.&rdquo;</em> &mdash; <strong>ĐỒNG THỜI</strong> Đúng hơn (đưa tâm về <code>T</code>) <strong>VÀ</strong> Chụm hơn (thu hẹp độ trải rộng <code>&sigma;</code>)!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Hai dấu hiệu chẩn đoán trên bia bắn Slide 4 chứng tỏ cụm 5 chữ X xanh đang mắc bệnh kép là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">(1) <strong>Khoảng cách <code>&Delta;</code></strong> giữa đường trục tâm cụm bắn và đường trục tâm bia (kém Accuracy); và (2) <strong>Đường kính vòng tròn cụm bắn lớn hơn nhiều so với tâm vàng Bullseye</strong> (kém Precision)!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Phương trình hợp nhất cả thiếu Accuracy (<code>&Delta;</code>) lẫn thiếu Precision (<code>&sigma;</code>) vào một chỉ số tổn thất duy nhất?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong><code>MSE = &Delta;<sup>2</sup> + &sigma;<sup>2</sup> = (&mu; &minus; T)<sup>2</sup> + &sigma;<sup>2</sup></code></strong> &rArr; Tổn thất Taguchi <code>E[Loss] = k(&Delta;<sup>2</sup> + &sigma;<sup>2</sup>)</code> và chỉ số năng lực quanh mục tiêu <strong><code>C<sub>pm</sub> = (USL &minus; LSL) / [6&radic;(&sigma;<sup>2</sup> + &Delta;<sup>2</sup>)]</code></strong>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Chiến lược Tối ưu 2 Bước (Two-Step Optimization) khi DOE giúp giảm mạnh <code>&sigma;</code> nhưng làm lệch tâm <code>&mu;</code> là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>Bước 1:</strong> Khóa chặt các biến kiểm soát biến thiên để bảo toàn thành quả <strong>Precision (<code>&sigma;</code> nhỏ)</strong>; <strong>Bước 2:</strong> Dùng một <em>Biến điều chỉnh tâm (Adjustment Factor)</em> kéo <strong>Accuracy (<code>&mu; &rarr; T</code>)</strong> mà không làm phình lại <code>&sigma;</code>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Tại cổng Control Tollgate, cần dùng cặp kiểm định thống kê nào để xác nhận quy trình vừa Đúng hơn vừa Chụm hơn?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Chạy song song <strong><code>2-Sample t-Test / 1-Sample t-Test</code></strong> (xác nhận Mean <code>&mu; &rarr; T</code> cải thiện Accuracy) <strong>VÀ</strong> <strong><code>Test for Equal Variances (F / Levene)</code></strong> (xác nhận <code>&sigma;</code> giảm có ý nghĩa thống kê cải thiện Precision)!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước triển khai mục tiêu kép Accurate &amp; Precise (Slide 4) và xóa bỏ tư duy &ldquo;Khung thành bóng đá&rdquo; trong nhà máy</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1: Dựng Biểu Đồ Chồng Phân Phối Trước &ndash; Sau (Slide 4) &amp; Tính Chỉ Số <code>C<sub>pm</sub></code> Cho Các Dự Án Đang Triển Khai:</strong> Yêu cầu mọi dự án Black Belt hiển thị đồng thời <code>C<sub>p</sub></code>, <code>C<sub>pk</sub></code> và <code>C<sub>pm</sub></code> (nhập rõ <code>Target T</code>) trong Minitab để đo lường sát sao mức độ hội tụ vào tâm bia!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2: Tách Cơ Cấu Tổn Thất <code>MSE = &Delta;<sup>2</sup> + &sigma;<sup>2</sup></code> Để Phân Bổ Ngân Sách Đúng Tỷ Trọng:</strong> Với Top 3 linh kiện hay gây lỗi lắp ráp/bảo hành nhất, tính ngay tỷ trọng <code>&Delta;<sup>2</sup>/MSE</code> vs. <code>&sigma;<sup>2</sup>/MSE</code> nhằm quyết định liều lượng đầu tư cho chỉnh tâm vs. giảm biến thiên!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3: Áp Dụng Cổng Kiểm Định Kép (Mean + Variance) Tại Mọi Buổi Nghiệm Thu Control Tollgate:</strong> Không chấp nhận báo cáo chỉ đưa mỗi <code>t-Test</code> hay chỉ đưa mỗi <code>% lỗi</code>; bắt buộc chứng minh đồng thời <strong>Đúng hơn (Accuracy)</strong> và <strong>Chụm hơn (Precision)</strong> kèm kế hoạch kiểm soát SPC bền vững!</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

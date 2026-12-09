@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 02: Kết Nối Lý Thuyết Xác Suất Với Kế Hoạch Tiền Kiểm Soát — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 960px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .math-card {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 20px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.25);
+  }
+  .math-card .title {
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--emerald-mint);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .math-equation {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-family: 'Cambria Math', Georgia, serif;
+    font-size: 1.14rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 8px 0 14px;
+    line-height: 1.4;
+  }
+  .math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    padding: 0 8px;
+  }
+  .math-num {
+    border-bottom: 2px solid var(--emerald-mint);
+    padding-bottom: 4px;
+    color: #ffffff;
+    font-size: 1.0rem;
+  }
+  .math-den {
+    padding-top: 4px;
+    color: var(--emerald-mint);
+    font-size: 1.0rem;
+  }
+  .math-var { font-style: italic; color: #ffffff; }
+  .math-card .desc {
+    font-size: 0.92rem;
+    color: #d1fae5;
+    margin-top: 10px;
+    line-height: 1.6;
+    border-top: 1px dashed rgba(110,231,183,0.3);
+    padding-top: 10px;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+  .math-card .desc strong { color: #ffffff; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 13px 14px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.77rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 18px 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.08rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.92rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) { background: #f1f5f9; border-color: var(--emerald); color: var(--wood-dark); }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard { height: 225px; perspective: 1000px; cursor: pointer; }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.06rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.92rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Quality Tools &bull; Pre-Control Chart &bull; Lesson 02</div>
+    <h1 class="hero-title">BÀI 02: KẾT NỐI LÝ THUYẾT XÁC SUẤT VỚI KẾ HOẠCH TIỀN KIỂM SOÁT</h1>
+    <div class="hero-title-en">Connecting Probability to a Pre-Control Plan</div>
+    <p class="hero-desc">Kéo dài 3 dải màu Đèn Giao Thông (<code>&plusmn;1,5&sigma;</code> Xanh &bull; <code>&plusmn;1,5&sigma;..&plusmn;3&sigma;</code> Vàng &bull; Ngoài <code>&plusmn;3&sigma;</code> Đỏ) xuống theo <strong>trục thời gian sản xuất (<code>T1 &rarr; T2 &rarr; T3 &rarr; T4</code>)</strong> trên <strong>Slide 2 SSMI</strong> của Dr. Mikel J. Harry: tách bạch <strong>Giới hạn Kiểm soát Năng lực (Control Points)</strong> với Giới hạn Đặc tả, áp dụng Quy tắc Nhân Xác suất tuần tự <strong><code>T1 Xanh (0,86) &rarr; T2 Vàng Trái (0,07) = 0,0602 (6,02%)</code></strong> và mở rộng sang <strong>Cổng Kiểm Định Cài Máy 5 Xanh Liên Tiếp (<code>0,86<sup>5</sup> &asymp; 47%</code> vs. <code>0,50<sup>5</sup> = 3,1%</code>)</strong>!</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 • TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Chiếu Đường Cong Chuẩn Xuống Trục Thời Gian Sản Xuất (Slide 2)</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Tách Bạch Giới Hạn Kiểm Soát Năng Lực vs. Giới Hạn Đặc Tả (Cảnh Báo Đầu Bài 02):</strong> Dr. Mikel J. Harry nhấn mạnh ngay từ phút đầu: trên Slide 2, các mốc <code>&plusmn;1,5&sigma;</code> và <code>&plusmn;3&sigma;</code> là <strong>điểm kiểm soát dựa trên năng lực tự nhiên của quy trình (Control Points / VOP)</strong>, tuyệt đối không được đánh đồng mù quáng với giới hạn đặc tả khách hàng (<code>USL/LSL</code> &mdash; VOC)!</li>
+        <li><strong>Trục Thời Gian Sản Xuất (<code>T1 &rarr; T2 &rarr; T3 &rarr; T4</code>) Trên Slide 2 SSMI:</strong> Kéo thẳng 4 đường biên <code>&minus;3&sigma;</code>, <code>&minus;1,5&sigma;</code>, <code>+1,5&sigma;</code>, <code>+3&sigma;</code> từ Đường cong Chuẩn xuống dưới theo chiều thời gian: mỗi sản phẩm mới tạo ra tại <code>T1, T2, T3, T4</code> được chấm trực tiếp lên dải màu <strong>Xanh (<code>86%</code>)</strong>, <strong>Vàng (<code>7%</code> mỗi bên)</strong> hoặc <strong>Đỏ</strong>!</li>
+        <li><strong>Quy Tắc Nhân Cho Chuỗi Tuần Tự <code>T1 Xanh &rarr; T2 Vàng</code>:</strong> Dưới một quy trình ổn định, xác suất sản phẩm 1 ở <code>T1</code> rơi Vùng Xanh là <strong><code>0,86 (86%)</code></strong> và sản phẩm 2 ở <code>T2</code> rơi Vùng Vàng trái là <strong><code>0,07 (7%)</code></strong>. Áp dụng Quy tắc Nhân Độc lập, xác suất chuỗi <code>(Xanh &rarr; Vàng Trái)</code> xảy ra liên tiếp đúng bằng <strong><code>0,86 &times; 0,07 = 0,0602 (6,02%)</code></strong> (trên Slide 2 Dr. Harry nhẩm nhanh <code>~5%</code> trước khi lập bảng chuẩn xác <code>0,0602</code> ở Slide 3)!</li>
+        <li><strong>Mở Rộng MBB &mdash; Toán Học Cổng Cài Máy 5 Xanh Liên Tiếp (Setup Qualification):</strong> Cùng Quy tắc Nhân độc lập <code>P(G)<sup>k</sup></code> giải thích nền tảng cổng phê duyệt cài đặt (Setup) chuẩn Pre-Control: một máy định tâm tốt (<code>C<sub>p</sub> = 1,0</code>, <code>P(G) = 86%</code>) có cơ hội qua cổng <strong>5 sản phẩm Xanh liên tiếp</strong> ngay lượt đầu tới <strong><code>(0,86)<sup>5</sup> = 47,0%</code></strong>, trong khi máy bị lệch nặng/yếu năng lực (chỉ còn <code>50%</code> Xanh) chỉ có đúng <strong><code>(0,50)<sup>5</sup> = 3,1%</code></strong> cơ hội lọt lưới cài máy!</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight)</div>
+      <p class="pro-tip-desc"><strong>Ghi chú thẩm định học thuật trên Slide 2 SSMI:</strong> Khi xem video và Slide 2 gốc của Dr. Mikel J. Harry, học viên tinh mắt sẽ thấy hai chi tiết thú vị: (1) ở chân Slide 2 có lỗi đánh máy nhỏ <code>.86 X .7 = .05</code> (thiếu số 0 ở <code>.07</code>) và trong lời giảng Dr. Harry đọc đúng <code>0,86 &times; 0,07</code> rồi làm tròn nhẩm miệng thành <code>~5%</code>; (2) sang ngay <strong>Slide 3 kế tiếp</strong>, bảng chính thức của Dr. Harry ghi chính xác tuyệt đối <strong><code>0,86 &times; 0,07 = 0,0602 (6,02%)</code></strong>! Một Master Black Belt luôn tự tay bấm máy kiểm chứng lại mọi con số trước khi đưa vào báo cáo P&amp;L!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">Ba Cấp Độ Nhân Xác Suất Tuần Tự Trong Kế Hoạch Pre-Control</h3>
+    <div class="grid-3">
+      <div class="trait-card">
+        <span class="trait-badge">CẤP 1 &bull; MẪU ĐƠN (T1)</span>
+        <h4 class="trait-title"><code>P(G) = 86%</code> &bull; <code>P(Y<sub>L</sub>) = 7%</code></h4>
+        <p class="trait-desc">Mỗi sản phẩm đơn lẻ tại thời điểm <code>T1</code> mang đúng xác suất diện tích của vùng màu ngay phía trên nó!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">CẤP 2 &bull; CẶP LIÊN TIẾP (T1 &rarr; T2)</span>
+        <h4 class="trait-title"><code>0,86 &times; 0,07 = 6,02%</code> (Slide 2)</h4>
+        <p class="trait-desc">Chuỗi <code>T1 Xanh &rarr; T2 Vàng Trái</code> vẫn còn xảy ra khá thường xuyên (~<code>6%</code>; tính cả 4 kiểu 1 Xanh/1 Vàng là <code>24,08%</code>) nên chỉ thận trọng!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">CẤP 3 &bull; CÀI MÁY (5 XANH LIÊN TIẾP)</span>
+        <h4 class="trait-title"><code>0,86<sup>5</sup> = 47,0%</code> vs. <code>0,50<sup>5</sup> = 3,1%</code></h4>
+        <p class="trait-desc">Lũy thừa bậc 5 lọc cực sắc máy lệch tâm ngay lúc cài máy (Setup), chặn đứng phế phẩm hàng loạt trước khi bấm nút chạy tự động!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: PURE CSS MATH CARD, EXACT SLIDE 2 SVG, SETUP TABLE & TOOL RECIPE -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; XÁC SUẤT TUẦN TỰ T1&ndash;T4, CỔNG 5 XANH &amp; TÁI HIỆN SLIDE 2 SSMI</span>
+    <h2 class="section-heading">Phương Trình Chuỗi Xác Suất Tuần Tự (<code>T1 &rarr; T2</code> &amp; <code>5-Green Setup</code>) &amp; Tái Hiện Slide 2</h2>
+    <div class="section-subheading">Kiểm Chứng Đầy Đủ Phép Nhân <code>0,86 &times; 0,07 = 0,0602</code>, Khả Năng Lọc Lỗi Cài Máy &amp; Công Cụ Excel / Minitab</div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình Cốt Lõi Slide 2: Xác Suất Chuỗi Tuần Tự Độc Lập &amp; Cổng Kiểm Định Cài Máy 5 Xanh</div>
+      <div class="math-equation">
+        <span><span class="math-var">P</span>(T1 = G &cap; T2 = Y<sub>L</sub>) = 0,86 &times; 0,07 = 0,0602 (6,02%)</span>
+        <span style="margin:0 8px; color:var(--emerald-mint);">|</span>
+        <span><span class="math-var">P</span>(5 Xanh liên tiếp) = [<span class="math-var">P</span>(G)]<sup>5</sup></span>
+      </div>
+      <div class="desc">
+        <strong>Bấm số kiểm chứng toàn bộ các kịch bản tuần tự quan trọng cho Black Belt:</strong><br>
+        &bull; <strong>1. Kịch bản chính Slide 2 (<code>T1 = Green</code> &rarr; <code>T2 = Yellow Left</code>):</strong> <code>0,86 &times; 0,07 = <strong>0,0602 (6,02%)</strong></code> (nhẩm nhanh ~<code>5%&ndash;6%</code>; không đủ hiếm để dừng máy mà chỉ cảnh báo <em>Proceed with Caution</em>!).<br>
+        &bull; <strong>2. Kịch bản 2 mẫu liên tiếp cùng Xanh (<code>T1 = G</code> &rarr; <code>T2 = G</code>):</strong> <code>0,86 &times; 0,86 = <strong>0,7396 (73,96%)</strong></code> &mdash; gần 3/4 số lần kiểm tra cặp sẽ ra cả hai đều Xanh!<br>
+        &bull; <strong>3. Kịch bản 2 mẫu liên tiếp cùng Vàng (<code>T1 = Y<sub>L</sub></code> &rarr; <code>T2 = Y<sub>L</sub></code>):</strong> <code>0,07 &times; 0,07 = <strong>0,0049 (0,49%)</strong></code> &mdash; cực hiếm (chưa tới nửa phần trăm), chứng tỏ tâm quy trình gần như chắc chắn đã dịch chuyển!<br>
+        &bull; <strong>4. Cổng Cài Máy 5 Xanh Liên Tiếp (Setup Qualification):</strong> Nếu quy trình đạt chuẩn <code>P(G) = 86%</code> &rArr; <code>0,86<sup>5</sup> = <strong>47,04%</strong></code> (dễ dàng qua cổng sau 1&ndash;2 lần thử); nếu máy lệch tâm mạnh chỉ còn <code>P(G) = 50%</code> &rArr; <code>0,50<sup>5</sup> = <strong>3,125%</strong></code> (<code>96,9%</code> bị bắt đứng lại ngay khâu Setup trước khi sản xuất hàng loạt!).
+      </div>
+    </div>
+
+    <!-- CUSTOM INLINE SVG: EXACT RECREATION OF PRE-CONTROL SLIDE 2 (TIME AXIS T1..T4 BELOW NORMAL CURVE) -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Tái Hiện Chính Xác Slide 2 SSMI: Chiếu Vùng Đỏ / Vàng / Xanh Xuống Trục Thời Gian (T1 &rarr; T4) + Mở Rộng Cổng 5 Xanh Cài Máy
+      </div>
+      <svg viewBox="0 0 980 478" width="100%" style="min-width:740px; display:block; margin:0 auto;" role="img" aria-label="Exact recreation of SSMI Pre-Control Slide 2: Left panel shows the Normal Distribution curve on top of CTQ axis with -3 sigma, -1.5 sigma, +1.5 sigma, +3 sigma extended vertically downward along the Time arrow (T1, T2, T3, T4) creating vertical Red, Yellow, Green, Yellow, Red bands. At T1, Part 1 lands in the Green zone (86% probability); at T2, Part 2 lands in the Left Yellow zone (7% probability), yielding sequential probability 0.86 x 0.07 = 0.0602 (6.02%, verbally rounded ~5% on Slide 2). Right panel compares the 5-consecutive-Green Setup Qualification pass rate: 47.0% for a capable centered process (P(G)=86%) versus only 3.1% for a degraded/shifted process (P(G)=50%).">
+        <!-- LEFT PANEL: EXACT SLIDE 2 VERTICAL TIME-BAND CHART -->
+        <rect x="16" y="14" width="590" height="450" rx="10" fill="#082f49" stroke="#6ee7b7" stroke-width="1.8"/>
+        <text x="311" y="38" fill="#fef08a" font-size="13" font-weight="900" text-anchor="middle">Probability Versus Pre-Control Plan (Slide 2 SSMI)</text>
+
+        <!-- Vertical Time Arrow on Left -->
+        <text x="64" y="218" fill="#fef08a" font-size="11.5" font-weight="900" text-anchor="middle">Time</text>
+        <line x1="64" y1="234" x2="64" y2="366" stroke="#fef08a" stroke-width="3.2"/>
+        <polygon points="64,378 56,360 72,360" fill="#fef08a"/>
+
+        <!-- Vertical Zone Bands from CTQ (y=192) down to y=390 -->
+        <!-- x-coords: RedL 172..224, YelL 224..294, Grn 294..434 (center 364), YelR 434..504, RedR 504..556 -->
+        <rect x="172" y="192" width="52" height="198" fill="#ef4444" fill-opacity="0.42"/>
+        <rect x="224" y="192" width="70" height="198" fill="#facc15" fill-opacity="0.82"/>
+        <rect x="294" y="192" width="140" height="198" fill="#0d9488" fill-opacity="0.88"/>
+        <rect x="434" y="192" width="70" height="198" fill="#facc15" fill-opacity="0.82"/>
+        <rect x="504" y="192" width="52" height="198" fill="#ef4444" fill-opacity="0.42"/>
+
+        <!-- Normal Curve Above CTQ (baseline y=192, peak x=364, y=56) -->
+        <path d="M 176 192 C 194 192, 210 190, 224 184 L 224 192 Z" fill="#ef4444"/>
+        <path d="M 224 192 L 224 184 C 248 175, 274 156, 294 128 L 294 192 Z" fill="#facc15" fill-opacity="0.92"/>
+        <path d="M 294 192 L 294 128 C 318 94, 338 56, 364 56 C 390 56, 410 94, 434 128 L 434 192 Z" fill="#14b8a6" fill-opacity="0.82"/>
+        <path d="M 434 192 L 434 128 C 454 156, 480 175, 504 184 L 504 192 Z" fill="#facc15" fill-opacity="0.92"/>
+        <path d="M 504 184 C 518 190, 534 192, 552 192 L 504 192 Z" fill="#ef4444"/>
+        <path d="M 172 192 C 194 192, 210 190, 224 184 C 248 175, 274 156, 294 128 C 318 94, 338 56, 364 56 C 390 56, 410 94, 434 128 C 454 156, 480 175, 504 184 C 518 190, 534 192, 556 192" fill="none" stroke="#ffffff" stroke-width="2.2"/>
+
+        <!-- Vertical Boundary Lines -->
+        <line x1="224" y1="158" x2="224" y2="394" stroke="#fca5a5" stroke-width="1.6"/>
+        <line x1="294" y1="108" x2="294" y2="394" stroke="#022c22" stroke-width="2"/>
+        <line x1="364" y1="48" x2="364" y2="398" stroke="#ecfdf5" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <line x1="434" y1="108" x2="434" y2="394" stroke="#022c22" stroke-width="2"/>
+        <line x1="504" y1="158" x2="504" y2="394" stroke="#fca5a5" stroke-width="1.6"/>
+
+        <text x="224" y="150" fill="#fca5a5" font-size="10.5" font-weight="900" text-anchor="middle">&minus;3&sigma;</text>
+        <text x="294" y="101" fill="#fef08a" font-size="10.2" font-weight="900" text-anchor="middle">&minus;1,5&sigma;</text>
+        <text x="434" y="101" fill="#fef08a" font-size="10.2" font-weight="900" text-anchor="middle">+1,5&sigma;</text>
+        <text x="504" y="150" fill="#fca5a5" font-size="10.5" font-weight="900" text-anchor="middle">+3&sigma;</text>
+
+        <!-- Horizontal Time Lines: CTQ, T1, T2, T3, T4 -->
+        <line x1="156" y1="192" x2="574" y2="192" stroke="#ffffff" stroke-width="2"/>
+        <line x1="156" y1="244" x2="574" y2="244" stroke="#022c22" stroke-width="1.6"/>
+        <line x1="156" y1="294" x2="574" y2="294" stroke="#022c22" stroke-width="1.6"/>
+        <line x1="156" y1="340" x2="574" y2="340" stroke="#022c22" stroke-width="1.4" stroke-dasharray="4 3"/>
+        <line x1="156" y1="382" x2="574" y2="382" stroke="#022c22" stroke-width="1.4" stroke-dasharray="4 3"/>
+
+        <text x="146" y="196" fill="#fef08a" font-size="11" font-weight="900" text-anchor="end">CTQ</text>
+        <text x="146" y="248" fill="#ffffff" font-size="11" font-weight="900" text-anchor="end">T1</text>
+        <text x="146" y="298" fill="#ffffff" font-size="11" font-weight="900" text-anchor="end">T2</text>
+        <text x="146" y="344" fill="#cbd5e1" font-size="10.5" font-weight="700" text-anchor="end">T3</text>
+        <text x="146" y="386" fill="#cbd5e1" font-size="10.5" font-weight="700" text-anchor="end">T4</text>
+
+        <!-- Plotted Part 1 (T1, Green) and Part 2 (T2, Left Yellow) exact Slide 2 positions -->
+        <circle cx="332" cy="244" r="9.5" fill="#022c22" stroke="#fef08a" stroke-width="2.4"/>
+        <text x="364" y="227" fill="#ffffff" font-size="10.2" font-weight="900" text-anchor="middle">86% probability of occurrence</text>
+        <circle cx="256" cy="294" r="9.5" fill="#022c22" stroke="#ef4444" stroke-width="2.4"/>
+        <text x="364" y="278" fill="#fef08a" font-size="10.2" font-weight="900" text-anchor="middle">7% probability of occurrence</text>
+        <!-- Connecting dashed line from Part 1 to Part 2 -->
+        <line x1="324" y1="250" x2="264" y2="288" stroke="#ffffff" stroke-width="1.8" stroke-dasharray="4 3"/>
+
+        <!-- Bottom Left Math Banner -->
+        <rect x="30" y="408" width="562" height="44" rx="7" fill="#022c22" stroke="#fef08a" stroke-width="1.4"/>
+        <text x="311" y="427" fill="#fef08a" font-size="10.8" font-weight="900" text-anchor="middle">Chuỗi Tuần Tự (T1 Xanh &rarr; T2 Vàng Trái): 0,86 &times; 0,07 = 0,0602 (6,02%)</text>
+        <text x="311" y="444" fill="#a7f3d0" font-size="9" text-anchor="middle">(Ghi chú Slide 2: Dr. Harry nhẩm nhanh ~5% rồi chính xác hóa 0,0602 ở bảng Slide 3!)</text>
+
+        <!-- RIGHT PANEL: MBB EXTENSION — 5-CONSECUTIVE-GREEN SETUP QUALIFICATION -->
+        <rect x="624" y="14" width="340" height="450" rx="10" fill="#022c22" stroke="#10b981" stroke-width="1.8"/>
+        <text x="794" y="38" fill="#fef08a" font-size="11.6" font-weight="900" text-anchor="middle">MỞ RỘNG MBB: CỔNG CÀI MÁY 5 XANH (SETUP)</text>
+        <text x="794" y="56" fill="#a7f3d0" font-size="9.2" text-anchor="middle">Ứng dụng trực tiếp Quy tắc Nhân: P(5G) = [P(Green)]^5</text>
+
+        <!-- Scenario A: Capable Centered Process (P(G) = 86%) -->
+        <rect x="640" y="72" width="308" height="148" rx="8" fill="#064e3b" stroke="#6ee7b7" stroke-width="1.4"/>
+        <text x="794" y="93" fill="#6ee7b7" font-size="10.4" font-weight="900" text-anchor="middle">KỊCH BẢN A: MÁY ĐẠT CHUẨN (C_p = 1,0 &rArr; 86% Xanh)</text>
+        <!-- 5 Green Dots -->
+        <circle cx="684" cy="126" r="14" fill="#16a34a" stroke="#fef08a" stroke-width="1.8"/>
+        <circle cx="739" cy="126" r="14" fill="#16a34a" stroke="#fef08a" stroke-width="1.8"/>
+        <circle cx="794" cy="126" r="14" fill="#16a34a" stroke="#fef08a" stroke-width="1.8"/>
+        <circle cx="849" cy="126" r="14" fill="#16a34a" stroke="#fef08a" stroke-width="1.8"/>
+        <circle cx="904" cy="126" r="14" fill="#16a34a" stroke="#fef08a" stroke-width="1.8"/>
+        <text x="684" y="130" fill="#ffffff" font-size="9.5" font-weight="900" text-anchor="middle">G1</text>
+        <text x="739" y="130" fill="#ffffff" font-size="9.5" font-weight="900" text-anchor="middle">G2</text>
+        <text x="794" y="130" fill="#ffffff" font-size="9.5" font-weight="900" text-anchor="middle">G3</text>
+        <text x="849" y="130" fill="#ffffff" font-size="9.5" font-weight="900" text-anchor="middle">G4</text>
+        <text x="904" y="130" fill="#ffffff" font-size="9.5" font-weight="900" text-anchor="middle">G5</text>
+        <text x="794" y="164" fill="#fef08a" font-size="12.5" font-weight="900" text-anchor="middle">P(5G) = (0,86)^5 = 47,04% (&asymp; 47%)</text>
+        <text x="794" y="185" fill="#d1fae5" font-size="9.2" text-anchor="middle">Cài đặt tốt dễ dàng thông qua cổng sau 1&ndash;2 lượt thử</text>
+        <text x="794" y="202" fill="#a7f3d0" font-size="9.2" font-weight="700" text-anchor="middle">Nếu C_p = 1,33 (P(G) = 95,4%): 0,954^5 = 79,0%!</text>
+
+        <!-- Scenario B: Shifted / Weak Process (P(G) = 50%) -->
+        <rect x="640" y="234" width="308" height="136" rx="8" fill="#450a0a" stroke="#ef4444" stroke-width="1.4"/>
+        <text x="794" y="255" fill="#fca5a5" font-size="10.4" font-weight="900" text-anchor="middle">KỊCH BẢN B: MÁY LỆCH TÂM / YẾU (Chỉ 50% Xanh)</text>
+        <rect x="664" y="274" width="260" height="22" rx="4" fill="#1e293b" stroke="#64748b"/>
+        <rect x="664" y="274" width="12" height="22" rx="4" fill="#ef4444"/>
+        <text x="794" y="289" fill="#fef08a" font-size="9.6" font-weight="900" text-anchor="middle">Chỉ 3,1% cơ hội lọt qua cổng Setup!</text>
+        <text x="794" y="320" fill="#fecaca" font-size="12.5" font-weight="900" text-anchor="middle">P(5G) = (0,50)^5 = 3,125% (&asymp; 3,1%)</text>
+        <text x="794" y="342" fill="#fee2e2" font-size="9.2" text-anchor="middle">96,9% bị phát hiện Vàng/Đỏ ngay 5 mẫu đầu &rarr; CHẶN KỊP!</text>
+
+        <!-- Bottom Control vs. Spec Box -->
+        <rect x="640" y="384" width="308" height="68" rx="8" fill="#082f49" stroke="#fef08a" stroke-width="1.3"/>
+        <text x="794" y="405" fill="#fef08a" font-size="10.2" font-weight="900" text-anchor="middle">KỶ LUẬT SỐNG CÒN TRÊN SLIDE 2</text>
+        <text x="794" y="424" fill="#ecfdf5" font-size="9.2" text-anchor="middle">Control Points (&plusmn;1,5&sigma;, &plusmn;3&sigma;) = Tiếng nói Quy trình (VOP)</text>
+        <text x="794" y="441" fill="#a7f3d0" font-size="9.2" text-anchor="middle">Không bao giờ nhầm lẫn với Đặc tả Khách hàng (VOC)!</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng Xác Suất Cổng Cài Máy 5 Xanh Liên Tiếp <code>P(5G) = [P(G)]<sup>5</sup></code> Theo Năng Lực Quy Trình</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Trạng Thái Cài Máy<span class="th-vi">Setup Condition</span></th>
+            <th>Tỷ Lệ Vùng Xanh <code>P(G)</code><span class="th-vi">Single-Part Green Odds</span></th>
+            <th>Xác Suất 5 Xanh Liên Tiếp<span class="th-vi">P(5G) = [P(G)]^5</span></th>
+            <th>Xác Suất Bị Bắt Dừng Chỉnh Lại<span class="th-vi">1 &minus; P(5G)</span></th>
+            <th>Đánh Giá Rủi Ro Cổng Setup<span class="th-vi">MBB Gate Verdict</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="background:#ecfdf5;">
+            <td><strong>Xuất sắc (<code>C<sub>p</sub> = 1,33</code>)</strong></td>
+            <td><code>95,45%</code> (<code>&plusmn;2,0&sigma;</code>)</td>
+            <td><strong><code>79,22%</code></strong></td>
+            <td><code>20,78%</code></td>
+            <td>Thông qua cổng Setup cực nhanh, hầu như không dừng giả!</td>
+          </tr>
+          <tr style="background:#f0fdf4;">
+            <td><strong>Chuẩn Slide 2 (<code>C<sub>p</sub> = 1,00</code>)</strong></td>
+            <td><strong><code>86,00%</code></strong> (<code>&plusmn;1,5&sigma;</code>)</td>
+            <td><strong><code>47,04% (&asymp; 47%)</code></strong></td>
+            <td><code>52,96%</code></td>
+            <td>Mức năng lực tối thiểu: qua cổng ổn định sau 1&ndash;2 lượt chỉnh nhẹ!</td>
+          </tr>
+          <tr>
+            <td><strong>Lệch tâm vừa (<code>1,0&sigma;</code>)</strong></td>
+            <td><code>68,27%</code></td>
+            <td><strong><code>14,83%</code></strong></td>
+            <td><code>85,17%</code></td>
+            <td>Bị chặn lại tới 85% số lần cài máy &mdash; buộc thợ chỉnh tâm ngay!</td>
+          </tr>
+          <tr style="background:#fef2f2;">
+            <td><strong>Lệch nặng / Yếu (<code>P(G) = 50%</code>)</strong></td>
+            <td><strong><code>50,00%</code></strong></td>
+            <td><strong><code>3,13% (&asymp; 3,1%)</code></strong></td>
+            <td><strong><code>96,88%</code></strong></td>
+            <td>Gần 97% bị chặn đứng ngay 5 sản phẩm đầu &mdash; bảo vệ toàn lô!</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Black Belt Tool Recipe: Tính Xác Suất Chuỗi Tuần Tự &amp; Đường Cong OC Cổng 5 Xanh Trên Excel &amp; Minitab</div>
+      <p><strong>1. Tính Xác Suất Tuần Tự &amp; Cổng 5 Xanh Trên Excel:</strong> Nhập <code>P(G) = 0.86</code> tại <code>B1</code> và <code>P(Y_L) = 0.07</code> tại <code>B2</code>. Tính ngay chuỗi Slide 2 (<code>T1 Xanh &rarr; T2 Vàng Trái</code>) bằng <code>=$B$1*$B$2</code> (= <code>0,0602</code>), chuỗi <code>2 Vàng cùng bên</code> bằng <code>=$B$2^2</code> (= <code>0,0049</code>), và xác suất qua cổng cài máy 5 Xanh bằng <code>=$B$1^5</code> (= <code>0,4704</code>)! Để mô phỏng ảnh hưởng độ lệch tâm <code>d</code> (tính theo đơn vị <code>&sigma;</code> ở cột <code>D2:D10</code>) lên tỷ lệ qua cổng 5 Xanh, dùng <code>=(NORM.S.DIST(1.5-D2,TRUE)-NORM.S.DIST(-1.5-D2,TRUE))^5</code>!</p>
+      <p><strong>2. Vẽ Biểu Đồ Kiểm Soát Chuỗi Thời Gian Pre-Control Trên Minitab:</strong> Vào <code>Graph &gt; Scatterplot &gt; With Connect Line</code> (trục X = Số thứ tự thời gian <code>T1..Tn</code>, trục Y = <code>CTQ</code>), vào <code>Scale &gt; Reference Lines</code> thêm các đường ngang tại <code>&mu; &plusmn; 1,5&sigma;</code> (màu xanh/vàng) và <code>&mu; &plusmn; 3,0&sigma;</code> (màu đỏ) để tái hiện chính xác dải đèn giao thông theo thời gian của Slide 2!</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY GEMBA &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Chặn Đứng Phế Phẩm Khởi Động Sau Đổi Khuôn Ép Nhựa Bằng Cổng 5 Xanh Liên Tiếp: Thu Hồi 275.000 USD/Năm</h2>
+    <div class="section-subheading">Tại sao kiểm tra &ldquo;chỉ 1 sản phẩm đầu tiên đạt chuẩn là cho chạy hàng loạt&rdquo; lại để lọt tới 50% các ca cài khuôn bị lệch tâm?</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Nhà máy ép phun vỏ thiết bị y tế (đổi khuôn 45 lần/tháng, mỗi lô 15.000 sản phẩm)</h4>
+      <p><strong>Lỗ hổng chết người của quy tắc &ldquo;First-Article 1 mẫu đạt là chạy&rdquo;:</strong> Trước đây, mỗi lần kỹ thuật viên thay khuôn xong chỉ đo duy nhất <code>1</code> sản phẩm đầu tiên: thấy rơi trong đặc tả là lập tức bấm chạy tự động cả ca <code>8</code> tiếng! Hệ quả là trung bình mỗi tháng có tới <code>6</code> lô hàng bị lệch tâm nghiêm trọng ngay từ đầu ca (tỷ lệ nằm trong Vùng Xanh thực tế chỉ đạt <code>50%</code>, tạo ra <code>12%</code> phế phẩm) nhưng mẫu đầu tiên vẫn <em>may mắn</em> lọt vào vùng đạt chuẩn với xác suất tới <code>50%</code>, gây hủy hàng và sàng lọc <code>310.000 USD/năm</code>!</p>
+      <p><strong>Áp dụng toán học xác suất tuần tự Slide 2 &amp; Cổng 5 Xanh:</strong> Master Black Belt thay thế quy tắc 1 mẫu bằng <strong>Cổng Cài Máy 5 Xanh Liên Tiếp (<code>&plusmn;1,5&sigma;</code>)</strong>: các khuôn cài chuẩn tâm (<code>C<sub>p</sub> = 1,25</code>, <code>P(G) = 93,9%</code>) vượt cổng ngay lượt đầu tới <code>0,939<sup>5</sup> = <strong>73%</strong></code> (chỉ mất thêm đúng <code>3</code> phút đo); ngược lại, các khuôn cài lệch tâm nặng (<code>P(G) = 50%</code>) bị tụt xác suất lọt lưới từ <code>50%</code> xuống chỉ còn <strong><code>0,50<sup>5</sup> = 3,1%</code></strong> (chặn thành công gần <code>97%</code> các ca cài khuôn lỗi ngay trên 5 sản phẩm đầu tiên!). Số lô hỏng do đổi khuôn giảm từ <code>6</code> lô/tháng xuống còn <code>0,3</code> lô/tháng, thu về <strong><code>275.000 USD/năm</code> Hard Savings</strong>!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Phê Duyệt Cài Máy 1 Mẫu &amp; Nhầm VOP Với VOC</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Chỉ đo duy nhất <code>1</code> sản phẩm đầu sau khi đổi khuôn: máy lệch tâm nặng (<code>50%</code> Xanh) vẫn có tới <code>50%</code> xác suất lọt qua!</li>
+          <li>Nhầm giới hạn kiểm soát năng lực (<code>&plusmn;1,5&sigma; / &plusmn;3&sigma;</code>) với đặc tả khách hàng mà không kiểm chứng xem năng lực thực có khớp không!</li>
+          <li>Hoảng loạn dừng máy ngay khi thấy <code>T1 Xanh &rarr; T2 Vàng</code> mà không biết sự kiện này vẫn xảy ra hoàn toàn tự nhiên tới <code>6,02%</code>!</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Xác Suất Tuần Tự Slide 2 &amp; Cổng 5 Xanh Cài Máy</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Áp dụng Quy tắc Nhân tuần tự: <code>T1 Xanh &rarr; T2 Vàng</code> = <code>0,86 &times; 0,07 = 6,02%</code> &rArr; chỉ cảnh báo thận trọng, không dừng máy oan!</li>
+          <li>Khóa cổng cài máy bằng <strong>5 Xanh liên tiếp</strong>: đánh sập xác suất lọt lưới của máy lệch tâm (<code>50%</code> Xanh) từ <code>50%</code> xuống chỉ còn <code>3,1%</code>!</li>
+          <li>Tách bạch rõ ràng Đường kiểm soát Năng lực (Control Points &mdash; VOP) trên Slide 2 với Đặc tả Khách hàng (Specs &mdash; VOC)!</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định trục thời gian T1&ndash;T4 Slide 2, phép nhân 0,86 &times; 0,07 = 0,0602, phân biệt VOP/VOC và toán học Cổng 5 Xanh</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Tách Bạch Control Points (<code>&plusmn;1,5&sigma; / &plusmn;3&sigma;</code>) vs. Specification Limits Trên Slide 2</span>
+      <div class="quiz-question">Câu 1: Mở đầu Bài 02 <strong>Pre-Control</strong>, Dr. Mikel J. Harry nhấn mạnh sự phân biệt quan trọng nào khi dựng các đường biên <code>&plusmn;1,5&sigma;</code> và <code>&plusmn;3&sigma;</code> kéo dọc xuống theo trục thời gian <code>T1 &rarr; T4</code>?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1102-1', 'Trap: Dr. Harry says the EXACT OPPOSITE in Lesson 02 VTT! He explicitly warns NOT to confuse these &plusmn;1.5&sigma;/&plusmn;3&sigma; control limits with USL/LSL specification limits — they represent process capability control points!', 'Bẫy hiểu ngược lời giảng Bài 02: Dr. Harry cảnh báo rất rõ KHÔNG được nhầm lẫn các đường này với USL/LSL; đây là các điểm kiểm soát (Control Points) đặt dựa trên năng lực tự nhiên của quy trình!')">A. Các đường biên &plusmn;1,5&sigma; và &plusmn;3&sigma; trên Slide 2 chính là giới hạn đặc tả khách hàng USL/LSL nên không liên quan tới năng lực quy trình</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt1102-1', 'Correct! Exact VTT Lesson 02 emphasis: We do NOT confuse these limits with customer USL/LSL specs; we are setting process-capability CONTROL POINTS (&plusmn;1.5&sigma; Green, &plusmn;1.5&sigma;..&plusmn;3&sigma; Yellow, outside &plusmn;3&sigma; Red) tracked over time!', 'Chính xác! Đúng nguyên văn Bài 02 của Dr. Harry: Không nhầm với USL/LSL của khách hàng; đây là các Điểm Kiểm Soát (Control Points) dựa trên năng lực tự nhiên &plusmn;1,5&sigma; và &plusmn;3&sigma; kéo dài theo trục thời gian!')">B. Các đường biên &plusmn;1,5&sigma; và &plusmn;3&sigma; là điểm kiểm soát dựa trên năng lực quy trình (Control Points), không được nhầm với đặc tả USL/LSL</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1102-1', 'Trap: The vertical bands do NOT widen over time T1 -> T4! They stay fixed parallel vertical bands projecting the stable process capability downward so every consecutive unit can be classified instantly!', 'Bẫy tưởng vùng kiểm soát tự phình rộng theo thời gian: Các đường &plusmn;1,5&sigma; và &plusmn;3&sigma; kéo thẳng song song xuống theo thời gian T1&ndash;T4 để làm chuẩn cố định phát hiện sớm khi quy trình bị trôi!')">C. Các đường biên &plusmn;1,5&sigma; và &plusmn;3&sigma; sẽ tự động mở rộng dần theo trục thời gian T1 đến T4 để bù đắp cho độ mòn tự nhiên của dao cắt</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1102-1', 'Trap: Slide 2 plots INDIVIDUAL consecutive units (Part 1 at T1, Part 2 at T2, ...) directly on the CTQ scale — NOT subgroup averages of 25 parts!', 'Bẫy nhầm sang cỡ mẫu lớn của biểu đồ Xbar: Slide 2 chấm trực tiếp từng sản phẩm riêng lẻ (sản phẩm 1 tại T1, sản phẩm 2 tại T2...) lên trục đo CTQ để phản xạ cực nhanh!')">D. Các điểm chấm tại thời điểm T1 đến T4 bắt buộc phải là giá trị trung bình của lô mẫu 25 sản phẩm thay vì từng sản phẩm riêng lẻ</button>
+      </div>
+      <div id="fb-qt1102-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Phép Nhân Xác Suất Tuần Tự Cho <code>T1 = Xanh</code> &amp; <code>T2 = Vàng Trái</code> Trên Slide 2</span>
+      <div class="quiz-question">Câu 2: Trên <strong>Slide 2 SSMI</strong>, khi sản phẩm 1 tại <code>T1</code> rơi vào <strong>Vùng Xanh (<code>86%</code>)</strong> và sản phẩm 2 tại <code>T2</code> rơi vào <strong>Vùng Vàng bên trái (<code>7%</code>)</strong>, xác suất chính xác của chuỗi tuần tự này và trạng thái cảnh báo tương ứng là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1102-2', 'Trap: 93% ADDS 86% + 7% (Mutually Exclusive OR rule for 1 part) instead of MULTIPLYING for two consecutive parts (AND rule: 0.86 x 0.07 = 0.0602 = 6.02%, Caution)!', 'Bẫy cộng hai xác suất thành 93% (86% + 7%): Phép cộng dùng cho 1 sản phẩm rơi Xanh HOẶC Vàng; với 2 sản phẩm liên tiếp (T1 Xanh VÀ T2 Vàng) phải NHÂN 0,86 &times; 0,07 = 6,02% (thận trọng)!')">A. Xác suất bằng 93,0% (cộng 86% với 7%), báo hiệu quy trình cực kỳ ổn định và không cần theo dõi thêm bất kỳ mẫu đo nào nữa</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1102-2', 'Trap: 60.2% slips a decimal place (0.86 x 0.70 instead of 0.86 x 0.07 — catching the exact Slide 2 footnote typo!)! Correct exact math is 0.86 x 0.07 = 0.0602 = 6.02%!', 'Bẫy dính lỗi đánh máy 0,7 thay vì 0,07 (ra 60,2%): Vùng Vàng trái là 7% = 0,07 chứ không phải 70% = 0,7! Phép nhân đúng là 0,86 &times; 0,07 = 0,0602 (6,02%)!')">B. Xác suất bằng 60,2% (nhân 0,86 với 0,7), chứng tỏ chuỗi Xanh sang Vàng xảy ra quá nửa số lần kiểm tra tại phân xưởng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1102-2', 'Trap: 0.49% is for TWO consecutive Yellows (0.07 x 0.07 = 0.0049), NOT Green followed by Yellow (0.86 x 0.07 = 0.0602 = 6.02%)! Green-then-Yellow signals CAUTION, NOT immediate Stop!', 'Bẫy nhầm sang xác suất 2 Vàng liên tiếp (0,07 &times; 0,07 = 0,49%): Chuỗi 1 Xanh &rarr; 1 Vàng có xác suất 0,86 &times; 0,07 = 6,02% nên chỉ cảnh báo thận trọng, chưa dừng máy ngay!')">C. Xác suất bằng 0,49% (nhân 0,07 với 0,07), đòi hỏi phải lập tức bấm nút dừng khẩn cấp toàn bộ dây chuyền để đại tu thiết bị</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt1102-2', 'Correct! Exact sequential multiplication: P(T1=Green &cap; T2=Yellow Left) = 0.86 x 0.07 = 0.0602 (6.02%, informally rounded ~5% verbally on Slide 2) -> &ldquo;Proceed, but with caution&rdquo;!', 'Chính xác! Áp dụng Quy tắc Nhân Độc lập: 0,86 &times; 0,07 = 0,0602 (6,02% &mdash; Dr. Harry nhẩm nhanh ~5% trên Slide 2 và ghi chuẩn 0,0602 ở Slide 3), báo hiệu &ldquo;Tiến hành nhưng thận trọng&rdquo;!')">D. Xác suất chính xác bằng 6,02% (0,86 &times; 0,07; Slide 2 nhẩm ~5%), báo hiệu tiến hành sản xuất nhưng duy trì trạng thái thận trọng</button>
+      </div>
+      <div id="fb-qt1102-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính Toán Cổng Cài Máy 5 Xanh Liên Tiếp Khi Quy Trình Đạt Chuẩn <code>C<sub>p</sub> = 1,0</code></span>
+      <div class="quiz-question">Câu 3: Một máy tiện đã được định tâm đúng chuẩn Pre-Control Slide 2 (xác suất mỗi sản phẩm rơi vào Vùng Xanh <code>&plusmn;1,5&sigma;</code> bằng <strong><code>86%</code></strong>). Nếu áp dụng cổng phê duyệt cài máy yêu cầu <strong><code>5</code> sản phẩm Xanh liên tiếp</strong>, xác suất vượt cổng thành công ngay trong <code>5</code> mẫu đầu tiên bằng bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1102-3', 'Trap: 86.0% is the probability for ONE single Green part, NOT 5 consecutive Greens! Independent trials multiply: (0.86)^5 = 0.4704 = 47.0%!', 'Bẫy lấy luôn xác suất 1 mẫu (86%) cho cả 5 mẫu: Cả 5 sản phẩm liên tiếp cùng rơi Xanh phải dùng phép lũy thừa độc lập (0,86)^5 = 47,04% (&asymp; 47,0%)!')">A. Xác suất vượt cổng bằng đúng 86,0% vì tất cả 5 sản phẩm đều được sản xuất ra từ cùng một máy đã đạt chuẩn 86% Vùng Xanh</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1102-3', 'Trap: 30.0% linearly subtracts 5 x 14% = 70% from 100%! Exact probability multiplies independent successes: (0.86)^5 = 0.4704 = 47.0%!', 'Bẫy trừ tuyến tính 100% &minus; 5 &times; 14% = 30,0%: Phép trừ tuyến tính đếm trùng nhiều lần thất bại! Công thức nhân chuẩn là (0,86)^5 = 47,04% (&asymp; 47,0%)!')">B. Xác suất vượt cổng chỉ bằng 30,0% do lấy 100% trừ đi năm lần xác suất 14% rơi ra ngoài Vùng Xanh của từng sản phẩm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt1102-3', 'Correct! Multiplication Rule across 5 independent consecutive parts: P(5 Green) = 0.86 x 0.86 x 0.86 x 0.86 x 0.86 = (0.86)^5 = 0.4704 (47.0%)!', 'Chính xác! Áp dụng Quy tắc Nhân cho 5 sản phẩm độc lập liên tiếp: P(5 Xanh) = (0,86)^5 = 0,4704 &asymp; 47,0% &mdash; nền tảng toán học của cổng cài máy Pre-Control!')">C. Xác suất vượt cổng bằng 47,0% theo đúng quy tắc nhân độc lập năm lần liên tiếp (0,86)^5 = 0,4704 ngay lượt thử đầu tiên</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1102-3', 'Trap: 74.0% is ONLY TWO consecutive Greens (0.86^2 = 0.7396), NOT five! Raising 0.86 to the 5th power yields (0.86)^5 = 47.0%!', 'Bẫy chỉ tính cho 2 mẫu Xanh liên tiếp (0,86&sup2; = 73,96%): Cổng cài máy đòi hỏi tới 5 mẫu Xanh liên tiếp nên phải nâng lũy thừa bậc 5: (0,86)^5 = 47,0%!')">D. Xác suất vượt cổng bằng 74,0% dựa trên phép tính bình phương 0,86 nhân 0,86 cho chuỗi sản phẩm rơi vào Vùng Xanh chuẩn</button>
+      </div>
+      <div id="fb-qt1102-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Sức Mạnh Chặn Máy Lệch Tâm Của Cổng 5 Xanh (<code>P(G) = 50%</code>)</span>
+      <div class="quiz-question">Câu 4: Khi một máy ép phun bị cài lệch tâm nghiêm trọng khiến tỷ lệ sản phẩm rơi vào Vùng Xanh tụt xuống chỉ còn <strong><code>50%</code></strong>, xác suất máy lỗi này <strong>vô tình lọt qua cổng <code>5</code> Xanh liên tiếp</strong> (rủi ro <code>&beta;</code>) và xác suất <strong>bị bắt dừng chỉnh sửa kịp thời</strong> lần lượt bằng bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt1102-4', 'Correct! Exact Beta-risk math: P(False Pass) = (0.50)^5 = 1/32 = 0.03125 (3.1%); therefore, P(Caught at Setup) = 100% - 3.1% = 96.9% — powerful shop-floor protection with just 5 parts!', 'Chính xác! Rủi ro lọt lưới &beta; = (0,50)^5 = 1/32 = 3,125% (&asymp; 3,1%); suy ra cổng Setup 5 Xanh chặn đứng thành công tới 100% &minus; 3,1% = 96,9% các ca cài máy lệch tâm!')">A. Xác suất lọt cổng chỉ là 3,1% theo phép tính (0,50)^5 = 1/32 và xác suất bị bắt dừng chỉnh sửa kịp thời lên tới 96,9%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1102-4', 'Trap: 10.0% divides 50% by 5 instead of raising 0.50 to the 5th power! Independent sequential probabilities MULTIPLY: (0.50)^5 = 3.125% (~3.1%), catching 96.9% of bad setups!', 'Bẫy chia tuyến tính 50% / 5 = 10%: Xác suất 5 lần liên tiếp phải dùng lũy thừa (0,50)^5 = 3,125% (&asymp; 3,1%), bắt chặn được tới 96,9% ca lỗi chứ không chỉ 90%!')">B. Xác suất lọt cổng là 10,0% (lấy 50% chia đều cho 5 mẫu thử) và xác suất bị bắt dừng chỉnh sửa kịp thời đạt mức 90,0%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1102-4', 'Trap: 25.0% is ONLY 2 consecutive Greens (0.50^2 = 0.25), NOT 5! Requiring 5 consecutive Greens drops false-pass risk down by 8x to (0.50)^5 = 3.1%!', 'Bẫy chỉ bình phương cho 2 mẫu (0,50&sup2; = 25%): Với 5 mẫu liên tiếp, xác suất lọt lưới giảm gấp 8 lần xuống chỉ còn (0,50)^5 = 3,1%, chặn thành công 96,9%!')">C. Xác suất lọt cổng là 25,0% theo phép tính bình phương 0,50 nhân 0,50 và xác suất bị bắt dừng chỉnh sửa kịp thời là 75,0%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1102-4', 'Trap: 50.0% only holds if you test ONE single setup part (First-Article inspection of n=1)! With 5 consecutive Greens, false-pass risk plunges from 50% down to (0.50)^5 = 3.1%!', 'Bẫy dùng xác suất của 1 mẫu đơn (50%): Nhờ nâng từ 1 mẫu lên chuỗi 5 Xanh liên tiếp, rủi ro lọt máy lệch tâm sụp đổ từ 50% xuống chỉ còn 3,1%!')">D. Xác suất lọt cổng vẫn giữ nguyên 50,0% bất kể đo bao nhiêu mẫu và xác suất bị bắt dừng chỉnh sửa chỉ đạt đúng 50,0%</button>
+      </div>
+      <div id="fb-qt1102-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Xác Suất Chuỗi 3 Mẫu Liên Tiếp <code>T1 Xanh &rarr; T2 Xanh &rarr; T3 Vàng Phải</code></span>
+      <div class="quiz-question">Câu 5: Mở rộng mô hình trục thời gian <code>T1 &rarr; T2 &rarr; T3</code> trên <strong>Slide 2 SSMI</strong> (<code>P(G) = 0,86</code>; <code>P(Y<sub>R</sub>) = 0,07</code>). Dưới một quy trình hoàn toàn ổn định, xác suất xảy ra đúng chuỗi tuần tự <strong><code>T1 Xanh &rarr; T2 Xanh &rarr; T3 Vàng Phải</code></strong> bằng bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1102-5', 'Trap: 12.04% multiplies 0.86 x 0.07 by 2 instead of multiplying by 0.86 again! Exact 3-step multiplication: 0.86 x 0.86 x 0.07 = 0.7396 x 0.07 = 0.05177 (~5.18%)!', 'Bẫy nhân đôi 6,02% lên thành 12,04%: Thêm một điều kiện T2 phải Xanh (0,86) làm xác suất NHỎ ĐI chứ không tăng gấp đôi: 0,86 &times; 0,86 &times; 0,07 = 5,18%!')">A. Xác suất bằng 12,04% do lấy xác suất 6,02% của cặp hai sản phẩm nhân đôi lên khi mở rộng thêm một sản phẩm Xanh nữa</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt1102-5', 'Correct! Independent sequential rule: P(G &cap; G &cap; Y_R) = 0.86 x 0.86 x 0.07 = 0.7396 x 0.07 = 0.05177 (5.18%)!', 'Chính xác! Áp dụng Quy tắc Nhân Độc lập cho 3 thời điểm liên tiếp: P(G, G, Y_R) = 0,86 &times; 0,86 &times; 0,07 = 0,7396 &times; 0,07 = 0,05177 (5,18%)!')">B. Xác suất bằng 5,18% theo phép nhân độc lập ba thời điểm liên tiếp 0,86 &times; 0,86 &times; 0,07 = 0,0518 trên chuỗi T1&ndash;T3</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1102-5', 'Trap: 0.42% mistakenly multiplies 0.86 x 0.07 x 0.07 (two Yellows and one Green)! The sequence has TWO Greens and ONE Right Yellow: 0.86 x 0.86 x 0.07 = 5.18%!', 'Bẫy đảo nhầm thành 1 Xanh và 2 Vàng (0,86 &times; 0,07 &times; 0,07 = 0,42%): Chuỗi đề bài có 2 Xanh (T1, T2) và 1 Vàng phải (T3), do đó bằng 0,86 &times; 0,86 &times; 0,07 = 5,18%!')">C. Xác suất bằng 0,42% theo phép tính 0,86 &times; 0,07 &times; 0,07 do chuỗi có xuất hiện sản phẩm rơi vào Vùng Vàng bên phải</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1102-5', 'Trap: 73.96% is ONLY P(T1=G, T2=G) = 0.86^2, forgetting to multiply by the 0.07 probability of T3 landing in Right Yellow! Multiplying 0.7396 x 0.07 gives 5.18%!', 'Bẫy quên nhân với xác suất Vàng phải tại T3 (0,07): 73,96% mới chỉ là xác suất hai mẫu đầu Xanh; nhân thêm 0,07 cho mẫu thứ 3 mới ra kết quả đúng là 5,18%!')">D. Xác suất bằng 73,96% vì hai sản phẩm đầu đã rơi vào Vùng Xanh nên không cần nhân thêm xác suất 0,07 của sản phẩm thứ ba</button>
+      </div>
+      <div id="fb-qt1102-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Xử Lý Phản Kháng Của Xưởng Khi Phải Đo 5 Mẫu Xanh Lúc Đổi Khuôn</span>
+      <div class="quiz-question">Câu 6: Trưởng phân xưởng phàn nàn về cổng <strong>5 Xanh liên tiếp</strong>: <em>&ldquo;Ngay cả máy chuẩn <code>C<sub>p</sub> = 1,0</code> cũng chỉ có <code>47%</code> qua ngay lượt đầu, cứ 2 lần đổi khuôn lại có 1 lần phải thử lại tốn thời gian! Hãy giảm xuống chỉ cần 2 Xanh liên tiếp cho nhanh!&rdquo;</em> Master Black Belt phân tích đánh đổi rủi ro P&amp;L nào để thuyết phục xưởng?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1102-6', 'Trap: Dropping setup qualification to 2 Greens lets a severely shifted machine (50% Green) falsely pass (0.50)^2 = 25% of the time (8x higher defect escape risk than 5 Greens&rsquo; 3.1%)! Never trade away customer protection for 2 minutes of setup!', 'Bẫy nhượng bộ hạ xuống 2 Xanh: Với chỉ 2 Xanh, máy lệch tâm nặng (50% Xanh) sẽ lọt lưới tới 0,50&sup2; = 25% số ca (rủi ro gấp 8 lần mức 3,1% của 5 Xanh), gây hủy cả lô hàng hàng chục nghìn USD!')">A. Chấp thuận hạ cổng cài máy xuống còn 2 sản phẩm Xanh liên tiếp để tăng tỷ lệ qua ngay lượt đầu lên 74% và tiết kiệm thời gian</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1102-6', 'Trap: Raising the gate to 15 consecutive Greens makes even a perfect Cp=1.0 machine pass only (0.86)^15 = 10.4% of the time — paralyzing production with 90% false setup rejections!', 'Bẫy đẩy cực đoan lên 15 Xanh liên tiếp: Ngay cả máy chuẩn Cp = 1,0 cũng chỉ có (0,86)^15 = 10,4% cơ hội qua cổng, làm tê liệt toàn bộ phân xưởng vì thử đi thử lại quá nhiều!')">B. Phản pháo bằng cách siết chặt cổng lên 15 sản phẩm Xanh liên tiếp để đảm bảo xác suất lọt máy lệch tâm tiệm cận tuyệt đối 0%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt1102-6', 'Correct! Exact MBB trade-off mastery: Cutting to 2 Greens spikes bad-setup escape risk 8x (3.1% -> 25% at 50% Green)! Instead, keep 5 Greens AND raise process Cp toward 1.33 (P(G)=95.4%), boosting first-try setup pass rate to 79% naturally!', 'Chính xác! Cân bằng tối ưu: Hạ xuống 2 Xanh làm rủi ro lọt máy lệch tăng gấp 8 lần (từ 3,1% vọt lên 25%)! Giữ nguyên cổng 5 Xanh và nâng năng lực máy lên Cp = 1,33 (95,4% Xanh) sẽ đẩy tỷ lệ qua lượt đầu lên tận 79%!')">C. Giữ nguyên cổng 5 Xanh (hạ xuống 2 Xanh tăng rủi ro lọt lỗi gấp 8 lần lên 25%), đồng thời nâng Cp lên 1,33 để tỷ lệ qua đạt 79%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1102-6', 'Trap: Widening Green from &plusmn;1.5&sigma; to &plusmn;2.5&sigma; makes bad setups pass easily too, destroying the gate&rsquo;s discrimination power! Keep the &plusmn;1.5&sigma; Green standard and improve machine capability Cp instead!', 'Bẫy nới gian lận biên Vùng Xanh ra &plusmn;2,5&sigma;: Nới Vùng Xanh để máy qua cổng dễ hơn cũng đồng thời mở toang cửa cho máy lệch tâm lọt lưới; chỉ có nâng Cp thực mới giải quyết tận gốc!')">D. Giữ con số 5 mẫu liên tiếp nhưng nới rộng Vùng Xanh ra thành &plusmn;2,5&sigma; để bất kỳ lần cài khuôn nào cũng dễ dàng vượt cổng</button>
+      </div>
+      <div id="fb-qt1102-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Kiểm Toán Chuỗi Dữ Liệu Bị Tự Tương Quan (Autocorrelation) Trên Trục Thời Gian</span>
+      <div class="quiz-question">Câu 7: Một quy trình đùn nhựa có nhiệt độ đầu đùn <strong>trôi chậm liên tục theo thời gian</strong> khiến giá trị sản phẩm <code>T2</code> phụ thuộc rất chặt vào sản phẩm <code>T1</code> ngay trước đó (tương quan dương mạnh). Khi áp dụng công thức nhân độc lập <code>P(G) &times; P(Y<sub>L</sub>) = 0,86 &times; 0,07</code> của Slide 2 vào 2 sản phẩm lấy cách nhau đúng 1 giây, rủi ro phương pháp luận nào xuất hiện?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1102-7', 'Trap: Strong positive autocorrelation breaks the INDEPENDENCE assumption behind P(A) x P(B)! Two parts taken 1 second apart from a slowly drifting extruder are essentially measuring the exact same temperature state!', 'Bẫy coi phép nhân độc lập luôn đúng mọi lúc: Khi T1 và T2 bị dính tương quan dương cực mạnh (trôi nhiệt chậm), hai mẫu cách nhau 1 giây không còn độc lập nên công thức nhân P(A) &times; P(B) bị sai lệch!')">A. Không có rủi ro nào vì công thức nhân 0,86 &times; 0,07 luôn giữ nguyên độ chính xác tuyệt đối bất kể các mẫu đo có độc lập hay không</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1102-7', 'Trap: Taking parts even CLOSER together (0.1 seconds apart) makes autocorrelation WORSE, not better! You need to check sampling interval vs. process drift dynamics and verify independence!', 'Bẫy rút ngắn khoảng cách lấy mẫu xuống 0,1 giây: Lấy càng sát nhau trên quy trình trôi nhiệt chậm thì hai điểm càng dính chặt nhau (phụ thuộc càng mạnh), làm sai lệch xác suất nghiêm trọng hơn!')">B. Chỉ cần lấy hai mẫu sát nhau hơn nữa (cách nhau 0,1 giây) để triệt tiêu độ trôi nhiệt độ và khôi phục ngay tính độc lập của xác suất</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1102-7', 'Trap: Positive autocorrelation makes two consecutive Yellows on the SAME side MUCH MORE likely than 0.0049 (NOT impossible!), because if T1 is in Left Yellow, T2 is very likely still in Left Yellow!', 'Bẫy suy luận ngược: Khi tương quan dương mạnh, nếu T1 đã rơi vào Vàng trái thì T2 rất dễ tiếp tục rơi Vàng trái &mdash; xác suất 2 Vàng cùng bên tăng vọt chứ không hề giảm về 0%!')">C. Sự phụ thuộc dương giữa T1 và T2 sẽ làm xác suất xuất hiện hai sản phẩm Vàng liên tiếp giảm mạnh về sát 0% nên kế hoạch càng an toàn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt1102-7', 'Correct! Exact MBB statistical rigor: Multiplying 0.86 x 0.07 assumes consecutive samples are INDEPENDENT! Strong positive autocorrelation violates independence (P(Y2|Y1) &gg; 0.07), inflating false alarms — space sampling properly or stabilize the thermal drift first!', 'Chính xác! Công thức nhân 0,86 &times; 0,07 đòi hỏi T1 và T2 ĐỘC LẬP! Tương quan dương mạnh vi phạm giả định độc lập (P(Y2|Y1) lớn hơn hẳn 0,07), làm sai lệch tỷ lệ báo động giả &mdash; phải ổn định độ trôi nhiệt hoặc định lại khoảng cách lấy mẫu!')">D. Giả định độc lập bị phá vỡ (P(Y2|Y1) vượt xa 0,07) làm sai lệch xác suất báo động giả; cần ổn định nhiệt hoặc thiết kế lại chu kỳ lấy mẫu</button>
+      </div>
+      <div id="fb-qt1102-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Kiểm Chứng Tính Liêm Chính Toán Học Khi Phát Hiện Sai Số Làm Tròn Trong Tài Liệu Đào Tạo</span>
+      <div class="quiz-question">Câu 8: Khi giảng lại <strong>Slide 2 SSMI</strong> cho đội ngũ kỹ sư, một kỹ sư chỉ vào dòng chân trang ghi <code>.86 X .7 = .05</code> (~<code>5%</code>) và chất vấn: <em>&ldquo;Tại sao 0,86 nhân 0,07 lại ghi là 0,05, phải chăng toàn bộ lý thuyết Pre-Control bị sai toán?&rdquo;</em> Phản ứng chuẩn mực Master Black Belt nhất là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt1102-8', 'Correct! Transparent MBB integrity: Confirm immediately that 0.86 x 0.07 = 0.0602 (6.02%), acknowledge Slide 2&rsquo;s minor visual typo (.7 instead of .07) and verbal ~5% rounding, and show Slide 3&rsquo;s exact SSMI table (0.0602, summing to 1.0000)!', 'Chính xác! Phong thái liêm chính khoa học của Master Black Belt: Xác nhận ngay tích đúng là 0,86 &times; 0,07 = 0,0602 (6,02%), thừa nhận thẳng lỗi in 0,7 &amp; làm tròn ~5% trên Slide 2, và chiếu ngay bảng Slide 3 chuẩn xác 0,0602 tổng bằng 1,0000!')">A. Xác nhận ngay kết quả đúng là 0,86 &times; 0,07 = 0,0602 (6,02%), chỉ rõ lỗi đánh máy nhỏ trên Slide 2 và đối chiếu bảng chuẩn Slide 3</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1102-8', 'Trap: NEVER defend a typographical error as &ldquo;special Six Sigma rounding&rdquo; or claim 0.86 x 0.07 = 0.05 is exact! Credibility with engineers requires transparent mathematical honesty!', 'Bẫy bao biện chống chế: Không bao giờ bảo vệ lỗi in ấn là &ldquo;phép làm tròn bí truyền của Six Sigma&rdquo;! Sự tin cậy của Master Black Belt đến từ tính trung thực toán học tuyệt đối!')">B. Bảo vệ tuyệt đối con số 0,05 trên Slide 2 và giải thích rằng trong thống kê Six Sigma được phép nhân 0,86 với 0,07 ra đúng 0,05</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1102-8', 'Trap: A minor slide typo on Slide 2 does NOT invalidate Pre-Control theory! Slide 3 uses exact 0.86 x 0.07 = 0.0602 and 0.07 x 0.07 = 0.0049, summing to exactly 1.0000 with 98.04% confidence!', 'Bẫy vứt bỏ cả phương pháp luận vì một lỗi đánh máy nhỏ: Toán học cốt lõi của Pre-Control trên Slide 3 hoàn toàn chính xác tuyệt đối đến 4 chữ số thập phân (0,0602 và tổng 1,0000)!')">C. Hủy bỏ ngay kế hoạch áp dụng Pre-Control tại nhà máy vì phát hiện một sai số làm tròn trên tài liệu nghĩa là cả phương pháp đều sai</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1102-8', 'Trap: Changing Yellow probability from 7% to 5.8% just to force 0.86 x 0.058 = 0.05 breaks the Unity sum (86% + 5.8% + 5.8% = 97.6% != 100%)! Keep 86% / 7% / 7% and use exact 0.0602!', 'Bẫy tự chế lại xác suất Vùng Vàng thành 5,8% để ép ra số 0,05: Làm vậy sẽ phá vỡ quy ước 86% + 7% + 7% = 100%; chỉ cần dùng đúng con số chính xác 0,86 &times; 0,07 = 0,0602 như Slide 3!')">D. Chỉnh sửa lại diện tích mỗi bên Vùng Vàng từ 7% xuống còn 5,8% để ép phép nhân với 86% cho ra đúng con số 5,0% như chân Slide 2</button>
+      </div>
+      <div id="fb-qt1102-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Chân Lý Cốt Lõi Về Xác Suất Kế Hoạch Pre-Control (Slide 2)</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem chuẩn định nghĩa Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Trên Slide 2 SSMI, các đường biên <code>&plusmn;1,5&sigma;</code> và <code>&plusmn;3&sigma;</code> là giới hạn gì, và tuyệt đối không được nhầm với cái gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Đó là các <strong>Điểm Kiểm Soát Năng Lực (Control Points &mdash; VOP)</strong> kéo dọc theo trục thời gian <code>T1..T4</code> &mdash; tuyệt đối không được nhầm lẫn với <strong>Giới hạn Đặc tả Khách hàng (USL/LSL &mdash; VOC)</strong>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Xác suất chính xác để <code>T1</code> rơi Vùng Xanh (<code>86%</code>) và <code>T2</code> rơi Vùng Vàng trái (<code>7%</code>) trong một quy trình ổn định là bao nhiêu?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong><code>0,86 &times; 0,07 = 0,0602 (6,02%)</code></strong> (Slide 2 nhẩm miệng nhanh <code>~5%</code> và bảng Slide 3 chốt chính xác <code>0,0602</code>) &rArr; Tiến hành nhưng thận trọng!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Công thức xác suất vượt cổng cài máy <strong>5 Xanh liên tiếp (Setup Qualification)</strong> cho quy trình đạt chuẩn <code>P(G) = 86%</code> là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong><code>P(5G) = (0,86)<sup>5</sup> = 0,4704 (&asymp; 47%)</code></strong> &mdash; quy trình đạt chuẩn <code>C<sub>p</sub> = 1,0</code> vượt cổng cài đặt dễ dàng sau 1&ndash;2 lần thử!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Khi máy cài lệch tâm nặng chỉ còn <code>50%</code> Vùng Xanh, xác suất lọt lưới cổng <strong>5 Xanh liên tiếp</strong> giảm xuống còn bao nhiêu?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong><code>(0,50)<sup>5</sup> = 1/32 = 3,125% (&asymp; 3,1%)</code></strong> &mdash; tức <strong><code>96,9%</code></strong> ca cài máy lệch tâm bị phát hiện và chặn đứng ngay trên 5 mẫu đầu tiên!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Giả định thống kê bắt buộc để áp dụng phép nhân <code>0,86 &times; 0,07</code> giữa <code>T1</code> và <code>T2</code> là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Hai sản phẩm lấy liên tiếp tại <code>T1</code> và <code>T2</code> phải <strong>độc lập thống kê</strong> (không bị dính tự tương quan dương mạnh do trôi nhiệt hay trôi áp suất chậm)!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước gắn toán học xác suất tuần tự vào quy trình đổi khuôn và theo dõi theo thời gian tại xưởng</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1: Nâng Cấp Quy Tắc Duyệt Đổi Khuôn (First-Article) Từ 1 Mẫu Lên Cổng 5 Xanh Liên Tiếp:</strong> Áp dụng ngay trên dây chuyền hay lỗi đầu ca nhất để giảm rủi ro lọt máy lệch tâm (<code>50%</code> Xanh) từ <code>50%</code> xuống chỉ còn <code>3,1%</code> mà chỉ tốn thêm vài phút đo!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2: Tách Rõ Trên Biểu Đồ Xưởng Hai Nhóm Đường (Control Points VOP vs. Spec Limits VOC):</strong> Vẽ biểu đồ dải màu <code>T1..Tn</code> chuẩn Slide 2 trên Excel/Minitab và kiểm chứng rõ quy trình đã ổn định, không bị tự tương quan trôi nhiệt chậm trước khi áp công thức nhân độc lập!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3: Xây Bảng Tính Tỷ Lệ Qua Cổng Setup <code>[P(G)]<sup>5</sup></code> Theo <code>C<sub>p</sub></code> Cho Trưởng Xưởng:</strong> Minh họa bằng số liệu thật rằng nâng <code>C<sub>p</sub></code> từ <code>1,0</code> lên <code>1,33</code> sẽ nâng tỷ lệ qua cổng ngay lượt đầu từ <code>47%</code> lên <code>79%</code> &mdash; xóa bỏ hoàn toàn tâm lý muốn rút gọn cổng kiểm soát!</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

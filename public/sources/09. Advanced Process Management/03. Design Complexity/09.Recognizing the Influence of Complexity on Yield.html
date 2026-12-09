@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 03: Nhận Diện Tác Động Của Độ Phức Tạp Lên Hiệu Suất (Yield) — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 960px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .math-card {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 20px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.25);
+  }
+  .math-card .title {
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--emerald-mint);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .math-equation {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-family: 'Cambria Math', Georgia, serif;
+    font-size: 1.16rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 8px 0 14px;
+    line-height: 1.4;
+  }
+  .math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    padding: 0 8px;
+  }
+  .math-num {
+    border-bottom: 2px solid var(--emerald-mint);
+    padding-bottom: 4px;
+    color: #ffffff;
+    font-size: 1.02rem;
+  }
+  .math-den {
+    padding-top: 4px;
+    color: var(--emerald-mint);
+    font-size: 1.02rem;
+  }
+  .math-var { font-style: italic; color: #ffffff; }
+  .math-card .desc {
+    font-size: 0.92rem;
+    color: #d1fae5;
+    margin-top: 10px;
+    line-height: 1.6;
+    border-top: 1px dashed rgba(110,231,183,0.3);
+    padding-top: 10px;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+  .math-card .desc strong { color: #ffffff; }
+  .math-card .desc em { color: var(--emerald-mint); font-style: normal; font-weight: 600; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.93rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 14px 16px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.78rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table td .td-sub {
+    display: block;
+    color: var(--vi-green-2);
+    font-style: italic;
+    font-size: 0.84rem;
+    margin-top: 2px;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 18px 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+  }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.08rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.92rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) {
+    background: #f1f5f9;
+    border-color: var(--emerald);
+    color: var(--wood-dark);
+  }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard {
+    height: 225px;
+    perspective: 1000px;
+    cursor: pointer;
+  }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.06rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.92rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Advanced Process Management &bull; Design Complexity &bull; Lesson 03</div>
+    <h1 class="hero-title">BÀI 03: NHẬN DIỆN TÁC ĐỘNG CỦA ĐỘ PHỨC TẠP LÊN HIỆU SUẤT (YIELD)</h1>
+    <div class="hero-title-en">Recognizing the Influence of Complexity on Yield</div>
+    <p class="hero-desc">Giải phẫu chính xác bảng suy giảm lũy thừa trên <strong>Slide 3 SSMI (<code>0,99<sup>n</sup></code> qua 1 &rarr; 10 &rarr; 100 &rarr; 1.000 &rarr; 10.000 bước)</strong> và kỹ thuật <strong>truy ngược chuẩn Sigma từng cơ hội (Reverse Benchmarking)</strong> của Dr. Mikel J. Harry: tại sao quy trình 100 bước đạt 99%/bước chỉ còn <strong>36,60%</strong> hiệu suất thông suốt (<code>Y<sub>RT</sub></code>), sụp đổ về <strong>0,0043%</strong> ở 1.000 bước, và cách quy đổi ngược <code>Y<sub>FT</sub> &approx; 35%&ndash;36,6%</code> sang mốc chuẩn <strong><code>3,5 Sigma</code> mỗi cơ hội</strong>!</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 &bull; TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Quy Luật Suy Giảm Phi Tuyến Của Rolled Throughput Yield</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Quy Luật Suy Giảm Bất Tương Xứng (Dr. Mikel J. Harry Verbatim &mdash; VTT 09):</strong> <em>&ldquo;As I increase my complexity, I have a disproportional decrease in the joint yield, or the rolled throughput yield &mdash; the joint probability of success.&rdquo;</em> Tăng độ phức tạp <code>n</code> không làm giảm hiệu suất tuyến tính mà <strong>đánh sập <code>Y<sub>RT</sub></code> theo hàm mũ lũy thừa</strong> <code>(1 &minus; dpo)<sup>n</sup> &approx; e<sup>&minus;n&middot;dpo</sup></code>!</li>
+        <li><strong>Bảng Số Liệu Khắc Cốt Ghi Tâm Trên Slide 3 (<code>Y<sub>i</sub> = 0,99</code> mỗi bước / CTQ):</strong> <code>1</code> bước = <strong>99,00%</strong> (<code>0,990000</code>) &rarr; <code>10</code> bước = <strong>90,44%</strong> (<code>0,904382</code>) &rarr; <code>100</code> bước = <strong>36,60%</strong> (<code>0,366032</code>) &rarr; <code>1.000</code> bước = <strong>0,0043%</strong> (<code>0,000043</code>) &rarr; <code>10.000</code> bước = <strong>0,0000%</strong> (<code>0,000000</code>) &mdash; sụp đổ tuyệt đối dù mọi bước riêng lẻ vẫn &ldquo;99% tốt&rdquo;!</li>
+        <li><strong>Kỹ Thuật Truy Ngược Chuẩn Benchmarking (Slide 3 Verbatim):</strong> <em>&ldquo;99% converts to 2 Sigma; adding that 1.5 Sigma to convert from long-term to short-term yields the benchmark of 3.5 Sigma.&rdquo;</em> Chỉ cần quan sát thấy <code>Y<sub>FT</sub> &approx; 35%&ndash;36,6%</code> trên <code>100</code> bước/CTQ, Black Belt tra ngược ngay ra từng bước đang đạt <code>99%</code> dài hạn (&approx; <code>2&sigma; LT</code> trên thang chuẩn nhanh SSMI), cộng <code>1,5&sigma;</code> dịch tâm &rArr; <strong>mức chuẩn ngắn hạn <code>3,5 Sigma</code> mỗi cơ hội</strong>!</li>
+        <li><strong>Định Nghĩa Chính Xác Của Mức Sigma Doanh Nghiệp:</strong> Sigma không phải là con số trang trí của riêng đầu ra tổng &mdash; <strong>Sigma là năng lực trên từng cơ hội cơ bản (capability per opportunity) được suy ngược từ hiệu suất đầu ra và độ phức tạp <code>n</code></strong>!</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight)</div>
+      <p class="pro-tip-desc"><strong>Ghi Chú Tinh Tế Về Mốc <code>99% &rarr; 2&sigma; + 1,5&sigma; = 3,5&sigma;</code> Trên Slide 3 vs. Tính Exact Excel:</strong> Trên Slide 3, Dr. Harry dùng bảng quy ước nhanh SSMI (<code>99%</code> dài hạn làm tròn về <code>2&sigma; LT</code>, cộng <code>1,5&sigma;</code> ra mốc <code>3,5&sigma; ST</code>) để lãnh đạo nhẩm ngay trong phòng họp. Nếu bấm chính xác tuyệt đối trên Excel <code>=NORM.S.INV(0.99)+1.5</code> (một đuôi), kết quả là <code>2,33 + 1,5 = <strong>3,83&sigma;</strong></code> (còn hai đuôi đối xứng <code>0,99</code> là <code>2,58&sigma;</code>). Black Belt tinh thông phải thuộc nằm lòng mốc nhanh <strong><code>3,5&sigma;</code> của Slide 3</strong> khi giao tiếp theo giáo trình SSMI, đồng thời biết dùng <code>NORM.S.INV</code> khi lập mô hình dự toán kỹ thuật chính xác!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">Ba Cấp Độ Phá Hủy Hiệu Suất Khi Độ Phức Tạp Tăng Gấp 10 Lần</h3>
+    <div class="grid-3">
+      <div class="trait-card">
+        <span class="trait-badge">VÙNG AN TOÀN GIẢ &bull; n = 10</span>
+        <h4 class="trait-title"><code>0,99<sup>10</sup> = 90,44%</code></h4>
+        <p class="trait-desc">Tỷ lệ lỗi mới là <strong>9,56%</strong> &mdash; đủ nhỏ để quản đốc che giấu bằng tăng ca nhẹ, tạo cảm giác chủ quan rằng &ldquo;99% mỗi bước là quá tốt&rdquo;.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">VÙNG NHÀ MÁY ẨN &bull; n = 100</span>
+        <h4 class="trait-title"><code>0,99<sup>100</sup> = 36,60%</code></h4>
+        <p class="trait-desc">Gần <strong>2 trên 3 sản phẩm (63,40%)</strong> phải đi vào vòng lặp sửa lại! Tốn gấp đôi nhân lực và diện tích chỉ để khắc phục sai sót do chính mình tạo ra.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">VÙNG SỤP ĐỔ &bull; n &ge; 1.000</span>
+        <h4 class="trait-title"><code>0,99<sup>1000</sup> = 0,0043%</code></h4>
+        <p class="trait-desc">Hầu như <strong>100% sản phẩm đều dính lỗi</strong> (trung bình <code>DPU = 10</code> lỗi/đơn vị)! Dây chuyền không thể giao một chiếc hoàn hảo nào mà không qua đại tu sửa chữa!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: PURE CSS MATH, SLIDE 3 SVG, DATA TABLE, TOOL RECIPE -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; PHƯƠNG TRÌNH LŨY THỪA YIELD, TÁI HIỆN SLIDE 3 &amp; TRUY NGƯỢC SIGMA</span>
+    <h2 class="section-heading">Luật Nhân Xác Suất Thành Công Kết Hợp &amp; Quy Trình Truy Ngược Chuẩn Sigma</h2>
+    <div class="section-subheading">Từ công thức tích <code>Y<sub>RT</sub> = &Pi; Y<sub>i</sub> = (1 &minus; dpo)<sup>n</sup> &approx; e<sup>&minus;DPU</sup></code> đến mũi tên tra ngược xanh lá trên Slide 3</div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 1: Hiệu Suất Thông Suốt Tổng Hợp (Rolled Throughput Yield &mdash; Joint Probability of Success)</div>
+      <div class="math-equation">
+        <span class="math-var">Y<sub>RT</sub></span> = <span class="math-var">Y<sub>1</sub></span> &times; <span class="math-var">Y<sub>2</sub></span> &times; &hellip; &times; <span class="math-var">Y<sub>n</sub></span> = (<span class="math-var">Y<sub>i</sub></span>)<sup><span class="math-var">n</span></sup> = (1 &minus; <span class="math-var">dpo</span>)<sup><span class="math-var">n</span></sup> &approx; <span class="math-var">e</span><sup>&minus;<span class="math-var">n&middot;dpo</span></sup> = <span class="math-var">e</span><sup>&minus;<span class="math-var">DPU</span></sup>
+      </div>
+      <div class="desc">
+        <strong>Chứng minh sự trùng khớp giữa Luật Nhân chính xác và Xấp xỉ Poisson (<code>dpo = 0,01</code>):</strong><br>
+        &bull; Tại <strong><code>n = 10</code></strong>: Luật nhân <code>0,99<sup>10</sup> = <strong>0,904382</strong></code> vs. Poisson <code>e<sup>&minus;0,10</sup> = <strong>0,904837</strong></code> (chênh 0,05 điểm %).<br>
+        &bull; Tại <strong><code>n = 100</code></strong>: Luật nhân <code>0,99<sup>100</sup> = <strong>0,366032</strong></code> vs. Poisson <code>e<sup>&minus;1,00</sup> = <strong>0,367879</strong></code> (chênh 0,18 điểm %).<br>
+        &bull; Tại <strong><code>n = 1.000</code></strong>: Luật nhân <code>0,99<sup>1000</sup> = <strong>0,000043</strong></code> vs. Poisson <code>e<sup>&minus;10,0</sup> = <strong>0,000045</strong></code> (gần như bằng 0 tuyệt đối!).
+      </div>
+    </div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 2: Truy Ngược Năng Lực Từng Cơ Hội (Reverse Benchmarking: <code>Y<sub>RT</sub>, n &rarr; Y<sub>i</sub> &rarr; Z<sub>ST</sub></code>)</div>
+      <div class="math-equation">
+        <span class="math-var">Y<sub>i</sub></span> = (<span class="math-var">Y<sub>RT</sub></span>)<sup>1/<span class="math-var">n</span></sup>
+        <span style="margin:0 12px; color:var(--emerald-mint);">&rArr;</span>
+        <span class="math-var">Z<sub>LT</sub></span> = &Phi;<sup>&minus;1</sup>(<span class="math-var">Y<sub>i</sub></span>)
+        <span style="margin:0 12px; color:var(--emerald-mint);">&rArr;</span>
+        <span class="math-var">Z<sub>ST,bench</sub></span> = <span class="math-var">Z<sub>LT</sub></span> + 1,5&sigma;
+      </div>
+      <div class="desc">
+        <strong>Ví dụ truy ngược nguyên bản trên Slide 3 (<code>n = 100</code> bước, <code>Y<sub>FT</sub> = 35%&ndash;36,6%</code>):</strong><br>
+        &bull; <strong>Bước 1:</strong> Tính năng lực từng bước <code>Y<sub>i</sub> = 0,366032<sup>1/100</sup> = <strong>0,99 (99%)</strong></code> (với <code>35%</code>: <code>0,35<sup>1/100</sup> = 98,96% &approx; 99%</code>).<br>
+        &bull; <strong>Bước 2 (Quy đổi nhanh Slide 3 SSMI):</strong> <code>99% &rarr; <strong>2,0&sigma; (Long-Term)</strong></code> &rarr; cộng độ dịch tâm dài hạn <code>+ 1,5&sigma;</code> &rArr; <strong><code>3,5 Sigma</code> Benchmark/bước</strong> (tính hàm chuẩn chính xác 1 đuôi trên Excel: <code>NORM.S.INV(0.99) + 1.5 = 2,33 + 1,5 = 3,83&sigma;</code>).
+      </div>
+    </div>
+
+    <!-- CUSTOM INLINE SVG: EXACT RECREATION OF SLIDE 3 TABLE + EXPONENTIAL DECAY CURVE -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Tái Hiện Chính Xác Slide 3 SSMI: Bảng Tra Ngược 3,5 Sigma (Trái) &amp; Đường Sụp Đổ Lũy Thừa 0,99^n (Phải)
+      </div>
+      <svg viewBox="0 0 960 415" width="100%" style="min-width:740px; display:block; margin:0 auto;" role="img" aria-label="Exact recreation of SSMI Slide 3: left panel reproduces the 5-row complexity table (.99 raised to 1, 10, 100, 1000, 10000 yielding .990000, .904382, .366032, .000043, .000000) with green reverse lookup arrows from .366032 to 100 to .99 to 2 Sigma + 1.5 Shift = 3.5 Sigma Benchmark; right panel plots exponential yield collapse from 99 percent to 0 percent exposing the 63.4 percent Hidden Factory zone at 100 steps">
+
+        <!-- LEFT PANEL: EXACT SLIDE 3 TABLE & REVERSE GREEN ARROWS -->
+        <rect x="16" y="16" width="448" height="330" rx="10" fill="#022c22" stroke="#10b981" stroke-width="1.6"/>
+        <text x="240" y="40" fill="#6ee7b7" font-size="11" font-weight="900" text-anchor="middle">1. BẢNG TRA NGƯỢC NGUYÊN BẢN SLIDE 3 SSMI</text>
+        <text x="240" y="55" fill="#cbd5e1" font-size="8.1" text-anchor="middle">Quan sát Y.FT &approx; 35%&ndash;36,6% ở 100 bước &rarr; Truy ngược 3,5 Sigma/bước</text>
+
+        <!-- Table Frame -->
+        <rect x="30" y="68" width="420" height="190" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+        <!-- Row 0 Header -->
+        <rect x="30" y="68" width="420" height="28" fill="#064e3b"/>
+        <text x="80" y="86" fill="#a7f3d0" font-size="8.6" font-weight="900" text-anchor="middle">Y&#7522; / Bước</text>
+        <text x="172" y="86" fill="#a7f3d0" font-size="8.6" font-weight="900" text-anchor="middle">Số Bước (n)</text>
+        <text x="282" y="86" fill="#a7f3d0" font-size="8.6" font-weight="900" text-anchor="middle">Y&#8339;&#8348; = 0,99^n</text>
+        <text x="394" y="86" fill="#fef08a" font-size="8.6" font-weight="900" text-anchor="middle">Ghi Chú Slide 3</text>
+
+        <!-- Row 1: .99 | 1 | .990000 -->
+        <rect x="30" y="96" width="420" height="32" fill="#dbeafe"/>
+        <text x="80" y="116" fill="#0f172a" font-size="9.5" font-weight="900" text-anchor="middle">.99</text>
+        <text x="172" y="116" fill="#0f172a" font-size="9.5" font-weight="900" text-anchor="middle">1</text>
+        <text x="282" y="116" fill="#065f46" font-size="9.5" font-weight="900" text-anchor="middle">.990000</text>
+        <text x="394" y="116" fill="#475569" font-size="8.2" font-weight="700" text-anchor="middle">99,00% (1% lỗi)</text>
+
+        <!-- Row 2: .99 | 10 | .904382 -->
+        <rect x="30" y="128" width="420" height="32" fill="#f1f5f9"/>
+        <text x="80" y="148" fill="#0f172a" font-size="9.5" font-weight="900" text-anchor="middle">.99</text>
+        <text x="172" y="148" fill="#0f172a" font-size="9.5" font-weight="900" text-anchor="middle">10</text>
+        <text x="282" y="148" fill="#047857" font-size="9.5" font-weight="900" text-anchor="middle">.904382</text>
+        <text x="394" y="148" fill="#475569" font-size="8.2" font-weight="700" text-anchor="middle">&approx; 90% đạt</text>
+
+        <!-- Row 3: .99 | 100 | .366032 (HIGHLIGHTED GREEN OVALS!) -->
+        <rect x="30" y="160" width="420" height="34" fill="#dcfce7"/>
+        <ellipse cx="80" cy="177" rx="30" ry="13" fill="none" stroke="#16a34a" stroke-width="2.4"/>
+        <ellipse cx="172" cy="177" rx="32" ry="13" fill="none" stroke="#16a34a" stroke-width="2.4"/>
+        <ellipse cx="282" cy="177" rx="44" ry="13" fill="none" stroke="#16a34a" stroke-width="2.4"/>
+        <text x="80" y="181" fill="#052e16" font-size="9.5" font-weight="900" text-anchor="middle">.99</text>
+        <text x="172" y="181" fill="#052e16" font-size="9.5" font-weight="900" text-anchor="middle">100</text>
+        <text x="282" y="181" fill="#052e16" font-size="9.5" font-weight="900" text-anchor="middle">.366032</text>
+        <text x="394" y="181" fill="#15803d" font-size="8.8" font-weight="900" text-anchor="middle">100 Steps!</text>
+        <!-- Reverse green arrows right-to-left -->
+        <line x1="238" y1="177" x2="207" y2="177" stroke="#16a34a" stroke-width="2.4"/>
+        <polygon points="211,173 203,177 211,181" fill="#16a34a"/>
+        <line x1="140" y1="177" x2="113" y2="177" stroke="#16a34a" stroke-width="2.4"/>
+        <polygon points="117,173 109,177 117,181" fill="#16a34a"/>
+
+        <!-- Row 4: .99 | 1,000 | .000043 -->
+        <rect x="30" y="194" width="420" height="32" fill="#fee2e2"/>
+        <text x="80" y="214" fill="#0f172a" font-size="9.5" font-weight="900" text-anchor="middle">.99</text>
+        <text x="172" y="214" fill="#0f172a" font-size="9.5" font-weight="900" text-anchor="middle">1,000</text>
+        <text x="282" y="214" fill="#b91c1c" font-size="9.5" font-weight="900" text-anchor="middle">.000043</text>
+        <text x="394" y="214" fill="#15803d" font-size="8.6" font-weight="900" text-anchor="middle">Y.FT = 35%</text>
+
+        <!-- Row 5: .99 | 10,000 | .000000 -->
+        <rect x="30" y="226" width="420" height="32" fill="#fecaca"/>
+        <text x="80" y="246" fill="#0f172a" font-size="9.5" font-weight="900" text-anchor="middle">.99</text>
+        <text x="172" y="246" fill="#0f172a" font-size="9.5" font-weight="900" text-anchor="middle">10,000</text>
+        <text x="282" y="246" fill="#7f1d1d" font-size="9.5" font-weight="900" text-anchor="middle">.000000</text>
+        <text x="394" y="246" fill="#7f1d1d" font-size="8.2" font-weight="900" text-anchor="middle">Sập về 0%!</text>
+
+        <!-- Vertical Complexity Down Arrow (as on Slide 3!) -->
+        <line x1="224" y1="90" x2="224" y2="262" stroke="#1d4ed8" stroke-width="3.2"/>
+        <polygon points="218,258 230,258 224,269" fill="#1d4ed8"/>
+
+        <!-- Bottom Benchmark Formula Box inside Left Panel -->
+        <rect x="30" y="274" width="420" height="58" rx="7" fill="#064e3b" stroke="#fef08a" stroke-width="1.3"/>
+        <text x="240" y="294" fill="#fef08a" font-size="9.2" font-weight="900" text-anchor="middle">CHUYỂN ĐỔI BENCHMARK SLIDE 3 (MỖI BƯỚC / CTQ)</text>
+        <text x="240" y="311" fill="#ffffff" font-size="9.4" font-weight="800" text-anchor="middle">99% (Long-Term) &rarr; 2 Sigma + 1,5&sigma; Shift = 3,5 Sigma Benchmark!</text>
+        <text x="240" y="325" fill="#a7f3d0" font-size="7.6" text-anchor="middle">(Excel chính xác 1 đuôi: NORM.S.INV(0.99) + 1,5 = 2,33 + 1,5 = 3,83 Sigma)</text>
+
+        <!-- RIGHT PANEL: EXPONENTIAL YIELD COLLAPSE CHART -->
+        <rect x="478" y="16" width="466" height="330" rx="10" fill="#022c22" stroke="#f59e0b" stroke-width="1.6"/>
+        <text x="711" y="40" fill="#fef08a" font-size="11" font-weight="900" text-anchor="middle">2. ĐƯỜNG SỤP ĐỔ LŨY THỪA Y&#8339;&#8348; = 0,99^n &amp; NHÀ MÁY ẨN</text>
+        <text x="711" y="55" fill="#cbd5e1" font-size="8.1" text-anchor="middle">Tăng n theo thang logarit (1 &rarr; 10.000) kéo Yield rơi tự do xuống 0%</text>
+
+        <!-- Chart axes: x=536..916 (w=380), y=74..274 (h=200 => 100% at y=74, 0% at y=274) -->
+        <line x1="536" y1="274" x2="916" y2="274" stroke="#94a3b8" stroke-width="1.4"/>
+        <line x1="536" y1="74" x2="536" y2="274" stroke="#94a3b8" stroke-width="1.4"/>
+        <!-- Gridlines: 25%->224, 50%->174, 75%->124, 100%->74 -->
+        <line x1="536" y1="224" x2="916" y2="224" stroke="#1e3a34" stroke-dasharray="4 3"/>
+        <line x1="536" y1="174" x2="916" y2="174" stroke="#1e3a34" stroke-dasharray="4 3"/>
+        <line x1="536" y1="124" x2="916" y2="124" stroke="#1e3a34" stroke-dasharray="4 3"/>
+        <line x1="536" y1="74" x2="916" y2="74" stroke="#1e3a34" stroke-dasharray="4 3"/>
+
+        <!-- Y-axis ticks -->
+        <text x="528" y="278" fill="#cbd5e1" font-size="8" text-anchor="end">0%</text>
+        <text x="528" y="228" fill="#cbd5e1" font-size="8" text-anchor="end">25%</text>
+        <text x="528" y="178" fill="#cbd5e1" font-size="8" text-anchor="end">50%</text>
+        <text x="528" y="128" fill="#cbd5e1" font-size="8" text-anchor="end">75%</text>
+        <text x="528" y="78" fill="#6ee7b7" font-size="8" font-weight="800" text-anchor="end">100%</text>
+
+        <!-- X-axis log ticks: n=1(536), n=10(631), n=100(726), n=1000(821), n=10000(916) -->
+        <text x="536" y="290" fill="#cbd5e1" font-size="8" text-anchor="middle">1</text>
+        <text x="631" y="290" fill="#cbd5e1" font-size="8" text-anchor="middle">10</text>
+        <text x="726" y="290" fill="#fef08a" font-size="8.6" font-weight="900" text-anchor="middle">100</text>
+        <text x="821" y="290" fill="#fca5a5" font-size="8.2" font-weight="800" text-anchor="middle">1.000</text>
+        <text x="916" y="290" fill="#fca5a5" font-size="8.2" font-weight="800" text-anchor="middle">10.000</text>
+        <text x="726" y="305" fill="#a7f3d0" font-size="8.1" font-weight="700" text-anchor="middle">Số bước / Cơ hội lỗi n (Thang Logarit)</text>
+
+        <!-- Red Hidden Factory Shaded Region ABOVE the curve -->
+        <!-- Points on curve:
+             n=1: 99% -> y=76
+             n=10: 90.44% -> y=93
+             n=30 (x=676): 73.97% -> y=126
+             n=100 (x=726): 36.60% -> y=201
+             n=300 (x=771): 4.90% -> y=264
+             n=1000 (x=821): 0.004% -> y=274
+             n=10000 (x=916): 0% -> y=274 -->
+        <polygon points="536,74 916,74 916,274 821,274 771,264 726,201 676,126 631,93 536,76" fill="#dc2626" opacity="0.22"/>
+        <polygon points="536,76 631,93 676,126 726,201 771,264 821,274 536,274" fill="#10b981" opacity="0.20"/>
+
+        <!-- Main Curve -->
+        <polyline points="536,76 631,93 676,126 726,201 771,264 821,274 916,274" fill="none" stroke="#10b981" stroke-width="3.2"/>
+
+        <!-- Vertical drop callout at n=100 showing 63.4% Hidden Factory -->
+        <line x1="726" y1="74" x2="726" y2="201" stroke="#f87171" stroke-width="2" stroke-dasharray="4 2"/>
+        <rect x="742" y="92" width="160" height="54" rx="6" fill="#450a0a" stroke="#f87171" stroke-width="1.3"/>
+        <text x="822" y="110" fill="#fca5a5" font-size="8.4" font-weight="900" text-anchor="middle">VÙNG NHÀ MÁY ẨN (n = 100)</text>
+        <text x="822" y="126" fill="#ffffff" font-size="9" font-weight="900" text-anchor="middle">63,40% Sửa lại / Phế phẩm!</text>
+        <text x="822" y="139" fill="#fecaca" font-size="7.3" text-anchor="middle">Gần 2/3 sản phẩm hỏng ngay lần 1</text>
+
+        <!-- Data point markers -->
+        <circle cx="536" cy="76" r="4.5" fill="#6ee7b7" stroke="#022c22" stroke-width="1.5"/>
+        <circle cx="631" cy="93" r="4.5" fill="#6ee7b7" stroke="#022c22" stroke-width="1.5"/>
+        <circle cx="726" cy="201" r="6" fill="#fef08a" stroke="#16a34a" stroke-width="2"/>
+        <circle cx="821" cy="274" r="5" fill="#ef4444" stroke="#ffffff" stroke-width="1.5"/>
+        <circle cx="916" cy="274" r="5" fill="#ef4444" stroke="#ffffff" stroke-width="1.5"/>
+
+        <text x="556" y="92" fill="#6ee7b7" font-size="8" font-weight="800">99,0%</text>
+        <text x="631" y="85" fill="#6ee7b7" font-size="8" font-weight="800" text-anchor="middle">90,4%</text>
+        <text x="726" y="220" fill="#fef08a" font-size="8.8" font-weight="900" text-anchor="middle">36,60%</text>
+        <text x="821" y="264" fill="#fca5a5" font-size="7.8" font-weight="900" text-anchor="middle">0,004%</text>
+
+        <rect x="492" y="314" width="438" height="24" rx="5" fill="#064e3b"/>
+        <text x="711" y="330" fill="#ecfdf5" font-size="7.8" font-weight="700" text-anchor="middle">Quy luật bất biến: Chỉ 1% lỗi mỗi bước nhưng nhân qua 1.000 bước sẽ giết chết 99,996% sản lượng sạch!</text>
+
+        <!-- BOTTOM BANNER -->
+        <rect x="16" y="356" width="928" height="46" rx="8" fill="#082f49" stroke="#fef08a" stroke-width="1.6"/>
+        <text x="480" y="376" fill="#fef08a" font-size="10.2" font-weight="900" text-anchor="middle">NGUYÊN VĂN SLIDE 3: &ldquo;99% CONVERTS TO 2 SIGMA; ADDING 1.5 SIGMA YIELDS THE BENCHMARK OF 3.5 SIGMA.&rdquo;</text>
+        <text x="480" y="393" fill="#bae6fd" font-size="8.3" font-weight="700" text-anchor="middle">Mức Sigma chuẩn hóa là năng lực trên TỪNG CƠ HỘI được truy ngược chính xác từ hiệu suất đầu ra Y&#8339;&#8348; và độ phức tạp n!</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng Đối Chiếu Đầy Đủ Slide 3: Luật Nhân Chính Xác vs. Xấp Xỉ Poisson &amp; Tỷ Lệ Nhà Máy Ẩn</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Độ Phức Tạp (<code>n</code>)<span class="th-vi">Steps / CTQ Opportunities</span></th>
+            <th><code>Y<sub>i</sub></code> Mỗi Bước<span class="th-vi">Step Yield (1% dpo)</span></th>
+            <th><code>Y<sub>RT</sub> = 0,99<sup>n</sup></code> (Slide 3)<span class="th-vi">Exact Joint Yield</span></th>
+            <th><code>DPU = n &times; 0,01</code><span class="th-vi">Defects Per Unit</span></th>
+            <th>Poisson <code>e<sup>&minus;DPU</sup></code><span class="th-vi">Poisson Approx</span></th>
+            <th>Tỷ Lệ Nhà Máy Ẩn (<code>1 &minus; Y<sub>RT</sub></code>)<span class="th-vi">Hidden Factory Rework</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong><code>1</code> bước</strong></td>
+            <td>0,99 (99%)</td>
+            <td><strong><code>0,990000</code> (99,00%)</strong></td>
+            <td>0,01</td>
+            <td>0,990050</td>
+            <td>1,00%</td>
+          </tr>
+          <tr>
+            <td><strong><code>10</code> bước</strong></td>
+            <td>0,99 (99%)</td>
+            <td><strong><code>0,904382</code> (90,44%)</strong></td>
+            <td>0,10</td>
+            <td>0,904837</td>
+            <td>9,56%</td>
+          </tr>
+          <tr>
+            <td><strong><code>100</code> bước (Mốc Slide 3)</strong></td>
+            <td>0,99 (99%)</td>
+            <td><strong><code>0,366032</code> (36,60%)</strong></td>
+            <td>1,00</td>
+            <td>0,367879</td>
+            <td><strong>63,40%</strong></td>
+          </tr>
+          <tr>
+            <td><strong><code>1.000</code> bước</strong></td>
+            <td>0,99 (99%)</td>
+            <td><strong><code>0,000043</code> (0,0043%)</strong></td>
+            <td>10,00</td>
+            <td>0,000045</td>
+            <td><strong>99,9957%</strong></td>
+          </tr>
+          <tr>
+            <td><strong><code>10.000</code> bước</strong></td>
+            <td>0,99 (99%)</td>
+            <td><strong><code>0,000000</code> (0,0000%)</strong></td>
+            <td>100,00</td>
+            <td>0,000000</td>
+            <td><strong>100,0000%</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Black Belt Tool Recipe: Bảng Truy Ngược Yield &rarr; Sigma Trên Excel &amp; Tính RTY Trên Minitab</div>
+      <p><strong>1. Xây bộ công cụ tra xuôi &amp; tra ngược Slide 3 trên Excel:</strong><br>
+      &bull; Giả sử <code>Y<sub>i</sub> = 0.99</code> tại <code>$A$2</code> và cột <code>B2:B6</code> chứa <code>1, 10, 100, 1000, 10000</code>.<br>
+      &bull; Tính <code>Y<sub>RT</sub></code> chính xác tại <code>C2</code>: <code>=$A$2^B2</code> (kéo xuống sẽ khớp 6 chữ số thập phân với Slide 3: <code>0,990000</code>, <code>0,904382</code>, <code>0,366032</code>, <code>0,000043</code>, <code>0,000000</code>).<br>
+      &bull; Truy ngược năng lực bước từ <code>Y<sub>FT</sub></code> thực tế (ô <code>D2 = 0.35</code>) và số bước (ô <code>B4 = 100</code>): <code>=D2^(1/B4)</code> &rArr; <code>0,98956 (&approx; 99%)</code>.<br>
+      &bull; Quy đổi sang <code>Z<sub>ST</sub></code> (Exact 1-tail): <code>=NORM.S.INV(D2^(1/B4))+1.5</code> (hoặc dùng mốc nhanh SSMI Slide 3: <code>99% &rarr; 2,0 + 1,5 = 3,5&sigma;</code>).</p>
+      <p><strong>2. Kiểm toán RTY thực tế không đồng đều giữa các công đoạn (<code>Y<sub>1</sub> &ne; Y<sub>2</sub> &ne; ... &ne; Y<sub>k</sub></code>):</strong> Nhập hiệu suất từng trạm vào <code>C2:C20</code> rồi gõ <code>=PRODUCT(C2:C20)</code>, sau đó tính năng lực bình quân nhân mỗi trạm bằng <code>=GEOMEAN(C2:C20)</code> (tuyệt đối không dùng <code>=AVERAGE()</code>!) hoặc dùng <code>Stat &gt; Quality Tools &gt; Capability Analysis &gt; Binomial / Poisson</code> trên Minitab!</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY GEMBA &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Phá Bỏ Vòng Xoáy &ldquo;Hiệu Suất 36% Tại Dây Chuyền Lắp Ráp Cụm Van Thủy Lực 100 CTQ&rdquo;</h2>
+    <div class="section-subheading">Truy ngược chuẩn 3,5 Sigma từng cơ hội để vạch trần 620.000 USD chi phí tháo lắp lại mỗi năm</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Tại sao dây chuyền mới đạt 99% tại từng nguyên công nhưng chỉ 36% van vượt qua test áp suất lần đầu?</h4>
+      <p><strong>Cú sốc khi mở rộng độ phức tạp:</strong> Một nhà máy sản xuất cụm van thủy lực máy xúc nâng cấp dòng sản phẩm thế hệ mới từ <strong><code>10</code> điểm làm kín CTQ</strong> lên <strong><code>100</code> điểm CTQ</strong> (gioăng, ren, mô-men siết, bề mặt phay). Với dòng cũ 10 CTQ, năng lực trung bình <code>99%/CTQ</code> giúp họ đạt <strong><code>0,99<sup>10</sup> = 90,44%</code></strong> sạch lỗi lần đầu &mdash; rất dễ kiểm soát. Nhưng ngay khi sang dòng mới 100 CTQ với cùng tay nghề 99%, hiệu suất vượt bài kiểm tra rò rỉ lần đầu (<code>Y<sub>FT</sub></code>) lập tức rơi tự do xuống <strong>35%&ndash;36,6%</strong>! Gần <strong>64% cụm van</strong> phải tháo tung, thay gioăng và thử áp lại, đốt <strong>620.000 USD/năm</strong> chi phí tháo lắp lại và trễ đơn hàng xuất khẩu.</p>
+      <p><strong>Giải phẫu truy ngược chuẩn Slide 3 của Master Black Belt:</strong> Thay vì trách công nhân &ldquo;mất tay nghề&rdquo;, MBB áp dụng ngay công thức ngược trên Slide 3: với <code>Y<sub>FT</sub> = 36,6%</code> trên <code>100</code> CTQ, <code>Y<sub>i</sub> = 0,366<sup>1/100</sup> = <strong>99,00%</strong></code> &mdash; chứng minh tay nghề xưởng <strong>không hề tụt</strong> (vẫn giữ đúng mốc chuẩn nhanh <code>3,5&sigma;</code>/CTQ như dòng cũ!), mà thủ phạm chính là <strong>độ phức tạp tăng gấp 10 lần</strong>! MBB triển khai đồng thời 2 đòn đánh: (1) Thiết kế lại khối van tích hợp cắt giảm số điểm làm kín CTQ từ <code>100</code> xuống còn <code>32</code> điểm; (2) Nâng cấp súng siết lực điện tử và poka-yoke lắp gioăng để nâng năng lực từ <code>99,0%</code> lên <code>99,88%</code>/CTQ. Kết quả: <code>Y<sub>RT</sub></code> tăng vọt từ <strong>36,6% lên 96,23%</strong> (<code>0,9988<sup>32</sup></code>), cứu trực tiếp <strong>550.000 USD/năm Hard Savings</strong>!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Đánh Giá Chất Lượng Tách Rời Độ Phức Tạp <code>n</code></span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Thấy <code>Y<sub>FT</sub></code> tụt từ 90% xuống 36% liền đổ lỗi công nhân ẩu mà không kiểm tra độ phức tạp <code>n</code> đã tăng 10 lần.</li>
+          <li>Tính trung bình cộng <code>AVERAGE(Y<sub>i</sub>)</code> thay vì tích <code>PRODUCT(Y<sub>i</sub>)</code> khi báo cáo hiệu suất dây chuyền đa công đoạn.</li>
+          <li>So sánh thô tỷ lệ Yield 90% của sản phẩm 10 bước với Yield 36% của sản phẩm 100 bước mà không quy về Sigma trên mỗi cơ hội!</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Truy Ngược Chuẩn Sigma Trên Từng Cơ Hội (Slide 3)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Luôn quy đổi <code>Y<sub>RT</sub></code> và <code>n</code> thành <code>Y<sub>i</sub> = Y<sub>RT</sub><sup>1/n</sup></code> và Sigma/cơ hội để so sánh công bằng giữa mọi dòng sản phẩm.</li>
+          <li>Dự báo trước cú sập lũy thừa (<code>0,99<sup>100</sup> = 36,6%</code>, <code>0,99<sup>1000</sup> = 0,004%</code>) trước khi phê duyệt thiết kế có nhiều CTQ hơn.</li>
+          <li>Đánh song song hai mũi nhọn: cắt giảm số bước/CTQ (<code>n</code>) và nâng chuẩn <code>Y<sub>i</sub></code> vượt xa mốc 99%!</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định bảng suy giảm <code>0,99<sup>n</sup></code> trên Slide 3, kỹ thuật truy ngược chuẩn <code>3,5&sigma;</code> và bản lĩnh phân biệt năng lực thật vs. độ phức tạp</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Quy Luật Suy Giảm Hiệu Suất Khi Tăng Độ Phức Tạp (VTT 09 &amp; Slide 3)</span>
+      <div class="quiz-question">Câu 1: Trong bài giảng <em>Recognizing the Influence of Complexity on Yield</em> (Slide 3), khi mỗi bước quy trình giữ nguyên xác suất đạt <strong><code>99%</code></strong> nhưng số bước tăng theo bậc 10 (<code>1 &rarr; 10 &rarr; 100 &rarr; 1.000</code>), hiệu suất thông suốt kết hợp <code>Y<sub>RT</sub></code> biến đổi theo quy luật nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0303-1', 'Correct! Exact VTT 09 &amp; Slide 3 decay law: As complexity increases, joint yield (Rolled Throughput Yield) suffers a DISPROPORTIONAL exponential decrease: 99.0% &rarr; 90.44% &rarr; 36.60% &rarr; 0.0043%!', 'Chính xác! Đúng nguyên văn VTT 09 và Slide 3: Khi tăng độ phức tạp, hiệu suất thông suốt kết hợp (Y_RT) suy giảm phi tuyến bất tương xứng theo hàm mũ: 99,00% &rarr; 90,44% &rarr; 36,60% &rarr; 0,0043%!')">A. Suy giảm phi tuyến bất tương xứng theo hàm lũy thừa: từ 99,00% xuống 90,44%, tụt còn 36,60% và sụp về 0,0043%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0303-1', 'Trap: Believing yield drops linearly by 1% per power of 10 (99% &rarr; 98% &rarr; 97% &rarr; 96%)! Because probabilities MULTIPLY as 0.99^n, each 10x jump in complexity triggers a catastrophic exponential collapse!', 'Bẫy suy giảm tuyến tính 1% cho mỗi bậc 10: Do xác suất NHÂN với nhau (0,99^n), hiệu suất tụt thảm khốc theo hàm mũ (99% &rarr; 90,44% &rarr; 36,60% &rarr; 0,0043%) chứ không giảm đều 1%!')">B. Suy giảm tuyến tính đều đặn đúng 1% cho mỗi lần tăng gấp mười lần số bước: từ 99% xuống 98%, 97% rồi còn 96%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0303-1', 'Trap: Claiming system yield remains anchored at 99% regardless of step count n! Only a single-step process (n = 1) delivers 99% RTY; across 1,000 steps, 0.99^1000 collapses virtually to zero (0.0043%)!', 'Bẫy đánh đồng năng lực từng bước với hiệu suất cả chuỗi: Chỉ quy trình 1 bước mới đạt Y_RT = 99%; khi nhân qua 1.000 bước độc lập, hiệu suất tổng rơi thẳng về 0,0043%!')">C. Duy trì ổn định ở mức 99,00% bất kể số lượng bước quy trình vì mọi công đoạn độc lập đều đạt chung tiêu chuẩn 99%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0303-1', 'Trap: Thinking adding steps improves yield via error averaging! Independent serial defects NEVER cancel each other out&mdash;every added step adds another multiplicative factor (&lt; 1) that drags Y_RT strictly downward!', 'Bẫy tưởng các sai sót tự triệt tiêu khi tăng số bước: Trong chuỗi nối tiếp, mỗi bước tăng thêm là nhân thêm một thừa số nhỏ hơn 1 khiến hiệu suất thông suốt Y_RT chỉ có thể giảm mạnh chứ không thể tăng!')">D. Tăng dần về gần 100% khi số bước lên tới 1.000 vì sai số ngẫu nhiên giữa các công đoạn nối tiếp sẽ tự triệt tiêu nhau</button>
+      </div>
+      <div id="fb-ap0303-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Ý Nghĩa Bản Chất Của Chỉ Số Sigma Trong Truy Ngược Slide 3</span>
+      <div class="quiz-question">Câu 2: Theo phần kết luận trên Slide 3 của Dr. Mikel J. Harry (khi truy ngược từ <code>Y<sub>FT</sub> &approx; 36%</code> và <code>100</code> bước ra mốc <strong><code>3,5 Sigma</code></strong>), bản chất chính xác của mức Sigma này đại diện cho đại lượng nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0303-2', 'Trap: Reading 3.5 Sigma as the Sigma level of the ENTIRE 100-step unit without normalizing for complexity! A raw unit yield of 36% corresponds to negative/near-zero unit Z, whereas 3.5 Sigma is the capability PER OPPORTUNITY (per step/CTQ)!', 'Bẫy nhầm 3,5 Sigma là mức Sigma thô của toàn bộ sản phẩm 36% Yield: Chính xác thì 3,5 Sigma là năng lực TRÊN MỖI CƠ HỘI (mỗi bước/CTQ) sau khi đã quy ngược bằng độ phức tạp n = 100!')">A. Mức Sigma thô tính trực tiếp trên hiệu suất tổng 36% của cả sản phẩm mà không cần tính đến số lượng bước quy trình</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0303-2', 'Trap: Confusing Sigma capability per opportunity with the process mean shift! The 1.5 sigma term is the long-term shift allowance, while 3.5 Sigma is the short-term capability PER BASE OPPORTUNITY derived from outcome yield!', 'Bẫy nhầm mức Sigma chuẩn hóa với độ dịch tâm trung bình: Độ dịch tâm là 1,5&sigma;, còn 3,5 Sigma chính là năng lực ngắn hạn tính trên MỖI CƠ HỘI CƠ BẢN (mỗi bước hoặc CTQ) suy từ Yield đầu ra!')">B. Độ dịch chuyển trung bình dài hạn của toàn bộ nhà máy đo bằng đơn vị độ lệch chuẩn giữa các ca sản xuất khác nhau</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0303-2', 'Correct! Verbatim VTT 09 definition: Sigma is the capability PER OPPORTUNITY (per step or per CTQ) based upon the outcome yield and complexity count&mdash;converting 99% LT (&approx; 2 Sigma) + 1.5 Sigma shift into the 3.5 Sigma per-step benchmark!', 'Chính xác! Nguyên văn VTT 09: Mức Sigma là năng lực TRÊN MỖI CƠ HỘI (mỗi bước hoặc mỗi CTQ) được truy ngược từ hiệu suất đầu ra và số cơ hội n &mdash; quy đổi 99% dài hạn (&approx; 2&sigma;) cộng 1,5&sigma; ra chuẩn 3,5 Sigma/bước!')">C. Năng lực ngắn hạn trên mỗi cơ hội cơ bản (mỗi bước hoặc CTQ) được truy ngược từ hiệu suất đầu ra và độ phức tạp n</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0303-2', 'Trap: Treating 3.5 Sigma as a fixed industry target rather than a diagnostic benchmark! 3.5 Sigma per step still yields only 36.6% RTY across 100 steps&mdash;far below world-class Six Sigma performance!', 'Bẫy tưởng 3,5 Sigma là mục tiêu lý tưởng cần giữ nguyên: 3,5 Sigma/bước qua 100 bước chỉ tạo ra 36,6% sản phẩm sạch (63,4% sửa lại) &mdash; đó là mức chẩn đoán hiện trạng chứ không phải đích đến!')">D. Mục tiêu năng lực tối ưu chuẩn thế giới mà mọi nhà máy có 100 công đoạn nên phấn đấu duy trì để đạt hiệu suất cao nhất</button>
+      </div>
+      <div id="fb-ap0303-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính Hiệu Suất Thông Suốt Cho Dây Chuyền Không Đồng Đều &amp; So Sánh Poisson</span>
+      <div class="quiz-question">Câu 3: Một dây chuyền lắp ráp thiết bị y tế gồm <strong>4 trạm độc lập</strong> có hiệu suất lần đầu lần lượt là <strong><code>98%</code>, <code>95%</code>, <code>99%</code> và <code>96%</code></strong>. Hiệu suất thông suốt <code>Y<sub>RT</sub></code> chính xác của cả dây chuyền và hiệu suất trung bình nhân mỗi trạm <code>Y<sub>i,avg</sub> = Y<sub>RT</sub><sup>1/4</sup></code> là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0303-3', 'Trap: Taking the arithmetic average (98+95+99+96)/4 = 97.00% as system RTY! Sequential yields MUST be multiplied: 0.98 * 0.95 * 0.99 * 0.96 = 88.48% (leaving 11.52% rework, nearly 4x larger than 3%)!', 'Bẫy lấy trung bình cộng (98+95+99+96)/4 = 97,00% làm hiệu suất tổng: Hiệu suất nối tiếp bắt buộc nhân nhau: 0,98 &times; 0,95 &times; 0,99 &times; 0,96 = 88,48% (tỷ lệ lỗi thật là 11,52% chứ không phải 3%)!')">A. Hiệu suất thông suốt Y_RT đạt 97,00% theo trung bình cộng bốn trạm và hiệu suất trung bình mỗi trạm là 97,00%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0303-3', 'Correct! Exact serial product: Y_RT = 0.98 * 0.95 * 0.99 * 0.96 = 0.884822 (88.48%), and the equivalent per-step geometric mean yield is (0.884822)^(1/4) = 96.99% (meaning 11.52% of units fail first pass)!', 'Chính xác! Tích nối tiếp chuẩn xác: Y_RT = 0,98 &times; 0,95 &times; 0,99 &times; 0,96 = 0,884822 (88,48%), và năng lực trung bình nhân tương đương mỗi trạm là 0,884822^(1/4) = 96,99% (tức 11,52% dính lỗi)!')">B. Hiệu suất thông suốt Y_RT đạt 88,48% theo tích bốn trạm và hiệu suất tương đương trung bình mỗi trạm là 96,99%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0303-3', 'Trap: Using the worst single station (95.00%) as system RTY! While the bottleneck station (95%) hurts most, the other 3 stations ALSO leak defects (2%, 1%, 4%), pulling overall Y_RT further down to 88.48%!', 'Bẫy lấy trạm yếu nhất (95%) làm hiệu suất cả chuyền: Dù trạm 2 yếu nhất nhưng 3 trạm còn lại cũng rò rỉ 2%, 1% và 4% lỗi nên tích cộng dồn kéo Y_RT tụt sâu hơn nữa xuống 88,48%!')">C. Hiệu suất thông suốt Y_RT bằng đúng mức của trạm yếu nhất là 95,00% và hiệu suất tương đương mỗi trạm là 95,00%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0303-3', 'Trap: Linear subtraction 1 - (0.02 + 0.05 + 0.01 + 0.04) = 88.00% ignores defect overlap across steps (underestimating exact RTY = 88.48%), and reporting 95.00% as step mean is inconsistent with (0.88)^0.25 = 96.86%!', 'Bẫy trừ tuyến tính 1 &minus; (2%+5%+1%+4%) = 88,00% bỏ qua xác suất lỗi trùng trên cùng sản phẩm (kết quả chuẩn là 88,48%) và nhầm trung bình trạm sang 95,00%!')">D. Hiệu suất thông suốt Y_RT đạt 88,00% theo phép trừ tổng tỷ lệ lỗi và hiệu suất tương đương mỗi trạm bằng 95,00%</button>
+      </div>
+      <div id="fb-ap0303-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Bài Toán Phóng Đại Độ Phức Tạp: Từ <code>n = 100</code> Lên <code>n = 200</code> Cơ Hội Ở Mức <code>99%</code></span>
+      <div class="quiz-question">Câu 4: Một sản phẩm đang có <strong><code>n = 100</code> cơ hội lỗi CTQ</strong>, mỗi cơ hội đạt <strong><code>99%</code></strong> nên <strong><code>Y<sub>RT</sub> = 36,60%</code></strong> (Slide 3). Nếu đội thiết kế nhân đôi độ phức tạp lên <strong><code>n = 200</code> cơ hội</strong> mà vẫn giữ nguyên năng lực quy trình <code>99%/CTQ</code>, hiệu suất <code>Y<sub>RT</sub></code> mới sẽ rơi xuống bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0303-4', 'Trap: Halving 36.60% linearly to 18.30% when complexity doubles! Because Y_RT = (Y_i)^n is exponential, doubling n SQUARES the yield: (0.366032)^2 = 0.13398 (13.40%), NOT half (18.30%)!', 'Bẫy chia đôi tuyến tính 36,60% / 2 = 18,30%: Vì Y_RT tuân theo hàm mũ lũy thừa, nhân đôi số cơ hội từ 100 lên 200 sẽ BÌNH PHƯƠNG hiệu suất cũ: (0,366032)^2 = 13,40% chứ không phải 18,30%!')">A. Giảm tuyến tính đúng một nửa từ 36,60% xuống còn 18,30% vì số lượng cơ hội lỗi trong thiết kế vừa tăng gấp đôi</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0303-4', 'Trap: Subtracting 1% (from 36.60% to 35.60%)! Doubling opportunities adds 100 NEW 99%-capable slots, multiplying existing yield by another 0.3660 factor &rArr; 0.3660^2 = 13.40%!', 'Bẫy chỉ trừ thêm 1% từ 36,60% xuống 35,60%: Nhân đôi độ phức tạp là nhân thêm cả cụm 100 cơ hội mới (tức nhân thêm 0,3660 lần nữa), kéo Y_RT lao dốc xuống 13,40%!')">B. Giảm nhẹ thêm một điểm phần trăm từ 36,60% xuống 35,60% vì mỗi cơ hội lỗi bổ sung chỉ có tỷ lệ hỏng đúng 1%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0303-4', 'Trap: Subtracting DPU = 2.00 linearly from 1 (1 - 2.00 &le; 0%)! Even at DPU = 2.00, exact multiplicative yield 0.99^200 = 13.40% (Poisson e^-2 = 13.53%) still produces 13.4% clean units!', 'Bẫy trừ tuyến tính 1 &minus; 2,00 &le; 0% rồi kết luận không còn sản phẩm đạt: Theo luật nhân lũy thừa 0,99^200 = 13,40% (xấp xỉ Poisson e^(&minus;2) = 13,53%), vẫn còn 13,40% sản phẩm sạch lỗi!')">C. Rơi thẳng về đúng 0,00% tuyệt đối vì tổng số lỗi kỳ vọng trên mỗi đơn vị DPU = 2,00 đã vượt quá ngưỡng 100%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0303-4', 'Correct! Exact exponential property: 0.99^200 = (0.99^100)^2 = (0.366032)^2 = 0.13398 (13.40%, matching Poisson e^-2 = 13.53%)! Doubling complexity slashes clean yield by nearly TWO-THIRDS (36.60% &rarr; 13.40%)!', 'Chính xác! Tính chất hàm mũ chuẩn xác: 0,99^200 = (0,99^100)^2 = (0,366032)^2 = 13,40% (khớp Poisson e^(&minus;2) = 13,53%)! Chỉ nhân đôi số cơ hội đã xóa sổ gần 2/3 sản lượng sạch ban đầu (từ 36,60% còn 13,40%)!')">D. Rơi theo phép bình phương (0,3660)^2 xuống chỉ còn 13,40% (tức 86,60% sản phẩm bị dính lỗi phải sửa lại hoặc hủy)</button>
+      </div>
+      <div id="fb-ap0303-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Bài Toán Truy Ngược Năng Lực Yêu Cầu (Capability Amplification) Cho 1.000 Cơ Hội</span>
+      <div class="quiz-question">Câu 5: Doanh nghiệp sản xuất bo mạch chủ có <strong><code>n = 1.000</code> mối hàn CTQ</strong> và đặt mục tiêu hiệu suất lần đầu sạch lỗi <strong><code>Y<sub>RT</sub> = 90,48%</code></strong> (tức <code>DPU = 0,10</code> vì <code>e<sup>&minus;0,10</sup> = 0,9048</code>). Để đạt được mục tiêu này trên 1.000 mối hàn, tỷ lệ lỗi tối đa cho phép trên mỗi mối hàn (<code>dpo</code> / <code>DPMO</code>) và hiệu suất tối thiểu mỗi mối hàn <code>Y<sub>i</sub></code> phải bằng bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0303-5', 'Trap: Confusing n = 10 with n = 1,000! At dpo = 0.01 (10,000 DPMO, 99.00% per joint), 1,000 solder joints yield ONLY 0.99^1000 = 0.0043% (Slide 3!), nowhere near 90.48%!', 'Bẫy nhầm sang kịch bản 10 bước trên Slide 3: Nếu mỗi mối hàn chỉ đạt 99% (10.000 DPMO), qua 1.000 mối hàn hiệu suất sập về 0,0043%! Muốn DPU = 0,10 trên 1.000 mối hàn phải đạt 100 DPMO (99,99%)!')">A. Tối đa 10.000 DPMO (dpo = 0,01) tương ứng mỗi mối hàn chỉ cần đạt hiệu suất tối thiểu 99,00% như bảng mẫu Slide 3</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0303-5', 'Trap: Off-by-10x error (1,000 DPMO &rArr; dpo = 0.001)! Across n = 1,000 joints, dpo = 0.001 produces DPU = 1.00 &rArr; Y_RT = e^(-1) = 36.79%, NOT 90.48%! You need dpo = 0.10 / 1,000 = 0.0001 = 100 DPMO!', 'Bẫy sai một bậc thập phân (1.000 DPMO &rArr; dpo = 0,001): Qua 1.000 mối hàn, dpo = 0,001 tạo DPU = 1,00 kéo Y_RT tụt còn 36,79%; muốn đạt 90,48% phải giảm 10 lần nữa xuống 100 DPMO (99,99%)!')">B. Tối đa 1.000 DPMO (dpo = 0,001) tương ứng mỗi mối hàn cần đạt hiệu suất tối thiểu 99,90% trên toàn bộ dây chuyền</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0303-5', 'Correct! Since DPU = n * dpo = 0.10 and n = 1,000 &rArr; dpo = 0.10 / 1,000 = 0.0001 (100 DPMO), requiring per-joint yield Y_i = 1 - 0.0001 = 99.99% (100x tighter than 99%!) to hold Y_RT = 90.48%!', 'Chính xác! Vì DPU = n &times; dpo = 0,10 với n = 1.000 &rArr; dpo = 0,10/1.000 = 0,0001 (100 DPMO), buộc mỗi mối hàn phải đạt tới 99,99% (chặt gấp 100 lần mức 99%!) để giữ Y_RT = 90,48%!')">C. Tối đa 100 DPMO (dpo = 0,0001) tương ứng mỗi mối hàn phải đạt hiệu suất tối thiểu 99,99% (chặt gấp 100 lần mức 99%)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0303-5', 'Trap: Confusing 100 DPMO with 10 DPMO (off by 10x too strict)! At 10 DPMO (dpo = 0.00001) across 1,000 joints, DPU = 0.01 &rArr; Y_RT = e^(-0.01) = 99.00%, whereas target Y_RT = 90.48% needs DPU = 0.10 &rArr; 100 DPMO!', 'Bẫy chia dư thêm một bậc 10 xuống 10 DPMO: Ở 10 DPMO qua 1.000 mối hàn thì DPU = 0,01 cho Y_RT tới 99,00%; còn mục tiêu DPU = 0,10 (90,48%) đòi hỏi chính xác dpo = 0,10/1.000 = 100 DPMO (99,99%)!')">D. Tối đa 10 DPMO (dpo = 0,00001) tương ứng mỗi mối hàn phải đạt hiệu suất tối thiểu 99,999% xuyên suốt mọi lô sản xuất</button>
+      </div>
+      <div id="fb-ap0303-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; So Sánh Công Bằng Năng Lực Giữa Hai Nhà Máy Có Độ Phức Tạp Khác Nhau</span>
+      <div class="quiz-question">Câu 6: Tập đoàn so sánh hai nhà máy: <strong>Nhà máy X</strong> sản xuất linh kiện đơn giản (<code>n = 10</code> CTQ) đạt <strong><code>Y<sub>RT</sub> = 90,4%</code></strong>; <strong>Nhà máy Y</strong> lắp ráp hệ thống phức tạp (<code>n = 100</code> CTQ) đạt <strong><code>Y<sub>RT</sub> = 60,5%</code></strong> (biết <code>0,995<sup>100</sup> = 60,58%</code>). Phó Chủ tịch Vận hành định thưởng Nhà máy X và kỷ luật Giám đốc Nhà máy Y vì &ldquo;chất lượng kém xa&rdquo;. Master Black Belt phản biện bằng số liệu nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0303-6', 'Correct! Reverse-benchmarking per opportunity proves Plant Y is actually TWICE as capable per CTQ! Plant X: 0.904^(1/10) = 99.0% (10,000 DPMO). Plant Y: 0.605^(1/100) = 99.5% (5,000 DPMO)! Never compare raw Y_RT across unequal complexity!', 'Chính xác! Truy ngược năng lực trên từng cơ hội lật ngược hoàn toàn cục diện: Nhà máy X chỉ đạt 99,0%/CTQ (10.000 DPMO), còn Nhà máy Y đạt tới 99,5%/CTQ (5.000 DPMO &mdash; ít lỗi gấp đôi trên mỗi CTQ)! Cấm so Y_RT thô khi độ phức tạp chênh nhau 10 lần!')">A. Truy ngược năng lực mỗi CTQ: Nhà máy Y đạt 99,5% (5.000 DPMO), thực chất vượt trội gấp đôi Nhà máy X (99,0%, 10.000 DPMO)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0303-6', 'Trap: Endorsing raw Y_RT comparison (90.4% vs 60.5%) without adjusting for 10x complexity difference! Penalizing the more capable plant destroys executive trust and incentivizes plants to avoid complex high-margin products!', 'Bẫy đồng tình kỷ luật Nhà máy Y chỉ vì nhìn Y_RT thô 60,5% &lt; 90,4%: So sánh bỏ qua độ phức tạp n làm oan đơn vị giỏi hơn (99,5% vs 99,0%/CTQ) và khiến các nhà máy sợ nhận sản phẩm phức tạp biên lợi nhuận cao!')">B. Đồng ý kỷ luật Nhà máy Y vì khách hàng chỉ quan tâm hiệu suất giao hàng cuối cùng 60,5% thấp hơn hẳn 90,4% của Nhà máy X</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0303-6', 'Trap: Concluding both plants have identical per-CTQ capability! Check the math: 0.99^100 would yield only 36.6%, whereas Plant Y achieves 60.5% (requiring 99.5%/CTQ, half the defect rate of Plant X)!', 'Bẫy kết luận hai nhà máy có năng lực ngang nhau: Nếu Nhà máy Y chỉ ngang Nhà máy X (99,0%/CTQ) thì ở 100 CTQ họ chỉ ra 36,6%, đằng này họ đạt 60,5% (tức 99,5%/CTQ &mdash; giỏi gấp đôi)!')">C. Báo cáo rằng cả hai nhà máy đang có năng lực từng cơ hội ngang bằng nhau ở mức 99% nên không cần thưởng hay phạt ai</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0303-6', 'Trap: Splitting Plant Y&rsquo;s 100-CTQ product into 10 separate internal work orders only creates an accounting illusion without reducing physical product complexity&mdash;the customer still receives all 100 CTQs!', 'Bẫy tách ảo đơn hàng thành 10 lệnh sản xuất nhỏ để làm đẹp báo cáo: Tách giấy tờ không làm giảm 100 CTQ vật lý của sản phẩm; phải chuẩn hóa KPI đánh giá theo DPMO/Sigma trên mỗi cơ hội!')">D. Tách sản phẩm 100 CTQ của Nhà máy Y thành mười lệnh sản xuất nhỏ 10 CTQ trên ERP để nâng tỷ lệ Y_RT báo cáo lên trên 90%</button>
+      </div>
+      <div id="fb-ap0303-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Chẩn Đoán Kế Hoạch Mở Rộng Tính Năng Sản Phẩm Không Đi Kèm Nâng Năng Lực</span>
+      <div class="quiz-question">Câu 7: Nhà máy điện tử đang sản xuất loa thông minh <strong><code>100</code> điểm CTQ</strong> với năng lực hiện hữu <code>99%/CTQ</code> (<code>Y<sub>RT</sub> = 36,6%</code>, đang chịu 400.000 USD/năm tiền sửa lại). Phòng Thiết kế chuẩn bị tung phiên bản Pro nâng lên <strong><code>1.000</code> điểm CTQ</strong> trên chính dây chuyền cũ mà không có ngân sách nâng cấp năng lực quy trình. Master Black Belt cảnh báo CFO rủi ro định lượng nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0303-7', 'Trap: Projecting rework cost stays flat at 400,000 USD or only rises slightly! At n = 1,000 and 99%/CTQ (Slide 3 Row 4!), Y_RT crashes from 36.6% to 0.0043% (DPU jumps 10x from 1.0 to 10.0 defects/unit)&mdash;exploding rework cost ~10x!', 'Bẫy dự báo chi phí sửa lại tăng nhẹ không đáng kể: Theo dòng 4 Slide 3, nhảy từ 100 lên 1.000 CTQ ở mức 99% sẽ đánh sập Y_RT từ 36,6% về 0,0043% và đẩy trung bình lỗi trên mỗi máy từ 1 lên 10 lỗi (tăng chi phí sửa gấp ~10 lần)!')">A. Chi phí sửa lại chỉ tăng nhẹ khoảng 10% so với 400.000 USD vì dây chuyền cũ đã vận hành ổn định ở năng lực 99%/CTQ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0303-7', 'Correct! Direct Slide 3 Row 4 verdict: at 1,000 CTQs and 99%/CTQ, Y_RT collapses to 0.0043% (~0% clean units!) and average defects per unit jump 10x (from 1.0 to 10.0 DPU)! Freeze launch until DFMA cuts CTQs and DMAIC pushes per-CTQ capability far above 99.9%!', 'Chính xác! Dẫn thẳng dòng 4 Slide 3: ở 1.000 CTQ với 99%/CTQ, Y_RT sụp đổ về 0,0043% (gần như 100% máy đều hỏng, trung bình 10 lỗi/máy &mdash; gấp 10 lần hiện tại)! Phải chặn ra mắt cho đến khi giảm CTQ bằng DFMA và nâng năng lực quy trình!')">B. Ở 1.000 CTQ với 99%/CTQ, Y_RT sẽ sập về 0,0043% (trung bình 10 lỗi/máy); phải chặn dự án cho tới khi giảm CTQ và nâng năng lực</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0303-7', 'Trap: Approving launch and simply hiring 2x more test technicians! When 99.996% of units arrive at final test with an average of 10 defects each, testing &amp; rework stations instantly choke and bankrupt the product margin!', 'Bẫy duyệt ra mắt rồi thuê thêm nhân viên test/sửa lại: Khi 99,996% sản phẩm tới cuối chuyền dính trung bình 10 lỗi/máy, tổ sửa lại sẽ tê liệt hoàn toàn và thổi bay toàn bộ biên lợi nhuận của dòng Pro!')">C. Phê duyệt tung dòng Pro đúng hạn và bổ sung trước ngân sách thuê gấp đôi kỹ thuật viên kiểm thử sửa lại ở cuối dây chuyền</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0303-7', 'Trap: Claiming 99% per step automatically meets the 3.5 Sigma benchmark so the line is ready for 1,000 CTQs! 3.5 Sigma per step is catastrophic at 1,000 opportunities&mdash;yield drops virtually to zero!', 'Bẫy cho rằng đạt chuẩn 3,5 Sigma mỗi bước là đủ sức gánh 1.000 CTQ: Chính Slide 3 chứng minh 3,5 Sigma (99%/bước) qua 1.000 cơ hội sẽ cho hiệu suất sạch lỗi bằng 0,0043% &mdash; hoàn toàn phá sản!')">D. Xác nhận dây chuyền đã đạt chuẩn 3,5 Sigma trên mỗi bước nên hoàn toàn đủ năng lực sản xuất an toàn phiên bản Pro 1.000 CTQ</button>
+      </div>
+      <div id="fb-ap0303-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Audit Công Thức KPI Trong Dự Án Tự Động Hóa 25 Công Đoạn</span>
+      <div class="quiz-question">Câu 8: Sau khi tự động hóa 1 trong 25 công đoạn đóng gói (nâng công đoạn đó từ <code>85%</code> lên <code>99%</code>, trong khi 24 công đoạn còn lại giữ nguyên <code>98%</code>), Trưởng dự án báo cáo với Ban Giám Đốc rằng &ldquo;đã xử lý xong điểm nghẽn nên hiệu suất dây chuyền đạt xấp xỉ <code>98%</code>&rdquo;. Master Black Belt kiểm toán con số thật và chỉ ra sai lầm cốt tử nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0303-8', 'Trap: Validating 98% just because all 25 stations now exceed 98%! Multiplying 0.99 * (0.98)^24 gives ONLY 60.97% RTY (39.03% rework!)&mdash;nowhere near 98%!', 'Bẫy xác nhận 98% vì mọi trạm đều đạt từ 98% trở lên: Tính đúng luật nhân 0,99 &times; (0,98)^24 thì Y_RT thật chỉ đạt 60,97% (vẫn còn tới 39,03% sản phẩm dính lỗi sửa lại)!')">A. Xác nhận báo cáo 98% là hoàn toàn hợp lý vì sau cải tiến không còn công đoạn nào trong 25 trạm có hiệu suất dưới 98%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0303-8', 'Trap: Concluding the automation of the 85% bottleneck yielded zero improvement! Improving that station from 85% to 99% DID lift RTY meaningfully from 52.35% (0.85*0.98^24) to 60.97% (+8.62 percentage points), but 39% Hidden Factory still remains!', 'Bẫy bác bỏ sạch thành quả cải tiến trạm 85%: Nâng trạm nghẽn từ 85% lên 99% thực sự nâng Y_RT từ 52,35% lên 60,97% (+8,62 điểm %), nhưng báo cáo 98% là sai nặng vì vẫn còn 39,03% Nhà máy ẩn!')">B. Kết luận việc nâng công đoạn nghẽn từ 85% lên 99% hoàn toàn không tạo ra bất kỳ mức tăng nào cho hiệu suất thông suốt Y_RT</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0303-8', 'Trap: Using linear subtraction 1 - (0.01 + 24*0.02) = 51.0% instead of exact multiplicative product 0.99 * 0.98^24 = 60.97%! Always use exact PRODUCT(Y_i) rather than crude linear subtraction!', 'Bẫy trừ tuyến tính 1 &minus; (1% + 24 &times; 2%) = 51%: Luật nhân xác suất chính xác 0,99 &times; (0,98)^24 cho Y_RT thật bằng 60,97%, và vẫn còn tới 39,03% đơn vị lỗi từ 24 trạm 98%!')">C. Hiệu chỉnh báo cáo xuống 51,0% theo phép trừ tuyến tính và yêu cầu hủy bỏ toàn bộ dự án tự động hóa vì kém hiệu quả</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0303-8', 'Correct! Exact audit: RTY improved from 52.35% (0.85 * 0.98^24) to 60.97% (0.99 * 0.98^24)&mdash;a real +8.62 pp gain, NOT 98%! The remaining 24 stations at 98% STILL generate 39.03% Hidden Factory defects and must be simplified or upgraded next!', 'Chính xác! Kiểm toán chuẩn xác: Y_RT tăng thực chất từ 52,35% lên 60,97% (0,99 &times; 0,98^24 &mdash; tăng +8,62 điểm %), chứ tuyệt đối không phải 98%! 24 trạm 98% còn lại vẫn tạo ra tới 39,03% Nhà máy ẩn cần xử lý tiếp!')">D. Ghi nhận Y_RT tăng thật từ 52,35% lên 60,97% (0,99 &times; 0,98^24), nhưng bác bỏ ảo giác 98% vì vẫn còn 39,03% Nhà máy ẩn</button>
+      </div>
+      <div id="fb-ap0303-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Chân Lý Cốt Lõi Về Độ Phức Tạp &amp; Hiệu Suất (Slide 3)</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem chuẩn định nghĩa Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">5 con số vàng trên bảng Slide 3 khi mỗi bước đạt <code>0,99</code> qua <code>1, 10, 100, 1.000, 10.000</code> bước?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><code>1 &rarr; <strong>.990000</strong></code> (99%);<br><code>10 &rarr; <strong>.904382</strong></code> (90,4%);<br><code>100 &rarr; <strong>.366032</strong></code> (36,6%);<br><code>1.000 &rarr; <strong>.000043</strong></code> (0,004%);<br><code>10.000 &rarr; <strong>.000000</strong></code> (0%)!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Câu khẩu quyết truy ngược chuẩn Sigma nguyên văn trên Slide 3 của Dr. Mikel J. Harry?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><em>&ldquo;99% converts to 2 Sigma; adding that 1.5 Sigma to convert from long-term to short-term yields the benchmark of 3.5 Sigma.&rdquo;</em> (Tính chuẩn 1 đuôi Excel: <code>NORM.S.INV(0.99)+1.5 = 3,83&sigma;</code>).</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Mối quan hệ chính xác giữa Luật nhân <code>(1 &minus; dpo)<sup>n</sup></code> và xấp xỉ Poisson <code>e<sup>&minus;DPU</sup></code>?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><code>Y<sub>RT</sub> = (1 &minus; dpo)<sup>n</sup> &approx; e<sup>&minus;n&middot;dpo</sup> = e<sup>&minus;DPU</sup></code>. Khi <code>dpo</code> nhỏ (như 0,01) và <code>n</code> lớn (100), hai công thức khớp cực sát (<code>36,60%</code> vs <code>36,79%</code>)!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Bản chất thực sự của chỉ số Sigma khi so sánh hai sản phẩm có độ phức tạp <code>n</code> khác nhau?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Sigma là <strong>năng lực trên từng cơ hội (capability per opportunity)</strong> truy ngược từ <code>Y<sub>RT</sub></code> và <code>n</code> (<code>Y<sub>i</sub> = Y<sub>RT</sub><sup>1/n</sup></code>). Nhờ chuẩn hóa theo <code>n</code>, ta so sánh công bằng được dây chuyền 10 bước với dây chuyền 1.000 bước!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Tại sao nhân đôi độ phức tạp <code>n</code> từ 100 lên 200 lại làm <code>Y<sub>RT</sub></code> tụt mạnh hơn gấp đôi (<code>36,6% &rarr; 13,4%</code>)?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Do tính chất lũy thừa: <code>Y<sub>i</sub><sup>2n</sup> = (Y<sub>i</sub><sup>n</sup>)<sup>2</sup></code>! Nhân đôi số cơ hội lỗi đồng nghĩa <strong>bình phương</strong> hiệu suất cũ (<code>0,3660<sup>2</sup> = 13,40%</code>), đẩy tỷ lệ Nhà máy ẩn từ 63,4% vọt lên <strong>86,6%</strong>!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước áp dụng kỹ thuật truy ngược Yield &rarr; Sigma của Slide 3 vào kiểm toán sản xuất và thiết kế mới</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1: Thay Toàn Bộ Công Thức <code>AVERAGE(Y<sub>i</sub>)</code> Bằng <code>PRODUCT(Y<sub>i</sub>)</code> Trên Dashboard Nhà Máy:</strong> Hiển thị công khai <code>Y<sub>RT</sub></code> thật và tỷ lệ Nhà máy ẩn (<code>1 &minus; Y<sub>RT</sub></code>) bên cạnh hiệu suất từng trạm để chấm dứt ảo giác &ldquo;99% từng bước&rdquo;.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2: Truy Ngược Năng Lực Từng Cơ Hội (<code>Y<sub>i</sub> = Y<sub>RT</sub><sup>1/n</sup></code>) Để Xếp Hạng Công Bằng Các Dây Chuyền:</strong> Quy đổi toàn bộ dây chuyền có số bước <code>n</code> khác nhau về cùng một thước đo <code>DPMO / Sigma trên mỗi cơ hội</code> trước khi ra quyết định thưởng phạt hay phân bổ vốn cải tiến.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3: Chạy Bài Test &ldquo;Cú Sập Lũy Thừa&rdquo; Cho Mọi Đề Xuất Nâng Cấp Sản Phẩm (NPI):</strong> Trước khi duyệt tăng số lượng CTQ (ví dụ từ 50 lên 200), tính ngay <code>Y<sub>i,old</sub><sup>n_new</sup></code> để định lượng trước rủi ro phế phẩm và buộc dự án phải đi kèm giải pháp cắt <code>n</code> hoặc nâng <code>Y<sub>i</sub></code>!</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

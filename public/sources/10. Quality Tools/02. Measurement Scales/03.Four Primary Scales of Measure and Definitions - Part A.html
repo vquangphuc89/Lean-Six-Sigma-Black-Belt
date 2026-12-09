@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 03: Bốn Thang Đo Lường Chính (NOIR) &amp; Định Nghĩa (Phần A) — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 960px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 13px 14px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.77rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 18px 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.08rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.92rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) { background: #f1f5f9; border-color: var(--emerald); color: var(--wood-dark); }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard { height: 225px; perspective: 1000px; cursor: pointer; }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.06rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.92rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Quality Tools &bull; Measurement Scales &bull; Lesson 03</div>
+    <h1 class="hero-title">BÀI 03: BỐN THANG ĐO LƯỜNG CHÍNH (NOIR) &amp; ĐỊNH NGHĨA (PHẦN A)</h1>
+    <div class="hero-title-en">Four Primary Scales of Measure and Definitions - Part A</div>
+    <p class="hero-desc">Làm chủ trọn vẹn hệ phân cấp 4 thang đo kinh điển <strong>NOIR (Nominal &ndash; Ordinal &ndash; Interval &ndash; Ratio)</strong> trên Slide 3 giáo trình SSMI của Dr. Mikel J. Harry: từ chiếc <strong>áo đấu số 56</strong> (Nominal nhãn phi số học), <strong>huy chương Vàng/Bạc/Đồng &amp; bẫy marathon 22 ngày</strong> (Ordinal không biết khoảng cách), <strong>điểm IQ</strong> (Interval có khoảng cách đều nhưng <em>không có điểm 0 tuyệt đối &mdash; hiếm dùng trong công nghiệp</em>), đến <strong>Inch/Pound</strong> (Ratio có điểm 0 tuyệt đối &mdash; cho phép mọi phép toán nhân chia)!</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 • TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Hệ Phân Cấp 4 Thang Đo NOIR Chuẩn SSMI</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>1. Thang Danh Nghĩa (Nominal &mdash; 0, 1 &hellip; Discrete):</strong> Là <em>nhãn biểu tượng phi số học (Non-Numeric Quantity)</em> chỉ dùng để phân loại &mdash; như <strong>số áo 56 của cầu thủ bóng bầu dục</strong> (ta có thể đếm cầu thủ #56 mắc 12 lỗi, nhưng số 56 không lớn gấp đôi số 28 và vô nghĩa khi tính trung bình!).</li>
+        <li><strong>2. Thang Thứ Bậc (Ordinal &mdash; Rank):</strong> Là dữ liệu xếp hạng (<strong>Huy chương Vàng / Bạc / Đồng</strong>; hạng 1, 2, 3, 4) nhưng <strong>hoàn toàn không chứa thông tin về khoảng cách giữa các thứ hạng</strong>! Như ví dụ chạy marathon của Dr. Harry: hạng Nhất mất 4&ndash;5 giờ, hạng Nhì mất 5&ndash;6 giờ, còn hạng Ba có thể mất tới&hellip; <strong>22 ngày</strong>!</li>
+        <li><strong>3. Thang Khoảng (Interval &mdash; IQ, hiếm gặp trong công nghiệp):</strong> Mang đủ tính thứ tự và <strong>khoảng cách giữa các bậc bằng nhau</strong> (<code>2&rarr;3</code> bằng <code>3&rarr;4</code>, chia nhỏ như <code>3,5</code> hay <code>IQ 105,6</code> đều có nghĩa), nhưng <strong>KHÔNG có điểm 0 tuyệt đối</strong> (không tồn tại IQ = 0; tương tự 0&deg;C không phải là không có nhiệt). Slide 3 SSMI tô đỏ nhấn mạnh thang Interval <em>rất hiếm dùng trong công nghiệp và thương mại</em>!</li>
+        <li><strong>4. Thang Tỷ Lệ (Ratio &mdash; Có Điểm 0 Tuyệt Đối):</strong> Điểm khác biệt <strong>DUY NHẤT</strong> giữa Interval và Ratio là <strong>Ratio có điểm 0 tuyệt đối (True Zero)</strong> &mdash; <code>0 inch</code> nghĩa là hoàn toàn không có chiều dài, <code>1,28634 inch</code> có nghĩa đầy đủ và 4 inch dài gấp đôi 2 inch! Như vậy trên thực tế công nghiệp, ta làm việc chủ yếu với <strong>3 loại thang đo cơ bản: Nominal, Ordinal và Ratio</strong>!</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight)</div>
+      <p class="pro-tip-desc">Kẻ giết chết độ chính xác của bảng điều khiển BI doanh nghiệp là <strong>lỗi vi phạm phép toán hợp lệ theo cấp bậc NOIR</strong>: phần mềm Excel và PowerBI luôn ngoan ngoãn tính <code>=AVERAGE()</code> cho <strong>Mã lỗi 1&ndash;6 (Nominal)</strong> hoặc <strong>Thứ hạng nhà cung cấp 1&ndash;3 (Ordinal)</strong> mà không báo lỗi cú pháp nào! Trước khi tin bất kỳ KPI nào, MBB luôn thực hiện bài kiểm tra 3 giây: (1) <em>Số này có phải số áo 56 không?</em> (Nominal &rarr; chỉ đếm tần suất), (2) <em>Có khoảng cách đều không hay kiểu marathon 22 ngày?</em> (Ordinal &rarr; dùng Trung vị), (3) <em>Số 0 có nghĩa là &ldquo;vắng mặt hoàn toàn&rdquo; không?</em> (Ratio &rarr; mới được phép chia tỷ lệ và tính hệ số biến thiên <code>CV = &sigma;/&mu;</code>)!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">Ba Cạm Bẫy Toán Học Chết Người Khi Nhầm Cấp Bậc NOIR</h3>
+    <div class="grid-3">
+      <div class="trait-card">
+        <span class="trait-badge">BẪY 1 &bull; JERSEY #56 TRAP</span>
+        <h4 class="trait-title">Cộng Trừ / Trung Bình Mã Nominal</h4>
+        <p class="trait-desc">Lấy trung bình mã ca (Ca 1, 2, 3), mã máy (101, 102) hay mã lỗi (1..6) cho ra con số vô nghĩa (VD: &ldquo;mã lỗi trung bình = 2,84&rdquo;) hoàn toàn vô ích khi cải tiến.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">BẪY 2 &bull; MARATHON 22-DAY TRAP</span>
+        <h4 class="trait-title">Tưởng Khoảng Cách Ordinal Đều Nhau</h4>
+        <p class="trait-desc">Xếp hạng nhà cung cấp #1, #2, #3 mà không nhìn dữ liệu Ratio PPM đằng sau khiến lãnh đạo không thấy #3 tệ gấp 200 lần #2!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">BẪY 3 &bull; FALSE ZERO RATIO TRAP</span>
+        <h4 class="trait-title">Nhân Chia Tỷ Lệ Trên Thang Interval</h4>
+        <p class="trait-desc">Tuyên bố <code>40&deg;C</code> &ldquo;nóng gấp đôi&rdquo; <code>20&deg;C</code> hoặc <code>IQ 140</code> &ldquo;thông minh gấp đôi&rdquo; <code>IQ 70</code> là sai toán học vì cả hai đều không có điểm 0 tuyệt đối!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: EXACT SLIDE 3 SVG, NOIR MASTER MATRIX TABLE & TOOL RECIPE -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; TÁI HIỆN SLIDE 3 SSMI, THANG PHÂN CẤP NOIR &amp; BẢNG PHÉP TOÁN HỢP LỆ</span>
+    <h2 class="section-heading">Bốn Thang Đo Chính (Nominal &ndash; Ordinal &ndash; Interval &ndash; Ratio) &amp; Quy Luật Phép Toán</h2>
+    <div class="section-subheading">Tái Hiện Chính Xác Slide 3 &ldquo;4-Measurement Scale Definitions&rdquo; Của Dr. Mikel J. Harry &amp; Ma Trận Thống Kê NOIR</div>
+
+    <!-- CUSTOM INLINE SVG: EXACT RECREATION OF MEASUREMENT SCALES SLIDE 3 -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Tái Hiện Chính Xác Slide 3 SSMI: 4-Measurement Scale Definitions (NOIR) &mdash; &ldquo;Fundamentally 3-Types of Scales&rdquo;
+      </div>
+      <svg viewBox="0 0 980 480" width="100%" style="min-width:740px; display:block; margin:0 auto;" role="img" aria-label="Exact recreation of SSMI Measurement Scales Slide 3 4-Measurement Scale Definitions: Row 1 Nominal 0,1 Discrete with Red Jersey 56 A Non-Numeric Quantity; Row 2 Ordinal Rank with Gold Silver Bronze Medals No information on distance between ranks; Row 3 Coral Highlighted Interval IQ 1-2-3-4 equal distance NO zero point Data scale is seldom used in Industry; Row 4 Ratio 0-1-2-3 has a zero point equal distance; bottom summary Fundamentally 3-Types of scales Nominal Ordinal Ratio">
+        <defs>
+          <marker id="arrPink3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#f472b6"/>
+          </marker>
+        </defs>
+
+        <!-- ROW 1: NOMINAL -->
+        <rect x="14" y="14" width="952" height="94" rx="10" fill="#022c22" stroke="#38bdf8" stroke-width="1.6"/>
+        <text x="34" y="50" fill="#7dd3fc" font-size="16" font-weight="900">1. NOMINAL &ndash; 0, 1</text>
+        <text x="34" y="72" fill="#bae6fd" font-size="10.5" font-style="italic" font-weight="700">&hellip;Discrete (Rời rạc / Danh nghĩa)&hellip;</text>
+        <text x="34" y="92" fill="#94a3b8" font-size="8.8">Phép toán: Đếm tần suất (Count), Mode, Chi-square</text>
+
+        <!-- Red Football Jersey #56 (Slide 3 Exact Icon) -->
+        <path d="M 426 26 L 456 26 L 464 34 L 478 26 L 508 26 L 526 48 L 512 60 L 502 52 L 502 96 L 432 96 L 432 52 L 422 60 L 408 48 Z" fill="#dc2626" stroke="#fecaca" stroke-width="2"/>
+        <text x="467" y="73" fill="#ffffff" font-size="24" font-weight="900" text-anchor="middle">56</text>
+
+        <text x="564" y="48" fill="#fef08a" font-size="11.5" font-weight="900">A Non-Numeric Quantity (Nhãn phi số học)</text>
+        <text x="564" y="68" fill="#e0f2fe" font-size="9.5">Số áo #56 chỉ là ký hiệu phân loại &mdash; không lớn gấp đôi #28!</text>
+        <text x="564" y="86" fill="#a7f3d0" font-size="9.2">VD: &ldquo;Cầu thủ #56 mắc 12 lỗi&rdquo;; Mã ca, Mã dây chuyền, Mã lỗi.</text>
+
+        <!-- ROW 2: ORDINAL -->
+        <rect x="14" y="120" width="952" height="94" rx="10" fill="#022c22" stroke="#10b981" stroke-width="1.6"/>
+        <text x="34" y="156" fill="#6ee7b7" font-size="16" font-weight="900">2. ORDINAL &ndash; Rank</text>
+        <text x="34" y="178" fill="#a7f3d0" font-size="10.5" font-style="italic" font-weight="700">Dữ liệu xếp hạng (Thứ bậc)</text>
+        <text x="34" y="198" fill="#94a3b8" font-size="8.8">Phép toán: So sánh &gt;/&lt;, Median, Kruskal-Wallis</text>
+
+        <!-- Gold, Silver, Bronze Medals (Slide 3 Exact Icon) -->
+        <!-- Ribbons -->
+        <rect x="404" y="128" width="16" height="24" fill="#1d4ed8"/>
+        <rect x="460" y="128" width="16" height="24" fill="#1d4ed8"/>
+        <rect x="516" y="128" width="16" height="24" fill="#1d4ed8"/>
+        <!-- Medal Circles -->
+        <circle cx="412" cy="168" r="20" fill="#eab308" stroke="#fef08a" stroke-width="2"/>
+        <text x="412" y="173" fill="#422006" font-size="10" font-weight="900" text-anchor="middle">1st</text>
+        <text x="412" y="203" fill="#fef08a" font-size="9" font-weight="800" text-anchor="middle">Gold</text>
+
+        <circle cx="468" cy="168" r="20" fill="#cbd5e1" stroke="#f8fafc" stroke-width="2"/>
+        <text x="468" y="173" fill="#0f172a" font-size="10" font-weight="900" text-anchor="middle">2nd</text>
+        <text x="468" y="203" fill="#e2e8f0" font-size="9" font-weight="800" text-anchor="middle">Silver</text>
+
+        <circle cx="524" cy="168" r="20" fill="#b45309" stroke="#fde68a" stroke-width="2"/>
+        <text x="524" y="173" fill="#fffbeb" font-size="10" font-weight="900" text-anchor="middle">3rd</text>
+        <text x="524" y="203" fill="#fed7aa" font-size="9" font-weight="800" text-anchor="middle">Bronze</text>
+
+        <text x="564" y="152" fill="#fef08a" font-size="11.5" font-weight="900">No information on distance between ranks!</text>
+        <text x="564" y="172" fill="#ecfdf5" font-size="9.5">Biết rõ thứ tự (1st &gt; 2nd &gt; 3rd) nhưng MÙ khoảng cách giữa các hạng!</text>
+        <text x="564" y="191" fill="#fde68a" font-size="9.2">Marathon Dr. Harry: 1st (4&ndash;5h), 2nd (5&ndash;6h), 3rd (22 NGÀY!)</text>
+
+        <!-- ROW 3: INTERVAL (HIGHLIGHTED CORAL/ROSE BANNER LIKE SLIDE 3!) -->
+        <rect x="14" y="226" width="952" height="106" rx="12" fill="#7f1d1d" fill-opacity="0.72" stroke="#fb7185" stroke-width="2.2"/>
+        <text x="34" y="258" fill="#fecdd3" font-size="16" font-weight="900">3. INTERVAL &ndash; IQ</text>
+        <text x="34" y="279" fill="#fda4af" font-size="10.5" font-style="italic" font-weight="700">(ordinal + equal distance, NO true zero)</text>
+        <text x="34" y="298" fill="#ffe4e6" font-size="8.8">Phép toán: +, &minus;, Mean, SD (CẤM nhân/chia tỷ lệ!)</text>
+
+        <!-- 1-2-3-4 Equal Distance Scale (NO ZERO!) -->
+        <line x1="376" y1="282" x2="544" y2="282" stroke="#ffffff" stroke-width="2.6"/>
+        <line x1="376" y1="254" x2="376" y2="282" stroke="#ffffff" stroke-width="2.4"/>
+        <line x1="432" y1="254" x2="432" y2="282" stroke="#ffffff" stroke-width="2.4"/>
+        <line x1="488" y1="254" x2="488" y2="282" stroke="#ffffff" stroke-width="2.4"/>
+        <line x1="544" y1="254" x2="544" y2="282" stroke="#ffffff" stroke-width="2.4"/>
+        <text x="376" y="246" fill="#fef08a" font-size="10.5" font-weight="900" text-anchor="middle">1</text>
+        <text x="432" y="246" fill="#fef08a" font-size="10.5" font-weight="900" text-anchor="middle">2</text>
+        <text x="488" y="246" fill="#fef08a" font-size="10.5" font-weight="900" text-anchor="middle">3</text>
+        <text x="544" y="246" fill="#fef08a" font-size="10.5" font-weight="900" text-anchor="middle">4</text>
+        <line x1="382" y1="268" x2="426" y2="268" stroke="#f472b6" stroke-width="2" marker-start="url(#arrPink3)" marker-end="url(#arrPink3)"/>
+        <line x1="438" y1="268" x2="482" y2="268" stroke="#f472b6" stroke-width="2" marker-start="url(#arrPink3)" marker-end="url(#arrPink3)"/>
+        <line x1="494" y1="268" x2="538" y2="268" stroke="#f472b6" stroke-width="2" marker-start="url(#arrPink3)" marker-end="url(#arrPink3)"/>
+
+        <text x="564" y="256" fill="#fef08a" font-size="11.2" font-weight="900">Distance between ranks is equal, NO zero point!</text>
+        <text x="564" y="276" fill="#ffffff" font-size="9.5">Có số thập phân (3,5; IQ 105,6) nhưng KHÔNG có IQ = 0 (hay 0&deg;C thật)!</text>
+        <rect x="260" y="302" width="460" height="22" rx="4" fill="#be123c" stroke="#fda4af" stroke-width="1"/>
+        <text x="490" y="317" fill="#ffffff" font-size="9.8" font-weight="900" text-anchor="middle">SLIDE 3 CALLOUT: &ldquo;Data scale is seldom used in Industry&hellip;&rdquo;</text>
+
+        <!-- ROW 4: RATIO -->
+        <rect x="14" y="344" width="952" height="90" rx="10" fill="#065f46" stroke="#fef08a" stroke-width="2"/>
+        <text x="34" y="378" fill="#fef08a" font-size="16" font-weight="900">4. RATIO (Tỷ lệ)</text>
+        <text x="34" y="400" fill="#6ee7b7" font-size="10.5" font-style="italic" font-weight="800">(Has a TRUE ZERO point!)</text>
+        <text x="34" y="420" fill="#d1fae5" font-size="8.8">Phép toán: TẤT CẢ (+, &minus;, &times;, &divide;, CV, Cp/Cpk, DOE)</text>
+
+        <!-- 0-1-2-3 Equal Distance Scale WITH TRUE ZERO -->
+        <line x1="376" y1="406" x2="544" y2="406" stroke="#fef08a" stroke-width="2.6"/>
+        <line x1="376" y1="378" x2="376" y2="406" stroke="#fef08a" stroke-width="3.2"/>
+        <line x1="432" y1="378" x2="432" y2="406" stroke="#ffffff" stroke-width="2.4"/>
+        <line x1="488" y1="378" x2="488" y2="406" stroke="#ffffff" stroke-width="2.4"/>
+        <line x1="544" y1="378" x2="544" y2="406" stroke="#ffffff" stroke-width="2.4"/>
+        <circle cx="376" cy="368" r="11" fill="#fef08a"/>
+        <text x="376" y="372" fill="#022c22" font-size="11" font-weight="900" text-anchor="middle">0</text>
+        <text x="432" y="370" fill="#ffffff" font-size="10.5" font-weight="900" text-anchor="middle">1</text>
+        <text x="488" y="370" fill="#ffffff" font-size="10.5" font-weight="900" text-anchor="middle">2</text>
+        <text x="544" y="370" fill="#ffffff" font-size="10.5" font-weight="900" text-anchor="middle">3</text>
+        <line x1="382" y1="392" x2="426" y2="392" stroke="#f472b6" stroke-width="2" marker-start="url(#arrPink3)" marker-end="url(#arrPink3)"/>
+        <line x1="438" y1="392" x2="482" y2="392" stroke="#f472b6" stroke-width="2" marker-start="url(#arrPink3)" marker-end="url(#arrPink3)"/>
+        <line x1="494" y1="392" x2="538" y2="392" stroke="#f472b6" stroke-width="2" marker-start="url(#arrPink3)" marker-end="url(#arrPink3)"/>
+
+        <text x="564" y="374" fill="#fef08a" font-size="11.5" font-weight="900">Distance is equal + ABSOLUTE ZERO POINT!</text>
+        <text x="564" y="395" fill="#ffffff" font-size="9.5">Khác biệt DUY NHẤT với Interval là có điểm 0 thật (0 inch = không dài)!</text>
+        <text x="564" y="415" fill="#a7f3d0" font-size="9.2">VD: Inches (1,25; 1,28634&Prime;), Pounds, Thời gian (s), Tiền (USD), Kelvin (K).</text>
+
+        <!-- BOTTOM SUMMARY BAR -->
+        <rect x="14" y="444" width="952" height="28" rx="6" fill="#082f49" stroke="#38bdf8" stroke-width="1.3"/>
+        <text x="490" y="462" fill="#fef08a" font-size="10" font-weight="900" text-anchor="middle">KẾT LUẬN THỰC TIỄN SLIDE 3: &ldquo;Fundamentally 3-Types of scales in Industry&rdquo; &rArr; NOMINAL &bull; ORDINAL &bull; RATIO!</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng Ma Trận Master NOIR: Thuộc Tính, Phép Toán Hợp Lệ &amp; Công Cụ Thống Kê</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Thang Đo NOIR<span class="th-vi">Measurement Scale</span></th>
+            <th>4 Đặc Tính Tích Lũy<span class="th-vi">Cumulative Properties</span></th>
+            <th>Phép Toán Hợp Lệ<span class="th-vi">Permissible Math</span></th>
+            <th>Thước Đo Tâm &amp; Phân Tán<span class="th-vi">Central Tendency &amp; Spread</span></th>
+            <th>Ví Dụ Slide 3 &amp; Công Nghiệp<span class="th-vi">SSMI / Industry Examples</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>N &mdash; Nominal</strong><br><em>Danh nghĩa</em></td>
+            <td>Chỉ có <strong>Phân loại (Nhãn)</strong></td>
+            <td><code>=</code>, <code>&ne;</code>, Đếm tần suất</td>
+            <td><strong>Mode</strong>, Tỷ lệ %, Bảng tần suất</td>
+            <td>Số áo #56, 0/1, Mã ca, Mã nhà cung cấp, Loại lỗi ngoại quan.</td>
+          </tr>
+          <tr>
+            <td><strong>O &mdash; Ordinal</strong><br><em>Thứ bậc</em></td>
+            <td>Nhãn + <strong>Thứ tự (&gt;, &lt;)</strong> (không đều khoảng cách)</td>
+            <td><code>=</code>, <code>&ne;</code>, <code>&gt;</code>, <code>&lt;</code></td>
+            <td><strong>Median</strong>, Mode, Phân vị (IQR)</td>
+            <td>Huy chương Vàng/Bạc/Đồng, Hạng Marathon, Likert 1&ndash;5, Mức độ ưu tiên.</td>
+          </tr>
+          <tr>
+            <td><strong>I &mdash; Interval</strong><br><em>Khoảng</em></td>
+            <td>Nhãn + Thứ tự + <strong>Khoảng cách đều</strong> (NO true zero)</td>
+            <td><code>+</code>, <code>&minus;</code> (Cấm tỷ lệ &times;/&divide;!)</td>
+            <td><strong>Mean (&mu;)</strong>, SD (&sigma;), Median</td>
+            <td>Điểm <strong>IQ</strong> (105,6), Nhiệt độ &deg;C / &deg;F, Năm lịch (hiếm gặp trong công nghiệp).</td>
+          </tr>
+          <tr>
+            <td><strong>R &mdash; Ratio</strong><br><em>Tỷ lệ</em></td>
+            <td>Đủ 3 tính chất trên + <strong>Điểm 0 tuyệt đối (True Zero)</strong></td>
+            <td><strong>Tất cả:</strong> <code>+</code>, <code>&minus;</code>, <code>&times;</code>, <code>&divide;</code>, tỷ lệ %</td>
+            <td><strong>Mean</strong>, Geometric Mean, SD, <strong>CV (&sigma;/&mu;)</strong></td>
+            <td><strong>Inches</strong> (1,28634&Prime;), <strong>Pounds</strong>, Thời gian chu kỳ (s), Chi phí USD, Độ Kelvin (K).</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Black Belt Tool Recipe: Kiểm Toán Thang NOIR &amp; Chặn Phép Tính Sai Trên Excel / Minitab</div>
+      <p><strong>1. Kỷ luật hàm Excel đúng theo cấp NOIR:</strong> Với cột <strong>Nominal</strong> (Mã ca 1/2/3, Mã lỗi 1..6), TUYỆT ĐỐI không dùng <code>=AVERAGE()</code>; chỉ dùng <code>=COUNTIF()</code>, <code>=MODE.SNGL()</code> hoặc PivotTable đếm tần suất. Với <strong>Ordinal</strong>, dùng <code>=MEDIAN()</code> và <code>=PERCENTILE.INC()</code>. Chỉ với <strong>Ratio</strong> mới được chia tỷ lệ <code>B2/A2</code> hay tính Hệ số biến thiên <code>=STDEV.S(range)/AVERAGE(range)</code>!</p>
+      <p><strong>2. Đường dẫn phân tích đúng thang trên Minitab:</strong> <strong>Nominal</strong> &rarr; <code>Stat &gt; Tables &gt; Tally Individual Variables</code> &amp; <code>Pareto Chart</code>; <strong>Ordinal</strong> &rarr; <code>Stat &gt; Nonparametrics &gt; Kruskal-Wallis / Mann-Whitney</code>; <strong>Interval / Ratio</strong> &rarr; <code>Stat &gt; Basic Statistics &gt; Display Descriptive Statistics</code>, <code>ANOVA</code> và <code>Capability Analysis</code>!</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY GEMBA &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Bẫy &ldquo;Áo Số 56&rdquo; &amp; &ldquo;Hạng Ba Marathon 22 Ngày&rdquo; Trong Kiểm Toán Nhà Cung Cấp</h2>
+    <div class="section-subheading">Cứu vãn ngân sách phát triển nhà cung cấp 310.000 USD khỏi báo cáo sai cấp thang đo NOIR</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Tập đoàn lắp ráp điện tử &mdash; &ldquo;Mã lỗi trung bình = 2,84&rdquo; và xếp hạng nhà cung cấp gây lầm đường</h4>
+      <p><strong>Hai thảm họa vi phạm NOIR trong cùng một báo cáo QBR:</strong> Một chuyên viên dữ liệu mới mã hóa 5 chế độ lỗi bảo hành thành con số <code>1, 2, 3, 4, 5</code> (thang <strong>Nominal</strong> giống số áo 56!) và xếp hạng 3 nhà cung cấp bo mạch là <code>Hạng 1, Hạng 2, Hạng 3</code> (thang <strong>Ordinal</strong> giống huy chương marathon!). Trong báo cáo quý trình Ban Giám đốc, bảng PowerBI báo: <em>&ldquo;Mã lỗi trung bình đã giảm từ 3,4 xuống 2,84&rdquo;</em> và đề xuất chia đều ngân sách hỗ trợ kỹ thuật <strong>310.000 USD</strong> cho cả Nhà cung cấp Hạng 2 và Hạng 3 vì &ldquo;khoảng cách giữa hạng 1&rarr;2 cũng bằng hạng 2&rarr;3&rdquo;!</p>
+      <p><strong>Chỉnh đốn chuẩn NOIR &amp; Đòn bẩy P&amp;L:</strong> Master Black Belt lập tức dừng phê duyệt ngân sách và bóc trần hai lỗi NOIR: (1) <strong>&ldquo;Mã lỗi trung bình 2,84&rdquo; hoàn toàn vô nghĩa</strong> vì số 1..5 chỉ là nhãn Nominal &mdash; khi đếm đúng bằng biểu đồ Pareto tần suất, riêng <em>Mã lỗi #5 (Cháy tụ nguồn)</em> chiếm tới <strong>74%</strong> tổng chi phí bảo hành! (2) Khi lột lớp vỏ Ordinal của 3 nhà cung cấp để nhìn dữ liệu <strong>Ratio (PPM lỗi thực tế)</strong>, Hạng 1 đạt <code>50 PPM</code>, Hạng 2 đạt <code>65 PPM</code>, còn Hạng 3 vọt lên tận <strong><code>18.400 PPM</code></strong> &mdash; đúng y hệt câu chuyện marathon <em>4 giờ / 5 giờ / 22 ngày</em> của Dr. Harry! Toàn bộ 310.000 USD được dồn đúng chỗ vào khóa Mã lỗi #5 và giải cứu Nhà cung cấp #3, cắt 68% chi phí bảo hành ngay trong 2 quý sau đó!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Mù Cấp Độ NOIR &mdash; Phép Toán Vô Nghĩa</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Chạy hàm AVERAGE hoặc hồi quy tuyến tính trực tiếp lên các cột mã số Nominal (mã máy, mã ca, mã vùng, mã lỗi).</li>
+          <li>Giả định khoảng cách giữa các thứ hạng Ordinal (Hạng 1&ndash;2&ndash;3) là bằng nhau, bỏ lọt kẻ gây lỗi cực đoan kiểu 22 ngày marathon.</li>
+          <li>Nhân chia tỷ lệ phần trăm (&ldquo;gấp đôi&rdquo;) trên các biến thang Interval không có điểm 0 tuyệt đối như &deg;C hay điểm IQ.</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Kiểm Toán Phép Toán Chuẩn NOIR SSMI</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Gắn thẻ rõ từng cột dữ liệu thuộc nhóm Nominal, Ordinal, Interval hay Ratio trước khi mở bất kỳ công cụ thống kê nào.</li>
+          <li>Tập trung khai thác 3 thang đo thực chiến trong công nghiệp (Nominal, Ordinal, Ratio) và luôn ưu tiên nâng cấp lên Ratio khi đo được.</li>
+          <li>Chỉ dùng đúng phép toán và kiểm định tương thích với cấp bậc thang đo để mọi quyết định phân bổ vốn CFO đều bất khả bác bỏ!</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định 4 định nghĩa NOIR Slide 3, điểm 0 tuyệt đối, bẫy nhân chia &deg;C vs. Kelvin và phản biện báo cáo sai thang đo</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Điểm Khác Biệt Duy Nhất Giữa Interval &amp; Ratio + Kết Luận 3 Thang Đo Công Nghiệp</span>
+      <div class="quiz-question">Câu 1: Theo Slide 3 và lời giảng của Dr. Mikel J. Harry, đâu là <strong>điểm khác biệt DUY NHẤT</strong> phân tách thang đo <strong>Khoảng (Interval)</strong> với thang đo <strong>Tỷ lệ (Ratio)</strong>, và hệ quả thực tiễn trong môi trường công nghiệp &ndash; thương mại là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0203-1', 'Trap: BOTH Interval and Ratio scales have equal distances between ranks and allow meaningful decimals (like IQ 105.6 and 1.25 inches)! Equal spacing is NOT what separates them.', 'Bẫy nhầm tính chất chung thành điểm khác biệt: Cả Interval (IQ 105,6) lẫn Ratio (1,25 inch) đều có khoảng cách bằng nhau và chia nhỏ thập phân được; điểm khác biệt duy nhất là điểm 0 tuyệt đối!')">A. Chỉ thang Ratio mới có khoảng cách giữa các bậc bằng nhau và cho phép số thập phân, nên trong công nghiệp ta thường xuyên dùng song song cả 4 thang</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0203-1', 'Trap: Reversing which scale is seldom used! Slide 3 highlights INTERVAL (e.g., IQ) in a red callout as seldom used in industry, NOT Ratio (inches, pounds, dollars, seconds)!', 'Bẫy đảo ngược thang hiếm gặp: Chính thang Interval (Khoảng, như IQ) mới bị Slide 3 đánh dấu đỏ là hiếm dùng trong công nghiệp, còn Ratio là thang đo cốt lõi nhất của sản xuất!')">B. Thang Interval có điểm 0 tuyệt đối còn thang Ratio thì không, dẫn đến trong thực tiễn công nghiệp thang Ratio rất hiếm gặp và ít được sử dụng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0203-1', 'Trap: Interval scales are NOT discrete labels! Nominal is discrete non-numeric labels (jersey #56); Interval has equal spacing like IQ, differing from Ratio strictly by lacking true zero.', 'Bẫy nhầm thang Interval với Nominal: Nominal mới là nhãn rời rạc phi số học, còn Interval đã có thứ tự và khoảng cách đều nhau, chỉ thiếu duy nhất điểm 0 tuyệt đối so với Ratio!')">C. Thang Interval là nhãn rời rạc phi số học còn thang Ratio là thứ hạng có khoảng cách bất kỳ, nên công nghiệp chỉ dùng hai thang Ordinal và Interval</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0203-1', 'Correct! Dr. Harry states verbatim: the ONLY difference between Interval and Ratio is that Ratio has a true zero point; because Interval (like IQ) is seldom used in industry, we fundamentally work with 3 scales: Nominal, Ordinal, and Ratio!', 'Chính xác! Đúng lời Dr. Harry: điểm khác biệt DUY NHẤT là thang Ratio có điểm 0 tuyệt đối (True Zero); do thang Interval (như IQ) hiếm dùng trong công nghiệp nên thực tế ta làm việc chủ yếu với 3 thang: Nominal, Ordinal và Ratio!')">D. Điểm khác biệt duy nhất là thang Ratio có điểm 0 tuyệt đối; vì thang Interval hiếm gặp trong công nghiệp nên thực tế ta chủ yếu dùng 3 thang: Nominal, Ordinal, Ratio</button>
+      </div>
+      <div id="fb-qt0203-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Minh Họa Kinh Điển Slide 3: Áo Số 56 (Nominal) &amp; Cuộc Đua Marathon (Ordinal)</span>
+      <div class="quiz-question">Câu 2: Trên Slide 3 giáo trình SSMI, hình ảnh <strong>chiếc áo cầu thủ số 56</strong> và ví dụ <strong>về hạng 3 trong cuộc đua marathon (hạng 1 mất 4&ndash;5 giờ, hạng 2 mất 5&ndash;6 giờ, hạng 3 mất 22 ngày)</strong> minh họa chính xác nhất hai đặc trưng nào của thang Nominal và thang Ordinal?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0203-2', 'Trap: Reversing Nominal and Ordinal properties! Jersey #56 has NO rank order (it is purely a label), whereas marathon 1st/2nd/3rd DOES have rank order but NO distance information.', 'Bẫy tráo đổi đặc trưng Nominal và Ordinal: Áo số 56 chỉ là nhãn phân loại không có thứ hạng; ngược lại hạng 1-2-3 marathon có thứ hạng rõ ràng nhưng không cho biết khoảng cách thời gian!')">A. Áo số 56 cho biết cầu thủ đứng thứ hạng 56 trên bảng xếp hạng sức mạnh, còn huy chương marathon cho biết khoảng cách thời gian bằng nhau giữa các hạng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0203-2', 'Correct! Jersey #56 is a Nominal symbolic label (not a true numeric quantity), and the 4-5h / 5-6h / 22-day marathon vividly proves Ordinal rank data carries ZERO information about distance between ranks!', 'Chính xác! Áo số 56 minh họa thang Nominal chỉ là nhãn ký hiệu phi số học, còn ví dụ marathon (4-5h, 5-6h và 22 ngày) chứng minh sống động rằng thang Ordinal hoàn toàn không cho biết khoảng cách giữa các thứ hạng!')">B. Áo số 56 là nhãn biểu tượng phi số học (Nominal) chỉ để phân loại, còn ví dụ marathon chứng minh thang xếp hạng (Ordinal) không chứa thông tin khoảng cách</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0203-2', 'Trap: Neither jersey #56 nor Gold/Silver/Bronze medals have a true zero point! Both belong to discrete/categorical levels (Nominal and Ordinal), NOT Ratio.', 'Bẫy nhầm sang thang Ratio: Cả số áo 56 lẫn thứ hạng huy chương Vàng/Bạc/Đồng đều không phải thang Ratio; chỉ khi đo trực tiếp thời gian chạy bằng giờ/ngày mới là thang Ratio!')">C. Cả áo số 56 lẫn thứ hạng huy chương marathon đều thuộc thang Ratio vì đều có thể đếm được số lỗi cầu thủ và quy đổi ra số giờ chạy thực tế</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0203-2', 'Trap: Jersey #56 is NOT Interval (no equal distance between #56 and #55 in performance!), and marathon ranks are Ordinal, NOT Nominal.', 'Bẫy gán nhầm thang Interval cho số áo 56: Số áo 56 hoàn toàn không biểu thị khoảng cách năng lực (là Nominal), còn thứ hạng marathon 1-2-3 thuộc thang Ordinal chứ không phải Nominal!')">D. Áo số 56 đại diện cho thang Interval có khoảng cách đều từng đơn vị, còn thứ hạng 1&ndash;2&ndash;3 marathon đại diện cho thang Nominal không có thứ tự</button>
+      </div>
+      <div id="fb-qt0203-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Bài Toán Phép Chia Tỷ Lệ: Nhiệt Độ &deg;C (Interval) vs. Độ Kelvin (Ratio)</span>
+      <div class="quiz-question">Câu 3: Một kỹ sư vận hành lò sấy tăng nhiệt độ từ <strong><code>20&deg;C</code> lên <code>40&deg;C</code></strong> (tương ứng trên thang nhiệt động tuyệt đối Kelvin <code>K = &deg;C + 273,15</code> là từ <strong><code>293,15 K</code> lên <code>313,15 K</code></strong>) rồi báo cáo với CFO rằng: <em>&ldquo;Nhiệt lượng tuyệt đối của lò đã tăng gấp đôi (tăng 100%)!&rdquo;</em> Dựa trên quy luật điểm 0 tuyệt đối giữa thang Interval (&deg;C) và thang Ratio (K), nhận định định lượng nào sau đây chính xác tuyệt đối?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0203-3', 'Correct! Celsius is an Interval scale (0 C is arbitrary freezing water, NOT absence of heat!), so 40 C / 20 C = 2 is an invalid ratio! On the true Ratio Kelvin scale: 313.15 / 293.15 = 1.0682, meaning absolute thermal energy rose by ONLY ~6.8%!', 'Chính xác! Độ C là thang Interval (0 độ C là mốc quy ước, không phải không có nhiệt) nên cấm chia tỷ lệ 40/20 = 2! Quy về thang Ratio Kelvin: 313,15 / 293,15 = 1,0682, tức năng lượng nhiệt tuyệt đối chỉ tăng khoảng 6,8%!')">A. Báo cáo sai bản chất thang đo: độ C là thang Interval không có 0 tuyệt đối; tính đúng trên thang Ratio Kelvin (313,15 / 293,15) nhiệt năng chỉ tăng ~6,8%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0203-3', 'Trap: Validating 40 C / 20 C = 200% commits the classic Interval-Ratio fallacy! You can NEVER compute multiplicative ratios on a scale with an arbitrary zero point.', 'Bẫy chấp nhận phép chia tỷ lệ trên thang Interval: Vì 0 độ C không phải là điểm triệt tiêu hoàn toàn nhiệt năng nên tuyên bố 40 độ C nóng gấp đôi 20 độ C là sai toán học hoàn toàn!')">B. Báo cáo của kỹ sư hoàn toàn chính xác vì 40&deg;C chia 20&deg;C bằng đúng 2 lần, chứng tỏ độ C là thang Ratio chuẩn dùng để tính tỷ lệ năng lượng lò</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0203-3', 'Trap: Subtracting 40 - 20 = 20 C IS valid on Interval scales (equal differences!), so saying you cannot even compute +20 C difference overstates the Interval restriction!', 'Bẫy cấm nhầm cả phép cộng trừ trên thang Interval: Thang độ C cho phép tính hiệu khoảng cách chính xác (+20 độ C), chỉ cấm phép chia tỷ lệ (40/20 = gấp đôi) vì thiếu điểm 0 tuyệt đối!')">C. Độ C là thang Ordinal không có khoảng cách đều nên thậm chí không được phép kết luận lò đã tăng thêm đúng 20&deg;C khi chạy thực nghiệm nhiệt</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0203-3', 'Trap: Dividing 20 K increase by 313.15 K instead of initial 293.15 K gives 6.39% (wrong base), AND claiming Kelvin lacks a true zero reverses Kelvin and Celsius!', 'Bẫy nhầm ngược Kelvin không có điểm 0 tuyệt đối: Chính độ Kelvin (0 K = không độ tuyệt đối) mới là thang Ratio có điểm 0 thật, và mức tăng chuẩn so với nền là 20 / 293,15 = 6,82%!')">D. Độ Kelvin cũng là thang Interval không có điểm 0 tuyệt đối như độ C nên không thể tính được tỷ lệ phần trăm tăng nhiệt độ từ 293,15 K lên 313,15 K</button>
+      </div>
+      <div id="fb-qt0203-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Bài Toán &ldquo;Marathon 22 Ngày&rdquo; Trong Chi Phí Phế Phẩm 3 Nhà Máy</span>
+      <div class="quiz-question">Câu 4: Báo cáo tổng hợp chỉ xếp hạng 3 nhà máy theo thang <strong>Ordinal</strong>: Hạng 1 (Nhà máy A), Hạng 2 (Nhà máy B), Hạng 3 (Nhà máy C). Khi kiểm toán sổ cái tài chính (thang <strong>Ratio</strong>), MBB thấy chi phí phế phẩm tháng thực tế lần lượt là: <strong>Nhà máy A = <code>12.000 USD</code></strong>, <strong>Nhà máy B = <code>15.000 USD</code></strong>, và <strong>Nhà máy C = <code>240.000 USD</code></strong>. Khoảng cách chi phí thực tế giữa Hạng 2&ndash;Hạng 3 lớn gấp bao nhiêu lần khoảng cách giữa Hạng 1&ndash;Hạng 2?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0203-4', 'Trap: Taking 240,000 / 15,000 = 16x compares the RAW totals of C vs B instead of comparing the GAPS (225,000 USD between #2 and #3 vs 3,000 USD between #1 and #2 = 75x)!', 'Bẫy chia thẳng 240.000 / 15.000 = 16 lần thay vì so sánh KHOẢNG CÁCH giữa hai cặp thứ hạng: Khoảng cách #2-#3 là 225.000 USD, còn #1-#2 chỉ có 3.000 USD (gấp tới 75 lần)!')">A. Khoảng cách chi phí thực tế giữa Hạng 2 và Hạng 3 lớn gấp đúng 16 lần khoảng cách giữa Hạng 1 và Hạng 2 do lấy 240.000 USD chia cho 15.000 USD</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0203-4', 'Trap: Taking 240,000 / 12,000 = 20x compares Plant C directly to Plant A instead of comparing the rank-step gap (225,000 / 3,000 = 75x)!', 'Bẫy lấy 240.000 / 12.000 = 20 lần (so nhà máy C với A) thay vì so khoảng cách giữa hai bậc liền kề: Chênh lệch #2-#3 (225.000 USD) lớn gấp 75 lần chênh lệch #1-#2 (3.000 USD)!')">B. Khoảng cách chi phí thực tế giữa Hạng 2 và Hạng 3 lớn gấp đúng 20 lần khoảng cách giữa Hạng 1 và Hạng 2 do lấy 240.000 USD chia cho 12.000 USD</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0203-4', 'Correct! Gap #1 to #2 = 15,000 - 12,000 = 3,000 USD. Gap #2 to #3 = 240,000 - 15,000 = 225,000 USD. Ratio of gaps = 225,000 / 3,000 = 75x! Exactly Dr. Harry marathon warning!', 'Chính xác! Khoảng cách Hạng 1-2 chỉ là 3.000 USD (15.000 - 12.000), còn khoảng cách Hạng 2-3 là 225.000 USD (240.000 - 15.000) &rArr; gấp đúng 75 lần! Đúng cảnh báo marathon của Dr. Harry!')">C. Khoảng cách chi phí giữa Hạng 2 và Hạng 3 (225.000 USD) lớn gấp đúng 75 lần khoảng cách giữa Hạng 1 và Hạng 2 (3.000 USD), bóc trần sự mù khoảng cách của Ordinal</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0203-4', 'Trap: Assuming equal 1-step spacing (1x) treats Ordinal ranks as Interval data and completely hides the 225,000 USD bleeding crisis at Plant C!', 'Bẫy coi bậc xếp hạng có khoảng cách bằng nhau (1 lần): Giả định bước nhảy 1-2 bằng bước nhảy 2-3 sẽ che khuất hoàn toàn cơn chảy máu 240.000 USD/tháng tại Nhà máy C!')">D. Khoảng cách giữa Hạng 2 và Hạng 3 bằng đúng 1 lần khoảng cách giữa Hạng 1 và Hạng 2 vì mỗi bước chênh nhau đều tương ứng đúng một bậc xếp hạng</button>
+      </div>
+      <div id="fb-qt0203-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Kiểm Toán Bảng ERP 4 Cột Theo Chuẩn NOIR &amp; Tính Hợp Lệ Của Hệ Số Biến Thiên CV</span>
+      <div class="quiz-question">Câu 5: Một bảng trích xuất từ hệ thống ERP nhà máy chứa đúng 4 cột dữ liệu: <strong>(1) <code>Machine_ID</code>: 101, 102, 103</strong>; <strong>(2) <code>Order_Priority</code>: Cao / Trung bình / Thấp</strong>; <strong>(3) <code>Room_Temp_C</code>: 22,5&deg;C</strong>; và <strong>(4) <code>Cycle_Time_sec</code>: 14,8 giây</strong>. Thứ tự phân loại NOIR chính xác của 4 cột là gì và cột nào <em>duy nhất</em> hợp lệ để tính Hệ số biến thiên <code>CV = &sigma; / &mu;</code>?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0203-5', 'Trap: Machine_ID (101, 102, 103) is Nominal (just like jersey #56!), NOT Ordinal, and Room_Temp_C (Interval) CANNOT legally compute CV = sigma / mean because Celsius has no true zero!', 'Bẫy xếp nhầm Machine_ID thành Ordinal và tính CV cho độ C: Mã máy 101/102/103 là Nominal (giống áo số 56), còn độ C thiếu điểm 0 tuyệt đối nên phép chia sigma/mean là vô nghĩa!')">A. Thứ tự là Ordinal &ndash; Nominal &ndash; Ratio &ndash; Ratio; cả hai cột Room_Temp_C và Cycle_Time_sec đều hợp lệ để tính hệ số biến thiên CV = &sigma; / &mu;</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0203-5', 'Correct! Exact NOIR mapping: (1) Machine_ID = Nominal (label), (2) Order_Priority = Ordinal (ranked), (3) Room_Temp_C = Interval (equal spacing, arbitrary zero), (4) Cycle_Time_sec = Ratio (true zero). Because CV = s/mean is a ratio, ONLY Ratio Cycle_Time_sec is valid!', 'Chính xác! Thứ tự chuẩn NOIR là Nominal (Machine_ID) - Ordinal (Order_Priority) - Interval (Room_Temp_C) - Ratio (Cycle_Time_sec). Do CV = sigma/mean là phép chia tỷ lệ nên DUY NHẤT cột Ratio Cycle_Time_sec hợp lệ!')">B. Thứ tự là Nominal &ndash; Ordinal &ndash; Interval &ndash; Ratio; và chỉ có duy nhất cột Cycle_Time_sec (thang Ratio có điểm 0 tuyệt đối) hợp lệ để tính CV = &sigma; / &mu;</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0203-5', 'Trap: Order_Priority (High / Medium / Low) has clear rank order, so it is Ordinal, NOT Nominal! And CV requires a true zero (Ratio only), so Interval Room_Temp_C is excluded.', 'Bẫy nhầm Order_Priority (Cao/Trung bình/Thấp) thành Nominal: Biến mức độ ưu tiên có trật tự cao thấp rõ ràng nên thuộc thang Ordinal; đồng thời không tính CV cho thang Interval độ C!')">C. Thứ tự là Nominal &ndash; Nominal &ndash; Interval &ndash; Ratio; cả hai cột Room_Temp_C và Cycle_Time_sec đều cho phép chia độ lệch chuẩn cho trung bình cộng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0203-5', 'Trap: Treating Machine_ID (101, 102, 103) as Ratio just because it contains integers is the exact jersey #56 trap! Machine #102 is NOT 102/101 times bigger than Machine #101.', 'Bẫy số áo 56 kinh điển: Đừng thấy Machine_ID là số nguyên 101, 102, 103 mà xếp vào Ratio; đó chỉ là ký hiệu định danh Nominal nên không bao giờ được tính trung bình hay CV!')">D. Thứ tự là Ratio &ndash; Ordinal &ndash; Interval &ndash; Ratio; hai cột Machine_ID và Cycle_Time_sec cùng là biến định lượng nên đều hợp lệ tính hệ số biến thiên CV</button>
+      </div>
+      <div id="fb-qt0203-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Can Thiệp Tại Cuộc Họp QBR: Tính Trung Bình Cộng Trên Mã Ca &amp; Mã Lỗi Nominal</span>
+      <div class="quiz-question">Câu 6: Trong buổi họp đánh giá chất lượng tháng, Quản đốc phân xưởng trình chiếu biểu đồ PowerBI hiển thị chỉ số <strong>&ldquo;Mã Lỗi Trung Bình = 2,65&rdquo;</strong> (tính bằng <code>=AVERAGE()</code> trên cột Mã Lỗi từ 1 đến 6, trong đó <code>1 = Xước</code>, <code>2 = Móp</code>, <code>3 = Nứt</code>&hellip;) và tuyên bố chất lượng đã tốt lên so với mức <code>3,40</code> tháng trước! Là Master Black Belt dự họp, bạn can thiệp ra sao?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0203-6', 'Correct! Defect codes 1..6 are Nominal labels (just like football jersey #56)! Averaging them yields mathematical gibberish (2.65 is neither dent nor crack!). MBB stops the conclusion politely, switches the visual to a Nominal Frequency/Pareto Chart weighted by cost, and exposes the true top defect!', 'Chính xác! Mã lỗi 1..6 là nhãn Nominal phi số học (giống số áo 56!), lấy trung bình ra 2,65 là con số vô nghĩa! MBB lập tức chỉnh đốn nhẹ nhàng, yêu cầu đổi sang biểu đồ tần suất/Pareto đếm số lượng và chi phí theo từng loại lỗi để thấy sự thật!')">A. Chỉ rõ mã lỗi 1&ndash;6 là thang Nominal (như áo số 56) nên trung bình 2,65 hoàn toàn vô nghĩa; yêu cầu thay ngay bằng biểu đồ Pareto tần suất và chi phí từng loại lỗi</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0203-6', 'Trap: Switching from Mean to Median on Nominal codes 1..6 STILL fails because Nominal categories have no inherent order! What is the median between Scratch and Crack?', 'Bẫy đổi sang Trung vị (Median) cho dữ liệu Nominal: Median chỉ dùng từ bậc Ordinal trở lên! Với mã lỗi 1..6 không có thứ tự lớn bé, ngay cả Trung vị cũng vô nghĩa; bắt buộc phải dùng Mode / Pareto!')">B. Góp ý Quản đốc giữ nguyên cột mã lỗi 1&ndash;6 nhưng đổi từ hàm Trung bình (Mean) sang hàm Trung vị (Median) để chỉ số phản ánh chính xác hơn xu hướng giảm lỗi</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0203-6', 'Trap: Approving a mathematically nonsensical KPI because it dropped from 3.40 to 2.65 lets a plant celebrate while severe defects like #1 (Scratch) might have tripled!', 'Bẫy duyệt báo cáo vô nghĩa: Mã lỗi trung bình giảm từ 3,40 xuống 2,65 có thể xảy ra đơn giản vì lỗi #1 (Xước) bùng nổ tăng gấp 5 lần, hoàn toàn không có nghĩa chất lượng tốt lên!')">C. Ghi nhận sự tiến bộ rõ rệt từ 3,40 xuống 2,65 trong biên bản họp vì mức giảm hơn 20% trên thang mã lỗi là tín hiệu tích cực cho báo cáo Ban Giám đốc</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0203-6', 'Trap: Re-coding Nominal labels 1..6 as 10..60 or letters does not fix the underlying mistake if the supervisor still tries to average them; the cure is changing the statistical summary to Count/Pareto!', 'Bẫy đổi mã số 1-6 thành 10-60 mà không sửa tư duy phép toán: Đổi con số chỉ làm phép tính AVERAGE sai lệch theo bội số 10 lần; giải pháp gốc rễ là bỏ trung bình và dùng đếm tần suất Pareto!')">D. Đề nghị phòng IT đổi mã lỗi từ 1&ndash;6 sang 10&ndash;60 để biểu đồ trung bình có khoảng cách rộng hơn và dễ theo dõi xu hướng hàng tháng trên PowerBI</button>
+      </div>
+      <div id="fb-qt0203-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Thiết Kế Chính Sách Thưởng Kinh Doanh: Xóa Bẫy Xếp Hạng Ordinal</span>
+      <div class="quiz-question">Câu 7: Giám đốc Kinh doanh đề xuất cơ chế thưởng quý cho 3 khu vực bán hàng hoàn toàn dựa trên <strong>thứ hạng Ordinal</strong>: Hạng 1 thưởng <code>30.000 USD</code>, Hạng 2 thưởng <code>20.000 USD</code>, Hạng 3 thưởng <code>10.000 USD</code>. Dữ liệu doanh thu Ratio thực tế cho thấy Khu vực 1 đạt <code>10,2 triệu USD</code>, Khu vực 2 đạt <code>10,1 triệu USD</code>, còn Khu vực 3 chỉ đạt <code>2,4 triệu USD</code> (hụt 70% mục tiêu!). MBB tư vấn điều chỉnh cơ chế này ra sao?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0203-7', 'Trap: Preserving a pure Ordinal bonus step (30k / 20k / 10k) pays Region 2 10,000 USD LESS for being just 1% behind #1, while rewarding catastrophic Region 3 (2.4M USD) with 10,000 USD!', 'Bẫy giữ nguyên thưởng bậc đều theo Ordinal: Khu vực 2 kém #1 vỏn vẹn 1% bị mất 10.000 USD, còn Khu vực 3 sụp đổ 70% doanh số vẫn ung dung nhận thưởng 10.000 USD!')">A. Ủng hộ nguyên vẹn cơ chế thưởng bậc đều 30k&ndash;20k&ndash;10k vì thứ hạng Ordinal đơn giản, dễ truyền thông và tạo động lực cạnh tranh công bằng cho cả 3 khu vực</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0203-7', 'Trap: Converting revenue to binary Nominal (Pass/Fail above 5M USD) destroys continuous incentive granularity between a 5.1M performer and a 10.2M star performer!', 'Bẫy hạ cấp về nhị phân Nominal (Đạt/Không đạt): Đổi sang thưởng cố định cho mọi khu vực trên 5 triệu sẽ cào bằng người bán 5,1 triệu với người bán 10,2 triệu, triệt tiêu động lực vượt trội!')">B. Chuyển sang thang Nominal nhị phân (trên 5 triệu USD nhận thưởng bằng nhau, dưới 5 triệu bằng không) để loại bỏ hoàn toàn sự bất công của xếp hạng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0203-7', 'Trap: Splitting the 60,000 USD bonus equally (20k each) regardless of performance destroys accountability and subsidizes the failing 2.4M USD region!', 'Bẫy cào bằng thưởng: Chia đều 20.000 USD cho cả khu vực chỉ đạt 2,4 triệu USD còn tệ hơn cả thang Ordinal, khiến đội ngũ giỏi mất sạch động lực cống hiến!')">C. Chia đều quỹ thưởng 60.000 USD thành 20.000 USD mỗi khu vực nhằm giữ hòa khí nội bộ trong lúc chờ phân tích nguyên nhân doanh thu thấp ở Khu vực 3</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0203-7', 'Correct! Diagnose the Marathon 22-day Ordinal fallacy! Replace pure rank-based bonuses with a Ratio-scale payout formula tied directly to actual USD revenue/margin attainment above threshold so Region 1 &amp; 2 are rewarded proportionally and Region 3 triggers root-cause intervention!', 'Chính xác! Bóc trần ngay bẫy Marathon của thang Ordinal: thay cơ chế thưởng theo thứ hạng 1-2-3 bằng công thức thưởng trực tiếp trên thang Ratio (tỷ lệ % doanh thu/lợi nhuận thực đạt vượt ngưỡng tối thiểu) để thưởng xứng đáng cho KV1-KV2 và kích hoạt dự án cải tiến cho KV3!')">D. Bóc trần bẫy &ldquo;marathon 22 ngày&rdquo; của thang Ordinal; chuyển sang công thức thưởng theo thang Ratio gắn trực tiếp vào doanh thu/biên lợi nhuận vượt ngưỡng tối thiểu</button>
+      </div>
+      <div id="fb-qt0203-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Nâng Cấp Thang Đo Trong Cổng Measure: Từ Nominal Lên Ratio</span>
+      <div class="quiz-question">Câu 8: Trong dự án rút ngắn thời gian giao hàng thương mại điện tử (hạn cam kết 48 giờ), nhóm dự án dự kiến chỉ đo biến đầu ra <code>Y</code> ở cấp <strong>Nominal</strong> (<code>Giao Đúng Hạn / Giao Trễ</code>) vì <em>&ldquo;phần mềm giao vận đã xuất sẵn cột đó&rdquo;</em>, dù hệ thống cũng lưu đầy đủ dấu thời gian đặt hàng và giao hàng chính xác tới từng phút. Master Black Belt chỉ đạo nâng cấp thước đo <code>Y</code> ra sao tại cổng Measure?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0203-8', 'Trap: Accepting Nominal On-Time/Late when exact Ratio timestamps already exist throws away massive statistical power! You cannot tell a 49-hour delay from a 180-hour delay!', 'Bẫy lười biếng dừng ở Nominal khi đã có sẵn dữ liệu Ratio: Chỉ ghi Đúng hạn/Trễ sẽ đánh đồng đơn trễ 1 giờ với đơn trễ 5 ngày, làm mù hoàn toàn phân tích nguyên nhân gốc rễ!')">A. Giữ nguyên cột Nominal Giao Đúng Hạn/Giao Trễ cho gọn bảng tính vì mục tiêu cuối cùng của khách hàng chỉ quan tâm đơn hàng có bị trễ mốc 48 giờ hay không</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0203-8', 'Trap: Stopping at an arbitrary 3-tier Ordinal bucket (Fast/Normal/Slow) still throws away free precision when continuous Ratio delivery hours are already logged in the database!', 'Bẫy nâng cấp nửa vời lên Ordinal: Khi hệ thống đã lưu sẵn thời gian giao chính xác tới từng phút, nén vào 3 nhóm Nhanh/Vừa/Chậm vẫn làm lãng phí sức mạnh phân tích thống kê của thang Ratio!')">B. Chỉ nâng lên cấp Ordinal chia thành 3 nhóm (Nhanh, Bình thường, Chậm) thay vì tính số giờ giao hàng để tránh các giá trị ngoại lai gây rối biểu đồ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0203-8', 'Correct! Always climb to the highest natural NOIR scale economically available! Extracting exact Lead Time in hours (Ratio scale with true zero = 0 hours) unlocks full Cp/Cpk, ANOVA, regression, and precise separation of 49h vs 180h delays while still computing % On-Time automatically!', 'Chính xác! Luôn leo lên nấc cao nhất trong hệ NOIR khi dữ liệu đã sẵn có: trích xuất Thời gian giao hàng thực tế tính bằng giờ/phút (thang Ratio có điểm 0 tuyệt đối) để mở khóa toàn bộ công cụ Cpk, ANOVA, hồi quy, đồng thời vẫn tự tính được % Đúng hạn!')">C. Yêu cầu trích xuất trực tiếp Thời gian giao hàng thực tế tính bằng giờ (thang Ratio có điểm 0 tuyệt đối) để mở khóa đầy đủ công cụ thống kê và tự tính % Đúng hạn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0203-8', 'Trap: Replacing objective timestamp data with subjective Interval/Likert surveys abandons hard Ratio operational reality in favor of noisy human perceptions!', 'Bẫy thay số liệu Ratio khách quan bằng khảo sát chủ quan: Không bao giờ bỏ thời gian giao hàng thực tế (Ratio) để chỉ dựa vào điểm khảo sát cảm tính của người nhận!')">D. Bỏ hoàn toàn dữ liệu thời gian trên hệ thống giao vận để chuyển sang gửi phiếu khảo sát cảm nhận tốc độ giao hàng theo thang điểm từ 1 đến 10</button>
+      </div>
+      <div id="fb-qt0203-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Chân Lý Cốt Lõi Về Bốn Thang Đo NOIR</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem chuẩn định nghĩa Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Thang Danh Nghĩa (Nominal) trên Slide 3 được minh họa bằng gì và cấm phép toán nào?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Minh họa bằng <strong>số áo 56 của cầu thủ</strong> (<em>Non-Numeric Quantity</em> &mdash; chỉ là nhãn phân loại). Chỉ được <strong>đếm tần suất, Mode, Chi-square</strong>; CẤM tính Trung bình hay cộng trừ!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Điểm yếu chết người của Thang Thứ Bậc (Ordinal) qua ví dụ marathon của Dr. Harry?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>Không có thông tin khoảng cách giữa các thứ hạng!</strong> Hạng 1 mất 4&ndash;5 giờ, hạng 2 mất 5&ndash;6 giờ, còn hạng 3 có thể mất tới <strong>22 ngày</strong>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Điểm khác biệt DUY NHẤT giữa Thang Khoảng (Interval) và Thang Tỷ Lệ (Ratio) là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>Điểm 0 tuyệt đối (True Zero Point)!</strong> Interval (như <strong>IQ</strong>, &deg;C) có khoảng cách đều nhưng KHÔNG có điểm 0 thật; Ratio (<strong>Inches, Pounds, giây, USD</strong>) có điểm 0 thật nên cho phép chia tỷ lệ!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Tại sao Slide 3 SSMI kết luận &ldquo;Fundamentally 3-Types of scales&rdquo; trong công nghiệp?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Vì thang <strong>Interval (Khoảng)</strong> rất hiếm gặp trong sản xuất và thương mại thực tế (<em>seldom used in industry</em>), để lại 3 thang đo thực chiến chính: <strong>Nominal, Ordinal và Ratio</strong>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Tại sao không thể nói 40&deg;C nóng gấp đôi 20&deg;C hoặc tính Hệ số biến thiên CV cho độ C?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Vì độ C thuộc thang <strong>Interval</strong> (0&deg;C chỉ là điểm nước đóng băng quy ước, không phải triệt tiêu nhiệt). Phải đổi sang thang <strong>Ratio Kelvin (K)</strong> mới có điểm 0 tuyệt đối để chia tỷ lệ (<code>313,15/293,15 = 1,068</code>)!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước kiểm toán thang đo NOIR ngay trên bảng dữ liệu và báo cáo BI của tổ chức</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1: Gắn Thẻ NOIR Cho Mọi Cột Dữ Liệu Trong Kế Hoạch Thu Thập Dữ Liệu (Data Collection Plan):</strong> Mở bảng dữ liệu dự án hiện hành và gắn nhãn rõ từng cột là <code>[N - Nominal]</code>, <code>[O - Ordinal]</code>, <code>[I - Interval]</code> hay <code>[R - Ratio]</code> trước khi chạy bất kỳ công thức nào.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2: Quét &amp; Xóa Các Phép Tính Sai Cấp NOIR Trên Dashboard Quản Trị:</strong> Loại bỏ ngay các phép tính <code>AVERAGE</code> trên mã Nominal (mã lỗi, mã ca, mã máy) và thay thế các bảng xếp hạng Ordinal thuần túy bằng số liệu <strong>Ratio thực tế</strong> (USD, PPM, giờ) để xóa bẫy &ldquo;marathon 22 ngày&rdquo;.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3: Nâng Cấp Tối Đa Biến Y Chủ Chốt Lên Thang Ratio:</strong> Kiểm tra hệ thống ERP/MES xem có sẵn dấu thời gian, kích thước, trọng lượng hoặc chi phí chính xác (Ratio) đang bị ẩn dưới dạng nhãn Nominal (Đúng hạn/Trễ, Đạt/Hỏng) hay không để khai thác ngay sức mạnh thống kê tối đa!</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

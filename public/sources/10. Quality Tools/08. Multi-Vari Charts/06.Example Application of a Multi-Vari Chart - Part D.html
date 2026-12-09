@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 06: Ví Dụ Ứng Dụng Biểu Đồ Đa Biến (Phần D — Giải Mã Mẫu Răng Cưa Nhiệt &amp; Đột Phá Tối Ưu) — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 960px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .math-card {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 20px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.25);
+  }
+  .math-card .title {
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--emerald-mint);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .math-equation {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-family: 'Cambria Math', Georgia, serif;
+    font-size: 1.14rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 8px 0 14px;
+    line-height: 1.4;
+  }
+  .math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    padding: 0 8px;
+  }
+  .math-num {
+    border-bottom: 2px solid var(--emerald-mint);
+    padding-bottom: 4px;
+    color: #ffffff;
+    font-size: 1.0rem;
+  }
+  .math-den {
+    padding-top: 4px;
+    color: var(--emerald-mint);
+    font-size: 1.0rem;
+  }
+  .math-var { font-style: italic; color: #ffffff; }
+  .math-card .desc {
+    font-size: 0.92rem;
+    color: #d1fae5;
+    margin-top: 10px;
+    line-height: 1.6;
+    border-top: 1px dashed rgba(110,231,183,0.3);
+    padding-top: 10px;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+  .math-card .desc strong { color: #ffffff; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 13px 14px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.77rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 18px 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.08rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.92rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) { background: #f1f5f9; border-color: var(--emerald); color: var(--wood-dark); }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard { height: 225px; perspective: 1000px; cursor: pointer; }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.05rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.91rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Quality Tools &bull; Multi-Vari Charts &bull; Lesson 06</div>
+    <h1 class="hero-title">BÀI 06: VÍ DỤ ỨNG DỤNG BIỂU ĐỒ ĐA BIẾN (PHẦN D &mdash; MẪU RĂNG CƯA NHIỆT &amp; ĐỘT PHÁ TỐI ƯU)</h1>
+    <div class="hero-title-en">Example Application of a Multi-Vari Chart - Part D</div>
+    <p class="hero-desc">Lật mở đáp án kỹ thuật kinh điển trên <strong>Slide 6 SSMI (&ldquo;Key Insights&rdquo;)</strong>: giải mã <strong>mẫu hình răng cưa theo thời gian (<em>Sawtooth Pattern</em>)</strong> do máy tiện khởi động nguội lúc 8 AM, nóng dần đến 10 AM rồi bị tắt máy nghỉ giữa ca trước khi chạy lại lúc 11 AM &mdash; và bài học đột phá <strong>giữ máy chạy ấm qua giờ nghỉ &amp; triệt tiêu độ dốc khởi động</strong> để thu hẹp tổng biến thiên gần như bằng 0 USD vốn đầu tư!</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 • TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Giải Mã Mẫu Hình Răng Cưa Nhiệt Trên Slide 6</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Giải Thích Nhân Quả Chính Xác Từ Slide 6 (<em>Key Insights &mdash; Thermal Sawtooth Pattern</em>):</strong> Sau khi Phần C chốt <code>Time</code> là nhóm chủ đạo, điều tra vật lý hiện trường giải mã hoàn hảo đường gãy đỏ 8 AM&ndash;11 AM: <strong>lúc 8 AM thợ bật máy khi trục chính còn nguội</strong> (đường kính cao sát <code>1.251</code>); máy chạy nóng dần tới <strong>10 AM</strong> làm giãn nở nhiệt cụm dao/trục khiến <strong>đường kính trượt giảm sâu xuống <code>1.249</code></strong>; tới giờ nghỉ 10 AM thợ <strong>tắt máy khiến máy nguội trở lại</strong>, nên <strong>11 AM khởi động lại</strong> đường kính lại vọt lên đỉnh cũ &mdash; tạo ra <strong>mô hình răng cưa lặp chu kỳ (<em>Sawtooth Pattern</em>)</strong>!</li>
+        <li><strong>Giải Pháp Đột Phá Không Tốn Vốn Đầu Tư (<em>Zero-CapEx Breakthrough</em>):</strong> Thay vì mua máy tiện mới hàng trăm nghìn USD, Dr. Mikel J. Harry chỉ ra giải pháp giản dị đến kinh ngạc trên Slide 6: <strong>&ldquo;Giữ máy tiếp tục chạy (giữ trạng thái ấm) qua giờ nghỉ giải lao để máy không nguội lại, đồng thời loại bỏ độ dốc giai đoạn khởi động (<em>take the slope out of the process startup time</em>)!&rdquo;</strong></li>
+        <li><strong>Hiệu Ứng Kéo Thẳng Hàng &amp; Thu Hẹp Tổng Biến Thiên:</strong> Khi loại bỏ cú sụt nhiệt và cú giật khởi động nguội, 4 cụm trục tiện (<code>8 AM, 9 AM, 10 AM, 11 AM</code>) lập tức <strong>xếp thẳng hàng ngang dọc quanh tâm <code>1.250</code></strong>! Tổng biến thiên (<code>&sigma;<sub>Total</sub></code>) co rút đột ngột về sát mức biến thiên nội giờ (<code>&sigma;<sub>Within-Time</sub></code>), giúp năng lực quy trình <code>P<sub>pk</sub></code> tăng vọt hơn gấp đôi!</li>
+        <li><strong>Đòn Bẩy Kiểm Toán P&amp;L (Đánh Đổi Điện Không Tải vs. Phế Phẩm COPQ &amp; An Toàn EHS):</strong> Trước khi khóa quy trình giữ máy ấm qua giờ nghỉ, Master Black Belt luôn phải đối chiếu tài chính (<em>Net Hard Savings = Phế phẩm COPQ tiết kiệm &minus; Tiền điện chạy không tải</em>) và kiểm soát tuyệt đối điều kiện an toàn vận hành (khóa liên động cửa che, chế độ giữ ấm không tải tốc độ thấp có giám sát).</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight)</div>
+      <p class="pro-tip-desc">Tại hiện trường sản xuất, phản ứng bản năng của đa số thợ đứng máy khi thấy đường kính trượt giảm lúc 9 AM&ndash;10 AM là <strong>tự tay vặn bù dao (<em>Manual Offset Adjustment</em>)</strong>, rồi 11 AM sau giờ nghỉ lại vặn ngược lại vì thấy quá cỡ! Đó chính là hiện tượng <strong>Can nhiễu quy trình (<em>Tampering</em>)</strong> kinh điển làm tổng phương sai còn tệ hơn ban đầu. Muốn giải quyết triệt để mẫu răng cưa Slide 6, phải <strong>khóa ổn định cân bằng nhiệt (Thermal Equilibrium)</strong> trước khi cho chạy chi tiết đầu tiên và giữ nhiệt xuyên giờ nghỉ!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">Ba Giai Đoạn Của Chu Trình Răng Cưa Nhiệt &amp; Lời Giải Slide 6</h3>
+    <div class="grid-3">
+      <div class="trait-card">
+        <span class="trait-badge">8 AM &rarr; 10 AM &bull; NÓNG DẦN</span>
+        <h4 class="trait-title">Độ Dốc Trượt Nhiệt (Startup Slope)</h4>
+        <p class="trait-desc">Khởi động nguội lúc 8 AM cho đường kính cao (~<code>1.2505</code>); máy nóng dần đến 10 AM làm giãn nở cụm cắt và kéo đường kính tụt xuống sát biên dưới <code>1.2490</code>.</p>
+      </div>
+      <div class="trait-card" style="border-left-color:#dc2626; background:#fef2f2;">
+        <span class="trait-badge" style="background:#dc2626;">10 AM &rarr; 11 AM &bull; TẮT MÁY NGHỈ</span>
+        <h4 class="trait-title" style="color:#991b1b;">Cú Giật Răng Cưa (Sawtooth Reset)</h4>
+        <p class="trait-desc" style="color:#7f1d1d;">Tắt máy nghỉ giữa ca làm trục chính nguội trở lại; bật máy lúc 11 AM tạo cú nhảy đứng vọt lên sát <code>1.2510</code>, phá vỡ hoàn toàn giới hạn kiểm soát!</p>
+      </div>
+      <div class="trait-card" style="border-left-color:#059669; background:#ecfdf5;">
+        <span class="trait-badge" style="background:#059669;">GIẢI PHÁP &bull; GIỮ ẤM &amp; XÓA DỐC</span>
+        <h4 class="trait-title" style="color:#064e3b;">Thẳng Hàng Hóa 4 Khung Giờ</h4>
+        <p class="trait-desc" style="color:#065f46;">Chạy chu kỳ làm ấm trước ca (xóa dốc khởi động) và giữ máy chạy ấm không tải qua giờ nghỉ &rarr; 4 nhóm thẳng hàng quanh <code>1.2500</code>, co hẹp <code>&sigma;<sub>Total</sub></code>!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: PURE CSS MATH CARDS, BEFORE/AFTER SLIDE 6 SVG, TEMPORAL ATLAS & TOOL RECIPE (ARCHETYPE A) -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; TOÁN HỌC CO HẸP PHƯƠNG SAI, P&amp;L ROI &amp; BIẾN ĐỔI BEFORE/AFTER SLIDE 6</span>
+    <h2 class="section-heading">Định Lượng Cú Nhảy Năng Lực P<sub>pk</sub> Khi Xóa Mẫu Răng Cưa &amp; Thẩm Định Dòng Tiền Điện/COPQ</h2>
+    <div class="section-subheading">Phương Trình Thu Hẹp Tổng Biến Thiên Trước/Sau, Công Thức Lợi Nhuận Ròng P&amp;L &amp; Thư Viện 4 Mẫu Hình Thời Gian Multi-Vari</div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 1: Định Luật Thu Hẹp Tổng Biến Thiên &amp; Bước Nhảy Năng Lực P<sub>p</sub> Sau Khi Xóa Răng Cưa Nhiệt</div>
+      <div class="math-equation">
+        <span class="math-var">&sigma;<sub>Total, Before</sub></span> = &radic;(<span class="math-var">&sigma;<sup>2</sup><sub>Within-Time</sub></span> + <span class="math-var">&sigma;<sup>2</sup><sub>Sawtooth</sub></span>)
+        <span style="margin:0 10px; color:var(--emerald-mint);">&rArr;</span>
+        <span class="math-var">Hệ số tăng P<sub>p</sub></span> =
+        <div class="math-frac">
+          <span class="math-num"><span class="math-var">P<sub>p, After</sub></span></span>
+          <span class="math-den"><span class="math-var">P<sub>p, Before</sub></span></span>
+        </div>
+        =
+        <div class="math-frac">
+          <span class="math-num"><span class="math-var">&sigma;<sub>Total, Before</sub></span></span>
+          <span class="math-den"><span class="math-var">&sigma;<sub>Within-Time</sub></span></span>
+        </div>
+      </div>
+      <div class="desc">
+        <strong>Tính toán trực tiếp trên kích thước trục tiện Slide 6 (<code>USL = 1.2510</code>, <code>LSL = 1.2490</code>, rộng dung sai <code>0.0020 in</code>):</strong><br>
+        &bull; <strong>Trước cải tiến (Có mẫu răng cưa):</strong> <code>&sigma;<sub>Within-Time</sub> = 0.00018 in</code> và <code>&sigma;<sub>Sawtooth</sub> = 0.00041 in</code> &rArr; <code>&sigma;<sub>Total, Before</sub> = &radic;(0.00018<sup>2</sup> + 0.00041<sup>2</sup>) = <strong>0.000448 in</strong></code> &rArr; <code>P<sub>p, Before</sub> = 0.0020 / (6 &times; 0.000448) = <strong>0,74</strong></code> (quá yếu, phế phẩm tràn cả 10 AM và 11 AM!).<br>
+        &bull; <strong>Sau cải tiến (Giữ ấm qua giờ nghỉ + làm ấm đầu ca, <code>&sigma;<sub>Sawtooth</sub> &rarr; 0</code>):</strong> <code>&sigma;<sub>Total, After</sub> &asymp; <strong>0.00018 in</strong></code> &rArr; <code>P<sub>p, After</sub> = 0.0020 / (6 &times; 0.00018) = <strong>1,85</strong></code> &mdash; năng lực quy trình <strong>tăng vọt gấp <code>2,49 lần</code></strong> mà không cần thay mới máy tiện!
+      </div>
+    </div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 2: Kiểm Toán Lợi Nhuận Ròng P&amp;L (COPQ Phế Phẩm Loại Bỏ vs. Chi Phí Điện Chạy Giữ Ấm)</div>
+      <div class="math-equation">
+        <span class="math-var">Net Hard Savings</span> =
+        (<span class="math-var">COPQ<sub>Scrap, Before</sub></span> &minus; <span class="math-var">COPQ<sub>Scrap, After</sub></span>)
+        &minus;
+        (<span class="math-var">P<sub>Idle</sub></span> &times; <span class="math-var">H<sub>Break/Yr</sub></span> &times; <span class="math-var">C<sub>kWh</sub></span>)
+      </div>
+      <div class="desc">
+        <strong>Bài toán thẩm định cùng CFO cho giải pháp Slide 6 (trên 1 ô máy tiện CNC):</strong><br>
+        &bull; Phế phẩm và gia công lại do trôi nhiệt 10 AM / 11 AM giảm từ <code>168.000 USD/năm</code> xuống <code>6.000 USD/năm</code> &rArr; Tiết kiệm gộp <strong><code>162.000 USD/năm</code></strong>.<br>
+        &bull; Chi phí điện chạy chế độ giữ ấm không tải (<code>P<sub>Idle</sub> = 4,5 kW</code> &times; <code>2 giờ nghỉ/ngày</code> &times; <code>300 ngày</code> = <code>2.700 kWh/năm</code> &times; <code>0,15 USD/kWh</code>) = chỉ <strong><code>405 USD/năm</code></strong> (hoặc ~<code>2.000 USD/năm</code> nếu tính thêm hao mòn dầu làm mát)!<br>
+        &bull; Kết quả kiểm toán P&amp;L: <strong><code>Net Hard Savings = 160.000 USD/năm</code></strong> (tỷ suất lợi ích/chi phí <strong>80:1</strong>!) &mdash; CFO ký duyệt ngay lập tức!
+      </div>
+    </div>
+
+    <!-- CUSTOM INLINE SVG: BEFORE VS AFTER TRANSFORMATION REPRODUCING SLIDE 6 -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Tái Hiện Chính Xác Slide 6 SSMI: Biến Đổi Trước &amp; Sau Khi Xóa Mẫu Răng Cưa Nhiệt (Before vs. After)
+      </div>
+      <svg viewBox="0 0 980 465" width="100%" style="min-width:740px; display:block; margin:0 auto;" role="img" aria-label="Exact recreation of SSMI Multi-Vari Chart Slide 6 Part D showing Before vs After transformation: left panel showing the 8 AM to 11 AM thermal warm-up downward slope and 10 AM break shut-down causing a cold restart spike at 11 AM (Sawtooth Pattern) with wide red total variation overflowing 1.249 to 1.251; right panel showing all four hourly clusters aligned horizontally at 1.250 with narrow green total variation after leaving the machine warm during break and removing startup slope">
+        <!-- LEFT PANEL: BEFORE (THERMAL SAWTOOTH PATTERN) -->
+        <rect x="14" y="16" width="466" height="366" rx="10" fill="#022c22" stroke="#ef4444" stroke-width="2"/>
+        <text x="247" y="40" fill="#fca5a5" font-size="11.5" font-weight="900" text-anchor="middle">TRƯỚC (BEFORE &ndash; SLIDE 6): MẪU RĂNG CƯA NHIỆT</text>
+
+        <!-- Time Labels -->
+        <text x="108" y="64" fill="#fef08a" font-size="11" font-weight="900" text-anchor="middle">8 AM</text>
+        <text x="188" y="64" fill="#fef08a" font-size="11" font-weight="900" text-anchor="middle">9 AM</text>
+        <text x="268" y="64" fill="#fef08a" font-size="11" font-weight="900" text-anchor="middle">10 AM</text>
+        <text x="352" y="64" fill="#fef08a" font-size="11" font-weight="900" text-anchor="middle">11 AM</text>
+
+        <!-- Left Plot Grid -->
+        <rect x="64" y="72" width="332" height="232" fill="#052e23" stroke="#94a3b8" stroke-width="1.3"/>
+        <line x1="148" y1="72" x2="148" y2="304" stroke="#334155" stroke-width="1"/>
+        <line x1="228" y1="72" x2="228" y2="304" stroke="#334155" stroke-width="1"/>
+        <!-- Break Divider Highlight -->
+        <line x1="310" y1="72" x2="310" y2="304" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5,3"/>
+        <rect x="282" y="294" width="56" height="18" rx="3" fill="#78350f" stroke="#fbbf24" stroke-width="1"/>
+        <text x="310" y="306" fill="#fef08a" font-size="8.2" font-weight="900" text-anchor="middle">TẮT NGHỈ</text>
+
+        <!-- USL 1.251 / Target 1.250 / LSL 1.249 -->
+        <line x1="64" y1="90" x2="396" y2="90" stroke="#f87171" stroke-width="1.4" stroke-dasharray="4,2"/>
+        <line x1="64" y1="188" x2="396" y2="188" stroke="#94a3b8" stroke-width="1.2"/>
+        <line x1="64" y1="286" x2="396" y2="286" stroke="#f87171" stroke-width="1.4" stroke-dasharray="4,2"/>
+        <text x="42" y="94" fill="#fca5a5" font-size="9.2" font-weight="800" text-anchor="middle">1.251</text>
+        <text x="42" y="192" fill="#cbd5e1" font-size="9.2" font-weight="800" text-anchor="middle">1.250</text>
+        <text x="42" y="290" fill="#fca5a5" font-size="9.2" font-weight="800" text-anchor="middle">1.249</text>
+
+        <!-- 8 AM Cold Start Cluster (High) -->
+        <polygon points="78,96 90,118 90,164 78,142" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" stroke-width="1.8"/>
+        <polygon points="102,94 114,120 114,168 102,142" fill="rgba(255,255,255,0.14)" stroke="#f8fafc" stroke-width="1.8"/>
+        <polygon points="126,112 138,136 138,184 126,160" fill="rgba(255,255,255,0.14)" stroke="#f8fafc" stroke-width="1.8"/>
+
+        <!-- 9 AM Warming Up Cluster (Mid-Down) -->
+        <polygon points="158,136 170,160 170,206 158,182" fill="rgba(255,255,255,0.14)" stroke="#f8fafc" stroke-width="1.8"/>
+        <polygon points="182,146 194,170 194,212 182,188" fill="rgba(255,255,255,0.14)" stroke="#f8fafc" stroke-width="1.8"/>
+        <polygon points="206,140 218,164 218,208 206,184" fill="rgba(255,255,255,0.14)" stroke="#f8fafc" stroke-width="1.8"/>
+
+        <!-- 10 AM Hot Equilibrium Cluster (Low - Breaching LSL 1.249!) -->
+        <polygon points="238,224 250,254 250,298 238,268" fill="rgba(255,255,255,0.14)" stroke="#f8fafc" stroke-width="1.8"/>
+        <polygon points="262,232 274,258 274,294 262,268" fill="rgba(255,255,255,0.14)" stroke="#f8fafc" stroke-width="1.8"/>
+        <polygon points="284,222 296,252 296,294 284,264" fill="rgba(255,255,255,0.14)" stroke="#f8fafc" stroke-width="1.8"/>
+        <circle cx="250" cy="298" r="8" fill="none" stroke="#fb923c" stroke-width="2.2"/>
+
+        <!-- 11 AM Cold Restart Cluster (Spikes Back Up - Breaching USL 1.251!) -->
+        <polygon points="322,92 334,118 334,160 322,134" fill="rgba(255,255,255,0.14)" stroke="#f8fafc" stroke-width="1.8"/>
+        <polygon points="346,102 358,128 358,172 346,146" fill="rgba(255,255,255,0.14)" stroke="#f8fafc" stroke-width="1.8"/>
+        <polygon points="370,84 382,114 382,154 370,124" fill="rgba(255,255,255,0.14)" stroke="#f8fafc" stroke-width="1.8"/>
+        <circle cx="370" cy="84" r="8" fill="none" stroke="#fb923c" stroke-width="2.2"/>
+
+        <!-- Red Sawtooth Trendline -->
+        <polyline points="108,136 188,176 268,262 352,126" fill="none" stroke="#ef4444" stroke-width="3.4"/>
+        <circle cx="108" cy="136" r="4" fill="#fef08a" stroke="#ef4444" stroke-width="1.8"/>
+        <circle cx="188" cy="176" r="4" fill="#fef08a" stroke="#ef4444" stroke-width="1.8"/>
+        <circle cx="268" cy="262" r="4" fill="#fef08a" stroke="#ef4444" stroke-width="1.8"/>
+        <circle cx="352" cy="126" r="4" fill="#fef08a" stroke="#ef4444" stroke-width="1.8"/>
+
+        <!-- Wide Red Total Spread Bar on Right Edge of Left Panel -->
+        <rect x="414" y="84" width="16" height="214" rx="3" fill="#ef4444"/>
+        <text x="444" y="182" fill="#fca5a5" font-size="9" font-weight="900" text-anchor="middle">TỔNG</text>
+        <text x="444" y="195" fill="#fca5a5" font-size="9" font-weight="900" text-anchor="middle">RỘNG</text>
+        <text x="444" y="210" fill="#fef08a" font-size="8.6" font-weight="800" text-anchor="middle">Pp=0,74</text>
+
+        <!-- Cause Annotations Inside Left Panel -->
+        <text x="150" y="334" fill="#fca5a5" font-size="8.9" font-weight="800" text-anchor="middle">8 AM: Máy nguội &rarr; nóng dần &rarr; giảm ĐK</text>
+        <text x="348" y="334" fill="#fde68a" font-size="8.9" font-weight="800" text-anchor="middle">10 AM: Tắt máy &rarr; 11 AM: Nguội lại!</text>
+        <text x="247" y="362" fill="#fecaca" font-size="9.5" font-weight="900" text-anchor="middle">Mô hình RĂNG CƯA (Sawtooth) đẩy phế phẩm vượt cả hai biên USL/LSL!</text>
+
+        <!-- CENTER ARROW -->
+        <polygon points="484,186 502,186 502,174 520,198 502,222 502,210 484,210" fill="#10b981"/>
+
+        <!-- RIGHT PANEL: AFTER (WARM IDLE + PRE-WARMUP SOLUTION) -->
+        <rect x="524" y="16" width="442" height="366" rx="10" fill="#082f49" stroke="#10b981" stroke-width="2"/>
+        <text x="745" y="40" fill="#6ee7b7" font-size="11.5" font-weight="900" text-anchor="middle">SAU (AFTER &ndash; SLIDE 6): GIỮ ẤM &amp; XÓA DỐC KHỞI ĐỘNG</text>
+
+        <!-- Time Labels -->
+        <text x="612" y="64" fill="#6ee7b7" font-size="11" font-weight="900" text-anchor="middle">8 AM</text>
+        <text x="688" y="64" fill="#6ee7b7" font-size="11" font-weight="900" text-anchor="middle">9 AM</text>
+        <text x="764" y="64" fill="#6ee7b7" font-size="11" font-weight="900" text-anchor="middle">10 AM</text>
+        <text x="842" y="64" fill="#6ee7b7" font-size="11" font-weight="900" text-anchor="middle">11 AM</text>
+
+        <!-- Right Plot Grid -->
+        <rect x="572" y="72" width="314" height="232" fill="#052e23" stroke="#6ee7b7" stroke-width="1.3"/>
+        <line x1="650" y1="72" x2="650" y2="304" stroke="#1e3a5f" stroke-width="1"/>
+        <line x1="726" y1="72" x2="726" y2="304" stroke="#1e3a5f" stroke-width="1"/>
+        <!-- Break Warm Idle Highlight -->
+        <line x1="804" y1="72" x2="804" y2="304" stroke="#10b981" stroke-width="2" stroke-dasharray="5,3"/>
+        <rect x="774" y="294" width="60" height="18" rx="3" fill="#064e3b" stroke="#6ee7b7" stroke-width="1"/>
+        <text x="804" y="306" fill="#6ee7b7" font-size="8.0" font-weight="900" text-anchor="middle">GIỮ ẤM</text>
+
+        <!-- USL / Target / LSL -->
+        <line x1="572" y1="90" x2="886" y2="90" stroke="#f87171" stroke-width="1.4" stroke-dasharray="4,2"/>
+        <line x1="572" y1="188" x2="886" y2="188" stroke="#6ee7b7" stroke-width="1.6"/>
+        <line x1="572" y1="286" x2="886" y2="286" stroke="#f87171" stroke-width="1.4" stroke-dasharray="4,2"/>
+        <text x="550" y="94" fill="#fca5a5" font-size="9.2" font-weight="800" text-anchor="middle">1.251</text>
+        <text x="550" y="192" fill="#6ee7b7" font-size="9.2" font-weight="900" text-anchor="middle">1.250</text>
+        <text x="550" y="290" fill="#fca5a5" font-size="9.2" font-weight="800" text-anchor="middle">1.249</text>
+
+        <!-- Safe Operating Green Band around 1.250 -->
+        <rect x="572" y="148" width="314" height="80" fill="#10b981" fill-opacity="0.14"/>
+
+        <!-- 8 AM Pre-Warmed Cluster (Aligned on 1.250!) -->
+        <polygon points="584,154 595,172 595,214 584,196" fill="rgba(110,231,183,0.22)" stroke="#6ee7b7" stroke-width="1.8"/>
+        <polygon points="606,158 617,178 617,220 606,200" fill="rgba(110,231,183,0.22)" stroke="#6ee7b7" stroke-width="1.8"/>
+        <polygon points="628,152 639,172 639,216 628,196" fill="rgba(110,231,183,0.22)" stroke="#6ee7b7" stroke-width="1.8"/>
+
+        <!-- 9 AM Cluster (Aligned!) -->
+        <polygon points="660,156 671,176 671,218 660,198" fill="rgba(110,231,183,0.22)" stroke="#6ee7b7" stroke-width="1.8"/>
+        <polygon points="682,160 693,180 693,222 682,202" fill="rgba(110,231,183,0.22)" stroke="#6ee7b7" stroke-width="1.8"/>
+        <polygon points="704,154 715,174 715,216 704,196" fill="rgba(110,231,183,0.22)" stroke="#6ee7b7" stroke-width="1.8"/>
+
+        <!-- 10 AM Cluster (Aligned!) -->
+        <polygon points="736,158 747,178 747,222 736,202" fill="rgba(110,231,183,0.22)" stroke="#6ee7b7" stroke-width="1.8"/>
+        <polygon points="758,155 769,175 769,218 758,198" fill="rgba(110,231,183,0.22)" stroke="#6ee7b7" stroke-width="1.8"/>
+        <polygon points="780,160 791,180 791,222 780,202" fill="rgba(110,231,183,0.22)" stroke="#6ee7b7" stroke-width="1.8"/>
+
+        <!-- 11 AM Warm-Idle Restart Cluster (Aligned!) -->
+        <polygon points="814,154 825,174 825,216 814,196" fill="rgba(110,231,183,0.22)" stroke="#6ee7b7" stroke-width="1.8"/>
+        <polygon points="836,158 847,178 847,220 836,200" fill="rgba(110,231,183,0.22)" stroke="#6ee7b7" stroke-width="1.8"/>
+        <polygon points="858,153 869,173 869,216 858,196" fill="rgba(110,231,183,0.22)" stroke="#6ee7b7" stroke-width="1.8"/>
+
+        <!-- Flat Green Time-to-Time Line -->
+        <polyline points="612,187 688,189 764,190 842,188" fill="none" stroke="#10b981" stroke-width="3.4"/>
+        <circle cx="612" cy="187" r="4" fill="#fef08a" stroke="#10b981" stroke-width="1.8"/>
+        <circle cx="688" cy="189" r="4" fill="#fef08a" stroke="#10b981" stroke-width="1.8"/>
+        <circle cx="764" cy="190" r="4" fill="#fef08a" stroke="#10b981" stroke-width="1.8"/>
+        <circle cx="842" cy="188" r="4" fill="#fef08a" stroke="#10b981" stroke-width="1.8"/>
+
+        <!-- Narrow Emerald Total Spread Bar -->
+        <rect x="900" y="152" width="16" height="70" rx="3" fill="#10b981"/>
+        <text x="938" y="180" fill="#6ee7b7" font-size="9" font-weight="900" text-anchor="middle">TỔNG</text>
+        <text x="938" y="193" fill="#6ee7b7" font-size="9" font-weight="900" text-anchor="middle">HẸP!</text>
+        <text x="938" y="208" fill="#fef08a" font-size="8.6" font-weight="900" text-anchor="middle">Pp=1,85</text>
+
+        <!-- Result Annotations inside Right Panel -->
+        <text x="745" y="334" fill="#a7f3d0" font-size="8.9" font-weight="800" text-anchor="middle">Làm ấm trước ca + giữ máy chạy ấm qua giờ nghỉ 10 AM</text>
+        <text x="745" y="362" fill="#6ee7b7" font-size="9.5" font-weight="900" text-anchor="middle">4 khung giờ thẳng hàng quanh 1.250 &rArr; Tổng biến thiên co hẹp hơn 2,4 lần!</text>
+
+        <!-- BOTTOM KEY INSIGHTS BAR (EXACT SLIDE 6 QUOTE) -->
+        <rect x="14" y="396" width="952" height="56" rx="8" fill="#064e3b" stroke="#fef08a" stroke-width="1.6"/>
+        <text x="490" y="420" fill="#fef08a" font-size="11.2" font-weight="900" text-anchor="middle">Slide 6 Key Insights: &ldquo;Leave the machine on during break and take the slope out of the process startup time.&rdquo;</text>
+        <text x="490" y="440" fill="#a7f3d0" font-size="10.2" font-weight="700" text-anchor="middle">Giải pháp phi đầu tư (Zero-CapEx) kéo thẳng các cụm giờ về cùng trục tâm và triệt tiêu phế phẩm nhiệt!</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Thư Viện Chẩn Đoán 4 Mẫu Hình Thời Gian (Temporal Pattern Atlas) Trên Multi-Vari Chart</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Mẫu Hình Thời Gian<span class="th-vi">Temporal Chart Pattern</span></th>
+            <th>Hình Dạng Đường Nối Trung Bình<span class="th-vi">Time-to-Time Profile</span></th>
+            <th>Cơ Chế Vật Lý Gốc Rễ Thường Gặp<span class="th-vi">Typical Physical Root Cause</span></th>
+            <th>Giải Pháp Đột Phá Chuẩn MBB<span class="th-vi">Six Sigma Countermeasure</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. Mẫu Răng Cưa</strong><br>(<em>Sawtooth</em> &mdash; <strong>Slide 6</strong>)</td>
+            <td>Trượt dốc đều theo thời gian rồi giật đứng đột ngột về mốc ban đầu theo chu kỳ lặp lại.</td>
+            <td>Tắt máy nghỉ giữa ca gây nguội trục (Slide 6), thay dao cắt/châm hóa chất định kỳ, hoặc xả phôi theo mẻ.</td>
+            <td>Giữ ổn định nhiệt qua giờ nghỉ, tiêu chuẩn hóa chu kỳ làm ấm (Pre-warmup SOP), châm bổ sung liên tục.</td>
+          </tr>
+          <tr>
+            <td><strong>2. Trôi Dốc Một Chiều</strong><br>(<em>Monotonic Drift</em>)</td>
+            <td>Tăng dần hoặc giảm dần liên tục xuyên suốt cả ca mà không bật ngược trở lại.</td>
+            <td>Mòn lưỡi dao cắt, mòn điện cực hàn, suy giảm nồng độ dung dịch mạ/tẩy rửa theo số sản phẩm.</td>
+            <td>Lập lịch thay dao dự phòng theo số chu kỳ tối ưu (Tool Life Control) hoặc bù mòn tự động (Closed-loop Compensation).</td>
+          </tr>
+          <tr>
+            <td><strong>3. Nhảy Bậc Đột Ngột</strong><br>(<em>Step Shift</em>)</td>
+            <td>Phẳng ổn định ở mức 1 trong nhiều giờ, bỗng nhảy hẳn sang mức 2 và giữ nguyên ở mức mới.</td>
+            <td>Đổi ca/đổi thợ vận hành, thay đổi lô nguyên liệu/nhà cung cấp, hoặc thợ can nhiễu vặn chỉnh thông số (<em>Tampering</em>).</td>
+            <td>Chuẩn hóa bảng cài đặt thông số (Standardized Setup Sheet), kiểm soát nhập lô (IQC), cấm chỉnh máy trong vùng kiểm soát.</td>
+          </tr>
+          <tr>
+            <td><strong>4. Sóng Chu Kỳ Ngày/Đêm</strong><br>(<em>Cyclical / Sinusoidal</em>)</td>
+            <td>Lên xuống êm theo chu kỳ 12&ndash;24 giờ (cao buổi sáng, thấp buổi trưa nóng, tăng lại ban đêm).</td>
+            <td>Nhiệt độ/độ ẩm không khí nhà xưởng thay đổi theo thời tiết ngoài trời, nhiệt độ nước làm mát tháp giải nhiệt.</td>
+            <td>Bổ sung máy làm lạnh tuần hoàn khép kín (Chiller) cho dầu cắt/khuôn ép hoặc kiểm soát HVAC vùng chính xác.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Black Belt Tool Recipe: Kiểm Chứng Giảm Phương Sai Trước/Sau (Before &ndash; After) Trên Minitab &amp; Excel</div>
+      <p><strong>1. Kiểm định thống kê chứng minh <code>&sigma;<sub>After</sub> &lt; &sigma;<sub>Before</sub></code> trên Minitab:</strong> Sau khi áp dụng SOP làm ấm đầu ca và giữ ấm qua giờ nghỉ, thu lại 48 điểm đo (4 giờ &times; 3 trục &times; 4 điểm) rồi vào <strong><code>Stat &gt; Basic Statistics &gt; 2 Variances...</code></strong> (chọn <code>Ratio &lt; 1</code>). Nếu <code>p-value &lt; 0,05</code> (theo Bonett / Levene / F-test), bạn có bằng chứng không thể bác bỏ trước CFO và Kiểm toán chất lượng!</p>
+      <p><strong>2. Đo bước nhảy năng lực quy trình trên Minitab:</strong> Vào <strong><code>Stat &gt; Quality Tools &gt; Capability Analysis &gt; Normal...</code></strong> nhập <code>LSL = 1.2490</code>, <code>USL = 1.2510</code> cho cả hai tập Trước và Sau. Đối chiếu trực tiếp <code>P<sub>pk</sub></code> (năng lực dài hạn) với <code>C<sub>pk</sub></code> (năng lực ngắn hạn): trước cải tiến <code>P<sub>pk</sub> &lt;&lt; C<sub>pk</sub></code> do răng cưa nhiệt; sau cải tiến <code>P<sub>pk</sub> &asymp; C<sub>pk</sub></code> chứng tỏ biến thiên theo thời gian đã bị triệt tiêu!</p>
+      <p><strong>3. Kiểm định nhanh tỷ số phương sai &amp; chỉ số <code>P<sub>p</sub></code> trên Excel:</strong> Dùng <code>=F.TEST($B$2:$B$49, $C$2:$C$49)</code> để lấy p-value so sánh hai phương sai Trước/Sau, và tính <code>P<sub>p</sub></code> mới bằng <code>=(1.2510-1.2490)/(6*STDEV.S($C$2:$C$49))</code> kèm cột thẩm định điện năng <code>=4.5*2*300*0.15</code>!</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY GEMBA &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Xóa Sổ Mẫu Răng Cưa Nhiệt &amp; Cấm Can Nhiễu Tampering Tại Ô Tiện Van Hàng Không: Thu Hồi 215.600 USD/Năm</h2>
+    <div class="section-subheading">Tại sao thói quen tắt máy tiết kiệm điện giờ nghỉ trưa lại âm thầm đốt sạch gấp 90 lần số tiền điện đó thành phế phẩm hợp kim nhôm?</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Chiến dịch &ldquo;Tắt máy giờ nghỉ để tiết kiệm điện&rdquo; vô tình đẩy phế phẩm van thủy lực tăng vọt lên 8,4%!</h4>
+      <p><strong>Nghịch lý tối ưu cục bộ (Sub-optimization):</strong> Một phân xưởng CNC gia công thân van hợp kim nhôm hàng không phát động phong trào tiết kiệm năng lượng bằng cách yêu cầu tắt toàn bộ máy tiện trong 20 phút nghỉ giữa ca sáng và 45 phút nghỉ trưa. Tiền điện giảm được <strong><code>2.400 USD/năm</code></strong>, nhưng tỷ lệ loại bỏ do đường kính ngoài trượt vượt dung sai bỗng vọt lên <strong><code>8,4%</code></strong> (thiệt hại phế phẩm <strong><code>218.000 USD/năm</code></strong>)! Tệ hơn, thấy sản phẩm sau giờ nghỉ bị lớn cỡ, thợ liên tục tự tay chỉnh bù dao <code>&minus;0.0005 in</code>, rồi 1 tiếng sau máy nóng lên lại tụt xuống dưới LSL khiến thợ phải vặn ngược <code>+0.0005 in</code>!</p>
+      <p><strong>Đột phá theo đúng chuẩn Slide 6 (Pre-Warmup + Low-RPM Thermal Idle):</strong> Black Belt dựng biểu đồ Multi-Vari 4 khung giờ kèm cột ghi chú dừng máy và phơi bày <strong>mẫu răng cưa nhiệt sắc nét</strong> lặp đúng 2 nhịp mỗi ca (8:00 AM và 1:00 PM sau giờ ăn trưa)! Giải pháp 3 điểm được triển khai ngay trong 1 tuần: (1) Thiết lập chương trình <strong>làm ấm tự động 12 phút</strong> đầu ca để xóa hoàn toàn độ dốc khởi động; (2) Chuyển chế độ giờ nghỉ sang <strong>giữ ấm không tải vòng tua thấp có khóa liên động an toàn cửa máy</strong> (chi phí điện chỉ <code>2.400 USD/năm</code>); và (3) <strong>Cấm chỉnh bù dao thủ công</strong> khi điểm đo Xbar-R vẫn nằm trong vùng kiểm soát. Kết quả kiểm chứng <code>2 Variances</code> cho <code>p &lt; 0,0001</code>, <code>P<sub>pk</sub></code> nhảy từ <code>0,78</code> lên <code>1,72</code>, phế phẩm sụt từ <code>8,4%</code> xuống <code>0,2%</code> &mdash; mang về <strong><code>215.600 USD/năm</code> lợi nhuận ròng Hard Savings</strong>!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Tắt Máy Giờ Nghỉ Mù Quáng &amp; Chỉnh Bù Dao Tampering</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Áp đặt lệnh tắt máy đồng loạt để tiết kiệm vài nghìn USD tiền điện mà không đo tác động trôi nhiệt lên <code>P<sub>pk</sub></code> và phế phẩm COPQ.</li>
+          <li>Cho phép thợ tự tay vặn bù dao đuổi theo từng mẫu đo đơn lẻ sau giờ nghỉ (<em>Tampering</em>), làm chồng thêm sai số con người lên sai số nhiệt.</li>
+          <li>Chỉ xem báo cáo tỷ lệ lỗi cuối tháng mà không đặt mốc giờ nghỉ/khởi động lên biểu đồ Multi-Vari nên không bao giờ thấy mẫu răng cưa!</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Xóa Độ Dốc Khởi Động &amp; Cân Bằng Nhiệt (Slide 6)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Đối chiếu đồ thị răng cưa Multi-Vari với nhật ký bật/tắt máy để bắt trọn chu kỳ nóng dần (8 AM&ndash;10 AM) và nguội đột ngột (10 AM&ndash;11 AM).</li>
+          <li>Chuẩn hóa chu kỳ làm ấm trước ca (<em>Warm-up Cycle</em>) và giữ ấm không tải an toàn qua giờ nghỉ để xếp 4 cụm giờ thẳng hàng quanh tâm <code>1.250</code>.</li>
+          <li>Kiểm toán rõ ràng <strong>Net Hard Savings = COPQ tiết kiệm &minus; Điện giữ ấm</strong> và chứng minh bằng <code>2 Variances (p &lt; 0,05)</code> + bước nhảy <code>P<sub>pk</sub></code>!</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định cơ chế răng cưa nhiệt Slide 6, tính toán bước nhảy P<sub>p</sub> / Net Hard Savings và xử lý khủng hoảng Tampering &amp; EHS</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Giải Mã Cơ Chế Tạo Ra Mẫu Răng Cưa (Sawtooth Pattern) Trên Slide 6</span>
+      <div class="quiz-question">Câu 1: Theo hộp <strong><em>Key Insights</em></strong> trên <strong>Slide 6</strong> của Dr. Mikel J. Harry, chuỗi sự kiện vật lý nào đã tạo ra mẫu hình răng cưa (<em>Sawtooth Pattern</em>) trên biểu đồ đường kính trục từ <code>8 AM</code> đến <code>11 AM</code>?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0806-1', 'Trap: Slide 6 attributes the pattern to thermal warm-up (8 AM to 10 AM) and break shut-down cool-down (10 AM to 11 AM), NOT to switching raw steel suppliers every two hours!', 'Bẫy đoán sai nguyên nhân sang lô vật liệu: Slide 6 chỉ đích danh nguyên nhân là chu kỳ nhiệt máy (khởi động nguội &rarr; nóng dần &rarr; tắt máy nghỉ gây nguội lại), không phải đổi lô thép mỗi 2 giờ!')">A. Kho vật tư thay đổi hai lô phôi thép có độ cứng khác nhau mỗi hai tiếng một lần, làm đường kính tiện nhảy bậc giữa 9 AM và 11 AM</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0806-1', 'Trap: Tool wear alone creates a monotonic trend in ONE direction until tool replacement — Slide 6 explicitly explains the 10 AM drop and 11 AM jump as machine warm-up plus cooling down during break!', 'Bẫy nhầm với mòn dao một chiều: Slide 6 giải thích rõ nguyên nhân cốt lõi là máy khởi động nguội lúc 8 AM, nóng dần đến 10 AM rồi TẮT MÁY NGHỈ giữa ca làm nguội lại lúc 11 AM!')">B. Thợ tiện thay thế bốn con dao cắt khác loại vào đầu mỗi khung giờ để thử nghiệm độ nhám bề mặt mà không ghi chép vào sổ vận hành</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0806-1', 'Trap: Micrometer drift during a single morning would not reset sharply right after the 10 AM operator break — Slide 6 explicitly blames machine thermal warm-up and cooling during break!', 'Bẫy đổ lỗi cho thước pan-me: Pan-me không tự nhảy ngược đúng sau giờ nghỉ 10 AM; Slide 6 xác nhận chính xác là máy nóng lên lúc 8&ndash;10 AM rồi bị tắt để nguội qua giờ nghỉ trước khi bật lại lúc 11 AM!')">C. Pan-me đo đường kính bị trôi điểm không dần dần do tay thợ cầm ấm lên rồi tự động hồi về giá trị cũ sau khi đặt lên bàn kiểm tra</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0806-1', 'Correct! Exact Slide 6 Key Insights: machine started cold at 8 AM, warmed up through 10 AM (shrinking average diameter), was shut down for break and cooled down, then restarted cold at 11 AM creating a sawtooth pattern!', 'Chính xác! Đúng nguyên văn Slide 6 Key Insights: Máy khởi động nguội lúc 8 AM, nóng dần đến 10 AM làm đường kính giảm, bị tắt máy nghỉ lúc 10 AM nên nguội lại và bật nguội lúc 11 AM tạo mẫu răng cưa!')">D. Máy khởi động nguội lúc 8 AM, nóng dần đến 10 AM làm giảm đường kính, rồi tắt máy nghỉ giải lao khiến máy nguội và khởi động lại nguội lúc 11 AM</button>
+      </div>
+      <div id="fb-qt0806-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Giải Pháp Cốt Lõi &amp; Hiệu Ứng Hình Học Được Đề Xuất Trên Slide 6</span>
+      <div class="quiz-question">Câu 2: Trên <strong>Slide 6</strong>, giải pháp tối ưu mà Dr. Mikel J. Harry đề xuất để xử lý mẫu răng cưa nhiệt là gì, và giải pháp đó làm biến đổi hình dạng biểu đồ Multi-Vari như thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0806-2', 'Trap: Buying a new machine does not fix a warm-up/cool-down break shutdown policy, and Slide 6 specifically highlights a zero-CapEx operational fix (leaving machine on during break)!', 'Bẫy chọn giải pháp mua sắm tốn kém: Thay máy mới mà vẫn tắt máy giờ nghỉ vẫn gây sốc nhiệt; Slide 6 đề xuất giải pháp vận hành đơn giản là giữ máy chạy qua giờ nghỉ và xóa độ dốc khởi động!')">A. Đầu tư mua mới hệ thống máy tiện CNC độ chính xác siêu cao nhằm rút ngắn chiều dài từng thanh End-to-End trong khi vẫn tắt máy nghỉ như cũ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0806-2', 'Correct! Exact Slide 6 solution: leave the machine running during break so it does not cool down and remove the startup slope, bringing all hourly groups back in line horizontally and shrinking total variation!', 'Chính xác! Đúng giải pháp Slide 6: Để máy chạy giữ ấm qua giờ nghỉ để không nguội lại và loại bỏ độ dốc khởi động, giúp các nhóm giờ xếp thẳng hàng ngang và thu hẹp mạnh tổng biến thiên!')">B. Để máy tiếp tục chạy qua giờ nghỉ để không nguội lại và xóa độ dốc khởi động, giúp các nhóm giờ xếp thẳng hàng ngang và thu hẹp tổng biến thiên</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0806-2', 'Trap: Canceling operator breaks violates labor laws and ergonomics — Slide 6 says leave the MACHINE running (warm) during break, NOT force operators to skip their breaks!', 'Bẫy vi phạm luật lao động: Slide 6 đề xuất giữ MÁY chạy ấm trong giờ nghỉ (có khóa an toàn), tuyệt đối không phải cắt bỏ quyền nghỉ giải lao của công nhân!')">C. Hủy bỏ toàn bộ giờ nghỉ giải lao giữa ca của công nhân để dây chuyền chạy cắt liên tục suốt 8 tiếng nhằm duy trì tốc độ gia công không đổi</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0806-2', 'Trap: Widening customer specs (USL/LSL) hides defects without fixing variation and is rejected by customers — Slide 6 narrows PROCESS variation to fit cleanly inside existing specs!', 'Bẫy nới rộng dung sai khách hàng: Khách hàng không chấp nhận nới lỏng đặc tả chỉ để che giấu lỗi trôi nhiệt; Six Sigma phải thu hẹp tổng biến thiên quy trình bằng giữ nhiệt ổn định!')">D. Đàm phán với khách hàng nới rộng giới hạn dung sai trục tiện từ 1.249&ndash;1.251 ra 1.248&ndash;1.252 để toàn bộ mẫu răng cưa nằm gọn bên trong</button>
+      </div>
+      <div id="fb-qt0806-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính Toán Bước Nhảy Năng Lực Quy Trình P<sub>p</sub> Khi Loại Bỏ Răng Cưa Nhiệt</span>
+      <div class="quiz-question">Câu 3: Một trục tiện có dải dung sai <code>USL &minus; LSL = 0.0020 in</code> (<code>1.2490 &ndash; 1.2510 in</code>). Trước cải tiến, thành phần nội giờ là <code>&sigma;<sub>Within-Time</sub> = 0.00020 in</code> và thành phần răng cưa thời gian là <code>&sigma;<sub>Sawtooth</sub> = 0.00040 in</code>. Nếu giải pháp giữ ấm Slide 6 triệt tiêu hoàn toàn <code>&sigma;<sub>Sawtooth</sub></code> về <code>0</code>, chỉ số <strong><code>P<sub>p</sub></code> sẽ nhảy từ bao nhiêu lên bao nhiêu</strong>?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0806-3', 'Trap: Adding sigmas linearly (0.00020 + 0.00040 = 0.00060 -> Pp_Before = 0.56) violates variance orthogonality! True sigma_Total,Before = sqrt(0.00020^2 + 0.00040^2) = 0.000447 -> Pp_Before = 0.75!', 'Bẫy cộng tuyến tính &sigma; (0.00020 + 0.00040 = 0.00060 &rArr; P_p = 0,56): Phải cộng phương sai &sigma;_Before = &radic;(2&sup2;+4&sup2;)&times;10^-4 = 0.000447 in &rArr; P_p nhảy từ 0,75 lên 1,67!')">A. Chỉ số P<sub>p</sub> nhảy từ 0,56 (tính theo tổng tuyến tính 0.00060 in) lên 1,67 sau khi triệt tiêu hoàn toàn biến thiên răng cưa nhiệt</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0806-3', 'Trap: Dividing by 3*sigma instead of 6*sigma doubles both Pp values (1.49 -> 3.33)! The bilateral capability formula ALWAYS divides (USL - LSL) by 6 * sigma!', 'Bẫy quên nhân 6 mà chia cho 3&sigma;: Công thức hai phía P_p = (USL &minus; LSL) / (6&sigma;), nên P_p_Before = 0.0020 / (6 &times; 0.000447) = 0,75 và P_p_After = 0.0020 / (6 &times; 0.00020) = 1,67!')">B. Chỉ số P<sub>p</sub> nhảy từ 1,49 lên 3,33 (chia độ rộng dung sai 0.0020 in cho 3&sigma;) sau khi triệt tiêu hoàn toàn biến thiên răng cưa nhiệt</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0806-3', 'Correct! sigma_Before = sqrt(0.00020^2 + 0.00040^2) = 0.0004472 in -> Pp_Before = 0.0020 / (6 x 0.0004472) = 0.75; sigma_After = 0.00020 in -> Pp_After = 0.0020 / (6 x 0.00020) = 1.67 (a 2.24x jump)!', 'Chính xác! &sigma;_Before = &radic;(0.00020&sup2; + 0.00040&sup2;) = 0.000447 in &rArr; P_p_Before = 0.0020/(6&times;0.000447) = 0,75; sau khi xóa răng cưa, &sigma;_After = 0.00020 in &rArr; P_p_After = 1,67 (tăng gấp 2,24 lần)!')">C. Chỉ số P<sub>p</sub> nhảy từ 0,75 (với &sigma;<sub>Before</sub> = 0.000447 in) lên 1,67 (với &sigma;<sub>After</sub> = 0.00020 in), tức tăng năng lực gấp 2,24 lần</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0806-3', 'Trap: Using only sigma_Sawtooth = 0.00040 as sigma_Before gives Pp = 0.83 (ignoring within-time variation), and 0.83 is NOT 0.75! Always combine sqrt(0.00020^2 + 0.00040^2) = 0.000447!', 'Bẫy quên cộng thành phần nội giờ vào &sigma;_Before: Nếu chỉ dùng 0.00040 in sẽ ra nhầm P_p = 0,83; kết hợp đúng cả hai tầng cho &sigma;_Before = 0.000447 in &rArr; P_p nhảy từ 0,75 lên 1,67!')">D. Chỉ số P<sub>p</sub> nhảy từ 0,83 (chỉ tính riêng theo &sigma;<sub>Sawtooth</sub> = 0.00040 in) lên 1,67 sau khi giữ máy chạy ấm liên tục qua giờ nghỉ</button>
+      </div>
+      <div id="fb-qt0806-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Kiểm Toán Tài Chính P&amp;L: Tiết Kiệm Phế Phẩm vs. Điện Chạy Giữ Ấm Không Tải</span>
+      <div class="quiz-question">Câu 4: Áp dụng giải pháp Slide 6 trên một cụm <strong><code>5</code> máy tiện CNC</strong> giúp xóa phế phẩm trôi nhiệt từ <code>240.000 USD/năm</code> xuống còn <code>15.000 USD/năm</code>. Để giữ ấm không tải qua giờ nghỉ, mỗi máy tiêu thụ <code>6 kW</code> trong <code>1,5 giờ nghỉ/ngày</code> suốt <code>300 ngày/năm</code> với giá điện <code>0,20 USD/kWh</code>. <strong>Chi phí điện tăng thêm cho cả 5 máy</strong> và <strong>Lợi nhuận ròng Hard Savings kiểm toán được mỗi năm</strong> bằng bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0806-4', 'Correct! Idle energy for 5 machines = 5 x 6 kW x 1.5 hr x 300 days x 0.20 USD/kWh = 13,500 kWh x 0.20 = 2,700 USD/yr; Gross scrap reduction = 240,000 - 15,000 = 225,000 USD; Net Hard Savings = 225,000 - 2,700 = 222,300 USD/yr!', 'Chính xác! Tiền điện cả 5 máy = 5 &times; 6 kW &times; 1,5h &times; 300 ngày &times; 0,20 = 2.700 USD/năm; giảm phế phẩm gộp = 240.000 &minus; 15.000 = 225.000 USD &rArr; Net Hard Savings = 222.300 USD/năm!')">A. Chi phí điện tăng thêm 2.700 USD/năm cho cả 5 máy và lợi nhuận ròng Hard Savings đạt 222.300 USD/năm (tỷ suất lợi ích vượt 80:1)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0806-4', 'Trap: 540 USD is the idle energy cost for ONLY ONE machine (forgetting to multiply by 5 CNC machines -> 5 x 540 = 2,700 USD!), which overstates Net Savings at 224,460 USD!', 'Bẫy quên nhân 5 máy CNC: 6 &times; 1,5 &times; 300 &times; 0,20 = 540 USD mới là tiền điện của 1 máy; nhân đủ 5 máy ra 2.700 USD/năm và lợi nhuận ròng chuẩn xác là 222.300 USD/năm!')">B. Chi phí điện tăng thêm 540 USD/năm cho cả 5 máy và lợi nhuận ròng Hard Savings đạt 224.460 USD/năm sau khi trừ phế phẩm còn lại</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0806-4', 'Trap: 237,300 USD forgets to subtract the remaining 15,000 USD/yr of post-improvement scrap! Gross savings is 240,000 - 15,000 = 225,000 USD, minus 2,700 energy = 222,300 USD/yr!', 'Bẫy quên trừ 15.000 USD phế phẩm còn tồn dư: Tiết kiệm gộp là 240.000 &minus; 15.000 = 225.000 USD; trừ tiếp 2.700 USD tiền điện ra đúng 222.300 USD/năm chứ không phải 237.300 USD!')">C. Chi phí điện tăng thêm 2.700 USD/năm cho cả 5 máy và lợi nhuận ròng Hard Savings đạt 237.300 USD/năm (lấy 240.000 USD trừ tiền điện)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0806-4', 'Trap: 13,500 is the total kilowatt-hours (13,500 kWh/yr), NOT USD! Multiplying 13,500 kWh by 0.20 USD/kWh gives only 2,700 USD/yr, so Net Hard Savings is 222,300 USD/yr!', 'Bẫy nhầm đơn vị kWh thành USD: 13.500 là tổng số kWh tiêu thụ trong năm; nhân đơn giá 0,20 USD/kWh chỉ tốn 2.700 USD/năm &rArr; Net Hard Savings đạt tới 222.300 USD/năm!')">D. Chi phí điện tăng thêm 13.500 USD/năm cho cả 5 máy và lợi nhuận ròng Hard Savings đạt 211.500 USD/năm sau khi khấu trừ toàn bộ chi phí</button>
+      </div>
+      <div id="fb-qt0806-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Phân Biệt 4 Mẫu Hình Thời Gian (Sawtooth vs. Monotonic Drift vs. Step Shift)</span>
+      <div class="quiz-question">Câu 5: Trên một máy phay CNC khác, biểu đồ Multi-Vari qua 6 khung giờ liên tiếp (<code>8 AM &rarr; 1 PM</code>) cho thấy đường kính tăng dần đều một chiều (<code>1.2495 &rarr; 1.2498 &rarr; 1.2501 &rarr; 1.2504 &rarr; 1.2507 &rarr; 1.2510</code>) và <strong>không hề bật ngược về mốc cũ sau giờ nghỉ 10 AM</strong>. Mẫu hình và cơ chế vật lý phù hợp nhất là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0806-5', 'Trap: A Sawtooth thermal pattern resets sharply after the 10 AM break shutdown — here diameter climbs steadily across 10 AM and 11 AM with NO reset, ruling out break cool-down!', 'Bẫy gán nhầm mẫu răng cưa Slide 6: Nếu do tắt máy nghỉ 10 AM thì đường kính phải bật ngược lại lúc 11 AM; đường tăng đều một chiều không hồi lại chính là dấu hiệu Trôi dốc một chiều (Monotonic Drift)!')">A. Mẫu răng cưa nhiệt (Sawtooth Pattern) giống hệt Slide 6 do thợ tắt máy nghỉ lúc 10 AM nên giải pháp duy nhất là giữ máy chạy qua giờ nghỉ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0806-5', 'Trap: A Step Shift stays flat at level 1 and suddenly jumps to flat level 2 (e.g., at a lot or shift change) — it does NOT climb steadily by +0.0003 in every single hour!', 'Bẫy nhầm với Nhảy bậc (Step Shift): Step Shift có dạng hai bậc thang phẳng nối nhau bằng một cú nhảy đột ngột, không phải tăng đều từng giờ +0.0003 in như mòn dao cắt liên tục!')">B. Mẫu nhảy bậc đột ngột (Step Shift) do đổi lô nguyên liệu vào lúc 10 AM nên giải pháp trọng tâm là siết chặt kiểm tra đầu vào IQC</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0806-5', 'Trap: If Within-Piece ovality dominated, hourly means would stay flat while vertical bars stretched wide — here hourly means climb linearly by +0.0015 in across 6 hours!', 'Bẫy nhầm sang biến thiên nội bộ trục: Biến thiên nội bộ tạo thanh đứng dài trên đường trung bình phẳng; đường tăng tuyến tính đều 6 giờ liên tiếp là dấu hiệu điển hình của Mòn dao cắt!')">C. Mẫu biến thiên vị trí nội bộ trục (Positional Ovality) do mâm cặp kẹp lệch nên giải pháp trọng tâm là đại tu ổ bi trục chính ngay lập tức</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0806-5', 'Correct! A steady unidirectional climb (+0.0003 in/hr) that does NOT reset after breaks is a classic Monotonic Drift caused by progressive cutting-tool wear — solved by scheduled tool replacement or wear compensation!', 'Chính xác! Đường kính tăng đều một chiều (+0.0003 in/giờ) không hề hồi lại sau giờ nghỉ là mẫu Trôi dốc một chiều (Monotonic Drift) điển hình của mòn lưỡi dao cắt &mdash; xử lý bằng lịch thay dao định kỳ hoặc bù mòn tự động!')">D. Mẫu trôi dốc một chiều (Monotonic Drift) điển hình của hiện tượng mòn lưỡi dao cắt tiến triển &mdash; xử lý bằng lịch thay dao chuẩn hoặc bù mòn tự động</button>
+      </div>
+      <div id="fb-qt0806-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Chống Can Nhiễu Quy Trình (Tampering) Khi Khắc Phục Độ Dốc Nhiệt</span>
+      <div class="quiz-question">Câu 6: Sau khi thấy biểu đồ Slide 6, tổ trưởng xưởng đề xuất: <em>&ldquo;Khỏi cần chạy làm ấm đầu ca hay giữ ấm qua giờ nghỉ cho tốn điện! Cứ đo từng trục, thấy cao hơn 1.2500 bao nhiêu thì vặn dao giảm đúng bấy nhiêu, thấp hơn thì vặn tăng ngược lại!&rdquo;</em> Là Master Black Belt, bạn bác bỏ đề xuất này dựa trên định luật thống kê nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0806-6', 'Trap: Manual adjustment on every single part is NOT free and does NOT keep output at 1.2500! Because each piece contains random within-piece noise, adjusting to every reading DOUBLES variance (Deming Funnel Rule 2 — Tampering)!', 'Bẫy ủng hộ Can nhiễu (Tampering): Theo thí nghiệm Phễu Deming, chỉnh máy đuổi theo sai lệch ngẫu nhiên của từng sản phẩm đơn lẻ không làm giảm biến thiên mà PHÓNG ĐẠI PHƯƠNG SAI lên gấp đôi!')">A. Hoàn toàn ủng hộ vì chỉnh bù dao tức thời theo từng trục giúp đưa đường kính về đúng 1.2500 mà không tốn bất kỳ chi phí điện giữ ấm nào</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0806-6', 'Correct! Textbook Deming Funnel / Tampering defense: adjusting the machine after every individual part chases random within-piece/piece-to-piece noise, mathematically inflating variance up to 2x! Fix the root thermal drift instead!', 'Chính xác! Vặn dao đuổi theo từng chi tiết đơn lẻ là lỗi Can nhiễu (Tampering &mdash; Quy tắc Phễu Deming), tự động bơm nhiễu ngẫu nhiên thành sai số mới làm phương sai tăng gấp đôi; phải loại bỏ gốc rễ trôi nhiệt!')">B. Kiên quyết bác bỏ vì vặn bù dao theo từng chi tiết đơn lẻ là lỗi Can nhiễu (Tampering), sẽ đuổi theo nhiễu ngẫu nhiên và làm phương sai tăng gấp đôi</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0806-6', 'Trap: Adjusting only after 10 AM still ignores the 8 AM to 10 AM cold startup slope AND still induces operator adjustment variability — Slide 6 explicitly removes the startup slope and thermal reset!', 'Bẫy thỏa hiệp nửa vời: Vẫn để máy chạy nguội đầu ca và tắt máy giờ nghỉ rồi chờ thợ vặn tay bù ở 10 AM sẽ để lọt cả loạt phế phẩm khởi động và vẫn mắc lỗi chủ quan con người!')">C. Chấp thuận chỉnh tay theo từng sản phẩm nhưng chỉ giới hạn thực hiện trong khung giờ 10 AM đến 11 AM để tiết kiệm thao tác cho công nhân</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0806-6', 'Trap: Measuring 100% of shafts and manually tweaking each one destroys cycle time AND still suffers Deming Tampering! True Six Sigma removes the physical thermal cause upstream!', 'Bẫy kết hợp kiểm tra 100% với Tampering: Đo 100% vừa làm sụp đổ năng suất xưởng vừa không xóa được biến thiên gốc; chuẩn SSMI là khóa cân bằng nhiệt ở thượng nguồn quy trình!')">D. Chấp thuận chỉnh bù dao từng chiếc kèm yêu cầu tăng kiểm tra 100% toàn bộ sản lượng bằng pan-me để đảm bảo không lọt trục lỗi ra ngoài</button>
+      </div>
+      <div id="fb-qt0806-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Xử Lý Rào Cản An Toàn EHS &amp; Quy Định Nhà Máy Khi &ldquo;Để Máy Chạy Qua Giờ Nghỉ&rdquo;</span>
+      <div class="quiz-question">Câu 7: Khi bạn trình bày giải pháp Slide 6 (<em>để máy tiện chạy qua giờ nghỉ 10 AM</em>), Trưởng phòng An toàn (EHS) lập tức phủ quyết: <em>&ldquo;Nội quy an toàn cấm tuyệt đối để trục chính quay ở tốc độ cắt không người giám sát khi công nhân rời khu vực ăn trưa!&rdquo;</em> Giải pháp kỹ thuật &amp; quản trị chuẩn MBB để vừa đạt 100% chuẩn EHS vừa giữ trọn lợi ích giảm biến thiên là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0806-7', 'Trap: Overriding EHS safety rules to hit a Six Sigma KPI is strictly forbidden in ethical Master Black Belt leadership and creates catastrophic workplace injury and legal liability!', 'Bẫy vượt rào an toàn EHS: Không một dự án Six Sigma nào được phép hy sinh an toàn lao động để lấy điểm P_pk; vượt quy định EHS là sai phạm đạo đức và pháp lý nghiêm trọng!')">A. Đề nghị Giám đốc nhà máy ký miễn trừ nội quy an toàn EHS riêng cho khu vực máy tiện để dự án Six Sigma đạt chỉ tiêu tiết kiệm quý này</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0806-7', 'Trap: Giving up completely and accepting 8% scrap ignores engineered thermal controls (closed-door low-RPM warm-idle cycle with interlock, spindle oil temperature controller, or staggered operator breaks)!', 'Bẫy đầu hàng sớm: Bỏ cuộc để xưởng chịu mãi phế phẩm trôi nhiệt là thiếu bản lĩnh MBB; ta hoàn toàn có thể phối hợp EHS thiết kế chế độ giữ ấm kín cửa có khóa liên động hoặc nghỉ lệch ca!')">B. Lập tức hủy bỏ giải pháp Slide 6, chấp nhận tiếp tục tắt máy giờ nghỉ và đóng dự án Six Sigma với lý do vướng rào cản an toàn không thể vượt qua</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0806-7', 'Correct! Textbook MBB + EHS engineering synergy: eliminate the hazard while keeping thermal equilibrium via enclosed interlock low-RPM warm-idle, closed-loop spindle oil heater/chiller, or staggered operator break coverage!', 'Chính xác! Kết hợp kỹ thuật và EHS chuẩn MBB: Thay chế độ cắt nguy hiểm bằng chu trình giữ ấm kín cửa có khóa liên động tự động, bộ ổn nhiệt dầu trục chính, hoặc phân ca nghỉ luân phiên có người giám sát!')">C. Phối hợp EHS thiết kế chế độ giữ ấm không tải kín cửa có khóa liên động an toàn, kết hợp ổn nhiệt dầu trục chính hoặc phân ca nghỉ luân phiên</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0806-7', 'Trap: Secretly leaving machines running without EHS sign-off violates governance, Tollgate ethics, and factory safety audits — every Control Plan change requires formal EHS approval!', 'Bẫy làm chui sau lưng EHS: Mọi thay đổi trong Control Plan đều phải qua thẩm định chính thức của Process Owner và EHS; làm lén lút sẽ khiến giải pháp bị sụp đổ ngay kỳ kiểm tra định kỳ!')">D. Hướng dẫn công nhân lén giữ máy chạy tốc độ thấp trong giờ nghỉ 15 phút buổi sáng và chỉ tắt hẳn khi có đoàn thanh tra an toàn đi kiểm tra</button>
+      </div>
+      <div id="fb-qt0806-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Kiểm Chứng Xóa Độ Dốc Khởi Động Bằng So Sánh C<sub>pk</sub> vs. P<sub>pk</sub> Tại Cổng Improve/Control</span>
+      <div class="quiz-question">Câu 8: Một tháng sau khi ban hành SOP làm ấm đầu ca và giữ ấm giờ nghỉ, kỹ sư trình báo cáo đóng dự án chỉ ghi duy nhất một dòng: <em>&ldquo;Đã kiểm tra 5 trục tiện liên tiếp lúc 10:15 AM, thấy đạt <code>C<sub>pk</sub> = 1,82</code> &mdash; đề nghị đóng dự án!&rdquo;</em> Là MBB duyệt cổng Tollgate, bạn yêu cầu bổ sung bằng chứng gì trước khi ký duyệt?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0806-8', 'Correct! 5 consecutive shafts at 10:15 AM ONLY measure short-term Cpk (Within-Time) — which was ALREADY good before the fix! You MUST verify long-term Ppk and Multi-Vari across multiple hours/shifts/breaks plus a 2-Variances test (p &lt; 0.05)!', 'Chính xác! 5 trục liên tiếp lúc 10:15 AM chỉ đo năng lực ngắn hạn C_pk (vốn đã tốt từ trước!); bắt buộc thu Multi-Vari đa khung giờ qua các ca/giờ nghỉ, đối chiếu P_pk &asymp; C_pk và kiểm định 2 Variances (p &lt; 0,05)!')">A. Từ chối đóng dự án vì 5 trục 10:15 AM chỉ đo C<sub>pk</sub> ngắn hạn; yêu cầu vẽ lại Multi-Vari qua các giờ nghỉ, xác nhận P<sub>pk</sub> &asymp; C<sub>pk</sub> và 2 Variances</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0806-8', 'Trap: Approving closure on 5 consecutive parts at a single warm timestamp (10:15 AM) completely misses whether the 8 AM startup slope and 11 AM post-break spike were actually eliminated!', 'Bẫy bị đánh lừa bởi C_pk ngắn hạn: Lấy mẫu đúng lúc máy đang ấm (10:15 AM) che giấu hoàn toàn độ dốc khởi động 8 AM và cú giật 11 AM; ký đóng dự án lúc này sẽ khiến lỗi tái phát ngay tuần sau!')">B. Ký duyệt đóng dự án ngay lập tức vì chỉ số năng lực C<sub>pk</sub> = 1,82 đã vượt xa chuẩn 1,33 của khách hàng và chứng minh máy đang rất ổn định</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0806-8', 'Trap: Measuring 50 consecutive shafts right at 10:15 AM STILL captures only a single thermal state (short-term)! You MUST sample across time (8 AM, 9 AM, 10 AM, 11 AM across breaks)!', 'Bẫy tăng cỡ mẫu nhưng vẫn lấy cục bộ tại 1 mốc giờ: Dù đo 50 trục liên tiếp lúc 10:15 AM thì máy vẫn đang ở một trạng thái nhiệt duy nhất, hoàn toàn không kiểm chứng được tầng Time-to-Time!')">C. Yêu cầu kỹ sư tăng cỡ mẫu lên 50 trục tiện liên tiếp ngay trong khung 10:15&ndash;10:45 AM để tính lại C<sub>pk</sub> ngắn hạn cho đủ độ tin cậy rồi ký duyệt</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0806-8', 'Trap: Checking only End ovality (Min-Max on one end) does NOT validate the Time-to-Time thermal fix! You need a multi-hour Multi-Vari chart and long-term Ppk across shifts!', 'Bẫy kiểm tra nhầm tầng End: Giải pháp Slide 6 nhằm xóa tầng Time-to-Time; chỉ đo độ méo End của 5 trục không hề chứng minh đường trung bình 8 AM&ndash;11 AM đã thẳng hàng!')">D. Chỉ cần yêu cầu kỹ sư bổ sung bảng đo độ méo ô-van (End) của 5 trục lúc 10:15 AM để chứng minh trục chính không bị mòn sau một tháng giữ ấm</button>
+      </div>
+      <div id="fb-qt0806-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Chân Lý Cốt Lõi Về Mẫu Răng Cưa Nhiệt (Slide 6)</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem chuẩn định nghĩa Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Nguyên nhân vật lý tạo nên <strong>mẫu răng cưa (<em>Sawtooth Pattern</em>)</strong> từ 8 AM đến 11 AM trên Slide 6 là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">8 AM máy khởi động <strong>nguội</strong> &rarr; chạy <strong>nóng dần</strong> đến 10 AM làm đường kính giảm &rarr; 10 AM <strong>tắt máy nghỉ</strong> làm máy nguội lại &rarr; 11 AM bật nguội khiến đường kính vọt lên đỉnh cũ!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Hai vế trong giải pháp đột phá mà Dr. Mikel J. Harry đề xuất trên hộp <em>Key Insights</em> Slide 6 là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">(1) <strong>Để máy chạy giữ ấm qua giờ nghỉ</strong> (<em>leave the machine on during break</em>) để không nguội lại, và (2) <strong>loại bỏ độ dốc giai đoạn khởi động</strong> (<em>take the slope out of process startup time</em>)!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Phân biệt <strong>Mẫu Răng Cưa (<em>Sawtooth</em>)</strong> với <strong>Trôi Dốc Một Chiều (<em>Monotonic Drift</em>)</strong> trên biểu đồ Multi-Vari?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>Răng cưa:</strong> trượt dốc rồi <em>giật ngược lặp chu kỳ</em> (nguội máy qua giờ nghỉ, thay mẻ). <strong>Trôi một chiều:</strong> trượt liên tục không hồi lại qua giờ nghỉ (mòn dao, cạn hóa chất)!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Tại sao việc thợ tự vặn bù dao đuổi theo từng trục sai lệch sau giờ nghỉ lại nguy hiểm cho <code>P<sub>pk</sub></code>?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Đó là hành vi <strong>Can nhiễu (<em>Tampering</em> &mdash; Phễu Deming)</strong>: đuổi theo nhiễu ngẫu nhiên trên từng chi tiết làm chồng thêm sai số điều chỉnh và phóng đại phương sai lên tới <strong>gấp đôi</strong>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Cặp chỉ số năng lực nào trên Minitab chứng minh bạn đã xóa sạch tầng biến thiên <code>Time-to-Time</code>?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Trước cải tiến: <strong><code>P<sub>pk</sub> &lt;&lt; C<sub>pk</sub></code></strong> (biến thiên dài hạn theo giờ quá lớn). Sau khi xóa răng cưa nhiệt: <strong><code>P<sub>pk</sub></code> tiến sát về bằng <code>C<sub>pk</sub></code></strong> kèm <code>2 Variances p &lt; 0,05</code>!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước truy lùng mẫu răng cưa khởi động/giờ nghỉ và thẩm định giải pháp ổn định nhiệt tại nhà máy</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1: Đánh Dấu Mốc Bật/Tắt Máy &amp; Giờ Nghỉ Lên Biểu Đồ Multi-Vari:</strong> Với các máy gia công chính xác, ép nhựa hoặc lò nhiệt có tỷ lệ lỗi cao đầu ca và sau giờ ăn trưa, chèn thẳng vạch dọc giờ dừng máy lên Multi-Vari để bắt quả tang mẫu răng cưa nhiệt!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2: Lập Bài Toán Cân Bằng Tài Chính (COPQ vs. Điện Giữ Ấm) &amp; Phê Duyệt EHS:</strong> Tính chính xác <code>Net Hard Savings</code> giữa phế phẩm tiết kiệm được với tiền điện chạy chu kỳ làm ấm/giữ ấm không tải kín cửa, đồng thời xin xác nhận khóa liên động an toàn từ EHS!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3: Xác Thực Đóng Cổng Bằng Multi-Vari Đa Ca &amp; Kiểm Định <code>2 Variances</code>:</strong> Tuyệt đối không chốt dự án bằng 5 mẫu ngắn hạn; hãy chứng minh <code>P<sub>pk</sub></code> tiệm cận <code>C<sub>pk</sub></code> xuyên suốt các khung giờ qua ca nghỉ với <code>p-value &lt; 0,05</code> trước khi khóa vào Control Plan!</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

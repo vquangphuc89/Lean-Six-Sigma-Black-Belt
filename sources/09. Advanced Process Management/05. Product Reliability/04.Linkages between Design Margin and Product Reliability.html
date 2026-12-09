@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 04: Mối Liên Kết Giữa Biên Độ Thiết Kế Và Độ Tin Cậy Sản Phẩm — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 960px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .math-card {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 20px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.25);
+  }
+  .math-card .title {
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--emerald-mint);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .math-equation {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-family: 'Cambria Math', Georgia, serif;
+    font-size: 1.14rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 8px 0 14px;
+    line-height: 1.4;
+  }
+  .math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    padding: 0 8px;
+  }
+  .math-num {
+    border-bottom: 2px solid var(--emerald-mint);
+    padding-bottom: 4px;
+    color: #ffffff;
+    font-size: 1.0rem;
+  }
+  .math-den {
+    padding-top: 4px;
+    color: var(--emerald-mint);
+    font-size: 1.0rem;
+  }
+  .math-var { font-style: italic; color: #ffffff; }
+  .math-card .desc {
+    font-size: 0.92rem;
+    color: #d1fae5;
+    margin-top: 10px;
+    line-height: 1.6;
+    border-top: 1px dashed rgba(110,231,183,0.3);
+    padding-top: 10px;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+  .math-card .desc strong { color: #ffffff; }
+  .math-card .desc em { color: var(--emerald-mint); font-style: normal; font-weight: 600; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.91rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 13px 14px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.77rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table td .td-sub {
+    display: block;
+    color: var(--vi-green-2);
+    font-style: italic;
+    font-size: 0.82rem;
+    margin-top: 2px;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 18px 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+  }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.08rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.92rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) {
+    background: #f1f5f9;
+    border-color: var(--emerald);
+    color: var(--wood-dark);
+  }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard {
+    height: 225px;
+    perspective: 1000px;
+    cursor: pointer;
+  }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.06rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.92rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Advanced Process Management &bull; Product Reliability &bull; Lesson 04</div>
+    <h1 class="hero-title">BÀI 04: MỐI LIÊN KẾT GIỮA BIÊN ĐỘ THIẾT KẾ VÀ ĐỘ TIN CẬY SẢN PHẨM</h1>
+    <div class="hero-title-en">Linkages between Design Margin and Product Reliability</div>
+    <p class="hero-desc">Giải mã vùng <strong>Tuổi Thọ Hữu Ích (Useful Life Period)</strong> trên <strong>SSMI Slide 4 của Dr. Mikel J. Harry</strong>: Đường sàn phẳng <strong>Tỷ Suất Hỏng Tức Thời (Instantaneous Failure Rate)</strong> là vùng <strong>Kiểm Soát Bởi Thiết Kế (Design Controllable)</strong>, được chống đỡ trực tiếp bởi <strong>Biên Độ Thiết Kế (Design Margin)</strong>! Khi kết hợp <strong>DFSS</strong> (mở rộng Biên độ an toàn &amp; nâng cấp linh kiện đẩy lùi mốc <em>Entropy Prevails</em>) với <strong>PFSS</strong> (thu hẹp biến động quy trình), doanh nghiệp đồng thời kéo <code>P(D) &darr;</code>, đẩy <code>Yield &uarr;</code>, hạ sàn hỏng bảo hành và mở rộng <strong>Quyền Lợi Giá Trị (Value Entitlement)</strong> cho cả khách hàng lẫn nhà sản xuất!</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 • TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Đòn Bẩy Biên Độ Thiết Kế (Design Margin) Trên Sàn Bảo Hành</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Bản Chất Vùng Tuổi Thọ Hữu Ích (Useful Life &mdash; SSMI Slide 4):</strong> Giai đoạn phẳng nằm ngang của Đường cong Bồn tắm đặc trưng bởi <strong>Tỷ suất hỏng tức thời không đổi (Constant Instantaneous Failure Rate)</strong> và thường trùng với <strong>Thời hạn Bảo hành (Warranty Period)</strong>. Quy tắc vàng của kỹ sư độ tin cậy là kết thúc bảo hành ngay trước khi <strong>Entropy chiếm ưu thế (Wear-Out)</strong> &mdash; bởi <em>&ldquo;chúng ta tuyệt đối không muốn phải bảo hành quy luật tự nhiên (warranting nature)!&rdquo;</em></li>
+        <li><strong>Điều Gì Chống Đỡ Đường Sàn Nằm Ngang? &mdash; Biên Độ Thiết Kế (Design Margin):</strong> Mặt sàn <em>Instantaneous Failure Rate</em> thuộc vùng <strong>Design Controllable</strong>. Khi thiết kế có <strong>Biên độ an toàn (Safety / Design Margin)</strong> càng rộng, sản phẩm càng <strong>khoan dung với biến động (more tolerant to variation)</strong> &rArr; xác suất khuyết tật <strong><code>P(D) &darr;</code></strong>, năng suất <strong><code>Yield &uarr;</code></strong> và toàn bộ mặt sàn tỷ suất hỏng tụt hẳn xuống thấp!</li>
+        <li><strong>Đẩy Lùi Ranh Giới Hao Mòn Bằng Cấp Chất Lượng Linh Kiện:</strong> Ở đầu bên phải của vùng <em>Useful Life</em>, việc chọn <strong>linh kiện cấp chất lượng cao hơn (better grade components)</strong> đẩy vạch <em>Entropy Prevails</em> ra xa hơn trên trục thời gian &mdash; cho phép kéo dài <strong>Thời hạn Bảo hành (Warranty Period)</strong> một cách an toàn để tạo lợi thế cạnh tranh vượt trội cho khách hàng!</li>
+        <li><strong>Song Kiếm Hợp Bích PFSS + DFSS Trên Toàn Bộ Bồn Tắm:</strong> <strong>Processing for Six Sigma (PFSS / DMAIC)</strong> thu hẹp biến động quy trình để ép phẳng <em>Infant Mortality</em> và kéo đường <em>Customer Delivery</em> sát về sản xuất; còn <strong>Design for Six Sigma (DFSS)</strong> mở rộng <em>Design Margin</em> để hạ sàn <em>Instantaneous Failure Rate</em> và kéo giãn <em>Warranty Period</em>. Hiệu quả ròng là <strong>cải thiện chi phí cho cả khách hàng và nhà cung cấp</strong>!</li>
+        <li><strong>Định Nghĩa Chất Lượng Của Dr. Mikel J. Harry (Value Entitlement):</strong> Chất lượng là trạng thái mà trong đó <em>Quyền lợi Giá trị (Value Entitlement)</em> &mdash; kỳ vọng chính đáng về <strong>Tính hữu ích (Utility), Khả năng sẵn có (Availability), Khả năng tiếp cận (Access) và Giá trị tương xứng (Worth)</strong> &mdash; hiện diện cho cả khách hàng lẫn nhà cung cấp, và được mô tả nền tảng nhất qua chính Đường cong Bồn tắm!</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight)</div>
+      <p class="pro-tip-desc"><strong>Đừng Bao Giờ Nhầm &ldquo;Nới Lỏng Dung Sai Trên Giấy&rdquo; Với &ldquo;Mở Rộng Design Margin Bằng DFSS&rdquo;!</strong> Rất nhiều kỹ sư hiểu sai câu <em>&ldquo;widen the specifications on the design&rdquo;</em> trên Slide 4 rồi tự ý nới rộng <code>LSL/USL</code> trên bản vẽ trong khi cấu trúc vật lý sản phẩm không hề khỏe hơn! Làm vậy chỉ che giấu lỗi trước mắt bộ phận QA còn sản phẩm vẫn cháy nổ ngoài thực địa. <strong>Design Margin thực thụ</strong> phải được tạo ra bằng <strong>DFSS (Thiết kế Tham số / Robust Design &amp; Dung sai vật lý)</strong> để bản thân sản phẩm chịu tải tốt hơn và ít nhạy cảm hơn với biến động sản xuất &mdash; khi đó mới được phép mở rộng khoảng đặc tả hợp lệ mà tỷ suất hỏng tức thời giảm thật!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">3 Chiều Chuyển Dịch Của Đường Cong Bồn Tắm Khi Kết Hợp PFSS &amp; DFSS (Slide 4)</h3>
+    <div class="grid-3">
+      <div class="trait-card">
+        <span class="trait-badge">CHIỀU 1 &bull; KÉO SANG TRÁI (PFSS)</span>
+        <h4 class="trait-title">Nén Vùng Producer Test</h4>
+        <p class="trait-desc">Cải thiện năng lực quy trình (<code>&sigma; &darr;</code>) hạ dốc <em>Infant Mortality</em>, kéo vạch <em>Customer Delivery</em> sát về <em>End of Production</em> &rArr; cắt chi phí thử nghiệm!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">CHIỀU 2 &bull; HẠ XUỐNG DƯỚI (DFSS)</span>
+        <h4 class="trait-title">Đạp Thấp Sàn Failure Rate</h4>
+        <p class="trait-desc">Mở rộng <strong>Design Margin</strong> giúp thiết kế khoan dung biến động hơn &rArr; <code>P(D) &darr;</code>, <code>Yield &uarr;</code>, hạ sàn <em>Instantaneous Failure Rate</em> suốt thời hạn bảo hành!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">CHIỀU 3 &bull; ĐẨY SANG PHẢI (LINH KIỆN)</span>
+        <h4 class="trait-title">Kéo Dài Warranty An Toàn</h4>
+        <p class="trait-desc">Nâng cấp cấp độ linh kiện đẩy vạch <em>Entropy Prevails</em> ra xa hơn &rArr; tăng <strong>Warranty Period</strong> mà không bao giờ phải &ldquo;bảo hành tự nhiên&rdquo;!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: PURE CSS MATH, INLINE SVG SLIDE 4, DATA TABLE & TOOL RECIPE -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; TOÁN HỌC BIÊN ĐỘ THIẾT KẾ (DESIGN MARGIN) &amp; MÔ HÌNH SLIDE 4</span>
+    <h2 class="section-heading">Định Lượng Biên Độ Thiết Kế (Stress&ndash;Strength Margin) &amp; Hiệu Quả Dòng Tiền Sàn Bảo Hành</h2>
+    <div class="section-subheading">Chuẩn hóa toán học cơ chế SSMI Slide 4: <code>Design Margin &uarr; &rArr; P(D) &darr;, Yield &uarr;, &lambda;<sub>design</sub> &darr;</code></div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 1: Chỉ Số Biên Độ An Toàn Thiết Kế (Stress&ndash;Strength Design Margin Index &mdash; Z<sub>SM</sub>)</div>
+      <div class="math-equation">
+        <span class="math-var">Z<sub>SM</sub></span> =
+        <div class="math-frac">
+          <span class="math-num">&mu;<sub>S</sub> &minus; &mu;<sub>L</sub></span>
+          <span class="math-den">&radic;(&sigma;<sub>S</sub><sup>2</sup> + &sigma;<sub>L</sub><sup>2</sup>)</span>
+        </div>
+        <span style="margin:0 10px; color:var(--emerald-mint);">&rArr;</span>
+        <span class="math-var">P</span>(<span class="math-var">D</span>) = <span class="math-var">P</span>(<span class="math-var">L</span> &gt; <span class="math-var">S</span>) = 1 &minus; &Phi;(<span class="math-var">Z<sub>SM</sub></span>)
+        <span style="margin:0 10px; color:var(--emerald-mint);">&rArr;</span>
+        <span class="math-var">Yield</span> = 1 &minus; <span class="math-var">P</span>(<span class="math-var">D</span>)
+      </div>
+      <div class="desc">
+        <strong>Trong đó:</strong> <code>&mu;<sub>S</sub>, &sigma;<sub>S</sub></code> là trung bình và độ lệch chuẩn <strong>Độ bền thiết kế (Strength)</strong>; <code>&mu;<sub>L</sub>, &sigma;<sub>L</sub></code> là trung bình và độ lệch chuẩn <strong>Ứng suất/Tải vận hành (Stress/Load)</strong>.<br>
+        <strong>Ví dụ bấm số DFSS chuẩn xác:</strong> Một vỏ chịu áp lực có tải thực tế <code>&mu;<sub>L</sub> = 90 MPa, &sigma;<sub>L</sub> = 8 MPa</code>. Thiết kế cũ có <code>&mu;<sub>S</sub> = 120 MPa, &sigma;<sub>S</sub> = 6 MPa</code> &rArr; <code>Z<sub>SM</sub> = (120 &minus; 90) / &radic;(36 + 64) = 30 / 10 = <strong>3,00</strong></code> &rArr; xác suất hỏng giao thoa <code>P(D) = <strong>1.350 PPM</strong></code>! Sau khi DFSS nâng biên độ thiết kế lên <code>&mu;<sub>S</sub> = 140 MPa</code> (giữ nguyên độ phân tán), <code>Z<sub>SM</sub> = 50 / 10 = <strong>5,00</strong></code> &rArr; <code>P(D)</code> lao dốc xuống chỉ còn <strong><code>0,29 PPM</code></strong> (giảm hơn <strong><code>4.650</code> lần</strong>!), chứng minh trọn vẹn mũi tên <code>P(D) &darr;</code> &amp; <code>Yield &uarr;</code> trên Slide 4!
+      </div>
+    </div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 2: Mô Hình Sàn Tỷ Suất Hỏng Không Đổi Trong Vùng Useful Life &amp; Chi Phí Bảo Hành P&amp;L</div>
+      <div class="math-equation">
+        <span class="math-var">R</span>(<span class="math-var">t</span>) = <span class="math-var">e</span><sup>&minus;&lambda;<sub>design</sub> &middot; t</sup>
+        <span style="margin:0 12px; color:var(--emerald-mint);">|</span>
+        <span class="math-var">MTTF</span> =
+        <div class="math-frac">
+          <span class="math-num">1</span>
+          <span class="math-den">&lambda;<sub>design</sub></span>
+        </div>
+        <span style="margin:0 12px; color:var(--emerald-mint);">|</span>
+        <span class="math-var">Warranty Cost</span> = <span class="math-var">Q</span> &times; (1 &minus; <span class="math-var">e</span><sup>&minus;&lambda;<sub>design</sub> &middot; t<sub>w</sub></sup>) &times; <span class="math-var">C<sub>claim</sub></span>
+      </div>
+      <div class="desc">
+        <strong>Bài toán kiểm toán CFO khi DFSS vừa hạ sàn <code>&lambda;<sub>design</sub></code> vừa kéo dài Bảo hành:</strong> Xét lô <code>Q = 50.000</code> thiết bị/năm, chi phí xử lý mỗi ca bảo hành <code>C<sub>claim</sub> = 200 USD</code>:<br>
+        &bull; <strong>Thiết kế cũ (Biên độ hẹp, bảo hành <code>3 năm</code>):</strong> <code>&lambda;<sub>1</sub> = 0,010 /năm</code> &rArr; tỷ lệ hỏng tích lũy 3 năm <code>F(3) = 1 &minus; e<sup>&minus;0,03</sup> = <strong>2,955%</strong></code> &rArr; dự phòng bảo hành = <code>50.000 &times; 0,029554 &times; 200 = <strong>295.545 USD/năm</strong></code>.<br>
+        &bull; <strong>Thiết kế DFSS (Biên độ rộng, mở rộng bảo hành lên <code>5 năm</code>):</strong> <code>&lambda;<sub>2</sub> = 0,002 /năm</code> &rArr; tỷ lệ hỏng tích lũy suốt 5 năm <code>F(5) = 1 &minus; e<sup>&minus;0,01</sup> = <strong>0,995%</strong></code> &rArr; chi phí bảo hành chỉ còn <strong><code>99.502 USD/năm</code></strong>! Doanh nghiệp vừa <strong>tăng thời hạn bảo hành thêm 67% cho khách hàng</strong>, vừa bỏ túi ngay <strong><code>196.043 USD/năm Hard Savings</code></strong>!
+      </div>
+    </div>
+
+    <!-- CUSTOM INLINE SVG: AUTHENTIC SSMI SLIDE 4 REPRODUCTION + STRESS-STRENGTH DESIGN MARGIN -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Biên Độ Thiết Kế &amp; Độ Tin Cậy Sản Phẩm (Chuẩn SSMI Slide 4): Mở Rộng Design Margin &rArr; Hạ Sàn Bảo Hành &amp; Kéo Dài Tuổi Thọ!
+      </div>
+      <svg viewBox="0 0 980 436" width="100%" style="min-width:780px; display:block; margin:0 auto;" role="img" aria-label="Left panel faithfully reproducing SSMI Slide 4 Design Margin vs Product Reliability bathtub curve highlighting Design Controllable band and Instantaneous Failure Rate floor in blue with DFSS downward floor reduction arrow, rightward Wear-Out shift for extended Warranty, and P(D) down / Yield up callout; Right panel illustrating Stress-Strength Interference comparing narrow Design Margin (large red overlap P(D)) versus wide DFSS Design Margin (minimal P(D), high Yield)">
+
+        <!-- LEFT PANEL: SSMI SLIDE 4 BATHTUB WITH BLUE DESIGN CONTROLLABLE & INSTANTANEOUS FLOOR (x=14..582) -->
+        <rect x="14" y="14" width="568" height="408" rx="10" fill="#022c22" stroke="#10b981" stroke-width="1.6"/>
+        <text x="298" y="38" fill="#6ee7b7" font-size="10.4" font-weight="900" text-anchor="middle">1. ĐƯỜNG CONG BỒN TẮM &mdash; VÙNG DESIGN MARGIN (SSMI SLIDE 4)</text>
+        <text x="298" y="54" fill="#d1fae5" font-size="8.2" text-anchor="middle">DFSS hạ đường sàn Instantaneous Failure Rate &amp; đẩy vạch Entropy Prevails sang phải!</text>
+
+        <!-- Period Headers -->
+        <text x="180" y="76" fill="#fef08a" font-size="8.3" font-weight="800" text-anchor="middle">Infant Mortality</text>
+        <text x="342" y="76" fill="#6ee7b7" font-size="8.5" font-weight="900" text-anchor="middle">Useful Life Period</text>
+        <text x="506" y="76" fill="#fca5a5" font-size="8.3" font-weight="800" text-anchor="middle">Wear Out</text>
+
+        <!-- Plot Axes -->
+        <line x1="126" y1="84" x2="126" y2="306" stroke="#e2e8f0" stroke-width="2"/>
+        <line x1="126" y1="292" x2="562" y2="292" stroke="#ffffff" stroke-width="2.2"/>
+        <text x="36" y="196" fill="#fca5a5" font-size="9.0" font-weight="900" text-anchor="middle" transform="rotate(-90 36 196)">FAILURE RATE</text>
+
+        <!-- Process Controllable Y-band -->
+        <line x1="56" y1="106" x2="116" y2="106" stroke="#94a3b8" stroke-width="1.2"/>
+        <line x1="56" y1="212" x2="116" y2="212" stroke="#94a3b8" stroke-width="1.2"/>
+        <text x="86" y="156" fill="#cbd5e1" font-size="7.8" font-weight="700" text-anchor="middle">Process</text>
+        <text x="86" y="168" fill="#cbd5e1" font-size="7.8" font-weight="700" text-anchor="middle">Controllable</text>
+
+        <!-- BLUE HIGHLIGHTED DESIGN CONTROLLABLE BOX (Exact SSMI Slide 4 motif!) -->
+        <rect x="52" y="216" width="68" height="74" rx="6" fill="rgba(59,130,246,0.28)" stroke="#60a5fa" stroke-width="2.2"/>
+        <text x="86" y="248" fill="#dbeafe" font-size="8.0" font-weight="900" text-anchor="middle">Design</text>
+        <text x="86" y="261" fill="#dbeafe" font-size="8.0" font-weight="900" text-anchor="middle">Controllable</text>
+
+        <!-- Vertical Zone Dividers -->
+        <line x1="230" y1="84" x2="230" y2="322" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4,3"/>
+        <line x1="436" y1="84" x2="436" y2="322" stroke="#f87171" stroke-width="1.6" stroke-dasharray="4,3"/>
+        <!-- Extended Wear-out line (Better Grade Components) -->
+        <line x1="494" y1="84" x2="494" y2="322" stroke="#34d399" stroke-width="1.8" stroke-dasharray="4,3"/>
+
+        <!-- BLUE HIGHLIGHTED INSTANTANEOUS FAILURE RATE FLOOR (Exact Slide 4 blue rectangle!) -->
+        <rect x="230" y="214" width="206" height="77" rx="4" fill="rgba(59,130,246,0.34)" stroke="#60a5fa" stroke-width="2"/>
+        <text x="333" y="236" fill="#ffffff" font-size="8.5" font-weight="900" text-anchor="middle">Instantaneous Failure Rate</text>
+        <text x="333" y="250" fill="#bfdbfe" font-size="7.8" font-weight="800" text-anchor="middle">(Governed by Design Margin)</text>
+
+        <!-- Original Bathtub Curve (White/Light) -->
+        <path d="M 128,104 C 142,188 184,212 230,214 L 436,214 C 462,214 480,186 496,108" fill="none" stroke="#f87171" stroke-width="2.8" stroke-dasharray="6,4"/>
+        <text x="458" y="132" fill="#fca5a5" font-size="7.6" font-weight="800">Cũ (Biên hẹp)</text>
+
+        <!-- DFSS + PFSS Improved Bathtub Curve (Lower Floor + Extended Useful Life!) -->
+        <path d="M 128,162 C 142,226 164,258 190,260 L 494,260 C 520,260 540,220 554,132" fill="none" stroke="#34d399" stroke-width="3.6" stroke-linecap="round"/>
+
+        <!-- Downward Arrow showing Design Margin dropping the floor -->
+        <line x1="333" y1="216" x2="333" y2="252" stroke="#fef08a" stroke-width="2.6"/>
+        <polygon points="333,258 327,248 339,248" fill="#fef08a"/>
+        <text x="333" y="280" fill="#fef08a" font-size="8.2" font-weight="900" text-anchor="middle">DFSS: DESIGN MARGIN &uarr; &rArr; HẠ SÀN!</text>
+
+        <!-- Rightward Arrow showing Extended Warranty (Entropy pushed out!) -->
+        <line x1="440" y1="194" x2="486" y2="194" stroke="#6ee7b7" stroke-width="2.4"/>
+        <polygon points="492,194 482,188 482,200" fill="#6ee7b7"/>
+        <text x="466" y="182" fill="#6ee7b7" font-size="7.6" font-weight="900" text-anchor="middle">Đẩy Wear-Out</text>
+
+        <!-- Bottom Timeline Zones -->
+        <rect x="128" y="302" width="100" height="20" rx="3" fill="#1e3a8a" stroke="#60a5fa" stroke-width="1"/>
+        <text x="178" y="315" fill="#dbeafe" font-size="7.6" font-weight="800" text-anchor="middle">Producer Test</text>
+
+        <rect x="232" y="302" width="260" height="20" rx="3" fill="#065f46" stroke="#34d399" stroke-width="1"/>
+        <text x="362" y="315" fill="#ecfdf5" font-size="7.8" font-weight="900" text-anchor="middle">Extended Warranty Period (Lợi ích khách hàng!)</text>
+
+        <rect x="496" y="302" width="64" height="20" rx="3" fill="#7f1d1d" stroke="#f87171" stroke-width="1"/>
+        <text x="528" y="315" fill="#fecaca" font-size="7.2" font-weight="800" text-anchor="middle">Cust. Risk</text>
+
+        <!-- Axis Landmarks -->
+        <text x="128" y="342" fill="#e2e8f0" font-size="7.6" font-weight="800" text-anchor="middle">End of</text>
+        <text x="128" y="354" fill="#e2e8f0" font-size="7.6" font-weight="800" text-anchor="middle">Production</text>
+        <text x="230" y="342" fill="#93c5fd" font-size="7.6" font-weight="800" text-anchor="middle">Customer</text>
+        <text x="230" y="354" fill="#93c5fd" font-size="7.6" font-weight="800" text-anchor="middle">Delivery</text>
+        <text x="436" y="342" fill="#fca5a5" font-size="7.6" font-weight="800" text-anchor="middle">Entropy</text>
+        <text x="436" y="354" fill="#fca5a5" font-size="7.6" font-weight="800" text-anchor="middle">cũ</text>
+        <text x="494" y="342" fill="#6ee7b7" font-size="7.6" font-weight="900" text-anchor="middle">Entropy mới</text>
+        <text x="494" y="354" fill="#6ee7b7" font-size="7.6" font-weight="900" text-anchor="middle">(DFSS)</text>
+
+        <!-- Bottom Quote Bar Left -->
+        <rect x="34" y="374" width="528" height="36" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.2"/>
+        <text x="298" y="390" fill="#fef08a" font-size="8.4" font-weight="900" text-anchor="middle">SSMI Slide 4: &ldquo;Increasing Design Margin will increase the Yield!&rdquo;</text>
+        <text x="298" y="403" fill="#d1fae5" font-size="7.6" text-anchor="middle">Không bao giờ bảo hành sau vạch Entropy Prevails (&ldquo;Don&rsquo;t warrant nature&rdquo;)!</text>
+
+        <!-- RIGHT PANEL: STRESS-STRENGTH INTERFERENCE & P(D) DOWN / YIELD UP (x=594..966) -->
+        <rect x="594" y="14" width="372" height="408" rx="10" fill="#082f49" stroke="#38bdf8" stroke-width="1.6"/>
+        <text x="780" y="38" fill="#fef08a" font-size="10.4" font-weight="900" text-anchor="middle">2. GIAO THOA STRESS &ndash; STRENGTH</text>
+        <text x="780" y="54" fill="#bae6fd" font-size="8.2" text-anchor="middle">Mở rộng Biên độ an toàn &rArr; Triệt tiêu vùng giao thoa P(D)!</text>
+
+        <!-- Top Mini Chart: Narrow Design Margin (High P(D)) -->
+        <rect x="612" y="68" width="336" height="122" rx="8" fill="#041b2d" stroke="#ef4444" stroke-width="1.2"/>
+        <text x="780" y="85" fill="#fca5a5" font-size="8.4" font-weight="900" text-anchor="middle">A. BIÊN ĐỘ HẸP (Z_SM = 3,0 &rArr; 1.350 PPM Hỏng)</text>
+        <line x1="628" y1="172" x2="932" y2="172" stroke="#cbd5e1" stroke-width="1.6"/>
+        <!-- Load Curve (Orange) centered x=730 -->
+        <path d="M 648,172 C 676,170 698,136 716,104 C 724,94 736,94 744,104 C 762,136 784,170 812,172" fill="rgba(251,146,60,0.22)" stroke="#fb923c" stroke-width="2.2"/>
+        <!-- Strength Curve (Sky Blue) centered x=814 -->
+        <path d="M 732,172 C 760,170 782,136 800,104 C 808,94 820,94 828,104 C 846,136 868,170 896,172" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" stroke-width="2.2"/>
+        <!-- Overlap Red Zone -->
+        <path d="M 736,172 C 756,166 766,154 772,144 C 778,154 788,166 808,172 Z" fill="rgba(239,68,68,0.78)"/>
+        <text x="716" y="184" fill="#fdba74" font-size="7.6" font-weight="800" text-anchor="middle">Ứng suất (&mu;_L)</text>
+        <text x="826" y="184" fill="#7dd3fc" font-size="7.6" font-weight="800" text-anchor="middle">Độ bền (&mu;_S)</text>
+        <text x="772" y="138" fill="#fef08a" font-size="8.0" font-weight="900" text-anchor="middle">P(D) lớn!</text>
+
+        <!-- Bottom Mini Chart: Wide DFSS Design Margin (Tiny P(D)) -->
+        <rect x="612" y="200" width="336" height="122" rx="8" fill="#041b2d" stroke="#10b981" stroke-width="1.4"/>
+        <text x="780" y="217" fill="#6ee7b7" font-size="8.4" font-weight="900" text-anchor="middle">B. BIÊN ĐỘ RỘNG DFSS (Z_SM = 5,0 &rArr; 0,29 PPM!)</text>
+        <line x1="628" y1="304" x2="932" y2="304" stroke="#cbd5e1" stroke-width="1.6"/>
+        <!-- Load Curve centered x=700 -->
+        <path d="M 632,304 C 656,302 674,268 688,238 C 695,228 705,228 712,238 C 726,268 744,302 768,304" fill="rgba(251,146,60,0.22)" stroke="#fb923c" stroke-width="2.2"/>
+        <!-- Wide Margin Strength Curve pushed right centered x=858 -->
+        <path d="M 790,304 C 814,302 832,268 846,238 C 853,228 863,228 870,238 C 884,268 902,302 926,304" fill="rgba(16,185,129,0.28)" stroke="#34d399" stroke-width="2.6"/>
+        <!-- Wide Margin Span Arrow -->
+        <line x1="704" y1="248" x2="854" y2="248" stroke="#fef08a" stroke-width="2"/>
+        <polygon points="700,248 709,244 709,252" fill="#fef08a"/>
+        <polygon points="858,248 849,244 849,252" fill="#fef08a"/>
+        <text x="779" y="242" fill="#fef08a" font-size="8.0" font-weight="900" text-anchor="middle">DESIGN MARGIN RỘNG</text>
+        <text x="700" y="316" fill="#fdba74" font-size="7.6" font-weight="800" text-anchor="middle">Ứng suất (&mu;_L)</text>
+        <text x="858" y="316" fill="#6ee7b7" font-size="7.6" font-weight="900" text-anchor="middle">Độ bền DFSS (&mu;_S &uarr;)</text>
+
+        <!-- Exact Slide 4 P(D) Down / Yield Up Badge Box -->
+        <rect x="612" y="332" width="336" height="78" rx="8" fill="#022c22" stroke="#fbbf24" stroke-width="1.4"/>
+        <text x="688" y="362" fill="#6ee7b7" font-size="15.0" font-weight="900" text-anchor="middle">P(D)</text>
+        <line x1="728" y1="342" x2="728" y2="366" stroke="#ef4444" stroke-width="3.6"/>
+        <polygon points="728,374 720,362 736,362" fill="#ef4444"/>
+
+        <text x="844" y="362" fill="#6ee7b7" font-size="15.0" font-weight="900" text-anchor="middle">Yield</text>
+        <line x1="896" y1="372" x2="896" y2="348" stroke="#22c55e" stroke-width="3.6"/>
+        <polygon points="896,340 888,352 904,352" fill="#22c55e"/>
+
+        <text x="780" y="396" fill="#fef08a" font-size="8.1" font-weight="800" text-anchor="middle">Biên độ lớn &rArr; Khoan dung biến động &rArr; Value Entitlement tối đa!</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Ma Trận So Sánh Hai Động Cơ Độ Tin Cậy: PFSS (DMAIC) vs. DFSS (Design Margin)</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Tiêu Chí Kỹ Thuật<span class="th-vi">Reliability Dimension</span></th>
+            <th>Processing for Six Sigma (PFSS)<span class="th-vi">Cải tiến quy trình DMAIC</span></th>
+            <th>Design for Six Sigma (DFSS)<span class="th-vi">Thiết kế biên độ &amp; linh kiện</span></th>
+            <th>Tác Động Kết Hợp Tới P&amp;L<span class="th-vi">Combined Value Entitlement</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Vùng kiểm soát trên Bồn tắm</strong><span class="td-sub">Bathtub Region</span></td>
+            <td><em>Infant Mortality Period</em> (Process Controllable)</td>
+            <td><em>Useful Life Floor</em> &amp; <em>Wear-Out Start</em> (Design Controllable)</td>
+            <td>Làm phẳng đầu trái, hạ sàn giữa và đẩy lùi dốc phải toàn diện!</td>
+          </tr>
+          <tr>
+            <td><strong>Đòn bẩy cốt lõi</strong><span class="td-sub">Primary Lever</span></td>
+            <td>Thu hẹp độ phân tán <code>&sigma;</code>, chặn trượt tâm <code>&mu; &rarr; T</code></td>
+            <td>Mở rộng <strong>Design Margin</strong> (<code>Z<sub>SM</sub> &uarr;</code>) &amp; nâng cấp linh kiện</td>
+            <td>Cắt đồng thời lỗi sản xuất tiềm ẩn lẫn hỏng ngẫu nhiên thực địa.</td>
+          </tr>
+          <tr>
+            <td><strong>Tác động tới đường ranh giới</strong><span class="td-sub">Timeline Shift</span></td>
+            <td>Kéo vạch <em>Customer Delivery</em> sát về <em>End of Production</em></td>
+            <td>Đẩy vạch <em>Entropy Prevails</em> ra xa hơn &rArr; kéo dài <em>Warranty</em></td>
+            <td>Vừa rút ngắn thời gian giao hàng, vừa bán được cam kết bảo hành dài hơn!</td>
+          </tr>
+          <tr>
+            <td><strong>Bẫy sai lầm chí tử</strong><span class="td-sub">Critical Trap</span></td>
+            <td>Cắt ngang Producer Test khi xưởng mới ở mức <code>3&ndash;4&sigma;</code></td>
+            <td>Nới dung sai trên giấy hoặc ký bảo hành tràn vào vùng <em>Wear-Out</em></td>
+            <td>Bảo vệ biên lợi nhuận khỏi bão thu hồi và chi phí &ldquo;bảo hành tự nhiên&rdquo;.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Black Belt Tool Recipe: Kiểm Định Biên Độ Thiết Kế &amp; Mốc Wear-Out (Minitab &amp; Excel)</div>
+      <p><strong>1. Phân tích tuổi thọ &amp; xác định điểm bắt đầu Wear-Out trong Minitab:</strong> Chạy <code>Stat &gt; Reliability/Survival &gt; Distribution Analysis (Right Censoring) &gt; Parametric Distribution Analysis</code> chọn mô hình <code>Weibull</code>. Đọc biểu đồ <em>Hazard Plot</em>: đoạn phẳng là vùng <code>Useful Life</code> (<code>&lambda;<sub>design</sub></code>), điểm đường cong bắt đầu uốn cong đi lên (<code>&beta; &gt; 1</code>) chính là ranh giới <code>Entropy Prevails</code> &mdash; tuyệt đối không đặt thời hạn bảo hành vượt qua mốc này!</p>
+      <p><strong>2. Công thức Excel tính chỉ số Stress&ndash;Strength <code>Z<sub>SM</sub></code> &amp; chi phí bảo hành:</strong> Với <code>&mu;<sub>S</sub></code> ở <code>B$2</code>, <code>&mu;<sub>L</sub></code> ở <code>B$3</code>, <code>&sigma;<sub>S</sub></code> ở <code>B$4</code>, <code>&sigma;<sub>L</sub></code> ở <code>B$5</code>: tính <code>Z<sub>SM</sub></code> bằng <code>=(B$2-B$3)/SQRT(B$4^2+B$5^2)</code> và xác suất hỏng PPM bằng <code>=(1-NORM.S.DIST(B$6,TRUE))*1000000</code>. Dự báo chi phí bảo hành hàng năm theo <code>&lambda;</code> (<code>C$2</code>), thời hạn bảo hành <code>t<sub>w</sub></code> (<code>C$3</code>), sản lượng <code>Q</code> (<code>C$4</code>), chi phí 1 ca bảo hành (<code>C$5</code>): <code>=C$4*(1-EXP(-C$2*C$3))*C$5</code>!</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY GEMBA &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Kéo Dài Bảo Hành Biến Tần Công Nghiệp Từ 3 Lên 5 Năm Mà Vẫn Tiết Kiệm 196.000 USD/Năm Nhờ DFSS</h2>
+    <div class="section-subheading">Vận dụng trọn vẹn học thuyết Design Margin &amp; Component Grade (Slide 4) để thắng thầu lớn và bảo vệ P&amp;L</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Xưởng biến tần công nghiệp đã đạt <code>6&sigma;</code> sản xuất nhưng tỷ suất hỏng bảo hành vẫn kẹt ở mức <code>1,0%/năm</code>!</h4>
+      <p><strong>Bế tắc khi chỉ dùng DMAIC sản xuất:</strong> Một nhà sản xuất biến tần điện mặt trời (<code>50.000</code> bộ/năm, chi phí bảo hành <code>200 USD/ca</code>) đã nâng năng lực hàn bo mạch lên <code>6&sigma;</code> giúp gần như xóa sạch lỗi sơ sinh. Thế nhưng tỷ suất hỏng tức thời trong 3 năm bảo hành vẫn nằm ngang ở mức <code>&lambda; = 0,010 /năm</code> (ngốn <strong>295.545 USD/năm</strong> chi phí bảo hành), đồng thời tụ điện hóa bắt đầu lão hóa mạnh ở năm thứ <code>3,8</code> (mốc <em>Entropy Prevails</em>). Khi đối thủ tung gói bảo hành <strong>5 năm</strong>, phòng Marketing đòi lập tức nâng bảo hành lên 5 năm trên chính thiết kế cũ!</p>
+      <p><strong>Đòn bẩy DFSS chuẩn Slide 4 của Master Black Belt:</strong> MBB lập tức chặn quyết định ký bảo hành 5 năm trên thiết kế cũ vì năm thứ <code>3,8&ndash;5,0</code> rơi trọn vào vùng <em>Wear-Out</em> (&ldquo;bảo hành tự nhiên&rdquo; sẽ làm chi phí bảo hành vọt lên trên <code>800.000 USD/năm</code>!). Thay vào đó, nhóm triển khai dự án <strong>DFSS</strong>: (1) Thiết kế lại khối tản nhiệt mở rộng <strong>Biên độ nhiệt (Thermal Design Margin)</strong> từ <code>Z<sub>SM</sub> = 3,0</code> lên <code>5,0</code>, kéo sàn <em>Instantaneous Failure Rate</em> rơi từ <code>0,010</code> xuống <strong><code>0,002 /năm</code></strong>; (2) Nâng cấp tụ điện hóa từ chuẩn <code>85&deg;C</code> lên chuẩn công nghiệp <code>105&deg;C</code> đẩy vạch <em>Entropy Prevails</em> từ năm <code>3,8</code> vọt ra tận năm <strong><code>8,5</code></strong>! Kết quả: Công ty tự tin ra mắt gói <strong>bảo hành 5 năm</strong> (tăng 67% giá trị cho khách hàng), tỷ lệ hỏng 5 năm chỉ còn <code>0,995%</code> (<code>99.502 USD/năm</code>) &mdash; thu về <strong>196.043 USD/năm Hard Savings</strong> và chiếm thêm 18% thị phần!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Ép Xưởng 6&sigma; Giải Quyết Lỗi Thiết Kế &amp; Bảo Hành Vượt Wear-Out</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Liên tục mở dự án DMAIC siết chuyền khi nhà máy đã đạt <code>6&sigma;</code> nhưng không dám đụng vào biên độ thiết kế chật hẹp (<code>Design Margin</code> nhỏ).</li>
+          <li>Nới lỏng <code>LSL/USL</code> trên bản vẽ cho &ldquo;đẹp báo cáo C<sub>pk</sub>&rdquo; mà không tăng độ bền vật lý thực tế của sản phẩm.</li>
+          <li>Kéo dài bảo hành theo áp lực Marketing vượt quá vạch <em>Entropy Prevails</em>, biến công ty thành nơi &ldquo;bảo hành quy luật tự nhiên&rdquo;.</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Kết Hợp DFSS (Design Margin) + PFSS Chuẩn SSMI Slide 4</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Phân tách rạch ròi: Dùng <strong>PFSS</strong> hạ dốc <em>Infant Mortality</em>, dùng <strong>DFSS</strong> mở rộng <em>Design Margin</em> để đạp thấp sàn <em>Instantaneous Failure Rate</em>!</li>
+          <li>Tăng biên độ an toàn thực chất (<code>Z<sub>SM</sub> &uarr;</code>) để hệ thống khoan dung biến động &rArr; <code>P(D) &darr;</code> và <code>Yield &uarr;</code> bền vững.</li>
+          <li>Nâng cấp cấp độ linh kiện đẩy vạch <em>Entropy Prevails</em> ra xa trước khi mở rộng <em>Warranty Period</em> &rArr; tối đa hóa <strong>Value Entitlement</strong> đôi bên!</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định tư duy phân tách Design Controllable vs. Process Controllable, toán học Design Margin và quản trị ranh giới bảo hành</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Yếu Tố Chống Đỡ Sàn Tỷ Suất Hỏng Tức Thời (SSMI Slide 4)</span>
+      <div class="quiz-question">Câu 1: Theo bài giảng SSMI Slide 4 của Dr. Mikel J. Harry, yếu tố cốt lõi nào trực tiếp quyết định vị trí cao hay thấp của đường sàn phẳng <strong>Tỷ suất hỏng tức thời (Instantaneous Failure Rate)</strong> trong giai đoạn <em>Useful Life</em>?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0504-1', 'Trap: Producer Test duration screens Infant Mortality defects on the left side of the bathtub — it NEVER lowers the horizontal Design Controllable floor during Useful Life!', 'Bẫy nhầm vùng thử nghiệm sơ sinh với sàn thiết kế: Thời gian Producer Test chỉ sàng lọc lỗi sơ sinh bên trái chứ không bao giờ hạ được đường sàn phẳng trong giai đoạn Useful Life!')">A. <strong>Thời lượng chạy rà Producer Test</strong>: kéo dài thời gian kiểm thử tại nhà máy sẽ ép đường sàn <em>Useful Life</em> tụt thấp hơn mức thiết kế</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0504-1', 'Correct! Exact SSMI Slide 4 principle: the flat Instantaneous Failure Rate floor is Design Controllable — governed directly by Design Margin (safety margin &amp; design specs), making the system more tolerant to variation!', 'Chính xác! Đúng chân lý Slide 4: Đường sàn Instantaneous Failure Rate thuộc vùng Design Controllable, được chi phối trực tiếp bởi Biên độ Thiết kế (Design Margin) giúp sản phẩm khoan dung biến động hơn!')">B. <strong>Biên độ Thiết kế (Design Margin)</strong>: độ rộng biên độ an toàn và đặc tả thiết kế trong vùng <em>Design Controllable</em> giúp khoan dung biến động</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0504-1', 'Trap: SPC on the shop floor controls Process Capability (Infant Mortality slope), whereas the flat horizontal Useful Life floor is governed by Design Margin (DFSS)!', 'Bẫy trộn lẫn vùng Process Controllable vào Design Controllable: SPC trên dây chuyền kiểm soát độ dốc sơ sinh, còn mặt sàn phẳng Useful Life do Biên độ Thiết kế quyết định!')">C. <strong>Biểu đồ kiểm soát SPC trên chuyền</strong>: kiểm soát độ ổn định công nhân vận hành là yếu tố duy nhất quy định độ cao mặt sàn <em>Useful Life</em></button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0504-1', 'Trap: Commercial warranty pricing is purely a financial/marketing contract; it has zero physical impact on the horizontal Instantaneous Failure Rate floor of the hardware!', 'Bẫy nhầm chính sách giá bảo hành với bản chất kỹ thuật: Mức phí bảo hành mở rộng là công cụ tài chính, không thể làm giảm tỷ suất hỏng vật lý tức thời của thiết bị!')">D. <strong>Chính sách định giá gói bảo hành</strong>: tăng mức phí bán gói bảo hành mở rộng sẽ làm giảm trực tiếp tỷ suất hỏng tức thời của thiết bị</button>
+      </div>
+      <div id="fb-ap0504-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Song Kiếm PFSS + DFSS &amp; Triết Lý Quyền Lợi Giá Trị (Value Entitlement)</span>
+      <div class="quiz-question">Câu 2: Trong VTT 04, Dr. Mikel J. Harry tổng kết hiệu quả kết hợp giữa <strong>Processing for Six Sigma (PFSS)</strong>, <strong>Design for Six Sigma (DFSS)</strong> và việc nâng cấp linh kiện tạo ra trạng thái <strong>Value Entitlement</strong> như thế nào cho khách hàng và nhà cung cấp?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0504-2', 'Trap: DFSS does NOT replace PFSS! Dr. Harry explicitly shows BOTH work in tandem: PFSS narrows process variation (less test) while DFSS widens Design Margin (lower floor &amp; longer warranty)!', 'Bẫy tuyệt đối hóa DFSS mà bỏ PFSS: Dr. Harry nhấn mạnh cả hai vận hành song song &mdash; PFSS thu hẹp biến động quy trình còn DFSS mở rộng biên độ thiết kế để tối ưu toàn bộ Đường cong Bồn tắm!')">A. DFSS thay thế hoàn toàn PFSS để nhà máy bỏ kiểm soát quy trình sản xuất mà vẫn cắt sạch thời gian chạy rà <em>Producer Test</em> về bằng không</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0504-2', 'Trap: Value Entitlement benefits BOTH customer AND provider (win-win cost improvement), NOT a zero-sum trade-off where provider absorbs higher costs while cutting warranty!', 'Bẫy tư duy tổng bằng không (Zero-Sum): Value Entitlement cải thiện chi phí đồng thời cho cả khách hàng và nhà cung cấp, tuyệt đối không phải cắt ngắn bảo hành để dồn rủi ro cho khách!')">B. Doanh nghiệp phải chấp nhận tăng giá thành sản xuất và rút ngắn thời hạn bảo hành nhằm bù đắp chi phí đầu tư vào thiết kế biên độ rộng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0504-2', 'Correct! PFSS moves Customer Delivery closer to End of Production, DFSS drops Instantaneous Failure Rate &amp; extends Warranty via better components — improving cost &amp; Value Entitlement for BOTH sides!', 'Chính xác! PFSS kéo giao hàng sát về sản xuất (cắt chi phí test), DFSS hạ sàn hỏng tức thời và đẩy lùi hao mòn giúp bảo hành dài hơn &rArr; cải thiện chi phí và Value Entitlement cho cả hai phía!')">C. PFSS kéo giao hàng sát sản xuất, DFSS hạ sàn tỷ suất hỏng và đẩy lùi hao mòn để mở rộng bảo hành, cùng cải thiện chi phí cho cả hai phía</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0504-2', 'Trap: Entropy ALWAYS prevails eventually (&ldquo;we don&rsquo;t want to be warranting nature&rdquo;); better grade components EXTEND the Wear-Out boundary outward, they never eliminate Wear-Out forever!', 'Bẫy cho rằng nâng cấp linh kiện xóa sổ vĩnh viễn Entropy: Linh kiện tốt hơn đẩy vạch Wear-Out ra xa hơn để kéo dài bảo hành chứ không bao giờ loại bỏ hoàn toàn quy luật hao mòn tự nhiên!')">D. Nâng cấp linh kiện xóa sổ vĩnh viễn giai đoạn <em>Wear-Out</em> để doanh nghiệp có thể ký cam kết bảo hành trọn đời không giới hạn thời gian</button>
+      </div>
+      <div id="fb-ap0504-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Bài Toán Tính Chỉ Số Biên Độ Thiết Kế Stress&ndash;Strength (<code>Z<sub>SM</sub></code>)</span>
+      <div class="quiz-question">Câu 3: Một cụm van chịu tải áp suất thực tế có phân phối <code>&mu;<sub>L</sub> = 90 MPa</code>, <code>&sigma;<sub>L</sub> = 8 MPa</code>. Thiết kế cũ có độ bền vật liệu <code>&mu;<sub>S</sub> = 120 MPa</code>, <code>&sigma;<sub>S</sub> = 6 MPa</code>. Nhóm DFSS cải tiến vật liệu nâng độ bền lên <strong><code>&mu;<sub>S</sub> = 140 MPa</code></strong> (giữ nguyên <code>&sigma;<sub>S</sub> = 6 MPa</code>). Chỉ số <code>Z<sub>SM</sub></code> và xác suất hỏng giao thoa <code>P(D)</code> cải thiện chính xác ra sao?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0504-3', 'Correct! Combined SD = sqrt(6^2 + 8^2) = 10 MPa. Old Z_SM = (120-90)/10 = 3.00 (1,350 PPM); New DFSS Z_SM = (140-90)/10 = 5.00 (0.29 PPM) — slashing failure probability by over 4,650x!', 'Chính xác! Độ lệch chuẩn tổng hợp = &radic;(6&sup2; + 8&sup2;) = 10 MPa. Z_SM tăng từ 30/10 = 3,00 (1.350 PPM) lên 50/10 = 5,00 (0,29 PPM) &mdash; giảm xác suất hỏng hơn 4.650 lần!')">A. <code>Z<sub>SM</sub></code> tăng từ <strong><code>3,00</code> lên <code>5,00</code></strong> (mẫu số <code>&radic;(6<sup>2</sup>+8<sup>2</sup>) = 10</code>), kéo <code>P(D)</code> lao dốc từ <code>1.350 PPM</code> xuống còn <strong><code>0,29 PPM</code></strong></button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0504-3', 'Trap: Added standard deviations linearly (6 + 8 = 14 MPa) instead of summing VARIANCES under the square root (sqrt(36+64) = 10 MPa)! Independent normal random variables add variances, NOT SDs!', 'Bẫy cộng tuyến tính độ lệch chuẩn (6 + 8 = 14) thay vì cộng phương sai dưới dấu căn (&radic;(36+64) = 10): Phương sai mới có tính cộng, nên Z_SM đúng phải là 3,00 lên 5,00!')">B. <code>Z<sub>SM</sub></code> tăng từ <strong><code>2,14</code> lên <code>3,57</code></strong> (do cộng độ lệch chuẩn <code>6 + 8 = 14</code>), kéo <code>P(D)</code> giảm từ <code>16.177 PPM</code> xuống còn <strong><code>178 PPM</code></strong></button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0504-3', 'Trap: Divided only by strength SD (6 MPa) ignoring load variation (8 MPa)! You MUST include both &sigma;_S and &sigma;_L via sqrt(&sigma;_S^2 + &sigma;_L^2) = 10 MPa in Stress-Strength interference!', 'Bẫy bỏ quên biến động tải (&sigma;_L = 8 MPa) mà chỉ chia cho &sigma;_S = 6 MPa: Công thức giao thoa Stress-Strength bắt buộc tính tổng phương sai cả độ bền lẫn ứng suất (&radic;(36+64) = 10)!')">C. <code>Z<sub>SM</sub></code> tăng từ <strong><code>5,00</code> lên <code>8,33</code></strong> (do chỉ chia cho <code>&sigma;<sub>S</sub> = 6 MPa</code>), làm <code>P(D)</code> vốn đã gần bằng <code>0</code> nên DFSS không cần thiết</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0504-3', 'Trap: Assumed failure probability drops linearly with Z_SM (5/3 = 1.67x)! Tail probabilities of the normal distribution shrink EXPONENTIALLY: going from Z=3.0 to Z=5.0 cuts P(D) by >4,650x!', 'Bẫy suy luận tuyến tính theo tỷ số 5/3 = 1,67 lần: Xác suất đuôi phân phối chuẩn giảm theo hàm mũ cực nhanh &mdash; từ Z=3,0 lên Z=5,0 giảm P(D) từ 1.350 PPM xuống 0,29 PPM (hơn 4.650 lần)!')">D. <code>Z<sub>SM</sub></code> tăng từ <strong><code>3,00</code> lên <code>5,00</code></strong>, nên xác suất hỏng giảm tỷ lệ thuận 1,67 lần xuống <strong><code>810 PPM</code></strong></button>
+      </div>
+      <div id="fb-ap0504-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Bài Toán Dòng Tiền Bảo Hành Khi DFSS Vừa Hạ Sàn <code>&lambda;</code> Vừa Kéo Dài Warranty</span>
+      <div class="quiz-question">Câu 4: Một dòng sản phẩm bán <strong><code>50.000</code> chiếc/năm</strong>, chi phí bảo hành trung bình <strong><code>200 USD/ca</code></strong>. Thiết kế cũ bảo hành <strong><code>3 năm</code></strong> có sàn tỷ suất hỏng <code>&lambda;<sub>1</sub> = 0,010 /năm</code>. Nhờ DFSS mở rộng <em>Design Margin</em>, sàn tỷ suất hỏng giảm còn <strong><code>&lambda;<sub>2</sub> = 0,002 /năm</code></strong> và công ty tăng bảo hành lên <strong><code>5 năm</code></strong>. Chi phí bảo hành tích lũy mới và khoản <strong>Hard Savings mỗi năm</strong> (dùng <code>1 &minus; e<sup>&minus;&lambda;t</sup></code>) là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0504-4', 'Trap: Used 3 years for BOTH designs instead of 5 years for the new extended warranty! With t_w = 5 yrs, F(5) = 1 - exp(-0.01) = 0.995% (USD 99,502), NOT F(3) = 0.598% (USD 59,820)!', 'Bẫy quên cập nhật thời hạn bảo hành mới lên 5 năm (nhân nhầm với 3 năm cũ): Ở bảo hành 5 năm, &lambda;t = 0,002 &times; 5 = 0,01 &rArr; chi phí mới là 99.502 USD/năm và tiết kiệm ròng 196.043 USD/năm!')">A. Chi phí bảo hành mới là <strong><code>59.820 USD/năm</code></strong> (tính theo <code>3 năm</code>) và công ty thu về khoản tiết kiệm <strong><code>235.725 USD/năm</code></strong></button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0504-4', 'Trap: Computed the linear approximation &lambda;*t AND forgot to multiply by Q*C_claim correctly, OR thought extending warranty from 3 to 5 yrs increases total spend! In fact spend drops 66%!', 'Bẫy nghĩ rằng cứ tăng thời hạn bảo hành thêm 67% là chi phí bảo hành bắt buộc tăng theo: Vì DFSS hạ &lambda; xuống tới 5 lần (0,010 &rarr; 0,002), tổng tích &lambda;t giảm 3 lần nên tiết kiệm ròng 196.043 USD/năm!')">B. Chi phí bảo hành mới vọt lên <strong><code>492.575 USD/năm</code></strong> vì kéo dài bảo hành thêm 67% khiến công ty lỗ thêm <strong><code>197.030 USD/năm</code></strong></button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0504-4', 'Trap: Used R(t) = exp(-&lambda;t) (survival probability!) instead of F(t) = 1 - exp(-&lambda;t) (failure probability) or confused per-year rate with cumulative 5-year claim cost (USD 19,980 is only 1 year)!', 'Bẫy chỉ tính chi phí hỏng của 1 năm đơn lẻ (0,2% = 20.000 USD) thay vì tích lũy toàn bộ thời hạn bảo hành 5 năm (F(5) = 1 &minus; e^(-0,01) = 0,995% &rArr; 99.502 USD/năm)!')">C. Chi phí bảo hành mới chỉ còn <strong><code>19.980 USD/năm</code></strong> (tỷ lệ hỏng <code>0,20%</code>) và tổng khoản tiết kiệm đạt <strong><code>275.565 USD/năm</code></strong></button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0504-4', 'Correct! Old 3-yr cost = 50,000*(1-exp(-0.03))*200 = USD 295,545; New 5-yr cost = 50,000*(1-exp(-0.01))*200 = USD 99,502 => Net Hard Savings = USD 196,043/yr while giving customers +67% longer warranty!', 'Chính xác! Cũ (3 năm): 50.000&times;(1&minus;e^(-0,03))&times;200 = 295.545 USD; Mới (5 năm): 50.000&times;(1&minus;e^(-0,01))&times;200 = 99.502 USD &rArr; Vừa tăng bảo hành lên 5 năm vừa tiết kiệm ròng 196.043 USD/năm!')">D. Chi phí bảo hành mới giảm còn <strong><code>99.502 USD/năm</code></strong> (tích lũy 5 năm <code>0,995%</code>) và tiết kiệm ròng <strong><code>196.043 USD/năm</code></strong></button>
+      </div>
+      <div id="fb-ap0504-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Định Lượng Thiệt Hại Khi Ký Bảo Hành Tràn Sang Vùng Wear-Out (&ldquo;Warranting Nature&rdquo;)</span>
+      <div class="quiz-question">Câu 5: Một lô <strong><code>20.000</code> thiết bị</strong> (chi phí bảo hành <code>300 USD/ca</code>) có sàn <em>Useful Life</em> <code>&lambda; = 0,005 /năm</code> kéo dài hết năm thứ <code>4</code>, nhưng sang năm thứ <code>5</code> bước vào <em>Wear-Out</em> khiến tỷ suất hỏng nhảy vọt lên <strong><code>&lambda;<sub>5</sub> = 0,080 /năm</code></strong>. Nếu công ty vẫn cố ký bảo hành 5 năm trên thiết kế cũ thay vì nâng cấp linh kiện giữ phẳng <code>&lambda; = 0,005 /năm</code> đủ 5 năm, tổng chi phí bảo hành vọt lên bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0504-5', 'Trap: Assumed constant &lambda; = 0.005/yr across all 5 years (F = 1 - exp(-0.025) = 2.47% => USD 148,141), completely ignoring the Year-5 Wear-Out spike of &lambda;_5 = 0.080/yr!', 'Bẫy bỏ quên cú nhảy hao mòn Wear-Out ở năm thứ 5: 148.141 USD là chi phí NẾU đã nâng cấp linh kiện giữ phẳng &lambda; = 0,005; còn giữ thiết kế cũ sẽ dính tích lũy &Lambda; = 0,02 + 0,08 = 0,10 (570.975 USD)!')">A. Chỉ tốn <strong><code>148.141 USD</code></strong> (tỷ lệ hỏng <code>2,47%</code>) vì 4 năm đầu rất ổn định nên cú tăng hao mòn ở năm cuối không đáng kể</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0504-5', 'Correct! Cumulative hazard H(5) = 4*0.005 + 1*0.080 = 0.10 => F(5) = 1 - exp(-0.10) = 9.52% => 20,000 * 0.09516 * 300 = USD 570,975 vs. USD 148,141 upgraded (USD 422,834 extra loss from warranting nature!)', 'Chính xác! Tích lũy H(5) = 4&times;0,005 + 0,080 = 0,10 &rArr; F(5) = 1 &minus; e^(-0,10) = 9,52% &rArr; chi phí bảo hành nổ lên 570.975 USD, đội thêm 422.834 USD so với thiết kế đã nâng cấp linh kiện (148.141 USD)!')">B. Vọt lên <strong><code>570.975 USD</code></strong> (tỷ lệ hỏng <code>9,52%</code> từ <code>1 &minus; e<sup>&minus;0,10</sup></code>), đội thêm <strong><code>422.834 USD</code></strong> tiền &ldquo;bảo hành tự nhiên&rdquo;</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0504-5', 'Trap: Applied the Year-5 wear-out rate 0.080 to ALL 5 years (H = 0.40 => F = 32.97% => USD 1.98M)! Only Year 5 is in Wear-Out; Years 1-4 remain at 0.005/yr, so H(5) = 0.02 + 0.08 = 0.10!', 'Bẫy áp mức hao mòn 0,080 cho cả 5 năm (ra 1,98 triệu USD): Chỉ năm thứ 5 bước vào Wear-Out, 4 năm đầu vẫn nằm ở sàn 0,005/năm nên tổng hazard tích lũy là 0,02 + 0,08 = 0,10 (570.975 USD)!')">C. Vọt lên <strong><code>1.978.080 USD</code></strong> (<code>32,97%</code>) do áp mức hao mòn <code>0,080 /năm</code> đồng loạt cho cả 5 năm bảo hành</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0504-5', 'Trap: Averaged hazard rates arithmetically ((0.005 + 0.080)/2 = 0.0425) across 5 years (H = 0.2125 => USD 1.15M)! Must integrate piecewise: 4 yrs * 0.005 + 1 yr * 0.080 = 0.10!', 'Bẫy lấy trung bình cộng (0,005 + 0,080)/2 rồi nhân 5 năm (ra 1,15 triệu USD): Phải cộng đúng từng giai đoạn 4&times;0,005 + 1&times;0,080 = 0,10 để ra 9,52% (570.975 USD)!')">D. Vọt lên <strong><code>1.148.640 USD</code></strong> (<code>19,14%</code>) do lấy trung bình cộng hai mức tỷ suất hỏng nhân cho đủ 5 năm</button>
+      </div>
+      <div id="fb-ap0504-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Chẩn Đoán Đúng Bẫy &ldquo;Đổ Thêm Tiền DMAIC Vào Xưởng Đã Đạt 6&sigma;&rdquo;</span>
+      <div class="quiz-question">Câu 6: Dây chuyền sản xuất bộ nguồn công nghiệp đã đạt chuẩn <strong><code>6&sigma; (P<sub>pk</sub> = 1,56)</code></strong>, giai đoạn <em>Infant Mortality</em> phẳng hoàn toàn ngay sau xuất xưởng. Tuy nhiên, tỷ suất hỏng trong 3 năm <em>Useful Life</em> vẫn đứng im ở mức <code>1,5%/năm</code> khiến chi phí bảo hành cao gấp đôi đối thủ. Giám đốc Sản xuất đề xuất mở tiếp 3 dự án DMAIC siết chặt chuyền hơn nữa. Master Black Belt xử lý ra sao?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0504-6', 'Trap: Squeezing a 6-Sigma factory toward 7-Sigma chases zero incremental benefit on Infant Mortality while leaving the Design Controllable Useful Life floor completely untouched!', 'Bẫy tiếp tục vắt kiệt dây chuyền đã đạt 6&sigma;: Giai đoạn sơ sinh đã phẳng hoàn toàn, nên mở thêm 3 dự án DMAIC sản xuất hoàn toàn không thể hạ đường sàn Useful Life vốn thuộc vùng Design Controllable!')">A. Chấp thuận mở ngay 3 dự án DMAIC đẩy xưởng từ <code>6&sigma;</code> lên <code>7&sigma;</code> để tiếp tục ép tỷ suất hỏng trong 3 năm bảo hành giảm một nửa</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0504-6', 'Trap: Adding 24-hour burn-in to a 6-Sigma line whose Infant Mortality is ALREADY flat wastes massive OPEX and CANNOT lower the constant Useful Life floor driven by Design Margin!', 'Bẫy tăng chạy rà Burn-in cho sản phẩm đã không còn lỗi sơ sinh: Đốt thêm tiền điện và công suất phòng thử mà đường sàn Instantaneous Failure Rate trong 3 năm bảo hành vẫn không nhúc nhích!')">B. Giữ nguyên thiết kế nhưng bổ sung thêm 24 giờ chạy rà nhiệt ẩm cuối chuyền nhằm sàng lọc bớt các sản phẩm sẽ hỏng trong 3 năm bảo hành</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0504-6', 'Correct! Exact Slide 4 governance: once manufacturing hits 6 Sigma (flat Infant Mortality), the persistent 1.5%/yr Useful Life floor is DESIGN CONTROLLABLE — pivot resources to DFSS to expand Design Margin!', 'Chính xác! Đúng ranh giới Slide 4: Khi sản xuất đã đạt 6&sigma; và lỗi sơ sinh đã phẳng, sàn hỏng 1,5%/năm thuộc vùng Design Controllable &mdash; phải chuyển nguồn lực sang DFSS để mở rộng Design Margin!')">C. Dừng rót vốn DMAIC vào xưởng đã đạt <code>6&sigma;</code>; chứng minh sàn hỏng <code>1,5%/năm</code> thuộc vùng <em>Design Controllable</em> và mở dự án <strong>DFSS</strong> tăng <em>Design Margin</em></button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0504-6', 'Trap: Cutting warranty from 3 years to 1.5 years destroys market competitiveness and Value Entitlement without fixing the weak Design Margin causing 1.5%/yr field failures!', 'Bẫy cắt ngắn bảo hành để giấu yếu kém thiết kế: Giảm bảo hành từ 3 năm xuống 1,5 năm phá vỡ Value Entitlement với khách hàng và làm mất thị phần vào tay đối thủ có Design Margin rộng hơn!')">D. Khuyên Ban Giám đốc rút ngắn thời hạn bảo hành từ 3 năm xuống còn 1,5 năm để cắt ngay một nửa quỹ dự phòng bảo hành trên báo cáo tài chính</button>
+      </div>
+      <div id="fb-ap0504-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Chặn Lệnh Kéo Dài Bảo Hành Đơn Phương Khi Chưa Nâng Cấp Mốc Wear-Out</span>
+      <div class="quiz-question">Câu 7: Để thắng hợp đồng chuỗi bán lẻ lớn, Giám đốc Kinh doanh muốn ký ngay cam kết <strong>bảo hành 5 năm</strong> (tăng từ 3 năm) cho dòng thiết bị làm lạnh hiện tại ngay trong tuần này. Dữ liệu phòng Độ tin cậy cho thấy gioăng và máy nén hiện tại bắt đầu bước vào vùng <em>Wear-Out</em> ở năm thứ <strong><code>3,5</code></strong>. Master Black Belt báo cáo gì lên CEO &amp; CFO?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0504-7', 'Trap: Signing a 5-year warranty when Wear-Out starts at Year 3.5 directly violates Dr. Harry&rsquo;s rule (&ldquo;don&rsquo;t warrant nature&rdquo;) — Year 4-5 wear-out claims will erase all profit from the contract!', 'Bẫy ký ngay theo doanh số rồi tính sau: Năm 3,5&ndash;5 rơi trọn vào vùng Entropy Prevails (&ldquo;bảo hành tự nhiên&rdquo;) &mdash; bão thay thế máy nén ở năm 4&ndash;5 sẽ thổi bay toàn bộ lợi nhuận hợp đồng!')">A. Ủng hộ ký ngay hợp đồng 5 năm để giành doanh thu trước, vì năm thứ 4 và 5 còn rất xa nên công ty vẫn dư thời gian xử lý dần sau</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0504-7', 'Trap: Doubling factory end-of-line inspection checks manufacturing defects (Infant Mortality), NOT material Wear-Out aging at Year 3.5! No amount of factory QC moves the Entropy boundary!', 'Bẫy dùng QC cuối chuyền để chữa hao mòn năm thứ 3,5: Kiểm tra 100% tại nhà máy chỉ lọc lỗi sản xuất sơ sinh, hoàn toàn bất lực trước quy luật lão hóa vật liệu ở giai đoạn Wear-Out!')">B. Ký hợp đồng 5 năm nhưng yêu cầu nhà máy kiểm tra 100% áp suất cuối chuyền để kéo dài tuổi thọ máy nén và gioăng vượt qua mốc 5 năm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0504-7', 'Trap: Rejecting the major customer deal permanently without proposing a DFSS component-grade upgrade misses the exact revenue growth lever taught by Dr. Harry on Slide 4!', 'Bẫy từ chối cứng hợp đồng lớn thay vì giải bài toán bằng DFSS: Slide 4 chỉ rõ nâng cấp cấp độ linh kiện giúp đẩy vạch Entropy Prevails vượt mốc 5 năm để thắng thầu có lãi bền vững!')">C. Từ chối dứt khoát mọi yêu cầu bảo hành 5 năm của khách hàng lớn vì quy luật Entropy khiến thiết bị không bao giờ vượt quá mốc 3,5 năm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0504-7', 'Correct! Quantify the &ldquo;warranting nature&rdquo; P&amp;L blow-up in Years 3.5-5, pause unconditional signing, and price a DFSS upgrade to higher-grade seals/compressors pushing Wear-Out past Year 6 first!', 'Chính xác! Định lượng ngay khoản lỗ &ldquo;bảo hành tự nhiên&rdquo; ở năm 3,5&ndash;5 trình CFO, chặn ký trên thiết kế cũ và lập phương án nâng cấp linh kiện DFSS đẩy mốc Wear-Out vượt năm thứ 6 trước khi cam kết!')">D. Cảnh báo rủi ro &ldquo;bảo hành tự nhiên&rdquo; từ năm <code>3,5&ndash;5</code> lên CFO; chỉ ký 5 năm kèm lộ trình nâng cấp linh kiện đẩy mốc <em>Wear-Out</em> vượt năm 6</button>
+      </div>
+      <div id="fb-ap0504-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Kiểm Toán Chiêu Trò &ldquo;Nới Rộng Dung Sai Trên Bản Vẽ&rdquo; Giả Danh Design Margin</span>
+      <div class="quiz-question">Câu 8: Sau khi đọc Slide 4 (<em>&ldquo;widen the specifications on the design&rdquo;</em>), Trưởng nhóm Thiết kế không thay đổi cấu trúc vật lý hay vật liệu nào mà chỉ sửa bản vẽ nới rộng dung sai điện trở mạch nguồn từ <code>&plusmn;5%</code> lên <code>&plusmn;15%</code> để báo cáo <code>C<sub>pk</sub></code> tăng vọt từ <code>0,9</code> lên <code>2,7</code>. Phản ứng kiểm toán chuẩn Master Black Belt là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0504-8', 'Correct! Reject paper-only spec loosening immediately! True Design Margin requires DFSS Parameter/Robust Design so the circuit physically tolerates +/-15% resistor drift without failing in the field!', 'Chính xác! Bác bỏ ngay trò nới dung sai trên giấy! Design Margin thật đòi hỏi thiết kế lại mạch (DFSS Robust Design) để mạch chịu được biến động &plusmn;15% mà vẫn chạy chuẩn ngoài thực địa!')">A. Bác bỏ ngay vì nới dung sai trên giấy chỉ che mắt QA còn giới hạn vật lý không đổi; phải dùng <strong>DFSS Robust Design</strong> làm mạch thực sự chịu được <code>&plusmn;15%</code></button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0504-8', 'Trap: Celebrating a paper Cpk jump from 0.9 to 2.7 without verifying functional transfer function Y=f(X) lets out-of-function boards ship to customers, exploding field failure rates!', 'Bẫy ăn mừng Cpk ảo tăng lên 2,7: Nếu mạch vật lý vẫn cháy khi điện trở lệch quá &plusmn;7%, nới bản vẽ lên &plusmn;15% chỉ đưa hàng hỏng lọt thẳng ra thị trường và làm tỷ suất hỏng thực tế tăng vọt!')">B. Phê duyệt ngay bản vẽ mới vì <code>C<sub>pk</sub> = 2,7</code> chứng minh xác suất lỗi <code>P(D)</code> đã tụt về gần bằng <code>0</code> và hoàn toàn đạt mục tiêu trên Slide 4</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0504-8', 'Trap: Compromising at +/-10% without running DOE/Robust Design functional verification is STILL guessing against physics — specifications must derive from proven functional margins, not negotiation!', 'Bẫy mặc cả dung sai ở mức &plusmn;10% mà không kiểm chứng hàm truyền vật lý: Đặc tả kỹ thuật phải bắt nguồn từ giới hạn chức năng đã kiểm chứng bằng thực nghiệm DFSS, không thể mặc cả cảm tính!')">C. Đề xuất thỏa hiệp chỉ nới rộng dung sai trên bản vẽ lên mức trung gian <code>&plusmn;10%</code> để vừa đạt <code>C<sub>pk</sub> &gt; 1,5</code> vừa hạn chế rủi ro hỏng hóc</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0504-8', 'Trap: Buying ultra-tight +/-1% resistors increases unit BOM cost permanently when DFSS Parameter Design might achieve wider tolerance cheaply via circuit topology!', 'Bẫy phản xạ cực đoan siết ngược dung sai xuống &plusmn;1%: Siết dung sai linh kiện đắt tiền làm đội giá thành BOM vĩnh viễn thay vì dùng DFSS thiết kế cấu trúc mạch khoan dung biến động hơn!')">D. Bác bỏ và ra lệnh siết ngược dung sai bản vẽ xuống còn <code>&plusmn;1%</code> bất kể giá thành linh kiện tăng gấp năm lần để bảo đảm độ tin cậy tuyệt đối</button>
+      </div>
+      <div id="fb-ap0504-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Chân Lý Cốt Lõi Về Design Margin &amp; Độ Tin Cậy (Slide 4)</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem chuẩn định nghĩa Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Biến số nào chống đỡ đường sàn phẳng <em>Instantaneous Failure Rate</em> trong giai đoạn <em>Useful Life</em>?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>Biên độ Thiết kế (Design Margin)</strong> trong vùng <em>Design Controllable</em>! Biên độ an toàn càng lớn &rArr; thiết kế càng khoan dung biến động &rArr; <code>P(D) &darr;</code>, <code>Yield &uarr;</code> và sàn hỏng hạ thấp!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Nguyên tắc vàng của Dr. Harry khi định ranh giới kết thúc <em>Warranty Period</em> là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Kết thúc bảo hành trước mốc <strong>Entropy Prevails (Wear-Out)</strong> &mdash; <em>&ldquo;We don&rsquo;t want to be warranting nature!&rdquo;</em> Muốn bảo hành dài hơn, phải nâng cấp linh kiện đẩy vạch Wear-Out ra xa trước!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Công thức chỉ số Biên độ An toàn Stress&ndash;Strength (<code>Z<sub>SM</sub></code>) tính thế nào?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><code>Z<sub>SM</sub> = (&mu;<sub>S</sub> &minus; &mu;<sub>L</sub>) / &radic;(&sigma;<sub>S</sub><sup>2</sup> + &sigma;<sub>L</sub><sup>2</sup>)</code>! Phải cộng <strong>phương sai</strong> của Độ bền và Ứng suất dưới dấu căn, không cộng tuyến tính độ lệch chuẩn!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Sự phối hợp giữa <strong>PFSS (DMAIC)</strong> và <strong>DFSS</strong> làm dịch chuyển Đường cong Bồn tắm theo mấy chiều?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>3 chiều đột phá:</strong> (1) PFSS kéo <em>Customer Delivery</em> sang trái cắt test; (2) DFSS đẩy sàn <em>Instantaneous Failure Rate</em> xuống dưới; (3) Linh kiện tốt đẩy <em>Wear-Out</em> sang phải kéo dài bảo hành!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Định nghĩa Chất lượng gắn với <strong>Value Entitlement</strong> của Dr. Mikel J. Harry gồm 4 trụ gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Kỳ vọng chính đáng về <strong>Utility (Tính hữu ích), Availability (Độ sẵn có), Access (Khả năng tiếp cận) và Worth (Giá trị xứng đáng)</strong> cho cả khách hàng lẫn nhà cung cấp!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước kiểm toán Biên độ Thiết kế và khóa chặt rủi ro &ldquo;bảo hành tự nhiên&rdquo; trên danh mục sản phẩm</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1: Đối Chiếu Thời Hạn Bảo Hành Với Mốc <em>Entropy Prevails</em> Của Top 3 Sản Phẩm Chủ Lực:</strong> Lấy dữ liệu hỏng thực địa chạy <em>Weibull Hazard Plot</em> trong Minitab để kiểm tra xem có dòng sản phẩm nào đang bị ký bảo hành tràn sang vùng <em>Wear-Out</em> hay không.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2: Tách Bạch Nợ Cải Tiến Process (DMAIC) Khỏi Nợ Thiết Kế (DFSS):</strong> Với các dòng sản phẩm đã đạt năng lực chuyền cao nhưng tỷ suất hỏng <em>Useful Life</em> vẫn cao, lập ngay đề án DFSS đo <code>Z<sub>SM</sub></code> Stress&ndash;Strength nhằm mở rộng <em>Design Margin</em> thực chất.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3: Xây Ma Trận Chi Phí &ndash; Lợi Ích Nâng Cấp Linh Kiện Trình CFO &amp; Marketing:</strong> Định lượng mô hình <code>Warranty Cost = Q &times; (1 &minus; e<sup>&minus;&lambda;t</sup>) &times; C<sub>claim</sub></code> chứng minh rằng đầu tư DFSS vừa cắt quỹ dự phòng bảo hành vừa cho phép kéo dài <em>Warranty Period</em> thắng thầu!</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

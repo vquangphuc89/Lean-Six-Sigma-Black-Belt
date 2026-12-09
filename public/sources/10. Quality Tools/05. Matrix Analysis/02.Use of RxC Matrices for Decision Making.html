@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 02: Sử Dụng Ma Trận R×C Để Ra Quyết Định &amp; Ưu Tiên Hóa — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 960px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .math-card {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 20px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.25);
+  }
+  .math-card .title {
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--emerald-mint);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .math-equation {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-family: 'Cambria Math', Georgia, serif;
+    font-size: 1.16rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 8px 0 14px;
+    line-height: 1.4;
+  }
+  .math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    padding: 0 8px;
+  }
+  .math-num {
+    border-bottom: 2px solid var(--emerald-mint);
+    padding-bottom: 4px;
+    color: #ffffff;
+    font-size: 1.02rem;
+  }
+  .math-den {
+    padding-top: 4px;
+    color: var(--emerald-mint);
+    font-size: 1.02rem;
+  }
+  .math-var { font-style: italic; color: #ffffff; }
+  .math-card .desc {
+    font-size: 0.92rem;
+    color: #d1fae5;
+    margin-top: 10px;
+    line-height: 1.6;
+    border-top: 1px dashed rgba(110,231,183,0.3);
+    padding-top: 10px;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+  .math-card .desc strong { color: #ffffff; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 13px 14px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.77rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 18px 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.08rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.92rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) { background: #f1f5f9; border-color: var(--emerald); color: var(--wood-dark); }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard { height: 225px; perspective: 1000px; cursor: pointer; }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.06rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.92rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Quality Tools &bull; Matrix Analysis &bull; Lesson 02</div>
+    <h1 class="hero-title">BÀI 02: SỬ DỤNG MA TRẬN R&times;C ĐỂ RA QUYẾT ĐỊNH &amp; ƯU TIÊN HÓA</h1>
+    <div class="hero-title-en">Use of RxC Matrices for Decision Making</div>
+    <p class="hero-desc">Nâng cấp độ phân giải từ bảng <code>2&times;2</code> (4 ô) và <code>2&times;3</code> (6 ô) lên <strong>Ma trận 5&times;5 (25 ô) trên Slide 2 (&ldquo;Decisions from R x C Matrixes&rdquo;)</strong> của Dr. Mikel J. Harry: giải mã <strong>mẫu hình đường chéo tương quan thứ bậc (<code>Q1 Feeling</code> &times; <code>Q2 Math Difficulty</code>)</strong>, ràng buộc cỡ mẫu tối thiểu khi tăng độ phân giải (<code>N<sub>min</sub> &ge; 5&middot;R&middot;C</code>), và ứng dụng mở rộng sang <strong>Ma trận Ưu tiên Trọng số (<code>SUMPRODUCT</code>)</strong> giúp lãnh đạo chốt phương án cải tiến tối ưu!</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 • TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Ma Trận Độ Phân Giải Cao 5&times;5 &amp; Ra Quyết Định Trọng Số (Slide 2)</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Tăng Độ Phân Giải Từ 4/6 Ô Lên 25 Ô (<code>5 &times; 5</code> Trên Slide 2):</strong> Khi thang đo nhị phân (<code>2 &times; 2</code>) quá thô để nhận diện sắc thái hành vi hay mức độ hài lòng khách hàng (VOC), Dr. Mikel J. Harry mở rộng ma trận lên <strong><code>5 &times; 5 = 25 ô</code></strong> &mdash; giao cắt câu hỏi <strong><code>Q1</code> (Cảm xúc hôm nay: <code>1 = Tệ</code> &rarr; <code>5 = Tuyệt vời</code>)</strong> với <strong><code>Q2</code> (Mức độ khó khi giải toán: <code>1 = Rất khó</code> &rarr; <code>5 = Không khó</code>)</strong>!</li>
+        <li><strong>Nhận Diện Mẫu Hình Đường Chéo (Diagonal Correlation Signature):</strong> Khi các dấu <strong><code>X</code></strong> chạy dọc theo đường chéo chính <code>(1,1) &rarr; (2,2) &rarr; (3,3) &rarr; (4,4) &rarr; (5,5)</code>, ma trận trực quan hóa ngay lập tức mối tương quan đơn điệu thuận: năng lực giải toán càng cao (từ Rất khó sang Không khó) thì trạng thái cảm xúc càng chuyển từ Tệ lên Tuyệt vời &mdash; tạo cơ sở dữ liệu rõ ràng cho quyết định đào tạo và can thiệp!</li>
+        <li><strong>Cầu Nối Sang Ma Trận Ra Quyết Định &amp; Ưu Tiên Trọng Số (<code>S<sub>i</sub> = &Sigma; w<sub>j</sub> &middot; r<sub>ij</sub></code>):</strong> Từ tư duy chấm điểm đa mức độ <code>1&ndash;5</code> của ma trận <code>R &times; C</code>, Black Belt xây dựng <strong>Ma trận Ưu tiên (Prioritization Matrix)</strong> để xếp hạng dự án DMAIC, chọn nhà cung cấp hay giải pháp kỹ thuật bằng trọng số chuẩn hóa (<code>&Sigma; w<sub>j</sub> = 100%</code>) và hàm <strong><code>SUMPRODUCT</code></strong>, loại bỏ hoàn toàn tranh cãi cảm tính &ldquo;ai nói to người đó thắng&rdquo;!</li>
+        <li><strong>Đòn Bẩy Dòng Tiền P&amp;L &amp; Luật Cân Bằng Cỡ Mẫu (<code>N<sub>min</sub> &ge; 5 &middot; R &middot; C</code>):</strong> Tăng độ phân giải lên <code>5 &times; 5</code> mang lại chi tiết sắc nét hơn 6 lần so với <code>2 &times; 2</code>, nhưng kéo theo đòi hỏi cỡ mẫu tối thiểu nhảy từ <code>20</code> lên <strong><code>125</code> quan sát cân bằng</strong> để giữ kỳ vọng từng ô <code>E<sub>ij</sub> &ge; 5</code>. Chọn đúng độ phân giải và gán đúng trọng số tài chính giúp C-Suite dồn vốn vào Top 1 sáng kiến có ROI cao nhất!</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight)</div>
+      <p class="pro-tip-desc">Cạm bẫy kinh điển khi đọc mẫu hình đường chéo trên bảng <code>5 &times; 5</code> là <strong>nhầm lẫn Tương quan (Correlation) thành Nhân quả một chiều (Causation)</strong>! Trên Slide 2, Dr. Mikel J. Harry chọn từ ngữ vô cùng cẩn trọng: <em>&ldquo;We could possibly establish a correlation...&rdquo;</em> &mdash; giải toán giỏi làm bạn vui hơn, hay tâm trạng tốt giúp bạn giải toán mượt hơn? Ma trận <code>R &times; C</code> là công cụ phát hiện tín hiệu cực mạnh để ra quyết định ưu tiên điều tra, nhưng luôn phải kiểm chứng chiều nhân quả bằng thử nghiệm hoặc dữ liệu quá trình!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">Ba Năng Lực Ra Quyết Định Khi Làm Chủ Ma Trận R&times;C Độ Phân Giải Cao</h3>
+    <div class="grid-3">
+      <div class="trait-card">
+        <span class="trait-badge">NĂNG LỰC 1 &bull; ĐỌC ĐƯỜNG CHÉO</span>
+        <h4 class="trait-title">Chẩn Đoán Hướng Tương Quan</h4>
+        <p class="trait-desc">Đường chéo chính (<code>1,1 &rarr; 5,5</code>) báo tương quan thuận; đường chéo phụ (<code>1,5 &rarr; 5,1</code>) báo tương quan nghịch; rải đều toàn bảng báo không có liên hệ!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">NĂNG LỰC 2 &bull; CHỌN ĐỘ PHÂN GIẢI</span>
+        <h4 class="trait-title">Cân Bằng Số Ô &amp; Cỡ Mẫu</h4>
+        <p class="trait-desc">Tăng từ <code>2&times;2</code> (4 ô) lên <code>5&times;5</code> (25 ô) làm số bậc tự do tăng gấp 16 lần (<code>df: 1 &rarr; 16</code>), đòi hỏi thu đủ mẫu để không bị ô trống loãng dữ liệu.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">NĂNG LỰC 3 &bull; CHẤM ĐIỂM TRỌNG SỐ</span>
+        <h4 class="trait-title">Chuẩn Hóa Trọng Số &amp; SUMPRODUCT</h4>
+        <p class="trait-desc">Chuyển tiêu chí chiến lược thành trọng số chuẩn hóa <code>&Sigma; w<sub>j</sub> = 100%</code> nhân với điểm <code>1&ndash;5</code> của từng phương án để khóa quyết định minh bạch!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: PURE CSS MATH CARDS, EXACT SLIDE 2 SVG, WEIGHTED DECISION MATRIX & TOOL RECIPE (ARCHETYPE A) -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; TOÁN HỌC ƯU TIÊN TRỌNG SỐ, RÀNG BUỘC CỠ MẪU 5&times;5 &amp; TÁI HIỆN SLIDE 2</span>
+    <h2 class="section-heading">Phương Trình Ma Trận Quyết Định Trọng Số (SUMPRODUCT), Ràng Buộc Độ Phân Giải &amp; Slide 2 SSMI</h2>
+    <div class="section-subheading">Chuẩn Hóa Trọng Số w<sub>j</sub>, Quy Tắc Cỡ Mẫu Tối Thiểu Cho Ma Trận 5&times;5 &amp; Tái Hiện Trực Quan Mẫu Hình Đường Chéo Slide 2</div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 1: Điểm Ưu Tiên Trọng Số R&times;C (Weighted Prioritization Score &amp; Normalized Weight)</div>
+      <div class="math-equation">
+        <span class="math-var">w&#771;<sub>j</sub></span> =
+        <div class="math-frac">
+          <span class="math-num"><span class="math-var">w<sub>j</sub></span></span>
+          <span class="math-den">&Sigma;<sub>k=1..C</sub> <span class="math-var">w<sub>k</sub></span></span>
+        </div>
+        <span style="margin:0 12px; color:var(--emerald-mint);">&rArr;</span>
+        <span class="math-var">S<sub>i</sub></span> = &Sigma;<sub>j=1..C</sub> ( <span class="math-var">w&#771;<sub>j</sub></span> &times; <span class="math-var">r<sub>ij</sub></span> )
+      </div>
+      <div class="desc">
+        <strong>Ví dụ bấm số chọn 1 trong 3 phương án cải tiến trên thang <code>1&ndash;5</code> (4 tiêu chí với trọng số gốc <code>40, 30, 20, 10</code> &rArr; trọng số chuẩn hóa <code>0,40; 0,30; 0,20; 0,10</code>):</strong><br>
+        &bull; <strong>Phương án A (Tự động hóa cảm biến):</strong> điểm <code>[5, 4, 3, 4]</code> &rArr; <code>S<sub>A</sub> = 0,40(5) + 0,30(4) + 0,20(3) + 0,10(4) = 2,00 + 1,20 + 0,60 + 0,40 = <strong>4,20</strong></code> (Hạng 1!).<br>
+        &bull; <strong>Phương án B (Sửa công cụ cũ):</strong> điểm <code>[3, 5, 5, 4]</code> &rArr; <code>S<sub>B</sub> = 0,40(3) + 0,30(5) + 0,20(5) + 0,10(4) = 1,20 + 1,50 + 1,00 + 0,40 = <strong>4,10</strong></code> (Hạng 2; lưu ý nếu cộng trung bình không trọng số, B lại đạt <code>4,25 &gt; A 4,00</code> và làm bạn chọn sai!).<br>
+        &bull; <strong>Phương án C (Thuê ngoài kiểm tra):</strong> điểm <code>[2, 2, 4, 5]</code> &rArr; <code>S<sub>C</sub> = 0,40(2) + 0,30(2) + 0,20(4) + 0,10(5) = <strong>2,70</strong></code> (Loại!).
+      </div>
+    </div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 2: Quy Luật Mở Rộng Độ Phân Giải &amp; Ràng Buộc Cỡ Mẫu Tối Thiểu (Chi-Square Cell Density)</div>
+      <div class="math-equation">
+        <span class="math-var">N<sub>cells</sub></span> = <span class="math-var">R</span> &times; <span class="math-var">C</span>
+        <span style="margin:0 10px; color:var(--emerald-mint);">|</span>
+        <span class="math-var">df</span> = (<span class="math-var">R</span> &minus; 1)(<span class="math-var">C</span> &minus; 1)
+        <span style="margin:0 10px; color:var(--emerald-mint);">|</span>
+        <span class="math-var">N<sub>min</sub></span> &ge; 5 &times; (<span class="math-var">R</span> &times; <span class="math-var">C</span>)
+      </div>
+      <div class="desc">
+        <strong>So sánh trực tiếp bước nhảy độ phân giải từ Bài 01 sang Bài 02 (Slide 2):</strong><br>
+        &bull; Ma trận <code>2 &times; 2</code>: <code>4 ô</code>, <code>df = 1</code>, cỡ mẫu tối thiểu cân bằng <code>N<sub>min</sub> &ge; 5 &times; 4 = <strong>20</strong></code>.<br>
+        &bull; Ma trận <code>2 &times; 3</code>: <code>6 ô</code>, <code>df = 2</code>, cỡ mẫu tối thiểu cân bằng <code>N<sub>min</sub> &ge; 5 &times; 6 = <strong>30</strong></code>.<br>
+        &bull; Ma trận <code>5 &times; 5</code> (Slide 2): <strong><code>25 ô</code></strong>, <strong><code>df = (5 &minus; 1)(5 &minus; 1) = 16</code></strong>, cỡ mẫu tối thiểu cân bằng <strong><code>N<sub>min</sub> &ge; 5 &times; 25 = 125</code></strong> (nếu phân bố lệch ở biên 1 và 5, cần thực tế <code>250&ndash;400</code> phản hồi hoặc gộp ô trước khi chạy Chi-Square, đồng thời đo tương quan thứ bậc bằng hệ số <strong>Spearman <code>&rho;</code></strong>!).
+      </div>
+    </div>
+
+    <!-- CUSTOM INLINE SVG: EXACT RECREATION OF MATRIX ANALYSIS SLIDE 2 -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Tái Hiện Chính Xác Slide 2 SSMI: Ma Trận 5&times;5 Đường Chéo Tương Quan (Q1 Feeling &times; Q2 Math Difficulty) &amp; 3 Mẫu Hình Chẩn Đoán
+      </div>
+      <svg viewBox="0 0 980 482" width="100%" style="min-width:740px; display:block; margin:0 auto;" role="img" aria-label="Exact recreation of SSMI Matrix Analysis Slide 2 Decisions from R x C Matrixes: left panel showing 5x5 matrix Q1 Feeling (1 Terrible to 5 Great) crossed with Q2 Math Difficulty (1 Lots of Difficulty to 5 No Difficulty) with red X marks running down the main diagonal (1,1) to (5,5); right panel showing exact Q1 and Q2 survey text plus visual comparison of 3 diagnostic patterns: positive diagonal, negative anti-diagonal, and random scatter">
+        <!-- LEFT PANEL: EXACT SLIDE 2 5x5 MATRIX -->
+        <rect x="14" y="14" width="540" height="398" rx="10" fill="#022c22" stroke="#38bdf8" stroke-width="1.8"/>
+        <text x="284" y="38" fill="#fef08a" font-size="11.2" font-weight="900" text-anchor="middle">1. SLIDE 2 GỐC: MA TRẬN 5&times;5 (25 Ô) &mdash; MẪU HÌNH ĐƯỜNG CHÉO</text>
+
+        <!-- Q1 Header Bar -->
+        <rect x="176" y="54" width="350" height="34" fill="#0f2942" stroke="#93c5fd" stroke-width="1.4"/>
+        <text x="322" y="76" fill="#ffffff" font-size="13.5" font-weight="900" text-anchor="middle">Q1</text>
+        <text x="458" y="76" fill="#f472b6" font-size="12" font-weight="900" font-style="italic" text-anchor="middle">Feeling</text>
+
+        <!-- Scale labels above Q1 columns 1..5 -->
+        <rect x="176" y="88" width="70" height="44" fill="#3b82f6" stroke="#93c5fd" stroke-width="1"/>
+        <text x="211" y="102" fill="#fbcfe8" font-size="8.6" font-weight="800" font-style="italic" text-anchor="middle">Terrible</text>
+        <text x="211" y="123" fill="#ffffff" font-size="14" font-weight="900" text-anchor="middle">1</text>
+
+        <rect x="246" y="88" width="70" height="44" fill="#3b82f6" stroke="#93c5fd" stroke-width="1"/>
+        <text x="281" y="117" fill="#ffffff" font-size="14" font-weight="900" text-anchor="middle">2</text>
+
+        <rect x="316" y="88" width="70" height="44" fill="#3b82f6" stroke="#93c5fd" stroke-width="1"/>
+        <text x="351" y="117" fill="#ffffff" font-size="14" font-weight="900" text-anchor="middle">3</text>
+
+        <rect x="386" y="88" width="70" height="44" fill="#3b82f6" stroke="#93c5fd" stroke-width="1"/>
+        <text x="421" y="117" fill="#ffffff" font-size="14" font-weight="900" text-anchor="middle">4</text>
+
+        <rect x="456" y="88" width="70" height="44" fill="#3b82f6" stroke="#93c5fd" stroke-width="1"/>
+        <text x="491" y="102" fill="#fbcfe8" font-size="8.6" font-weight="800" font-style="italic" text-anchor="middle">Great</text>
+        <text x="491" y="123" fill="#ffffff" font-size="14" font-weight="900" text-anchor="middle">5</text>
+
+        <!-- Lots of Difficulty / No Difficulty annotations -->
+        <text x="134" y="105" fill="#f472b6" font-size="9.2" font-weight="900" font-style="italic" text-anchor="middle">Lots of</text>
+        <text x="134" y="118" fill="#f472b6" font-size="9.2" font-weight="900" font-style="italic" text-anchor="middle">Difficulty</text>
+        <text x="134" y="384" fill="#f472b6" font-size="9.2" font-weight="900" font-style="italic" text-anchor="middle">No</text>
+        <text x="134" y="397" fill="#f472b6" font-size="9.2" font-weight="900" font-style="italic" text-anchor="middle">Difficulty</text>
+
+        <!-- Q2 Sidebar -->
+        <rect x="34" y="132" width="66" height="230" fill="#0f2942" stroke="#93c5fd" stroke-width="1.4"/>
+        <text x="67" y="252" fill="#ffffff" font-size="14" font-weight="900" text-anchor="middle">Q2</text>
+
+        <!-- Q2 Row Labels 1..5 -->
+        <rect x="100" y="132" width="76" height="46" fill="#3b82f6" stroke="#93c5fd" stroke-width="1"/>
+        <text x="138" y="160" fill="#ffffff" font-size="14" font-weight="900" text-anchor="middle">1</text>
+        <rect x="100" y="178" width="76" height="46" fill="#3b82f6" stroke="#93c5fd" stroke-width="1"/>
+        <text x="138" y="206" fill="#ffffff" font-size="14" font-weight="900" text-anchor="middle">2</text>
+        <rect x="100" y="224" width="76" height="46" fill="#3b82f6" stroke="#93c5fd" stroke-width="1"/>
+        <text x="138" y="252" fill="#ffffff" font-size="14" font-weight="900" text-anchor="middle">3</text>
+        <rect x="100" y="270" width="76" height="46" fill="#3b82f6" stroke="#93c5fd" stroke-width="1"/>
+        <text x="138" y="298" fill="#ffffff" font-size="14" font-weight="900" text-anchor="middle">4</text>
+        <rect x="100" y="316" width="76" height="46" fill="#3b82f6" stroke="#93c5fd" stroke-width="1"/>
+        <text x="138" y="344" fill="#ffffff" font-size="14" font-weight="900" text-anchor="middle">5</text>
+
+        <!-- 5x5 Grid Background & Diagonal Red X's -->
+        <rect x="176" y="132" width="350" height="230" fill="#e2e8f0" stroke="#0f172a" stroke-width="2"/>
+        <!-- Subtle alternating row bands -->
+        <rect x="176" y="178" width="350" height="46" fill="#f1f5f9"/>
+        <rect x="176" y="270" width="350" height="46" fill="#f1f5f9"/>
+        <!-- Highlight diagonal cells -->
+        <rect x="176" y="132" width="70" height="46" fill="#fef3c7"/>
+        <rect x="246" y="178" width="70" height="46" fill="#fef3c7"/>
+        <rect x="316" y="224" width="70" height="46" fill="#fef3c7"/>
+        <rect x="386" y="270" width="70" height="46" fill="#fef3c7"/>
+        <rect x="456" y="316" width="70" height="46" fill="#fef3c7"/>
+        <!-- Grid lines -->
+        <line x1="246" y1="132" x2="246" y2="362" stroke="#94a3b8" stroke-width="1.2"/>
+        <line x1="316" y1="132" x2="316" y2="362" stroke="#94a3b8" stroke-width="1.2"/>
+        <line x1="386" y1="132" x2="386" y2="362" stroke="#94a3b8" stroke-width="1.2"/>
+        <line x1="456" y1="132" x2="456" y2="362" stroke="#94a3b8" stroke-width="1.2"/>
+        <line x1="176" y1="178" x2="526" y2="178" stroke="#94a3b8" stroke-width="1.2"/>
+        <line x1="176" y1="224" x2="526" y2="224" stroke="#94a3b8" stroke-width="1.2"/>
+        <line x1="176" y1="270" x2="526" y2="270" stroke="#94a3b8" stroke-width="1.2"/>
+        <line x1="176" y1="316" x2="526" y2="316" stroke="#94a3b8" stroke-width="1.2"/>
+        <!-- Diagonal trend dashed line -->
+        <line x1="196" y1="145" x2="506" y2="349" stroke="#dc2626" stroke-width="2" stroke-dasharray="6,4" opacity="0.5"/>
+        <!-- Exact Red X Marks -->
+        <text x="211" y="163" fill="#dc2626" font-size="22" font-weight="900" text-anchor="middle">X</text>
+        <text x="281" y="209" fill="#dc2626" font-size="22" font-weight="900" text-anchor="middle">X</text>
+        <text x="351" y="255" fill="#dc2626" font-size="22" font-weight="900" text-anchor="middle">X</text>
+        <text x="421" y="301" fill="#dc2626" font-size="22" font-weight="900" text-anchor="middle">X</text>
+        <text x="491" y="347" fill="#dc2626" font-size="22" font-weight="900" text-anchor="middle">X</text>
+
+        <text x="351" y="388" fill="#6ee7b7" font-size="9.4" font-weight="800" text-anchor="middle">Chạy chéo (1,1) &rarr; (5,5): Tương quan thuận cực mạnh!</text>
+
+        <!-- RIGHT PANEL: EXACT SURVEY QUESTIONS + 3 PATTERN DIAGNOSTICS -->
+        <rect x="572" y="14" width="394" height="398" rx="10" fill="#082f49" stroke="#fef08a" stroke-width="1.8"/>
+        <text x="769" y="38" fill="#fef08a" font-size="10.8" font-weight="900" text-anchor="middle">2. CÂU HỎI KHẢO SÁT &amp; 3 MẪU HÌNH RA QUYẾT ĐỊNH</text>
+
+        <!-- Exact Q1 & Q2 quotes from Slide 2 -->
+        <rect x="590" y="52" width="358" height="128" rx="8" fill="#022c22" stroke="#6ee7b7" stroke-width="1.2"/>
+        <text x="606" y="74" fill="#6ee7b7" font-size="10.5" font-weight="900">Q1 (Thang cảm xúc 1&ndash;5):</text>
+        <text x="606" y="92" fill="#ecfdf5" font-size="9.2" font-style="italic">&ldquo;Tell us the extent of how you feel today&rdquo;</text>
+        <text x="606" y="118" fill="#7dd3fc" font-size="10.5" font-weight="900">Q2 (Thang độ khó toán học 1&ndash;5):</text>
+        <text x="606" y="136" fill="#ecfdf5" font-size="9.2" font-style="italic">&ldquo;Rate the extent to which you have difficulty in</text>
+        <text x="606" y="152" fill="#ecfdf5" font-size="9.2" font-style="italic">performing some mathematical functions&rdquo;</text>
+        <text x="606" y="170" fill="#fef08a" font-size="8.4" font-weight="700">&rArr; Độ phân giải 25 ô (df = 16) &bull; Nên đo bằng Spearman &rho;!</text>
+
+        <!-- Mini Pattern 1: Positive Diagonal -->
+        <rect x="590" y="196" width="110" height="114" rx="7" fill="#064e3b" stroke="#6ee7b7" stroke-width="1.3"/>
+        <text x="645" y="213" fill="#6ee7b7" font-size="8.6" font-weight="900" text-anchor="middle">CHÉO THUẬN</text>
+        <rect x="615" y="222" width="60" height="60" fill="#022c22" stroke="#6ee7b7" stroke-width="1"/>
+        <circle cx="624" cy="231" r="4" fill="#4ade80"/><circle cx="635" cy="242" r="4" fill="#4ade80"/>
+        <circle cx="645" cy="252" r="4" fill="#4ade80"/><circle cx="655" cy="262" r="4" fill="#4ade80"/>
+        <circle cx="666" cy="273" r="4" fill="#4ade80"/>
+        <text x="645" y="298" fill="#ecfdf5" font-size="8" text-anchor="middle">X tăng &rArr; Y tăng</text>
+
+        <!-- Mini Pattern 2: Negative Anti-Diagonal -->
+        <rect x="714" y="196" width="110" height="114" rx="7" fill="#064e3b" stroke="#fbbf24" stroke-width="1.3"/>
+        <text x="769" y="213" fill="#fef08a" font-size="8.6" font-weight="900" text-anchor="middle">CHÉO NGHỊCH</text>
+        <rect x="739" y="222" width="60" height="60" fill="#022c22" stroke="#fbbf24" stroke-width="1"/>
+        <circle cx="790" cy="231" r="4" fill="#fbbf24"/><circle cx="779" cy="242" r="4" fill="#fbbf24"/>
+        <circle cx="769" cy="252" r="4" fill="#fbbf24"/><circle cx="759" cy="262" r="4" fill="#fbbf24"/>
+        <circle cx="748" cy="273" r="4" fill="#fbbf24"/>
+        <text x="769" y="298" fill="#ecfdf5" font-size="8" text-anchor="middle">X tăng &rArr; Y giảm</text>
+
+        <!-- Mini Pattern 3: Random Scatter -->
+        <rect x="838" y="196" width="110" height="114" rx="7" fill="#450a0a" stroke="#f87171" stroke-width="1.3"/>
+        <text x="893" y="213" fill="#fca5a5" font-size="8.6" font-weight="900" text-anchor="middle">PHÂN TÁN ĐỀU</text>
+        <rect x="863" y="222" width="60" height="60" fill="#1e293b" stroke="#f87171" stroke-width="1"/>
+        <circle cx="873" cy="234" r="3.5" fill="#f87171"/><circle cx="912" cy="236" r="3.5" fill="#f87171"/>
+        <circle cx="892" cy="252" r="3.5" fill="#f87171"/><circle cx="876" cy="271" r="3.5" fill="#f87171"/>
+        <circle cx="910" cy="269" r="3.5" fill="#f87171"/>
+        <text x="893" y="298" fill="#fecaca" font-size="8" text-anchor="middle">Không tương quan</text>
+
+        <!-- Weighted Decision Bridge Box -->
+        <rect x="590" y="324" width="358" height="74" rx="8" fill="#064e3b" stroke="#6ee7b7" stroke-width="1.3"/>
+        <text x="769" y="344" fill="#fef08a" font-size="9.4" font-weight="900" text-anchor="middle">CHUYỂN SANG MA TRẬN ƯU TIÊN TRỌNG SỐ:</text>
+        <text x="604" y="364" fill="#ecfdf5" font-size="8.6">&bull; Gán trọng số chuẩn hóa w&#771;<sub>j</sub> (&Sigma;w&#771;<sub>j</sub> = 100%) cho từng tiêu chí cột.</text>
+        <text x="604" y="383" fill="#6ee7b7" font-size="8.6" font-weight="800">&bull; Chấm điểm phương án: S<sub>i</sub> = SUMPRODUCT(w&#771;, r<sub>i</sub>) &rArr; Chọn Hạng 1!</text>
+
+        <!-- BOTTOM MAXIM BAR -->
+        <rect x="14" y="424" width="952" height="44" rx="8" fill="#064e3b" stroke="#fef08a" stroke-width="1.6"/>
+        <text x="490" y="451" fill="#fef08a" font-size="11.2" font-weight="900" text-anchor="middle">&ldquo;We could possibly establish a correlation between how good we do at math and how good we feel about ourselves...&rdquo; &mdash; Slide 2</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng Ma Trận Ưu Tiên Trọng Số Mẫu (Weighted R&times;C Decision Matrix — Chọn Dự Án DMAIC)</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Phương Án / Sáng Kiến<span class="th-vi">Candidate Option</span></th>
+            <th>Tác Động Hard Savings<span class="th-vi">Weight = 40% (0,40)</span></th>
+            <th>Tốc Độ Triển Khai<span class="th-vi">Weight = 30% (0,30)</span></th>
+            <th>Khả Thi Kỹ Thuật<span class="th-vi">Weight = 20% (0,20)</span></th>
+            <th>Rủi Ro Khách Hàng<span class="th-vi">Weight = 10% (0,10)</span></th>
+            <th>Điểm Trọng Số S<sub>i</sub><span class="th-vi">SUMPRODUCT Score</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>A. Cảm biến kiểm soát vòng kín</strong></td>
+            <td><code>5</code> (<code>2,00</code>)</td>
+            <td><code>4</code> (<code>1,20</code>)</td>
+            <td><code>3</code> (<code>0,60</code>)</td>
+            <td><code>4</code> (<code>0,40</code>)</td>
+            <td><strong><code>4,20</code> &mdash; Hạng 1 (Chọn!)</strong></td>
+          </tr>
+          <tr>
+            <td><strong>B. Hiệu chỉnh đồ gá thủ công</strong></td>
+            <td><code>3</code> (<code>1,20</code>)</td>
+            <td><code>5</code> (<code>1,50</code>)</td>
+            <td><code>5</code> (<code>1,00</code>)</td>
+            <td><code>4</code> (<code>0,40</code>)</td>
+            <td><code>4,10</code> &mdash; Hạng 2</td>
+          </tr>
+          <tr>
+            <td><strong>C. Tăng kiểm tra 100% thuê ngoài</strong></td>
+            <td><code>2</code> (<code>0,80</code>)</td>
+            <td><code>2</code> (<code>0,60</code>)</td>
+            <td><code>4</code> (<code>0,80</code>)</td>
+            <td><code>5</code> (<code>0,50</code>)</td>
+            <td><code>2,70</code> &mdash; Loại bỏ</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Black Belt Tool Recipe: Dựng Ma Trận 5&times;5 Khảo Sát &amp; Ma Trận Ưu Tiên SUMPRODUCT Trên Excel / Minitab</div>
+      <p><strong>1. Tính điểm Ma trận Quyết định Trọng số trên Excel (khóa tuyệt đối dòng trọng số):</strong> Đặt trọng số chuẩn hóa tại hàng <code>C2:F2</code> (kiểm tra <code>=SUM(C2:F2)</code> đúng bằng <code>100%</code>). Tại cột Tổng điểm <code>G3</code> của Phương án 1, nhập <strong><code>=SUMPRODUCT($C$2:$F$2, C3:F3)</code></strong> rồi kéo xuống! Dùng <code>Conditional Formatting &gt; Color Scales</code> tô màu nhiệt cho ma trận <code>5 &times; 5</code> giúp mẫu hình đường chéo bật sáng ngay lập tức!</p>
+      <p><strong>2. Kiểm định tương quan thứ bậc trên Ma trận 5&times;5 (Slide 2) bằng Minitab:</strong> Vì thang điểm Likert <code>1&ndash;5</code> là dữ liệu <strong>thứ bậc (Ordinal)</strong>, vào <code>Stat &gt; Basic Statistics &gt; Correlation...</code>, chuyển Method sang <strong><code>Spearman rho</code></strong> (thay vì Pearson thuần túy) kết hợp <code>Stat &gt; Tables &gt; Cross Tabulation and Chi-Square...</code> để xem cả mật độ 25 ô lẫn sức mạnh đường chéo!</p>
+      <p><strong>3. Kiểm tra độ nhạy trọng số (Sensitivity Check):</strong> Thử thay đổi trọng số tiêu chí quan trọng nhất <code>&plusmn;10%</code>; nếu Hạng 1 vẫn giữ vững vị trí dẫn đầu thì quyết định có độ bền vững cao trước phản biện của Hội đồng Đầu tư!</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY GEMBA &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Phá Bẫy &ldquo;Trung Bình Không Trọng Số&rdquo; &amp; Ma Trận VOC 5&times;5 Tại Trung Tâm Dịch Vụ Logistics: Tiết Kiệm 410.000 USD/Năm</h2>
+    <div class="section-subheading">Từ ma trận 5&times;5 phát hiện tương quan đường chéo giữa Thời Gian Phản Hồi và CSAT đến chọn đúng dự án tự động hóa bằng SUMPRODUCT</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Tỷ lệ rời bỏ khách hàng B2B tăng 18%, nhưng 3 phòng ban tranh cãi gay gắt suốt 2 tháng không chốt được dự án nào!</h4>
+      <p><strong>Bế tắc ra quyết định theo &ldquo;tiếng nói lớn nhất&rdquo; (HiPPO):</strong> Một doanh nghiệp logistics đối mặt khoản thất thoát doanh thu <strong><code>650.000 USD/năm</code></strong> do khách hàng B2B hủy hợp đồng. Bộ phận Kinh doanh đòi giảm giá cước; IT đòi mua phần mềm CRM mới giá <code>350.000 USD</code>; còn Vận hành muốn tuyển thêm 12 nhân viên tổng đài. Trước đó, công ty chỉ hỏi khách hàng câu nhị phân <code>2 &times; 2</code> (Hài lòng / Không hài lòng) nên không thấy rõ điểm gãy dịch vụ!</p>
+      <p><strong>Đột phá bằng Ma trận 5&times;5 (Slide 2) &amp; Ma trận Ưu tiên Trọng số:</strong> Master Black Belt triển khai khảo sát VOC thang <code>1&ndash;5</code> trên <code>320</code> khách hàng B2B (vượt xa ngưỡng <code>N<sub>min</sub> = 125</code> của ma trận <code>5 &times; 5</code>!), lập bảng chéo giữa <strong><code>Q1</code> (Mức độ hài lòng CSAT: <code>1&ndash;5</code>)</strong> và <strong><code>Q2</code> (Độ chính xác cập nhật trạng thái đơn hàng: <code>1&ndash;5</code>)</strong>. Ma trận <code>5 &times; 5</code> lập tức hiện lên <strong>đường chéo sáng rực từ <code>(1,1)</code> đến <code>(5,5)</code></strong> (<code>Spearman &rho; = +0,84; p &lt; 0,0001</code>), còn ma trận với <em>Giá cước</em> lại rải rác ngẫu nhiên (<code>&rho; = +0,11</code>)! Tiếp đó, nhóm dựng <strong>Ma trận Ưu tiên Trọng số 4 tiêu chí</strong> (<em>Tác động giữ chân khách 45%, Chi phí đầu tư 25%, Tốc độ triển khai 20%, Khả năng vận hành 10%</em>) chấm điểm 3 phương án qua <code>SUMPRODUCT</code>: phương án <em>Cổng tự động cảnh báo trạng thái đơn hàng theo thời gian thực</em> (chi phí chỉ <code>42.000 USD</code>) thắng áp đảo <strong><code>4,45 điểm</code></strong> so với CRM mới (<code>3,15</code>) và giảm giá cước (<code>2,30</code>). Sau 4 tháng vận hành, tỷ lệ rời bỏ giảm 68%, giữ lại <strong>410.000 USD/năm Hard Savings</strong> lợi nhuận ròng!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Quyết Định Cảm Tính &amp; Trung Bình Bằng Nhau</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Chỉ dùng thang nhị phân thô <code>2&times;2</code> bỏ lỡ sắc thái dịch chuyển giữa các mức độ <code>1&ndash;5</code> của khách hàng và quy trình.</li>
+          <li>Cộng điểm trung bình đều cho mọi tiêu chí (coi tiêu chí phụ ngang hàng với Hard Savings) dẫn đến chọn nhầm dự án &ldquo;dễ làm nhưng ít tiền&rdquo;.</li>
+          <li>Lập bảng <code>5&times;5</code> (25 ô) nhưng chỉ khảo sát <code>30</code> người khiến phần lớn ô bằng 0, vẫn vội vã kết luận tương quan!</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Ma Trận 5&times;5 Đường Chéo &amp; SUMPRODUCT Chuẩn SSMI</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Dùng độ phân giải <code>5&times;5</code> kết hợp cỡ mẫu đủ lớn (<code>N &ge; 125</code>) và <code>Spearman &rho;</code> để xác lập tín hiệu tương quan đường chéo sắc nét.</li>
+          <li>Chuẩn hóa trọng số <code>&Sigma; w&#771;<sub>j</sub> = 100%</code> và tính điểm <code>SUMPRODUCT</code> kèm phân tích độ nhạy để khóa đồng thuận đa phòng ban.</li>
+          <li>Tách bạch giữa <em>phát hiện tương quan</em> trên ma trận và <em>xác minh nhân quả</em> trước khi giải ngân đầu tư quy mô lớn!</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định mẫu hình đường chéo 5&times;5 Slide 2, tính điểm SUMPRODUCT, ràng buộc cỡ mẫu độ phân giải cao và xử lý bẫy ra quyết định</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Giải Mã Mẫu Hình Đường Chéo 5&times;5 Trên Slide 2</span>
+      <div class="quiz-question">Câu 1: Trên Slide 2 (<em>&ldquo;Decisions from R x C Matrixes&rdquo;</em>), Dr. Mikel J. Harry lập ma trận <code>5 &times; 5</code> giữa <code>Q1</code> (Cảm xúc: <code>1 = Terrible &rarr; 5 = Great</code>) và <code>Q2</code> (Độ khó làm toán: <code>1 = Lots of Difficulty &rarr; 5 = No Difficulty</code>) và thấy các dấu <code>X</code> chạy thẳng theo đường chéo <code>(1,1) &rarr; (5,5)</code>. Kết luận chuẩn xác từ mẫu hình này là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0502-1', 'Correct! Exact Slide 2 insight: as math difficulty moves from 1 (Lots of Difficulty) to 5 (No Difficulty), feelings move in lockstep from 1 (Terrible) to 5 (Great), visually signaling a strong positive diagonal correlation!', 'Chính xác! Đúng diễn giải Slide 2: Khi mức độ khó làm toán dịch chuyển từ 1 (Rất khó) sang 5 (Không khó), cảm xúc cũng đi từ 1 (Tệ) lên 5 (Tuyệt vời), xác lập mối tương quan thuận rất rõ dọc theo đường chéo!')">A. Tồn tại tương quan thuận rõ nét: khi mức độ khó làm toán giảm dần từ Rất khó (1) đến Không khó (5) thì cảm xúc chuyển từ Tệ (1) lên Tuyệt vời (5)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0502-1', 'Trap: A diagonal clustering from (1,1) to (5,5) shows STRONG association, NOT independence! Independence produces observations spread uniformly across all 25 cells!', 'Bẫy đọc ngược mẫu hình đường chéo: Dữ liệu tụ đặc dọc đường chéo (1,1) &rarr; (5,5) chứng tỏ tương quan RẤT MẠNH; độc lập hoàn toàn phải có điểm phân bố tản đều khắp 25 ô!')">B. Hai câu hỏi khảo sát hoàn toàn độc lập với nhau vì mỗi hàng và mỗi cột chỉ xuất hiện đúng một dấu X nên không thể thiết lập tương quan thống kê</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0502-1', 'Trap: Watch the scale polarity! On Slide 2, Q2 = 5 means NO Difficulty (good at math) and Q1 = 5 means GREAT feeling — so (1,1) to (5,5) is POSITIVE, NOT negative!', 'Bẫy đọc ngược cực thang đo Q2: Trên Slide 2, Q2 = 1 là Rất khó còn Q2 = 5 là Không khó (giỏi toán); đi cùng Q1 = 5 (Tuyệt vời) tạo thành tương quan THUẬN, không phải nghịch!')">C. Tồn tại tương quan nghịch gay gắt: càng thành thạo phép toán (mức 5) thì người khảo sát càng cảm thấy tồi tệ về bản thân (mức 1) trên đường chéo</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0502-1', 'Trap: A correlation matrix on survey data CANNOT prove one-way causation by itself! Notice Dr. Harry carefully says establish a correlation, NOT absolute biological proof of causation!', 'Bẫy đồng nhất Tương quan thành Nhân quả tuyệt đối: Ma trận khảo sát 5&times;5 chỉ thiết lập mối TƯƠNG QUAN (correlation), không tự chứng minh quan hệ nhân quả một chiều tuyệt đối!')">D. Đường chéo 5&times;5 tự động chứng minh quan hệ nhân quả một chiều tuyệt đối rằng việc học toán là nguyên nhân duy nhất quyết định cảm xúc con người</button>
+      </div>
+      <div id="fb-qt0502-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Bước Nhảy Độ Phân Giải &amp; Thang Đo Thứ Bậc (Ordinal) Trong Ma Trận 5&times;5</span>
+      <div class="quiz-question">Câu 2: So với ma trận <code>2 &times; 2</code> (4 ô) và <code>2 &times; 3</code> (6 ô) ở Bài 01, việc nâng lên ma trận khảo sát <code>5 &times; 5</code> trên Slide 2 mang lại lợi thế nào về độ phân giải và đòi hỏi dùng thước đo tương quan chuẩn nào cho thang điểm <code>1&ndash;5</code>?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0502-2', 'Trap: Moving from 4 cells to 25 cells INCREASES (not reduces) the required sample size sharply (from N >= 20 to N >= 125 for Chi-Square expected counts >= 5)!', 'Bẫy hiểu ngược cỡ mẫu: Tăng từ 4 ô lên 25 ô làm đòi hỏi cỡ mẫu tối thiểu TĂNG VỌT hơn 6 lần (từ 20 lên 125), hoàn toàn không phải giảm cỡ mẫu cần thu thập!')">A. Cho phép giảm 6 lần số lượng mẫu khảo sát cần thu thập nhờ chia nhỏ 25 ô và áp dụng trực tiếp kiểm định 2-Sample t-Test trên từng ô đơn lẻ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0502-2', 'Trap: A 5-point Likert scale (1 Terrible to 5 Great) is ORDINAL data, NOT Ratio continuous data! Treating 1-5 labels as exact physical ratio distances distorts parametric assumptions!', 'Bẫy nhận nhầm thang đo Ratio: Thang điểm cảm xúc 1&ndash;5 (Tệ &rarr; Tuyệt vời) là dữ liệu THỨ BẬC (Ordinal), khoảng cách tâm lý giữa 1-2 không chắc bằng 4-5 nên không phải thang Tỷ lệ Ratio!')">B. Biến đổi tự động dữ liệu cảm xúc rời rạc thành dữ liệu liên tục thang Tỷ lệ (Ratio) để có thể tính trực tiếp chỉ số năng lực quy trình C<sub>pk</sub></button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0502-2', 'Correct! A 5x5 matrix delivers much finer resolution (25 cells vs 4 or 6) to reveal diagonal monotonic gradients across ordinal 1-5 scales, properly quantified by Spearman rank correlation (rho)!', 'Chính xác! Ma trận 5&times;5 tăng độ phân giải lên 25 ô giúp nhìn rõ dải dịch chuyển đơn điệu dọc đường chéo trên thang thứ bậc 1&ndash;5, và thước đo chuẩn mực nhất là hệ số tương quan hạng Spearman (&rho;)!')">C. Tăng mạnh độ phân giải lên 25 ô giúp phát hiện sắc nét dải dịch chuyển đơn điệu theo đường chéo, và đo lường chuẩn bằng hệ số tương quan hạng Spearman (&rho;)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0502-2', 'Trap: A 5x5 matrix has df = (5-1)(5-1) = 16 (NOT 25), and eliminating column totals makes marginal checks impossible!', 'Bẫy sai bậc tự do và bỏ tổng lề: Ma trận 5&times;5 có 25 ô nhưng bậc tự do là (5&minus;1)(5&minus;1) = 16 chứ không phải 25, và luôn cần giữ tổng lề hàng/cột để kiểm soát phân bố!')">D. Loại bỏ hoàn toàn nhu cầu tính tổng lề hàng và cột, đồng thời nâng bậc tự do kiểm định độc lập lên đúng bằng số ô giao điểm là df = 25</button>
+      </div>
+      <div id="fb-qt0502-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính Điểm Ma Trận Ưu Tiên Trọng Số (SUMPRODUCT) &amp; Đảo Chiều Xếp Hạng</span>
+      <div class="quiz-question">Câu 3: Hội đồng đánh giá 2 nhà cung cấp trên thang <code>1&ndash;5</code> theo 3 tiêu chí với trọng số chuẩn hóa: <strong>Chất lượng (<code>50%</code>)</strong>, <strong>Giao hàng (<code>30%</code>)</strong>, <strong>Giá (<code>20%</code>)</strong>. <strong>NCC X</strong> đạt <code>[5, 3, 2]</code> (trung bình đều = <code>3,33</code>); <strong>NCC Y</strong> đạt <code>[3, 4, 4]</code> (trung bình đều = <code>3,67</code>). Tính điểm trọng số <code>S<sub>X</sub></code> và <code>S<sub>Y</sub></code> bằng <code>SUMPRODUCT</code>?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0502-3', 'Trap: Giving NCC Y = 3.67 > NCC X = 3.33 uses an UNWEIGHTED simple average and ignores the 50% weight on Quality! Weighted scores reverse the winner: S_X = 3.80 > S_Y = 3.50!', 'Bẫy cộng trung bình không trọng số: 3,33 vs 3,67 là trung bình cộng đều bỏ qua trọng số Chất lượng 50%! Khi nhân trọng số, NCC X đạt 3,80 vượt hẳn NCC Y (3,50)!')">A. Điểm S<sub>X</sub> = 3,33 và S<sub>Y</sub> = 3,67 (bằng đúng điểm trung bình cộng 3 tiêu chí), do đó NCC Y chiến thắng và được chọn ký hợp đồng chính</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0502-3', 'Correct! S_X = 0.50(5) + 0.30(3) + 0.20(2) = 2.50 + 0.90 + 0.40 = 3.80! S_Y = 0.50(3) + 0.30(4) + 0.20(4) = 1.50 + 1.20 + 0.80 = 3.50! NCC X wins decisively!', 'Chính xác! S_X = 0,50(5) + 0,30(3) + 0,20(2) = 2,50 + 0,90 + 0,40 = 3,80; S_Y = 0,50(3) + 0,30(4) + 0,20(4) = 1,50 + 1,20 + 0,80 = 3,50 &rArr; NCC X thắng thuyết phục dù trung bình đều thấp hơn!')">B. Điểm S<sub>X</sub> = 3,80 (2,50 + 0,90 + 0,40) vượt lên S<sub>Y</sub> = 3,50 (1,50 + 1,20 + 0,80), đảo ngược xếp hạng để chọn NCC X nhờ ưu thế Chất lượng 50%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0502-3', 'Trap: Reversing the weights (assigning 20% to Quality and 50% to Price) produces S_X = 0.2(5)+0.3(3)+0.5(2) = 2.90 and S_Y = 0.2(3)+0.3(4)+0.5(4) = 3.80 — always match each weight column to its exact criterion!', 'Bẫy gán ngược cột trọng số (đổi 50% sang Giá và 20% sang Chất lượng): Đảo cột trọng số sẽ ra S_X = 2,90 và S_Y = 3,80, sai lệch hoàn toàn chiến lược ưu tiên Chất lượng!')">C. Điểm S<sub>X</sub> = 2,90 và S<sub>Y</sub> = 3,80 vì trọng số Giá 50% kéo tụt NCC X xuống sâu và đẩy NCC Y vọt lên dẫn đầu bảng ưu tiên ra quyết định</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0502-3', 'Trap: Multiplying all scores together (5x3x2 = 30 vs 3x4x4 = 48) is a multiplicative product, NOT the linear weighted sum S_i = SUMPRODUCT(w_j, r_ij)!', 'Bẫy nhân dồn 3 cột điểm với nhau: Phép tính ma trận ưu tiên là TỔNG TÍCH (SUMPRODUCT = 3,80 vs 3,50), không phải nhân ba điểm số thành 30 và 48!')">D. Điểm S<sub>X</sub> = 3,00 và S<sub>Y</sub> = 4,80 do nhân dồn ba tiêu chí với nhau (30 và 48) rồi chia cho hệ số chuẩn hóa 10 để quy về thang năm điểm</button>
+      </div>
+      <div id="fb-qt0502-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Chuẩn Hóa Trọng Số Thô (Normalization) Khi Tổng Trọng Số Khác 100%</span>
+      <div class="quiz-question">Câu 4: Nhóm quản lý gán điểm tầm quan trọng thô cho 4 tiêu chí trong ma trận quyết định là: <strong>Chi phí = <code>8</code></strong>, <strong>Chất lượng = <code>10</code></strong>, <strong>Thời gian = <code>4</code></strong>, <strong>An toàn = <code>3</code></strong> (tổng = <code>25</code>). Trọng số chuẩn hóa <strong><code>w&#771;<sub>Chất lượng</sub></code></strong> bằng bao nhiêu % và nếu chấm điểm <code>[4, 5, 3, 2]</code> cho Phương án Z thì điểm chuẩn hóa <code>S<sub>Z</sub></code> (trên thang <code>5,0</code>) là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0502-4', 'Trap: Thinking w_Quality = 10% (taking raw weight 10 as 10%) forgets to divide by total weight 25! 10 / 25 = 40%, and S_Z = (8x4 + 10x5 + 4x3 + 3x2)/25 = 100/25 = 4.00!', 'Bẫy lấy thẳng số 10 làm 10%: Trọng số chuẩn hóa phải chia cho tổng 25 &rArr; w_Chất lượng = 10/25 = 40%, và tổng điểm chuẩn hóa S_Z = (32 + 50 + 12 + 6)/25 = 100/25 = 4,00!')">A. Trọng số chuẩn hóa Chất lượng là 10% và tổng điểm S<sub>Z</sub> = 3,50 vì chỉ cộng bình quân bốn điểm đánh giá [4, 5, 3, 2] rồi chia đều cho bốn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0502-4', 'Trap: Getting 100 is the UNNORMALIZED raw SUMPRODUCT (8x4 + 10x5 + 4x3 + 3x2 = 100)! To return to the 5.0 normalized scale, divide by sum of weights 25 -> 100 / 25 = 4.00!', 'Bẫy quên chia tổng trọng số 25: 100 là điểm thô chưa chuẩn hóa (SUMPRODUCT = 32 + 50 + 12 + 6 = 100); muốn quy về thang 5,0 phải chia cho 25 &rArr; S_Z = 4,00!')">B. Trọng số chuẩn hóa Chất lượng là 40% nhưng điểm quy đổi trên thang năm đạt 4,50 vì tiêu chí điểm 5 kéo vượt ngưỡng trung bình lên gần tối đa</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0502-4', 'Trap: 32% (8/25) is the normalized weight of COST, NOT Quality (10/25 = 40%)! Also 3.84 is wrong — check exact numerator: 32 + 50 + 12 + 6 = 100 -> 100/25 = 4.00!', 'Bẫy nhầm trọng số Chi phí (8/25 = 32%) sang Chất lượng (10/25 = 40%): Tính đúng tử số 8&times;4 + 10&times;5 + 4&times;3 + 3&times;2 = 100, chia cho tổng trọng số 25 ra tròn 4,00!')">C. Trọng số chuẩn hóa Chất lượng là 32% (8/25) và tổng điểm S<sub>Z</sub> trên thang năm bằng 3,84 sau khi làm tròn từng tích trọng số riêng lẻ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0502-4', 'Correct! Normalized weights: 8/25 = 32%, 10/25 = 40%, 4/25 = 16%, 3/25 = 12% (sum = 100%). S_Z = 0.32(4) + 0.40(5) + 0.16(3) + 0.12(2) = 1.28 + 2.00 + 0.48 + 0.24 = 4.00!', 'Chính xác! Trọng số chuẩn hóa Chất lượng = 10/25 = 40%; và S_Z = 0,32(4) + 0,40(5) + 0,16(3) + 0,12(2) = 1,28 + 2,00 + 0,48 + 0,24 = 4,00 tròn trên thang 5,0!')">D. Trọng số chuẩn hóa Chất lượng là 40% (10/25) và điểm chuẩn hóa S<sub>Z</sub> = 4,00 (bằng 1,28 + 2,00 + 0,48 + 0,24 trên tổng trọng số 100%)</button>
+      </div>
+      <div id="fb-qt0502-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Ràng Buộc Số Ô, Bậc Tự Do &amp; Cỡ Mẫu Tối Thiểu Khi Tăng Độ Phân Giải R&times;C</span>
+      <div class="quiz-question">Câu 5: Một chuyên gia trải nghiệm khách hàng muốn mở rộng bảng khảo sát từ <code>2 &times; 3</code> lên hẳn <strong><code>5 &times; 5</code></strong> (như Slide 2) để chạy kiểm định Chi-Square. Số ô giao điểm, bậc tự do <code>df</code> và cỡ mẫu tối thiểu lý tưởng <code>N<sub>min</sub></code> (theo chuẩn <code>E<sub>ij</sub> &ge; 5</code> mỗi ô) thay đổi từ bao nhiêu sang bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0502-5', 'Trap: Confusing N_cells with df! For 2x3, df = (2-1)(3-1) = 2 (NOT 6); for 5x5, df = (5-1)(5-1) = 16 (NOT 25)!', 'Bẫy nhầm số ô với bậc tự do df: Ma trận 2&times;3 có df = (2&minus;1)(3&minus;1) = 2 (không phải 6), còn ma trận 5&times;5 có df = (5&minus;1)(5&minus;1) = 16 (không phải 25)!')">A. Số ô tăng từ 6 lên 25, bậc tự do tăng từ 6 lên 25, và cỡ mẫu tối thiểu tăng tương ứng từ N = 30 lên N = 125 phiếu khảo sát</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0502-5', 'Trap: Using df = R + C - 2 gives 3 and 8 instead of (R-1)(C-1) = 2 and 16, AND multiplying by 2 instead of 5 underestimates N_min (needs >= 30 and >= 125, NOT 12 and 50)!', 'Bẫy cộng bậc tự do và nhân sai ngưỡng 5: Công thức đúng là df = (R&minus;1)(C&minus;1) cho 2 &rarr; 16, và ngưỡng tối thiểu mỗi ô là 5 nên N_min tăng từ 30 lên 125!')">B. Số ô tăng từ 6 lên 25, bậc tự do tăng từ 3 lên 8, và cỡ mẫu tối thiểu chỉ cần tăng từ N = 12 lên N = 50 phiếu khảo sát</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0502-5', 'Correct! 2x3 -> 6 cells, df = (2-1)(3-1) = 2, N_min >= 5x6 = 30; 5x5 -> 25 cells, df = (5-1)(5-1) = 16, N_min >= 5x25 = 125 balanced observations!', 'Chính xác! Mở rộng từ 2&times;3 sang 5&times;5 đẩy số ô từ 6 lên 25, bậc tự do df từ 2 lên 16 (tăng 8 lần!), và cỡ mẫu tối thiểu cân bằng từ N = 30 lên ít nhất N = 125!')">C. Số ô tăng từ 6 lên 25, bậc tự do df tăng gấp 8 lần từ 2 lên 16, và cỡ mẫu tối thiểu cân bằng tăng từ N = 30 lên N = 125</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0502-5', 'Trap: Saying N_min stays fixed at 30 regardless of matrix size causes 25 cells to average just 1.2 observations per cell — completely destroying Chi-Square validity!', 'Bẫy giữ nguyên cỡ mẫu khi tăng số ô: Nếu giữ N = 30 cho bảng 25 ô, trung bình mỗi ô chỉ còn 1,2 mẫu (dưới xa mức 5) làm hỏng toàn bộ kiểm định thống kê!')">D. Số ô tăng từ 6 lên 25 và bậc tự do tăng từ 2 lên 16, nhưng cỡ mẫu tối thiểu vẫn giữ nguyên ở N = 30 vì tổng xác suất luôn bằng một</button>
+      </div>
+      <div id="fb-qt0502-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Xử Lý Bẫy Thao Túng Trọng Số (Weight Gaming) Trong Hội Đồng Chọn Dự Án</span>
+      <div class="quiz-question">Câu 6: Trong buổi chấm điểm ma trận ưu tiên chọn phần mềm ERP trị giá <code>1,2 triệu USD</code>, một giám đốc phòng ban thấy phương án mình thích đang đứng hạng 2, liền đề nghị <em>sửa lại trọng số 5 tiêu chí ngay sau khi đã biết điểm từng nhà cung cấp</em> để đẩy phương án đó lên hạng 1. Là Master Black Belt điều phối, bạn phản ứng ra sao?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0502-6', 'Correct! Strict decision-matrix governance: criteria weights MUST be locked and signed off by leadership BEFORE scoring options (preventing retroactive weight gaming), and any legitimate weight adjustment must undergo transparent sensitivity analysis!', 'Chính xác! Kỷ luật thép của ma trận quyết định: Bộ trọng số phải được Ban lãnh đạo chốt cứng TRƯỚC khi mở điểm chấm phương án để chống thao túng ngược; mọi đề xuất đổi trọng số phải chạy phân tích độ nhạy minh bạch trước toàn hội đồng!')">A. Từ chối sửa trọng số hồi tố vì kỷ luật ma trận buộc phải chốt trọng số trước khi chấm điểm; chỉ cho phép chạy bảng phân tích độ nhạy minh bạch trước toàn hội đồng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0502-6', 'Trap: Allowing retroactive weight tweaking turns a quantitative R x C decision matrix into political rubber-stamping (HiPPO bias disguised as math)!', 'Bẫy hợp thức hóa thiên vị bằng toán học: Chiều theo ý sếp sửa trọng số sau khi đã thấy điểm biến ma trận ưu tiên thành công cụ đóng dấu cảm tính, phá hỏng hoàn toàn tính khách quan!')">B. Đồng ý điều chỉnh nhẹ trọng số theo yêu cầu của vị giám đốc đó để duy trì hòa khí cuộc họp vì sự thay đổi 10% trọng số không ảnh hưởng nhiều đến tính khách quan</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0502-6', 'Trap: Dropping all weights and switching to an unweighted average destroys strategic alignment (treating minor features equal to 1.2M USD ROI and security)!', 'Bẫy xóa sạch trọng số vì ngại tranh cãi: Bỏ trọng số để cộng trung bình đều sẽ đánh đồng tính năng phụ với yếu tố sống còn như bảo mật và ROI của dự án 1,2 triệu USD!')">C. Xóa bỏ hoàn toàn hàng trọng số của ma trận và chuyển sang cộng trung bình bằng nhau cho cả năm tiêu chí nhằm dập tắt tranh cãi giữa các giám đốc</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0502-6', 'Trap: Letting each department run its own secret weights produces contradictory winners and deepens political deadlock rather than building enterprise alignment!', 'Bẫy phân mảnh ma trận: Để mỗi phòng tự dùng một bộ trọng số riêng sẽ tạo ra nhiều người thắng trái ngược nhau, làm trầm trọng thêm bế tắc thay vì đồng thuận ở cấp doanh nghiệp!')">D. Cho phép từng phòng ban tự chọn bộ trọng số riêng theo sở thích nội bộ rồi chọn ngẫu nhiên một trong các phương án đứng đầu của các phòng ban đó</button>
+      </div>
+      <div id="fb-qt0502-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Phát Hiện Mẫu Hình Phi Tuyến (Chữ U / Đỉnh Giữa) Bị Ẩn Dưới Tương Quan Tuyến Tính</span>
+      <div class="quiz-question">Câu 7: Khi lập ma trận <code>5 &times; 5</code> giữa <strong>Mức độ tự động hóa dây chuyền (<code>1&ndash;5</code>)</strong> và <strong>Hiệu suất OEE (<code>1&ndash;5</code>)</strong>, các dấu <code>X</code> KHÔNG nằm trên đường chéo mà tạo thành hình <strong>vòng cung chữ U ngược</strong>: thấp ở mức <code>1</code> và mức <code>5</code>, nhưng đạt đỉnh cực đại <code>5</code> ngay ở mức giữa <code>3</code>! Phần mềm báo hệ số tương quan <code>r &asymp; 0,02</code>. Quyết định sai lầm nào cần tránh và hành động chuẩn MBB là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0502-7', 'Trap: Concluding no relationship from r = 0.02 ignores the crystal-clear inverted-U pattern staring right at you inside the 5x5 matrix! Correlation r only detects monotonic/linear trends!', 'Bẫy chỉ đọc con số r = 0,02 mà không nhìn hình ma trận 5&times;5: Hệ số tương quan tuyến tính mù trước quan hệ hình chữ U ngược &mdash; bỏ qua sẽ đánh mất điểm tối ưu vàng ở mức 3!')">A. Kết luận Mức độ tự động hóa không hề ảnh hưởng tới OEE vì hệ số tương quan r = 0,02 gần bằng 0, sau đó dừng nghiên cứu để tìm biến đầu vào khác</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0502-7', 'Trap: Pushing automation to Level 5 directly contradicts the 5x5 matrix showing OEE COLLAPSES at Level 5 (e.g., complex changeover breakdowns) while peaking at Level 3!', 'Bẫy chạy theo cực đoan mức 5: Ma trận 5&times;5 đã cảnh báo OEE tụt dốc ở mức 5 (do thời gian đổi mã phức tạp hoặc kẹt cảm biến) &mdash; đầu tư mức 5 sẽ đốt vốn vô ích!')">B. Vẫn đầu tư đẩy tự động hóa lên mức tối đa 5 vì theo kinh nghiệm ngành thì công nghệ cao nhất luôn mang lại hiệu suất OEE vượt trội về dài hạn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0502-7', 'Trap: Deleting Level 4 and Level 5 rows to artificially force a straight diagonal from 1 to 3 hides real failure risks at high automation levels!', 'Bẫy cắt bỏ dữ liệu để ép ra đường chéo đẹp: Xóa mức 4 và 5 là hành vi bóp méo sự thật, che giấu rủi ro sụt giảm OEE khi tự động hóa quá mức!')">C. Xóa bỏ các dòng dữ liệu mức 4 và mức 5 khỏi ma trận 5&times;5 để biến đường cong thành đường chéo tăng tuyến tính đẹp mắt từ mức 1 đến mức 3</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0502-7', 'Correct! Classic visual power of a 5x5 matrix: linear r = 0.02 misses non-linear quadratic (inverted-U) relationships! Keep the 5x5 pattern, investigate why Level 5 drops OEE, and target the optimal sweet spot around Level 3!', 'Chính xác! Đây là sức mạnh trực quan tuyệt đối của ma trận 5&times;5: hệ số r = 0,02 mù trước quan hệ phi tuyến chữ U ngược; phải đào sâu nguyên nhân tụt OEE ở mức 5 và tối ưu hóa quanh điểm ngọt mức 3!')">D. Không tin r = 0,02 vì hệ số tuyến tính mù trước quan hệ phi tuyến chữ U ngược; phân tích lý do OEE tụt ở mức 5 và tập trung tối ưu quanh điểm ngọt mức 3</button>
+      </div>
+      <div id="fb-qt0502-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Đấu Tranh Với Lỗi Thang Đo Chéo &amp; Ô Trống Khi Triển Khai Khảo Sát 5&times;5</span>
+      <div class="quiz-question">Câu 8: Sau khi thu được <code>N = 60</code> phản hồi trên ma trận khảo sát dịch vụ <code>5 &times; 5</code>, có tới <code>16/25 ô</code> có tần suất kỳ vọng <code>E<sub>ij</sub> &lt; 5</code> (rất nhiều ô bằng <code>0</code> ở mức 1 và 2 vì ít khách hàng chấm điểm cực thấp). Để vẫn rút ra quyết định có cơ sở thống kê vững chắc mà không trì hoãn dự án thêm 3 tháng, phương án kỹ thuật nào chuẩn mực nhất?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0502-8', 'Trap: Adding a fake count of +5 into every empty cell fabricates 80 nonexistent customers and severely biases both proportions and Chi-Square p-values!', 'Bẫy cộng khống +5 vào ô trống: Thêm 5 khách hàng giả vào mỗi ô làm giả mạo 80 quan sát không tồn tại, phá hủy hoàn toàn tỷ lệ thật và p-value kiểm định!')">A. Cộng thêm hằng số giả định +5 vào tất cả các ô đang có tần suất bằng 0 trong ma trận 5&times;5 để phần mềm Minitab hết cảnh báo và chạy mượt Chi-Square</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0502-8', 'Correct! Textbook ASQ/SSMI remedy for sparse 5x5 ordinal tables: (1) use Spearman rank correlation (or exact/permutation test) which works cleanly on N = 60 ordinal pairs, AND (2) rationally collapse adjacent sparse levels (e.g. 1-2 Low, 3 Mid, 4-5 High -> 3x3) so E_ij >= 5!', 'Chính xác! Chuẩn xử lý bảng 5&times;5 thưa dữ liệu: vừa chạy tương quan hạng Spearman &rho; (vẫn rất mạnh ở N = 60 cặp thứ bậc), vừa gộp hợp lý các mức liền kề thưa (như 1&ndash;2 thành Thấp, 3 Trung bình, 4&ndash;5 Cao thành bảng 3&times;3) để đảm bảo E_ij &ge; 5!')">B. Dùng tương quan hạng Spearman &rho; cho 60 cặp thứ bậc gốc, đồng thời gộp hợp lý các mức liền kề thưa (như 1&ndash;2, 3, 4&ndash;5 thành bảng 3&times;3) để đạt E<sub>ij</sub> &ge; 5</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0502-8', 'Trap: Ignoring all 16 sparse cells and deleting low-rating customers eliminates the exact dissatisfied Voice of the Customer (VOC) causing churn!', 'Bẫy xóa khách hàng bất mãn: Loại bỏ các mức điểm 1 và 2 vì ít mẫu sẽ xóa sổ đúng nhóm khách hàng phàn nàn nghiêm trọng nhất mà dự án cần cứu!')">C. Xóa sạch các hàng và cột mức 1 và 2 vì chúng gây ra nhiều ô trống, chỉ giữ lại bảng con 3&times;3 của nhóm khách hàng hài lòng mức 3 đến 5 để báo cáo</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0502-8', 'Trap: Abandoning the 60 real VOC responses and making an executive guess wastes validated voice-of-customer evidence that Spearman rho and 3x3 collapsing can cleanly analyze!', 'Bẫy vứt bỏ 60 mẫu VOC thật: 60 cặp khảo sát thứ bậc là nguồn dữ liệu quý giá nếu xử lý đúng bằng Spearman &rho; hoặc gộp tầng 3&times;3, không nên bỏ đi để đoán cảm tính!')">D. Hủy bỏ toàn bộ 60 phiếu khảo sát đã thu thập vì không đạt chuẩn N = 125 của ma trận 5&times;5 rồi chuyển sang ra quyết định theo kinh nghiệm nội bộ</button>
+      </div>
+      <div id="fb-qt0502-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Chân Lý Cốt Lõi Về Ma Trận Ra Quyết Định R&times;C (Slide 2)</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem chuẩn định nghĩa Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Ý nghĩa của mẫu hình dấu <code>X</code> chạy dọc đường chéo <code>(1,1) &rarr; (5,5)</code> trên Slide 2 là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Báo hiệu <strong>tương quan đơn điệu thuận rất mạnh</strong>: khi mức độ khó làm toán chuyển từ <em>Rất khó (1)</em> sang <em>Không khó (5)</em>, cảm xúc dịch chuyển đồng bộ từ <em>Tệ (1)</em> lên <em>Tuyệt vời (5)</em>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Công thức chuẩn của Ma trận Ưu tiên Trọng số (Weighted Decision Matrix) trên Excel?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><code>S<sub>i</sub> = &Sigma;(w&#771;<sub>j</sub> &times; r<sub>ij</sub>)</code> với <code>&Sigma; w&#771;<sub>j</sub> = 100%</code>; dùng công thức khóa dòng trọng số <strong><code>=SUMPRODUCT($C$2:$F$2, C3:F3)</code></strong> để ngăn sai lệch chọn phương án!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Khi nâng độ phân giải từ <code>2&times;2</code> lên <code>5&times;5</code>, bậc tự do <code>df</code> và cỡ mẫu tối thiểu <code>N<sub>min</sub></code> thay đổi ra sao?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Số ô tăng từ <code>4 &rarr; 25</code>; bậc tự do <code>df</code> tăng gấp 16 lần (<code>1 &rarr; 16</code>); cỡ mẫu tối thiểu cân bằng (<code>E<sub>ij</sub> &ge; 5</code>) tăng từ <code>20 &rarr; 125</code>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Nên dùng hệ số tương quan nào cho dữ liệu thang điểm khảo sát <code>1&ndash;5</code> (Ordinal) trong Minitab?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Dùng <strong>Spearman Rank Correlation (<code>&rho;</code>)</strong> trong <code>Stat &gt; Basic Statistics &gt; Correlation</code> vì dữ liệu Likert <code>1&ndash;5</code> là thang thứ bậc, không giả định khoảng cách tuyến tính đều như Pearson!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Kỷ luật quản trị nào chống lại nạn &ldquo;thao túng trọng số&rdquo; (Weight Gaming) trong họp chọn dự án?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>Chốt cứng và ký duyệt bộ trọng số tiêu chí TRƯỚC khi chấm điểm các phương án</strong>, đồng thời kiểm tra độ nhạy (Sensitivity Check <code>&plusmn;10%</code>) để xác minh tính bền vững của Hạng 1!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước áp dụng Ma trận 5&times;5 &amp; Ma trận Ưu tiên Trọng số SUMPRODUCT để ra quyết định đầu tư chính xác</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1: Chuẩn Hóa Biểu Mẫu Ma Trận Ưu Tiên Trọng Số Excel (<code>SUMPRODUCT</code>) Cho Danh Mục Dự Án:</strong> Thiết lập 4&ndash;5 tiêu chí chiến lược (Hard Savings, Tốc độ, Khả thi, Rủi ro) có tổng trọng số chuẩn hóa đúng bằng <code>100%</code> và chốt ký với Champion trước khi chấm điểm dự án mới!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2: Nâng Cấp Khảo Sát VOC Quan Trọng Lên Ma Trận <code>5 &times; 5</code> Kèm Bản Đồ Nhiệt (Heatmap):</strong> Chéo hóa 2 câu hỏi trọng tâm (như Thời gian đáp ứng vs. Mức độ hài lòng) với tối thiểu <code>N &ge; 125</code> mẫu, kiểm tra ngay mẫu hình đường chéo hoặc phi tuyến chữ U!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3: Chạy Kiểm Tra Độ Nhạy Trọng Số &amp; Tương Quan Hạng Spearman Trước Khi Giải Ngân:</strong> Kiểm chứng kết quả bằng <code>Spearman &rho;</code> trong Minitab và thử dịch chuyển trọng số chính <code>&plusmn;10%</code> để bảo vệ tuyệt đối quyết định đầu tư trước Ban Giám đốc!</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

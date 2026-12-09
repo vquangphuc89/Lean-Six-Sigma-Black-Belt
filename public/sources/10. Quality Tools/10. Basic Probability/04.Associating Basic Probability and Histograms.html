@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 04: Liên Kết Xác Suất Cơ Bản Với Biểu Đồ Tần Suất (Histograms) — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 960px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .math-card {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 20px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.25);
+  }
+  .math-card .title {
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--emerald-mint);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .math-equation {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-family: 'Cambria Math', Georgia, serif;
+    font-size: 1.14rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 8px 0 14px;
+    line-height: 1.4;
+  }
+  .math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    padding: 0 8px;
+  }
+  .math-num {
+    border-bottom: 2px solid var(--emerald-mint);
+    padding-bottom: 4px;
+    color: #ffffff;
+    font-size: 1.0rem;
+  }
+  .math-den {
+    padding-top: 4px;
+    color: var(--emerald-mint);
+    font-size: 1.0rem;
+  }
+  .math-var { font-style: italic; color: #ffffff; }
+  .math-card .desc {
+    font-size: 0.92rem;
+    color: #d1fae5;
+    margin-top: 10px;
+    line-height: 1.6;
+    border-top: 1px dashed rgba(110,231,183,0.3);
+    padding-top: 10px;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+  .math-card .desc strong { color: #ffffff; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 13px 14px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.77rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 18px 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.08rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.92rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) { background: #f1f5f9; border-color: var(--emerald); color: var(--wood-dark); }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard { height: 225px; perspective: 1000px; cursor: pointer; }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.06rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.92rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Quality Tools &bull; Basic Probability &bull; Lesson 04</div>
+    <h1 class="hero-title">BÀI 04: LIÊN KẾT XÁC SUẤT CƠ BẢN VỚI BIỂU ĐỒ TẦN SUẤT (HISTOGRAMS)</h1>
+    <div class="hero-title-en">Associating Basic Probability and Histograms</div>
+    <p class="hero-desc">Bắc cây cầu toán học từ <strong>Biểu đồ Tần suất (Histogram)</strong> sang <strong>Đường cong Chuẩn liên tục (Normal PDF)</strong> trên <strong>Slide 4 SSMI</strong> của Dr. Mikel J. Harry: khi bề rộng cột tiến về vô cùng nhỏ (<code>&Delta;x &rarr; 0</code>), tổng diện tích dưới đường cong từ <strong><code>&minus;&infin;</code> đến <code>+&infin;</code> bằng đúng <code>100% (Unity)</code></strong>, phủ giới hạn đặc tả <strong><code>LSL / USL</code></strong> (ví dụ <strong><code>10%</code> đuôi trái + <code>10%</code> đuôi phải = <code>20%</code> lỗi &rArr; <code>80%</code> thành công</strong>) và mở khóa &ldquo;con số kỳ diệu&rdquo; <strong><code>Z</code></strong> nối thẳng tới năng lực <strong>Six Sigma (<code>1 PPB</code> ngắn hạn / <code>3,4 PPM</code> dài hạn)</strong>!</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 • TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Cầu Nối Từ Histogram Sang Diện Tích Xác Suất (Slide 4)</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Từ Các Cột Histogram Vô Cùng Hẹp Đến Đường Cong Chuẩn (Slide 4 SSMI):</strong> Khi thu nhỏ dần bề rộng các khoảng chia trên biểu đồ tần suất của một chỉ tiêu <strong>CTQ</strong> (<code>&Delta;x &rarr; 0</code>) rồi nối trung điểm đỉnh cột bằng một đường cong trơn, ta thu được <strong>Phân phối Chuẩn liên tục (Normal Distribution / PDF)</strong> &mdash; chuyển xác suất từ phép đếm rời rạc sang <strong>diện tích dưới đường cong</strong>!</li>
+        <li><strong>Tính Tiệm Cận &amp; Khái Niệm Đơn Vị (<code>Unity = 100%</code>):</strong> Đường cong chuẩn trải dài từ <strong><code>&minus;&infin;</code> đến <code>+&infin;</code></strong>, luôn tiến sát trục hoành nhưng không bao giờ chạm trục (như nghịch lý <em>bước nửa quãng đường tới bức tường</em> của Dr. Harry: <code>D &rarr; D/2 &rarr; D/4 &rarr; D/8...</code>). Toàn bộ <strong><code>100%</code> diện tích</strong> nằm giữa <code>&minus;&infin;</code> và <code>+&infin;</code> gọi là <strong>Đơn vị (Unity = 1,00)</strong>!</li>
+        <li><strong>Chồng Đặc Tả <code>LSL / USL</code> Để Đọc Xác Suất Thành Công &amp; Thất Bại (Ví Dụ Slide 4):</strong> Phủ <code>LSL</code> và <code>USL</code> lên phân phối hiệu suất CTQ: nếu diện tích đuôi dưới <code>LSL</code> chiếm <strong><code>10%</code></strong> và đuôi trên <code>USL</code> chiếm <strong><code>10%</code></strong>, tổng xác suất phế phẩm (<em>Failure</em>) là <strong><code>20%</code></strong>, còn vùng giữa hai đặc tả (<em>Success / Yield</em>) là <strong><code>80%</code></strong> (ứng với <code>Z = &plusmn;1,28</code>)!</li>
+        <li><strong>&ldquo;Con Số Kỳ Diệu&rdquo; <code>Z</code> &amp; Mạch Máu Năng Lực Six Sigma:</strong> Khoảng cách chuẩn hóa từ tâm đến giới hạn đặc tả chính là chỉ số <strong><code>Z = (USL &minus; &mu;) / &sigma;</code></strong> dùng để tra bảng diện tích dưới đường cong chuẩn. Đây chính là thước đo <strong>Process Capability (Sigma)</strong> quyết định trực tiếp P&amp;L: đạt chuẩn <strong>Six Sigma</strong> kéo xác suất đuôi lỗi xuống <strong><code>~1 phần tỷ (1 PPB)</code> ngắn hạn</strong> và <strong><code>3,4 phần triệu (3,4 PPM)</code> dài hạn</strong>!</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight)</div>
+      <p class="pro-tip-desc">Tại sao Dr. Mikel J. Harry dành cả một bài học giải thích câu chuyện &ldquo;bước nửa đường tới bức tường&rdquo;? Bởi vì trong thế giới thực, <strong>xác suất lỗi ngoài đặc tả không bao giờ tuyệt đối bằng 0%</strong> &mdash; hai đuôi chuẩn luôn kéo dài tới vô cực! Vai trò của Black Belt không phải đi hứa hão &ldquo;triệt tiêu 0 lỗi bằng khẩu hiệu&rdquo;, mà là <strong>thu hẹp độ lệch chuẩn <code>&sigma;</code> và định tâm <code>&mu;</code></strong> để đẩy chỉ số <code>Z</code> ra xa <code>6&sigma;</code>, biến diện tích đuôi lỗi thành <code>3,4 PPM</code> gần như bằng không trên sổ sách P&amp;L!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">Ba Nấc Thang Hội Tụ Từ Dữ Liệu Rời Rạc Đến Năng Lực Six Sigma (Slide 4 SSMI)</h3>
+    <div class="grid-3">
+      <div class="trait-card">
+        <span class="trait-badge">NẤC 1 &bull; LIÊN TỤC HÓA</span>
+        <h4 class="trait-title">Histogram (<code>&Delta;x &rarr; 0</code>) &rarr; Bell Curve</h4>
+        <p class="trait-desc">Thu hẹp bề rộng thanh đếm tần suất và nối các trung điểm đỉnh cột để hình thành hàm mật độ xác suất liên tục (PDF)!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">NẤC 2 &bull; DIỆN TÍCH = XÁC SUẤT</span>
+        <h4 class="trait-title">Unity = <code>100%</code> (<code>80%</code> Đạt + <code>20%</code> Đuôi)</h4>
+        <p class="trait-desc">Với phân phối đã biết và cặp đặc tả <code>LSL/USL</code>, diện tích hai đuôi đỏ (<code>10% + 10%</code>) đo trực tiếp tỷ lệ phế phẩm!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">NẤC 3 &bull; THƯỚC ĐO NĂNG LỰC</span>
+        <h4 class="trait-title">Chỉ Số <code>Z</code> &rarr; <code>1 PPB</code> (ST) / <code>3,4 PPM</code> (LT)</h4>
+        <p class="trait-desc">Tra bảng chuẩn bằng con số <code>Z</code> biến ngay biểu đồ tần suất thành thước đo năng lực quy trình (Sigma Level) dự báo COPQ!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: PURE CSS MATH CARD, EXACT SLIDE 4 SVG, Z-BENCHMARK TABLE & TOOL RECIPE -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; TÍCH PHÂN ĐƠN VỊ (UNITY), CHỈ SỐ Z &amp; TÁI HIỆN SLIDE 4 SSMI</span>
+    <h2 class="section-heading">Phương Trình Chuẩn Hóa <code>Z</code>, Nguyên Lý Diện Tích <code>Unity = 100%</code> &amp; Tái Hiện Slide 4</h2>
+    <div class="section-subheading">Kiểm Chứng Đầy Đủ Ví Dụ 10% / 80% / 10% Trên Slide 4, Nghịch Lý Bức Tường Tiệm Cận &amp; Công Cụ Tra Bảng Chuẩn</div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình Cốt Lõi Slide 4: Quy Luật Đơn Vị (Unity), Chỉ Số Chuẩn Hóa <code>Z</code> &amp; Năng Suất Quy Trình</div>
+      <div class="math-equation">
+        <span><span class="math-var">Z</span><sub>USL</sub> =</span>
+        <div class="math-frac">
+          <span class="math-num">USL &minus; &mu;</span>
+          <span class="math-den">&sigma;</span>
+        </div>
+        <span style="margin:0 8px; color:var(--emerald-mint);">|</span>
+        <span><span class="math-var">Z</span><sub>LSL</sub> =</span>
+        <div class="math-frac">
+          <span class="math-num">&mu; &minus; LSL</span>
+          <span class="math-den">&sigma;</span>
+        </div>
+        <span style="margin:0 8px; color:var(--emerald-mint);">|</span>
+        <span><span class="math-var">P</span>(Đạt) = 100% &minus; [<span class="math-var">P</span>(X &lt; LSL) + <span class="math-var">P</span>(X &gt; USL)]</span>
+      </div>
+      <div class="desc">
+        <strong>Kiểm chứng toán học chính xác cho ví dụ Slide 4 SSMI &amp; Mốc Six Sigma:</strong><br>
+        &bull; <strong>1. Quy luật Đơn vị (Unity):</strong> Tổng diện tích dưới đường cong chuẩn từ <code>&minus;&infin;</code> đến <code>+&infin;</code> luôn khóa chặt bằng <strong><code>1,00 (100%)</code></strong> &mdash; cho dù phân phối hẹp hay rộng!<br>
+        &bull; <strong>2. Kiểm chứng ví dụ Slide 4 (<code>10%</code> trái &bull; <code>80%</code> giữa &bull; <code>10%</code> phải):</strong> Tra bảng chuẩn ngược với đuôi trên <code>10%</code> (diện tích tích lũy <code>90%</code>), ta thu được <strong><code>Z = +1,2816</code></strong>! Do tính đối xứng, khoảng <code>[&minus;1,28&sigma; ; +1,28&sigma;]</code> chứa đúng <strong><code>80,0%</code></strong> xác suất thành công, bỏ ra ngoài tổng cộng <strong><code>20,0%</code></strong> phế phẩm (<code>200.000 DPMO</code>)!<br>
+        &bull; <strong>3. Cầu nối Six Sigma cuối Bài 04:</strong> Khi nâng khoảng cách đặc tả lên <code>Z = 6,0</code> (ngắn hạn định tâm), diện tích một đuôi tụt xuống <strong><code>~0,99 phần tỷ (&asymp; 1 PPB)</code></strong>; tính cả độ dịch tâm dài hạn <code>1,5&sigma;</code> (còn <code>Z<sub>LT</sub> = 4,5</code>), xác suất đuôi lỗi đạt chuẩn huyền thoại <strong><code>3,4 phần triệu (3,4 PPM)</code></strong>!
+      </div>
+    </div>
+
+    <!-- CUSTOM INLINE SVG: EXACT RECREATION OF BASIC PROBABILITY SLIDE 4 -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Tái Hiện Chính Xác Slide 4 SSMI: Histogram Thanh Hẹp &rarr; Đường Cong Chuẩn (Unity = 100%, LSL/USL 10%/80%/10%, +Z) &amp; Nghịch Lý Tiệm Cận
+      </div>
+      <svg viewBox="0 0 980 484" width="100%" style="min-width:740px; display:block; margin:0 auto;" role="img" aria-label="Exact recreation of SSMI Basic Probability Slide 4: Top-left shows infinitesimally narrow green histogram bars on CTQ merging into a smooth Normal bell curve. Bottom-left shows the Normal curve extending asymptotically from minus infinity to plus infinity (Unity = 100%), overlaid with LSL (10% red left tail), 80% central success yield, USL (10% red right tail), and the +Z distance arrow from center to USL. Right panel illustrates Dr. Harry's Halfway-to-the-Wall asymptote (D, D/2, D/4, D/8) and the 1-Die Uniform to 2-Dice Triangular to 10-Dice Normal progression shown on Slide 4.">
+        <!-- LEFT PANEL: SLIDE 4 CORE VISUALS -->
+        <rect x="16" y="14" width="606" height="456" rx="10" fill="#082f49" stroke="#6ee7b7" stroke-width="1.8"/>
+        <text x="319" y="38" fill="#fef08a" font-size="13" font-weight="900" text-anchor="middle">Associating Basic Probability &amp; Histograms (Slide 4 SSMI)</text>
+
+        <!-- TOP-LEFT SUBPLOT: INFINITESIMAL HISTOGRAM BARS -> SMOOTH BELL CURVE -->
+        <rect x="34" y="50" width="570" height="148" rx="8" fill="#022c22" stroke="#10b981" stroke-width="1.2"/>
+        <text x="50" y="70" fill="#6ee7b7" font-size="10.2" font-weight="800">1. Khoảng chia vô cùng nhỏ (&Delta;x &rarr; 0) nối trung điểm tạo Đường Cong Chuẩn</text>
+
+        <!-- Narrow vertical bars under bell curve centered at x=240, base y=174 -->
+        <g fill="#10b981" fill-opacity="0.45" stroke="#6ee7b7" stroke-width="0.6">
+          <rect x="128" y="170" width="7" height="4"/><rect x="136" y="168" width="7" height="6"/>
+          <rect x="144" y="165" width="7" height="9"/><rect x="152" y="161" width="7" height="13"/>
+          <rect x="160" y="155" width="7" height="19"/><rect x="168" y="147" width="7" height="27"/>
+          <rect x="176" y="137" width="7" height="37"/><rect x="184" y="125" width="7" height="49"/>
+          <rect x="192" y="113" width="7" height="61"/><rect x="200" y="102" width="7" height="72"/>
+          <rect x="208" y="93" width="7" height="81"/><rect x="216" y="86" width="7" height="88"/>
+          <rect x="224" y="82" width="7" height="92"/><rect x="232" y="80" width="7" height="94"/>
+          <rect x="240" y="80" width="7" height="94"/><rect x="248" y="82" width="7" height="92"/>
+          <rect x="256" y="86" width="7" height="88"/><rect x="264" y="93" width="7" height="81"/>
+          <rect x="272" y="102" width="7" height="72"/><rect x="280" y="113" width="7" height="61"/>
+          <rect x="288" y="125" width="7" height="49"/><rect x="296" y="137" width="7" height="37"/>
+          <rect x="304" y="147" width="7" height="27"/><rect x="312" y="155" width="7" height="19"/>
+          <rect x="320" y="161" width="7" height="13"/><rect x="328" y="165" width="7" height="9"/>
+          <rect x="336" y="168" width="7" height="6"/><rect x="344" y="170" width="7" height="4"/>
+        </g>
+        <!-- Smooth Bell Curve Overlay -->
+        <path d="M 94 174 C 138 174, 166 164, 192 114 C 208 86, 224 78, 240 78 C 256 78, 272 86, 288 114 C 314 164, 342 174, 386 174" fill="none" stroke="#fef08a" stroke-width="2.4"/>
+        <line x1="70" y1="174" x2="416" y2="174" stroke="#ffffff" stroke-width="2"/>
+        <line x1="240" y1="72" x2="240" y2="188" stroke="#6ee7b7" stroke-width="1.3" stroke-dasharray="4 3"/>
+        <text x="426" y="178" fill="#fef08a" font-size="11.5" font-weight="900">CTQ</text>
+
+        <!-- Note Box inside Top-Left -->
+        <rect x="464" y="84" width="128" height="82" rx="6" fill="#064e3b" stroke="#6ee7b7" stroke-width="1"/>
+        <text x="528" y="103" fill="#fef08a" font-size="9.2" font-weight="900" text-anchor="middle">HÀM MẬT ĐỘ (PDF)</text>
+        <text x="528" y="120" fill="#ecfdf5" font-size="8.6" text-anchor="middle">Thanh càng hẹp,</text>
+        <text x="528" y="135" fill="#ecfdf5" font-size="8.6" text-anchor="middle">biểu đồ tần suất</text>
+        <text x="528" y="150" fill="#a7f3d0" font-size="8.6" font-weight="700" text-anchor="middle">càng mượt thành Chuẩn!</text>
+
+        <!-- BOTTOM-LEFT SUBPLOT: UNITY = 100%, LSL/USL 10% / 80% / 10%, +Z -->
+        <rect x="34" y="210" width="570" height="248" rx="8" fill="#022c22" stroke="#10b981" stroke-width="1.4"/>
+        <text x="50" y="232" fill="#fef08a" font-size="10.4" font-weight="900">2. All Area Under Normal Curve (100%) = Unity &bull; Phủ LSL &amp; USL Đọc Thành Công / Lỗi</text>
+
+        <!-- Shaded Left Tail (10% Red, x from 112 to 248) -->
+        <path d="M 112 378 C 168 378, 212 372, 248 344 L 248 378 Z" fill="#ef4444" fill-opacity="0.82"/>
+        <!-- Shaded Right Tail (10% Red, x from 392 to 528) -->
+        <path d="M 392 344 C 428 372, 472 378, 528 378 L 392 378 Z" fill="#ef4444" fill-opacity="0.82"/>
+        <!-- Shaded Central 80% Success Area -->
+        <path d="M 248 378 L 248 344 C 274 316, 294 252, 320 252 C 346 252, 366 316, 392 344 L 392 378 Z" fill="#10b981" fill-opacity="0.34"/>
+        <!-- Smooth Normal Curve -->
+        <path d="M 102 378 C 166 378, 212 373, 248 344 C 274 316, 294 252, 320 252 C 346 252, 366 316, 392 344 C 428 373, 474 378, 538 378" fill="none" stroke="#ffffff" stroke-width="2.4"/>
+
+        <!-- Baseline with -inf and +inf -->
+        <line x1="88" y1="378" x2="552" y2="378" stroke="#cbd5e1" stroke-width="2"/>
+        <text x="68" y="383" fill="#fef08a" font-size="14" font-weight="900" text-anchor="middle">&minus;&infin;</text>
+        <text x="572" y="383" fill="#fef08a" font-size="14" font-weight="900" text-anchor="middle">+&infin;</text>
+
+        <!-- Center Mean Line, LSL Line, USL Line -->
+        <line x1="320" y1="244" x2="320" y2="420" stroke="#6ee7b7" stroke-width="1.6" stroke-dasharray="4 3"/>
+        <line x1="248" y1="324" x2="248" y2="388" stroke="#fca5a5" stroke-width="2"/>
+        <line x1="392" y1="324" x2="392" y2="420" stroke="#fca5a5" stroke-width="2"/>
+
+        <!-- Labels: LSL, USL, 10%, 80%, 10%, +Z -->
+        <text x="248" y="317" fill="#fecaca" font-size="11" font-weight="900" text-anchor="middle">LSL</text>
+        <text x="392" y="317" fill="#fecaca" font-size="11" font-weight="900" text-anchor="middle">USL</text>
+        <text x="192" y="346" fill="#fca5a5" font-size="12" font-weight="900" text-anchor="middle">10% Lỗi</text>
+        <line x1="205" y1="351" x2="232" y2="368" stroke="#fca5a5" stroke-width="1.4"/>
+        <text x="448" y="346" fill="#fca5a5" font-size="12" font-weight="900" text-anchor="middle">10% Lỗi</text>
+        <line x1="435" y1="351" x2="408" y2="368" stroke="#fca5a5" stroke-width="1.4"/>
+        <text x="320" y="330" fill="#fef08a" font-size="15.5" font-weight="900" text-anchor="middle">80%</text>
+        <text x="320" y="348" fill="#a7f3d0" font-size="9.4" font-weight="700" text-anchor="middle">Thành Công (Yield)</text>
+
+        <!-- +Z Dimension Arrow from Mean (320) to USL (392) -->
+        <line x1="322" y1="406" x2="390" y2="406" stroke="#fef08a" stroke-width="2"/>
+        <polygon points="322,406 329,402 329,410" fill="#fef08a"/>
+        <polygon points="390,406 383,402 383,410" fill="#fef08a"/>
+        <rect x="339" y="395" width="34" height="20" rx="4" fill="#064e3b"/>
+        <text x="356" y="409" fill="#fef08a" font-size="11" font-weight="900" text-anchor="middle">+Z</text>
+
+        <!-- Bottom Strip Left -->
+        <text x="319" y="444" fill="#6ee7b7" font-size="10.2" font-weight="800" text-anchor="middle">Tổng diện tích = 10% + 80% + 10% = 100% (Unity) &bull; Z = &plusmn;1,28 cho 20% tổng phế phẩm!</text>
+
+        <!-- RIGHT PANEL: ASYMPTOTE WALL + DICE-TO-NORMAL + SIX SIGMA BENCHMARK -->
+        <rect x="640" y="14" width="324" height="456" rx="10" fill="#022c22" stroke="#10b981" stroke-width="1.8"/>
+        <text x="802" y="38" fill="#fef08a" font-size="11.8" font-weight="900" text-anchor="middle">NGHỊCH LÝ BỨC TƯỜNG &amp; CẦU NỐI SIGMA</text>
+
+        <!-- Box 1: Halfway to the Wall (Zeno's Asymptote) -->
+        <rect x="656" y="50" width="292" height="122" rx="8" fill="#082f49" stroke="#6ee7b7" stroke-width="1.2"/>
+        <text x="802" y="69" fill="#fef08a" font-size="10.2" font-weight="900" text-anchor="middle">Tiệm Cận Đường Cong: Bước Nửa Đường Tới Tường</text>
+        <!-- Wall on Right -->
+        <rect x="920" y="80" width="12" height="58" fill="#ef4444"/>
+        <text x="926" y="152" fill="#fca5a5" font-size="8.4" font-weight="800" text-anchor="middle">Tường</text>
+        <!-- Step Track -->
+        <line x1="676" y1="112" x2="920" y2="112" stroke="#cbd5e1" stroke-width="2"/>
+        <circle cx="676" cy="112" r="5" fill="#6ee7b7"/>
+        <circle cx="798" cy="112" r="4.5" fill="#fef08a"/>
+        <circle cx="859" cy="112" r="4" fill="#fde68a"/>
+        <circle cx="889" cy="112" r="3.5" fill="#fca5a5"/>
+        <circle cx="905" cy="112" r="3" fill="#ef4444"/>
+        <text x="737" y="102" fill="#a7f3d0" font-size="9" font-weight="700" text-anchor="middle">D/2</text>
+        <text x="828" y="102" fill="#fef08a" font-size="9" font-weight="700" text-anchor="middle">D/4</text>
+        <text x="874" y="102" fill="#fde68a" font-size="8.5" font-weight="700" text-anchor="middle">D/8</text>
+        <text x="794" y="136" fill="#d1fae5" font-size="8.8" text-anchor="middle">Tiến mãi không chạm &rArr; Đuôi chỉ chạm trục tại &plusmn;&infin;!</text>
+
+        <!-- Box 2: 3-Step Dice to Normal (Exact Right Column of Slide 4) -->
+        <rect x="656" y="184" width="292" height="162" rx="8" fill="#064e3b" stroke="#6ee7b7" stroke-width="1.2"/>
+        <text x="802" y="203" fill="#fef08a" font-size="10.2" font-weight="900" text-anchor="middle">Tiến Hóa Hình Dáng Trên Slide 4 SSMI</text>
+
+        <!-- Mini 1 Die Uniform -->
+        <rect x="672" y="220" width="12" height="24" fill="#60a5fa"/><rect x="686" y="221" width="12" height="23" fill="#60a5fa"/><rect x="700" y="219" width="12" height="25" fill="#60a5fa"/><rect x="714" y="221" width="12" height="23" fill="#60a5fa"/>
+        <text x="738" y="236" fill="#ecfdf5" font-size="9.5" font-weight="800">1 Die &rarr; Uniform (Phẳng)</text>
+
+        <!-- Mini 2 Dice Triangular -->
+        <rect x="672" y="280" width="8" height="8" fill="#fbbf24"/><rect x="682" y="274" width="8" height="14" fill="#fbbf24"/><rect x="692" y="266" width="8" height="22" fill="#fbbf24"/><rect x="702" y="260" width="8" height="28" fill="#fbbf24"/><rect x="712" y="268" width="8" height="20" fill="#fbbf24"/><rect x="722" y="278" width="8" height="10" fill="#fbbf24"/>
+        <text x="738" y="280" fill="#fde68a" font-size="9.5" font-weight="800">2 Dice &rarr; Triangular (Tam giác)</text>
+
+        <!-- Mini 10 Dice Normal -->
+        <path d="M 670 332 C 682 332, 688 320, 696 306 C 701 298, 706 298, 711 306 C 719 320, 725 332, 735 332 Z" fill="#10b981" fill-opacity="0.7" stroke="#6ee7b7" stroke-width="1.3"/>
+        <text x="742" y="324" fill="#6ee7b7" font-size="9.5" font-weight="800">10 Dice &rarr; Normal (Hình chuông)</text>
+
+        <!-- Box 3: Six Sigma Tail Capability Callout -->
+        <rect x="656" y="358" width="292" height="100" rx="8" fill="#082f49" stroke="#fef08a" stroke-width="1.5"/>
+        <text x="802" y="378" fill="#fef08a" font-size="10.4" font-weight="900" text-anchor="middle">THƯỚC ĐO NĂNG LỰC SIX SIGMA (VTT CUỐI BÀI)</text>
+        <text x="802" y="399" fill="#6ee7b7" font-size="9.8" font-weight="800" text-anchor="middle">&bull; Ngắn hạn (6&sigma; định tâm): ~1 Phần Tỷ (1 PPB) / đuôi</text>
+        <text x="802" y="420" fill="#fde68a" font-size="9.8" font-weight="800" text-anchor="middle">&bull; Dài hạn (dịch 1,5&sigma; &rArr; 4,5&sigma;): 3,4 Phần Triệu (3,4 PPM)</text>
+        <text x="802" y="442" fill="#d1fae5" font-size="9" text-anchor="middle">Biết Phân phối + Độ trải + Đặc tả &rArr; Đọc ngay COPQ!</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng Tra Nhanh Giá Trị <code>Z</code> &amp; Diện Tích Đuôi Chuẩn (Định Tâm Hai Phía vs. Dịch Dài Hạn <code>1,5&sigma;</code>)</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Mốc Chỉ Số <code>Z</code><span class="th-vi">Distance to Spec</span></th>
+            <th>Diện Tích Giữa (Đạt)<span class="th-vi">Centered Yield</span></th>
+            <th>Tổng 2 Đuôi (Ngắn Hạn)<span class="th-vi">Short-Term Defects</span></th>
+            <th>Lỗi Dài Hạn (Dịch <code>1,5&sigma;</code>)<span class="th-vi">Long-Term DPMO</span></th>
+            <th>Ý Nghĩa Thực Chiến SSMI<span class="th-vi">Executive Interpretation</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="background:#fefce8;">
+            <td><strong><code>Z = 1,28</code></strong> (Slide 4)</td>
+            <td><strong><code>80,00%</code></strong></td>
+            <td><strong><code>20,00%</code></strong> (<code>10%</code> mỗi đuôi)</td>
+            <td><code>587.000+ DPMO</code></td>
+            <td>Ví dụ minh họa trực tiếp trên Slide 4 SSMI (<code>20%</code> phế phẩm)!</td>
+          </tr>
+          <tr>
+            <td><strong><code>Z = 1,50</code></strong></td>
+            <td><code>86,64%</code> (&asymp;<code>86%</code>)</td>
+            <td><code>13,36%</code> (&asymp;<code>7%</code> mỗi đuôi)</td>
+            <td><code>500.000 DPMO</code></td>
+            <td>Chính là đường biên Vùng Xanh của Biểu đồ Tiền Kiểm Soát (Pre-Control)!</td>
+          </tr>
+          <tr>
+            <td><strong><code>Z = 3,00</code></strong> (3 Sigma)</td>
+            <td><code>99,73%</code></td>
+            <td><code>0,27%</code> (<code>2.700 PPM</code>)</td>
+            <td><code>66.807 DPMO</code></td>
+            <td>Mức doanh nghiệp trung bình cũ &mdash; COPQ chiếm <code>25%&ndash;30%</code> doanh thu!</td>
+          </tr>
+          <tr>
+            <td><strong><code>Z = 4,00</code></strong> (4 Sigma)</td>
+            <td><code>99,9937%</code></td>
+            <td><code>63 PPM</code></td>
+            <td><code>6.210 DPMO</code></td>
+            <td>Tiêu chuẩn công nghiệp phổ biến (COPQ <code>15%&ndash;20%</code> doanh thu)!</td>
+          </tr>
+          <tr style="background:#ecfdf5;">
+            <td><strong><code>Z = 6,00</code></strong> (Six Sigma)</td>
+            <td><strong><code>99,9999998%</code></strong></td>
+            <td><strong><code>~2 PPB</code> (<code>1 PPB</code>/đuôi)</strong></td>
+            <td><strong><code>3,4 DPMO</code></strong></td>
+            <td>Đẳng cấp thế giới SSMI &mdash; COPQ giảm dưới <code>1%</code> doanh thu!</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Black Belt Tool Recipe: Đọc Diện Tích Xác Suất &amp; Tra Chỉ Số <code>Z</code> Trên Excel &amp; Minitab</div>
+      <p><strong>1. Tính Xác Suất Thành Công / Đuôi Lỗi Trên Excel:</strong> Khi biết trung bình <code>&mu;</code> (ô <code>B1</code>), độ lệch chuẩn <code>&sigma;</code> (ô <code>B2</code>), <code>LSL</code> (ô <code>B3</code>) và <code>USL</code> (ô <code>B4</code>), tính ngay đuôi trái bằng <code>=NORM.DIST($B$3,$B$1,$B$2,TRUE)</code>, đuôi phải bằng <code>=1-NORM.DIST($B$4,$B$1,$B$2,TRUE)</code>, và Yield đạt chuẩn bằng <code>=NORM.DIST($B$4,$B$1,$B$2,TRUE)-NORM.DIST($B$3,$B$1,$B$2,TRUE)</code>! Hoặc tra trực tiếp từ chỉ số <code>Z</code>: <code>=1-NORM.S.DIST(1.2816,TRUE)</code> trả về đúng <code>0,10 (10%)</code> và <code>=1-NORM.S.DIST(4.5,TRUE)*1</code> nhân <code>1000000</code> trả về đúng <code>3,40 PPM</code>!</p>
+      <p><strong>2. Vẽ Đường Cong Chuẩn Tô Đỏ Hai Đuôi Trên Minitab:</strong> Vào <code>Graph &gt; Probability Distribution Plot &gt; View Probability</code> &rarr; chọn <em>Normal</em> (nhập Mean &amp; StDev) &rarr; thẻ <em>Shaded Area</em> chọn <em>X Value</em> + <em>Both Tails</em> (nhập <code>LSL</code> và <code>USL</code>) để tái hiện y hệt hình Slide 4 SSMI chỉ trong 5 giây! Hoặc chạy <code>Stat &gt; Quality Tools &gt; Capability Analysis &gt; Normal</code> để xem đồng thời Histogram, đường cong chuẩn và PPM kỳ vọng!</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY GEMBA &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Chuyển Đổi Histogram Đóng Gói Dược Phẩm Thành Mô Hình Xác Suất <code>Z</code>: Chặn Sớm 210.000 USD Phạt Trọng Lượng</h2>
+    <div class="section-subheading">Tại sao 100 mẫu đo sạch không có lỗi nào trong nhà máy vẫn ẩn chứa rủi ro 3,6% lô hàng bị khách hàng trả về?</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Dây chuyền chiết rót bột dược phẩm (<code>LSL = 98,0 g</code>, <code>USL = 102,0 g</code>) &mdash; Ảo giác &ldquo;0 lỗi trên 50 mẫu thử&rdquo;</h4>
+      <p><strong>Lời đảm bảo nguy hiểm từ QC đầu ca:</strong> Nhóm sản xuất chạy thử <code>50</code> lọ thuốc trước khi giao lô <code>500.000</code> lọ, thấy cả <code>50</code> lọ đều rơi trong khung <code>[98,2 ; 101,8] g</code> nên lập tức kết luận &ldquo;tỷ lệ lỗi = 0%, sẵn sàng xuất xưởng&rdquo;. Tuy nhiên chỉ hai tuần sau, nhà phân phối trả về một lô lớn vì kiểm định phát hiện nhiều lọ hụt dưới <code>98,0 g</code>, kèm phạt hợp đồng <code>85.000 USD</code>!</p>
+      <p><strong>Giải mã bằng cầu nối Histogram &rarr; Normal PDF Slide 4 SSMI:</strong> Master Black Belt lập Histogram <code>50</code> mẫu đo và khớp đường cong chuẩn: <code>&mu; = 99,8 g</code>, <code>&sigma; = 0,95 g</code>. Tính ngay khoảng cách chuẩn hóa xuống <code>LSL</code>: <code>Z<sub>LSL</sub> = (99,8 &minus; 98,0) / 0,95 = <strong>1,89</strong></code> &rArr; diện tích đuôi dưới <code>LSL</code> bằng <strong><code>2,91%</code></strong> (cộng đuôi trên <code>Z<sub>USL</sub> = 2,32 &rArr; 1,03%</code>, tổng phế phẩm kỳ vọng gần <strong><code>3,94%</code> = <code>19.700</code> lọ lỗi</strong> trong lô <code>500.000</code> lọ!). Việc không thấy lỗi nào trong <code>50</code> mẫu nhỏ hoàn toàn không có nghĩa xác suất đuôi bằng 0%! Sau khi hiệu chuẩn van định lượng thu hẹp <code>&sigma;</code> xuống <code>0,42 g</code> và định tâm về <code>100,0 g</code> (<code>Z = 4,76</code>), tỷ lệ đuôi tụt dưới <code>2 PPM</code> và bảo toàn <strong><code>210.000 USD/năm</code></strong> tiền phạt &amp; phế phẩm!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Đếm Lỗi Thô Trên Mẫu Nhỏ &amp; Quên Tiệm Cận</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Thấy mẫu thử 30&ndash;50 sản phẩm không có cái nào vượt <code>LSL/USL</code> liền tuyên bố xác suất lỗi bằng <code>0%</code>!</li>
+          <li>Vẽ Histogram với quá ít cột (3&ndash;4 thanh rộng thô kệch) che khuất hình dáng phân phối chuẩn và độ trải đuôi thực sự!</li>
+          <li>Không quy đổi về chỉ số chuẩn hóa <code>Z</code>, khiến ban giám đốc không thể so sánh năng lực giữa hai dây chuyền khác đơn vị đo!</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Liên Kết Histogram &rarr; Normal PDF &amp; Tra Z Slide 4</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Luôn dùng đường cong phân phối liên tục (<code>Unity = 100%</code>) dự báo chính xác phần diện tích đuôi lỗi trên toàn tổng thể!</li>
+          <li>Nhớ rõ nguyên lý tiệm cận (<code>&minus;&infin;..+&infin;</code>): chỉ có thu hẹp <code>&sigma;</code> và định tâm <code>&mu;</code> mới kéo đuôi lỗi xuống mức <code>3,4 PPM</code>!</li>
+          <li>Chuẩn hóa mọi CTQ về thước đo chung <code>Z</code> (<em>Sigma Level</em>) để chuyển thẳng hình ảnh Histogram thành dự báo COPQ kiểm toán được!</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định cầu nối Histogram &rarr; Đường cong chuẩn Slide 4, Unity 100%, nghịch lý tiệm cận, tính Z và dự báo PPM</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Quá Trình Chuyển Hóa Từ Histogram Sang Đường Cong Chuẩn (Slide 4 SSMI)</span>
+      <div class="quiz-question">Câu 1: Theo giảng giải của Dr. Mikel J. Harry trên <strong>Slide 4 SSMI</strong>, làm thế nào một Biểu đồ Tần suất (Histogram) rời rạc của chỉ tiêu CTQ chuyển hóa thành <strong>Đường cong Phân phối Chuẩn (Normal Bell Curve)</strong> liên tục?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1004-1', 'Trap: Widening intervals until only 3 bars remain destroys resolution and makes the histogram blocky! You must shrink interval widths infinitesimally small (&Delta;x -> 0) and connect midpoints smoothly!', 'Bẫy mở rộng bề rộng cột: Cột càng rộng biểu đồ càng thô kệch! Đúng chuẩn Slide 4 phải thu hẹp bề rộng các khoảng chia về vô cùng nhỏ và nối trung điểm đỉnh cột thành đường cong trơn!')">A. Mở rộng bề rộng các khoảng chia ngày càng lớn để gom toàn bộ dữ liệu vào ba cột chính rồi vẽ đường thẳng nối đỉnh các cột</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1004-1', 'Trap: Deleting extreme tail observations outside LSL/USL falsifies the distribution! Normal curves span minus infinity to plus infinity and KEEP all natural tail data to measure defect area accurately!', 'Bẫy cắt bỏ dữ liệu hai đuôi: Đường cong chuẩn kéo dài từ âm vô cùng đến dương vô cùng; tuyệt đối không được xóa điểm ngoài biên mà phải giữ nguyên để đo diện tích đuôi lỗi!')">B. Loại bỏ toàn bộ các điểm đo rơi ngoài giới hạn đặc tả LSL và USL để phần dữ liệu còn lại tự động xếp thành hình chuông cân đối</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt1004-1', 'Correct! Exact Slide 4 VTT explanation: Make interval widths infinitesimally small (&Delta;x -> 0), count CTQs in each tiny interval, and interconnect the midpoints of those intervals with a smooth bell curve!', 'Chính xác! Đúng nguyên văn Bài 04 của Dr. Harry: Thu nhỏ bề rộng khoảng chia về vô cùng nhỏ, đếm tần suất trong từng khoảng bé xíu rồi nối trung điểm các khoảng bằng một đường cong hình chuông trơn mượt!')">C. Thu nhỏ bề rộng các khoảng chia về vô cùng nhỏ rồi nối trung điểm đỉnh của các thanh tần suất ấy bằng một đường cong trơn mượt</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1004-1', 'Trap: Sorting measurements from smallest to largest creates a cumulative curve (CDF/Ogive), NOT the bell-shaped Probability Density Function (PDF) formed by connecting infinitesimal histogram midpoints!', 'Bẫy nhầm sang biểu đồ tích lũy: Sắp xếp điểm đo tăng dần theo thứ tự thời gian hay giá trị không tạo ra hình chuông PDF; đường cong chuẩn sinh ra từ việc nối trung điểm các thanh tần suất vô cùng hẹp!')">D. Sắp xếp tất cả các kết quả đo theo thứ tự tăng dần từ nhỏ nhất đến lớn nhất rồi nối liền từng điểm đo riêng lẻ thành đường gấp khúc</button>
+      </div>
+      <div id="fb-qt1004-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Khái Niệm Đơn Vị (Unity = 100%) &amp; Tính Tiệm Cận Từ <code>&minus;&infin;</code> Đến <code>+&infin;</code></span>
+      <div class="quiz-question">Câu 2: Dr. Mikel J. Harry dùng phép ẩn dụ <strong>&ldquo;mỗi bước đi nửa quãng đường còn lại về phía bức tường&rdquo; (<code>D/2, D/4, D/8...</code>)</strong> trong Bài 04 để minh họa đặc tính toán học cốt lõi nào của Đường cong Phân phối Chuẩn?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt1004-2', 'Correct! Asymptotic Tails &amp; Unity: The bell curve continuously approaches the horizontal axis without ever touching it until minus and plus infinity, enclosing exactly 100% of total probability (Unity)!', 'Chính xác! Đường cong chuẩn tiến sát mãi trục hoành nhưng không bao giờ chạm cho tới âm/dương vô cùng, và toàn bộ diện tích giữa hai cực vô cùng ấy bằng đúng 100% (Unity)!')">A. Hai đuôi tiến sát trục hoành nhưng chỉ chạm tại &minus;&infin; và +&infin;, bao trọn tổng diện tích bên dưới bằng đúng 100% (Unity)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1004-2', 'Trap: The normal curve does NOT hit zero at &plusmn;3&sigma; (0.27% still lies beyond &plusmn;3&sigma;)! It approaches the axis asymptotically all the way to &plusmn;&infin;!', 'Bẫy tưởng đường cong chạm trục tại &plusmn;3&sigma;: Vẫn còn 0,27% diện tích nằm ngoài &plusmn;3&sigma;; đường cong chuẩn về mặt lý thuyết chỉ chạm trục hoành tại âm vô cùng và dương vô cùng!')">B. Hai đuôi cắt dứt khoát trục hoành ngay tại ranh giới &plusmn;3&sigma; nên mọi sản phẩm vượt ngoài mốc đó có xác suất bằng 0%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1004-2', 'Trap: Walking halfway to a wall does NOT mean process defects can be cut in half every shift indefinitely without changing the process! It explains the asymptotic geometry of the Normal curve!', 'Bẫy diễn giải sai ẩn dụ sang cải tiến vận hành: Phép ví von bước nửa quãng đường mô tả đặc tính tiệm cận toán học của hai đuôi đường cong chuẩn kéo dài ra vô cực chứ không phải tốc độ giảm lỗi!')">C. Nếu giữ nguyên quy trình thì mỗi ca sản xuất đều có thể tự động cắt giảm đúng một nửa số phế phẩm so với ca trước</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1004-2', 'Trap: Total area under ANY normal curve is ALWAYS fixed at 1.00 (100% Unity), NEVER growing past 100% when process standard deviation widens — the peak simply gets flatter as tails spread out!', 'Bẫy tưởng diện tích dưới đường cong phình to vượt 100% khi độ lệch chuẩn tăng: Tổng diện tích luôn cố định bằng 100% (Unity), phân phối rộng ra thì đỉnh tự thấp xuống để bảo toàn diện tích!')">D. Khi độ lệch chuẩn quy trình phình rộng ra thì tổng diện tích dưới đường cong cũng tăng vọt vượt quá ngưỡng 100%</button>
+      </div>
+      <div id="fb-qt1004-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Bài Toán Phủ Đặc Tả <code>LSL / USL</code> Không Đối Xứng Trên Đường Cong Chuẩn</span>
+      <div class="quiz-question">Câu 3: Một dây chuyền gia công có phân phối CTQ dạng Chuẩn (<code>Unity = 100%</code>). Sau khi phủ giới hạn đặc tả, diện tích đuôi dưới <code>LSL</code> bằng <strong><code>3,5%</code></strong> và diện tích đuôi trên <code>USL</code> bằng <strong><code>8,5%</code></strong>. Nếu nhà máy xuất xưởng <code>40.000</code> chi tiết/tháng (chi phí mỗi phế phẩm <code>15 USD</code>), <strong>tỷ lệ đạt chuẩn</strong> và <strong>tổn thất COPQ/tháng</strong> là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1004-3', 'Trap: Using only the larger tail (8.5% -> 91.5% yield, 3,400 defects x 15 USD = 51,000 USD) ignores the 3.5% left tail! Bilateral specs fail on BOTH sides: 3.5% + 8.5% = 12.0% defects (72,000 USD)!', 'Bẫy chỉ tính một đuôi lớn (8,5%): Với đặc tả hai phía LSL/USL, phải cộng cả hai đuôi đỏ: 3,5% + 8,5% = 12,0% phế phẩm (4.800 chi tiết = 72.000 USD/tháng), tỷ lệ đạt chỉ còn 88,0%!')">A. Tỷ lệ đạt chuẩn bằng 91,5% và tổn thất phế phẩm bằng 51.000 USD mỗi tháng vì chỉ tính đuôi trên chiếm tỷ trọng lớn hơn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1004-3', 'Trap: Averaging the two tails ((3.5% + 8.5%)/2 = 6.0% -> 94.0% yield, 36,000 USD) cuts the true defect rate in half! Disjoint tails MUST be ADDED: 3.5% + 8.5% = 12.0% defects!', 'Bẫy lấy trung bình cộng hai đuôi (6,0%): Hai đuôi dưới LSL và trên USL là hai vùng xung khắc hoàn toàn nên phải CỘNG lại thành 12,0% lỗi (88,0% đạt, tổn thất 72.000 USD/tháng)!')">B. Tỷ lệ đạt chuẩn bằng 94,0% và tổn thất phế phẩm bằng 36.000 USD mỗi tháng sau khi lấy trung bình cộng hai đuôi đặc tả</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1004-3', 'Trap: Subtracting the two tails (8.5% - 3.5% = 5.0% -> 95.0% yield, 30,000 USD) absurdly lets left defects cancel right defects! Every unit outside LSL OR USL is scrap: 12.0% total -> 72,000 USD!', 'Bẫy lấy đuôi lớn trừ đuôi nhỏ (5,0%): Phế phẩm thiếu kích thước không hề triệt tiêu phế phẩm thừa kích thước; tổng lỗi là 3,5% + 8,5% = 12,0% tương đương 72.000 USD/tháng!')">C. Tỷ lệ đạt chuẩn bằng 95,0% và tổn thất phế phẩm bằng 30.000 USD mỗi tháng vì hai vùng lỗi hai bên tự triệt tiêu bớt nhau</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt1004-3', 'Correct! Unity = 100%: Total defect area = 3.5% + 8.5% = 12.0%, so Yield = 100% - 12.0% = 88.0%; Monthly scrap = 40,000 x 12.0% = 4,800 units x 15 USD = 72,000 USD/month!', 'Chính xác! Áp dụng nguyên lý Unity Slide 4: Tổng diện tích hai đuôi lỗi = 3,5% + 8,5% = 12,0% &rArr; Đạt chuẩn = 88,0%; Số phế phẩm = 40.000 &times; 12% = 4.800 chi tiết &times; 15 USD = 72.000 USD/tháng!')">D. Tỷ lệ đạt chuẩn bằng 88,0% và tổn thất phế phẩm bằng 72.000 USD mỗi tháng (4.800 chi tiết lỗi thuộc tổng 12,0% hai đuôi)</button>
+      </div>
+      <div id="fb-qt1004-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính Chỉ Số Chuẩn Hóa <code>Z</code> Từ Tham Số Đường Cong Chuẩn (<code>&mu;, &sigma;, USL, LSL</code>)</span>
+      <div class="quiz-question">Câu 4: Một quy trình cắt thanh nhôm có phân phối chuẩn với trung bình <strong><code>&mu; = 50,0 mm</code></strong>, độ lệch chuẩn <strong><code>&sigma; = 0,5 mm</code></strong>, giới hạn đặc tả <strong><code>LSL = 48,5 mm</code></strong> và <strong><code>USL = 51,5 mm</code></strong>. Giá trị chỉ số <strong><code>Z</code></strong> của hai phía là bao nhiêu và tỷ lệ sản phẩm đạt chuẩn ngắn hạn gần mức nào nhất?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1004-4', 'Trap: Z = (51.5 - 48.5) / 0.5 = 6.0 uses the FULL tolerance width (USL - LSL = 3.0) instead of HALF-width (USL - &mu; = 1.5)! Correct Z = (51.5 - 50.0) / 0.5 = 3.0 -> 99.73% centered yield!', 'Bẫy dùng cả bề rộng dung sai (USL &minus; LSL = 3,0) chia cho 0,5 ra Z = 6,0: Chỉ số Z đo khoảng cách từ TÂM (&mu; = 50,0) đến một biên đặc tả = (51,5 &minus; 50,0)/0,5 = 3,0 (đạt 99,73%)!')">A. Z bằng 6,0 ở mỗi phía nên quy trình đạt chuẩn Six Sigma ngắn hạn với tỷ lệ sản phẩm đạt chuẩn xấp xỉ 99,9999998%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt1004-4', 'Correct! Z_USL = (51.5 - 50.0) / 0.5 = +3.0 and Z_LSL = (50.0 - 48.5) / 0.5 = +3.0 (centered 3-Sigma process)! Area within &plusmn;3&sigma; of a Normal curve is 99.73% (leaving 0.27% or 2,700 PPM in both tails)!', 'Chính xác! Z_USL = (51,5 &minus; 50,0)/0,5 = 3,0 và Z_LSL = (50,0 &minus; 48,5)/0,5 = 3,0! Theo bảng diện tích đường cong chuẩn, vùng &plusmn;3&sigma; bao trọn 99,73% sản phẩm đạt chuẩn (đuôi lỗi 0,27%)!')">B. Z bằng 3,0 ở mỗi phía (định tâm tại &plusmn;3&sigma;) nên diện tích vùng đạt chuẩn ngắn hạn giữa LSL và USL đạt đúng 99,73%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1004-4', 'Trap: Multiplying 1.5 x 0.5 = 0.75 instead of DIVIDING by &sigma; = 0.5 gives the wrong Z! Always divide distance by &sigma;: Z = 1.5 / 0.5 = 3.0 (99.73%), NOT 0.75 (54.7%)!', 'Bẫy nhân với &sigma; thay vì chia cho &sigma;: Z = (USL &minus; &mu;) / &sigma; = 1,5 / 0,5 = 3,0 (đạt 99,73%), không phải lấy 1,5 &times; 0,5 = 0,75!')">C. Z bằng 0,75 ở mỗi phía (do lấy 1,5 nhân với độ lệch chuẩn 0,5) nên diện tích vùng đạt chuẩn ngắn hạn chỉ đạt khoảng 54,7%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1004-4', 'Trap: Z = 1.5 forgets to divide by &sigma; = 0.5 mm (leaving the raw millimeter distance 1.5 mm instead of dimensionless standard deviations)! Dividing by 0.5 mm yields Z = 3.0 (99.73%)!', 'Bẫy quên chia cho độ lệch chuẩn &sigma; = 0,5 mm: Con số 1,5 mm mới chỉ là khoảng cách thô, phải chia cho 0,5 mm mới ra số độ lệch chuẩn Z = 3,0 (diện tích đạt chuẩn 99,73%)!')">D. Z bằng 1,5 ở mỗi phía (lấy thẳng khoảng cách 51,5 trừ 50,0) nên diện tích vùng đạt chuẩn ngắn hạn đạt xấp xỉ mức 86,6%</button>
+      </div>
+      <div id="fb-qt1004-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Chuẩn Six Sigma Ngắn Hạn (<code>1 PPB</code>) vs. Dài Hạn (<code>3,4 PPM</code>) Trên Cuối Bài 04</span>
+      <div class="quiz-question">Câu 5: Khi một nhà máy bán dẫn đạt đúng chuẩn <strong>Six Sigma</strong> mà Dr. Mikel J. Harry đề cập cuối Bài 04 (đuôi ngắn hạn <strong><code>~1 PPB</code></strong>, dài hạn dịch <code>1,5&sigma;</code> đạt <strong><code>3,4 PPM</code></strong>), trên quy mô sản xuất dài hạn <strong><code>5.000.000</code> con chip/năm</strong>, số chip lỗi kỳ vọng rơi ngoài đặc tả là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt1004-5', 'Correct! Long-term Six Sigma tail probability is 3.4 parts per million (3.4 / 1,000,000): across 5,000,000 chips, expected defects = 3.4 x 5 = 17.0 chips (vs. ~0.005 chips under ideal centered short-term 1 PPB)!', 'Chính xác! Chuẩn Six Sigma dài hạn là 3,4 lỗi trên mỗi 1 triệu cơ hội: với 5 triệu con chip sản xuất trong năm, số chip lỗi kỳ vọng = 3,4 &times; 5 = đúng 17 con chip!')">A. Khoảng 17 con chip lỗi trong cả năm (tính bằng 3,4 lỗi trên một triệu nhân với 5 triệu sản phẩm theo chuẩn dài hạn 4,5&sigma;)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1004-5', 'Trap: 170 chips shifts the decimal point 10x (using 34 PPM instead of 3.4 PPM)! Verify unit scaling: 5,000,000 / 1,000,000 = 5 million; 5 x 3.4 = 17 chips!', 'Bẫy lệch dấu thập phân 10 lần (nhầm 3,4 PPM thành 34 PPM): 5 triệu chia 1 triệu bằng 5, nhân với 3,4 cho ra đúng 17 con chip lỗi chứ không phải 170 con!')">B. Khoảng 170 con chip lỗi trong cả năm (do nhân nhầm tỷ lệ 3,4% lên thành 34 phần triệu cho quy mô sản xuất 5 triệu sản phẩm)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1004-5', 'Trap: 5,000 chips assumes 1,000 PPM (nearly 4.6 Sigma ST / 3.1 Sigma LT), NOT Six Sigma (3.4 PPM)! At Six Sigma long-term, 5 million units yield only 17 defects!', 'Bẫy nhầm 1 PPB sang 1 phần nghìn (1.000 PPM): Một phần tỷ nhỏ hơn một phần triệu gấp 1.000 lần; ở chuẩn Six Sigma dài hạn 3,4 PPM, 5 triệu chip chỉ có đúng 17 lỗi!')">C. Khoảng 5.000 con chip lỗi trong cả năm (do quy đổi nhầm mức một phần tỷ ngắn hạn sang tỷ lệ một phần nghìn cho năm triệu chip)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1004-5', 'Trap: 340 chips is 20x too high (68 PPM, closer to 5.3 Sigma)! Remember exact Six Sigma benchmark: 3.4 PPM x 5 million = 17 chips per year!', 'Bẫy tính nhầm gấp 20 lần (68 PPM): Mốc Six Sigma dài hạn chuẩn của Dr. Harry là 3,4 phần triệu, nên trên 5 triệu chip chỉ kỳ vọng đúng 17 chip rơi vào vùng đuôi lỗi!')">D. Khoảng 340 con chip lỗi trong cả năm (do nhân đôi 3,4 lên 6,8 rồi nhân thêm 50 lần để dự phòng thêm rủi ro lệch ca sản xuất)</button>
+      </div>
+      <div id="fb-qt1004-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Bẫy &ldquo;0 Lỗi Trên Mẫu Thử Nhỏ&rdquo; vs. Dự Báo Đuôi Đường Cong Chuẩn</span>
+      <div class="quiz-question">Câu 6: Sau khi đo <code>40</code> trục thép mẫu và thấy tất cả đều nằm trong <code>[LSL ; USL]</code>, Quản đốc xưởng tự tin yêu cầu hủy kiểm tra cuối chuyền vì &ldquo;đã chứng minh 0% phế phẩm&rdquo;. Khi kiểm tra Histogram và tính ra <code>Z<sub>LSL</sub> = 2,0</code> &amp; <code>Z<sub>USL</sub> = 2,0</code> (tổng 2 đuôi chuẩn = <code>4,55%</code>), Master Black Belt phải xử lý thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1004-6', 'Trap: Approving zero inspection because 40 parts passed is catastrophic! With Z = 2.0 (4.55% true defect tail), failing to see a defect in n=40 happens (0.9545)^40 = 15.5% of the time by pure luck — shipping 45,500 PPM defects to customers!', 'Bẫy tin vào 0 lỗi trên mẫu nhỏ 40 sản phẩm: Với tỷ lệ lỗi thật 4,55%, xác suất 40 mẫu vô tình đều lọt chuẩn vẫn tới 15,5% &mdash; hủy kiểm tra sẽ đẩy 45.500 PPM lỗi thẳng sang khách hàng!')">A. Đồng ý hủy kiểm tra cuối chuyền ngay lập tức vì 40 sản phẩm thực tế không có lỗi nào có giá trị hơn mô hình lý thuyết đường cong chuẩn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1004-6', 'Trap: Never widen customer specifications LSL/USL unilaterally to artificially inflate Z from 2.0 to 3.0! Specs belong to the Voice of the Customer (VOC), NOT to factory convenience!', 'Bẫy tự ý nới rộng đặc tả khách hàng: LSL và USL là tiếng nói khách hàng (VOC); thay vì gian lận nới đặc tả để đẩy Z lên, phải giữ kiểm soát ngăn chặn và thu hẹp độ lệch chuẩn &sigma; quy trình!')">B. Đề nghị phòng kinh doanh tự động nới rộng giới hạn LSL và USL thêm 50% để đẩy chỉ số Z lên 3,0 mà không cần sửa máy móc</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt1004-6', 'Correct! Exact MBB rigor: 0 defects in n=40 does NOT equal 0% population risk! The fitted Normal PDF proves 4.55% (45,500 PPM) lies outside LSL/USL — maintain containment now and launch a DMAIC project to cut &sigma; and raise Z!', 'Chính xác! Không lỗi trên 40 mẫu chỉ là may mắn cỡ mẫu nhỏ, còn diện tích đuôi chuẩn chứng minh rủi ro thực tới 4,55% (45.500 PPM) &mdash; phải duy trì chặn lỗi ngay và mở dự án giảm &sigma; nâng Z!')">C. Bác bỏ kết luận 0% lỗi, duy trì kiểm soát chặn lỗi vì đuôi chuẩn cảnh báo 4,55% phế phẩm thực và mở dự án thu hẹp &sigma; nâng Z</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1004-6', 'Trap: Switching from Normal to a Uniform histogram model ignores the observed bell shape and understates/distorts tail risk! Use the empirical distribution plus Z-score to guide immediate containment and variation reduction!', 'Bẫy đổi mô hình phân phối để làm đẹp số liệu: Khi dữ liệu CTQ đã khớp phân phối chuẩn, phải thẳng thắn đối diện mức đuôi lỗi 4,55% để triển khai chặn lỗi và giảm biến động &sigma;!')">D. Chuyển sang dùng biểu đồ tần suất có đúng 3 cột rộng thay vì đường cong chuẩn để chứng minh dữ liệu nằm gọn bên trong đặc tả</button>
+      </div>
+      <div id="fb-qt1004-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Đòn Bẩy Giảm Phế Phẩm Nhanh Nhất: Định Tâm (<code>&mu;</code>) vs. Thu Hẹp Độ Trải (<code>&sigma;</code>)</span>
+      <div class="quiz-question">Câu 7: Biểu đồ Histogram + Đường cong chuẩn của một máy đóng gói cho thấy quy trình bị <strong>lệch nặng về phải</strong>: đuôi trên <code>USL</code> chiếm tới <strong><code>15,9%</code> (<code>Z<sub>USL</sub> = 1,0</code>)</strong> trong khi đuôi dưới <code>LSL</code> gần như bằng <strong><code>0,003%</code> (<code>Z<sub>LSL</sub> = 4,0</code>)</strong>. Hành động ưu tiên số 1 có chi phí thấp nhất để giảm mạnh phế phẩm ngay trong tuần này là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1004-7', 'Trap: Buying a million-dollar new machine to shrink &sigma; before centering the mean wastes massive CAPEX! Simply recentering &mu; halfway between LSL and USL raises BOTH Zs to 2.5, cutting total defects from 15.9% down to 1.24% almost for FREE!', 'Bẫy mua máy mới giảm &sigma; ngay khi quy trình đang bị lệch tâm nặng: Chỉ cần chỉnh định tâm &mu; vào giữa, cả hai bên lập tức đạt Z = 2,5 kéo lỗi từ 15,9% tụt xuống 1,24% với chi phí gần như 0 đồng!')">A. Xin ngân sách mua máy đóng gói thế hệ mới để thu hẹp độ lệch chuẩn &sigma; xuống một nửa rồi mới xem xét chỉnh lại giá trị trung bình</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1004-7', 'Trap: Adding 100% manual re-weighing only SORTS out the 15.9% defects after you already paid to make them — it does NOT fix the off-center mean &mu;!', 'Bẫy tuyển người cân lại 100%: Kiểm tra cuối chuyền chỉ lọc phế phẩm sau khi đã tốn nguyên liệu tạo ra nó, hoàn toàn không chữa lỗi lệch tâm đang gây 15,9% phế phẩm!')">B. Tuyển thêm nhân sự cân kiểm tra 100% cuối chuyền để vớt riêng 15,9% gói quá trọng lượng và giữ nguyên cài đặt máy hiện tại</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1004-7', 'Trap: Shifting the mean further RIGHT makes Z_USL even smaller (worse than 1.0!) and skyrockets upper-tail defects past 15.9%! You must shift the mean LEFT toward the center of LSL and USL!', 'Bẫy dịch tâm sai chiều: Đuôi phải USL đang bị tràn 15,9% (Z = 1,0) nên phải dịch trung bình sang TRÁI về đúng tâm đặc tả (Z = 2,5 hai bên), không được dịch thêm sang phải!')">C. Dịch giá trị trung bình &mu; tiếp tục sang phía bên phải để tận dụng khoảng trống lớn đang dư thừa ở phía giới hạn dưới LSL</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt1004-7', 'Correct! Centering First = Instant Free P&amp;L Win! Total tolerance span is 1.0&sigma; + 4.0&sigma; = 5.0&sigma;; shifting &mu; left to the midpoint sets Z_LSL = Z_USL = 2.5, slashing total defects from 15.9% down to just 1.24% (over 92% defect reduction!) before spending a dime on reducing &sigma;!', 'Chính xác! Chỉnh tâm trước là đòn bẩy P&amp;L nhanh và rẻ nhất: Tổng khoảng đặc tả rộng 5,0&sigma; (1,0 + 4,0); chỉ cần dịch &mu; về đúng tâm đạt Z = 2,5 cả hai bên là tổng lỗi lập tức rơi tự do từ 15,9% xuống chỉ còn 1,24%!')">D. Dịch ngay trung bình &mu; sang trái về đúng tâm đặc tả để nâng cả hai bên lên Z = 2,5, kéo tổng lỗi từ 15,9% xuống ngay 1,24%</button>
+      </div>
+      <div id="fb-qt1004-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Kiểm Định Giả Định Phân Phối Chuẩn Trước Khi Tra Bảng <code>Z</code></span>
+      <div class="quiz-question">Câu 8: Một Green Belt đo thời gian duyệt hồ sơ vay (CTQ) thấy dữ liệu <strong>lệch phải rất mạnh (Right-Skewed)</strong> với một cái đuôi dài vút bên phải, nhưng vẫn áp thẳng công thức <code>Z = (USL &minus; &mu;) / &sigma;</code> rồi tra bảng Chuẩn báo cáo tỷ lệ trễ SLA chỉ là <code>2%</code> &mdash; trong khi khách hàng khiếu nại trễ tới <code>11%</code>! Lỗi phương pháp luận cốt tử ở đây là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1004-8', 'Trap: Flipping the sign of Z does not fix non-normality! The root mistake is applying Normal-curve Z-table areas to a heavily right-skewed distribution without testing normality or transforming/fitting the true distribution!', 'Bẫy tưởng chỉ sai dấu công thức Z: Gốc rễ sai lầm là áp thẳng bảng diện tích phân phối Chuẩn đối xứng cho một tập dữ liệu thời gian bị lệch phải mạnh (phi chuẩn)!')">A. Do Green Belt viết ngược dấu tử số trong công thức Z thành (&mu; &minus; USL) nên đã đọc nhầm diện tích đuôi bên trái thay vì bên phải</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt1004-8', 'Correct! Remember Slide 4&rsquo;s exact condition: &ldquo;For a GIVEN distribution...&rdquo; Normal Z-table probabilities ONLY hold when the histogram is Normal! Applying Normal Z to heavily right-skewed cycle-time data severely underestimates the long right tail (use Weibull/Lognormal or Box-Cox transformation instead)!', 'Chính xác! Đúng điều kiện Slide 4 nhấn mạnh: &ldquo;Với một phân phối xác định...&rdquo; &mdash; bảng diện tích Z chỉ đúng cho phân phối Chuẩn! Ép dữ liệu lệch phải vào bảng Chuẩn sẽ đánh giá thấp nghiêm trọng đuôi trễ SLA thực tế!')">B. Do áp đặt bảng diện tích phân phối Chuẩn đối xứng lên dữ liệu lệch phải phi chuẩn, làm đánh giá thấp nghiêm trọng đuôi lỗi bên phải</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1004-8', 'Trap: Cycle time data CAN be analyzed statistically — you simply check normality (Anderson-Darling test) and use a non-normal capability model (Lognormal/Weibull/Box-Cox) instead of assuming a symmetric Bell Curve!', 'Bẫy phủ nhận thống kê cho dữ liệu dịch vụ: Hoàn toàn dự báo được xác suất trễ SLA trên dữ liệu thời gian, chỉ cần chọn đúng phân phối phi chuẩn (Lognormal/Weibull) hoặc biến đổi Box-Cox thay vì ép vào bảng Chuẩn!')">C. Do lý thuyết xác suất và biểu đồ tần suất chỉ áp dụng cho kích thước cơ khí chứ hoàn toàn không đo được thời gian quy trình dịch vụ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1004-8', 'Trap: Deleting the longest delayed cases as &ldquo;outliers&rdquo; destroys the exact Voice of the Customer pain points! Those right-tail delays ARE the real 11% SLA failures you must model and eliminate!', 'Bẫy xóa bỏ các hồ sơ trễ nặng như giá trị ngoại lai: Chính những hồ sơ nằm trên đuôi phải dài đó là nỗi đau thực tế của 11% khách hàng, tuyệt đối không được xóa để làm đẹp phân phối!')">D. Do Green Belt quên xóa 10% hồ sơ bị duyệt chậm nhất như các điểm ngoại lai trước khi tính trung bình và tra bảng diện tích Z</button>
+      </div>
+      <div id="fb-qt1004-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Chân Lý Cốt Lõi Về Histogram, Unity &amp; Chỉ Số Z (Slide 4)</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem chuẩn định nghĩa Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Biểu đồ tần suất (Histogram) chuyển hóa thành Đường cong Chuẩn liên tục khi nào?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Khi bề rộng các khoảng chia thu nhỏ về <strong>vô cùng nhỏ (<code>&Delta;x &rarr; 0</code>)</strong> và ta nối trung điểm đỉnh của các thanh tần suất ấy bằng một đường cong trơn mượt!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Khái niệm <strong>Đơn vị (Unity)</strong> dưới Đường cong Chuẩn trên Slide 4 SSMI nghĩa là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Toàn bộ diện tích nằm dưới đường cong chuẩn từ <strong><code>&minus;&infin;</code> đến <code>+&infin;</code></strong> luôn bằng đúng <strong><code>1,00</code> (<code>100%</code>)</strong> &mdash; đó gọi là <em>Unity</em>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Ý nghĩa của phép ví von &ldquo;bước nửa đường tới bức tường (<code>D/2, D/4, D/8...</code>)&rdquo; của Dr. Mikel J. Harry là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Minh họa tính <strong>tiệm cận</strong>: hai đuôi đường cong chuẩn tiến ngày càng sát trục hoành nhưng không bao giờ chạm cho tới <code>&minus;&infin;</code> và <code>+&infin;</code>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Trên ví dụ Slide 4, nếu diện tích đuôi dưới <code>LSL</code> là <code>10%</code> và trên <code>USL</code> là <code>10%</code>, xác suất Lỗi &amp; Thành công là bao nhiêu?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>Xác suất Lỗi (Failure):</strong> <code>10% + 10% = 20%</code> &bull; <strong>Xác suất Thành công (Yield):</strong> <code>100% &minus; 20% = 80%</code> (tương ứng <code>Z = &plusmn;1,28</code>)!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Thống kê <strong><code>Z</code></strong> nối Histogram với Six Sigma như thế nào, và chuẩn Six Sigma có đuôi lỗi ngắn hạn / dài hạn bằng bao nhiêu?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><code>Z</code> tra bảng diện tích đuôi chuẩn đo trực tiếp <strong>Process Capability</strong>: chuẩn <strong>Six Sigma</strong> có đuôi ngắn hạn <strong><code>~1 phần tỷ (1 PPB)</code></strong> và dài hạn <strong><code>3,4 phần triệu (3,4 PPM)</code></strong>!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước biến mọi biểu đồ tần suất CTQ rời rạc thành mô hình dự báo xác suất phế phẩm và dòng tiền P&amp;L</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1: Chồng Đường Cong Chuẩn &amp; Giới Hạn <code>LSL / USL</code> Lên Histogram Một CTQ Trọng Điểm:</strong> Dùng Minitab (<code>Stat &gt; Quality Tools &gt; Capability Analysis</code>) hoặc Excel (<code>=NORM.DIST</code>) kiểm chứng xem dữ liệu có tuân theo phân phối chuẩn không trước khi tính xác suất đuôi!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2: Tách Riêng <code>Z<sub>LSL</sub></code> và <code>Z<sub>USL</sub></code> Để Soi Lệch Tâm (Quick Win Định Tâm):</strong> Nếu một bên <code>Z</code> thấp hơn hẳn bên kia (như <code>1,0</code> vs. <code>4,0</code>), lập tức trình đề xuất hiệu chỉnh định tâm <code>&mu;</code> không tốn CAPEX để cắt giảm tức thì <code>50%&ndash;90%</code> phế phẩm đuôi!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3: Xóa Sổ Báo Cáo &ldquo;0 Lỗi Trên Mẫu Nhỏ&rdquo; Bằng Dự Báo PPM Từ Diện Tích Đuôi Chuẩn:</strong> Yêu cầu mọi báo cáo nghiệm thu lô hàng lớn bắt buộc quy đổi giá trị <code>Z</code> sang tỷ lệ lỗi dự báo (PPM/%) và tổn thất COPQ ước tính theo tổng sản lượng cả năm!</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

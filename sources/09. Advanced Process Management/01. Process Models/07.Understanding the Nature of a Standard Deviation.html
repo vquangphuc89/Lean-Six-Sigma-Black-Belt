@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 04: Hiểu Về Bản Chất Của Độ Lệch Chuẩn — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 960px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .math-card {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 20px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.25);
+  }
+  .math-card .title {
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--emerald-mint);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .math-equation {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-family: 'Cambria Math', Georgia, serif;
+    font-size: 1.16rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 8px 0 14px;
+    line-height: 1.4;
+  }
+  .math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    padding: 0 8px;
+  }
+  .math-num {
+    border-bottom: 2px solid var(--emerald-mint);
+    padding-bottom: 4px;
+    color: #ffffff;
+    font-size: 1.02rem;
+  }
+  .math-den {
+    padding-top: 4px;
+    color: var(--emerald-mint);
+    font-size: 1.02rem;
+  }
+  .math-var { font-style: italic; color: #ffffff; }
+  .math-card .desc {
+    font-size: 0.92rem;
+    color: #d1fae5;
+    margin-top: 10px;
+    line-height: 1.6;
+    border-top: 1px dashed rgba(110,231,183,0.3);
+    padding-top: 10px;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+  .math-card .desc strong { color: #ffffff; }
+  .math-card .desc em { color: var(--emerald-mint); font-style: normal; font-weight: 600; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.93rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 14px 16px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.78rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table td .td-sub {
+    display: block;
+    color: var(--vi-green-2);
+    font-style: italic;
+    font-size: 0.84rem;
+    margin-top: 2px;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 18px 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+  }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.08rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.92rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) {
+    background: #f1f5f9;
+    border-color: var(--emerald);
+    color: var(--wood-dark);
+  }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard {
+    height: 225px;
+    perspective: 1000px;
+    cursor: pointer;
+  }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.06rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.92rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Advanced Process Management &bull; Process Models &bull; Lesson 04</div>
+    <h1 class="hero-title">BÀI 04: HIỂU VỀ BẢN CHẤT CỦA ĐỘ LỆCH CHUẨN</h1>
+    <div class="hero-title-en">Understanding the Nature of a Standard Deviation</div>
+    <p class="hero-desc">Thấu thị bản chất vật lý và thống kê của <strong>Độ lệch chuẩn (&sigma; / s)</strong> qua mô hình <strong>&ldquo;Đường kính Quả bóng 1&sigma;&rdquo;</strong> trên Slide 4 giáo trình SSMI: đối chiếu trên cùng thang đo <strong>0&ndash;140</strong> (<code>LSL = 40</code>, <code>Target = 70</code>, <code>USL = 100</code>) giữa <strong>Trước cải tiến DMAIC (~1,8&sigma;, vùng đỏ tràn biên)</strong> và <strong>Sau cải tiến DMAIC (3&sigma;, co gọn đường kính bóng từ 16,7 xuống 10)</strong> bằng kiểm soát các biến <code>X</code> trọng yếu trong <strong><code>Y = f(X)</code></strong>, đồng thời làm chủ <strong>Quy tắc Thực nghiệm 68,26% &bull; 95,44% &bull; 99,72%</strong> và khái niệm <strong>Phạm vi Đơn vị (&plusmn;3&sigma; = Unity)</strong>.</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 • TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Trực Giác &ldquo;Quả Bóng 1&sigma;&rdquo; &amp; Quy Tắc Thực Nghiệm</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Biểu Tượng Quả Bóng 1&sigma; (Ball-Diameter Metaphor):</strong> Lấy một cột dữ liệu CTQ bất kỳ, tính độ lệch chuẩn <code>&sigma;</code> rồi hình dung <strong>đường kính của một quả bóng đại diện cho đúng 1 độ lệch chuẩn (1&sigma;)</strong>. Quy trình càng biến thiên hỗn loạn, quả bóng <code>1&sigma;</code> càng phình to; quy trình càng đồng đều, quả bóng càng thu nhỏ!</li>
+        <li><strong>Ví Dụ Kinh Điển Trước vs. Sau DMAIC Trên Slide 4 (Thang Đo 0&ndash;140):</strong> Với cửa sổ đặc tả cố định <code>LSL = 40</code>, <code>Target = 70</code>, <code>USL = 100</code> (nửa khoảng dung sai = <code>30</code>): <em>Trước cải tiến</em> (khi các biến <code>X</code> trọng yếu trong <code>Y = f(X)</code> chưa được kiểm soát), quả bóng <code>1&sigma; &approx; 16,7</code> quá lớn nên mỗi bên chỉ đặt vừa <strong>~1,75&ndash;1,8 quả bóng (1,8&sigma;)</strong>, đẩy hai mảng <strong>vùng đỏ lỗi</strong> tràn mạnh ra ngoài 40 và 100! <em>Sau cải tiến DMAIC</em>, kiểm soát <code>X</code> nén đường kính bóng còn đúng <strong><code>1&sigma; = 10</code></strong> &rArr; đặt khít đúng <strong>3 quả bóng mỗi bên (3&sigma; capable)</strong> trên cùng thang đo <code>0&ndash;140</code>!</li>
+        <li><strong>Phạm Vi Đơn Vị (Range of Unity = &plusmn;3&sigma; = 6 Quả Bóng):</strong> Trong kỹ thuật chất lượng, tổng bề rộng từ đầu quả bóng thứ 3 bên trái đến cuối quả bóng thứ 3 bên phải (<code>&mu; &plusmn; 3&sigma; = 6&sigma;</code>) gọi là <strong>Phạm vi Hoạt động / Phạm vi Đơn vị (Operating Range / Unity)</strong> &mdash; cắt bỏ 2 đầu mút cực nhỏ và xem như chứa xấp xỉ ~100% (chính xác <code>99,73%</code>) diện tích phân phối.</li>
+        <li><strong>Quy Tắc Thực Nghiệm Bất Biến (Empirical Rule &mdash; Slide 4 Phải):</strong> Bất kể có giới hạn đặc tả hay không, mọi phân phối chuẩn đều khóa cứng tỷ lệ diện tích dưới đường cong: <strong><code>&mu; &plusmn; 1&sigma;</code> = 68,26%</strong> (34,13% mỗi bên), <strong><code>&mu; &plusmn; 2&sigma;</code> = 95,44%</strong> (+13,59% mỗi bên), và <strong><code>&mu; &plusmn; 3&sigma;</code> = 99,72%</strong> (+2,14% mỗi bên; chính xác 4 chữ số thập phân là 68,27% / 95,45% / 99,73%)!</li>
+        <li><strong>Đòn Bẩy P&amp;L Của Việc Thu Nhỏ Đường Kính Bóng &sigma;:</strong> Trên ví dụ Slide 4, thu hẹp <code>&sigma;</code> từ <code>16,7</code> xuống <code>10,0</code> (giảm 40% độ lệch chuẩn nhờ DMAIC) làm diện tích hai vùng đỏ phế phẩm sụt thẳng từ <strong>7,19% (71.860 PPM)</strong> xuống còn <strong>0,27% (2.700 PPM)</strong> &mdash; cắt sạch hơn <strong>96% chi phí phế phẩm ngắn hạn</strong> mà không cần nới 1 milimet dung sai khách hàng!</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight)</div>
+      <p class="pro-tip-desc">Hãy cảnh giác với trò ảo thuật đồ thị rất phổ biến trong các buổi báo cáo: nhiều đội dự án vẽ biểu đồ &ldquo;Trước&rdquo; trên trục 0&ndash;200 rồi vẽ biểu đồ &ldquo;Sau&rdquo; trên trục 40&ndash;100 để đường cong trông có vẻ gọn gàng hơn! Dr. Mikel J. Harry cố tình nhấn mạnh câu <strong>&ldquo;Same scale of measure: Zero to 140 &mdash; Zero to 140!&rdquo;</strong> trên Slide 4. Là Master Black Belt, nguyên tắc kiểm toán bất di bất dịch của bạn là: <strong>mọi so sánh Before/After phân phối BẮT BUỘC phải khóa cùng một trục thang đo (X-axis scale)</strong> để kiểm chứng đường kính quả bóng <code>1&sigma;</code> thực sự đã co lại!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">Ba Tư Duy Cốt Lõi Về Độ Lệch Chuẩn Trong Quản Trị Quy Trình</h3>
+    <div class="grid-3">
+      <div class="trait-card">
+        <span class="trait-badge">TƯ DUY 1 &bull; SHRINK THE BALL</span>
+        <h4 class="trait-title">Nén Quả Bóng &sigma; Qua Y = f(X)</h4>
+        <p class="trait-desc">Không thể nâng cấp năng lực bằng cách ước mơ hay kiểm tra 100%; chỉ khi kiểm soát các biến <code>X</code> trọng yếu qua DMAIC thì quả bóng <code>1&sigma;</code> mới co nhỏ.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">TƯ DUY 2 &bull; EMPIRICAL RULE</span>
+        <h4 class="trait-title">Thuộc Lòng 68,26% &bull; 95,44% &bull; 99,72%</h4>
+        <p class="trait-desc">Diện tích dưới đường cong chuẩn là quy luật tự nhiên độc lập với đặc tả, cho phép nhẩm nhanh tỷ lệ lỗi và ranh giới bất thường ngay tại hiện trường.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">TƯ DUY 3 &bull; SAME SCALE AUDIT</span>
+        <h4 class="trait-title">Khóa Chung Thang Đo Khi So Sánh</h4>
+        <p class="trait-desc">Luôn đặt đồ thị Trước &amp; Sau cải tiến trên cùng một thang đo (0&ndash;140) để bóc trần mọi ảo giác thị giác và chứng minh thu hẹp Phạm vi Hoạt động (6&sigma;).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: PURE CSS MATH CARDS, INLINE SVG (SLIDE 4 EXACT), COMPARISON TABLE & TOOL RECIPE -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; CÔNG THỨC ĐỘ LỆCH CHUẨN, QUẢ BÓNG 1&sigma; SLIDE 4 &amp; QUY TẮC THỰC NGHIỆM</span>
+    <h2 class="section-heading">Định Lượng Độ Lệch Chuẩn s / &sigma;, Tái Hiện Slide 4 &amp; Quy Tắc 68&ndash;95&ndash;99,7</h2>
+    <div class="section-subheading">Công thức toán học chuẩn quốc tế cho s &amp; &sigma;, Tái hiện Chính Xác Trước/Sau Cải Tiến (0&ndash;140, LSL=40, T=70, USL=100) Và Đường Cong Empirical Rule</div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 1: Độ Lệch Chuẩn Mẫu (Sample s) vs. Tổng Thể (&sigma;) &amp; Phạm Vi Đơn Vị (Operating Range / Unity)</div>
+      <div class="math-equation">
+        <span class="math-var">s</span> =
+        <span style="font-size:1.3rem;">&radic;[</span>
+        <div class="math-frac">
+          <span class="math-num">&Sigma;<sub>i=1..n</sub> (<span class="math-var">x<sub>i</sub></span> &minus; <span class="math-var">x&#772;</span>)<sup>2</sup></span>
+          <span class="math-den"><span class="math-var">n</span> &minus; 1</span>
+        </div>
+        <span style="font-size:1.3rem;">]</span>
+        <span style="margin:0 12px; color:var(--emerald-mint);">|</span>
+        <span class="math-var">Operating Range (Unity)</span> = 6<span class="math-var">s</span> = <span class="math-var">x&#772;</span> &plusmn; 3<span class="math-var">s</span>
+      </div>
+      <div class="desc">
+        <strong>Giải mã ý nghĩa thực chiến của từng thành phần:</strong><br>
+        &bull; <strong>Bình phương độ lệch <code>(x<sub>i</sub> &minus; x&#772;)<sup>2</sup></code>:</strong> Tránh hiện tượng sai lệch dương và âm triệt tiêu nhau, đồng thời phạt nặng hơn những điểm văng xa tâm.<br>
+        &bull; <strong>Bậc tự do <code>(n &minus; 1)</code> (Bessel&rsquo;s Correction):</strong> Dùng cho mẫu thực tế (<code>STDEV.S</code>) để ước lượng không chệch phương sai tổng thể; chỉ chia <code>N</code> (<code>STDEV.P</code>) khi đo 100% toàn bộ tổng thể.<br>
+        &bull; <strong>Khái niệm Phạm vi Đơn vị (Unity = 6s):</strong> Trải dài từ đầu quả bóng thứ 3 bên trái (<code>&minus;3&sigma;</code>) đến cuối quả bóng thứ 3 bên phải (<code>+3&sigma;</code>), chứa <strong>99,73% (&approx; 100%)</strong> dữ liệu của một phân phối chuẩn!
+      </div>
+    </div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 2: Chuyển Hóa Trước vs. Sau DMAIC Trên Ví Dụ Slide 4 (LSL = 40, T = 70, USL = 100)</div>
+      <div class="math-equation">
+        <span class="math-var">Z<sub>Before</sub></span> =
+        <div class="math-frac">
+          <span class="math-num">100 &minus; 70</span>
+          <span class="math-den">16,67</span>
+        </div> = <strong>1,80&sigma;</strong>
+        <span style="margin:0 12px; color:var(--emerald-mint);">&rArr;</span>
+        <span class="math-var">Z<sub>After</sub></span> =
+        <div class="math-frac">
+          <span class="math-num">100 &minus; 70</span>
+          <span class="math-den">10,00</span>
+        </div> = <strong>3,00&sigma;</strong>
+      </div>
+      <div class="desc">
+        <strong>Định lượng sức mạnh nén đường kính quả bóng <code>1&sigma;</code> bằng DMAIC:</strong><br>
+        &bull; <strong>Trước cải tiến (Before):</strong> <code>&sigma; &approx; 16,67</code> &rArr; Phạm vi hoạt động <code>&mu; &plusmn; 3&sigma; = 70 &plusmn; 50 = <strong>[20 ; 120]</strong></code>, vượt ra ngoài khung <code>[40 ; 100]</code> tới 20 đơn vị mỗi bên &rArr; diện tích hai vùng đỏ phế phẩm = <code>2 &times; &Phi;(&minus;1,80) = <strong>7,19% (71.860 PPM)</strong></code>!<br>
+        &bull; <strong>Sau cải tiến (After):</strong> <code>&sigma; = 10,00</code> (giảm 40% độ lệch chuẩn) &rArr; Phạm vi hoạt động co gọn thành <code>70 &plusmn; 30 = <strong>[40 ; 100]</strong></code>, nằm gọn đúng trong cửa sổ đặc tả &rArr; tỷ lệ đạt chuẩn tăng từ <code>92,81%</code> lên <strong><code>99,73%</code></strong> (cắt giảm <strong>96,2%</strong> tổng số lỗi ngắn hạn)!
+      </div>
+    </div>
+
+    <!-- CUSTOM INLINE SVG: EXACT RECREATION OF SLIDE 4 SSMI (BEFORE/AFTER BALLS + EMPIRICAL RULE CURVE) -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Tái Hiện Chính Xác Slide 4 SSMI: Quả Bóng 1&sigma; Trước vs. Sau Cải Tiến (Thang 0&ndash;140, LSL=40, T=70, USL=100) &amp; Quy Tắc Thực Nghiệm
+      </div>
+      <svg viewBox="0 0 980 485" width="100%" style="min-width:760px; display:block; margin:0 auto;" role="img" aria-label="Exact recreation of SSMI Slide 4 Nature of Standard Deviation: left stacked panels comparing Before Improvement (scale 0 to 140, LSL 40, Target 70, USL 100, large spheres 1 sigma = 16.7 fitting only 1.8 spheres per side with heavy red defect overhang) versus After Improvement (same 0 to 140 scale, smaller spheres 1 sigma = 10 fitting exactly 3 spheres per side inside 40 to 100); right panel Normal Empirical Rule curve showing 34.13%, 13.59%, 2.14% bands and 68.26%, 95.44%, 99.72% cumulative spans">
+        <defs>
+          <radialGradient id="ballGradS4" cx="35%" cy="30%" r="68%">
+            <stop offset="0%" stop-color="#e0f2fe"/>
+            <stop offset="45%" stop-color="#60a5fa"/>
+            <stop offset="100%" stop-color="#1e3a8a"/>
+          </radialGradient>
+          <marker id="arrWhtS4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#e2e8f0"/>
+          </marker>
+        </defs>
+
+        <!-- LEFT TOP PANEL: BEFORE IMPROVEMENT (Scale 0..140 -> x = 36 + val*3 => 0=36, 40=156, 70=246, 100=336, 140=456) -->
+        <rect x="14" y="12" width="466" height="222" rx="10" fill="#022c22" stroke="#f87171" stroke-width="1.6"/>
+        <text x="247" y="34" fill="#fca5a5" font-size="11" font-weight="900" text-anchor="middle">BEFORE IMPROVEMENT (TRƯỚC DMAIC &mdash; 1&sigma; &approx; 16,7 &rArr; ~1,8&sigma;)</text>
+
+        <!-- Red Out-of-Spec Regions (<40 and >100) -->
+        <rect x="36" y="44" width="120" height="156" fill="rgba(239,68,68,0.22)"/>
+        <rect x="336" y="44" width="120" height="156" fill="rgba(239,68,68,0.22)"/>
+        <line x1="156" y1="44" x2="156" y2="202" stroke="#f87171" stroke-width="2"/>
+        <line x1="336" y1="44" x2="336" y2="202" stroke="#f87171" stroke-width="2"/>
+        <line x1="246" y1="46" x2="246" y2="202" stroke="#fef08a" stroke-width="1.4" stroke-dasharray="4,3"/>
+
+        <!-- Wide Green Bell Curve (3 sigma = 50 raw = 150px -> 96..396) -->
+        <path d="M 86,184 C 132,182 172,118 202,80 C 218,60 232,50 246,50 C 260,50 274,60 290,80 C 320,118 360,182 406,184 Z" fill="rgba(34,197,94,0.38)" stroke="#4ade80" stroke-width="2.4"/>
+
+        <!-- 6 Large Spheres (diameter = 1σ = 16.7 * 3 = 50px -> radius = 25px; centers at 121, 171, 221, 271, 321, 371) -->
+        <circle cx="121" cy="159" r="24.5" fill="url(#ballGradS4)" opacity="0.72" stroke="#bfdbfe" stroke-width="1"/>
+        <circle cx="171" cy="159" r="24.5" fill="url(#ballGradS4)" opacity="0.86" stroke="#bfdbfe" stroke-width="1"/>
+        <circle cx="221" cy="159" r="24.5" fill="url(#ballGradS4)" opacity="0.92" stroke="#bfdbfe" stroke-width="1"/>
+        <circle cx="271" cy="159" r="24.5" fill="url(#ballGradS4)" opacity="0.92" stroke="#fef08a" stroke-width="1.6"/>
+        <circle cx="321" cy="159" r="24.5" fill="url(#ballGradS4)" opacity="0.86" stroke="#bfdbfe" stroke-width="1"/>
+        <circle cx="371" cy="159" r="24.5" fill="url(#ballGradS4)" opacity="0.72" stroke="#bfdbfe" stroke-width="1"/>
+
+        <!-- 1 Sigma Bracket on 4th ball (246..296) -->
+        <line x1="246" y1="184" x2="246" y2="196" stroke="#f87171" stroke-width="2"/>
+        <line x1="296" y1="184" x2="296" y2="196" stroke="#f87171" stroke-width="2"/>
+        <text x="271" y="195" fill="#fef08a" font-size="9.2" font-weight="900" text-anchor="middle">1&sigma; &approx; 16,7</text>
+
+        <!-- Scale 0..140 -->
+        <line x1="36" y1="202" x2="456" y2="202" stroke="#cbd5e1" stroke-width="1.6"/>
+        <text x="36" y="216" fill="#94a3b8" font-size="8" text-anchor="middle">0</text>
+        <text x="96" y="216" fill="#94a3b8" font-size="8" text-anchor="middle">20</text>
+        <text x="156" y="216" fill="#fca5a5" font-size="8.6" font-weight="900" text-anchor="middle">40 (LSL)</text>
+        <text x="246" y="216" fill="#fef08a" font-size="8.6" font-weight="900" text-anchor="middle">70 (T)</text>
+        <text x="336" y="216" fill="#fca5a5" font-size="8.6" font-weight="900" text-anchor="middle">100 (USL)</text>
+        <text x="396" y="216" fill="#94a3b8" font-size="8" text-anchor="middle">120</text>
+        <text x="456" y="216" fill="#94a3b8" font-size="8" text-anchor="middle">140</text>
+        <text x="96" y="64" fill="#fecaca" font-size="8.2" font-weight="800" text-anchor="middle">Vùng đỏ lỗi</text>
+        <text x="396" y="64" fill="#fecaca" font-size="8.2" font-weight="800" text-anchor="middle">7,19% phế phẩm!</text>
+
+        <!-- LEFT BOTTOM PANEL: AFTER IMPROVEMENT (Same Scale 0..140! 1σ = 10 -> 30px -> radius = 15px; 3 balls fit 156..246 & 246..336) -->
+        <rect x="14" y="248" width="466" height="224" rx="10" fill="#022c22" stroke="#10b981" stroke-width="1.8"/>
+        <text x="247" y="270" fill="#6ee7b7" font-size="11" font-weight="900" text-anchor="middle">AFTER IMPROVEMENT (SAU DMAIC &mdash; 1&sigma; = 10 &rArr; ĐẠT CHUẨN 3&sigma;!)</text>
+
+        <!-- Red Out-of-Spec Regions (<40 and >100) -->
+        <rect x="36" y="280" width="120" height="156" fill="rgba(239,68,68,0.18)"/>
+        <rect x="336" y="280" width="120" height="156" fill="rgba(239,68,68,0.18)"/>
+        <line x1="156" y1="280" x2="156" y2="438" stroke="#f87171" stroke-width="2"/>
+        <line x1="336" y1="280" x2="336" y2="438" stroke="#f87171" stroke-width="2"/>
+        <line x1="246" y1="282" x2="246" y2="438" stroke="#fef08a" stroke-width="1.4" stroke-dasharray="4,3"/>
+
+        <!-- Narrower Green Bell Curve (3 sigma = 30 raw = 90px -> 156..336!) -->
+        <path d="M 156,420 C 184,418 204,352 222,314 C 232,294 239,286 246,286 C 253,286 260,294 270,314 C 288,352 308,418 336,420 Z" fill="rgba(16,185,129,0.44)" stroke="#34d399" stroke-width="2.6"/>
+
+        <!-- 6 Smaller Spheres fitting EXACTLY inside 156..336 (diameter = 30px -> radius = 15px; centers 171, 201, 231, 261, 291, 321) -->
+        <circle cx="171" cy="405" r="14.5" fill="url(#ballGradS4)" opacity="0.92" stroke="#bfdbfe" stroke-width="1"/>
+        <circle cx="201" cy="405" r="14.5" fill="url(#ballGradS4)" opacity="0.95" stroke="#bfdbfe" stroke-width="1"/>
+        <circle cx="231" cy="405" r="14.5" fill="url(#ballGradS4)" opacity="0.98" stroke="#bfdbfe" stroke-width="1"/>
+        <circle cx="261" cy="405" r="14.5" fill="url(#ballGradS4)" opacity="0.98" stroke="#fef08a" stroke-width="1.6"/>
+        <circle cx="291" cy="405" r="14.5" fill="url(#ballGradS4)" opacity="0.95" stroke="#bfdbfe" stroke-width="1"/>
+        <circle cx="321" cy="405" r="14.5" fill="url(#ballGradS4)" opacity="0.92" stroke="#bfdbfe" stroke-width="1"/>
+
+        <!-- 1 Sigma Bracket (246..276) -->
+        <line x1="246" y1="420" x2="246" y2="432" stroke="#6ee7b7" stroke-width="2"/>
+        <line x1="276" y1="420" x2="276" y2="432" stroke="#6ee7b7" stroke-width="2"/>
+        <text x="261" y="432" fill="#fef08a" font-size="8.8" font-weight="900" text-anchor="middle">1&sigma;=10</text>
+
+        <!-- Same Scale 0..140 -->
+        <line x1="36" y1="438" x2="456" y2="438" stroke="#cbd5e1" stroke-width="1.6"/>
+        <text x="36" y="452" fill="#94a3b8" font-size="8" text-anchor="middle">0</text>
+        <text x="96" y="452" fill="#94a3b8" font-size="8" text-anchor="middle">20</text>
+        <text x="156" y="452" fill="#6ee7b7" font-size="8.6" font-weight="900" text-anchor="middle">40 (LSL)</text>
+        <text x="246" y="452" fill="#fef08a" font-size="8.6" font-weight="900" text-anchor="middle">70 (T)</text>
+        <text x="336" y="452" fill="#6ee7b7" font-size="8.6" font-weight="900" text-anchor="middle">100 (USL)</text>
+        <text x="396" y="452" fill="#94a3b8" font-size="8" text-anchor="middle">120</text>
+        <text x="456" y="452" fill="#94a3b8" font-size="8" text-anchor="middle">140</text>
+        <text x="247" y="466" fill="#a7f3d0" font-size="8.2" font-weight="700" text-anchor="middle">Cùng thang đo 0&ndash;140: 3 bóng khít mỗi bên = &plusmn;3&sigma; (99,73% &approx; Unity!)</text>
+
+        <!-- RIGHT PANEL: EXACT SLIDE 4 EMPIRICAL RULE BELL CURVE (68.26% / 95.44% / 99.72%) -->
+        <rect x="498" y="12" width="468" height="460" rx="10" fill="#082f49" stroke="#38bdf8" stroke-width="1.7"/>
+        <text x="732" y="38" fill="#fef08a" font-size="11.5" font-weight="900" text-anchor="middle">QUY TẮC THỰC NGHIỆM SLIDE 4 (EMPIRICAL RULE &mdash; AREA UNDER CURVE)</text>
+        <text x="732" y="55" fill="#bae6fd" font-size="8.8" text-anchor="middle">Độc lập hoàn toàn với giới hạn đặc tả &bull; Cắt đuôi tại &plusmn;3&sigma; gọi là Phạm vi Đơn vị (Unity)</text>
+
+        <!-- Center x=732, 1σ = 64px => -3σ=540, -2σ=604, -1σ=668, 0=732, +1σ=796, +2σ=860, +3σ=924; base y=366, peak y=176 -->
+        <!-- Shaded Bands: ±1σ (blue), ±2σ (medium teal), ±3σ (dark cyan) -->
+        <path d="M 540,366 L 540,360 C 564,358 584,344 604,322 L 604,366 Z" fill="rgba(56,189,248,0.22)"/>
+        <path d="M 860,366 L 860,322 C 880,344 900,358 924,360 L 924,366 Z" fill="rgba(56,189,248,0.22)"/>
+
+        <path d="M 604,366 L 604,322 C 626,294 648,256 668,236 L 668,366 Z" fill="rgba(16,185,129,0.34)"/>
+        <path d="M 796,366 L 796,236 C 816,256 838,294 860,322 L 860,366 Z" fill="rgba(16,185,129,0.34)"/>
+
+        <path d="M 668,366 L 668,236 C 690,204 710,176 732,176 C 754,176 774,204 796,236 L 796,366 Z" fill="rgba(56,189,248,0.52)"/>
+
+        <!-- Outer Normal Curve Stroke -->
+        <path d="M 516,366 C 544,365 574,356 604,322 C 628,294 648,256 668,236 C 690,204 710,176 732,176 C 754,176 774,204 796,236 C 816,256 836,294 860,322 C 890,356 920,365 948,366" fill="none" stroke="#7dd3fc" stroke-width="3.2"/>
+        <line x1="514" y1="366" x2="950" y2="366" stroke="#f8fafc" stroke-width="2"/>
+
+        <!-- Vertical Sigma Dividers -->
+        <line x1="540" y1="84" x2="540" y2="366" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="604" y1="112" x2="604" y2="366" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="668" y1="140" x2="668" y2="366" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="732" y1="172" x2="732" y2="366" stroke="#fef08a" stroke-width="1.6" stroke-dasharray="4,3"/>
+        <line x1="796" y1="140" x2="796" y2="366" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="860" y1="112" x2="860" y2="366" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="924" y1="84" x2="924" y2="366" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,3"/>
+
+        <!-- Cumulative Top Brackets (Slide 4 Exact: 99.72%, 95.44%, 68.26%) -->
+        <line x1="544" y1="88" x2="920" y2="88" stroke="#e2e8f0" stroke-width="1.6" marker-start="url(#arrWhtS4)" marker-end="url(#arrWhtS4)"/>
+        <rect x="694" y="76" width="76" height="20" rx="4" fill="#064e3b" stroke="#6ee7b7" stroke-width="1"/>
+        <text x="732" y="90" fill="#fef08a" font-size="10" font-weight="900" text-anchor="middle">99,72%</text>
+
+        <line x1="608" y1="116" x2="856" y2="116" stroke="#e2e8f0" stroke-width="1.6" marker-start="url(#arrWhtS4)" marker-end="url(#arrWhtS4)"/>
+        <rect x="694" y="104" width="76" height="20" rx="4" fill="#064e3b" stroke="#38bdf8" stroke-width="1"/>
+        <text x="732" y="118" fill="#e0f2fe" font-size="10" font-weight="900" text-anchor="middle">95,44%</text>
+
+        <line x1="672" y1="144" x2="792" y2="144" stroke="#e2e8f0" stroke-width="1.6" marker-start="url(#arrWhtS4)" marker-end="url(#arrWhtS4)"/>
+        <rect x="694" y="132" width="76" height="20" rx="4" fill="#064e3b" stroke="#fef08a" stroke-width="1"/>
+        <text x="732" y="146" fill="#6ee7b7" font-size="10" font-weight="900" text-anchor="middle">68,26%</text>
+
+        <!-- Axis Labels -->
+        <text x="540" y="384" fill="#cbd5e1" font-size="9" font-weight="800" text-anchor="middle">&mu;&minus;3&sigma;</text>
+        <text x="604" y="384" fill="#cbd5e1" font-size="9" font-weight="800" text-anchor="middle">&mu;&minus;2&sigma;</text>
+        <text x="668" y="384" fill="#cbd5e1" font-size="9" font-weight="800" text-anchor="middle">&mu;&minus;&sigma;</text>
+        <text x="732" y="384" fill="#fef08a" font-size="9.5" font-weight="900" text-anchor="middle">&mu;</text>
+        <text x="796" y="384" fill="#cbd5e1" font-size="9" font-weight="800" text-anchor="middle">&mu;+&sigma;</text>
+        <text x="860" y="384" fill="#cbd5e1" font-size="9" font-weight="800" text-anchor="middle">&mu;+2&sigma;</text>
+        <text x="924" y="384" fill="#cbd5e1" font-size="9" font-weight="800" text-anchor="middle">&mu;+3&sigma;</text>
+
+        <!-- Exact Slide 4 Segment Boxes (2.14% | 13.59% | 34.13% | 34.13% | 13.59% | 2.14%) -->
+        <rect x="540" y="394" width="64" height="24" fill="rgba(56,189,248,0.2)" stroke="#38bdf8" stroke-width="1"/>
+        <text x="572" y="410" fill="#e0f2fe" font-size="8.8" font-weight="800" text-anchor="middle">2,14%</text>
+        <rect x="604" y="394" width="64" height="24" fill="rgba(16,185,129,0.28)" stroke="#34d399" stroke-width="1"/>
+        <text x="636" y="410" fill="#a7f3d0" font-size="8.8" font-weight="800" text-anchor="middle">13,59%</text>
+        <rect x="668" y="394" width="64" height="24" fill="rgba(56,189,248,0.42)" stroke="#fef08a" stroke-width="1.2"/>
+        <text x="700" y="410" fill="#fef08a" font-size="9" font-weight="900" text-anchor="middle">34,13%</text>
+        <rect x="732" y="394" width="64" height="24" fill="rgba(56,189,248,0.42)" stroke="#fef08a" stroke-width="1.2"/>
+        <text x="764" y="410" fill="#fef08a" font-size="9" font-weight="900" text-anchor="middle">34,13%</text>
+        <rect x="796" y="394" width="64" height="24" fill="rgba(16,185,129,0.28)" stroke="#34d399" stroke-width="1"/>
+        <text x="828" y="410" fill="#a7f3d0" font-size="8.8" font-weight="800" text-anchor="middle">13,59%</text>
+        <rect x="860" y="394" width="64" height="24" fill="rgba(56,189,248,0.2)" stroke="#38bdf8" stroke-width="1"/>
+        <text x="892" y="410" fill="#e0f2fe" font-size="8.8" font-weight="800" text-anchor="middle">2,14%</text>
+
+        <text x="732" y="440" fill="#ecfdf5" font-size="8.6" font-weight="700" text-anchor="middle">Hai đầu đuôi ngoài &plusmn;3&sigma; cộng lại chỉ còn 0,27% (2.700 PPM ngắn hạn)</text>
+        <text x="732" y="458" fill="#6ee7b7" font-size="8.6" font-weight="800" text-anchor="middle">Chú ý chuẩn tròn: Slide 4 ghi 68,26% / 95,44% / 99,72% (chuẩn chính xác: 68,27% / 95,45% / 99,73%)</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng Đối Chiếu Quy Tắc Thực Nghiệm &amp; Trạng Thái Trước/Sau Cải Tiến Slide 4</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Khoảng Sigma Quanh Tâm<span class="th-vi">Interval Around Mean (&mu;)</span></th>
+            <th>Diện Tích Trong Khoảng<span class="th-vi">Area Inside (Slide 4 / Exact)</span></th>
+            <th>Diện Tích Ngoài Hai Đuôi<span class="th-vi">Total Outside Tail Area</span></th>
+            <th>Ứng Dụng Chẩn Đoán Thực Chiến<span class="th-vi">MBB Gemba Application</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>&mu; &plusmn; 1&sigma;</strong> (2 quả bóng)</td>
+            <td><strong>68,26%</strong> (Chính xác 68,27%)</td>
+            <td>31,73% (317.311 PPM)</td>
+            <td>Khoảng tập trung 2/3 dữ liệu cốt lõi; ranh giới chính xác tại hai Điểm uốn.</td>
+          </tr>
+          <tr>
+            <td><strong>&mu; &plusmn; 1,8&sigma;</strong> (Before Slide 4)</td>
+            <td><strong>92,81%</strong></td>
+            <td><strong>7,19%</strong> (71.860 PPM)</td>
+            <td>Trạng thái Trước DMAIC (<code>&sigma; &approx; 16,7</code>): vùng đỏ tràn mạnh ngoài 40&ndash;100!</td>
+          </tr>
+          <tr>
+            <td><strong>&mu; &plusmn; 2&sigma;</strong> (4 quả bóng)</td>
+            <td><strong>95,44%</strong> (Chính xác 95,45%)</td>
+            <td>4,55% (45.500 PPM)</td>
+            <td>Ngưỡng cảnh báo sớm (Warning Limits) trong biểu đồ kiểm soát SPC.</td>
+          </tr>
+          <tr>
+            <td><strong>&mu; &plusmn; 3&sigma;</strong> (After Slide 4 &mdash; Unity)</td>
+            <td><strong>99,72%</strong> (Chính xác 99,73%)</td>
+            <td><strong>0,27%</strong> (2.700 PPM ngắn hạn)</td>
+            <td>Phạm vi Đơn vị (Unity) &amp; giới hạn kiểm soát SPC (UCL/LCL); Sau DMAIC (<code>&sigma; = 10</code>).</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Black Belt Tool Recipe: Tính Độ Lệch Chuẩn &amp; Kiểm Định Quy Tắc Thực Nghiệm Trên Excel / Minitab</div>
+      <p><strong>1. Phân biệt <code>STDEV.S</code> vs. <code>STDEV.P</code> trên Excel:</strong> Với dữ liệu mẫu thu thập từ dây chuyền (<code>$B$2:$B$101</code>), <strong>luôn dùng</strong> <code>=STDEV.S($B$2:$B$101)</code> (chia cho <code>n &minus; 1</code>). Chỉ dùng <code>=STDEV.P(...)</code> khi dữ liệu chứa 100% toàn bộ tổng thể hữu hạn.</p>
+      <p><strong>2. Kiểm chứng diện tích vùng trong khoảng <code>&plusmn;k&sigma;</code>:</strong> Dùng hàm <code>=NORM.S.DIST(k,TRUE)-NORM.S.DIST(-k,TRUE)</code>: thử <code>k = 1</code> &rarr; <code>68,27%</code>; <code>k = 1,8</code> (Before Slide 4) &rarr; <code>92,81%</code> (tức 7,19% lỗi!); <code>k = 2</code> &rarr; <code>95,45%</code>; <code>k = 3</code> (After Slide 4) &rarr; <code>99,73%</code>!</p>
+      <p><strong>3. Kiểm định trực quan Before vs. After trên Minitab:</strong> Vào <code>Stat &gt; Basic Statistics &gt; Graphical Summary</code> cho từng tập Before và After, hoặc vẽ <code>Graph &gt; Histogram &gt; With Fit &gt; Multiple Graphs &gt; Same X</code> để khóa cứng cùng một trục thang đo (như <code>0&ndash;140</code> trên Slide 4)!</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY GEMBA &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Thu Nhỏ Quả Bóng &sigma; Trong Quy Trình Xử Lý Đơn Hàng E-Commerce (Từ 1,8&sigma; Lên 3,4&sigma;)</h2>
+    <div class="section-subheading">Áp dụng Y = f(X) kiểm soát biến đầu vào để nén độ lệch chuẩn thời gian đóng gói từ 16,5 phút xuống 8,8 phút &mdash; Tiết kiệm 240.000 USD/năm</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Trung tâm Logistics &mdash; &ldquo;Tốc độ trung bình đạt chuẩn nhưng 7,2% đơn vẫn bị phạt trễ giờ cắt chuyến!&rdquo;</h4>
+      <p><strong>Hiện trạng tương đồng Slide 4 (Before Improvement):</strong> Một trung tâm hoàn tất đơn hàng (Fulfillment Center) có thời gian mục tiêu xử lý mỗi kiện hàng là <code>Target = 70 phút</code>, giới hạn trên giao xe tải <code>USL = 100 phút</code> và giới hạn nhịp đồng bộ băng tải dưới <code>LSL = 40 phút</code>. Trước dự án DMAIC, dù trung bình đạt đúng <code>70 phút</code>, độ lệch chuẩn quá lớn (<strong><code>s<sub>Before</sub> = 16,7 phút</code></strong>) khiến mỗi bên chỉ nhét vừa <code>1,8&sigma;</code> &mdash; làm <strong>3,6% đơn hàng quá 100 phút</strong> (bị sàn TMĐT phạt trễ SLA) và <strong>3,6% đơn chạy quá sớm dưới 40 phút</strong> (gây nghẽn băng chuyền xuất hàng), tổng cộng <strong>7,2% đơn lỗi</strong> đốt cháy <strong>295.000 USD/năm</strong> tiền phạt và tăng ca!</p>
+      <p><strong>Đột phá nén quả bóng 1&sigma; qua DMAIC:</strong> Thay vì ép công nhân chạy nhanh hơn (chỉ làm tụt trung bình và tăng lỗi nhầm hàng), Black Belt phân tích <code>Y = f(X)</code> phát hiện 3 biến <code>X</code> gây biến thiên lớn nhất: (1) vị trí để hàng bán chạy rải rác xa bàn đóng gói, (2) máy in mã vạch hay kẹt giấy và (3) đóng lô theo cảm tính. Sau khi quy hoạch lại kho theo ABC Slotting, bảo trì chuẩn hóa máy in và áp dòng chảy lô nhỏ, độ lệch chuẩn <code>s<sub>After</sub></code> co gọn từ <code>16,7 phút</code> xuống <strong><code>8,8 phút</code></strong> (giảm 47%!) trên cùng thang đo <code>0&ndash;140 phút</code> &rArr; nhét vừa <strong>3,4&sigma;</strong> ngắn hạn vào nửa khoảng 30 phút, tỷ lệ phạt SLA sụt giảm 98% và mang về <strong>240.000 USD/năm Hard Savings</strong>!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Đánh Giá Biến Thiên Qua Biên Độ Cực Trị (Range) &amp; Đổi Thang Trục</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Chỉ nhìn giá trị lớn nhất/nhỏ nhất (Min&ndash;Max) mà không tính độ lệch chuẩn s, dễ bị 1 điểm ngoại lai làm lệch nhận định bản chất quy trình.</li>
+          <li>Vẽ đồ thị Trước và Sau cải tiến trên hai thang trục X khác nhau, tạo ảo giác đồ thị gọn hơn dù đường kính quả bóng 1&sigma; không hề giảm.</li>
+          <li>Hiểu nhầm rằng đạt &plusmn;3&sigma; (Unity = 99,73% ngắn hạn) nghĩa là hoàn toàn 0 lỗi vĩnh viễn và dừng chương trình cải tiến quá sớm.</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Kiểm Soát Độ Lệch Chuẩn Chuẩn SSMI (Slide 4)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Định lượng bằng độ lệch chuẩn <code>s</code> (chia <code>n&minus;1</code>), hình dung trực quan bằng đường kính quả bóng <code>1&sigma;</code> và khóa cùng thang đo 0&ndash;140 khi đối chiếu.</li>
+          <li>Dùng <code>Y = f(X)</code> và DMAIC đánh thẳng vào các biến <code>X</code> không kiểm soát để thu nhỏ <code>&sigma;</code>, đẩy số quả bóng vừa khít tăng mạnh.</li>
+          <li>Vận dụng Quy tắc Thực nghiệm (68,26% &bull; 95,44% &bull; 99,72%) để dự đoán nhanh tỷ lệ lỗi và tiếp tục thu hẹp &sigma; hướng tới chuẩn Six Sigma.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định trực giác Quả bóng 1&sigma; trên Slide 4, tính toán Độ lệch chuẩn / Quy tắc Thực nghiệm và kiểm toán biểu đồ Before&ndash;After</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Quy Tắc Thực Nghiệm &amp; Khái Niệm &ldquo;Phạm Vi Đơn Vị&rdquo; (Slide 4 SSMI)</span>
+      <div class="quiz-question">Câu 1: Theo biểu đồ Quy tắc Thực nghiệm trên Slide 4 SSMI, tỷ lệ diện tích nằm trong các khoảng <strong><code>&mu; &plusmn; 1&sigma;</code>, <code>&mu; &plusmn; 2&sigma;</code> và <code>&mu; &plusmn; 3&sigma;</code></strong> của phân phối chuẩn lần lượt là bao nhiêu, và thuật ngữ <strong>&ldquo;Phạm vi Đơn vị&rdquo; (Range of Unity)</strong> chỉ khoảng nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0104-1', 'Trap: 50% / 75% / 90% are NOT Normal Empirical Rule percentages! Even Chebyshev&rsquo;s worst-case bound for any distribution is 75% at +/-2 sigma, whereas Normal curves hold 68.26% / 95.44% / 99.72%!', 'Bẫy nhầm con số tròn cảm tính: Phân phối chuẩn không tuân theo tỷ lệ 50% / 75% / 90%, mà có mật độ tập trung chặt hơn nhiều theo đúng quy tắc 68,26% / 95,44% / 99,72% trên Slide 4!')">A. Lần lượt là 50,0% &bull; 75,0% &bull; 90,0% diện tích dưới đường cong chuẩn, và Phạm vi Đơn vị (Unity) được quy ước cắt tại khoảng &plusmn;2&sigma;</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0104-1', 'Trap: Putting 34.13% as the TOTAL +/-1 sigma area forgets to multiply by 2 for BOTH sides of the symmetrical bell curve! 34.13% is only ONE side (mu to mu + 1 sigma); both sides total 68.26%!', 'Bẫy quên nhân đôi hai phía đối xứng cho +/-1 sigma: 34,13% chỉ là diện tích MỘT bên từ tâm đến +1 sigma; cộng cả hai bên trái và phải của đường cong chuẩn sẽ ra đúng 68,26%!')">B. Lần lượt là 34,13% &bull; 68,26% &bull; 95,44% diện tích dưới đường cong chuẩn, và Phạm vi Đơn vị (Unity) được quy ước cắt tại khoảng &plusmn;2&sigma;</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0104-1', 'Trap: Confusing Unity (+/-3 sigma = 99.72% ~ 100%) with +/-6 sigma! Dr. Harry explicitly defines Unity in traditional quality capability work as cutting off the tails at +/-3 sigma (6 balls wide).', 'Bẫy nhầm Phạm vi Đơn vị (Unity) với +/-6 sigma: Dr. Harry giải thích rõ trong bài giảng rằng công việc chất lượng thường cắt đuôi ở +/-3 sigma (6 quả bóng) và gọi đó là Phạm vi Đơn vị (~100%)!')">C. Lần lượt là 68,26% &bull; 95,44% &bull; 99,72% diện tích dưới đường cong chuẩn, và Phạm vi Đơn vị (Unity) được quy ước cắt tại khoảng &plusmn;6&sigma;</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0104-1', 'Correct! Slide 4 Empirical Rule gives 68.26% (+/-1 sigma = 2x34.13%), 95.44% (+/-2 sigma), and 99.72% (+/-3 sigma, exact 99.73%). Traditional quality work truncates tails at +/-3 sigma and declares it Unity (~100%)!', 'Chính xác! Slide 4 ghi chuẩn 68,26% (+/-1 sigma), 95,44% (+/-2 sigma) và 99,72% (+/-3 sigma, chính xác 99,73%); công việc chất lượng truyền thống cắt đuôi tại +/-3 sigma và gọi là Phạm vi Đơn vị (Unity)!')">D. Lần lượt là 68,26% &bull; 95,44% &bull; 99,72% diện tích dưới đường cong chuẩn, và Phạm vi Đơn vị (Unity) được quy ước cắt tại khoảng &plusmn;3&sigma;</button>
+      </div>
+      <div id="fb-ap0104-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Cơ Chế Thu Nhỏ &ldquo;Quả Bóng 1&sigma;&rdquo; Từ Trước Sang Sau Cải Tiến (Slide 4)</span>
+      <div class="quiz-question">Câu 2: Trên Slide 4 (<code>LSL = 40</code>, <code>T = 70</code>, <code>USL = 100</code>), nguyên nhân gốc rễ nào giúp đường kính quả bóng <code>1&sigma;</code> co nhỏ từ trạng thái <em>Before (~1,8&sigma;)</em> sang <em>After (3&sigma;)</em> và vì sao Dr. Harry nhấn mạnh việc dùng chung thang đo <code>0&ndash;140</code>?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0104-2', 'Trap: Widening LSL/USL does NOT shrink the physical diameter of the 1-sigma ball! On Slide 4, LSL=40 and USL=100 stay completely fixed; DMAIC shrinks sigma by controlling critical X&rsquo;s in Y=f(X)!', 'Bẫy nhầm nới rộng đặc tả với thu nhỏ sigma: Trên Slide 4, LSL = 40 và USL = 100 giữ nguyên hoàn toàn; quả bóng 1 sigma chỉ nhỏ lại nhờ áp dụng DMAIC kiểm soát các biến đầu vào X trọng yếu!')">A. Do nới rộng giới hạn LSL và USL ra ngoài mốc 40&ndash;100, còn thang đo 0&ndash;140 chỉ mang tính minh họa trang trí không ảnh hưởng so sánh</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0104-2', 'Correct! Applying DMAIC controls the critical X&rsquo;s in Y = f(X), physically shrinking sigma so 3 spheres fit instead of 1.8 spheres; locking the same 0-140 scale proves objectively that the operating range shrank!', 'Chính xác! Áp dụng DMAIC kiểm soát các biến X trọng yếu trong Y = f(X) làm co nhỏ thực sự độ lệch chuẩn sigma (nhét vừa 3 bóng thay vì 1,8 bóng); khóa chung thang đo 0&ndash;140 chứng minh khách quan phạm vi hoạt động đã thu hẹp!')">B. Do áp dụng DMAIC kiểm soát các biến X trọng yếu trong Y = f(X) làm nhỏ thực sự &sigma;; giữ chung thang đo 0&ndash;140 chứng minh phạm vi hoạt động đã co gọn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0104-2', 'Trap: Trimming out-of-spec red tail units after production (100% inspection) does NOT change process X&rsquo;s or shrink the inherent process standard deviation!', 'Bẫy nhầm sàng lọc phế phẩm với cải tiến quy trình: Loại bỏ sản phẩm vùng đỏ ở cuối chuyền chỉ cắt phần ngọn bằng chi phí kiểm tra đắt đỏ chứ không làm giảm độ lệch chuẩn sinh ra bởi các biến X!')">C. Do thiết lập trạm kiểm tra 100% cắt bỏ hai vùng đỏ phế phẩm ngoài 40&ndash;100; thang đo 0&ndash;140 nhằm che bớt các điểm ngoại lai trên đồ thị</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0104-2', 'Trap: Switching from STDEV.S to STDEV.P changes sigma only slightly for tiny n (never 40% reduction!) and is statistical manipulation, not DMAIC process improvement!', 'Bẫy thao túng công thức: Đổi từ chia (n-1) sang chia N không bao giờ tạo ra sự co nhỏ 40% của quả bóng 1 sigma mà chỉ là sai sót tính toán mẫu; muốn thu nhỏ sigma bắt buộc phải cải tiến biến X!')">D. Do chuyển công thức tính độ lệch chuẩn mẫu (chia n&minus;1) sang độ lệch chuẩn tổng thể (chia N) để tự động làm nhỏ đường kính bóng trên đồ thị</button>
+      </div>
+      <div id="fb-ap0104-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính Toán Thủ Công Độ Lệch Chuẩn Mẫu (Sample s, Chia n &minus; 1)</span>
+      <div class="quiz-question">Câu 3: Một nhóm Black Belt đo trọng lượng <strong>5 viên nén dược phẩm</strong> liên tiếp thu được tập mẫu: <code>[98, 100, 100, 100, 102 mg]</code> (trung bình mẫu <code>x&#772; = 100 mg</code>). Giá trị chính xác của <strong>Độ lệch chuẩn mẫu (<code>s</code>, <code>STDEV.S</code>)</strong> và <strong>Phạm vi Đơn vị (<code>6s</code>)</strong> là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0104-3', 'Trap: Dividing sum of squared deviations (8) by N = 5 instead of n - 1 = 4 gives sqrt(1.6) = 1.265 mg (STDEV.P), underestimating true sample standard deviation s = sqrt(8/4) = 1.414 mg!', 'Bẫy chia cho N = 5 thay vì (n - 1) = 4 (dùng STDEV.P cho dữ liệu mẫu): Tổng bình phương độ lệch = (-2)^2 + 0 + 0 + 0 + 2^2 = 8; chia cho (5 - 1) = 4 được phương sai s^2 = 2 &rArr; s = căn(2) = 1,414 mg!')">A. Độ lệch chuẩn mẫu s = 1,265 mg (căn bậc hai của 8 chia 5) và Phạm vi Đơn vị hoạt động (6s) rộng 7,59 mg quanh tâm 100 mg</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0104-3', 'Trap: Forgetting to take the square root! Variance s^2 = 8 / 4 = 2.00 mg^2, NOT standard deviation s! Taking the square root gives s = sqrt(2) = 1.414 mg.', 'Bẫy quên lấy căn bậc hai: 8 / 4 = 2,00 là Phương sai (Variance, đơn vị mg^2), chứ chưa phải Độ lệch chuẩn s! Lấy căn bậc hai của 2 mới ra đúng s = 1,414 mg!')">B. Độ lệch chuẩn mẫu s = 2,000 mg (vì tổng bình phương độ lệch bằng 8 chia cho 4 bằng 2) và Phạm vi Đơn vị hoạt động (6s) rộng 12,00 mg</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0104-3', 'Correct! Deviations = [-2, 0, 0, 0, +2] &rarr; Sum of squares = 4 + 0 + 0 + 0 + 4 = 8. Sample variance s^2 = 8 / (5 - 1) = 2.0 &rarr; s = sqrt(2) = 1.414 mg, and Unity Operating Range 6s = 8.49 mg!', 'Chính xác! Độ lệch = [-2, 0, 0, 0, +2] &rArr; Tổng bình phương = 4 + 0 + 0 + 0 + 4 = 8. Chia bậc tự do (5 - 1) = 4 được s^2 = 2 &rArr; s = căn(2) = 1,414 mg và Phạm vi Đơn vị 6s = 8,49 mg!')">C. Độ lệch chuẩn mẫu s = 1,414 mg (căn bậc hai của 8 chia cho n&minus;1 = 4) và Phạm vi Đơn vị hoạt động (6s) rộng 8,49 mg quanh tâm 100 mg</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0104-3', 'Trap: Computing Mean Absolute Deviation (|−2| + 0 + 0 + 0 + |+2|) / 5 = 0.80 mg instead of standard deviation! Standard deviation squares deviations first, divides by n-1, then takes the square root (1.414 mg).', 'Bẫy tính Độ lệch tuyệt đối trung bình MAD = (2 + 2) / 5 = 0,80 mg thay vì Độ lệch chuẩn: Công thức s phải bình phương từng độ lệch, chia (n-1) rồi khai căn để ra đúng 1,414 mg!')">D. Độ lệch chuẩn mẫu s = 0,800 mg (lấy tổng trị tuyệt đối độ lệch bằng 4 chia cho 5 mẫu) và Phạm vi Đơn vị hoạt động (6s) rộng 4,80 mg</button>
+      </div>
+      <div id="fb-ap0104-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Ứng Dụng Bảng Chia Từng Dải Của Quy Tắc Thực Nghiệm Slide 4</span>
+      <div class="quiz-question">Câu 4: Thời gian giải quyết yêu cầu bảo hành của một công ty tuân theo phân phối chuẩn với <strong><code>&mu; = 50 giờ</code></strong> và <strong><code>&sigma; = 6 giờ</code></strong>. Sử dụng chính xác các dải diện tích trên Slide 4 (<code>34,13%</code>, <code>13,59%</code>, <code>2,14%</code>), tỷ lệ hồ sơ nằm trong khoảng từ <strong><code>56 giờ</code> đến <code>68 giờ</code></strong> là bao nhiêu phần trăm?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0104-4', 'Correct! Convert to sigma units: 56 = 50 + 1(6) = mu + 1 sigma; 68 = 50 + 3(6) = mu + 3 sigma. Area between +1 sigma and +3 sigma on Slide 4 = 13.59% (+1 to +2) + 2.14% (+2 to +3) = 15.73%!', 'Chính xác! Quy đổi sang bậc sigma: 56 giờ = mu + 1 sigma và 68 giờ = mu + 3 sigma. Diện tích từ +1 sigma đến +3 sigma trên Slide 4 = 13,59% (dải +1..+2) + 2,14% (dải +2..+3) = 15,73%!')">A. Bằng đúng 15,73%, tương ứng tổng hai dải liền kề từ &mu;+1&sigma; đến &mu;+2&sigma; (13,59%) cộng dải từ &mu;+2&sigma; đến &mu;+3&sigma; (2,14%) trên Slide 4</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0104-4', 'Trap: Computing 99.72% - 68.26% = 31.46% WITHOUT dividing by 2! That 31.46% includes BOTH sides (-3 to -1 AND +1 to +3); the interval [56, 68] is ONLY the right side (+1 to +3) = 15.73%!', 'Bẫy trừ hai khoảng đối xứng (99,72% - 68,26% = 31,46%) mà quên chia đôi cho 1 phía: 31,46% là tổng CẢ HAI bên (-3..-1 và +1..+3), còn khoảng [56 ; 68] chỉ nằm bên phải nên phải chia 2 còn 15,73%!')">B. Bằng đúng 31,46%, tính bằng cách lấy diện tích 99,72% (của &plusmn;3&sigma;) trừ trực tiếp 68,26% (của &plusmn;1&sigma;) cho khoảng từ 56 đến 68 giờ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0104-4', 'Trap: Summing 34.13% + 13.59% = 47.72% calculates the area from mu (50 hours) to mu + 2 sigma (62 hours), NOT from 56 hours (+1 sigma) to 68 hours (+3 sigma)!', 'Bẫy cộng nhầm dải từ tâm mu (50 giờ) tới +2 sigma (62 giờ) để ra 47,72%: Đề bài hỏi từ 56 giờ (+1 sigma) đến 68 giờ (+3 sigma), nên không chứa dải 34,13% mà là 13,59% + 2,14% = 15,73%!')">C. Bằng đúng 47,72%, tương ứng tổng hai dải liền kề 34,13% cộng 13,59% nằm về phía bên phải của giá trị trung bình 50 giờ trên đồ thị</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0104-4', 'Trap: Counting only 13.59% covers just [56, 62] (+1 to +2 sigma) and leaves out the [62, 68] (+2 to +3 sigma = 2.14%) segment! Add both segments: 13.59% + 2.14% = 15.73%.', 'Bẫy bỏ sót dải từ 62 đến 68 giờ (+2 sigma đến +3 sigma = 2,14%): Khoảng [56 ; 68] rộng đúng 2 bậc sigma (từ +1 sigma đến +3 sigma), nên phải cộng cả 13,59% + 2,14% = 15,73%!')">D. Bằng đúng 13,59%, vì khoảng từ 56 giờ đến 68 giờ chỉ tương ứng một dải đơn lẻ nằm ngay sát ngoài ranh giới một độ lệch chuẩn</button>
+      </div>
+      <div id="fb-ap0104-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; So Sánh Số Lượng Quả Bóng &sigma; &amp; Cắt Giảm Phế Phẩm Theo Mô Hình Slide 4</span>
+      <div class="quiz-question">Câu 5: Một quy trình sản xuất <strong>100.000 sản phẩm/tháng</strong> có đặc tả giống hệt Slide 4 (<code>LSL = 40</code>, <code>T = 70</code>, <code>USL = 100</code>, định tâm chuẩn tại 70). Ban đầu <code>&sigma; = 15,0</code> (nhét vừa <code>2,0&sigma;</code> mỗi bên &rarr; <code>4,55%</code> lỗi hai đuôi). Sau DMAIC, <code>&sigma;</code> co nhỏ còn <code>10,0</code> (nhét vừa <code>3,0&sigma;</code> mỗi bên &rarr; <code>0,27%</code> lỗi hai đuôi). Với chi phí phế phẩm <code>8 USD/sp</code>, dự án thu hồi bao nhiêu <strong>Hard Savings/tháng</strong>?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0104-5', 'Trap: Forgetting to subtract residual 3-sigma defects (0.27% = 270 units * 8 = 2,160 USD)! Total baseline COPQ was 4,550 * 8 = 36,400 USD, so NET savings = 36,400 - 2,160 = 34,240 USD/month!', 'Bẫy quên trừ phần lỗi tồn dư 0,27% (270 sp x 8 = 2.160 USD) ở mức 3 sigma sau cải tiến: 36.400 USD là tổng chi phí lỗi ban đầu chứ chưa trừ 2.160 USD lỗi còn lại &rArr; tiết kiệm ròng là 34.240 USD/tháng!')">A. Cắt giảm toàn bộ 4.550 sản phẩm lỗi về mức 0% lỗi tuyệt đối, mang lại đúng 36.400 USD Hard Savings kiểm toán được mỗi tháng cho nhà máy</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0104-5', 'Correct! Before: 4.55% * 100,000 = 4,550 defects. After: 0.27% * 100,000 = 270 defects. Net defects eliminated = 4,280 units/month * 8 USD = 34,240 USD/month (>410,000 USD annualized Hard Savings)!', 'Chính xác! Trước: 4,55% x 100.000 = 4.550 lỗi. Sau: 0,27% x 100.000 = 270 lỗi. Số lỗi cắt giảm ròng = 4.280 sp/tháng x 8 USD = 34.240 USD/tháng (>410.000 USD/năm Hard Savings)!')">B. Cắt giảm ròng 4.280 sản phẩm lỗi mỗi tháng (từ 4.550 xuống còn 270 lỗi), mang lại đúng 34.240 USD Hard Savings mỗi tháng cho báo cáo P&amp;L</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0104-5', 'Trap: Computing ONLY one tail (2.275% - 0.135% = 2.14% = 2,140 units * 8 = 17,120 USD)! The bilateral specification [40, 100] produces defects in BOTH tails, so you cut 4,280 units (34,240 USD/month)!', 'Bẫy chỉ tính lỗi ở MỘT đuôi (2,14% = 2.140 sp x 8 = 17.120 USD): Đặc tả song phương [40 ; 100] có phế phẩm tràn ở CẢ HAI đuôi trên và dưới, nên phải tính đủ 4,28% = 4.280 sp = 34.240 USD/tháng!')">C. Cắt giảm ròng 2.140 sản phẩm lỗi mỗi tháng (chỉ tính phần đuôi vượt trên USL = 100), mang lại đúng 17.120 USD Hard Savings mỗi tháng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0104-5', 'Trap: Assuming a 33.3% reduction in sigma (15 &rarr; 10) reduces defects linearly by only 33.3% (1,517 units = 12,136 USD)! Because of the bell curve&rsquo;s steep exponential tail, a 33% sigma drop cuts 94% of defects!', 'Bẫy suy luận tuyến tính cho rằng giảm 33,3% độ lệch chuẩn thì chỉ giảm 33,3% phế phẩm (12.136 USD): Nhờ tính phi tuyến của đuôi đường cong chuẩn, nén 33% sigma đã xóa sạch tới 94% số lượng phế phẩm!')">D. Giảm 33,3% độ lệch chuẩn nên chỉ giảm tương ứng 33,3% phế phẩm (1.517 sp/tháng), mang lại khoảng 12.136 USD Hard Savings mỗi tháng</button>
+      </div>
+      <div id="fb-ap0104-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Bóc Trần Ảo Giác Thị Giác &ldquo;Khác Thang Đo&rdquo; Tại Cổng Tollgate</span>
+      <div class="quiz-question">Câu 6: Tại buổi duyệt cổng Improve Tollgate, một đội dự án chiếu hai biểu đồ Histogram Trước và Sau cải tiến: đường cong Sau trông cao nhọn và gọn gàng hơn hẳn. Tuy nhiên Master Black Belt liếc nhanh xuống trục ngang thấy biểu đồ Trước chia trục từ <strong><code>0 đến 140</code></strong> còn biểu đồ Sau bị phần mềm tự co trục từ <strong><code>50 đến 90</code></strong> (hoặc ngược lại <code>0 đến 300</code>)! MBB xử lý chuẩn mực ra sao?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0104-6', 'Trap: Judging capability improvement by the visual steepness of auto-scaled plots commits a severe audit failure! Auto-scaling a wider X-axis (0-300) makes an UNCHANGED distribution look artificially tall and narrow!', 'Bẫy bị đánh lừa bởi chế độ tự co giãn trục của phần mềm: Kéo rộng trục hoành lên 0&ndash;300 sẽ làm một phân phối tệ y hệt cũ bỗng trông cao nhọn hẳn lên! Tuyệt đối không duyệt Tollgate bằng mắt thường trên 2 trục khác nhau!')">A. Phê duyệt ngay cổng Improve vì hình dáng đường cong chuông phía sau trông hẹp và cao hơn rõ rệt so với biểu đồ trước khi cải tiến</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0104-6', 'Trap: Rejecting the entire project permanently without checking the actual standard deviation numbers punishes potentially valid work! First re-plot on an identical X-axis scale and run a variance test (F-test/Levene).', 'Bẫy bác bỏ vội vã không kiểm chứng số liệu: Có thể dự án thực sự đã giảm được sigma nhưng đội ngũ quên khóa trục đồ thị; MBB phải yêu cầu vẽ lại trên cùng thang đo và chạy kiểm định phương sai khách quan!')">B. Lập tức hủy bỏ hoàn toàn dự án DMAIC mà không cần kiểm tra giá trị độ lệch chuẩn s hay dữ liệu gốc vì nhóm đã mắc lỗi trình bày biểu đồ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0104-6', 'Correct! Enforce Dr. Harry&rsquo;s exact &ldquo;Same scale of measure&rdquo; rule from Slide 4: require re-plotting Before &amp; After on an identical X-axis scale with LSL/USL markers, and audit raw s_Before vs. s_After with a formal variance test!', 'Chính xác! Áp dụng triệt để nguyên tắc &ldquo;Same scale of measure&rdquo; của Dr. Harry trên Slide 4: yêu cầu vẽ lại Before &amp; After trên cùng 1 thang đo trục X kèm vạch LSL/USL và kiểm định định lượng s_Before vs. s_After!')">C. Tạm dừng duyệt cổng; yêu cầu vẽ lại cả hai biểu đồ trên cùng một thang trục X kèm vạch LSL/USL và đối soát định lượng s_Before vs. s_After</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0104-6', 'Trap: Removing the X-axis scale numbers altogether so executives aren&rsquo;t confused destroys quantitative transparency and makes statistical auditing impossible!', 'Bẫy xóa luôn số đo trên trục hoành: Giấu thang đo trục X sẽ biến báo cáo Six Sigma thành hình vẽ minh họa vô giá trị, tước bỏ hoàn toàn khả năng kiểm toán sự thu hẹp của Phạm vi Hoạt động 6s!')">D. Đề nghị nhóm ẩn toàn bộ con số trên trục hoành của cả hai biểu đồ và chỉ giữ lại hai đường cong minh họa để Ban Giám đốc dễ quan sát</button>
+      </div>
+      <div id="fb-ap0104-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Sửa Sai Lầm Dùng &ldquo;Phạm Vi Đơn Vị 3&sigma; = 100%&rdquo; Để Ngừng Cải Tiến Quá Sớm</span>
+      <div class="quiz-question">Câu 7: Sau khi nhóm cải tiến đưa quy trình từ <code>1,8&sigma;</code> lên đúng <strong><code>3,0&sigma;</code></strong> như bức tranh <em>After Improvement</em> trên Slide 4 (3 quả bóng vừa khít từ 70 tới 100), Giám đốc Sản xuất tuyên bố đóng dự án: &ldquo;99,73% đã coi là Unity 100% rồi, không cần tốn công chạy lên Six Sigma nữa!&rdquo; Master Black Belt phản biện thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0104-7', 'Correct! Explain that +/-3 sigma Unity is only a short-term centered snapshot (2,700 PPM)! With zero wiggle room left between 40 and 100, any 1.5 sigma long-term shift explodes defects to 66,807 PPM (6.7%) &mdash; costing massive COPQ!', 'Chính xác! Chúc mừng bước nhảy từ 1,8 lên 3,0 sigma nhưng chỉ rõ: Unity 99,73% chỉ là lát cắt ngắn hạn (2.700 PPM) và KHÔNG còn wiggle room; khi dịch 1,5 sigma dài hạn lỗi sẽ vọt lên 66.807 PPM (6,7%), đốt cháy P&amp;L!')">A. Ghi nhận bước nhảy 1,8&sigma; &rarr; 3&sigma;, nhưng cảnh báo 3&sigma; tiêu thụ 100% đặc tả không có đệm; khi dịch 1,5&sigma; dài hạn lỗi sẽ vọt lên 66.807 PPM</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0104-7', 'Trap: Agreeing to stop at 3 sigma because 99.73% sounds like 100% leaves the company trapped at a 3-Sigma COPQ level (~20-25% of revenue) whenever long-term drift occurs!', 'Bẫy thỏa mãn với mức 3-Sigma truyền thống: Dừng lại khi Phạm vi Đơn vị 6s vừa chạm sát LSL/USL sẽ để doanh nghiệp tiếp tục mắc kẹt trong tỷ lệ lỗi dài hạn 6,7% và chi phí COPQ 20&ndash;25% doanh thu!')">B. Đồng ý đóng dự án ngay tại mức 3,0&sigma; vì khi đạt 99,73% tức là đã tiệm cận tuyệt đối 100% và mọi đầu tư thêm đều mang lại lợi nhuận âm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0104-7', 'Trap: Telling the Plant Manager that 3 sigma has 66,807 PPM even when perfectly centered short-term is mathematically wrong (centered 3 sigma is 2,700 PPM)! Accuracy builds MBB trust.', 'Bẫy phát ngôn sai toán học: 3 sigma định tâm ngắn hạn chỉ có 2.700 PPM (0,27%), chỉ khi dịch 1,5 sigma dài hạn mới thành 66.807 PPM! MBB phải chính xác tuyệt đối khi đối thoại với Ban Điều hành!')">C. Phản bác rằng ngay cả khi định tâm hoàn hảo trong ngắn hạn, mức 3,0&sigma; vẫn luôn tạo ra 66.807 lỗi trên một triệu sản phẩm ở hai đuôi</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0104-7', 'Trap: Proposing to widen specs from [40, 100] to [10, 130] unilaterally just to claim 6 sigma without customer approval risks catastrophic functional failure in customer assemblies!', 'Bẫy nới rộng đặc tả để chạy thành tích 6 sigma: Tự ý mở biên từ [40; 100] thành [10; 130] khi chưa được khách hàng thẩm định chức năng sẽ đẩy thẳng rủi ro hỏng hóc sang phía khách hàng!')">D. Đề nghị giữ nguyên quy trình 3,0&sigma; nhưng tự ý nới rộng bản vẽ thiết kế từ [40 ; 100] ra thành [10 ; 130] để báo cáo đạt chuẩn Six Sigma</button>
+      </div>
+      <div id="fb-ap0104-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Sai Lầm Dùng Quy Tắc 68&ndash;95&ndash;99,7 Cho Dữ Liệu Lệch Nặng (Non-Normal Trap)</span>
+      <div class="quiz-question">Câu 8: Phòng Chăm sóc Khách hàng tính trung bình thời gian chờ tổng đài là <code>&mu; = 45 giây</code> và độ lệch chuẩn <code>s = 40 giây</code>, rồi tự tin áp Quy tắc Thực nghiệm: &ldquo;95,44% khách hàng chờ trong khoảng <code>&mu; &plusmn; 2s = [&minus;35 giây ; +125 giây]</code>!&rdquo; Master Black Belt phát hiện ngay lỗ hổng thống kê nghiêm trọng nào và hướng dẫn sửa ra sao?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0104-8', 'Trap: Simply replacing -35 seconds with 0 seconds while keeping +125 seconds as the 95.44% upper bound is STILL completely wrong for right-skewed wait times (whose 95th percentile is often much higher than mu + 2s)!', 'Bẫy cắt gọn số âm thành 0 nhưng vẫn giữ nguyên mốc +125 giây làm biên 95,44%: Với phân phối lệch phải nặng (như thời gian chờ), quy tắc 68&ndash;95&ndash;99,7 bị phá vỡ hoàn toàn và đuôi phải thực tế dài hơn +125 giây rất nhiều!')">A. Chỉ cần sửa cận dưới &minus;35 giây thành 0 giây nhưng vẫn giữ nguyên cận trên 125 giây làm mốc 95,44% để báo cáo lên Ban Điều hành</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0104-8', 'Trap: Increasing sample size from 100 to 10,000 raw wait times does NOT make an inherently right-skewed exponential/Weibull distribution become Normal! (CLT applies to sample MEANS, not raw individual observations!)', 'Bẫy hiểu nhầm Định lý Giới hạn Trung tâm (CLT): Tăng cỡ mẫu không biến phân phối của từng cuộc gọi riêng lẻ thành phân phối chuẩn; dữ liệu thời gian chờ bản chất bị chặn dưới tại 0 và lệch phải tự nhiên!')">B. Yêu cầu thu thập thêm 10.000 cuộc gọi nữa vì khi cỡ mẫu đủ lớn thì thời gian chờ của từng khách hàng riêng lẻ chắc chắn trở thành chuẩn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0104-8', 'Trap: Deleting every call waiting longer than 90 seconds to force a symmetric bell curve censors the very customer pain points Six Sigma exists to eliminate!', 'Bẫy cắt xén dữ liệu thực tế: Xóa bỏ các cuộc gọi chờ quá 90 giây để ép ra hình chuông đối xứng chính là tự che mắt khỏi nỗi đau lớn nhất của khách hàng, làm sai lệch hoàn toàn năng lực tổng đài!')">C. Xóa bỏ toàn bộ các cuộc gọi có thời gian chờ trên 90 giây khỏi bảng dữ liệu để đường cong đối xứng lại rồi áp dụng Quy tắc Thực nghiệm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0104-8', 'Correct! A negative lower bound (&minus;35 s) immediately exposes severe right-skewness (non-normal data bounded at 0)! Never apply the 68-95-99.7 Normal Empirical Rule to skewed data; plot the Histogram, use empirical percentiles (or Weibull/Lognormal fit), and eliminate the root causes of long waits!', 'Chính xác! Cận dưới âm (&minus;35 giây) tố cáo ngay dữ liệu bị lệch phải nặng (phi chuẩn, chặn tại 0)! Tuyệt đối không áp quy tắc 68&ndash;95&ndash;99,7; phải vẽ Histogram, dùng phân vị thực nghiệm (hoặc Weibull/Lognormal) và xử lý gốc rễ đuôi chờ dài!')">D. Cận dưới âm (&minus;35 giây) tố cáo dữ liệu lệch phải phi chuẩn; cấm áp 68&ndash;95&ndash;99,7 mà phải vẽ Histogram và dùng phân vị thực nghiệm</button>
+      </div>
+      <div id="fb-ap0104-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Chân Lý Cốt Lõi Về Bản Chất Độ Lệch Chuẩn</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem chuẩn định nghĩa Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Phép ẩn dụ &ldquo;Quả bóng 1&sigma;&rdquo; trên Slide 4 minh họa điều gì về Độ lệch chuẩn?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>Đường kính của quả bóng = độ lớn của 1 độ lệch chuẩn (1&sigma;)</strong>. Khi kiểm soát tốt các biến <code>X</code> qua DMAIC, đường kính bóng nhỏ lại &rarr; nhét vừa nhiều bóng hơn giữa tâm và LSL/USL!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Con số chính xác của ví dụ Before vs. After trên Slide 4 (LSL=40, T=70, USL=100)?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>Before:</strong> <code>1&sigma; &approx; 16,7</code> (chỉ vừa <strong>~1,8 bóng</strong> mỗi bên, vùng đỏ lỗi tràn mạnh 7,19%). <strong>After DMAIC:</strong> <code>1&sigma; = 10</code> (vừa khít <strong>3 bóng = 3&sigma;</strong> mỗi bên) trên cùng thang đo <code>0&ndash;140</code>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Thuộc lòng 6 dải diện tích &amp; 3 mốc tổng của Quy tắc Thực nghiệm trên Slide 4?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Dải từng phần: <strong>2,14% | 13,59% | 34,13% | 34,13% | 13,59% | 2,14%</strong>. Tổng tích lũy: <strong>&plusmn;1&sigma; = 68,26%</strong>, <strong>&plusmn;2&sigma; = 95,44%</strong>, <strong>&plusmn;3&sigma; = 99,72%</strong> (chuẩn chính xác: 68,27% / 95,45% / 99,73%)!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">&ldquo;Range of Unity&rdquo; (Phạm vi Đơn vị) trong kỹ thuật chất lượng là khoảng nào?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Là khoảng <strong><code>&mu; &plusmn; 3&sigma;</code> (tổng bề rộng 6&sigma; = 6 quả bóng)</strong>, nơi công việc chất lượng truyền thống cắt bỏ hai đuôi cực nhỏ (0,27%) và xem như chứa xấp xỉ <strong>100%</strong> phạm vi hoạt động của quy trình!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Tại sao tính Độ lệch chuẩn mẫu (s) phải chia cho (n &minus; 1) thay vì N?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Hiệu chỉnh Bessel (<code>n &minus; 1</code> bậc tự do) bù trừ việc sử dụng trung bình mẫu <code>x&#772;</code> thay vì trung bình tổng thể <code>&mu;</code> chưa biết, giúp <code>s<sup>2</sup></code> trở thành <strong>ước lượng không chệch</strong> cho phương sai thật của quy trình!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước triển khai tức thì để trực quan hóa quả bóng 1&sigma; và kiểm toán độ lệch chuẩn thực chiến tại doanh nghiệp</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1: Chuyển Đổi Báo Cáo Tuần Từ &ldquo;Chỉ Có Trung Bình&rdquo; Sang Cặp Đôi &ldquo;x&#772; &plusmn; 3s&rdquo;:</strong> Kiểm tra 3 bảng dashboard vận hành quan trọng nhất của phòng; yêu cầu bổ sung ngay cột <code>STDEV.S</code> và dải hoạt động <code>6s</code> (Phạm vi Đơn vị) bên cạnh giá trị trung bình để không bị ảo giác &ldquo;trung bình đẹp&rdquo;.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2: Áp Quy Tắc &ldquo;Same Scale of Measure&rdquo; Cho Mọi Báo Cáo Before/After:</strong> Rà soát các slide báo cáo dự án cải tiến đang chạy; bắt buộc khóa chung một thang đo trục X (tương tự <code>0&ndash;140</code> trên Slide 4) cùng hai đường biên đỏ <code>LSL/USL</code> để thấy rõ sự co nhỏ thật sự của quả bóng <code>1&sigma;</code>.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3: Kiểm Tra Tính Chuẩn Trước Khi Áp Quy Tắc 68&ndash;95&ndash;99,7:</strong> Với mọi chỉ số thời gian xử lý/chờ đợi (Lead Time, Cycle Time), luôn kiểm tra xem <code>&mu; &minus; 2s</code> có bị âm hoặc lệch nặng hay không; nếu dữ liệu lệch phải, hãy dùng Histogram + phân vị thực nghiệm thay vì áp máy móc đường cong chuẩn!</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

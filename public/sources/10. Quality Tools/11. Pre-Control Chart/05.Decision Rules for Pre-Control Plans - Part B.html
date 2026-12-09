@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 05: Quy Tắc Quyết Định Tiền Kiểm Soát (Phần B) — Hai Điểm Vàng Đối Diện (Phình Phương Sai) &amp; Quy Tắc 3 Vùng Đỏ — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 960px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .math-card {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 20px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.25);
+  }
+  .math-card .title {
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--emerald-mint);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .math-equation {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-family: 'Cambria Math', Georgia, serif;
+    font-size: 1.14rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 8px 0 14px;
+    line-height: 1.4;
+  }
+  .math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    padding: 0 8px;
+  }
+  .math-num {
+    border-bottom: 2px solid var(--emerald-mint);
+    padding-bottom: 4px;
+    color: #ffffff;
+    font-size: 1.0rem;
+  }
+  .math-den {
+    padding-top: 4px;
+    color: var(--emerald-mint);
+    font-size: 1.0rem;
+  }
+  .math-var { font-style: italic; color: #ffffff; }
+  .math-card .desc {
+    font-size: 0.92rem;
+    color: #d1fae5;
+    margin-top: 10px;
+    line-height: 1.6;
+    border-top: 1px dashed rgba(110,231,183,0.3);
+    padding-top: 10px;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+  .math-card .desc strong { color: #ffffff; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 13px 14px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.77rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 16px 18px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.04rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.91rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) { background: #f1f5f9; border-color: var(--emerald); color: var(--wood-dark); }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard { height: 225px; perspective: 1000px; cursor: pointer; }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.05rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.91rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Quality Tools &bull; Pre-Control Chart &bull; Lesson 05</div>
+    <h1 class="hero-title">BÀI 05: QUY TẮC QUYẾT ĐỊNH TIỀN KIỂM SOÁT (PHẦN B) &mdash; HAI ĐIỂM VÀNG ĐỐI DIỆN (PHÌNH PHƯƠNG SAI) &amp; QUY TẮC 3 VÙNG ĐỎ</h1>
+    <div class="hero-title-en">Decision Rules for Pre-Control Plans - Part B</div>
+    <p class="hero-desc">Hoàn thiện bộ <strong>3 Quy tắc Tiền kiểm soát toàn diện trên Slide 5 SSMI</strong>: phân tách rạch ròi giữa <strong>Hai điểm Vàng cùng phía</strong> (<em>dịch tâm &mu; &rarr; Adjust</em>) với <strong>Hai điểm Vàng ở hai phía đối diện</strong> (<em>phình độ phân tán &sigma; &rarr; STOP &amp; giảm phương sai</em>), cùng khẩu lệnh tối thượng của <strong>Quy tắc 3</strong>: <em>&ldquo;Any RED &rarr; STOP! Stop &amp; adjust a process if there is a result in the Red zone.&rdquo;</em></p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 • TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Chẩn Đoán Phình Phương Sai (Hai Vàng Đối Diện) &amp; Lệnh Dừng Đỏ (Slide 5)</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Quy Tắc 2 Nhánh Hai Vàng Đối Diện (Part 1 Vàng Trái + Part 2 Vàng Phải, hoặc ngược lại &rarr; STOP!):</strong> Xác suất để một quy trình ổn định cho ra một mẫu ở cánh Vàng trái (<code>7%</code>) ngay sát một mẫu ở cánh Vàng phải (<code>7%</code>) theo đúng thứ tự chỉ là <strong><code>0.07 &times; 0.07 = 0.0049 &approx; 0.5%</code></strong> (cộng cả hai thứ tự là <code>0.0098 &approx; 1%</code>, hay Shainin <code>2/196 &approx; 1.02%</code>). Khả năng cao hơn rất nhiều là cả hai mẫu đến từ <strong>vùng Xanh của một phân phối rộng hơn hẳn</strong> (<em>&ldquo;Samples come from a larger distribution&rdquo;</em> &mdash; Slide 5)!</li>
+        <li><strong>Phân Biệt Sống Còn Giữa Dịch Tâm (&mu;) &amp; Phình Phương Sai (&sigma;):</strong> Hai điểm Vàng <strong>cùng phía</strong> báo hiệu <strong>định tâm đã lệch</strong> (chỉ cần chỉnh tâm &mdash; <em>Adjust Centering</em>). Ngược lại, hai điểm Vàng <strong>đối diện</strong> báo hiệu <strong>độ phân tán (&sigma;) đột ngột phình to</strong> khiến năng lực quy trình (<code>C<sub>p</sub></code>) suy sụp &rarr; <strong>PHẢI DỪNG MÁY (STOP)</strong> và tìm nguyên nhân kỹ thuật làm hỏng năng lực thay vì vặn núm định tâm vô ích!</li>
+        <li><strong>Quy Tắc 3 Tối Thượng (Any Part RED &rarr; STOP Ngay Lập Tức!):</strong> Chỉ cần <strong>bất kỳ 1 sản phẩm nào</strong> rơi vào vùng Đỏ (vượt <code>&plusmn;3&sigma;</code> hoặc vượt dung sai <code>USL/LSL</code>, xác suất trên quy trình ổn định chỉ <code>0.27%</code>), <strong>không cần đo mẫu thứ hai</strong> &mdash; lập tức <strong>TẮT MÁY (Shut Down)</strong> vì quy trình đã mất kiểm soát hoàn toàn!</li>
+        <li><strong>Giao Thức Cô Lập &amp; Tái Chứng Nhận Gemba (Containment &amp; Re-Qualification):</strong> Sau mỗi lần dừng máy do Quy tắc 3 (Vùng Đỏ) hoặc Quy tắc 2 đối diện (phình phương sai), Black Belt bắt buộc: (1) <strong>cách ly và kiểm tra 100%</strong> toàn bộ lô sản phẩm tính từ lần kiểm tra Xanh gần nhất, (2) sửa triệt để nguyên nhân gốc rễ kỹ thuật, và (3) vượt lại cổng <strong>5 sản phẩm Xanh liên tiếp</strong> mới được phép tái sản xuất!</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight &mdash; Cạm Bẫy &ldquo;Chỉnh Tâm Để Chữa Phương Sai&rdquo;)</div>
+      <p class="pro-tip-desc">Sai lầm tốn kém nhất tại nhà máy khi gặp <strong>2 điểm Vàng đối diện</strong> (<code>Part 1</code> thấp, <code>Part 2</code> cao) là kỹ thuật viên thấy trung bình hai mẫu vẫn gần tâm nên tặc lưỡi <em>&ldquo;bù trừ nhau là vừa đẹp&rdquo;</em> hoặc cố vặn núm dịch tâm lên xuống! Hãy khắc cốt ghi tâm nguyên lý toán học của <strong>Slide 5</strong>: chỉ số năng lực tiềm năng <code>C<sub>p</sub> = (USL &minus; LSL) / (6&sigma;)</code> <strong>hoàn toàn không chứa biến trung bình <code>&mu;</code></strong> &mdash; bạn không bao giờ có thể vặn núm dịch tâm để thu hẹp độ phân tán đang bung rộng do rơ bạc đạn, van một chiều nứt, hay trộn lẫn hai lô nguyên liệu!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">Bốn Trụ Quy Tắc Toàn Diện Sau Khi Hoàn Tất Phần B (Slide 5 SSMI)</h3>
+    <div class="grid-4">
+      <div class="trait-card">
+        <span class="trait-badge">QUY TẮC 1 &bull; GO</span>
+        <h4 class="trait-title">Part 1 Xanh &rarr; Chạy Tiếp</h4>
+        <p class="trait-desc">Không cần đo thêm <code>Part 2</code>; tổ hợp Vàng + Xanh (<code>P = 0.0602</code>) cũng tiếp tục chạy mà không chạm núm máy.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">QUY TẮC 2 &bull; SAME SIDE</span>
+        <h4 class="trait-title">2 Vàng Cùng Phía &rarr; Adjust</h4>
+        <p class="trait-desc">Phân phối bị <strong>dịch chuyển tâm (&mu;)</strong> sang một phía; hành động chuẩn là điều chỉnh định tâm đưa về trung điểm.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">QUY TẮC 2 &bull; OPPOSITE</span>
+        <h4 class="trait-title">2 Vàng Đối Diện &rarr; STOP!</h4>
+        <p class="trait-desc"><strong>Độ phân tán (&sigma;) đột ngột phình rộng</strong> (<em>larger distribution</em>); dừng máy ngay và truy tìm nguyên nhân suy giảm năng lực!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">QUY TẮC 3 &bull; RED ZONE</span>
+        <h4 class="trait-title">Bất Kỳ Điểm Đỏ &rarr; SHUT DOWN!</h4>
+        <p class="trait-desc">Mất kiểm soát / vượt chuẩn kỹ thuật! Dừng máy tức thì, cách ly phân loại lô nghi ngờ kể từ lần Xanh gần nhất và sửa lỗi gốc!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: PURE CSS MATH CARDS, EXACT SLIDE 5 SVG, DATA TABLE & TOOL RECIPE (ARCHETYPE A) -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; TOÁN HỌC HAI VÀNG ĐỐI DIỆN, ĐỘ PHÂN TÁN &amp; VÙNG ĐỎ + TÁI HIỆN SLIDE 5</span>
+    <h2 class="section-heading">Định Lượng Xác Suất Hai Vàng Đối Diện (Cases 8 &amp; 9), Bất Biến C<sub>p</sub> Với &mu; &amp; Ngưỡng Đỏ 3&sigma; (Slide 5)</h2>
+    <div class="section-subheading">Tại Sao Hai Điểm Vàng Hai Phía Lại Vạch Trần Phương Sai Phình To &amp; Một Điểm Đỏ Phải Dừng Máy Tức Thì?</div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 1: Xác Suất Hai Mẫu Vàng Đối Diện (Cases 8 &amp; 9) &amp; Hệ Quả Phình Độ Lệch Chuẩn Lên C<sub>p</sub></div>
+      <div class="math-equation">
+        <span class="math-var">P</span>(Y<sub>L</sub>, Y<sub>R</sub>) = 0.07 &times; 0.07 = 0.0049
+        <span style="margin:0 8px; color:var(--emerald-mint);">&rArr;</span>
+        <span class="math-var">P</span>(Đối diện cả 2 thứ tự) = 2 &times; 0.0049 = <strong>0.0098 &approx; 1.0%</strong>
+        <span style="margin:0 10px; color:var(--emerald-mint);">|</span>
+        <span class="math-var">C<sub>p</sub></span> =
+        <div class="math-frac">
+          <span class="math-num">USL &minus; LSL</span>
+          <span class="math-den">6<span class="math-var">&sigma;</span></span>
+        </div>
+      </div>
+      <div class="desc">
+        <strong>Giải mã cơ sở toán học của nhánh Hai Vàng Đối Diện (VTT 05 &amp; Slide 5):</strong><br>
+        &bull; Trên một quy trình ổn định, xác suất bốc được <code>Part 1</code> ở Vàng trái và <code>Part 2</code> ở Vàng phải (<code>Case 8</code>) là <code>0.07 &times; 0.07 = 0.0049 &approx; 0.5%</code> (Shainin: <code>1/196</code>); tương tự cho thứ tự đảo ngược (<code>Case 9</code>) là <code>0.0049</code> &rarr; tổng rủi ro báo động giả hai phía đối diện là <strong><code>0.98% &approx; 1%</code></strong> (<code>2/196 &approx; 1.02%</code>).<br>
+        &bull; Nếu độ lệch chuẩn thực tế đột ngột tăng gấp đôi (<code>&sigma;<sub>mới</sub> = 2&sigma;<sub>0</sub></code>), vùng Xanh của phân phối mới trùm qua cả hai cánh Vàng cũ, đẩy xác suất rơi vào hai cánh Vàng vọt mạnh trong khi <strong>năng lực tiềm năng <code>C<sub>p</sub></code> bị cắt đôi lập tức</strong>! Vì <code>C<sub>p</sub></code> độc lập với <code>&mu;</code>, vặn núm chỉnh tâm là vô nghĩa &mdash; bắt buộc <strong>STOP</strong> để triệt nguyên nhân gây phình <code>&sigma;</code>!
+      </div>
+    </div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 2: Xác Suất Vùng Đỏ Quy Tắc 3 (|Z| &gt; 3&sigma;) &amp; Công Thức Khoảng Cách Phương Sai (Spread Ratio)</div>
+      <div class="math-equation">
+        <span class="math-var">P</span>(1 mẫu Đỏ | ổn định) = <span class="math-var">P</span>(|<span class="math-var">Z</span>| &gt; 3) = <strong>0.0027 = 0.27%</strong>
+        <span style="margin:0 8px; color:var(--emerald-mint);">(2.700 PPM &approx;</span>
+        <div class="math-frac">
+          <span class="math-num">1</span>
+          <span class="math-den">370</span>
+        </div>
+        <span style="color:var(--emerald-mint);">)</span>
+        <span style="margin:0 10px; color:var(--emerald-mint);">|</span>
+        <span>Hiệu 2 Vàng đối diện:</span> |<span class="math-var">X</span><sub>1</sub> &minus; <span class="math-var">X</span><sub>2</sub>| &gt; <strong>3.0<span class="math-var">&sigma;</span><sub>0</sub></strong>
+      </div>
+      <div class="desc">
+        <strong>Bằng chứng kép thuyết phục tuyệt đối mọi kiểm toán viên ASQ / SSMI:</strong><br>
+        &bull; <strong>(1) Đối với Quy tắc 3 (Vùng Đỏ):</strong> Một sản phẩm rơi ra ngoài <code>&plusmn;3&sigma;</code> có xác suất thuần ngẫu nhiên chỉ <code>0.27%</code> (tương đương <code>1/370</code>, tức <code>0.135%</code> mỗi đuôi) &mdash; và trong Pre-Control gắn dung sai kỹ thuật, vùng Đỏ chính là <strong>sản phẩm phế phẩm vượt <code>USL/LSL</code></strong>! Không có bất kỳ lý do nào để đo thêm <code>Part 2</code> khi máy đang đẻ ra hàng lỗi: <strong>STOP &amp; Cô lập ngay!</strong><br>
+        &bull; <strong>(2) Khoảng nhảy giữa 2 Vàng đối diện:</strong> Vì cánh Vàng trái nằm dưới <code>&minus;1.5&sigma;<sub>0</sub></code> và cánh Vàng phải nằm trên <code>+1.5&sigma;<sub>0</sub></code>, biên độ nhảy giữa hai chi tiết liên tiếp <code>|X<sub>1</sub> &minus; X<sub>2</sub>|</code> chắc chắn <strong>vượt quá <code>3.0&sigma;<sub>0</sub></code></strong> (tương đương biên độ dao động <em>Moving Range</em> vượt mốc cảnh báo trên biểu đồ <code>I-MR</code>)!
+      </div>
+    </div>
+
+    <!-- CUSTOM INLINE SVG: EXACT RECREATION OF PRE-CONTROL SLIDE 5 -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Tái Hiện Chính Xác Slide 5 SSMI: Hai Điểm Vàng Đối Diện (Phân Phối Rộng Hơn) &amp; Quy Tắc 3 Vùng Đỏ
+      </div>
+      <svg viewBox="0 0 980 515" width="100%" style="min-width:740px; display:block; margin:0 auto;" role="img" aria-label="Exact recreation of SSMI Pre-Control Slide 5 showing recap panel on top left, expanded decision rules highlighting Opposite Sides Yellow-Yellow Stop and Rule 3 Any Red Stop, plus overlaid wider flattened normal distribution showing Part 1 and Part 2 coming from a larger distribution with widened spread">
+        <!-- LEFT PANEL: SLIDE 4 RECAP MINI REFERENCE -->
+        <rect x="14" y="14" width="308" height="278" rx="10" fill="#052e23" stroke="#6ee7b7" stroke-width="1.5"/>
+        <text x="168" y="37" fill="#6ee7b7" font-size="11.2" font-weight="900" text-anchor="middle">ÔN TẬP PHẦN A (DỊCH TÂM &mu;)</text>
+        <line x1="30" y1="46" x2="306" y2="46" stroke="#34d399" stroke-width="1"/>
+
+        <!-- Mini Shifted Curves Recap -->
+        <path d="M 46 138 Q 76 134 94 114 Q 112 72 132 72 Q 152 72 170 114 Q 188 134 218 138" fill="#10b981" fill-opacity="0.35" stroke="#6ee7b7" stroke-width="1.6"/>
+        <path d="M 106 138 Q 136 134 154 114 Q 172 72 192 72 Q 212 72 230 114 Q 248 134 278 138" fill="#0ea5e9" fill-opacity="0.28" stroke="#bae6fd" stroke-width="1.6"/>
+        <line x1="36" y1="138" x2="296" y2="138" stroke="#d1fae5" stroke-width="1.3"/>
+        <circle cx="130" cy="133" r="4" fill="#fef08a" stroke="#022c22" stroke-width="1.4"/>
+        <circle cx="143" cy="133" r="4" fill="#fef08a" stroke="#022c22" stroke-width="1.4"/>
+        <text x="168" y="158" fill="#fef08a" font-size="10.2" font-weight="900" text-anchor="middle">2 Vàng CÙNG PHÍA = Dịch Tâm (&mu;)</text>
+        <text x="168" y="174" fill="#d1fae5" font-size="9.4" text-anchor="middle">Xác suất ngẫu nhiên: 0.07 &times; 0.07 = 0.0049</text>
+        <text x="168" y="190" fill="#a7f3d0" font-size="9.6" font-weight="800" text-anchor="middle">&rArr; Chỉnh định tâm (Adjust Center)</text>
+
+        <!-- Contrast Callout Box inside Left Panel -->
+        <rect x="28" y="206" width="280" height="72" rx="8" fill="#450a0a" stroke="#f87171" stroke-width="1.5"/>
+        <text x="168" y="227" fill="#fecaca" font-size="10.5" font-weight="900" text-anchor="middle">KHÁC BIỆT CỐT TỬ PHẦN B:</text>
+        <text x="168" y="246" fill="#ffffff" font-size="9.6" text-anchor="middle">2 Vàng ĐỐI DIỆN &ne; Dịch tâm!</text>
+        <text x="168" y="264" fill="#fef08a" font-size="9.8" font-weight="800" text-anchor="middle">Chỉnh tâm KHÔNG giảm được &sigma; &rarr; STOP!</text>
+
+        <!-- TOP RIGHT PANEL: COMPLETE RULE SET (SLIDE 5 EXACT) -->
+        <rect x="338" y="14" width="628" height="202" rx="10" fill="#082f49" stroke="#38bdf8" stroke-width="1.8"/>
+        <text x="652" y="37" fill="#fef08a" font-size="12.8" font-weight="900" text-anchor="middle">BỘ QUY TẮC QUYẾT ĐỊNH TIỀN KIỂM SOÁT ĐẦY ĐỦ (SLIDE 5 &mdash; PART B)</text>
+        <line x1="356" y1="46" x2="948" y2="46" stroke="#38bdf8" stroke-width="1.2"/>
+
+        <text x="580" y="65" fill="#bae6fd" font-size="11" font-weight="800" font-style="italic" text-anchor="middle">Part 1</text>
+        <text x="804" y="65" fill="#bae6fd" font-size="11" font-weight="800" font-style="italic" text-anchor="middle">Part 2 / Hành Động</text>
+
+        <!-- Rule #1 & #2a/2b faded recap rows -->
+        <text x="366" y="85" fill="#94a3b8" font-size="11" font-weight="700">Rule #1</text>
+        <text x="580" y="85" fill="#6ee7b7" font-size="11" font-weight="800" text-anchor="middle">Green &rarr; GO</text>
+        <text x="804" y="85" fill="#94a3b8" font-size="10.2" text-anchor="middle">(Tiếp tục chạy, không cần Part 2)</text>
+
+        <text x="366" y="106" fill="#94a3b8" font-size="11" font-weight="700">Rule #2 (Go / Same)</text>
+        <text x="580" y="106" fill="#fde047" font-size="11" font-weight="800" text-anchor="middle">Yellow</text>
+        <text x="804" y="106" fill="#d1fae5" font-size="10.6" font-weight="700" text-anchor="middle">Green &rarr; GO  |  Yellow Same Side &rarr; Adjust</text>
+
+        <!-- Divider: "Some Decision must be made" -->
+        <line x1="356" y1="118" x2="948" y2="118" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="4,2"/>
+        <text x="652" y="135" fill="#fef08a" font-size="11.2" font-weight="900" text-anchor="middle">&ldquo;Some Decision must be made&rdquo; &mdash; Quy Tắc Khẩn Cấp Phần B:</text>
+
+        <!-- Opposite Sides Highlighted Row -->
+        <rect x="356" y="144" width="592" height="30" rx="5" fill="#78350f" stroke="#fbbf24" stroke-width="1.6"/>
+        <text x="368" y="163" fill="#fef08a" font-size="11.2" font-weight="900">Part 1 &amp; 2 Opposite Sides</text>
+        <text x="580" y="163" fill="#fde047" font-size="11.4" font-weight="900" text-anchor="middle">Yellow (Bên này)</text>
+        <text x="804" y="163" fill="#fca5a5" font-size="11.4" font-weight="900" text-anchor="middle">Yellow (Đối diện) &rarr; STOP &amp; Fix &sigma;!</text>
+
+        <!-- Rule #3 Red Highlighted Row -->
+        <rect x="356" y="180" width="592" height="28" rx="5" fill="#7f1d1d" stroke="#ef4444" stroke-width="1.8"/>
+        <text x="368" y="199" fill="#ffffff" font-size="11.4" font-weight="900">Rule #3 &mdash; Any RED</text>
+        <text x="692" y="199" fill="#fef08a" font-size="11.6" font-weight="900" text-anchor="middle">BẤT KỲ MẪU ĐỎ NÀO &rarr; STOP NGAY (Shut Down &amp; Quarantine!)</text>
+
+        <!-- BOTTOM RIGHT MAIN DIAGRAM: WIDENED LARGER DISTRIBUTION (EXACT SLIDE 5 GRAPHIC) -->
+        <rect x="338" y="228" width="628" height="222" rx="10" fill="#052e23" stroke="#fbbf24" stroke-width="1.8"/>
+        <text x="652" y="250" fill="#fef08a" font-size="12" font-weight="900" text-anchor="middle">CHỨNG MINH HÌNH HỌC SLIDE 5: SAMPLES COME FROM A LARGER DISTRIBUTION!</text>
+
+        <!-- Center x=652, baseline y=406 -->
+        <!-- WIDER FLATTENED DISTRIBUTION (Bright Green Expanded Zone + Outer Yellow + Red Tails) -->
+        <!-- Red Left of Wider (x=378..438) -->
+        <path d="M 378 406 L 438 406 L 438 398 Q 410 403 378 406 Z" fill="#ef4444"/>
+        <!-- Yellow Left of Wider (x=438..532) -->
+        <path d="M 438 406 L 532 406 L 532 346 Q 486 386 438 398 Z" fill="#facc15" fill-opacity="0.72"/>
+        <!-- BRIGHT GREEN EXPANDED ZONE OF WIDER DISTRIBUTION (x=532..772) -->
+        <path d="M 532 406 L 772 406 L 772 346 Q 712 292 652 292 Q 592 292 532 346 Z" fill="#22c55e" fill-opacity="0.62"/>
+        <!-- Yellow Right of Wider (x=772..866) -->
+        <path d="M 772 406 L 866 406 L 866 398 Q 818 386 772 346 Z" fill="#facc15" fill-opacity="0.72"/>
+        <!-- Red Right of Wider (x=866..926) -->
+        <path d="M 866 406 L 926 406 Q 894 403 866 398 Z" fill="#ef4444"/>
+
+        <!-- ORIGINAL NARROW CAPABLE DISTRIBUTION OVERLAY (Dark Teal Green Core x=602..702 + Narrow Yellow Wings x=552..602 & 702..752) -->
+        <path d="M 552 406 L 602 406 L 602 342 Q 577 386 552 402 Z" fill="#eab308" fill-opacity="0.95"/>
+        <path d="M 602 406 L 702 406 L 702 342 Q 677 270 652 270 Q 627 270 602 342 Z" fill="#0f766e" fill-opacity="0.92"/>
+        <path d="M 702 406 L 752 406 L 752 402 Q 727 386 702 342 Z" fill="#eab308" fill-opacity="0.95"/>
+
+        <!-- Outlines & Reference Lines -->
+        <path d="M 378 406 Q 430 402 478 384 Q 520 362 552 336 Q 602 292 652 292 Q 702 292 752 336 Q 784 362 826 384 Q 874 402 926 406" fill="none" stroke="#86efac" stroke-width="2.4"/>
+        <path d="M 538 406 Q 574 396 602 342 Q 627 270 652 270 Q 677 270 702 342 Q 730 396 766 406" fill="none" stroke="#ffffff" stroke-width="2"/>
+        <line x1="366" y1="406" x2="938" y2="406" stroke="#ffffff" stroke-width="1.6"/>
+        <line x1="652" y1="262" x2="652" y2="414" stroke="#d1fae5" stroke-width="1.3" stroke-dasharray="3,2"/>
+        <line x1="602" y1="304" x2="602" y2="406" stroke="#fef08a" stroke-width="1.3"/>
+        <line x1="702" y1="304" x2="702" y2="406" stroke="#fef08a" stroke-width="1.3"/>
+
+        <!-- Part 1 (Left Yellow of Original = Inside Wider Green!) & Part 2 (Right Yellow of Original = Inside Wider Green!) -->
+        <circle cx="580" cy="400" r="6" fill="#022c22" stroke="#fef08a" stroke-width="2.2"/>
+        <circle cx="724" cy="400" r="6" fill="#022c22" stroke="#fef08a" stroke-width="2.2"/>
+
+        <!-- Arrows & Labels -->
+        <line x1="548" y1="426" x2="574" y2="406" stroke="#fef08a" stroke-width="1.8"/>
+        <text x="540" y="438" fill="#fef08a" font-size="11" font-weight="900" text-anchor="end">Part 1 (Vàng Trái)</text>
+        <line x1="756" y1="426" x2="730" y2="406" stroke="#fef08a" stroke-width="1.8"/>
+        <text x="764" y="438" fill="#fef08a" font-size="11" font-weight="900" text-anchor="start">Part 2 (Vàng Phải)</text>
+
+        <!-- Widened Spread Double Arrow -->
+        <line x1="540" y1="322" x2="764" y2="322" stroke="#86efac" stroke-width="1.6" stroke-dasharray="4,2"/>
+        <text x="454" y="294" fill="#86efac" font-size="10.2" font-weight="900" text-anchor="middle">Vùng Xanh RỘNG HƠN</text>
+        <text x="454" y="309" fill="#d1fae5" font-size="9.4" font-weight="700" text-anchor="middle">(Phương sai &sigma; đã bung lớn!)</text>
+        <text x="854" y="294" fill="#ffffff" font-size="10.2" font-weight="900" text-anchor="middle">Phân phối gốc hẹp</text>
+        <text x="854" y="309" fill="#bae6fd" font-size="9.4" font-weight="700" text-anchor="middle">(Năng lực C<sub>p</sub> chuẩn)</text>
+
+        <!-- BOTTOM LEFT QUICK PROTOCOL CARD -->
+        <rect x="14" y="304" width="308" height="146" rx="10" fill="#2a1215" stroke="#ef4444" stroke-width="1.8"/>
+        <text x="168" y="328" fill="#fca5a5" font-size="11.5" font-weight="900" text-anchor="middle">GIAO THỨC 4 BƯỚC KHI DỪNG ĐỎ</text>
+        <text x="30" y="352" fill="#ffffff" font-size="10" font-weight="700">1. STOP ngay máy (không lấy Part 2!)</text>
+        <text x="30" y="374" fill="#fef08a" font-size="10" font-weight="700">2. Cách ly &amp; lọc 100% từ lần Xanh gần nhất</text>
+        <text x="30" y="396" fill="#ffffff" font-size="10" font-weight="700">3. Chẩn đoán &amp; sửa tận gốc (&mu; và/hoặc &sigma;)</text>
+        <text x="30" y="418" fill="#6ee7b7" font-size="10" font-weight="800">4. Tái chứng nhận 5 Xanh liên tiếp &rarr; Chạy!</text>
+        <text x="168" y="440" fill="#fca5a5" font-size="9.2" font-style="italic" text-anchor="middle">P(|Z| &gt; 3) = 0.27% &rarr; Chắc chắn mất kiểm soát!</text>
+
+        <!-- BOTTOM MAXIM BAR -->
+        <rect x="14" y="464" width="952" height="40" rx="8" fill="#7f1d1d" stroke="#fef08a" stroke-width="1.6"/>
+        <text x="490" y="489" fill="#fef08a" font-size="12" font-weight="900" text-anchor="middle">Slide 5 SSMI: &ldquo;Stop &amp; adjust a process if there is a result in the Red zone.&rdquo; | Hai Vàng đối diện &rarr; DỪNG MÁY &amp; TRIỆT NGUYÊN NHÂN PHÌNH PHƯƠNG SAI!</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng Chẩn Đoán Kỹ Thuật: Dịch Tâm (&mu;) vs Phình Phương Sai (&sigma;) vs Vùng Đỏ (Slide 5)</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Tín Hiệu Pre-Control<span class="th-vi">Pre-Control Signal</span></th>
+            <th>Bản Chất Sai Hỏng<span class="th-vi">Root Mechanism</span></th>
+            <th>Nguyên Nhân Gemba Điển Hình<span class="th-vi">Typical Floor Root Causes</span></th>
+            <th>Lệnh Hành Động Chuẩn MBB<span class="th-vi">MBB Corrective Action</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Hai Vàng Cùng Phía</strong><br>(<code>Case 6</code> hoặc <code>Case 7</code>)</td>
+            <td><strong>Dịch chuyển tâm (<code>&mu;</code>)</strong>;<br>Độ phân tán <code>&sigma;</code> vẫn ổn định</td>
+            <td>Mòn dao tuyến tính, trôi nhiệt độ lò theo ca, lệch gá kẹp cố định một chiều</td>
+            <td><strong>ADJUST (Định tâm):</strong> Vặn offset bù ngược chiều dịch về tâm mục tiêu; xác nhận lại!</td>
+          </tr>
+          <tr>
+            <td><strong>Hai Vàng Đối Diện</strong><br>(<code>Case 8</code> hoặc <code>Case 9</code>)</td>
+            <td><strong>Phình phương sai (<code>&sigma;</code> tăng)</strong>;<br>Năng lực <code>C<sub>p</sub></code> suy giảm đột ngột!</td>
+            <td>Bạc đạn/gá kẹp bị rơ lỏng, van thủy lực dao động áp, trộn 2 lô vật liệu, 2 khuôn lệch nhau</td>
+            <td><strong>STOP (Tắt máy ngay!):</strong> Cấm chỉnh tâm đơn thuần; đại tu nguyên nhân gây tăng <code>&sigma;</code> &amp; chạy lại Setup 5-Xanh!</td>
+          </tr>
+          <tr>
+            <td><strong>Quy Tắc 3: Bất Kỳ Mẫu Đỏ</strong><br>(<code>Part 1</code> hoặc <code>Part 2</code> Đỏ)</td>
+            <td><strong>Mất kiểm soát nghiêm trọng</strong><br>(<code>|Z| &gt; 3&sigma;</code> hoặc vượt <code>USL/LSL</code>)</td>
+            <td>Gãy mũi dao, mất áp suất đột ngột, sai thông số cài đặt nặng, hoặc bung <code>&sigma;</code> quá mức</td>
+            <td><strong>STOP TỨC THÌ + CÁCH LY:</strong> Lọc 100% hàng từ lần Xanh trước, sửa gốc rễ &amp; vượt cổng 5-Xanh!</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Black Belt Tool Recipe: Viết Lệnh Cảnh Báo Đủ 3 Quy Tắc Trên Excel &amp; Kiểm Định Phình Phương Sai Trên Minitab</div>
+      <p><strong>1. Hàm Excel hoàn chỉnh cho Quy tắc 1, 2 (cùng phía &amp; đối diện) và 3 (Đỏ) với vùng Part A ở <code>D2</code>, Part B ở <code>E2</code> (giá trị <code>"G"</code>, <code>"YL"</code>, <code>"YR"</code>, <code>"RED"</code>):</strong> Nhập công thức tổng hợp tại <code>F2</code>: <code>=IF(OR(D2="RED",E2="RED"),"RULE 3: STOP &amp; QUARANTINE!",IF(D2="G","RULE 1: GO",IF(E2="G","RULE 2: GO",IF(D2=E2,"RULE 2 SAME SIDE: ADJUST CENTER","RULE 2 OPPOSITE SIDES: STOP &amp; REDUCE SPREAD!"))))</code>! Công thức ưu tiên bắt Vùng Đỏ trước tiên rồi tự phân nhánh chuẩn xác 100% theo Slide 5!</p>
+      <p><strong>2. Xác nhận định lượng phình phương sai trên Minitab sau khi dừng máy vì Hai Vàng Đối Diện:</strong> Lấy <code>15&ndash;20</code> mẫu trong sự cố so với dữ liệu chuẩn ban đầu qua <strong><code>Stat &gt; Basic Statistics &gt; 2 Variances...</code></strong> (hoặc <strong><code>Stat &gt; ANOVA &gt; Test for Equal Variances...</code></strong>). Nếu <code>p-value &lt; 0.05</code> (kiểm định <em>Bonett / Levene</em>), bạn có bằng chứng thống kê chắc chắn để yêu cầu bảo trì cơ khí can thiệp thay vì chỉ chỉnh offset!</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY GEMBA &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Chặn Đứng 340.000 USD/Năm Phế Phẩm Ép Nhựa Y Tế Khi Chấm Dứt Thói Quen &ldquo;Chỉnh Nhiệt Chữa Phình Phương Sai&rdquo;</h2>
+    <div class="section-subheading">Điều gì xảy ra khi công nhân thấy 1 sản phẩm thiếu nhựa (Vàng trái) và sản phẩm kế tiếp thừa ba-via (Vàng phải) nhưng vẫn cố vặn nhiệt độ để &ldquo;căn giữa&rdquo;?</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Dây chuyền ép phun đầu nối y tế (trọng lượng chuẩn 12.00 &plusmn; 0.18 g) phát sinh song song cả phế phẩm thiếu liệu lẫn thừa ba-via với COPQ 340.000 USD/năm!</h4>
+      <p><strong>Ngộ nhận chết người về trung bình hai mẫu đối diện:</strong> Trên máy ép phun 150 tấn, công nhân kiểm tra trọng lượng chi tiết và liên tục gặp cặp <code>Part 1 = 11.88 g</code> (Vàng trái &mdash; gần thiếu nhựa) ngay kế tiếp <code>Part 2 = 12.13 g</code> (Vàng phải &mdash; gần thừa ba-via). Thay vì dừng máy, tổ trưởng cộng chia đôi thấy trung bình <code>12.005 g</code> <em>&ldquo;vẫn trúng phóc tâm 12.00 g!&rdquo;</em> rồi chỉnh tăng giảm áp suất phun nhẹ nhàng qua lại và tiếp tục cho chạy cả ca đêm. Hậu quả: cứ mỗi 30 phút máy lại bắn ra một loạt sản phẩm rơi vào <strong>Vùng Đỏ</strong> ở cả hai đầu, khiến cả 48 thùng hàng ca đêm phải hủy bỏ vì không thể tách lỗi bằng mắt thường!</p>
+      <p><strong>Đột phá bằng Quy Tắc 2 Đối Diện &amp; Quy Tắc 3 (Chuẩn Slide 5 SSMI):</strong> Master Black Belt lập tức dừng chuyền khi thấy cặp Vàng đối diện và giải thích hình ảnh <em>&ldquo;phân phối rộng hơn&rdquo;</em> trên Slide 5 cho đội bảo trì. Khi tháo trục vít kiểm tra, họ phát hiện <strong>vòng van một chiều (check-ring valve) bị nứt vỡ</strong> làm lượng nhựa định lượng mỗi nhát phun nhảy loạn hai đầu (<code>&sigma;</code> tăng gấp <code>2.6</code> lần, <code>C<sub>p</sub></code> tụt từ <code>1.48</code> xuống <code>0.57</code>!). Sau khi thay van mới, siết chặt kỷ luật <strong>Hai Vàng Đối Diện = STOP</strong> và <strong>Bất Kỳ Mẫu Đỏ = STOP + Cách ly 100% từ lần Xanh trước</strong>, tỷ lệ phế phẩm giảm từ <code>9.4%</code> xuống <code>0.4%</code>, thu hồi <strong><code>340.000 USD/năm</code> Hard Savings</strong>!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Đánh Đồng Phình Phương Sai Với Dịch Tâm</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Thấy <code>Part 1</code> Vàng trái và <code>Part 2</code> Vàng phải liền tính trung bình thấy gần tâm rồi cho máy chạy tiếp hoặc vặn núm định tâm.</li>
+          <li>Gặp <strong>1 điểm Đỏ</strong> nhưng vẫn cố chạy thêm 1&ndash;2 mẫu <em>&ldquo;để xem có phải lỗi ngẫu nhiên không&rdquo;</em> mà không dừng máy ngay.</li>
+          <li>Chỉ vứt bỏ duy nhất chiếc sản phẩm Đỏ cầm trên tay, bỏ mặc hàng trăm chi tiết sản xuất kể từ lần kiểm tra Xanh gần nhất trôi thẳng tới khách hàng!</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Phân Tách &mu; vs &sigma; &amp; Giao Thức Dừng Đỏ (Slide 5)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Nhận diện ngay <strong>Hai Vàng Đối Diện = Phình Phương Sai (&sigma;)</strong> &rarr; <strong>STOP máy</strong>, gọi bảo trì xử lý gốc rễ kỹ thuật thay vì vặn núm tâm!</li>
+          <li><strong>Quy tắc 3 tuyệt đối:</strong> Bất kỳ 1 điểm Đỏ nào đều <strong>STOP tức thì</strong> (không đo mẫu thứ hai), vì <code>P(|Z| &gt; 3) = 0.27%</code> đã khẳng định mất kiểm soát!</li>
+          <li>Cô lập &amp; phân loại 100% lô nghi ngờ tính từ lần Xanh gần nhất, khắc phục triệt để và vượt lại cổng <strong>5 Xanh liên tiếp</strong> mới tái khởi động!</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định chẩn đoán Hai Vàng Đối Diện (Slide 5), Quy tắc 3 Vùng Đỏ, bất biến C<sub>p</sub> với &mu; và kỷ luật cách ly lô nghi ngờ</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Bản Chất Chẩn Đoán Khi Hai Điểm Vàng Rơi Ở Hai Phía Đối Diện (Slide 5)</span>
+      <div class="quiz-question">Câu 1: Theo <strong>Slide 5 &amp; VTT 05</strong>, khi <code>Part 1</code> rơi vào <strong>vùng Vàng bên trái</strong> và <code>Part 2</code> ngay kế tiếp rơi vào <strong>vùng Vàng bên phải</strong> (hai phía đối diện), Dr. Mikel J. Harry kết luận điều gì đã xảy ra với quy trình và hành động bắt buộc là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1105-1', 'Trap: Opposite-side Yellows NEVER cancel each other out! Even though their average may look centered, jumping across the entire Green zone proves process SPREAD has widened — requiring STOP!', 'Bẫy ảo giác trung bình bù trừ: Hai mẫu ở hai cực đối diện không hề triệt tiêu nhau để báo ổn định; ngược lại nó vạch trần độ phân tán đang bung rộng, BẮT BUỘC phải dừng máy ngay!')">A. Hai điểm lệch trái và phải tự triệt tiêu nhau chứng tỏ trung bình vẫn nằm đúng tâm nên tiếp tục cho máy chạy bình thường</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1105-1', 'Trap: A mean shift is diagnosed by TWO YELLOWS ON THE SAME SIDE (Part A), NOT opposite sides! Recentering a process whose spread has widened fails to fix capability!', 'Bẫy nhầm sang bài Phần A (dịch tâm): Hai điểm Vàng CÙNG PHÍA mới là dịch chuyển tâm để chỉnh định tâm; còn hai điểm Vàng ĐỐI DIỆN là phình phương sai, phải dừng máy để tìm lỗi kỹ thuật!')">B. Tâm quy trình đã bị dịch chuyển mạnh sang một phía cố định nên chỉ cần vặn nhẹ núm điều chỉnh định tâm về lại mức chuẩn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt1105-1', 'Correct! Exact Slide 5 & VTT 05 diagnosis: two consecutive Yellows on OPPOSITE sides indicate the samples come from a LARGER (wider) distribution — process spread widened, so STOP and find the root cause!', 'Chính xác! Đúng Slide 5 &amp; VTT 05: Hai mẫu Vàng đối diện cho thấy chúng đến từ một phân phối rộng hơn hẳn — độ phân tán (&sigma;) đột ngột phình to làm hỏng năng lực, phải DỪNG MÁY tìm nguyên nhân!')">C. Độ phân tán quy trình đột ngột phình rộng (mẫu đến từ phân phối lớn hơn) nên phải dừng máy ngay để tìm nguyên nhân kỹ thuật</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1105-1', 'Trap: Drawing Part 3 to average three measurements violates Rule 2! Opposite-side Yellow-Yellow already carries a 0.49% ordered probability and triggers an immediate STOP to investigate spread!', 'Bẫy kéo dài bằng mẫu thứ 3: Hai mẫu Vàng đối diện đã kích hoạt ngay ngưỡng báo động phình phương sai; lấy thêm mẫu thứ 3 để tính trung bình chỉ làm kéo dài thời gian tạo phế phẩm!')">D. Lấy thêm ngay sản phẩm thứ ba để tính trung bình cộng của ba mẫu, nếu trung bình nằm trong vùng Xanh thì bỏ qua cảnh báo</button>
+      </div>
+      <div id="fb-qt1105-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Khẩu Lệnh Tối Thượng Của Quy Tắc 3 (Any Part RED &rarr; Stop)</span>
+      <div class="quiz-question">Câu 2: Theo <strong>Quy tắc 3</strong> của hệ thống Tiền kiểm soát (<strong>Slide 5 &amp; VTT 05</strong>), nếu ngay ở lần đo đầu tiên (<code>Part 1</code>) sản phẩm đã rơi vào <strong>vùng Đỏ</strong>, quy trình phản ứng đúng chuẩn là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1105-2', 'Trap: Never take Part 2 to verify a Red reading! Rule 3 is absolute: ANY single part in the Red zone means the process is already out of control — STOP immediately!', 'Bẫy chờ xác nhận mẫu thứ hai: Chỉ vùng Vàng mới cần lấy Part 2; với Quy tắc 3, BẤT KỲ 1 sản phẩm nào rơi vào vùng Đỏ đều buộc phải dừng máy ngay mà không cần đo thêm Part 2!')">A. Lấy ngay sản phẩm thứ hai để đối chứng, nếu sản phẩm thứ hai rơi vào vùng Xanh thì coi mẫu Đỏ là nhiễu và cho chạy tiếp</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1105-2', 'Trap: Turning a centering knob while keeping the machine running ignores potential spread failure and fails to quarantine suspect parts already produced! Rule 3 requires an immediate STOP first!', 'Bẫy vừa chạy vừa chỉnh khi có hàng Đỏ: Vùng Đỏ có thể do vỡ cơ khí hoặc phình phương sai; giữ máy chạy tiếp sẽ tiếp tục sinh phế phẩm và bỏ sót khâu cách ly lô nghi ngờ!')">B. Giữ nguyên băng chuyền chạy liên tục đồng thời vặn bù thông số điều chỉnh tâm để kéo các sản phẩm kế tiếp quay lại vùng Xanh</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1105-2', 'Trap: Waiting for two consecutive Red parts is catastrophic — a single Red part already lies outside plus or minus 3 sigma (or spec limits) with only 0.27% random chance! Stop on the FIRST Red!', 'Bẫy chờ hai điểm Đỏ liên tiếp: Yêu cầu hai mẫu liên tiếp chỉ áp dụng cho vùng Vàng; chỉ cần MỘT mẫu Đỏ duy nhất là quy trình đã vượt giới hạn kiểm soát/dung sai, phải dừng ngay lập tức!')">C. Đánh dấu ghi chú cảnh báo vào nhật ký ca và chỉ tắt máy khi xuất hiện thêm một sản phẩm thứ hai liên tiếp cũng rơi vào Đỏ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt1105-2', 'Correct! Exact Rule 3 (Slide 5): ANY part in Red triggers an immediate STOP (do not take Part 2), quarantine suspect output since the last Green check, diagnose root cause, fix, and re-qualify!', 'Chính xác! Đúng Quy tắc 3 trên Slide 5: Bất kỳ mẫu nào rơi vào vùng Đỏ phải DỪNG MÁY TỨC THÌ (không chờ Part 2), cách ly lô nghi ngờ từ lần Xanh trước, sửa nguyên nhân gốc và tái chứng nhận!')">D. Dừng máy ngay lập tức mà không cần đo thêm Part 2, cách ly lô nghi ngờ từ lần Xanh gần nhất, tìm sửa lỗi gốc rồi tái chứng nhận</button>
+      </div>
+      <div id="fb-qt1105-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính Xác Suất Hai Vàng Đối Diện Theo Thứ Tự Riêng &amp; Tổng Hợp Hai Thứ Tự (Cases 8 &amp; 9)</span>
+      <div class="quiz-question">Câu 3: Trên một quy trình chuẩn đang ổn định (cánh Vàng trái <code>7%</code>, vùng Xanh <code>86%</code>, cánh Vàng phải <code>7%</code>), hỏi xác suất bốc đúng thứ tự <strong><code>Part A</code> Vàng trái rồi <code>Part B</code> Vàng phải (<code>Case 8</code>)</strong> và <strong>tổng xác suất rơi vào Hai Vàng Đối Diện ở bất kỳ thứ tự nào (<code>Case 8 + Case 9</code>)</strong> lần lượt là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt1105-3', 'Correct! Specific order Case 8 (A-Left, B-Right) = 0.07 x 0.07 = 0.0049 (0.49% approx 0.5%); combined across both orders (Case 8 + Case 9) = 2 x 0.0049 = 0.0098 (0.98% approx 1.0%)!', 'Chính xác! Thứ tự riêng Case 8 là 0.07 x 0.07 = 0.0049 (0.49% xấp xỉ 0.5%); cộng cả hai thứ tự ngược nhau (Case 8 + Case 9) bằng 2 x 0.0049 = 0.0098 (0.98%, xấp xỉ 1.0%)!')">A. Thứ tự riêng Case 8 là 0.0049 (khoảng 0.5%), còn tổng cả hai thứ tự đối diện (Case 8 + Case 9) là 0.0098 (khoảng 1.0%)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1105-3', 'Trap: 0.0196 (approx 2%) is the sum of ALL FOUR Yellow-Yellow cases (Cases 6, 7, 8, and 9: both same-side AND opposite-side)! Opposite sides alone are only 2 cases = 0.0098 (approx 1%)!', 'Bẫy cộng nhầm cả 4 trường hợp (6, 7, 8, 9): 0.0196 (2%) là tổng của cả hai nhánh Cùng Phía lẫn Đối Diện; riêng nhánh Hai Vàng Đối Diện chỉ gồm 2 trường hợp (8 và 9) = 0.0098 (khoảng 1.0%)!')">B. Thứ tự riêng Case 8 là 0.0049 (khoảng 0.5%), còn tổng cả hai thứ tự đối diện (Case 8 + Case 9) là 0.0196 (khoảng 2.0%)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1105-3', 'Trap: 0.07 + 0.07 = 0.14 adds probabilities instead of multiplying independent draws! Independent events multiply: 0.07 x 0.07 = 0.0049 for Case 8 and 0.0098 for Case 8 + Case 9!', 'Bẫy cộng hai cánh Vàng thay vì nhân xác suất độc lập: Hai mẫu độc lập liên tiếp phải nhân 0.07 x 0.07 = 0.0049 cho Case 8 và nhân 2 thành 0.0098 cho cả hai thứ tự đối diện!')">C. Thứ tự riêng Case 8 là 0.0700 (chính xác 7.0%), còn tổng cả hai thứ tự đối diện (Case 8 + Case 9) là 0.1400 (chính xác 14.0%)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1105-3', 'Trap: 0.0602 = 0.07 x 0.86 is the probability of ONE Yellow paired with ONE Green (Cases 2-5), NOT two Yellows on opposite sides (0.07 x 0.07 = 0.0049)!', 'Bẫy lấy nhầm xác suất cặp Vàng-Xanh (0.0602): Cả hai mẫu đều ở hai cánh Vàng nên phải nhân 0.07 x 0.07 = 0.0049 cho mỗi thứ tự và 0.0098 cho tổng hai thứ tự đối diện!')">D. Thứ tự riêng Case 8 là 0.0602 (khoảng 6.0%), còn tổng cả hai thứ tự đối diện (Case 8 + Case 9) là 0.1204 (khoảng 12.0%)</button>
+      </div>
+      <div id="fb-qt1105-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Định Lượng Sự Suy Sụp Của C<sub>p</sub> Khi Độ Lệch Chuẩn Phình Rộng Gấp Đôi</span>
+      <div class="quiz-question">Câu 4: Một quy trình gia công ban đầu đạt chuẩn năng lực <code>C<sub>p</sub> = 1.50</code> với trung bình đúng tâm (<code>&mu; = 100</code>, <code>LSL = 82</code>, <code>USL = 118</code>, độ lệch chuẩn <code>&sigma;<sub>0</sub> = 4.0</code>). Sau tín hiệu <strong>Hai Vàng Đối Diện</strong>, bạn đo kiểm tra thấy tâm vẫn là <code>100</code> nhưng độ lệch chuẩn phình gấp đôi thành <code>&sigma;<sub>mới</sub> = 8.0</code>. Hỏi <strong><code>C<sub>p</sub></code> mới bằng bao nhiêu</strong> và nếu kỹ thuật viên cố dịch tâm <code>&mu;</code> thì <code>C<sub>p</sub></code> tăng thêm được bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1105-4', 'Trap: Doubling sigma CUTS Cp IN HALF (36 / 48 = 0.75), it does NOT double Cp to 3.00! Wider spread means WORSE capability, never better!', 'Bẫy nghịch đảo chiều biến thiên: Độ lệch chuẩn &sigma; nằm ở mẫu số công thức Cp = (USL - LSL) / (6&sigma;); khi &sigma; tăng gấp đôi, Cp bị giảm một nửa xuống 0.75 chứ không tăng lên 3.00!')">A. Chỉ số C<sub>p</sub> mới tăng gấp đôi lên 3.00, và việc dịch chuyển tâm &mu; có thể kéo C<sub>p</sub> tăng thêm lên mức 3.50 rất nhanh chóng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt1105-4', 'Correct! New Cp = (118 - 82) / (6 x 8.0) = 36 / 48 = 0.75 (cut in half from 1.50)! Because Cp = (USL - LSL)/(6 sigma) contains NO mean term mu, shifting centering adds ZERO (+0.00) to Cp!', 'Chính xác! Cp mới = (118 - 82) / (6 x 8.0) = 36 / 48 = 0.75 (sụt đúng một nửa so với 1.50); vì công thức Cp không phụ thuộc trung bình &mu;, mọi thao tác vặn núm chỉnh tâm đều làm Cp tăng đúng 0.00!')">B. Chỉ số C<sub>p</sub> mới sụt một nửa xuống còn 0.75, và mọi thao tác điều chỉnh tâm &mu; đều làm C<sub>p</sub> tăng thêm chính xác bằng 0.00</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1105-4', 'Trap: Cp DOES drop to 0.75, NOT 1.125 — and shifting the mean away from center actually HURTS Cpk while leaving Cp completely unchanged at 0.75!', 'Bẫy tính sai Cp và hiểu sai tác dụng chỉnh tâm: Cp = 36 / 48 = 0.75 (không phải 1.125), và chỉnh tâm không bao giờ khôi phục được Cp vì độ rộng phân phối 6&sigma; vẫn đang là 48!')">C. Chỉ số C<sub>p</sub> mới giảm nhẹ xuống còn 1.125, và chỉ cần dịch chuyển tâm &mu; về sát biên sẽ khôi phục ngay C<sub>p</sub> lên mức 1.50</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1105-4', 'Trap: Squaring the drop (1.50 / 4 = 0.375) confuses variance (sigma^2, which quadrupled) with standard deviation (sigma, which doubled)! Cp uses 6*sigma in the denominator, so Cp halves to 0.75!', 'Bẫy chia cho 4 (nhầm giữa phương sai &sigma;&sup2; và độ lệch chuẩn &sigma;): Trong công thức Cp = (USL - LSL)/(6&sigma;), mẫu số dùng bậc nhất &sigma; nên khi &sigma; gấp đôi thì Cp chia 2 còn 0.75!')">D. Chỉ số C<sub>p</sub> mới sụt giảm bốn lần xuống còn 0.375, và phải vặn núm dịch tâm lặp lại bốn lần mới khôi phục được độ ổn định</button>
+      </div>
+      <div id="fb-qt1105-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính Ngưỡng Khoảng Nhảy Tối Thiểu Của Hai Vàng Đối Diện &amp; Tỷ Lệ Vùng Đỏ Chuẩn</span>
+      <div class="quiz-question">Câu 5: Với quy trình có tâm mục tiêu <code>&mu; = 100</code> và độ lệch chuẩn ổn định <code>&sigma;<sub>0</sub> = 10</code> (Vùng Xanh <code>85&ndash;115</code>; hai vùng Vàng <code>70&ndash;85</code> và <code>115&ndash;130</code>; vùng Đỏ <code>&lt; 70</code> hoặc <code>&gt; 130</code>), khi xảy ra tín hiệu <strong>Hai Vàng Đối Diện</strong>, khoảng cách tuyệt đối <code>|Part 1 &minus; Part 2|</code> chắc chắn vượt ngưỡng nào và xác suất 1 mẫu rơi vào Vùng Đỏ khi quy trình ổn định là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1105-5', 'Trap: 15 units (= 1.5 sigma) is only HALF the Green zone width! One part is below 85 and the opposite part is above 115, so their gap MUST exceed 115 - 85 = 30 units (3.0 sigma), and Red tail area is 0.27%!', 'Bẫy lấy nhầm một nửa vùng Xanh (15 đơn vị): Part 1 nằm dưới 85 và Part 2 nằm trên 115 nên khoảng cách giữa chúng bắt buộc lớn hơn 115 - 85 = 30 đơn vị (3.0&sigma;), còn diện tích hai đuôi Đỏ là 0.27%!')">A. Khoảng cách luôn vượt quá 15 đơn vị (1.5&sigma;<sub>0</sub>), và xác suất một mẫu bất kỳ rơi vào hai đuôi Vùng Đỏ khi ổn định là 7.00%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1105-5', 'Trap: 60 units (= 6.0 sigma) is the ENTIRE tolerance span from 70 to 130 (Red-to-Red)! For two opposite Yellows (in 70-85 and 115-130), the minimum separation is strictly greater than 115 - 85 = 30 units (3.0 sigma)!', 'Bẫy nhầm sang khoảng cách hai vùng Đỏ (130 - 70 = 60): Hai mẫu ở hai vùng Vàng (70-85 và 115-130) luôn cách nhau tối thiểu lớn hơn bề rộng vùng Xanh là 115 - 85 = 30 đơn vị (3.0&sigma;)!')">B. Khoảng cách luôn vượt quá 60 đơn vị (6.0&sigma;<sub>0</sub>), và xác suất một mẫu bất kỳ rơi vào hai đuôi Vùng Đỏ khi ổn định là 14.00%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1105-5', 'Trap: 0.135% is only ONE Red tail (either < 70 OR > 130)! Both Red tails combined equal 2 x 0.135% = 0.27% (2,700 PPM), while gap exceeds 30 units (3.0 sigma)!', 'Bẫy quên nhân đôi hai đuôi Đỏ: 0.135% mới là diện tích một phía Đỏ; cộng cả hai phía vùng Đỏ (< 70 và > 130) phải là 0.27% (2.700 PPM), với khoảng nhảy tối thiểu vượt 30 đơn vị!')">C. Khoảng cách luôn vượt quá 30 đơn vị (3.0&sigma;<sub>0</sub>), và xác suất một mẫu bất kỳ rơi vào hai đuôi Vùng Đỏ khi ổn định là 0.135%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt1105-5', 'Correct! Since one part is below 85 (-1.5 sigma) and the opposite part is above 115 (+1.5 sigma), |Part 1 - Part 2| strictly exceeds 115 - 85 = 30 units (3.0 sigma), and P(|Z| > 3) = 0.27% (2,700 PPM)!', 'Chính xác! Một mẫu nhỏ hơn 85 và mẫu đối diện lớn hơn 115 nên độ chênh |Part 1 - Part 2| luôn vượt 115 - 85 = 30 đơn vị (3.0&sigma;), còn xác suất rơi vào cả hai đuôi Đỏ ngoài &plusmn;3&sigma; là 0.27%!')">D. Khoảng cách luôn vượt quá 30 đơn vị (3.0&sigma;<sub>0</sub>), và xác suất một mẫu bất kỳ rơi vào hai đuôi Vùng Đỏ khi ổn định là 0.27%</button>
+      </div>
+      <div id="fb-qt1105-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Quản Trị Khủng Hoảng Lô Hàng Sau Tín Hiệu Vùng Đỏ (Rule 3 Containment)</span>
+      <div class="quiz-question">Câu 6: Chuyền đóng gói dược phẩm kiểm tra định kỳ mỗi <code>20</code> phút (tốc độ <code>150</code> lọ/phút). Lúc <code>10:00</code> kiểm tra đạt <strong>Xanh</strong>; đến <code>10:20</code>, <code>Part 1</code> rơi thẳng vào <strong>vùng Đỏ</strong> (vượt giới hạn trên). Trưởng chuyền đề xuất bỏ duy nhất lọ lỗi vừa đo, chỉnh máy rồi cho xuất luôn <code>3.000</code> lọ đã đóng từ <code>10:00&ndash;10:20</code> để kịp xe giao hàng. Phán quyết chuẩn Master Black Belt của bạn là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1105-6', 'Trap: Shipping 3,000 unverified suspect pharmaceutical vials after a Red-zone failure invites catastrophic recall liability and patient risk! You MUST quarantine and 100% sort back to the last Green check at 10:00!', 'Bẫy thỏa hiệp tiến độ gây thảm họa thu hồi: Không ai biết quy trình bắt đầu trượt sang Đỏ lúc 10:01 hay 10:19; cho xuất 3.000 lọ nghi ngờ có thể gây triệu hồi toàn lô và phạt nặng!')">A. Chấp thuận cho xuất ngay 3.000 lọ sản xuất từ 10:00 đến 10:20 vì lần kiểm tra lúc 10:00 đã xác nhận đạt chuẩn màu Xanh an toàn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1105-6', 'Trap: Testing only 10 random vials out of 3,000 cannot guarantee containment when a machine went Red! Under Pre-Control Rule 3, all suspect units since the last Green check must be quarantined and 100% sorted!', 'Bẫy lấy mẫu nhỏ để thả lô nghi ngờ: Khi đã phát hiện mẫu Đỏ (mất kiểm soát), kiểm tra qua loa 10 lọ không thể ngăn phế phẩm lọt ra khách hàng; bắt buộc cách ly và lọc 100% từ mốc Xanh 10:00!')">B. Giữ lại 10 lọ ngẫu nhiên trong 3.000 lọ vừa đóng để kiểm tra lại, nếu cả 10 lọ không chạm Đỏ thì cho phép xuất toàn bộ lô hàng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt1105-6', 'Correct! Strict Rule 3 Containment: STOP immediately, quarantine and 100% sort all 3,000 suspect vials made since the 10:00 Green check, fix the root cause, and pass 5 consecutive Greens before restarting!', 'Chính xác! Kỷ luật Quy tắc 3 chuẩn MBB: Dừng chuyền ngay, cách ly và phân loại 100% cả 3.000 lọ đóng từ mốc Xanh 10:00 đến 10:20, xử lý dứt điểm lỗi gốc và đạt lại 5 Xanh liên tiếp mới tái khởi động!')">C. Dừng máy tức thì, cách ly và lọc 100% toàn bộ 3.000 lọ sản xuất từ mốc Xanh 10:00, sửa tận gốc rồi đạt 5 Xanh liên tiếp mới chạy lại</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1105-6', 'Trap: Destroying the ENTIRE shift output back to 06:00 wastes 36,000 good vials already certified Green at every 20-minute interval before 10:00! Containment bounds precisely at the last Green check (10:00)!', 'Bẫy hủy oan toàn ca làm phình COPQ: Các mốc kiểm tra trước 10:00 đều đã xác nhận Xanh nên phạm vi nghi ngờ chỉ khu trú chính xác từ lần Xanh gần nhất (10:00 đến 10:20) — cách ly và lọc 100% 3.000 lọ đó!')">D. Hủy bỏ toàn bộ sản lượng cả ca từ 06:00 sáng đến 10:20 trưa mà không cần phân loại để loại trừ hoàn toàn mọi rủi ro khiếu nại</button>
+      </div>
+      <div id="fb-qt1105-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Chẩn Đoán Kỹ Thuật Phía Sau Chuỗi Cảnh Báo Hai Vàng Đối Diện Lặp Đi Lặp Lại</span>
+      <div class="quiz-question">Câu 7: Một dây chuyền dập linh kiện tự động có <code>2</code> khoang khuôn chạy song song cùng đổ vào chung một máng gom. Mỗi khi công nhân bốc 2 sản phẩm liên tiếp kiểm tra Pre-Control, liên tục xuất hiện tín hiệu <strong>Hai Vàng Đối Diện</strong> (1 mẫu Vàng trái, 1 mẫu Vàng phải) dù từng khoang khuôn riêng lẻ đều rất ổn định. Nguyên nhân gốc và giải pháp chuẩn Black Belt là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt1105-7', 'Correct! Mixing two differently centered cavities into one bin creates a bimodal wider distribution — triggering Opposite-Side Yellow alarms! Separate/stratify cavities and recenter each cavity independently!', 'Chính xác! Trộn chung 2 khoang khuôn lệch tâm ngược chiều vào 1 máng tạo thành phân phối hai đỉnh phình rộng phương sai! Phải dừng máy, tách riêng từng khoang khuôn để hiệu chỉnh định tâm độc lập!')">A. Hai khoang khuôn đang lệch tâm ngược chiều bị trộn lẫn tạo phân phối rộng; phải dừng máy, tách tầng từng khoang và định tâm riêng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1105-7', 'Trap: Widening the Green zone arbitrarily hides a real multi-cavity offset defect and exposes customers to Red scrap! Never tamper with control limits to silence an alarm — fix the root cause!', 'Bẫy nới giới hạn để tắt báo động: Tự ý nới rộng vùng Xanh chỉ che giấu lỗi lệch 2 khoang khuôn và đẩy phế phẩm về phía khách hàng; phải giữ chuẩn vạch kiểm soát và tách hiệu chỉnh từng khoang!')">B. Nới rộng biên vùng Xanh ra thành &plusmn;2.5&sigma; để bao trọn cả hai khoang khuôn nhằm chấm dứt tình trạng báo động dừng máy liên tục</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1105-7', 'Trap: Adjusting master press tonnage shifts BOTH cavities in the same direction simultaneously — so if Cavity 1 moves toward center, Cavity 2 shifts STRAIGHT into Red! Separate and align cavities individually!', 'Bẫy chỉnh thông số tổng cho 2 nguồn lệch ngược nhau: Chỉnh lực dập tổng chỉ đẩy cả hai khoang trôi cùng chiều — khoang này vào giữa thì khoang kia văng sang Đỏ; bắt buộc tách riêng để chỉnh từng khoang!')">C. Vặn chỉnh áp suất dập tổng của toàn máy lên mức cao nhất để kéo đồng thời cả hai khoang khuôn dịch chuyển về đúng tâm mục tiêu</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1105-7', 'Trap: Switching from 2 parts to 1 part disables the Opposite-Side spread detector completely! Opposite-side Yellows did their job by exposing the mixed-cavity problem — fix the cavities, not the rule!', 'Bẫy vô hiệu hóa công cụ phát hiện lỗi: Nếu chỉ kiểm 1 mẫu thì vĩnh viễn không phát hiện được phình phương sai do trộn hai khoang khuôn; Pre-Control đang cảnh báo đúng bệnh, hãy sửa khuôn!')">D. Đổi quy tắc sang chỉ đo duy nhất một sản phẩm mỗi chu kỳ nhằm tránh hiện tượng hai mẫu liên tiếp rơi ngược bên gây dừng chuyền</button>
+      </div>
+      <div id="fb-qt1105-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Giải Mã Chú Thích &ldquo;Stop - Adjust&rdquo; Trên Slide 5 Khi Huấn Luyện Đội Bảo Trì &amp; Vận Hành</span>
+      <div class="quiz-question">Câu 8: Trong buổi đào tạo nội bộ, một kỹ sư chỉ vào <strong>Slide 5</strong> thấy dòng chữ <em>&ldquo;Part 1 &amp; 2 opposite Sides: Yellow &ndash; Stop - Adjust&rdquo;</em> rồi hỏi: <em>&ldquo;Trên slide có ghi chữ Adjust nên khi gặp Hai Vàng Đối Diện, tôi chỉ cần dừng máy 5 giây vặn nút định tâm là xong đúng không?&rdquo;</em>. Câu trả lời chuẩn xác nhất khớp với lời giảng <strong>VTT 05</strong> của Dr. Harry là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1105-8', 'Trap: VTT 05 explicitly distinguishes same-side (centering adjustment) from opposite-side (STOP, shut the process down, find out what caused your capability/spread to suddenly get worse)!', 'Bẫy đọc chữ hời hợt bỏ qua lời giảng VTT 05: Dr. Harry nhấn mạnh rất rõ hai Vàng đối diện có nghĩa là ĐỘ PHÂN TÁN đã xấu đi đột ngột — phải tắt máy truy tìm lỗi kỹ thuật, không phải vặn nút tâm 5 giây!')">A. Đúng hoàn toàn vì trên Slide 5 có ghi từ Adjust nên chỉ cần dừng máy 5 giây xoay nhẹ núm định tâm rồi khởi động lại dây chuyền ngay</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt1105-8', 'Correct! In VTT 05 Dr. Harry explicitly commands: Whoa, Stop, shut the process down and find out what caused your capability/spread to suddenly get worse — Adjust here means technical spread correction, NOT a centering twist!', 'Chính xác! Trong VTT 05, Dr. Harry nhấn mạnh: phải TẮT MÁY và tìm ra nguyên nhân kỹ thuật khiến năng lực/độ phân tán đột ngột xấu đi; từ Adjust ở đây là khắc phục kỹ thuật thu hẹp &sigma;, không phải vặn núm tâm!')">B. Không đúng: VTT 05 nhấn mạnh phải tắt máy tìm nguyên nhân kỹ thuật khiến độ phân tán phình to; Adjust ở đây là sửa lỗi giảm &sigma;, không phải vặn tâm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1105-8', 'Trap: Opposite-side Yellows are NOT a typo and NEVER mean continue running! They expose sudden variance expansion (larger distribution) which can rapidly generate Red scrap at BOTH limits simultaneously!', 'Bẫy hiểu sai thành lỗi in và cho chạy tiếp: Hai Vàng đối diện là hàng rào sống còn cảnh báo bung phương sai có thể sinh lỗi Đỏ ở cả hai đầu USL và LSL — tuyệt đối không được bỏ qua!')">C. Không đúng: dòng chữ đó chỉ là ví dụ phụ, thực tế khi gặp Hai Vàng Đối Diện thì quy trình vẫn đang nằm trong dung sai nên cứ chạy tiếp</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1105-8', 'Trap: Centering knobs adjust MEAN (mu), while Opposite-Side Yellows signal SPREAD (sigma) degradation — even turning the centering knob twice cannot narrow a widened mechanical or thermal spread!', 'Bẫy vặn tâm nhiều lần để chữa phương sai: Xoay núm định tâm hai lần sang hai hướng chỉ làm tăng thêm nhiễu Tampering chứ hoàn toàn không làm hẹp lại độ phân tán đang bung rộng!')">D. Đúng một phần: bạn cần dừng máy và xoay núm định tâm hai lần liên tiếp sang cả hai hướng trái và phải để cân bằng lại độ phân tán</button>
+      </div>
+      <div id="fb-qt1105-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Chân Lý Cốt Lõi Của Quy Tắc Tiền Kiểm Soát (Phần B &mdash; Slide 5)</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem chuẩn định nghĩa Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Khi <code>Part 1</code> và <code>Part 2</code> rơi vào <strong>vùng Vàng ở hai phía đối diện</strong>, ta chẩn đoán bệnh gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>Độ phân tán (<code>&sigma;</code>) đã đột ngột phình rộng</strong> (<em>&ldquo;Samples come from a larger distribution&rdquo;</em> &mdash; Slide 5), khiến năng lực <code>C<sub>p</sub></code> suy sụp &rarr; <strong>STOP máy &amp; tìm lỗi kỹ thuật!</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Tại sao <strong>không thể vặn núm định tâm</strong> để xử lý cảnh báo <strong>Hai Vàng Đối Diện</strong>?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Vì <code>C<sub>p</sub> = (USL &minus; LSL) / (6&sigma;)</code> hoàn toàn <strong>không phụ thuộc vào trung bình <code>&mu;</code></strong>! Chỉnh tâm chỉ kéo cả phân phối phình rộng sang trái hoặc phải chứ không thu hẹp được <code>&sigma;</code>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Nội dung tuyệt đối của <strong>Quy tắc 3 Pre-Control</strong> (Slide 5 &amp; VTT 05) là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>Any part RED &rarr; STOP ngay lập tức!</strong> (Không cần đo <code>Part 2</code>). Xác suất mẫu Đỏ khi ổn định chỉ <code>0.27%</code> (<code>|Z| &gt; 3</code>) &mdash; quy trình đã mất kiểm soát / sinh phế phẩm!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Xác suất ngẫu nhiên của nhánh <strong>Hai Vàng Đối Diện</strong> cho 1 thứ tự và cả 2 thứ tự là bao nhiêu?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Mỗi thứ tự riêng (<code>Case 8</code> hoặc <code>Case 9</code>): <code>0.07 &times; 0.07 = 0.0049 &approx; 0.5%</code> (<code>1/196</code>). Tổng cả hai thứ tự đối diện: <code>2 &times; 0.0049 = 0.0098 &approx; 1.0%</code> (<code>2/196</code>)!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">4 bước giao thức bắt buộc tại hiện trường sau mỗi lần dừng máy theo <strong>Quy tắc 3 (Vùng Đỏ)</strong>?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>(1) STOP ngay</strong> &rarr; <strong>(2) Cách ly &amp; lọc 100%</strong> sản phẩm kể từ lần kiểm tra Xanh gần nhất &rarr; <strong>(3) Sửa nguyên nhân gốc</strong> &rarr; <strong>(4) Tái chứng nhận 5 Xanh liên tiếp</strong> trước khi chạy lại!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước thiết lập hàng rào ngăn phình phương sai và giao thức dừng khẩn cấp Vùng Đỏ ngay tại xưởng</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1: Niêm Yết Sơ Đồ Phân Nhánh &ldquo;Cùng Phía = Chỉnh Tâm | Đối Diện = Dừng Sửa Phương Sai | Đỏ = Dừng &amp; Cách Ly&rdquo;:</strong> Treo bảng trực quan màu ngay tại trạm đo để chấm dứt vĩnh viễn lỗi công nhân vặn núm chỉnh tâm khi gặp Hai Vàng Đối Diện!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2: Chuẩn Hóa Khay Cô Lập &ldquo;Suspect Lot&rdquo; Gắn Với Mốc Xanh Gần Nhất:</strong> Trang bị thùng cách ly màu đỏ cạnh mỗi máy để khi <strong>Quy tắc 3</strong> kích hoạt, toàn bộ sản phẩm từ lần kiểm tra Xanh gần nhất được cô lập và phân loại <code>100%</code> trong vòng <code>5</code> phút!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3: Xây Checklist Bảo Trì Nhanh Cho Sự Cố Phình Phương Sai (&sigma;):</strong> Liệt kê sẵn <code>5</code> nguyên nhân cơ khí/nguyên liệu phổ biến nhất gây bung <code>&sigma;</code> (rơ bạc đạn, lệch đa khoang khuôn, kẹt van, trộn lô vật liệu, dao động nhiệt) để đội bảo trì rút ngắn <code>50%</code> thời gian dừng máy!</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

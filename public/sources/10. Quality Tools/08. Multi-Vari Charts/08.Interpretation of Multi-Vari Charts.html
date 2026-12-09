@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 08: Giải Mã Biểu Đồ Đa Biến (Phân Tích Cost Theo Age &amp; Time) — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 960px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .math-card {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 20px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.25);
+  }
+  .math-card .title {
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--emerald-mint);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .math-equation {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-family: 'Cambria Math', Georgia, serif;
+    font-size: 1.14rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 8px 0 14px;
+    line-height: 1.4;
+  }
+  .math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    padding: 0 8px;
+  }
+  .math-num {
+    border-bottom: 2px solid var(--emerald-mint);
+    padding-bottom: 4px;
+    color: #ffffff;
+    font-size: 1.0rem;
+  }
+  .math-den {
+    padding-top: 4px;
+    color: var(--emerald-mint);
+    font-size: 1.0rem;
+  }
+  .math-var { font-style: italic; color: #ffffff; }
+  .math-card .desc {
+    font-size: 0.92rem;
+    color: #d1fae5;
+    margin-top: 10px;
+    line-height: 1.6;
+    border-top: 1px dashed rgba(110,231,183,0.3);
+    padding-top: 10px;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+  .math-card .desc strong { color: #ffffff; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 13px 14px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.77rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 18px 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.08rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.92rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) { background: #f1f5f9; border-color: var(--emerald); color: var(--wood-dark); }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard { height: 225px; perspective: 1000px; cursor: pointer; }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.06rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.92rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Quality Tools &bull; Multi-Vari Charts &bull; Lesson 08</div>
+    <h1 class="hero-title">BÀI 08: GIẢI MÃ BIỂU ĐỒ ĐA BIẾN (COST BY AGE &amp; TIME)</h1>
+    <div class="hero-title-en">Interpretation of Multi-Vari Charts</div>
+    <p class="hero-desc">Trực tiếp thực hành dựng và giải mã biểu đồ <strong><code>Multi-Vari Chart for Cost by Age - Time</code></strong> trên <strong>Minitab (Slide 8 SSMI)</strong> cùng Dr. Mikel J. Harry: so sánh tức thì biên độ chi phí khổng lồ do <strong>Tuổi linh kiện (<code>Age 1 = New Parts</code> vs. <code>Age 2 = Old Parts</code>: <code>149,30 USD</code> &rarr; <code>1.053,39 USD</code>)</strong> với mức trôi nhẹ theo <strong>Thời gian (<code>8AM &rarr; 11AM</code>: <code>450,66 USD &rarr; ~550 USD</code>)</strong>, phát hiện chính xác <strong>Họ Biến Thiên Thống Trị</strong> và bóc tách tín hiệu <strong>Tương tác (<code>Age &times; Time</code>)</strong> khi độ chênh chi phí thu hẹp dần trong ca!</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 • TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Quy Tắc Giải Mã Minitab Multi-Vari Chart (Slide 8)</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Thiết Lập Chuẩn Trên Minitab (Tối Đa 4 Biến Phân Loại):</strong> Trên <strong>Slide 8 SSMI</strong>, Dr. Mikel J. Harry sử dụng lệnh <code>Stat &gt; Quality Tools &gt; Multi-Vari Chart</code> với biến phụ thuộc <code>Response = Cost</code> (chi phí nhân công/gia công) và 2 biến phân loại <code>Factor 1 = Age</code> (<code>1 = New Parts</code> mới sản xuất, vòng tròn rỗng; <code>2 = Old Parts</code> lưu kho qua 1&ndash;2 ca, vòng tròn dấu cộng) lồng trong <code>Factor 2 = Time</code> (<code>1 = 8AM</code>, <code>2 = 9AM</code>, <code>3 = 10AM</code>, <code>4 = 11AM</code>). Minitab hỗ trợ tới <strong>4 biến phân loại</strong>, nhưng Black Belt cần thuần thục 2&ndash;3 yếu tố trước khi mở rộng độ phức tạp!</li>
+        <li><strong>Cô Lập Họ Biến Thiên Thống Trị (Dominant Categorical Family):</strong> Tại mốc <code>Time = 1 (8AM)</code> khi thời gian được giữ cố định, trung bình chi phí linh kiện mới là <strong><code>149,30 USD</code></strong> trong khi linh kiện cũ vọt lên <strong><code>1.053,39 USD</code></strong> &mdash; chênh lệch tới <strong><code>904,09 USD</code></strong>! Ngược lại, đường đứt đỏ nối trung bình toàn bộ theo giờ (<code>Red Cross +</code>) chỉ dịch chuyển nhẹ từ <strong><code>450,66 USD</code></strong> (8AM) sang <strong><code>~487 USD</code></strong> (9AM, lệch <code>~37 USD</code>) và khoảng <strong><code>550 USD</code></strong> lúc 11AM (tổng biên độ <code>~100 USD</code>). Do đó, <strong><code>Age of Parts</code> là Họ Biến Thiên Chủ Đạo</strong> (lớn gấp ~9 lần yếu tố <code>Time</code>)!</li>
+        <li><strong>Bắt Sống Dấu Hiệu Tương Tác (<code>Age &times; Time</code> Interaction):</strong> Khi quan sát từ <code>8AM &rarr; 11AM</code>, đường chi phí của <strong>linh kiện mới (<code>Age = 1</code>) gần như đi ngang ổn định</strong> (<code>149 &rarr; ~225 &rarr; ~202 &rarr; ~210 USD</code>), còn đường chi phí của <strong>linh kiện cũ (<code>Age = 2</code>) lại giảm dốc rõ rệt theo thời gian</strong> (<code>1.053 &rarr; ~1.005 &rarr; ~740 &rarr; ~722 USD</code>), khiến chiều dài đoạn nối <code>Age 1 &ndash; Age 2</code> <strong>co ngắn dần từ 904 USD xuống ~512 USD</strong>. Khi khoảng cách của Factor 1 thay đổi hệ thống dọc theo Factor 2, đó là chữ ký trực quan của <strong>Tương tác (Interaction)</strong>!</li>
+        <li><strong>Đòn Bẩy Tài Chính P&amp;L Từ Giải Mã Đúng:</strong> Thay vì lãng phí ngân sách điều tra &ldquo;vì sao chi phí tăng 100 USD từ 8 giờ tới 11 giờ&rdquo; hay siết kỷ luật ca làm việc vô ích, việc chỉ mặt đúng thủ phạm <strong>tồn kho bán thành phẩm qua ca (Old Parts)</strong> và thiết lập quy trình FIFO/chống lão hóa phôi giúp cắt trực diện hàng trăm nghìn USD chi phí nhân công sửa hàng (rework labor) mỗi năm!</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight)</div>
+      <p class="pro-tip-desc">Hãy nhìn thật kỹ dấu cộng đỏ (<code>Red Cross = 450,66 USD</code>) tại <code>Time = 1 (8AM)</code> trên Slide 8! Trung điểm đơn thuần giữa <code>149,30</code> và <code>1.053,39</code> là <code>601,35 USD</code>, vậy tại sao dấu cộng đỏ lại nằm tụt xuống tận <code>450,66 USD</code>? Bởi vì trong dữ liệu thực tế tại 8AM có <strong>số lượng linh kiện mới nhiều gấp đôi linh kiện cũ</strong> (<code>8</code> mẫu Age 1 so với <code>4</code> mẫu Age 2: <code>(8 &times; 149,30 + 4 &times; 1.053,39) / 12 = 450,66 USD</code>)! <strong>Dấu cộng đỏ luôn là trung bình có trọng số của TOÀN BỘ quan sát tại mốc Time đó</strong> &mdash; hiểu tường tận chi tiết toán học này giúp bạn không bao giờ đọc nhầm biểu đồ Minitab trên dữ liệu không cân bằng tại nhà máy!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">Ba Câu Hỏi Chẩn Đoán Cốt Tử Khi Đọc Mọi Biểu Đồ Minitab Multi-Vari</h3>
+    <div class="grid-3">
+      <div class="trait-card">
+        <span class="trait-badge">CÂU HỎI 1 &bull; ĐỘ CAO ĐOẠN NỐI</span>
+        <h4 class="trait-title">Factor 1 (Bên Trong Nhóm) Lớn Tới Đâu?</h4>
+        <p class="trait-desc">So sánh độ dài các đoạn đen thẳng đứng/xiên nối <code>Age 1 &rarr; Age 2</code> trong cùng 1 mốc giờ (<code>904 USD</code> lúc 8AM) &mdash; thời gian lúc này bị khóa cứng!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">CÂU HỎI 2 &bull; ĐƯỜNG ĐỨT ĐỎ</span>
+        <h4 class="trait-title">Factor 2 (Giữa Các Nhóm) Trôi Mạnh Không?</h4>
+        <p class="trait-desc">Đo biên độ đường nét đứt đỏ nối dấu cộng trung bình các khung giờ (<code>450,66 &rarr; 487 &rarr; 557 &rarr; 549 USD</code>: tổng dịch chuyển chỉ <code>~100 USD</code>)!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">CÂU HỎI 3 &bull; ĐỘ SONG SONG</span>
+        <h4 class="trait-title">Độ Dài Đoạn Đen Có Co Giãn / Đảo Chiều?</h4>
+        <p class="trait-desc">Nếu đoạn đen thu hẹp dần từ <code>904 USD</code> (8AM) xuống <code>512 USD</code> (11AM) vì <code>Old Parts</code> hạ nhiệt dần, quy trình đang có <strong>Tương tác <code>Age &times; Time</code></strong>!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: PURE CSS MATH CARD, EXACT SLIDE 8 SVG, INTERPRETATION RULE TABLE & TOOL RECIPE (ARCHETYPE A) -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; TOÁN HỌC PHÂN TÁCH BIÊN ĐỘ, TÁI HIỆN SLIDE 8 SSMI &amp; QUY TẮC CHẨN ĐOÁN 3 HỌ</span>
+    <h2 class="section-heading">Định Lượng Chênh Lệch Chính, Trung Bình Trọng Số &amp; Tái Hiện Slide 8 (Cost by Age - Time)</h2>
+    <div class="section-subheading">Công Thức Tỷ Lệ Thống Trị (Dominance Ratio), Giải Mã Dấu Cộng Đỏ Trọng Số &amp; Bộ Quy Tắc Chẩn Đoán Positional / Cyclical / Temporal</div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 1: Biên Độ Từng Yếu Tố, Trung Bình Trọng Số Nhóm &amp; Chỉ Số Phát Hiện Tương Tác (Slide 8 SSMI)</div>
+      <div class="math-equation">
+        <span class="math-var">&Delta;<sub>Age|t</sub></span> = <span class="math-var">x&#772;<sub>Old,t</sub></span> &minus; <span class="math-var">x&#772;<sub>New,t</sub></span>
+        <span style="margin:0 10px; color:var(--emerald-mint);">|</span>
+        <span class="math-var">x&#772;<sub>Time=t</sub></span> =
+        <div class="math-frac">
+          <span class="math-num"><span class="math-var">n</span><sub>1,t</sub>&middot;<span class="math-var">x&#772;</span><sub>1,t</sub> + <span class="math-var">n</span><sub>2,t</sub>&middot;<span class="math-var">x&#772;</span><sub>2,t</sub></span>
+          <span class="math-den"><span class="math-var">n</span><sub>1,t</sub> + <span class="math-var">n</span><sub>2,t</sub></span>
+        </div>
+        <span style="margin:0 10px; color:var(--emerald-mint);">|</span>
+        <span class="math-var">DR<sub>Age/Time</sub></span> =
+        <div class="math-frac">
+          <span class="math-num">max(&Delta;<sub>Age|t</sub>)</span>
+          <span class="math-den">Range(x&#772;<sub>Time</sub>)</span>
+        </div>
+      </div>
+      <div class="desc">
+        <strong>Kiểm chứng số liệu chính xác 100% từ biểu đồ Minitab trên Slide 8 SSMI (<code>Cost by Age - Time</code>):</strong><br>
+        &bull; <strong>1. Biên độ do Tuổi linh kiện tại 8AM (<code>Time = 1</code>):</strong> <code>&Delta;<sub>Age|8AM</sub> = 1.053,39 &minus; 149,30 = <strong>904,09 USD</strong></code> (trong cùng 8AM nên ảnh hưởng của Thời gian bằng 0!).<br>
+        &bull; <strong>2. Giải mã Dấu Cộng Đỏ (<code>Red Cross = 450,66 USD</code> tại 8AM):</strong> Trung bình cộng không trọng số là <code>(149,30 + 1.053,39) / 2 = 601,35 USD</code>, nhưng do có <code>n<sub>1</sub> = 8</code> lô mới và <code>n<sub>2</sub> = 4</code> lô cũ nên trung bình tổng hợp trên Minitab là <code>(8 &times; 149,30 + 4 &times; 1.053,39) / 12 = 5.407,96 / 12 = <strong>450,66 USD</strong></code>!<br>
+        &bull; <strong>3. Tỷ lệ Thống trị (<code>Dominance Ratio</code>):</strong> Trung bình theo giờ đi từ <code>450,66 USD</code> (8AM) &rarr; <code>~487 USD</code> (9AM, chênh <code>+37 USD</code>) &rarr; <code>~557 USD</code> (10AM) &rarr; <code>~549 USD</code> (11AM) &rArr; <code>Range(x&#772;<sub>Time</sub>) &asymp; <strong>106 USD</strong></code>. Do đó <code>DR<sub>Age/Time</sub> = 904,09 / 106 &asymp; <strong>8,5 lần</strong></code> &rArr; <strong><code>Age of Parts</code> thống trị tuyệt đối!</strong><br>
+        &bull; <strong>4. Định lượng Tương tác (<code>&Delta;<sub>Age|t</sub></code> co ngắn theo thời gian):</strong> Chênh lệch <code>Old &minus; New</code> giảm mạnh từ <code>904 USD</code> (8AM) &rarr; <code>~780 USD</code> (9AM) &rarr; <code>~538 USD</code> (10AM) &rarr; <code>~512 USD</code> (11AM) &mdash; giảm gần <strong><code>392 USD</code> (~43%)</strong> chỉ sau 3 giờ, xác nhận rõ rệt hiệu ứng tương tác <strong><code>Age &times; Time</code></strong>!
+      </div>
+    </div>
+
+    <!-- CUSTOM INLINE SVG: EXACT RECREATION OF MULTI-VARI CHARTS SLIDE 8 -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Tái Hiện Chính Xác Slide 8 SSMI: Multi-Vari Chart for Cost by Age - Time (Minitab)
+      </div>
+      <svg viewBox="0 0 980 470" width="100%" style="min-width:740px; display:block; margin:0 auto;" role="img" aria-label="Exact recreation of SSMI Multi-Vari Charts Slide 8: Minitab Multi-Vari Chart for Cost by Age - Time showing four Time categories (1=8AM, 2=9AM, 3=10AM, 4=11AM), open circles for Age 1 (New parts around 149.30 to 210), crossed circles for Age 2 (Old parts declining from 1053.39 to 722), red dashed line connecting overall Time means (red crossed diamonds from 450.66 to ~550), tooltip Symbol: Time = 1, Cost = 149.30, and MBB diagnostic callouts highlighting Age dominance (~904 USD span) versus modest Time shift (~100 USD) plus Age x Time shrinking span interaction">
+        <defs>
+          <marker id="arrGold08" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#fef08a"/>
+          </marker>
+          <marker id="arrRed08" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171"/>
+          </marker>
+          <marker id="arrCyan08" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#7dd3fc"/>
+          </marker>
+        </defs>
+
+        <!-- OUTER MINITAB WINDOW FRAME -->
+        <rect x="18" y="14" width="676" height="440" rx="10" fill="#082f49" stroke="#6ee7b7" stroke-width="1.8"/>
+        <text x="356" y="42" fill="#fef08a" font-size="14" font-weight="900" text-anchor="middle">Multi-Vari Chart for Cost by Age - Time</text>
+
+        <!-- PLOT AREA -->
+        <rect x="92" y="58" width="490" height="330" fill="#022c22" stroke="#94a3b8" stroke-width="1.6"/>
+
+        <!-- HORIZONTAL GRID LINES (Y: 100 to 1100; y=388 at 100, y=58 at 1100 => 0.33 px per USD; y = 388 - (val - 100)*0.33) -->
+        <!-- 1000 -> y = 388 - 297 = 91 -->
+        <line x1="92" y1="91" x2="582" y2="91" stroke="#1b4332" stroke-width="1" stroke-dasharray="4,4"/>
+        <text x="82" y="95" fill="#cbd5e1" font-size="10.5" font-weight="700" text-anchor="end">1000</text>
+        <line x1="87" y1="91" x2="92" y2="91" stroke="#cbd5e1" stroke-width="1.6"/>
+
+        <!-- 800 -> y = 388 - 231 = 157 -->
+        <line x1="92" y1="157" x2="582" y2="157" stroke="#1b4332" stroke-width="1" stroke-dasharray="4,4"/>
+        <text x="82" y="161" fill="#cbd5e1" font-size="10.5" font-weight="700" text-anchor="end">800</text>
+        <line x1="87" y1="157" x2="92" y2="157" stroke="#cbd5e1" stroke-width="1.6"/>
+
+        <!-- 600 -> y = 388 - 165 = 223 -->
+        <line x1="92" y1="223" x2="582" y2="223" stroke="#1b4332" stroke-width="1" stroke-dasharray="4,4"/>
+        <text x="82" y="227" fill="#cbd5e1" font-size="10.5" font-weight="700" text-anchor="end">600</text>
+        <line x1="87" y1="223" x2="92" y2="223" stroke="#cbd5e1" stroke-width="1.6"/>
+
+        <!-- 400 -> y = 388 - 99 = 289 -->
+        <line x1="92" y1="289" x2="582" y2="289" stroke="#1b4332" stroke-width="1" stroke-dasharray="4,4"/>
+        <text x="82" y="293" fill="#cbd5e1" font-size="10.5" font-weight="700" text-anchor="end">400</text>
+        <line x1="87" y1="289" x2="92" y2="289" stroke="#cbd5e1" stroke-width="1.6"/>
+
+        <!-- 200 -> y = 388 - 33 = 355 -->
+        <line x1="92" y1="355" x2="582" y2="355" stroke="#1b4332" stroke-width="1" stroke-dasharray="4,4"/>
+        <text x="82" y="359" fill="#cbd5e1" font-size="10.5" font-weight="700" text-anchor="end">200</text>
+        <line x1="87" y1="355" x2="92" y2="355" stroke="#cbd5e1" stroke-width="1.6"/>
+
+        <!-- Y-AXIS LABEL -->
+        <text x="38" y="224" fill="#6ee7b7" font-size="12" font-weight="900" text-anchor="middle" transform="rotate(-90 38 224)">Cost (USD)</text>
+
+        <!-- X-AXIS TICKS & LABELS -->
+        <line x1="166" y1="388" x2="166" y2="395" stroke="#cbd5e1" stroke-width="1.8"/>
+        <text x="166" y="410" fill="#fef08a" font-size="10.5" font-weight="800" text-anchor="middle">1 (8AM)</text>
+
+        <line x1="288" y1="388" x2="288" y2="395" stroke="#cbd5e1" stroke-width="1.8"/>
+        <text x="288" y="410" fill="#fef08a" font-size="10.5" font-weight="800" text-anchor="middle">2 (9AM)</text>
+
+        <line x1="410" y1="388" x2="410" y2="395" stroke="#cbd5e1" stroke-width="1.8"/>
+        <text x="410" y="410" fill="#fef08a" font-size="10.5" font-weight="800" text-anchor="middle">3 (10AM)</text>
+
+        <line x1="532" y1="388" x2="532" y2="395" stroke="#cbd5e1" stroke-width="1.8"/>
+        <text x="532" y="410" fill="#fef08a" font-size="10.5" font-weight="800" text-anchor="middle">4 (11AM)</text>
+
+        <text x="337" y="438" fill="#6ee7b7" font-size="12" font-weight="900" text-anchor="middle">Time (Khung Giờ Ca Sáng)</text>
+
+        <!-- TIME 1 SEGMENT (Age 1: 149.30 -> y=371.7; Age 2: 1053.39 -> y=73.4; Mean: 450.66 -> y=272.3) -->
+        <line x1="146" y1="372" x2="186" y2="73" stroke="#e2e8f0" stroke-width="2.4"/>
+        <!-- Age 1 Open Circle -->
+        <circle cx="146" cy="372" r="5.5" fill="#022c22" stroke="#7dd3fc" stroke-width="2.2"/>
+        <!-- Age 2 Cross Circle -->
+        <circle cx="186" cy="73" r="5.5" fill="#022c22" stroke="#fef08a" stroke-width="2.2"/>
+        <line x1="181" y1="73" x2="191" y2="73" stroke="#fef08a" stroke-width="1.8"/>
+        <line x1="186" y1="68" x2="186" y2="78" stroke="#fef08a" stroke-width="1.8"/>
+        <text x="196" y="77" fill="#fef08a" font-size="9.2" font-weight="800">1.053,39</text>
+
+        <!-- TIME 2 SEGMENT (Age 1: ~225 -> y=346.7; Age 2: ~1005 -> y=89.4; Mean: ~487 -> y=260.3) -->
+        <line x1="268" y1="347" x2="308" y2="89" stroke="#e2e8f0" stroke-width="2.4"/>
+        <circle cx="268" cy="347" r="5.5" fill="#022c22" stroke="#7dd3fc" stroke-width="2.2"/>
+        <circle cx="308" cy="89" r="5.5" fill="#022c22" stroke="#fef08a" stroke-width="2.2"/>
+        <line x1="303" y1="89" x2="313" y2="89" stroke="#fef08a" stroke-width="1.8"/>
+        <line x1="308" y1="84" x2="308" y2="94" stroke="#fef08a" stroke-width="1.8"/>
+        <text x="317" y="93" fill="#fef08a" font-size="9" font-weight="700">~1.005</text>
+
+        <!-- TIME 3 SEGMENT (Age 1: ~202 -> y=354.3; Age 2: ~740 -> y=176.8; Mean: ~557 -> y=237.2) -->
+        <line x1="390" y1="354" x2="430" y2="177" stroke="#e2e8f0" stroke-width="2.4"/>
+        <circle cx="390" cy="354" r="5.5" fill="#022c22" stroke="#7dd3fc" stroke-width="2.2"/>
+        <circle cx="430" cy="177" r="5.5" fill="#022c22" stroke="#fef08a" stroke-width="2.2"/>
+        <line x1="425" y1="177" x2="435" y2="177" stroke="#fef08a" stroke-width="1.8"/>
+        <line x1="430" y1="172" x2="430" y2="182" stroke="#fef08a" stroke-width="1.8"/>
+        <text x="439" y="180" fill="#fef08a" font-size="9" font-weight="700">~740</text>
+
+        <!-- TIME 4 SEGMENT (Age 1: ~210 -> y=351.7; Age 2: ~722 -> y=182.7; Mean: ~549 -> y=239.8) -->
+        <line x1="512" y1="352" x2="552" y2="183" stroke="#e2e8f0" stroke-width="2.4"/>
+        <circle cx="512" cy="352" r="5.5" fill="#022c22" stroke="#7dd3fc" stroke-width="2.2"/>
+        <circle cx="552" cy="183" r="5.5" fill="#022c22" stroke="#fef08a" stroke-width="2.2"/>
+        <line x1="547" y1="183" x2="557" y2="183" stroke="#fef08a" stroke-width="1.8"/>
+        <line x1="552" y1="178" x2="552" y2="188" stroke="#fef08a" stroke-width="1.8"/>
+        <text x="556" y="174" fill="#fef08a" font-size="9" font-weight="700" text-anchor="middle">~722</text>
+
+        <!-- RED DASHED LINE CONNECTING TIME MEANS (450.66 -> 487 -> 557 -> 549) -->
+        <polyline points="166,272 288,260 410,237 532,240" fill="none" stroke="#f87171" stroke-width="2.6" stroke-dasharray="8,5"/>
+        <!-- Red Cross Diamonds at each Time Mean -->
+        <g stroke="#ef4444" stroke-width="2" fill="#022c22">
+          <circle cx="166" cy="272" r="5.5"/>
+          <line x1="160" y1="272" x2="172" y2="272"/><line x1="166" y1="266" x2="166" y2="278"/>
+
+          <circle cx="288" cy="260" r="5.5"/>
+          <line x1="282" y1="260" x2="294" y2="260"/><line x1="288" y1="254" x2="288" y2="266"/>
+
+          <circle cx="410" cy="237" r="5.5"/>
+          <line x1="404" y1="237" x2="416" y2="237"/><line x1="410" y1="231" x2="410" y2="243"/>
+
+          <circle cx="532" cy="240" r="5.5"/>
+          <line x1="526" y1="240" x2="538" y2="240"/><line x1="532" y1="234" x2="532" y2="246"/>
+        </g>
+
+        <!-- Mean Value Callouts -->
+        <text x="193" y="290" fill="#fca5a5" font-size="9" font-weight="800">450,66</text>
+        <text x="308" y="276" fill="#fca5a5" font-size="9" font-weight="800">~487</text>
+        <text x="430" y="254" fill="#fca5a5" font-size="9" font-weight="800">~557</text>
+        <text x="551" y="256" fill="#fca5a5" font-size="9" font-weight="800">~549</text>
+
+        <!-- EXACT SLIDE 8 MINITAB TOOLTIP BOX AT TIME=1, AGE=1 -->
+        <rect x="116" y="388" width="176" height="22" rx="3" fill="#fefce8" stroke="#d97706" stroke-width="1.4"/>
+        <text x="204" y="403" fill="#0f172a" font-size="8.8" font-weight="800" text-anchor="middle">Symbol: Time = 1, Cost = 149.30</text>
+        <line x1="154" y1="388" x2="148" y2="379" stroke="#fef08a" stroke-width="2" marker-end="url(#arrGold08)"/>
+
+        <!-- SHRINKING SPAN ARROW (INTERACTION CALLOUT) -->
+        <path d="M 334 102 Q 402 126 426 164" fill="none" stroke="#fef08a" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#arrGold08)"/>
+        <text x="448" y="122" fill="#fef08a" font-size="9.2" font-weight="800" text-anchor="middle">Old Parts hạ nhiệt dần!</text>
+        <text x="448" y="135" fill="#a7f3d0" font-size="8.4" text-anchor="middle">(Biên độ co từ 904 &rarr; 512)</text>
+
+        <!-- MINITAB LEGEND BOX (UPPER RIGHT OF PLOT) -->
+        <rect x="594" y="58" width="88" height="74" rx="5" fill="#022c22" stroke="#6ee7b7" stroke-width="1.4"/>
+        <text x="638" y="74" fill="#fef08a" font-size="9.5" font-weight="800" text-anchor="middle">Age</text>
+        <circle cx="614" cy="92" r="4.5" fill="#022c22" stroke="#7dd3fc" stroke-width="2"/>
+        <text x="628" y="96" fill="#e2e8f0" font-size="9" font-weight="700">1 (New)</text>
+        <circle cx="614" cy="114" r="4.5" fill="#022c22" stroke="#fef08a" stroke-width="2"/>
+        <line x1="610" y1="114" x2="618" y2="114" stroke="#fef08a" stroke-width="1.5"/>
+        <line x1="614" y1="110" x2="614" y2="118" stroke="#fef08a" stroke-width="1.5"/>
+        <text x="628" y="118" fill="#e2e8f0" font-size="9" font-weight="700">2 (Old)</text>
+
+        <!-- RIGHT DIAGNOSTIC PANEL: 3-STEP MBB INTERPRETATION -->
+        <rect x="708" y="14" width="256" height="440" rx="10" fill="#022c22" stroke="#10b981" stroke-width="1.8"/>
+        <text x="836" y="42" fill="#fef08a" font-size="11.5" font-weight="900" text-anchor="middle">GIẢI MÃ 3 TẦNG (SLIDE 8)</text>
+
+        <!-- Box 1: Dominant Factor -->
+        <rect x="722" y="58" width="228" height="114" rx="7" fill="#064e3b" stroke="#fef08a" stroke-width="1.4"/>
+        <text x="734" y="78" fill="#fef08a" font-size="10" font-weight="900">1. HỌ THỐNG TRỊ: AGE OF PARTS</text>
+        <text x="734" y="96" fill="#ecfdf5" font-size="9">Tại 8AM (khóa Time = 1):</text>
+        <text x="734" y="112" fill="#7dd3fc" font-size="9" font-weight="700">&bull; New Parts (1): 149,30 USD</text>
+        <text x="734" y="128" fill="#fef08a" font-size="9" font-weight="700">&bull; Old Parts (2): 1.053,39 USD</text>
+        <text x="734" y="146" fill="#6ee7b7" font-size="9.2" font-weight="800">&rArr; Chênh lệch: 904,09 USD!</text>
+        <text x="734" y="162" fill="#cbd5e1" font-size="8.4">Nguồn biến thiên chủ đạo (Major Family)</text>
+
+        <!-- Box 2: Secondary Factor -->
+        <rect x="722" y="186" width="228" height="112" rx="7" fill="#082f49" stroke="#f87171" stroke-width="1.4"/>
+        <text x="734" y="206" fill="#fca5a5" font-size="10" font-weight="900">2. YẾU TỐ THỨ CẤP: TIME</text>
+        <text x="734" y="224" fill="#ecfdf5" font-size="9">Đường đứt đỏ nối TB toàn bộ:</text>
+        <text x="734" y="240" fill="#fca5a5" font-size="9">&bull; 8AM &rarr; 9AM: 450,66 &rarr; 487 (+37)</text>
+        <text x="734" y="256" fill="#fca5a5" font-size="9">&bull; 8AM &rarr; 11AM: ~450 &rarr; ~550 (+100)</text>
+        <text x="734" y="274" fill="#e2e8f0" font-size="8.8" font-weight="700">&rArr; Tác động Time nhỏ hơn ~9 lần</text>
+        <text x="734" y="289" fill="#cbd5e1" font-size="8.4">so với tác động của Age of Parts!</text>
+
+        <!-- Box 3: Interaction -->
+        <rect x="722" y="312" width="228" height="126" rx="7" fill="#064e3b" stroke="#6ee7b7" stroke-width="1.4"/>
+        <text x="734" y="332" fill="#6ee7b7" font-size="10" font-weight="900">3. TƯƠNG TÁC (AGE &times; TIME)</text>
+        <text x="734" y="350" fill="#ecfdf5" font-size="9">&bull; New Parts: gần như đi ngang</text>
+        <text x="734" y="366" fill="#fef08a" font-size="9">&bull; Old Parts: chi phí giảm dần!</text>
+        <text x="734" y="382" fill="#a7f3d0" font-size="9">&bull; Đoạn nối co hẹp theo giờ</text>
+        <text x="734" y="400" fill="#ffffff" font-size="9" font-weight="800">&rArr; Có tương tác Age &times; Time!</text>
+        <text x="734" y="416" fill="#cbd5e1" font-size="8.4">Kiểm chứng tiếp bằng GLM / ANOVA</text>
+        <text x="734" y="430" fill="#cbd5e1" font-size="8.4">để tìm biến X gốc tạo ra độ dốc này.</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng Quy Tắc Chẩn Đoán 4 Mẫu Hình Biểu Đồ Multi-Vari (Master Black Belt Diagnostic Matrix)</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Mẫu Hình Trực Quan Trên Biểu Đồ<span class="th-vi">Visual Multi-Vari Pattern</span></th>
+            <th>Họ Biến Thiên Thống Trị<span class="th-vi">Dominant Variation Family</span></th>
+            <th>Trạng Thái Tương Tác<span class="th-vi">Interaction Signature</span></th>
+            <th>Hướng Điều Tra Biến Đầu Vào (X)<span class="th-vi">Targeted Root-Cause Direction</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. Đoạn dọc/xiên bên trong rất dài; đường đứt đỏ đi ngang</strong><br><em>(Tương tự <code>Age</code> trong Slide 8!)</em></td>
+            <td><strong>Within-Group / Positional hoặc Factor 1</strong> (ví dụ: <code>Age of Parts</code>, khuôn/lòng khuôn, đầu L vs. R)</td>
+            <td>Nếu chiều dài đoạn giống hệt nhau mọi nhóm &rArr; <strong>Chủ yếu tác động chính (Main Effect)</strong></td>
+            <td>Khóa ngay yếu tố nội bộ (phân loại linh kiện mới/cũ, cân chỉnh khuôn/gá kẹp) &mdash; bỏ qua yếu tố thời gian!</td>
+          </tr>
+          <tr>
+            <td><strong>2. Đoạn bên trong rất ngắn; các cụm nhảy lên xuống mạnh kế tiếp</strong><br><em>(Piece-to-Piece Zig-Zag)</em></td>
+            <td><strong>Cyclical (Piece-to-Piece / Batch-to-Batch)</strong> giữa các đơn vị liên tiếp trong cùng khung giờ</td>
+            <td>Không phụ thuộc chiều dài thời gian nếu lặp đều trong mọi khung giờ</td>
+            <td>Soi tốc độ cấp phôi, độ lặp lại của cơ cấu kẹp/chuyển trạm, sự chuyển giao giữa các mẻ liên tiếp!</td>
+          </tr>
+          <tr>
+            <td><strong>3. Đoạn bên trong ngắn; đường đứt đỏ dốc mạnh hoặc hình chữ V theo giờ</strong><br><em>(Shift / Trend / Warm-up)</em></td>
+            <td><strong>Temporal (Time-to-Time)</strong> biến thiên theo giờ, ca làm việc, ngày trong tuần</td>
+            <td>Thường là trôi nhiệt, mòn dao, đổi ca, tắt máy giờ giải lao (như Slide 6)</td>
+            <td>Tập trung 100% vào biến thay đổi theo thời gian: nhiệt độ dầu thủy lực, quy trình khởi động sau giờ nghỉ!</td>
+          </tr>
+          <tr>
+            <td><strong>4. Chiều dài hoặc độ dốc đoạn nối Factor 1 thay đổi rõ rệt dọc theo Factor 2</strong><br><em>(Co ngắn dần trên Slide 8 hoặc đảo chiều trên Slide 9!)</em></td>
+            <td><strong>Hiệu ứng Tương tác (<code>Factor 1 &times; Factor 2</code>)</strong> kết hợp tác động chính</td>
+            <td><strong>Có Tương tác mạnh!</strong> Ảnh hưởng của Factor 1 phụ thuộc vào mức của Factor 2</td>
+            <td>Tuyệt đối không kết luận gộp theo trung bình chung; tiến thẳng sang <strong><code>GLM / ANOVA</code></strong> để kiểm định <code>p-value</code> tương tác!</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Black Belt Tool Recipe: Dựng &amp; Giải Mã Chính Xác Biểu Đồ Slide 8 Trên Minitab Và Kiểm Chứng Trọng Số Trên Excel</div>
+      <p><strong>1. Đường dẫn Minitab chuẩn Slide 8 SSMI:</strong> Chuẩn bị 3 cột dữ liệu dạng dọc (stacked): <code>Time</code> (1, 2, 3, 4), <code>Age</code> (1 = New, 2 = Old), <code>Cost</code>. Vào <code>Stat &gt; Quality Tools &gt; Multi-Vari Chart...</code> &rarr; <code>Response: Cost</code>, <code>Factor 1: Age</code>, <code>Factor 2: Time</code> &rarr; nhấn <code>OK</code>. (Lưu ý: Factor đặt ở vị trí <code>Factor 1</code> luôn nằm ở cấp trong cùng tạo đoạn nối ngắn nhất; <code>Factor 2</code> nằm ngoài trên trục hoành!)</p>
+      <p><strong>2. Kiểm tra Trung Bình Trọng Số &amp; Chênh Lệch Từng Giờ trên Excel:</strong> Với dữ liệu nằm tại <code>$A$2:$C$49</code> (<code>A=Time</code>, <code>B=Age</code>, <code>C=Cost</code>), tính trung bình linh kiện mới tại giờ <code>t</code> bằng <code>=AVERAGEIFS($C$2:$C$49,$A$2:$A$49,1,$B$2:$B$49,1)</code>, linh kiện cũ bằng <code>=AVERAGEIFS($C$2:$C$49,$A$2:$A$49,1,$B$2:$B$49,2)</code>, và trung bình dấu cộng đỏ toàn khung giờ bằng <code>=AVERAGEIF($A$2:$A$49,1,$C$2:$C$49)</code>!</p>
+      <p><strong>3. Mẹo Đọc Nhanh Khi Di Chuột (Hover Tooltip) Trong Minitab:</strong> Đặt con trỏ vào từng ký hiệu (vòng tròn mở, vòng tròn dấu cộng, dấu cộng đỏ) để đọc chính xác <code>Mean</code> đến từng xu (ví dụ <code>149,30</code> và <code>1.053,39</code> và <code>450,66</code>) trước khi báo cáo C-Suite!</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY GEMBA &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Bắt Đúng Thủ Phạm &ldquo;Phôi Lưu Kho Qua Ca&rdquo; Trên Dây Chuyền Dán Keo Điện Tử: Tiết Kiệm 340.000 USD/Năm</h2>
+    <div class="section-subheading">Tại sao phân tích Multi-Vari Cost by Age - Time lật ngược hoàn toàn giả thuyết &ldquo;công nhân mệt vào cuối ca sáng&rdquo; của ban quản đốc?</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Phân xưởng lắp ráp mô-đun cảm biến ô tô &mdash; Chi phí nhân công sửa hàng (Rework Labor) nhảy vọt không rõ lý do</h4>
+      <p><strong>Chẩn đoán sai bằng trung bình tổng theo giờ:</strong> Nhìn bảng tổng hợp chi phí sửa lỗi mỗi giờ tăng từ <code>450 USD</code> lúc <code>8AM</code> lên <code>550 USD</code> lúc <code>11AM</code>, ban quản đốc phân xưởng kết luận công nhân mệt mỏi dần về trưa và dự định chia thêm ca giải lao kèm thưởng năng suất cuối ca (tốn thêm <code>110.000 USD/năm</code>). Tuy nhiên, Black Belt nhận thấy các tổ trưởng thường lấy xen kẽ cả vỏ nhựa vừa ép xong (<code>Age = 1: New</code>) lẫn vỏ nhựa tồn lại từ ca đêm hôm trước (<code>Age = 2: Old</code>) để lắp ráp.</p>
+      <p><strong>Giải mã bằng Multi-Vari Chart chuẩn Slide 8 SSMI:</strong> Khi vẽ <code>Multi-Vari Chart for Cost by Age - Time</code> trên Minitab, bức tranh đảo ngược 180 độ: (1) <strong>Độ chênh theo <code>Age</code> đạt tới <code>890 USD</code> lúc 8AM</strong> (vỏ mới tốn chỉ <code>155 USD</code> rework, còn vỏ lưu qua ca đêm tốn <code>1.045 USD</code> do bề mặt hút ẩm và biến dạng vi mô làm bong keo!); (2) <strong>Hiệu ứng tương tác <code>Age &times; Time</code> lộ rõ:</strong> càng về trưa (<code>10AM&ndash;11AM</code>), nhà xưởng bật hệ thống hút ẩm nên vỏ lưu kho khô bớt và chi phí sửa hàng trên vỏ cũ giảm từ <code>1.045 USD</code> xuống <code>730 USD</code>, trong khi vỏ mới luôn giữ ổn định dưới <code>210 USD</code>; và (3) Sở dĩ đường trung bình tổng theo giờ tăng nhẹ từ <code>450 &rarr; 550 USD</code> chỉ vì tỷ trọng vỏ cũ đưa vào chuyền lúc 10&ndash;11AM cao hơn lúc 8AM! Giải pháp cực gọn: thiết lập tủ sấy hút ẩm <code>18.000 USD</code> kết hợp giới hạn tồn kho bán thành phẩm tối đa 2 giờ (FIFO Pull), xóa sạch 92% lỗi bong keo và kiểm toán thu về <strong><code>340.000 USD/năm</code> Hard Savings</strong>!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Đọc Gộp Trung Bình Tổng (Bẫy Simpson &amp; Mù Tương Tác)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Chỉ vẽ biểu đồ đường <code>Cost</code> theo <code>Time</code> (<code>450 &rarr; 550 USD</code>), hoàn toàn bỏ sót chênh lệch <code>904 USD</code> ẩn bên trong giữa linh kiện mới và cũ!</li>
+          <li>Nhầm tưởng dấu cộng đỏ (<code>450,66 USD</code>) là trung điểm đơn thuần của <code>149,30</code> và <code>1.053,39</code> mà không kiểm tra cỡ mẫu mất cân bằng giữa hai nhóm.</li>
+          <li>Bỏ qua hiện tượng đoạn nối co ngắn dần theo giờ, không nhận ra cơ chế vật lý của <strong>Tương tác <code>Age &times; Time</code></strong> để truy nguyên nhân gốc!</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Giải Mã Multi-Vari 3 Bước Chuẩn Slide 8 SSMI</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Đặt <code>Factor 1 = Age</code> lồng trong <code>Factor 2 = Time</code> để tách rạch ròi <strong>biên độ Age (<code>904 USD</code>)</strong> so với <strong>độ trôi Time (<code>~100 USD</code>)</strong> trên cùng 1 khung hình!</li>
+          <li>Hiểu chính xác dấu cộng đỏ là <strong>trung bình trọng số toàn bộ dữ liệu tại mỗi mốc Time</strong>, tránh ngộ nhận khi tỷ trọng nhóm thay đổi theo giờ.</li>
+          <li>Theo dõi độ song song và chiều dài đoạn nối dọc theo trục <code>Time</code> để bắt sống <strong>Tương tác <code>Age &times; Time</code></strong> trước khi chạy kiểm định GLM/ANOVA!</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định năng lực đọc biểu đồ Minitab Cost by Age - Time (Slide 8), nhận diện họ biến thiên chủ đạo, trung bình trọng số và tương tác Age &times; Time</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Giải Mã Họ Biến Thiên Chủ Đạo Trên Biểu Đồ Slide 8 (Cost by Age - Time)</span>
+      <div class="quiz-question">Câu 1: Trên biểu đồ <code>Multi-Vari Chart for Cost by Age - Time</code> ở <strong>Slide 8 SSMI</strong>, tại 8AM chi phí trung bình của linh kiện mới là <code>149,30 USD</code> và linh kiện cũ là <code>1.053,39 USD</code>, trong khi đường đứt đỏ trung bình theo giờ chỉ tăng từ <code>450,66 USD</code> (8AM) lên khoảng <code>550 USD</code> (11AM). Kết luận chuẩn xác nhất của Dr. Mikel J. Harry là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0808-1', 'Trap: Time shifts total mean cost by only ~100 USD across four hours (450.66 to ~550 USD), whereas Age of parts creates a massive ~904 USD gap at 8AM alone — Age dominates by ~9x!', 'Bẫy đánh giá quá cao yếu tố Thời gian: Độ trôi trung bình theo giờ chỉ khoảng 100 USD (450,66 lên 550 USD), quá nhỏ so với khoảng cách khổng lồ 904 USD giữa linh kiện cũ và mới lúc 8AM!')">A. Thời gian trong ngày (Time) là họ biến thiên chủ đạo vì đường nét đứt màu đỏ tăng liên tục từ 8 giờ sáng đến 11 giờ trưa</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0808-1', 'Correct! Exact Slide 8 VTT conclusion: The time-to-time shift (~37 USD from 8AM to 9AM; ~100 USD overall) is minor compared to the ~904 USD differential between old and new parts, making Age of Parts the major family of variation!', 'Chính xác! Đúng kết luận Slide 8 của Dr. Harry: Sự biến thiên theo thời gian (khoảng 37 USD từ 8&ndash;9AM và ~100 USD toàn ca) rất nhỏ so với khoảng chênh ~904 USD giữa linh kiện cũ và mới &rArr; Tuổi linh kiện (Age) là Họ Biến Thiên Chính!')">B. Tuổi linh kiện (Age of Parts: mới vs. cũ) là họ biến thiên chủ đạo vì độ chênh chi phí theo tuổi lớn gấp nhiều lần biến động theo thời gian</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0808-1', 'Trap: Concluding both factors have equal impact ignores a nearly 9:1 ratio (~904 USD Age span vs. ~100 USD Time span)! Multi-Vari exists specifically to separate the Vital Few family from the Trivial Many!', 'Bẫy cào bằng cả hai yếu tố: Tỷ lệ chênh lệch giữa Age (~904 USD) và Time (~100 USD) lên tới gần 9 lần! Mục đích cốt lõi của Multi-Vari là chỉ đích danh họ thống trị chứ không chia đều nguồn lực!')">C. Hai yếu tố Tuổi linh kiện (Age) và Thời gian (Time) đóng góp mức biến thiên ngang nhau nên cần chia đôi ngân sách để xử lý đồng thời</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0808-1', 'Trap: Cost is the DEPENDENT response variable (Y), NOT an independent classification family! The independent classification variables being screened are Age and Time!', 'Bẫy nhầm vai trò biến Y và X: Chi phí (Cost) là biến phụ thuộc đầu ra (Y) cần giảm biến thiên, không phải là họ biến thiên độc lập đầu vào (X là Age và Time)!')">D. Chi phí (Cost) chính là biến phân loại độc lập thống trị nhất quyết định sự khác biệt giữa các khung giờ từ 8 giờ đến 11 giờ sáng</button>
+      </div>
+      <div id="fb-qt0808-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Dấu Hiệu Trực Quan Của Tương Tác (Age &times; Time) &amp; Giới Hạn Phân Loại Trên Minitab</span>
+      <div class="quiz-question">Câu 2: Trên Slide 8 SSMI, khi quan sát chuỗi 4 mốc giờ từ <code>8AM</code> đến <code>11AM</code>, đặc điểm hình học nào khiến Dr. Mikel J. Harry nhận định <strong>rất có thể đang tồn tại sự tương tác (Interaction) giữa Tuổi linh kiện (Age) và Thời gian (Time)</strong>?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0808-2', 'Trap: If both New and Old parts rose in parallel with an identical constant vertical gap across all 4 hours, there would be NO interaction — only additive Main Effects of Age and Time!', 'Bẫy nhầm hai đường song song là có tương tác: Nếu cả linh kiện mới và cũ cùng tăng song song giữ nguyên khoảng cách không đổi qua các giờ, đó là KHÔNG CÓ TƯƠNG TÁC (chỉ có 2 tác động chính cộng dồn)!')">A. Chi phí của cả linh kiện mới lẫn linh kiện cũ đều tăng song song nhau với khoảng cách chênh lệch giữ nguyên không đổi qua cả 4 khung giờ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0808-2', 'Trap: Minitab Multi-Vari supports up to 4 classification variables (not just 2), and merely having 2 classification variables on a chart never proves an interaction by itself!', 'Bẫy hiểu sai khả năng Minitab và định nghĩa tương tác: Minitab hỗ trợ tới 4 biến phân loại, và việc đặt 2 yếu tố lên cùng một biểu đồ không tự động đồng nghĩa chúng có tương tác với nhau!')">B. Vì Minitab chỉ cho phép vẽ tối đa hai biến phân loại trên một biểu đồ nên bất kỳ hai biến nào ghép chung đều mặc định có tương tác mạnh</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0808-2', 'Trap: On Slide 8, the red cross overall Time mean does NOT drop steadily to zero — it rises modestly from ~450 to ~550 USD! Interaction is diagnosed from the CHANGING span between Age 1 and Age 2!', 'Bẫy nhìn sai hướng đường đứt đỏ: Trên Slide 8, đường trung bình tổng đỏ tăng nhẹ từ ~450 lên ~550 USD chứ không giảm về 0; dấu hiệu tương tác nằm ở việc biên độ giữa Age 1 và Age 2 co ngắn dần!')">C. Đường nét đứt màu đỏ nối trung bình tổng theo giờ giảm dốc thẳng đứng từ 1.053 USD lúc 8 giờ sáng xuống còn 149 USD vào lúc 11 giờ trưa</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0808-2', 'Correct! Exact Slide 8 VTT insight: New parts stay fairly flat across 8AM-11AM, while Old parts cost declines steadily as the morning wears on — shrinking the Age 1 to Age 2 span over time, which signals an Age x Time interaction!', 'Chính xác! Đúng nhận định Slide 8 của Dr. Harry: Chi phí linh kiện mới hầu như không đổi từ 8AM&ndash;11AM, nhưng ảnh hưởng đội chi phí của linh kiện cũ lại giảm dần theo giờ, làm đoạn chênh lệch Age 1&ndash;Age 2 co ngắn lại &rArr; Tương tác Age &times; Time!')">D. Chi phí linh kiện mới gần như không đổi từ 8AM đến 11AM, trong khi chi phí linh kiện cũ giảm dần theo giờ làm khoảng chênh lệch giữa hai nhóm co ngắn lại</button>
+      </div>
+      <div id="fb-qt0808-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Giải Mã Toán Học Dấu Cộng Đỏ Trọng Số Trên Slide 8 (Unbalanced Subgroup Mean)</span>
+      <div class="quiz-question">Câu 3: Tại mốc <code>Time = 1 (8AM)</code> trên Slide 8, trung bình chi phí của nhóm <code>Age = 1 (New)</code> là <code>149,30 USD</code> (với <code>n<sub>1</sub> = 8</code> trường hợp) và nhóm <code>Age = 2 (Old)</code> là <code>1.053,39 USD</code> (với <code>n<sub>2</sub> = 4</code> trường hợp). Giá trị chính xác của <strong>Dấu cộng đỏ (<code>Overall Mean at Time 1</code>)</strong> mà Minitab vẽ tại 8AM và lý do nó khác xa <code>601,35 USD</code> là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0808-3', 'Correct! Weighted average of all 12 data points at Time 1: (8 * 149.30 + 4 * 1053.39) / 12 = (1194.40 + 4213.56) / 12 = 5407.96 / 12 = 450.66 USD! Because Age 1 has twice as many observations as Age 2, the overall Time mean is pulled down from the unweighted midpoint 601.35 USD to 450.66 USD!', 'Chính xác! Dấu cộng đỏ tính trung bình toàn bộ 12 quan sát lúc 8AM: (8 &times; 149,30 + 4 &times; 1.053,39) / 12 = 450,66 USD! Do nhóm linh kiện mới chiếm tỷ trọng gấp đôi (8/12) nên kéo dấu cộng đỏ xuống thấp hơn trung điểm 601,35 USD!')">A. Dấu cộng đỏ bằng 450,66 USD vì là trung bình trọng số toàn bộ 12 quan sát lúc 8AM, bị kéo thấp xuống do nhóm linh kiện mới nhiều gấp đôi nhóm cũ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0808-3', 'Trap: 601.35 USD is the UNWEIGHTED midpoint (149.30 + 1053.39) / 2, which assumes equal sample sizes! On Slide 8 Minitab plots the overall average of ALL data at Time 1 = 450.66 USD!', 'Bẫy lấy trung bình cộng giản đơn hai đầu mút: (149,30 + 1.053,39) / 2 = 601,35 USD chỉ đúng khi n1 = n2! Minitab vẽ dấu cộng đỏ bằng trung bình toàn bộ 12 điểm dữ liệu = 450,66 USD!')">B. Dấu cộng đỏ bắt buộc phải nằm đúng tại trung điểm hình học 601,35 USD nên con số 450,66 USD trên Slide 8 là do phần mềm làm tròn sai khi vẽ trục dọc</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0808-3', 'Trap: Flipping the weights (4 * 149.30 + 8 * 1053.39) / 12 = 752.03 USD assigns the larger sample size to Old parts! With 8 New and 4 Old parts, the true weighted mean is 450.66 USD!', 'Bẫy đảo ngược trọng số giữa hai nhóm: Tính (4 &times; 149,30 + 8 &times; 1.053,39) / 12 = 752,03 USD đã gán nhầm 8 mẫu cho linh kiện cũ! Với 8 mới và 4 cũ, đáp số chuẩn là 450,66 USD!')">C. Dấu cộng đỏ bằng 752,03 USD vì được tính theo công thức trọng số ngược ưu tiên nhóm linh kiện cũ có chi phí lớn hơn gấp đôi nhóm linh kiện mới</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0808-3', 'Trap: 450.66 USD is NOT the median of Age 1 and Age 2, nor does Minitab discard the highest outlier in Multi-Vari charts — it is the exact arithmetic mean of all 12 cost observations at Time 1!', 'Bẫy tưởng Minitab tự loại bỏ ngoại lệ: Minitab không bao giờ tự xóa điểm dữ liệu cao; con số 450,66 USD chính xác tuyệt đối đến từng xu là trung bình cộng trọng số của đủ 12 điểm lúc 8AM!')">D. Dấu cộng đỏ bằng 450,66 USD là do Minitab tự động loại bỏ các quan sát chi phí cao bất thường trên 1.000 USD trước khi tính trung bình từng giờ</button>
+      </div>
+      <div id="fb-qt0808-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Định Lượng Tỷ Lệ Thống Trị (Dominance Ratio) &amp; So Sánh Thời Gian vs. Tuổi Linh Kiện</span>
+      <div class="quiz-question">Câu 4: Một xưởng sản xuất chạy Multi-Vari Chart <code>Cost by Age - Time</code> thu được: tại <code>8AM</code> (New = <code>150 USD</code>, Old = <code>1.050 USD</code>, TB giờ = <code>450 USD</code>); tại <code>9AM</code> (New = <code>210 USD</code>, Old = <code>990 USD</code>, TB giờ = <code>490 USD</code>); tại <code>10AM</code> (New = <code>200 USD</code>, Old = <code>740 USD</code>, TB giờ = <code>550 USD</code>); tại <code>11AM</code> (New = <code>210 USD</code>, Old = <code>720 USD</code>, TB giờ = <code>540 USD</code>). Biên độ cực đại theo <code>Age</code>, biên độ tổng theo <code>Time</code> và mức thu hẹp tương tác <code>8AM &rarr; 11AM</code> lần lượt là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0808-4', 'Trap: 900 USD is the max Age span (1050 - 150), NOT 330 USD! Confusing Old-part drop (1050 - 720 = 330) with the max Age span at 8AM swaps the interaction erosion with the main Age differential!', 'Bẫy nhầm mức giảm của Old Parts (1.050 &minus; 720 = 330 USD) thành biên độ cực đại theo Age: Biên độ Age lớn nhất tại 8AM là 1.050 &minus; 150 = 900 USD, còn mức co ngắn tương tác từ 8AM (900) sang 11AM (510) là 390 USD!')">A. Biên độ cực đại Age = 330 USD; biên độ tổng Time = 100 USD; mức thu hẹp chênh lệch Age từ 8AM sang 11AM bằng 900 USD (tỷ lệ thống trị 3,3 lần)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0808-4', 'Trap: Computing Time range as 540 - 450 = 90 USD misses the peak Time mean at 10AM (550 USD)! True Time range = max(450,490,550,540) - min = 550 - 450 = 100 USD; and span shrinkage is 900 - 510 = 390 USD!', 'Bẫy quên kiểm tra đỉnh 10AM khi tính biên độ Time: Biên độ Time là Max &minus; Min = 550 (10AM) &minus; 450 (8AM) = 100 USD, không phải 540 &minus; 450 = 90 USD; và mức co ngắn đoạn nối là 900 &minus; 510 = 390 USD!')">B. Biên độ cực đại Age = 900 USD; biên độ tổng Time = 90 USD; mức thu hẹp chênh lệch Age từ 8AM sang 11AM bằng 330 USD (tỷ lệ thống trị 10,0 lần)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0808-4', 'Correct! Max Age span at 8AM = 1050 - 150 = 900 USD; Overall Time range = 550 (10AM) - 450 (8AM) = 100 USD (Dominance Ratio = 9.0x!); Age span shrinks from 900 USD (8AM) to 720 - 210 = 510 USD (11AM), a 390 USD interaction drop!', 'Chính xác! Biên độ cực đại Age lúc 8AM = 1.050 &minus; 150 = 900 USD; biên độ tổng Time = 550 (10AM) &minus; 450 (8AM) = 100 USD (gấp 9,0 lần!); và độ chênh Age co từ 900 USD (8AM) xuống 510 USD (11AM), tức thu hẹp 390 USD!')">C. Biên độ cực đại Age = 900 USD; biên độ tổng Time = 100 USD; mức thu hẹp chênh lệch Age từ 8AM sang 11AM bằng 390 USD (tỷ lệ thống trị 9,0 lần)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0808-4', 'Trap: Taking 1050 - 210 = 840 USD compares Old at 8AM against New at 11AM (mixing two different hours!). Always compute Age span WITHIN the same time slot first: 1050 - 150 = 900 USD at 8AM!', 'Bẫy lấy chéo Old lúc 8AM trừ New lúc 11AM (1.050 &minus; 210 = 840 USD): Muốn tách sạch ảnh hưởng thời gian, phải tính biên độ Age TRONG CÙNG MỘT KHUNG GIỜ (8AM: 1.050 &minus; 150 = 900 USD)!')">D. Biên độ cực đại Age = 840 USD; biên độ tổng Time = 100 USD; mức thu hẹp chênh lệch Age từ 8AM sang 11AM bằng 510 USD (tỷ lệ thống trị 8,4 lần)</button>
+      </div>
+      <div id="fb-qt0808-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Nghịch Lý Trọng Số Khi Trung Bình Tổng Tăng Dù Chi Phí Linh Kiện Cũ Đang Giảm!</span>
+      <div class="quiz-question">Câu 5: Nhìn lại biểu đồ Slide 8, một nghịch lý cực thú vị xuất hiện từ <code>8AM</code> đến <code>10AM</code>: chi phí linh kiện cũ <strong>giảm mạnh</strong> (<code>1.053 &rarr; ~740 USD</code>), linh kiện mới hầu như giữ nguyên (<code>149 &rarr; ~202 USD</code>), <strong>nhưng đường trung bình tổng màu đỏ lại tăng từ <code>450,66 USD</code> lên <code>~557 USD</code></strong>! Cơ chế toán học nào giải thích trọn vẹn hiện tượng tưởng như nghịch lý này?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0808-5', 'Trap: Minitab Multi-Vari charts NEVER display cumulative running totals! Every red cross is strictly the arithmetic mean of all observations in that single time slot!', 'Bẫy tưởng đường đứt đỏ là tổng cộng dồn: Trên Minitab Multi-Vari, mỗi dấu cộng đỏ tuyệt đối là trung bình riêng của khung giờ đó, không bao giờ là giá trị cộng dồn từ đầu ca!')">A. Đường nét đứt màu đỏ trên Minitab biểu diễn chi phí cộng dồn lũy kế từ 8 giờ sáng nên bắt buộc phải tăng dần ngay cả khi chi phí từng nhóm đang giảm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0808-5', 'Correct! Classic Weighted-Mix / Simpson Paradox effect! At 8AM only 33% of cases were Old parts (4/12), pulling the red mean close to 149.30 (450.66 USD). By 10AM a higher proportion of Old parts (~66% mix) shifts the weighted mean UP to ~557 USD even though Old-part unit cost dropped from 1053 to 740!', 'Chính xác! Hiệu ứng cơ cấu trọng số (Simpson&rsquo;s Mix Shift): Lúc 8AM chỉ có 4/12 (33%) là linh kiện cũ nên kéo dấu cộng đỏ xuống 450,66 USD; tới 10AM tỷ trọng dùng linh kiện cũ tăng cao hơn (~66%) nên trung bình có trọng số vẫn tăng lên ~557 USD dù chi phí mỗi lô cũ đã giảm từ 1.053 xuống 740 USD!')">B. Tỷ trọng (trọng số) các trường hợp dùng linh kiện cũ tăng cao hơn lúc 10AM so với 8AM, kéo trung bình chung tăng lên dù đơn giá nhóm cũ đang giảm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0808-5', 'Trap: A modest +53 USD rise in New parts (149 -> 202 USD) CANNOT push an equal-weighted average up by +106 USD while Old parts plunge by -313 USD (1053 -> 740 USD)! Only a shift in subgroup weights explains it!', 'Bẫy tính nhẩm thiếu cân bằng: Nếu tỷ trọng không đổi, nhóm cũ giảm tới 313 USD trong khi nhóm mới chỉ tăng 53 USD thì trung bình tổng PHẢI GIẢM mạnh, không thể tăng thêm 106 USD!')">C. Mức tăng 53 USD của nhóm linh kiện mới (149 lên 202 USD) lớn hơn mức giảm của nhóm linh kiện cũ nên tự động kéo đường trung bình tổng đi lên 106 USD</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0808-5', 'Trap: Minitab does NOT add an unmeasured third variable overhead automatically to the red cross! The red cross is strictly the exact sample mean of the Cost column within each Time level!', 'Bẫy tưởng phần mềm tự cộng thêm chi phí ẩn: Dấu cộng đỏ thuần túy bằng trung bình cột Cost trong từng khung giờ, hoàn toàn không cộng thêm bất kỳ biến thứ ba nào ngoài bảng dữ liệu!')">D. Phần mềm Minitab tự động cộng thêm chi phí cố định vận hành nhà xưởng tăng dần theo giờ vào đường trung bình màu đỏ nhưng không cộng vào hai nhóm Age</button>
+      </div>
+      <div id="fb-qt0808-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Bẫy Đảo Thứ Tự Factor 1 / Factor 2 Khi Thiết Kế Biểu Đồ Trên Minitab</span>
+      <div class="quiz-question">Câu 6: Một Green Belt mới chạy biểu đồ <code>Multi-Vari Chart</code> cho dữ liệu Slide 8 nhưng vô tình khai báo <strong><code>Factor 1 = Time</code></strong> (4 mức) và <strong><code>Factor 2 = Age</code></strong> (2 mức) thay vì <code>Factor 1 = Age</code>, <code>Factor 2 = Time</code>. Về mặt trình bày và khả năng giải mã quản trị trước ban giám đốc, điều gì xảy ra với biểu đồ bị đảo thứ tự này?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0808-6', 'Trap: Swapping Factor 1 and Factor 2 NEVER makes Minitab crash or calculate wrong averages! Both charts plot the exact same 8 cell means, just grouped in the opposite hierarchy!', 'Bẫy nghĩ phần mềm sẽ báo lỗi tính sai số: Minitab vẫn tính chính xác tuyệt đối 8 giá trị trung bình ô dữ liệu; việc đảo thứ tự Factor chỉ thay đổi cách gom nhóm trực quan trên trục hoành!')">A. Phần mềm Minitab sẽ báo lỗi cú pháp và tính sai hoàn toàn toàn bộ 8 giá trị trung bình ô dữ liệu vì biến thời gian bị cấm đặt ở vị trí Factor 1</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0808-6', 'Trap: Swapping factors does NOT magically erase the Age x Time interaction! In fact, putting Time inside Age shows a flat line for Age 1 (149-210) and a downward-sloping curve for Age 2 (1053->722) — the exact same interaction seen from the complementary angle!', 'Bẫy nghĩ đảo thứ tự sẽ xóa mất tương tác: Tương tác là bản chất vật lý của dữ liệu; khi đặt Time bên trong Age, ta sẽ thấy đường gấp khúc phẳng cho Age 1 và đường dốc xuống cho Age 2!')">B. Toàn bộ tín hiệu tương tác Age &times; Time sẽ bị xóa sạch khỏi dữ liệu nên biểu đồ mới trở nên hoàn toàn vô dụng cho mọi phân tích nguyên nhân gốc</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0808-6', 'Trap: Swapping Factor 1 and Factor 2 does NOT turn a 2-factor chart into a 4-factor chart, nor does it add new hidden variance families — you still only have Age and Time!', 'Bẫy tưởng đảo trục làm tăng thêm họ biến thiên: Dữ liệu vẫn chỉ có đúng 2 biến phân loại là Age và Time, không thể tự sinh thêm yếu tố thứ 3 hay thứ 4 nào!')">C. Việc đặt biến có 4 mức vào Factor 1 tự động chuyển biểu đồ thành mô hình 4 yếu tố lồng nhau giúp tách thêm được hai họ biến thiên mới ngoài Age và Time</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0808-6', 'Correct! MBB Visualization Insight: Both factor orders plot the exact same 8 cell means! Putting Time inside Age groups New parts on the left (flat low curve ~150-210) and Old parts on the right (steep downward drop 1053->722), making the Age jump and Old-part decay even easier for executives to read as a complementary view!', 'Chính xác! Cả hai cách xếp đều dùng chung 8 giá trị trung bình ô dữ liệu: khi đặt Time trong Age, cụm trái (New) nằm thấp và phẳng còn cụm phải (Old) nằm cao và dốc xuống theo giờ &mdash; cho góc nhìn bổ trợ cực trực quan về mức nhảy Age và đà giảm của Old Parts!')">D. Vẫn giữ đúng 8 giá trị trung bình ô dữ liệu nhưng gom thành 2 cụm lớn (New phẳng ở thấp, Old dốc xuống ở cao), tạo góc nhìn bổ trợ làm nổi bật đà giảm của Old Parts</button>
+      </div>
+      <div id="fb-qt0808-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Tránh Bẫy &ldquo;Nhồi 4 Biến Phân Loại Ngay Từ Ngày Đầu&rdquo; Tại Nhà Máy</span>
+      <div class="quiz-question">Câu 7: Khi triển khai Multi-Vari đầu tiên cho ban sản xuất, Giám đốc chất lượng yêu cầu nhồi ngay cả 4 yếu tố phân loại vào cùng 1 biểu đồ Minitab (<code>Ca làm việc &times; 6 Máy &times; 4 Khuôn &times; 5 Khung giờ = 240 ô dữ liệu</code>) chỉ với tổng cộng 90 sản phẩm đo được. Áp dụng lời khuyên của Dr. Mikel J. Harry trong Bài 08, Master Black Belt nên hành động như thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0808-7', 'Correct! Exact MBB &amp; Slide 8 VTT discipline: Although Minitab handles up to 4 factors, cramming 240 cells with only 90 points leaves >60% of cells empty and produces an unreadable spaghetti plot! Start lean with the top 2-3 hypothesized families (e.g., Machine x Cavity or Time x Age), gain clarity, then drill deeper iteratively!', 'Chính xác! Đúng khuyến cáo Bài 08 của Dr. Harry: Dù Minitab hỗ trợ tới 4 biến phân loại, nhồi 240 ô chỉ với 90 điểm đo sẽ làm trống hơn 60% ô và biến biểu đồ thành mớ hỗn độn khó đọc! Hãy tách gọn 2&ndash;3 yếu tố nghi ngờ cao nhất trước, khoanh vùng họ thống trị rồi mới đào sâu từng lớp!')">A. Dù Minitab hỗ trợ tối đa 4 yếu tố, chỉ 90 mẫu cho 240 ô sẽ gây trống dữ liệu và rối mắt; hãy phân tầng chọn 2&ndash;3 yếu tố cốt lõi trước rồi đào sâu theo phễu</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0808-7', 'Trap: Dumping 4 factors into 240 cells with 90 data points leaves at least 150 cells completely EMPTY (no data!) — far from giving &ldquo;complete insight&rdquo;, it makes the Multi-Vari chart fractured and unintelligible!', 'Bẫy tin rằng nhồi càng nhiều biến vào 1 hình càng sâu sắc: Có tới 240 tổ hợp mà chỉ đo 90 mẫu nghĩa là ít nhất 150 ô trắng trơn không có số liệu, làm đứt gãy toàn bộ đường nối và khiến lãnh đạo không đọc nổi!')">B. Nên chiều ý Giám đốc chạy đủ cả 4 yếu tố trên cùng một đồ thị duy nhất vì Minitab đã hỗ trợ sẵn 4 Factor nên biểu đồ càng nhiều biến càng chính xác</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0808-7', 'Trap: Fabricating or imputing synthetic averages into 150 missing cells violates Six Sigma data integrity and manufactures fake trends/interactions out of thin air!', 'Bẫy điền khống dữ liệu vào các ô trống: Tự nội suy hay chép trung bình chung vào 150 ô chưa đo sẽ làm giả mạo cấu trúc phương sai và đẻ ra các kết luận tương tác hoàn toàn sai sự thật!')">C. Vẫn giữ nguyên 4 yếu tố (240 ô) nhưng tự điền thêm giá trị trung bình chung của nhà máy vào 150 ô bị thiếu mẫu để biểu đồ nối liền mạch không bị đứt</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0808-7', 'Trap: Abandoning Multi-Vari completely and jumping straight to a 4-factor full factorial DOE before screening wastes massive shop-floor cost! Multi-Vari is a zero-intervention passive screening step BEFORE DOE!', 'Bẫy bỏ qua bước lọc phễu Multi-Vari: Lao thẳng vào chạy thí nghiệm DOE 4 yếu tố khi chưa khoanh vùng bằng Multi-Vari sẽ làm gián đoạn sản xuất và tốn kém gấp nhiều lần so với phân tích thụ động!')">D. Hủy bỏ hoàn toàn kế hoạch vẽ biểu đồ Multi-Vari và chuyển thẳng sang chạy thí nghiệm toàn phần DOE 4 yếu tố trên cả 6 máy để tiết kiệm thời gian</button>
+      </div>
+      <div id="fb-qt0808-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Hành Động Quản Trị Sau Khi Phát Hiện &ldquo;Old Parts&rdquo; Giảm Chi Phí Dần Về Trưa</span>
+      <div class="quiz-question">Câu 8: Sau buổi trình bày biểu đồ Slide 8 cho ban điều hành, Trưởng phòng Kế hoạch đề xuất: <em>&ldquo;Vì linh kiện cũ (Old Parts) lúc 11AM rẻ hơn lúc 8AM tới 330 USD, hãy giữ nguyên toàn bộ tồn kho cũ và chỉ đẩy vào lắp ráp sau 11 giờ trưa!&rdquo;</em> Dưới góc nhìn Master Black Belt về P&amp;L và nguyên nhân gốc, phản hồi chuẩn xác nhất là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0808-8', 'Trap: Even at 11AM, Old parts STILL cost ~722 USD versus ~210 USD for New parts — bleeding over 510 USD per run! Delaying Old parts to 11AM merely accepts a chronic 510 USD loss instead of eliminating the root cause!', 'Bẫy thỏa hiệp với tổn thất 510 USD: Ngay cả lúc 11AM, linh kiện cũ vẫn ngốn ~722 USD so với ~210 USD của linh kiện mới (vẫn lỗ hơn 510 USD mỗi lô)! Chỉ dời giờ lắp không giải quyết được căn bệnh lưu kho!')">A. Đồng ý ngay phương án đẩy toàn bộ linh kiện cũ sang chạy sau 11 giờ trưa vì chi phí đã giảm hơn 30% mà doanh nghiệp không cần tốn vốn đầu tư cải tiến</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0808-8', 'Trap: Immediately scrapping 100% of old parts without diagnosing WHY age hurts cost (or fixing inventory WIP buildup) converts rework labor into 100% material scrap write-off!', 'Bẫy đập bỏ toàn bộ vật tư cũ mà không khóa vòi sinh tồn kho: Đem hủy 100% linh kiện lưu ca chỉ chuyển lỗ nhân công sang lỗ phế phẩm vật tư nếu không giải quyết gốc rễ tạo ra tồn kho qua ca!')">B. Yêu cầu lập biên bản tiêu hủy 100% linh kiện tồn từ ca trước vĩnh viễn và cấm tuyệt đối bộ phận kho không được chuyển giao bất kỳ phôi nào sang ca sau</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0808-8', 'Correct! Master Black Belt Root-Cause + P&amp;L Strategy: Even at 11AM Old parts still cost ~512 USD MORE than New parts (~722 vs ~210)! Use the Age x Time erosion clue to investigate the physical X (e.g., ambient moisture/temperature equilibration or operator learning), verify via GLM/ANOVA, and eliminate WIP aging (FIFO/conditioning) to capture the FULL ~700-900 USD/lot Hard Savings!', 'Chính xác! Ngay cả lúc 11AM linh kiện cũ vẫn đắt hơn linh kiện mới tới ~512 USD (~722 vs ~210)! Hãy dùng manh mối hạ nhiệt theo giờ (tương tác Age &times; Time) để điều tra biến vật lý X (độ ẩm, nhiệt độ cân bằng, thao tác), kiểm định bằng GLM/ANOVA và triệt tiêu tồn kho lưu ca (FIFO/điều hòa phôi) để thu trọn phần tiết kiệm P&amp;L!')">C. Phản bác vì lúc 11AM linh kiện cũ vẫn đắt hơn mới ~512 USD; dùng manh mối hạ nhiệt theo giờ để tìm biến vật lý X, kiểm định GLM/ANOVA và triệt tiêu gốc rễ lưu kho qua ca</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0808-8', 'Trap: Telling operators to work faster on Old parts at 8AM is classic slogan-based management (&ldquo;exhortation&rdquo;) that ignores the structural Age x Time physics revealed by the Multi-Vari chart!', 'Bẫy quản trị bằng khẩu hiệu: Kêu gọi công nhân thao tác nhanh hơn lúc 8AM hoàn toàn phớt lờ cơ chế vật lý của biến Age &times; Time và sẽ đẩy tỷ lệ lỗi chất lượng lên cao hơn!')">D. Giữ nguyên lịch sản xuất hiện tại nhưng áp KPI ép công nhân lắp linh kiện cũ vào khung 8AM phải giảm 50% giờ công để tiệm cận nhóm linh kiện mới</button>
+      </div>
+      <div id="fb-qt0808-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Chân Lý Cốt Lõi Giải Mã Multi-Vari (Slide 8)</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem chuẩn định nghĩa Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Đường dẫn menu Minitab chuẩn để vẽ Multi-Vari Chart và giới hạn số biến phân loại tối đa là bao nhiêu?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Vào <strong><code>Stat &gt; Quality Tools &gt; Multi-Vari Chart</code></strong>. Minitab xử lý tối đa <strong>4 biến phân loại (Factors 1&ndash;4)</strong>, nhưng nên thành thạo 2&ndash;3 biến trước khi tăng độ phức tạp!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Trên biểu đồ Slide 8 (<code>Cost by Age - Time</code>), dấu cộng đỏ (<code>450,66 USD</code> tại 8AM) đại diện cho đại lượng thống kê nào?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Là <strong>trung bình cộng có trọng số của TOÀN BỘ quan sát <code>Cost</code> tại mốc <code>Time = 1</code></strong> (<code>(8&times;149,30 + 4&times;1.053,39)/12 = 450,66 USD</code>) &mdash; không phải trung điểm đơn thuần (<code>601,35 USD</code>) khi cỡ mẫu mất cân bằng!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Làm sao nhận diện tức thì <strong>Họ Biến Thiên Chủ Đạo (Dominant Family)</strong> trên biểu đồ Minitab 2 yếu tố?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">So sánh <strong>độ dài đoạn nối bên trong từng mốc Factor 2</strong> (biên độ <code>Age = 904 USD</code> lúc 8AM) với <strong>biên độ đường nét đứt đỏ nối các trung bình Factor 2</strong> (<code>Time &asymp; 100 USD</code>) &mdash; thành phần nào chiếm ưu thế áp đảo chính là họ thống trị!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Dấu hiệu hình học nào trên Slide 8 cảnh báo sự tồn tại của <strong>Tương tác <code>Age &times; Time</code></strong>?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>Chiều dài đoạn nối <code>Age 1 &ndash; Age 2</code> co ngắn rõ rệt theo thời gian</strong> (<code>904 &rarr; ~512 USD</code>): chi phí linh kiện mới đi ngang ổn định, trong khi chi phí linh kiện cũ giảm dần khi ca sáng trôi qua!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Tại sao đường trung bình tổng đỏ có thể TĂNG (<code>450 &rarr; 557 USD</code>) dù chi phí nhóm <code>Old Parts</code> đang GIẢM?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Do <strong>dịch chuyển cơ cấu trọng số (Unbalanced Mix Shift / Simpson&rsquo;s Paradox)</strong>: tỷ trọng linh kiện cũ được tiêu thụ ở khung 10AM cao hơn khung 8AM, kéo trung bình toàn bộ đi lên bất chấp đơn giá nhóm cũ giảm!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước triển khai giải mã biểu đồ Minitab Multi-Vari cho dữ liệu chi phí, chu kỳ hoặc khuyết tật tại doanh nghiệp</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1: Chạy Thử Lệnh <code>Stat &gt; Quality Tools &gt; Multi-Vari Chart</code> Trên Một Bài Toán Chi Phí Hoặc Chất Lượng Thực Tế:</strong> Trích xuất dữ liệu 1 tuần gần nhất gồm 1 biến đầu ra liên tục (<code>Cost / Cycle Time / Dimension</code>) và 2 biến phân loại nghi ngờ cao nhất (ví dụ: <code>Lô Mới vs. Cũ</code> và <code>Khung Giờ / Ca</code>) rồi lập tức kiểm tra <code>Dominance Ratio</code>!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2: Soát Xét Độ Song Song &amp; Kiểm Tra Cơ Cấu Cỡ Mẫu Từng Ô (Subgroup Count Audit):</strong> Trước khi trình bày đường đứt đỏ cho C-Suite, dùng <code>COUNTIFS</code> trên Excel kiểm tra xem các nhóm có bị lệch trọng số như <code>8 vs. 4</code> của Slide 8 hay không, và khoanh đỏ mọi đoạn nối co giãn hoặc đảo chiều báo hiệu tương tác!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3: Chuyển Hóa Chẩn Đoán Trực Quan Sang Danh Sách Biến Vật Lý <code>X</code> Cần Kiểm Định GLM/ANOVA:</strong> Lập bảng 3&ndash;5 giả thuyết kỹ thuật giải thích vì sao họ biến thiên chủ đạo (và tương tác) xảy ra, sẵn sàng bước sang <strong>Bài 09</strong> để học cách đọc tương tác đảo chiều đa mức và tiến sang kiểm định thống kê hình thức!</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

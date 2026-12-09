@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 01: Bản Chất Của Biến Liên Tục Và Biến Rời Rạc (Phần A) — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 960px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.93rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 14px 16px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.78rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 18px 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.08rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.92rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) { background: #f1f5f9; border-color: var(--emerald); color: var(--wood-dark); }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard { height: 225px; perspective: 1000px; cursor: pointer; }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.06rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.92rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Quality Tools &bull; Measurement Scales &bull; Lesson 01</div>
+    <h1 class="hero-title">BÀI 01: BẢN CHẤT CỦA BIẾN LIÊN TỤC VÀ BIẾN RỜI RẠC (PHẦN A)</h1>
+    <div class="hero-title-en">Nature of Continuous and Discrete Variables - Part A</div>
+    <p class="hero-desc">Bóc tách chuẩn xác Slide 1 giáo trình Thang Đo Lường (Measurement Scales) của Dr. Mikel J. Harry: phân biệt rạch ròi <strong>Thang đo Liên tục (Continuous &mdash; chia nhỏ vô hạn có ý nghĩa như inch, mét, pound)</strong> với <strong>Thang đo Rời rạc / Thuộc tính (Discrete / Attribute &mdash; 0/1, Yes/No, Pass/Fail, không có giá trị trung gian)</strong>; khám phá nguyên lý xử lý song trùng qua ví dụ nướng bánh mì <strong>Y<sub>Rise Height</sub> = f(X<sub>Temp</sub>, X<sub>Pan size</sub>, &hellip;, X<sub>n</sub>)</strong> và hậu quả P&amp;L khi nén dữ liệu liên tục thành Đạt/Không đạt!</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 • TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Hai Cấp Độ Đo Lường Nền Tảng Của Y Và X</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Đo Lường Trong Quan Hệ Y = f(X):</strong> Để đo chính xác <em>&ldquo;những gì ta đưa vào (X)&rdquo;</em> và <em>&ldquo;những gì ta nhận được (Y)&rdquo;</em>, Dr. Mikel J. Harry định nghĩa 2 cấp độ thang đo nền tảng: <strong>Thang Đo Liên Tục (Continuous Scale)</strong> và <strong>Thang Đo Rời Rạc / Thuộc Tính (Discrete / Attribute Scale)</strong>.</li>
+        <li><strong>Tiêu Chí Phân Định Cốt Tử &mdash; Phép Chia Nhỏ Có Ý Nghĩa (Meaningful Subdivision):</strong> Trên <strong>Thang Liên tục</strong> (<em>inches, meters, pounds</em>), việc chia nhỏ thang đo luôn có ý nghĩa khái niệm vô tận (<code>1/2</code>, <code>1/4</code>, <code>1/8</code>, <code>1/16</code> inch hoặc mét). Ngược lại, trên <strong>Thang Rời rạc (Attribute)</strong> (<em>Good/Bad, Pass/Fail, 0/1, Yes/No, True/False</em>), <strong>không có trạng thái ở giữa</strong> &mdash; ta không thể có &ldquo;nửa cái Yes&rdquo; hay &ldquo;nửa cái No&rdquo;!</li>
+        <li><strong>Quy Luật Xử Lý Kép Qua Ví Dụ Nướng Bánh Mì (Slide 1 SSMI):</strong> Với hàm <strong><code>Y<sub>Rise Height</sub> = f(X<sub>Temp</sub>, X<sub>Pan size</sub>, &hellip;, X<sub>n</sub>)</code></strong>, cả biến phụ thuộc <code>Y</code> lẫn biến độc lập <code>X</code> đều <em>có thể được xử lý ở cấp độ Liên tục HOẶC Rời rạc</em>: chiều cao nở bánh <code>Y</code> có thể đo liên tục bằng <code>inches/mm</code> hoặc rời rạc là <code>Accepted / Unaccepted</code>; khuôn bánh <code>X</code> có thể đo rời rạc là <code>Big / Small</code> hoặc đo liên tục chính xác <code>14&Prime; &times; 22&Prime;</code> (<code>160 inch khối</code>)!</li>
+        <li><strong>Đòn Bẩy Tài Chính P&amp;L (Đừng Phá Hủy Độ Phân Giải Miễn Phí!):</strong> Hạ cấp một đại lượng liên tục sang kiểm tra Đạt/Không đạt (Go/No-Go) sẽ làm <strong>mù hoàn toàn xu hướng trôi dạt tâm quy trình</strong>, đòi hỏi cỡ mẫu lớn gấp 5&ndash;10 lần để phát hiện sự cố và khiến doanh nghiệp chỉ nhìn thấy lỗi khi cả lô hàng đã thành phế phẩm!</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight)</div>
+      <p class="pro-tip-desc">Một chi tiết thú vị trên Slide 1 gốc: Dr. Harry cố tình đánh vần chữ <em>&ldquo;Yess&rdquo;</em> với 2 chữ <em>s</em> (<em>&ldquo;Notice how I spell yes with two s&rsquo;s instead of one&rdquo;</em>) để minh họa ngay một <strong>đặc tính chất lượng rời rạc (Pass/Fail)</strong>! Tại nhà máy và văn phòng, hãy ghi nhớ <strong>Quy tắc Một Chiều của MBB</strong>: từ dữ liệu <strong>Liên tục (4,82 inch)</strong> bạn LUÔN có thể tự động chuyển sang <strong>Rời rạc (Đạt/Không đạt)</strong> trên Excel chỉ trong 1 giây; nhưng nếu ban đầu chỉ ghi chữ <em>&ldquo;Đạt&rdquo;</em>, bạn <strong>vĩnh viễn mất sạch thông tin</strong> và không bao giờ khôi phục lại được con số <code>4,82 inch</code>!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">Ba Nguyên Tắc Quản Trị Dữ Liệu Liên Tục &amp; Rời Rạc Chuẩn Black Belt</h3>
+    <div class="grid-3">
+      <div class="trait-card">
+        <span class="trait-badge">NGUYÊN TẮC 1 &bull; SUBDIVISION TEST</span>
+        <h4 class="trait-title">Phép Thử Chia Đôi Liên Tục</h4>
+        <p class="trait-desc">Muốn biết biến là Liên tục hay Rời rạc, hãy thử chia đôi giá trị (1/2, 1/4, 1/8): nếu số thập phân có ý nghĩa vật lý &rArr; Liên tục; nếu vô nghĩa &rArr; Rời rạc!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">NGUYÊN TẮC 2 &bull; DUAL TREATMENT</span>
+        <h4 class="trait-title">Tách Bạch Bản Chất &amp; Cách Đo</h4>
+        <p class="trait-desc">Cùng một đối tượng (Chiều cao bánh, Kích thước khuôn) có thể được đo Liên tục hoặc Rời rạc tùy vào thiết kế hệ thống đo mà nhóm dự án lựa chọn.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">NGUYÊN TẮC 3 &bull; PRESERVE RAW DATA</span>
+        <h4 class="trait-title">Bảo Toàn Dữ Liệu Thô Liên Tục</h4>
+        <p class="trait-desc">Luôn ưu tiên lưu giá trị đo Liên tục gốc ở đầu vào và đầu ra để phát hiện sớm độ lệch tâm chỉ với cỡ mẫu nhỏ (n = 30) thay vì chờ phế phẩm nổ tung.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: TAXONOMY SVG (EXACT SLIDE 1 RECREATION), COMPARISON TABLE & TOOL RECIPE -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; TÁI HIỆN SLIDE 1 SSMI, MA TRẬN XỬ LÝ KÉP &amp; BẢNG SO SÁNH</span>
+    <h2 class="section-heading">Bản Đồ Phân Loại Biến Liên Tục &ndash; Rời Rạc &amp; Ví Dụ Nướng Bánh Mì SSMI</h2>
+    <div class="section-subheading">Tái Hiện Chính Xác Slide 1 &ldquo;Types of Variables&rdquo; &mdash; Y<sub>Rise Height</sub> = f(X<sub>Temp</sub>, X<sub>Pan size</sub>, &hellip;, X<sub>n</sub>)</div>
+
+    <!-- CUSTOM INLINE SVG: EXACT RECREATION OF MEASUREMENT SCALES SLIDE 1 -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Tái Hiện Chính Xác Slide 1 SSMI: Continuous vs. Discrete (Attribute) &amp; Xử Lý Kép Trong Quy Trình Nướng Bánh Mì
+      </div>
+      <svg viewBox="0 0 980 465" width="100%" style="min-width:740px; display:block; margin:0 auto;" role="img" aria-label="Exact recreation of SSMI Measurement Scales Slide 1 Types of Variables: Y = f(X) and Y_Rise Height = f(X_Temp, X_Pan size, ..., Xn); left side listing Continuous (Inches, Meters, Pounds with 1/2 1/4 1/8 1/16 subdivision ruler) vs Discrete Attribute (0/1, Yess/No, Pass/Fail with no in-between state); right side illustrating Bread Loaf Rise Height and Baking Pan Size 14x22 inches treated both Continuously and Discretely">
+        <defs>
+          <marker id="arrMintMS1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#6ee7b7"/>
+          </marker>
+          <marker id="arrSkyMS1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+          </marker>
+        </defs>
+
+        <!-- TOP EQUATION HEADER -->
+        <rect x="14" y="12" width="952" height="52" rx="10" fill="#082f49" stroke="#38bdf8" stroke-width="1.5"/>
+        <text x="490" y="36" fill="#fef08a" font-size="16" font-weight="900" text-anchor="middle" font-family="Georgia, serif" font-style="italic">Y = f(X)   &rArr;   Y_Rise Height = f(X_Temp, X_Pan size, &hellip;, Xₙ)</text>
+        <text x="490" y="55" fill="#bae6fd" font-size="9.8" font-weight="700" text-anchor="middle">&ldquo;Variables can be treated as either Continuous or Discrete.&rdquo; &mdash; Dr. Mikel J. Harry (Measurement Scales Slide 1)</text>
+
+        <!-- LEFT COLUMN: CONTINUOUS vs DISCRETE TAXONOMY -->
+        <!-- Continuous Box -->
+        <rect x="14" y="78" width="420" height="172" rx="10" fill="#022c22" stroke="#38bdf8" stroke-width="1.8"/>
+        <text x="32" y="102" fill="#7dd3fc" font-size="13" font-weight="900">CONTINUOUS (LIÊN TỤC)</text>
+        <text x="32" y="120" fill="#e0f2fe" font-size="9.6" font-style="italic">Phép chia nhỏ thang đo có ý nghĩa khái niệm vô tận!</text>
+
+        <rect x="32" y="132" width="116" height="28" rx="5" fill="#0c4a6e" stroke="#38bdf8" stroke-width="1.2"/>
+        <text x="90" y="150" fill="#ffffff" font-size="10" font-weight="800" text-anchor="middle">Inches (Inch)</text>
+        <rect x="160" y="132" width="116" height="28" rx="5" fill="#0c4a6e" stroke="#38bdf8" stroke-width="1.2"/>
+        <text x="218" y="150" fill="#ffffff" font-size="10" font-weight="800" text-anchor="middle">Meters (Mét)</text>
+        <rect x="288" y="132" width="128" height="28" rx="5" fill="#0c4a6e" stroke="#38bdf8" stroke-width="1.2"/>
+        <text x="352" y="150" fill="#ffffff" font-size="10" font-weight="800" text-anchor="middle">Pounds (Cân nặng)</text>
+
+        <!-- Subdivision Ruler Visual -->
+        <line x1="34" y1="202" x2="414" y2="202" stroke="#7dd3fc" stroke-width="2.4"/>
+        <line x1="34" y1="184" x2="34" y2="212" stroke="#fef08a" stroke-width="2.4"/>
+        <line x1="414" y1="184" x2="414" y2="212" stroke="#fef08a" stroke-width="2.4"/>
+        <line x1="224" y1="186" x2="224" y2="210" stroke="#38bdf8" stroke-width="2"/>
+        <line x1="129" y1="190" x2="129" y2="208" stroke="#38bdf8" stroke-width="1.6"/>
+        <line x1="81" y1="194" x2="81" y2="206" stroke="#38bdf8" stroke-width="1.4"/>
+        <line x1="57" y1="196" x2="57" y2="205" stroke="#38bdf8" stroke-width="1.2"/>
+        <text x="34" y="226" fill="#fef08a" font-size="8.8" font-weight="800" text-anchor="middle">0</text>
+        <text x="64" y="226" fill="#7dd3fc" font-size="8.4" font-weight="700" text-anchor="middle">1/16</text>
+        <text x="92" y="226" fill="#7dd3fc" font-size="8.4" font-weight="700" text-anchor="middle">1/8</text>
+        <text x="129" y="226" fill="#7dd3fc" font-size="8.6" font-weight="800" text-anchor="middle">1/4</text>
+        <text x="224" y="226" fill="#7dd3fc" font-size="8.8" font-weight="800" text-anchor="middle">1/2</text>
+        <text x="414" y="226" fill="#fef08a" font-size="8.8" font-weight="800" text-anchor="middle">1 đơn vị</text>
+        <text x="224" y="242" fill="#a7f3d0" font-size="8.6" text-anchor="middle">Chia 1/2 &rarr; 1/4 &rarr; 1/8 &rarr; 1/16 &hellip; luôn có nghĩa vật lý!</text>
+
+        <!-- Discrete Box -->
+        <rect x="14" y="264" width="420" height="148" rx="10" fill="#022c22" stroke="#10b981" stroke-width="1.8"/>
+        <text x="32" y="288" fill="#6ee7b7" font-size="13" font-weight="900">DISCRETE / ATTRIBUTE (RỜI RẠC)</text>
+        <text x="32" y="306" fill="#d1fae5" font-size="9.6" font-style="italic">Không có trạng thái trung gian (&ldquo;không có nửa cái Yes!&rdquo;)</text>
+
+        <rect x="32" y="318" width="116" height="32" rx="5" fill="#065f46" stroke="#34d399" stroke-width="1.3"/>
+        <text x="90" y="338" fill="#ffffff" font-size="10.2" font-weight="800" text-anchor="middle">0 / 1</text>
+        <rect x="160" y="318" width="116" height="32" rx="5" fill="#065f46" stroke="#34d399" stroke-width="1.3"/>
+        <text x="218" y="338" fill="#fef08a" font-size="10.2" font-weight="800" text-anchor="middle">Yess / No</text>
+        <rect x="288" y="318" width="128" height="32" rx="5" fill="#065f46" stroke="#34d399" stroke-width="1.3"/>
+        <text x="352" y="338" fill="#ffffff" font-size="10.2" font-weight="800" text-anchor="middle">Pass / Fail</text>
+
+        <rect x="32" y="362" width="384" height="38" rx="6" fill="#7f1d1d" fill-opacity="0.45" stroke="#f87171" stroke-width="1.2" stroke-dasharray="4,3"/>
+        <text x="224" y="379" fill="#fecaca" font-size="9.2" font-weight="800" text-anchor="middle">Good / Bad &bull; True / False &bull; Đạt / Không đạt</text>
+        <text x="224" y="393" fill="#fde68a" font-size="8.6" text-anchor="middle">Không thể có 0,5 Pass hay 0,5 Yes &mdash; chỉ là 2 cực nhị phân!</text>
+
+        <!-- RIGHT COLUMN: BREAD BAKING DUAL-TREATMENT ILLUSTRATION (SLIDE 1 RIGHT) -->
+        <rect x="452" y="78" width="514" height="334" rx="10" fill="#082f49" stroke="#fef08a" stroke-width="1.8"/>
+        <text x="709" y="102" fill="#fef08a" font-size="11.4" font-weight="900" text-anchor="middle">MINH HỌA NƯỚNG BÁNH MÌ SLIDE 1: XỬ LÝ KÉP CHO CẢ Y VÀ X</text>
+
+        <!-- TOP HALF: DEPENDENT Y = BREAD RISE HEIGHT -->
+        <rect x="468" y="114" width="482" height="136" rx="8" fill="#022c22" stroke="#38bdf8" stroke-width="1.4"/>
+        <text x="484" y="134" fill="#7dd3fc" font-size="10.4" font-weight="900">BIẾN PHỤ THUỘC Y: CHIỀU CAO NỞ BÁNH MÌ (RISE HEIGHT)</text>
+
+        <!-- Stylized Bread Loaf -->
+        <path d="M 526 218 L 526 184 Q 526 156 576 156 Q 626 156 626 184 L 626 218 Z" fill="#d97706" stroke="#fde68a" stroke-width="2"/>
+        <path d="M 532 218 L 532 192 L 620 192 L 620 218 Z" fill="#f59e0b" fill-opacity="0.65"/>
+        <!-- Vertical height arrow -->
+        <line x1="504" y1="156" x2="504" y2="218" stroke="#38bdf8" stroke-width="2.4" marker-start="url(#arrSkyMS1)" marker-end="url(#arrSkyMS1)"/>
+        <text x="494" y="191" fill="#7dd3fc" font-size="9" font-weight="900" text-anchor="end">H</text>
+
+        <!-- Dual Treatment Cards for Y -->
+        <rect x="646" y="144" width="290" height="44" rx="6" fill="#0c4a6e" stroke="#38bdf8" stroke-width="1.3"/>
+        <text x="660" y="162" fill="#7dd3fc" font-size="9.4" font-weight="900">Đo LIÊN TỤC (Continuous):</text>
+        <text x="660" y="179" fill="#ffffff" font-size="9.2">Đo chính xác bằng <strong>Inches / mm</strong> (VD: 4,75 inch)</text>
+
+        <rect x="646" y="196" width="290" height="44" rx="6" fill="#065f46" stroke="#34d399" stroke-width="1.3"/>
+        <text x="660" y="214" fill="#6ee7b7" font-size="9.4" font-weight="900">Đo RỜI RẠC (Discrete):</text>
+        <text x="660" y="231" fill="#ffffff" font-size="9.2">Chấm <strong>Accepted / Unaccepted</strong> (Đạt / Hỏng)</text>
+
+        <!-- BOTTOM HALF: INDEPENDENT X = BAKING PAN SIZE -->
+        <rect x="468" y="262" width="482" height="136" rx="8" fill="#022c22" stroke="#10b981" stroke-width="1.4"/>
+        <text x="484" y="282" fill="#6ee7b7" font-size="10.4" font-weight="900">BIẾN ĐỘC LẬP X: KÍCH THƯỚC KHUÔN BÁNH (PAN SIZE)</text>
+
+        <!-- Stylized 3D Baking Pan -->
+        <polygon points="496,356 544,316 634,324 588,368" fill="#64748b" stroke="#e2e8f0" stroke-width="2"/>
+        <polygon points="504,352 546,322 624,328 584,362" fill="#94a3b8" stroke="#cbd5e1" stroke-width="1.2"/>
+        <text x="506" y="330" fill="#fef08a" font-size="9.2" font-weight="900">14&Prime;</text>
+        <text x="618" y="362" fill="#fef08a" font-size="9.2" font-weight="900">22&Prime;</text>
+        <text x="562" y="384" fill="#a7f3d0" font-size="8.6" font-weight="700" text-anchor="middle">160 cubic inches</text>
+
+        <!-- Dual Treatment Cards for X -->
+        <rect x="646" y="294" width="290" height="44" rx="6" fill="#0c4a6e" stroke="#38bdf8" stroke-width="1.3"/>
+        <text x="660" y="312" fill="#7dd3fc" font-size="9.4" font-weight="900">Đo LIÊN TỤC (Continuous):</text>
+        <text x="660" y="329" fill="#ffffff" font-size="9.2">Đo kích thước <strong>14&Prime; &times; 22&Prime;</strong> hoặc <strong>160 inch khối</strong></text>
+
+        <rect x="646" y="346" width="290" height="44" rx="6" fill="#065f46" stroke="#34d399" stroke-width="1.3"/>
+        <text x="660" y="364" fill="#6ee7b7" font-size="9.4" font-weight="900">Đo RỜI RẠC (Discrete):</text>
+        <text x="660" y="381" fill="#ffffff" font-size="9.2">Gán nhãn khuôn <strong>Big / Small</strong> (Khuôn lớn / nhỏ)</text>
+
+        <!-- BOTTOM ONE-WAY INFORMATION RULE BAR -->
+        <rect x="14" y="422" width="952" height="32" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.2"/>
+        <text x="490" y="442" fill="#fef08a" font-size="9.8" font-weight="800" text-anchor="middle">QUY TẮC MỘT CHIỀU MBB: Liên tục (4,75&Prime;) &rArr; Rời rạc (Accepted) LUÔN LÀM ĐƯỢC | Rời rạc &rArr; Liên tục VĨNH VIỄN MẤT DỮ LIỆU!</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng So Sánh Toàn Diện: Dữ Liệu Liên Tục (Continuous) vs. Rời Rạc (Discrete / Attribute)</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Tiêu Chí So Sánh<span class="th-vi">Evaluation Criterion</span></th>
+            <th>Thang Đo Liên Tục (Continuous)<span class="th-vi">Variable Data</span></th>
+            <th>Thang Đo Rời Rạc (Discrete / Attribute)<span class="th-vi">Attribute / Binary Data</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Phép thử chia nhỏ (Subdivision)</strong></td>
+            <td><strong>Có ý nghĩa vô tận:</strong> <code>1/2</code>, <code>1/4</code>, <code>1/8</code>, <code>1/16</code>, <code>1,2863</code>&hellip;</td>
+            <td><strong>Vô nghĩa:</strong> Không tồn tại &ldquo;nửa cái Yes&rdquo; hay &ldquo;0,5 Đạt&rdquo;.</td>
+          </tr>
+          <tr>
+            <td><strong>Ví dụ gốc Slide 1 SSMI</strong></td>
+            <td>Inches, Meters, Pounds; Chiều cao bánh (inch); Khuôn <code>14&Prime;&times;22&Prime;</code> / <code>160 in&sup3;</code>.</td>
+            <td><code>0/1</code>, <code>Yess/No</code>, <code>Pass/Fail</code>, <code>Good/Bad</code>; Bánh <code>Accepted/Unaccepted</code>; Khuôn <code>Big/Small</code>.</td>
+          </tr>
+          <tr>
+            <td><strong>Độ giàu thông tin chẩn đoán</strong></td>
+            <td><strong>Cực cao:</strong> Thấy rõ trung bình <code>&mu;</code>, độ trải rộng <code>&sigma;</code> và hướng trôi dạt sát cận USL/LSL.</td>
+            <td><strong>Thấp:</strong> Chỉ biết tỷ lệ % lỗi sau khi sản phẩm đã vượt khỏi biên giới hạn.</td>
+          </tr>
+          <tr>
+            <td><strong>Cỡ mẫu yêu cầu &amp; Chi phí</strong></td>
+            <td><strong>Cỡ mẫu nhỏ (n = 30&ndash;50)</strong> đã đủ tính chính xác <code>C<sub>pk</sub></code> và phát hiện lệch tâm sớm.</td>
+            <td><strong>Cỡ mẫu khổng lồ (n = 300&ndash;3.000+)</strong> mới phát hiện được khác biệt ở tỷ lệ lỗi thấp.</td>
+          </tr>
+          <tr>
+            <td><strong>Chiều chuyển đổi dữ liệu</strong></td>
+            <td>Chuyển sang Rời rạc tức thì bằng ngưỡng <code>LSL/USL</code> mà không cần đo lại.</td>
+            <td><strong>Không thể chuyển ngược</strong> về Liên tục nếu đã vứt bỏ con số đo thô ban đầu!</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Black Belt Tool Recipe: Bảo Toàn Dữ Liệu Liên Tục Khi Thiết Lập Bảng Ghi Chép Excel &amp; Minitab</div>
+      <p><strong>1. Kiến trúc 2 cột bắt buộc trên Excel (Raw Continuous + Derived Discrete):</strong> Luôn nhập con số đo gốc vào cột <code>B</code> (ví dụ <code>Rise_Height_in = 4,82</code>) rồi mới sinh cột <code>C</code> (<code>Pass_Fail</code>) tự động bằng công thức: <code>=IF(AND(B2&gt;=4.2,B2&lt;=5.0),"Accepted","Unaccepted")</code>. Tuyệt đối cấm xóa cột <code>B</code> để chỉ nhập chữ <code>Accepted/Unaccepted</code> bằng tay!</p>
+      <p><strong>2. Kiểm tra kiểu biến trong Minitab trước khi phân tích:</strong> Quan sát tiêu đề cột trên Worksheet: cột <strong>Liên tục</strong> có nhãn thuần <code>C1</code> (số thực thập phân), còn cột <strong>Rời rạc dạng chữ</strong> có hậu tố <code>C2-T</code> (Text). Nếu cần nhóm dữ liệu để lập báo cáo quản lý, dùng <code>Data &gt; Recode &gt; To Text</code> và <em>luôn xuất ra cột mới</em> để giữ nguyên vẹn dữ liệu Liên tục gốc cho kiểm định thống kê!</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY GEMBA &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Bẫy Dưỡng Kiểm Go/No-Go: Mất 180.000 USD Vì Chuyển Biến Liên Tục Thành Rời Rạc</h2>
+    <div class="section-subheading">Tại sao báo cáo &ldquo;100% Đạt chuẩn&rdquo; suốt 2 tuần bỗng biến thành thảm họa thu hồi lô hàng trong một buổi sáng?</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Nhà máy thực phẩm công nghiệp &mdash; Kiểm tra chiều cao bánh bằng khung gá Go/No-Go</h4>
+      <p><strong>Cái bẫy mù thông tin từ dữ liệu Rời rạc:</strong> Một dây chuyền nướng bánh mì công nghiệp xuất khẩu yêu cầu chiều cao nở bánh <code>Y</code> nằm trong khoảng <code>4,20&ndash;5,00 inch</code> (Target <code>4,60 inch</code>). Để tiết kiệm thời gian, đội QC bỏ thước đo laser (Liên tục) và chuyển sang dùng khung gá cơ khí <strong>Go/No-Go (Rời rạc: Accepted / Unaccepted)</strong> đồng thời chỉ ghi kích thước khuôn là <strong>Big / Small</strong>. Suốt 12 ngày liên tiếp, biểu đồ báo cáo đẹp lung linh: <strong>0% phế phẩm (100% Accepted)</strong>! Thế nhưng đến ngày thứ 13, lò nướng hơi trôi nhiệt thêm 3&deg;C và toàn bộ <strong>140.000 ổ bánh</strong> đột ngột vượt quá 5,02 inch, kẹt cứng máy đóng gói tự động &mdash; gây thiệt hại phế phẩm và phạt giao trễ <strong>180.000 USD</strong>!</p>
+      <p><strong>Cú lội ngược dòng bằng Liên tục hóa Y và X:</strong> Master Black Belt lập tức khôi phục cảm biến chiều cao laser ghi số thập phân (<code>inch</code>) cho <code>Y</code> và đo thể tích thực tế từng lô khuôn (<code>cubic inches</code>) cùng nhiệt độ từng vùng lò (<code>&deg;C</code>) cho <code>X</code>. Dữ liệu Liên tục lập tức phơi bày sự thật: suốt 12 ngày trước đó, chiều cao trung bình đã âm thầm bò dần từ <code>4,60&Prime; &rarr; 4,76&Prime; &rarr; 4,94&Prime; &rarr; 4,98&Prime;</code> &mdash; khung gá Go/No-Go vẫn báo <em>&ldquo;Accepted&rdquo;</em> cho tới tận giây phút bánh chạm trần <code>5,00&Prime;</code>! Nhờ theo dõi dữ liệu Liên tục cảnh báo sớm từ mức <code>4,85&Prime;</code> và chuẩn hóa thể tích khuôn, nhà máy xóa sổ sự cố kẹt chuyền và thu về <strong>245.000 USD/năm Hard Savings</strong>!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Nén Sớm Biến Liên Tục Thành Đạt / Không Đạt</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Dùng dưỡng Go/No-Go hoặc bảng kiểm OK/NG để ghi nhận các biến vốn dĩ đo được liên tục (chiều dài, thời gian, nhiệt độ, trọng lượng).</li>
+          <li>Ảo tưởng quy trình an toàn khi tỷ lệ lỗi Rời rạc bằng 0%, hoàn toàn mù mờ trước việc trung bình đang bò sát giới hạn USL/LSL.</li>
+          <li>Phải tốn chi phí đo hàng nghìn mẫu (cỡ mẫu cực lớn) mới phát hiện nổi thay đổi nhỏ của năng lực quy trình.</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Bảo Toàn Thang Đo Liên Tục Chuẩn SSMI</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Ghi nhận trực tiếp con số đo liên tục (inch, mm, giây, kg) cho cả biến phụ thuộc Y và biến độc lập X bất cứ khi nào kinh tế cho phép.</li>
+          <li>Phát hiện sớm xu hướng trôi tâm (Shift/Trend) ngay từ 30 mẫu nhỏ trước khi sản phẩm đầu tiên kịp trở thành phế phẩm.</li>
+          <li>Tự động sinh thêm cột Pass/Fail từ dữ liệu Liên tục gốc nếu cần báo cáo nhanh cho khách hàng mà không mất thông tin thống kê.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định phép thử chia nhỏ thang đo, ví dụ nướng bánh mì Slide 1, định lượng mất thông tin Go/No-Go và quản trị hệ thống đo Gemba</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Tiêu Chí Định Nghĩa Cốt Lõi Của Thang Liên Tục vs. Thang Rời Rạc</span>
+      <div class="quiz-question">Câu 1: Theo bài giảng của Dr. Mikel J. Harry (Slide 1 Thang Đo Lường), dấu hiệu định nghĩa cốt lõi nhất giúp phân biệt chắc chắn một <strong>thang đo Liên tục (Continuous)</strong> với một <strong>thang đo Rời rạc (Discrete / Attribute)</strong> là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0201-1', 'Correct! Dr. Harry defines Continuous scales by conceptually meaningful subdivision (1/2, 1/4, 1/8, 1/16 inch or meter), whereas Discrete scales have NO in-between state (cannot have half a yes or half a no)!', 'Chính xác! Dr. Harry định nghĩa Thang Liên tục bằng việc chia nhỏ thang đo luôn có ý nghĩa khái niệm (1/2, 1/4, 1/8, 1/16), còn Thang Rời rạc không có trạng thái trung gian (không có nửa cái Yes)!')">A. Thang Liên tục cho phép chia nhỏ liên tiếp có ý nghĩa khái niệm (1/2, 1/4, 1/8...), còn Thang Rời rạc không tồn tại giá trị trung gian ở giữa</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0201-1', 'Trap: Assigning numbers (0 and 1) does NOT make a scale continuous! Slide 1 explicitly lists 0 and 1 under Discrete (Attribute) scales because 0.5 has no meaning there.', 'Bẫy đánh đồng con số 0/1 với dữ liệu liên tục: Chính Slide 1 xếp cặp số 0 và 1 vào nhóm Rời rạc (Discrete) vì không thể chia nhỏ thành 0,5 Đạt hay 0,5 Không đạt!')">B. Thang Liên tục là mọi thang đo được biểu diễn bằng chữ số như 0 và 1, còn Thang Rời rạc chỉ gồm các nhãn chữ cái như Đạt/Không đạt hoặc Có/Không</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0201-1', 'Trap: Both Y and X can be measured continuously OR discretely! Slide 1 explicitly shows both Rise Height (Y) and Pan Size (X) treated at both continuous and discrete levels.', 'Bẫy gắn cứng Y là liên tục và X là rời rạc: Ví dụ nướng bánh mì trên Slide 1 chứng minh cả Y (Chiều cao bánh) lẫn X (Kích thước khuôn) đều đo được ở cả hai cấp độ!')">C. Thang Liên tục chỉ dùng để đo biến phụ thuộc đầu ra Y, còn Thang Rời rạc luôn được sử dụng riêng cho các biến độc lập đầu vào X trong quy trình</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0201-1', 'Trap: Confusing variable type with industry sector! Both manufacturing and service/transactional processes have abundant continuous metrics (cycle time, dollars) and discrete metrics (errors, pass/fail).', 'Bẫy chia thang đo theo ngành sản xuất hay dịch vụ: Ngành dịch vụ/tài chính có vô số biến Liên tục (thời gian xử lý, USD) và nhà máy cũng có nhiều biến Rời rạc (lỗi ngoại quan)!')">D. Thang Liên tục chỉ tồn tại trong các ngành sản xuất cơ khí nặng, còn Thang Rời rạc chỉ áp dụng cho lĩnh vực dịch vụ văn phòng và kiểm toán hành chính</button>
+      </div>
+      <div id="fb-qt0201-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Quy Luật Xử Lý Kép Qua Ví Dụ Nướng Bánh Mì (Slide 1 SSMI)</span>
+      <div class="quiz-question">Câu 2: Trong ví dụ nướng bánh mì trên Slide 1 (<code>Y<sub>Rise Height</sub> = f(X<sub>Temp</sub>, X<sub>Pan size</sub>, &hellip;, X<sub>n</sub>)</code>), Dr. Mikel J. Harry chứng minh điều gì khi phân tích biến <strong>Chiều cao nở của bánh (<code>Y</code>)</strong> và <strong>Kích thước khuôn bánh (<code>X</code>)</strong>?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0201-2', 'Trap: Pan size CAN be measured continuously! Dr. Harry explicitly cites measuring a 14 x 22 inch pan or 160 cubic inches of volume to treat pan size continuously.', 'Bẫy nghĩ kích thước khuôn chỉ là rời rạc: Dr. Harry nêu đích danh cách đo khuôn liên tục là 14 x 22 inch hoặc 160 inch khối thay vì chỉ gọi Khuôn lớn / Khuôn nhỏ!')">A. Chiều cao nở của bánh Y bắt buộc chỉ đo được bằng thang Liên tục, còn kích thước khuôn X vốn chỉ phân loại được trên thang Rời rạc là lớn hoặc nhỏ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0201-2', 'Trap: You can mix scales (e.g., Continuous Y with Discrete X, or Discrete Y with Continuous X) — in fact, matching different scale combinations is a core topic of Measurement Scales!', 'Bẫy ép Y và X phải cùng một thang đo: Thực tế ta hoàn toàn có thể đo Y liên tục (inch) theo X rời rạc (khuôn lớn/nhỏ), hoặc ngược lại tùy bài toán và công cụ thống kê!')">B. Một khi đã chọn đo biến phụ thuộc Y bằng thang Liên tục thì toàn bộ các biến độc lập X trong quy trình bắt buộc phải được đo bằng thang Liên tục tương ứng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0201-2', 'Correct! Slide 1 core takeaway: Variables can be treated as EITHER Continuous (rise height in inches; pan as 14x22 in or 160 cu in) OR Discrete (rise height Accepted/Unaccepted; pan Big/Small)!', 'Chính xác! Kết luận cốt lõi Slide 1: Cả biến phụ thuộc Y lẫn biến độc lập X đều có thể được xử lý ở cấp độ Liên tục (inch; khuôn 14x22 inch / 160 in3) HOẶC Rời rạc (Accepted/Unaccepted; Big/Small)!')">C. Cả Y lẫn X đều có thể xử lý trên thang Liên tục (inch; khuôn 14&times;22 inch hay 160 inch khối) hoặc thang Rời rạc (Đạt/Không đạt; khuôn lớn/nhỏ)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0201-2', 'Trap: Measuring bread rise height as Accepted/Unaccepted does NOT eliminate variation; it merely hides how close loaves are to failing inside a binary Pass/Fail bucket!', 'Bẫy lầm tưởng đo rời rạc giúp xóa biến thiên: Chấm chiều cao bánh là Accepted/Unaccepted không hề làm giảm sai số nướng bánh mà chỉ che khuất độ lệch thực tế!')">D. Chuyển cách đo chiều cao bánh từ inch sang Accepted/Unaccepted giúp loại bỏ hoàn toàn sai số đo lường và tự động thu hẹp độ biến thiên của lò nướng</button>
+      </div>
+      <div id="fb-qt0201-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Bài Toán Mất Thông Tin: Hai Lô Đều Đạt &ldquo;100% Pass&rdquo; Nhưng Khác Nhau Một Trời Một Vực</span>
+      <div class="quiz-question">Câu 3: Đặc tả chiều cao bánh mì là <code>LSL = 4,00 inch</code>, <code>Target = 4,50 inch</code>, <code>USL = 5,00 inch</code> (nửa cửa sổ đặc tả = <code>0,50 inch</code>). Dây chuyền A có 5 mẫu đo liên tục: <code>4,48; 4,50; 4,52; 4,49; 4,51 inch</code> (trung bình <code>4,50 inch</code>). Dây chuyền B có 5 mẫu đo liên tục: <code>4,95; 4,97; 4,98; 4,96; 4,99 inch</code> (trung bình <code>4,97 inch</code>). Nếu chỉ đánh giá bằng dưỡng Rời rạc Go/No-Go so với đo Liên tục, sự thật nào đang bị che giấu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0201-3', 'Trap: Line B is NOT healthier or better centered! A mean of 4.97 in sits just 0.03 in below USL 5.00 in, meaning 94% of the upper safety margin (0.47 / 0.50) has already been consumed!', 'Bẫy hiểu nhầm số cao hơn là tốt hơn: Trung bình 4,97 inch chỉ còn cách ngưỡng phế phẩm USL = 5,00 đúng 0,03 inch, tức đã ăn mòn tới 94% biên an toàn phía trên!')">A. Cả hai dây chuyền đều đạt 100% Accepted trên thang Rời rạc và dữ liệu Liên tục xác nhận dây chuyền B tốt hơn vì bánh nở cao gần chạm ngưỡng USL</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0201-3', 'Trap: Dividing shift 0.47 in by FULL tolerance 1.00 in gives 47%, understating the danger! Relative to the half-tolerance from Target to USL (0.50 in), Line B has consumed 0.47 / 0.50 = 94%!', 'Bẫy chia độ lệch 0,47 inch cho toàn bộ dung sai 1,00 inch (ra 47%) thay vì chia cho nửa dung sai từ Target tới USL (0,50 inch): Thực tế biên an toàn trên đã bị nuốt tới 94%!')">B. Dây chuyền B vẫn đạt 100% Accepted trên thang Rời rạc và dữ liệu Liên tục cho thấy trung bình mới chỉ dịch chuyển chiếm 47% biên an toàn tới USL</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0201-3', 'Trap: All 5 readings on Line B (4.95 to 4.99) are strictly <= 5.00 USL, so a Discrete Go/No-Go gauge reports 0% defects (100% Accepted), NOT 40% failed!', 'Bẫy đếm sai số lỗi Rời rạc: Cả 5 mẫu của dây chuyền B (4,95 đến 4,99 inch) đều vẫn nhỏ hơn USL = 5,00 nên dưỡng Go/No-Go báo 100% Đạt chứ không hề báo lỗi 40%!')">C. Dưỡng Rời rạc Go/No-Go lập tức phát hiện dây chuyền B có 40% bánh hỏng nên không cần tốn công ghi chép dữ liệu Liên tục bằng thước đo từng ổ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0201-3', 'Correct! Discrete Go/No-Go reports 100% Accepted for BOTH lines (completely blind!), while Continuous data reveals Line B shifted +0.47 in from Target (consuming 0.47 / 0.50 = 94% of upper margin, only 0.03 in from disaster)!', 'Chính xác! Dưỡng Rời rạc báo cả hai dây chuyền đều đạt 100% Accepted (mù hoàn toàn!), trong khi dữ liệu Liên tục bóc trần dây chuyền B đã trôi +0,47 inch, ăn mòn tới 94% biên an toàn lên USL!')">D. Thang Rời rạc báo cả hai đạt 100% Accepted giống hệt nhau, nhưng dữ liệu Liên tục bóc trần dây chuyền B đã trôi +0,47 inch, ăn mòn 94% biên an toàn USL</button>
+      </div>
+      <div id="fb-qt0201-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Kinh Tế Học Cỡ Mẫu: Chi Phí Đo Liên Tục (n = 30) vs. Rời Rạc (n = 300)</span>
+      <div class="quiz-question">Câu 4: Để đánh giá năng lực quy trình hàng tuần cho một chi tiết nhựa, phương án đo <strong>Liên tục</strong> bằng máy đo tọa độ tốn <code>6 USD/mẫu</code> nhưng chỉ cần lấy <strong><code>n = 30 mẫu/tuần</code></strong> để ước lượng chính xác cả <code>&mu;</code> và <code>&sigma;</code>. Phương án đo <strong>Rời rạc (Pass/Fail)</strong> bằng dưỡng cơ khí chỉ tốn <code>2 USD/mẫu</code> nhưng cần ít nhất <strong><code>n = 300 mẫu/tuần</code></strong> mới có đủ độ nhạy phát hiện mức lỗi 1%. Trong <strong>50 tuần/năm</strong>, phương án nào kinh tế hơn và tiết kiệm được bao nhiêu tiền kiểm tra mỗi năm?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0201-4', 'Trap: Comparing unit cost (2 USD vs 6 USD) while ignoring the 10x sample-size penalty of discrete data! Weekly cost: Continuous = 30*6 = 180 USD vs Discrete = 300*2 = 600 USD!', 'Bẫy chỉ nhìn đơn giá rẻ 2 USD/mẫu mà quên mất cỡ mẫu Rời rạc phình gấp 10 lần: Mỗi tuần đo Liên tục chỉ tốn 180 USD, còn đo Rời rạc tốn tận 600 USD!')">A. Phương án đo Rời rạc rẻ hơn vì đơn giá mỗi mẫu thấp hơn 3 lần, giúp doanh nghiệp tiết kiệm được 12.000 USD chi phí kiểm tra trong suốt 50 tuần</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0201-4', 'Correct! Continuous weekly cost = 30 * 6 = 180 USD (9,000 USD/yr). Discrete weekly cost = 300 * 2 = 600 USD (30,000 USD/yr). Continuous saves 420 USD/wk * 50 wks = 21,000 USD/yr AND delivers far richer diagnostic data!', 'Chính xác! Đo Liên tục tốn 30x6 = 180 USD/tuần (9.000 USD/năm); đo Rời rạc tốn 300x2 = 600 USD/tuần (30.000 USD/năm). Đo Liên tục tiết kiệm tới 21.000 USD/năm lại giàu thông tin chẩn đoán hơn hẳn!')">B. Phương án đo Liên tục kinh tế hơn dù đơn giá mẫu cao hơn, giúp tiết kiệm 21.000 USD/năm (9.000 USD so với 30.000 USD) và giàu thông tin hơn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0201-4', 'Trap: Calculating weekly savings (600 - 180 = 420 USD) and multiplying by 12 months instead of 50 weeks gives 5,040 USD, drastically understating the 21,000 USD annual savings!', 'Bẫy nhân nhầm chênh lệch tuần (420 USD) với 12 tháng thay vì 50 tuần: Tổng tiết kiệm cả năm phải là 420 USD/tuần x 50 tuần = 21.000 USD/năm chứ không phải 5.040 USD!')">C. Phương án đo Liên tục kinh tế hơn phương án Rời rạc nhưng mức tiết kiệm cả năm chỉ đạt 5.040 USD do nhân mức chênh lệch 420 USD cho 12 kỳ báo cáo</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0201-4', 'Trap: Reporting total discrete annual cost (30,000 USD) as savings without subtracting the 9,000 USD continuous measurement cost! Net savings = 30,000 - 9,000 = 21,000 USD.', 'Bẫy quên trừ 9.000 USD chi phí đo Liên tục: 30.000 USD là tổng chi phí của phương án Rời rạc, phải trừ 9.000 USD chi phí Liên tục để ra mức tiết kiệm ròng 21.000 USD/năm!')">D. Phương án đo Liên tục giúp tiết kiệm trọn vẹn 30.000 USD/năm nhờ loại bỏ hoàn toàn toàn bộ ngân sách đo kiểm mẫu hàng tuần trên dây chuyền nhựa</button>
+      </div>
+      <div id="fb-qt0201-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Kiểm Toán Phân Loại 5 Biến Quy Trình Nướng Bánh Theo Phép Thử Chia Nhỏ</span>
+      <div class="quiz-question">Câu 5: Một bảng thu thập dữ liệu xưởng bánh gồm đúng 5 cột biến số: <strong>(1) Nhiệt độ lò (&deg;C)</strong>, <strong>(2) Thể tích khuôn (160 inch khối)</strong>, <strong>(3) Trọng lượng ổ bánh (pound)</strong>, <strong>(4) Màu vỏ bánh (Đạt / Không đạt)</strong>, và <strong>(5) Ca sản xuất (Ca Ngày / Ca Đêm)</strong>. Khi áp dụng phép thử chia nhỏ có ý nghĩa của Dr. Harry, tỷ lệ phân bổ chính xác giữa biến Liên tục và biến Rời rạc là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0201-5', 'Correct! Variables (1) Temp C, (2) Pan Volume cubic inches, and (3) Loaf Weight lbs all allow meaningful continuous subdivision (3 Continuous), while (4) Crust Pass/Fail and (5) Shift Day/Night have no in-between state (2 Discrete)!', 'Chính xác! 3 biến Liên tục là (1) Nhiệt độ lò, (2) Thể tích khuôn (inch khối), (3) Trọng lượng (pound) vì đều chia nhỏ có ý nghĩa; 2 biến Rời rạc là (4) Màu vỏ Đạt/Không đạt và (5) Ca Ngày/Đêm!')">A. Gồm đúng 3 biến Liên tục (Nhiệt độ lò, Thể tích khuôn, Trọng lượng bánh) và 2 biến Rời rạc (Màu vỏ Đạt/Không đạt, Ca Ngày/Ca Đêm)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0201-5', 'Trap: Misclassifying Pan Volume (160 cubic inches) as Discrete! Per Slide 1 transcript, measuring pan volume in cubic inches treats pan size on a CONTINUOUS level (only Big/Small is discrete).', 'Bẫy xếp nhầm Thể tích khuôn (160 inch khối) vào biến Rời rạc: Dr. Harry nêu rõ khi đo khuôn bằng 14x22 inch hoặc 160 inch khối thì ta đang xử lý nó ở cấp độ Liên tục!')">B. Gồm đúng 2 biến Liên tục (Nhiệt độ lò, Trọng lượng bánh) và 3 biến Rời rạc (Thể tích khuôn 160 inch khối, Màu vỏ, Ca sản xuất)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0201-5', 'Trap: Treating Shift (Day/Night) as Continuous because time is continuous! As recorded in this table (Day vs Night), it is a binary Discrete category with no half-day/half-night value.', 'Bẫy nhầm Ca Ngày/Ca Đêm thành Liên tục vì nghĩ liên quan thời gian: Khi ghi nhận dưới dạng hai nhãn Ca Ngày / Ca Đêm thì không có trạng thái nửa ca, nên đây là biến Rời rạc!')">C. Gồm đúng 4 biến Liên tục (Nhiệt độ, Thể tích khuôn, Trọng lượng, Ca Ngày/Đêm theo thời gian) và chỉ có 1 biến Rời rạc là Màu vỏ bánh</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0201-5', 'Trap: Calling Crust Color (Pass/Fail) Continuous! Even though optical color wavelength CAN be measured continuously, in THIS table it is explicitly recorded as Pass/Fail (Discrete).', 'Bẫy nhầm Màu vỏ bánh (Đạt/Không đạt) thành Liên tục: Dù quang phổ màu có thể đo liên tục bằng máy, nhưng ở bảng này nó đang được ghi nhận dạng Đạt/Không đạt nên là biến Rời rạc!')">D. Gồm đúng 4 biến Liên tục (bao gồm cả Màu vỏ bánh vì màu sắc có quang phổ liên tục) và 1 biến Rời rạc duy nhất là Thể tích khuôn cố định</button>
+      </div>
+      <div id="fb-qt0201-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Xung Đột Gemba: Trưởng Phòng QA Muốn Xóa Số Đo Thập Phân Để Nhập &ldquo;OK / NG&rdquo;</span>
+      <div class="quiz-question">Câu 6: Tại xưởng gia công trục chính xác, tất cả công nhân đã có sẵn thước kẹp điện tử hiển thị 3 chữ số thập phân (<code>mm</code>). Tuy nhiên, Trưởng phòng QA ra lệnh sửa phần mềm ERP: thay vì nhập con số milimet, công nhân chỉ cần bấm nút <strong><code>OK</code></strong> hoặc <strong><code>NG</code></strong> để &ldquo;tiết kiệm 2 giây gõ phím và bảng báo cáo trông gọn hơn&rdquo;. Là Master Black Belt, bạn phản biện và đề xuất giải pháp gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0201-6', 'Trap: Destroying free continuous measurements that are ALREADY on the digital caliper screen throws away 90% of statistical diagnostic power just to save 2 seconds!', 'Bẫy hy sinh độ phân giải miễn phí để lấy 2 giây: Thước điện tử đã đo sẵn số liên tục milimet, việc nén xuống OK/NG phá hủy sạch khả năng cảnh báo sớm độ lệch tâm và tính Cpk!')">A. Ủng hộ ngay đề xuất của Trưởng phòng QA vì tiết kiệm 2 giây trên hàng nghìn sản phẩm sẽ cải thiện năng suất và dữ liệu OK/NG là đủ tính tỷ lệ lỗi</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0201-6', 'Correct! Never discard free continuous precision! MBB rejects replacing mm with manual OK/NG, connects the digital caliper via USB/SPC cable to auto-log raw mm in <0.5 seconds, and lets ERP auto-flag OK/NG from the continuous reading!', 'Chính xác! Tuyệt đối không vứt bỏ số đo Liên tục có sẵn! MBB bác bỏ việc chỉ lưu OK/NG, đề xuất nối cáp truyền tự động số milimet từ thước điện tử vào ERP (mất chưa tới 0,5 giây) để phần mềm tự sinh cờ OK/NG song song!')">B. Bác bỏ việc chỉ lưu OK/NG vì làm mù độ lệch tâm; đề xuất nối cáp thước điện tử truyền thẳng số milimet vào ERP và để hệ thống tự sinh trạng thái OK/NG</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0201-6', 'Trap: Logging continuous mm ONLY for NG (failed) parts creates censored, biased data! You cannot compute true process mean, sigma, or Cpk without measuring the passing distribution too.', 'Bẫy dữ liệu bị cắt cụt (Censored Data): Chỉ ghi số milimet cho sản phẩm hỏng NG sẽ không thể nào tính được trung bình và độ lệch chuẩn thật của toàn bộ phân phối quy trình!')">C. Thỏa hiệp bằng cách chỉ yêu cầu công nhân gõ số đo milimet khi sản phẩm bị lỗi NG, còn toàn bộ sản phẩm đạt chuẩn thì chỉ cần bấm nhanh nút OK</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0201-6', 'Trap: Replacing digital calipers with fixed Go/No-Go ring gauges doubles down on information destruction and adds new capital/calibration costs for inferior discrete data!', 'Bẫy đi lùi về công cụ đo rời rạc: Bỏ thước điện tử để mua thêm dưỡng Go/No-Go vừa tốn thêm chi phí mua sắm vừa đánh mất hoàn toàn dữ liệu liên tục quý giá!')">D. Đề nghị thu hồi toàn bộ thước kẹp điện tử đắt tiền và chuyển sang trang bị dưỡng kiểm Go/No-Go cố định để tránh công nhân phải nhìn nhiều số thập phân</button>
+      </div>
+      <div id="fb-qt0201-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Thiết Kế Thực Nghiệm Y = f(X): Bẫy Ghi Nhãn Biến Độc Lập X Dạng &ldquo;Lớn / Nhỏ&rdquo;</span>
+      <div class="quiz-question">Câu 7: Một Green Belt triển khai phân tích <code>Y<sub>Rise Height</sub> = f(X<sub>Pan size</sub>)</code> cho 5 loại khuôn nướng khác nhau (thể tích thực tế từ <code>140</code> đến <code>185 inch khối</code>). Thay vì nhập thể tích thực từng khuôn, học viên gộp chung 5 khuôn thành 2 nhãn Rời rạc là <strong><code>Big</code></strong> và <strong><code>Small</code></strong>, dẫn tới mô hình không tìm thấy mối liên hệ rõ ràng (<code>p = 0,24</code>). Master Black Belt hướng dẫn khắc phục lỗi này như thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0201-7', 'Trap: Discarding Pan Size based on a coarsened Big/Small binary grouping commits a classic Type II Error (false negative) caused by destroying X resolution!', 'Bẫy kết luận sai (Lỗi Loại II): Việc gộp 5 thể tích khuôn khác nhau vào 2 nhóm Big/Small đã làm nhiễu phương sai nội bộ khiến p-value tăng giả tạo lên 0,24 chứ không phải khuôn vô can!')">A. Kết luận kích thước khuôn X không ảnh hưởng đến chiều cao bánh Y vì p = 0,24 vượt ngưỡng 0,05, rồi loại bỏ biến khuôn khỏi dự án ngay lập tức</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0201-7', 'Trap: Converting Y (Rise Height) from continuous inches down to Pass/Fail further destroys statistical power instead of fixing the coarsened X variable!', 'Bẫy kéo sập thêm biến Y xuống rời rạc: Hạ cấp nốt chiều cao bánh Y thành Đạt/Không đạt chỉ khiến sức mạnh thống kê yếu thêm chứ không sửa được lỗi gộp thô biến X!')">B. Giữ nguyên nhãn Big/Small của khuôn bánh nhưng hạ cấp thêm chiều cao bánh Y sang dạng Accepted/Unaccepted để hai biến đồng bộ thang đo rời rạc</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0201-7', 'Trap: Merely collecting 10x more loaves while still lumping 140, 152, 160, 175, 185 cu.in. into Big/Small wastes baking materials without modeling the true continuous response curve!', 'Bẫy đốt nguyên liệu tăng mẫu vô ích: Nếu vẫn gom chung các khuôn chênh lệch thể tích vào hai nhãn Big/Small thì có nướng thêm 1.000 ổ bánh cũng không tìm ra đường cong tối ưu!')">C. Giữ nguyên cách phân nhóm Big/Small nhưng tăng cỡ mẫu nướng thử lên gấp 10 lần để ép p-value giảm xuống dưới ngưỡng 0,05 theo đúng giáo trình</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0201-7', 'Correct! Exactly per Slide 1: treating Pan Size continuously (actual cubic inches: 140..185) preserves the true gradient, eliminates within-group confounding, and enables precise regression/optimization of Y = f(X)!', 'Chính xác! Áp dụng đúng nguyên lý Slide 1: đo biến độc lập X (Pan Size) trên thang Liên tục (thể tích inch khối thực tế 140..185) giúp loại bỏ nhiễu gộp nhóm và chạy hồi quy tìm chính xác thể tích khuôn tối ưu!')">D. Chuyển cách ghi nhận biến độc lập X sang thang Liên tục (đo thể tích thực tế từng khuôn bằng inch khối) rồi chạy hồi quy để bắt trọn quy luật của Y</button>
+      </div>
+      <div id="fb-qt0201-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Ra Quyết Định Cân Bằng: Khi Nào Chấp Nhận Xử Lý Biến Liên Tục Ở Mức Rời Rạc?</span>
+      <div class="quiz-question">Câu 8: Trên dây chuyền đóng chai tốc độ cao <strong>600 chai/phút</strong>, đặc tính <em>&ldquo;độ kín nắp chai&rdquo;</em> về bản chất có thể đo liên tục bằng máy phá hủy đo áp suất nổ (<code>psi</code>), nhưng phép đo này phá hỏng hoàn toàn chai và mất 4 phút/chai. Hệ thống camera tốc độ cao trên chuyền lại có thể kiểm 100% nắp lệch/nghiêng dạng Rời rạc (<code>Pass/Fail</code>) với chi phí gần bằng 0. Master Black Belt thiết kế chiến lược đo lường kết hợp tối ưu nhất ra sao?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0201-8', 'Trap: Dogmatically forcing 100% destructive continuous burst testing on 600 bottles/min would destroy the entire plant output and bankrupt the company in one shift!', 'Bẫy giáo điều cực đoan: Bắt buộc kiểm tra phá hủy liên tục 100% sản lượng 600 chai/phút sẽ đập nát toàn bộ doanh thu nhà máy và làm sụp đổ dây chuyền ngay lập tức!')">A. Kiên quyết tuân thủ giáo điều chỉ dùng dữ liệu Liên tục bằng cách đo phá hủy áp suất nổ trên mọi chai xuất xưởng và dừng dây chuyền chờ kết quả</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0201-8', 'Trap: Relying solely on camera visual Pass/Fail without monitoring continuous X capping torque or periodic continuous burst audits misses invisible micro-leaks on visually straight caps!', 'Bẫy lệ thuộc hoàn toàn vào camera Rời rạc: Camera chỉ bắt được nắp nghiêng nhìn thấy bằng mắt mà bỏ lọt nắp thẳng nhưng vặn thiếu lực siết gây rò rỉ vi mô!')">B. Bỏ hẳn mọi phép đo Liên tục trên chuyền lẫn phòng thí nghiệm, chỉ tin tuyệt đối vào kết quả Rời rạc Pass/Fail của camera kiểm ngoại quan nắp chai</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0201-8', 'Correct! Master Black Belt pragmatism: pair fast non-destructive Discrete camera screening (100% Pass/Fail for gross cap defects) with continuous upstream X monitoring (capping torque N.m) plus small periodic continuous burst-pressure audits (e.g., n = 5/hr) to track Cpk without destroying output!', 'Chính xác! Chiến lược kết hợp đỉnh cao của MBB: dùng camera Rời rạc (Pass/Fail) sàng lọc 100% lỗi thô trên chuyền, đồng thời giám sát liên tục biến X đầu vào (lực siết nắp N.m) kết hợp lấy mẫu nhỏ định kỳ đo liên tục áp suất nổ để theo dõi Cpk mà không phá hủy sản lượng!')">C. Dùng camera Rời rạc (Pass/Fail) chặn 100% lỗi thô tức thì, song song giám sát liên tục lực siết nắp X và lấy mẫu nhỏ định kỳ đo áp suất nổ Liên tục</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0201-8', 'Trap: Eliminating all inline inspection and waiting for customer leak complaints shifts failure cost from internal scrap to catastrophic external warranty and brand damage!', 'Bẫy đẩy rủi ro sang tay khách hàng: Bỏ cả camera lẫn đo lực siết để chờ khách khiếu nại chai rỉ nước sẽ đẩy chi phí lỗi bên ngoài (External Failure COPQ) tăng vọt gấp chục lần!')">D. Tắt cả camera Rời rạc lẫn máy đo áp suất nổ Liên tục để đạt tối đa tốc độ 600 chai/phút và chỉ điều chỉnh máy khi đại lý gửi khiếu nại rò rỉ</button>
+      </div>
+      <div id="fb-qt0201-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Chân Lý Cốt Lõi Về Biến Liên Tục &amp; Biến Rời Rạc</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem chuẩn định nghĩa Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Tiêu chí cốt tử để nhận diện Thang Đo Liên Tục (Continuous Scale) của Dr. Harry?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>&ldquo;Subdivision of the scale is conceptually meaningful&rdquo;:</strong> Thang đo có thể chia nhỏ liên tiếp (<code>1/2</code>, <code>1/4</code>, <code>1/8</code>, <code>1/16</code>&hellip;) mà vẫn giữ nguyên ý nghĩa thực tế (VD: Inches, Meters, Pounds)!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Bản chất của Thang Đo Rời Rạc / Thuộc Tính (Discrete / Attribute Scale) là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Không có trạng thái trung gian (<em>no in-between condition</em> &mdash; không thể có nửa cái Yes hay nửa cái No): chỉ nhận các giá trị tách biệt như <strong>0/1, Yes/No, Pass/Fail, Good/Bad, True/False</strong>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Trong ví dụ nướng bánh mì Slide 1, Chiều cao bánh (Y) và Khuôn bánh (X) được xử lý kép ra sao?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>Y (Rise Height):</strong> Liên tục = <code>Inches/mm</code>; Rời rạc = <code>Accepted/Unaccepted</code>.<br><strong>X (Pan Size):</strong> Liên tục = <code>14&Prime;&times;22&Prime;</code> / <code>160 in&sup3;</code>; Rời rạc = <code>Big/Small</code>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Quy tắc Một Chiều (One-Way Rule) giữa dữ liệu Liên tục và Rời rạc là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Từ dữ liệu <strong>Liên tục</strong> LUÔN chuyển đổi tức thì sang <strong>Rời rạc</strong> (Pass/Fail) bằng ngưỡng USL/LSL; nhưng từ <strong>Rời rạc</strong> KHÔNG BAO GIỜ khôi phục lại được con số Liên tục ban đầu!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Tại sao dữ liệu Liên tục thường RẺ hơn và MẠNH hơn dữ liệu Rời rạc trong dự án Six Sigma?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Vì chỉ cần cỡ mẫu nhỏ (<code>n = 30</code> thay vì <code>n = 300+</code>) đã nhìn thấy ngay độ lệch tâm sát ngưỡng USL/LSL trước khi lỗi xảy ra, tiết kiệm chi phí đo kiểm và ngăn phế phẩm sớm!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước kiểm toán ngay bảng thu thập dữ liệu để chấm dứt lãng phí thông tin từ dữ liệu Rời rạc hóa sớm</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1: Kiểm Toán Toàn Bộ Biểu Mẫu QC &amp; Báo Cáo ERP Hiện Hành:</strong> Rà soát các cột đang ghi nhãn <code>OK/NG</code>, <code>Pass/Fail</code> hoặc <code>Lớn/Nhỏ</code>; đánh dấu ngay những biến thực chất có sẵn dụng cụ đo Liên tục (thước điện tử, đồng hồ giây, nhiệt kế, cân) đang bị nén mất số thập phân.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2: Áp Dụng Chuẩn 2 Cột (Số Thô Liên Tục + Cờ Pass/Fail Tự Động):</strong> Cấu hình lại bảng Excel/ERP để lưu trữ vĩnh viễn giá trị đo Liên tục gốc cho cả <code>Y</code> lẫn <code>X</code>, đồng thời tự động sinh trạng thái <code>Accepted/Unaccepted</code> bằng công thức <code>IF</code> phục vụ báo cáo nhanh.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3: Tối Ưu Hóa Chi Phí Cỡ Mẫu Với CFO &amp; Phòng Chất Lượng:</strong> Chuyển các phép đo kiểm năng lực định kỳ từ cỡ mẫu Rời rạc khổng lồ (<code>n = 300</code>) sang cỡ mẫu Liên tục sắc bén (<code>n = 30</code>) để vừa cắt giảm chi phí kiểm tra vừa bắt sớm xu hướng trôi tâm!</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

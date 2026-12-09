@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 02: Giải Mã Bản Chất Độ Phức Tạp Sản Phẩm &amp; Quy Trình — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 960px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .math-card {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 20px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.25);
+  }
+  .math-card .title {
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--emerald-mint);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .math-equation {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-family: 'Cambria Math', Georgia, serif;
+    font-size: 1.16rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 8px 0 14px;
+    line-height: 1.4;
+  }
+  .math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    padding: 0 8px;
+  }
+  .math-num {
+    border-bottom: 2px solid var(--emerald-mint);
+    padding-bottom: 4px;
+    color: #ffffff;
+    font-size: 1.02rem;
+  }
+  .math-den {
+    padding-top: 4px;
+    color: var(--emerald-mint);
+    font-size: 1.02rem;
+  }
+  .math-var { font-style: italic; color: #ffffff; }
+  .math-card .desc {
+    font-size: 0.92rem;
+    color: #d1fae5;
+    margin-top: 10px;
+    line-height: 1.6;
+    border-top: 1px dashed rgba(110,231,183,0.3);
+    padding-top: 10px;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+  .math-card .desc strong { color: #ffffff; }
+  .math-card .desc em { color: var(--emerald-mint); font-style: normal; font-weight: 600; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.93rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 14px 16px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.78rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table td .td-sub {
+    display: block;
+    color: var(--vi-green-2);
+    font-style: italic;
+    font-size: 0.84rem;
+    margin-top: 2px;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 18px 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+  }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.08rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.92rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) {
+    background: #f1f5f9;
+    border-color: var(--emerald);
+    color: var(--wood-dark);
+  }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard {
+    height: 225px;
+    perspective: 1000px;
+    cursor: pointer;
+  }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.06rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.92rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Advanced Process Management &bull; Design Complexity &bull; Lesson 02</div>
+    <h1 class="hero-title">BÀI 02: GIẢI MÃ BẢN CHẤT ĐỘ PHỨC TẠP SẢN PHẨM &amp; QUY TRÌNH</h1>
+    <div class="hero-title-en">Unmasking Product and Process Complexity</div>
+    <p class="hero-desc">Bóc trần quy luật bùng nổ tổ hợp trên <strong>Slide 2 SSMI</strong> của Dr. Mikel J. Harry: tại sao số lượng tác động cơ bản tăng theo cấp số mũ <strong><code>E = 2<sup>k</sup> &minus; 1</code></strong> (<code>1 biến &rarr; 1</code>, <code>2 biến &rarr; 3</code>, <code>3 biến &rarr; 7</code>, <code>10 biến &rarr; 1.023</code>, <code>1.000 biến &rarr; 2<sup>1000</sup> &minus; 1</code>), đồng thời thấu hiểu <strong>giả định độc lập chiến lược của Six Sigma</strong> biến &ldquo;cuộn dây rối&rdquo; thành phép đếm cơ hội lỗi tuyến tính <code>C = n</code> để tính chuẩn xác <code>DPO</code>, <code>DPMO</code> và <code>Y<sub>RT</sub></code>.</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 &bull; TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Bùng Nổ Tổ Hợp <code>2<sup>k</sup> &minus; 1</code> vs. Phép Đếm Cơ Hội Độc Lập</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Định Luật Bùng Nổ Tác Động Slide 2 (Dr. Mikel J. Harry Verbatim):</strong> <em>&ldquo;The base number of effects is increasing at a rate greater than the number of variables that we put into a system.&rdquo;</em> Khi đưa thêm từng biến <code>X</code> vào hệ thống, số tác động độc lập và hiệp đồng tăng theo cấp số mũ <strong><code>2<sup>k</sup> &minus; 1</code></strong> chứ không tăng tuyến tính!</li>
+        <li><strong>Chứng Minh Trực Tiếp Từ VTT 08 &amp; Slide 2:</strong> <strong>1 biến</strong> (<code>A</code>) tạo đúng <strong>1</strong> tác động; <strong>2 biến</strong> (<code>A, B</code>) tạo <strong>3</strong> tác động (<code>A, B, AB</code>); <strong>3 biến</strong> (<code>A, B, C</code>) tạo tới <strong>7</strong> tác động riêng biệt (<code>A, B, C, AB, BC, AC, ABC</code>). Đến <strong>1.000 biến</strong>, số tương tác trở nên &ldquo;gây choáng váng&rdquo; (<em>mind-numbing</em>) như một <strong>cuộn dây rối khổng lồ</strong> (<em>wound-up ball of string</em>)!</li>
+        <li><strong>Bước Ngoặt Kỹ Thuật Của Six Sigma (Độ Phức Tạp Thực vs. Đếm Cơ Hội Lỗi):</strong> <em>Độ phức tạp thực sự (True Complexity)</em> bao gồm toàn bộ <code>2<sup>k</sup> &minus; 1</code> tác động chằng chịt. Tuy nhiên, <strong>cho mục đích đo lường cơ hội lỗi Six Sigma (<code>DPO / DPMO / Y<sub>RT</sub></code>)</strong>, Dr. Harry xác lập giả định thực dụng: coi các cơ hội lỗi là <strong>độc lập không tương tác</strong>, khi đó 3 biến chỉ cho 3 đóng góp &rArr; <strong>phép đếm đơn giản số yếu tố đóng góp chính là độ phức tạp (<code>Count = Complexity = n</code>)</strong>!</li>
+        <li><strong>Đòn Bẩy Tài Chính P&amp;L Cho R&amp;D &amp; Quản Trị Danh Mục:</strong> Mỗi tính năng hay linh kiện &ldquo;thêm cho đẹp&rdquo; trong thiết kế không chỉ tăng giá vốn BOM thêm 1 đơn vị &mdash; nó <strong>nhân đôi</strong> toàn bộ không gian tương tác tiềm ẩn (<code>2<sup>k+1</sup> &minus; 1</code>), khiến chi phí thử nghiệm, lỗi tích hợp phần mềm/cơ khí và bảo hành phình to ngoài tầm kiểm soát!</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight)</div>
+      <p class="pro-tip-desc"><strong>Hiểu Rõ Biên Giới Giữa Hai Chế Độ Làm Việc Của Black Belt:</strong> Khi tính <strong>Baseline năng lực &amp; Rolled Throughput Yield (<code>DPO, DPU, Y<sub>RT</sub></code>)</strong> ở pha Measure, bạn dùng giả định độc lập của Dr. Harry (đếm cơ hội lỗi <code>n</code> tuyến tính: <code>n = 1, 2, 3...</code>). Nhưng khi bước sang pha <strong>Analyze &amp; Improve (DOE &mdash; Thiết kế thí nghiệm)</strong> để tối ưu sản phẩm/quy trình, <strong>tuyệt đối không được giả định không có tương tác</strong> &mdash; chính các tương tác bậc 2 (<code>AB, BC, AC</code>) là thủ phạm giấu mặt mà thử nghiệm đơn biến không bao giờ bắt được!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">Ba Lớp Cấu Trúc Khi Lột Mặt Nạ Độ Phức Tạp</h3>
+    <div class="grid-3">
+      <div class="trait-card">
+        <span class="trait-badge">MAIN EFFECTS &bull; k</span>
+        <h4 class="trait-title">Tác Động Chính Độc Lập</h4>
+        <p class="trait-desc">Tác động riêng rẽ của <code>A</code> lên <code>Y</code> độc lập với <code>B</code>, và của <code>B</code> lên <code>Y</code> độc lập với <code>A</code>. Số tác động chính luôn bằng đúng số biến <code>k</code>.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">INTERACTIONS &bull; 2<sup>k</sup>&minus;k&minus;1</span>
+        <h4 class="trait-title">Tác Động Hiệp Đồng (Synergistic)</h4>
+        <p class="trait-desc">Tác động kết hợp <code>AB, BC, AC, ABC...</code> khi nhiều biến cùng biến thiên. Từ <code>k = 4</code> trở lên, số tương tác đã áp đảo hoàn toàn số tác động chính (<code>11</code> vs <code>4</code>)!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">OPPORTUNITY COUNT &bull; n</span>
+        <h4 class="trait-title">Giả Định Độc Lập Six Sigma</h4>
+        <p class="trait-desc">Khi đếm cơ hội lỗi (<code>Defect Opportunities</code>), coi các yếu tố độc lập nhau để <code>Complexity = n</code>, mở khóa ngay các công thức <code>DPU = n&middot;dpo</code> và <code>Y<sub>RT</sub> = e<sup>&minus;DPU</sup></code>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: PURE CSS MATH, SLIDE 2 SVG, DATA TABLE, TOOL RECIPE -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; TOÁN HỌC TỔ HỢP <code>2<sup>k</sup> &minus; 1</code>, PHÂN RÃ SLIDE 2 &amp; BẢNG BÙNG NỔ</span>
+    <h2 class="section-heading">Phương Trình Bùng Nổ Tác Động Tổ Hợp &amp; Ranh Giới Giả Định Độc Lập</h2>
+    <div class="section-subheading">Tại sao thêm 1 biến lại nhân đôi không gian tương tác &mdash; và cách Six Sigma giữ bài toán đo lường lỗi trong tầm kiểm soát</div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 1: Số Tác Động Riêng Biệt (True Interaction Complexity) vs. Phép Đếm Cơ Hội Độc Lập</div>
+      <div class="math-equation">
+        <span class="math-var">E<sub>total</sub></span>(<span class="math-var">k</span>) = 2<sup><span class="math-var">k</span></sup> &minus; 1 =
+        <span class="math-var">k</span> +
+        <span style="color:var(--emerald-mint);">(</span>2<sup><span class="math-var">k</span></sup> &minus; <span class="math-var">k</span> &minus; 1<span style="color:var(--emerald-mint);">)</span>
+        <span style="margin:0 12px; color:var(--emerald-mint);">|</span>
+        <span class="math-var">E<sub>r-way</sub></span> = <span class="math-var">C</span>(<span class="math-var">k</span>, <span class="math-var">r</span>) =
+        <div class="math-frac">
+          <span class="math-num"><span class="math-var">k</span>!</span>
+          <span class="math-den"><span class="math-var">r</span>!(<span class="math-var">k</span> &minus; <span class="math-var">r</span>)!</span>
+        </div>
+      </div>
+      <div class="desc">
+        <strong>Giải mã 3 con số nguyên bản trên Slide 2 (VTT 08):</strong><br>
+        &bull; <strong><code>k = 1</code> (<code>A</code>):</strong> <code>2<sup>1</sup> &minus; 1 = <strong>1</strong></code> tác động chính (<code>A</code>), <code>0</code> tương tác.<br>
+        &bull; <strong><code>k = 2</code> (<code>A, B</code>):</strong> <code>2<sup>2</sup> &minus; 1 = <strong>3</strong></code> tác động (<code>2</code> chính: <code>A, B</code> + <code>1</code> tương tác bậc 2: <code>AB</code>).<br>
+        &bull; <strong><code>k = 3</code> (<code>A, B, C</code>):</strong> <code>2<sup>3</sup> &minus; 1 = <strong>7</strong></code> tác động (<code>3</code> chính: <code>A, B, C</code> + <code>3</code> tương tác đôi: <code>AB, BC, AC</code> + <code>1</code> tương tác ba: <code>ABC</code>).<br>
+        &bull; <strong>Quy luật nhân đôi cận biên:</strong> Mỗi khi thêm chỉ <strong>+1 biến mới</strong> vào hệ thống, tổng số tác động luôn tăng hơn gấp đôi: <code>E(k+1) = 2&middot;E(k) + 1</code>!
+      </div>
+    </div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 2: Giả Định Độc Lập Cơ Hội Lỗi Trong Six Sigma (Independent Defect Opportunities)</div>
+      <div class="math-equation">
+        <span class="math-var">C<sub>independent</sub></span> = <span class="math-var">n</span>
+        <span style="margin:0 12px; color:var(--emerald-mint);">&rArr;</span>
+        <span class="math-var">DPO</span> =
+        <div class="math-frac">
+          <span class="math-num"><span class="math-var">D</span></span>
+          <span class="math-den"><span class="math-var">U</span> &times; <span class="math-var">n</span></span>
+        </div>
+        <span style="margin:0 12px; color:var(--emerald-mint);">|</span>
+        <span class="math-var">Y<sub>RT</sub></span> = (1 &minus; <span class="math-var">DPO</span>)<sup><span class="math-var">n</span></sup> &approx; <span class="math-var">e</span><sup>&minus;<span class="math-var">n&middot;DPO</span></sup>
+      </div>
+      <div class="desc">
+        <strong>Chú ý hàm ý bảo thủ (Conservative Lower Bound):</strong> Dưới giả định độc lập (<code>A, B, C</code> không tương tác), <code>n</code> biến chỉ đóng góp <code>n</code> cơ hội lỗi tuyến tính để tính <code>DPO</code> và <code>Y<sub>RT</sub></code>. Nhưng trong thực tế nếu tồn tại tương tác hiệp đồng ẩn (<em>synergistic failure modes</em> như <code>AB</code>), tỷ lệ lỗi thực tế còn có thể <strong>nghiêm trọng hơn</strong> dự báo độc lập &mdash; vì thế sàng lọc tương tác bậc 2 bằng DOE vẫn là bắt buộc ở pha Improve!
+      </div>
+    </div>
+
+    <!-- CUSTOM INLINE SVG: SLIDE 2 COMBINATORIAL EXPLOSION (2^k - 1) vs INDEPENDENT OPPORTUNITY COUNT (n) -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Lột Mặt Nạ Độ Phức Tạp (Slide 2 SSMI): Mạng Lưới 7 Tác Động Của 3 Biến (Trái) &amp; Đường Bùng Nổ 2^k &minus; 1 vs. Độc Lập n (Phải)
+      </div>
+      <svg viewBox="0 0 960 415" width="100%" style="min-width:740px; display:block; margin:0 auto;" role="img" aria-label="Two-panel visual of SSMI Slide 2: left panel shows the 7 unique effects from 3 variables A, B, C (main effects A, B, C, two-way AB, BC, AC, and three-way ABC) contrasting tangled True Complexity versus linear 3-count Independence; right panel plots exponential growth 2^k - 1 (1, 3, 7, 15, 31, 63, 255, 1023) versus linear count n (1 to 10)">
+
+        <!-- LEFT PANEL: 3-VARIABLE INTERACTION TRIANGLE (7 UNIQUE EFFECTS) -->
+        <rect x="16" y="16" width="440" height="330" rx="10" fill="#022c22" stroke="#10b981" stroke-width="1.6"/>
+        <text x="236" y="40" fill="#6ee7b7" font-size="11.2" font-weight="900" text-anchor="middle">1. GIẢI PHẪU SLIDE 2: 3 BIẾN &rarr; 7 TÁC ĐỘNG RIÊNG BIỆT</text>
+        <text x="236" y="56" fill="#cbd5e1" font-size="8.2" text-anchor="middle">Y = f(A, B, C): 3 Main Effects + 3 Hai chiều + 1 Ba chiều</text>
+
+        <!-- Triangle edges (2-way interactions) -->
+        <line x1="236" y1="98" x2="112" y2="232" stroke="#f59e0b" stroke-width="3.2"/>
+        <line x1="236" y1="98" x2="360" y2="232" stroke="#f59e0b" stroke-width="3.2"/>
+        <line x1="112" y1="232" x2="360" y2="232" stroke="#f59e0b" stroke-width="3.2"/>
+
+        <!-- Inner core (3-way ABC) -->
+        <polygon points="236,144 176,214 296,214" fill="#dc2626" opacity="0.28" stroke="#f87171" stroke-width="1.8" stroke-dasharray="4 2"/>
+        <circle cx="236" cy="186" r="24" fill="#991b1b" stroke="#fca5a5" stroke-width="2"/>
+        <text x="236" y="184" fill="#ffffff" font-size="10.5" font-weight="900" text-anchor="middle">ABC</text>
+        <text x="236" y="196" fill="#fecaca" font-size="6.8" font-weight="700" text-anchor="middle">3-Way (#7)</text>
+
+        <!-- Edge badges (2-way AB, AC, BC) -->
+        <rect x="134" y="148" width="54" height="22" rx="11" fill="#78350f" stroke="#fbbf24" stroke-width="1.5"/>
+        <text x="161" y="162" fill="#fef08a" font-size="9" font-weight="900" text-anchor="middle">AB (#4)</text>
+
+        <rect x="284" y="148" width="54" height="22" rx="11" fill="#78350f" stroke="#fbbf24" stroke-width="1.5"/>
+        <text x="311" y="162" fill="#fef08a" font-size="9" font-weight="900" text-anchor="middle">AC (#6)</text>
+
+        <rect x="209" y="221" width="54" height="22" rx="11" fill="#78350f" stroke="#fbbf24" stroke-width="1.5"/>
+        <text x="236" y="235" fill="#fef08a" font-size="9" font-weight="900" text-anchor="middle">BC (#5)</text>
+
+        <!-- Vertices (Main Effects A, B, C) -->
+        <circle cx="236" cy="94" r="24" fill="#059669" stroke="#a7f3d0" stroke-width="2.2"/>
+        <text x="236" y="92" fill="#ffffff" font-size="11.5" font-weight="900" text-anchor="middle">A</text>
+        <text x="236" y="104" fill="#d1fae5" font-size="6.8" font-weight="700" text-anchor="middle">Main (#1)</text>
+
+        <circle cx="106" cy="232" r="24" fill="#059669" stroke="#a7f3d0" stroke-width="2.2"/>
+        <text x="106" y="230" fill="#ffffff" font-size="11.5" font-weight="900" text-anchor="middle">B</text>
+        <text x="106" y="242" fill="#d1fae5" font-size="6.8" font-weight="700" text-anchor="middle">Main (#2)</text>
+
+        <circle cx="366" cy="232" r="24" fill="#059669" stroke="#a7f3d0" stroke-width="2.2"/>
+        <text x="366" y="230" fill="#ffffff" font-size="11.5" font-weight="900" text-anchor="middle">C</text>
+        <text x="366" y="242" fill="#d1fae5" font-size="6.8" font-weight="700" text-anchor="middle">Main (#3)</text>
+
+        <!-- Bottom comparison strip in Left Panel -->
+        <rect x="30" y="268" width="198" height="64" rx="6" fill="#291212" stroke="#f87171" stroke-width="1.2"/>
+        <text x="129" y="286" fill="#fca5a5" font-size="8.4" font-weight="900" text-anchor="middle">TRUE COMPLEXITY (DOE)</text>
+        <text x="129" y="302" fill="#ffffff" font-size="8.2" text-anchor="middle">Có tương tác &rArr; 2&#179; &minus; 1 = 7</text>
+        <text x="129" y="317" fill="#fecaca" font-size="7.4" text-anchor="middle">&ldquo;Cuộn dây rối&rdquo; (Ball of String)</text>
+
+        <rect x="242" y="268" width="200" height="64" rx="6" fill="#064e3b" stroke="#6ee7b7" stroke-width="1.2"/>
+        <text x="342" y="286" fill="#6ee7b7" font-size="8.4" font-weight="900" text-anchor="middle">SIX SIGMA OPPORTUNITIES</text>
+        <text x="342" y="302" fill="#ffffff" font-size="8.2" text-anchor="middle">Giả định độc lập &rArr; n = 3</text>
+        <text x="342" y="317" fill="#d1fae5" font-size="7.4" text-anchor="middle">Số lượng = Độ phức tạp (Count)</text>
+
+        <!-- RIGHT PANEL: EXPONENTIAL CURVE 2^k - 1 vs LINEAR k -->
+        <rect x="472" y="16" width="472" height="330" rx="10" fill="#022c22" stroke="#f59e0b" stroke-width="1.6"/>
+        <text x="708" y="40" fill="#fef08a" font-size="11.2" font-weight="900" text-anchor="middle">2. TỐC ĐỘ BÙNG NỔ: 2^k &minus; 1 (MŨ) vs. ĐẾM ĐỘC LẬP n (TUYẾN TÍNH)</text>
+        <text x="708" y="56" fill="#cbd5e1" font-size="8.2" text-anchor="middle">Trục tung theo thang Logarit cơ số 10 &mdash; từ k = 1 đến k = 10 biến</text>
+
+        <!-- Plot area x=536..916 (w=380), y=74..274 (h=200) -->
+        <!-- Y-axis log10(E): 1 -> y=274, 10 -> y=208, 100 -> y=141, 1000 -> y=74 -->
+        <line x1="536" y1="274" x2="916" y2="274" stroke="#94a3b8" stroke-width="1.4"/>
+        <line x1="536" y1="74" x2="536" y2="274" stroke="#94a3b8" stroke-width="1.4"/>
+        <line x1="536" y1="208" x2="916" y2="208" stroke="#1e3a34" stroke-width="1" stroke-dasharray="4 3"/>
+        <line x1="536" y1="141" x2="916" y2="141" stroke="#1e3a34" stroke-width="1" stroke-dasharray="4 3"/>
+        <line x1="536" y1="74" x2="916" y2="74" stroke="#1e3a34" stroke-width="1" stroke-dasharray="4 3"/>
+
+        <!-- Y ticks -->
+        <text x="528" y="278" fill="#cbd5e1" font-size="8" text-anchor="end">1</text>
+        <text x="528" y="212" fill="#cbd5e1" font-size="8" text-anchor="end">10</text>
+        <text x="528" y="145" fill="#cbd5e1" font-size="8" text-anchor="end">100</text>
+        <text x="528" y="78" fill="#fef08a" font-size="8" font-weight="800" text-anchor="end">1.000</text>
+
+        <!-- X ticks k=1..10 (step 42px: k=1 -> 536, k=10 -> 914) -->
+        <text x="536" y="290" fill="#cbd5e1" font-size="8" text-anchor="middle">1</text>
+        <text x="578" y="290" fill="#cbd5e1" font-size="8" text-anchor="middle">2</text>
+        <text x="620" y="290" fill="#6ee7b7" font-size="8.2" font-weight="800" text-anchor="middle">3</text>
+        <text x="662" y="290" fill="#cbd5e1" font-size="8" text-anchor="middle">4</text>
+        <text x="704" y="290" fill="#cbd5e1" font-size="8" text-anchor="middle">5</text>
+        <text x="746" y="290" fill="#cbd5e1" font-size="8" text-anchor="middle">6</text>
+        <text x="788" y="290" fill="#cbd5e1" font-size="8" text-anchor="middle">7</text>
+        <text x="830" y="290" fill="#cbd5e1" font-size="8" text-anchor="middle">8</text>
+        <text x="872" y="290" fill="#cbd5e1" font-size="8" text-anchor="middle">9</text>
+        <text x="914" y="290" fill="#fca5a5" font-size="8.2" font-weight="900" text-anchor="middle">10</text>
+        <text x="725" y="305" fill="#a7f3d0" font-size="8.2" font-weight="700" text-anchor="middle">Số biến đầu vào đưa vào hệ thống (k)</text>
+
+        <!-- Curve 1: 2^k - 1 (Red/Amber) -->
+        <!-- y = 274 - 66.67 * log10(val):
+             k=1: 1 -> 274; k=2: 3 -> 242; k=3: 7 -> 218; k=4: 15 -> 196; k=5: 31 -> 175;
+             k=6: 63 -> 154; k=7: 127 -> 134; k=8: 255 -> 114; k=9: 511 -> 93; k=10: 1023 -> 73 -->
+        <polyline points="536,274 578,242 620,218 662,196 704,175 746,154 788,134 830,114 872,93 914,73" fill="none" stroke="#ef4444" stroke-width="3"/>
+        <circle cx="536" cy="274" r="4" fill="#fef08a"/>
+        <circle cx="578" cy="242" r="4.5" fill="#fef08a"/>
+        <circle cx="620" cy="218" r="5" fill="#fef08a" stroke="#ef4444" stroke-width="1.5"/>
+        <circle cx="704" cy="175" r="4" fill="#ef4444"/>
+        <circle cx="830" cy="114" r="4" fill="#ef4444"/>
+        <circle cx="914" cy="73" r="5.5" fill="#ef4444" stroke="#ffffff" stroke-width="1.5"/>
+
+        <text x="578" y="232" fill="#fef08a" font-size="8" font-weight="900" text-anchor="middle">3</text>
+        <text x="620" y="207" fill="#fef08a" font-size="8.5" font-weight="900" text-anchor="middle">7</text>
+        <text x="704" y="164" fill="#fca5a5" font-size="8" font-weight="800" text-anchor="middle">31</text>
+        <text x="830" y="103" fill="#fca5a5" font-size="8" font-weight="800" text-anchor="middle">255</text>
+        <text x="896" y="68" fill="#ffffff" font-size="8.6" font-weight="900" text-anchor="end">1.023 tác động!</text>
+
+        <!-- Curve 2: Independent Count = k (Emerald) -->
+        <!-- k=1: 274; k=2: 254; k=3: 242; k=4: 234; k=5: 227; k=6: 222; k=7: 218; k=8: 214; k=9: 211; k=10: 208 -->
+        <polyline points="536,274 578,254 620,242 662,234 704,227 746,222 788,218 830,214 872,211 914,208" fill="none" stroke="#10b981" stroke-width="2.8" stroke-dasharray="6 3"/>
+        <circle cx="620" cy="242" r="4" fill="#10b981"/>
+        <circle cx="914" cy="208" r="5" fill="#10b981" stroke="#ffffff" stroke-width="1.5"/>
+        <text x="904" y="225" fill="#6ee7b7" font-size="8.4" font-weight="900" text-anchor="end">n = 10 (Độc lập)</text>
+
+        <!-- Callout gap -->
+        <line x1="914" y1="81" x2="914" y2="200" stroke="#fef08a" stroke-width="1.5" stroke-dasharray="3 2"/>
+        <rect x="752" y="136" width="150" height="44" rx="5" fill="#082f49" stroke="#fef08a" stroke-width="1.2"/>
+        <text x="827" y="153" fill="#fef08a" font-size="8" font-weight="900" text-anchor="middle">KHOẢNG CÁCH TƯƠNG TÁC</text>
+        <text x="827" y="169" fill="#bae6fd" font-size="7.6" text-anchor="middle">1.013 tương tác ẩn tại k = 10!</text>
+
+        <!-- Legend Strip inside Right Panel -->
+        <rect x="492" y="314" width="434" height="24" rx="5" fill="#064e3b"/>
+        <text x="709" y="330" fill="#ecfdf5" font-size="7.8" font-weight="700" text-anchor="middle">Với k = 1.000 biến (VTT 08): 2^1000 &minus; 1 &approx; 10^301 tác động &mdash; vượt xa số nguyên tử trong vũ trụ!</text>
+
+        <!-- BOTTOM BANNER -->
+        <rect x="16" y="356" width="928" height="46" rx="8" fill="#082f49" stroke="#fef08a" stroke-width="1.6"/>
+        <text x="480" y="376" fill="#fef08a" font-size="10.2" font-weight="900" text-anchor="middle">NGUYÊN VĂN SLIDE 2: &ldquo;THE BASE NUMBER OF EFFECTS IS INCREASING AT A RATE GREATER THAN THE NUMBER OF VARIABLES.&rdquo;</text>
+        <text x="480" y="393" fill="#bae6fd" font-size="8.3" font-weight="700" text-anchor="middle">Đo lường cơ hội lỗi: coi độc lập (Count = n) &bull; Tối ưu quy trình (DOE): bắt buộc phơi bày các tương tác bậc 2 (AB, BC, AC)!</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng Tăng Trưởng Tổ Hợp Tác Động Theo Số Biến Đầu Vào (<code>k = 1 &rarr; 20</code>)</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Số Biến Đầu Vào (<code>k</code>)<span class="th-vi">Input Variables</span></th>
+            <th>Tác Động Chính (<code>k</code>)<span class="th-vi">Main Effects (Linear)</span></th>
+            <th>Tương Tác Bậc 2 <code>C(k,2)</code><span class="th-vi">2-Way Interactions</span></th>
+            <th>Tổng Tương Tác <code>2<sup>k</sup>&minus;k&minus;1</code><span class="th-vi">All Interactions</span></th>
+            <th>Tổng Tác Động <code>2<sup>k</sup>&minus;1</code><span class="th-vi">True Complexity</span></th>
+            <th>Tỷ Lệ Tương Tác / Tổng<span class="th-vi">Interaction Share</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong><code>k = 1</code></strong> (<code>A</code>)</td>
+            <td>1</td>
+            <td>0</td>
+            <td>0</td>
+            <td><strong>1</strong></td>
+            <td>0,0%</td>
+          </tr>
+          <tr>
+            <td><strong><code>k = 2</code></strong> (<code>A, B</code> &bull; Slide 2)</td>
+            <td>2</td>
+            <td>1 (<code>AB</code>)</td>
+            <td>1</td>
+            <td><strong>3</strong></td>
+            <td>33,3%</td>
+          </tr>
+          <tr>
+            <td><strong><code>k = 3</code></strong> (<code>A, B, C</code> &bull; Slide 2)</td>
+            <td>3</td>
+            <td>3 (<code>AB, BC, AC</code>)</td>
+            <td>4 (thêm <code>ABC</code>)</td>
+            <td><strong>7</strong></td>
+            <td>57,1%</td>
+          </tr>
+          <tr>
+            <td><strong><code>k = 4</code></strong></td>
+            <td>4</td>
+            <td>6</td>
+            <td>11</td>
+            <td><strong>15</strong></td>
+            <td>73,3%</td>
+          </tr>
+          <tr>
+            <td><strong><code>k = 5</code></strong></td>
+            <td>5</td>
+            <td>10</td>
+            <td>26</td>
+            <td><strong>31</strong></td>
+            <td>83,9%</td>
+          </tr>
+          <tr>
+            <td><strong><code>k = 8</code></strong></td>
+            <td>8</td>
+            <td>28</td>
+            <td>247</td>
+            <td><strong>255</strong></td>
+            <td>96,9%</td>
+          </tr>
+          <tr>
+            <td><strong><code>k = 10</code></strong></td>
+            <td>10</td>
+            <td>45</td>
+            <td>1.013</td>
+            <td><strong>1.023</strong></td>
+            <td>99,0%</td>
+          </tr>
+          <tr>
+            <td><strong><code>k = 20</code></strong></td>
+            <td>20</td>
+            <td>190</td>
+            <td>1.048.555</td>
+            <td><strong>1.048.575</strong></td>
+            <td>99,998%</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Black Belt Tool Recipe: Tính Bùng Nổ Tương Tác Trên Excel &amp; Sàng Lọc Hiệu Quả Trên Minitab</div>
+      <p><strong>1. Bảng tính tốc độ tăng trưởng độ phức tạp trên Excel (với số biến <code>k</code> tại ô <code>A2</code>):</strong><br>
+      &bull; Tổng số tác động riêng biệt (True Complexity): <code>=2^A2-1</code> (tại <code>k = 10</code> trả về <code>1.023</code>).<br>
+      &bull; Số tương tác đôi (2-way interactions) cần ưu tiên sàng lọc: <code>=COMBIN(A2,2)</code> (tại <code>k = 10</code> là <code>45</code> cặp).<br>
+      &bull; Tỷ trọng tương tác ẩn: <code>=(2^A2-A2-1)/(2^A2-1)</code> &rArr; chứng minh ngay tại <code>k = 5</code>, hơn <strong>83,9%</strong> hành vi hệ thống nằm ở các tương tác!<br>
+      &bull; Tính Hiệu suất theo giả định cơ hội độc lập (<code>n = A2</code>, <code>DPO = $B$1</code>): <code>=EXP(-A2*$B$1)</code>.</p>
+      <p><strong>2. Phá vỡ lời nguyền <code>2<sup>k</sup></code> trên Minitab bằng Thiết kế Phân đoạn (Fractional Factorial DOE):</strong> Thay vì chạy đủ <code>2<sup>8</sup> = 256</code> lần thử tốn kém, vào <code>Stat &gt; DOE &gt; Factorial &gt; Create Factorial Design</code> chọn thiết kế <code>Resolution IV</code> hoặc <code>Resolution V</code> (chỉ cần <code>16&ndash;32</code> thí nghiệm dựa trên <em>Nguyên lý Thưa Thớt Hiệu Ứng &mdash; Sparsity of Effects</em> vì tương tác bậc &ge; 3 rất hiếm khi có ý nghĩa thực tiễn) để bắt sạch tác động chính và tương tác đôi!</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY GEMBA &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Bóc Trần &ldquo;Tương Tác Hiệp Đồng AB&rdquo; Gây Phồng Rộp Màng Pin Lithium-Ion</h2>
+    <div class="section-subheading">Phá vỡ cuộc chiến đổ lỗi kéo dài 4 tháng và cứu 560.000 USD phế phẩm bằng giải phẫu 7 tác động của 3 biến</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Tại sao Nhiệt độ (A) và Tốc độ sấy (B) riêng lẻ đều đạt chuẩn nhưng màng điện cực vẫn phồng rộp?</h4>
+      <p><strong>Cuộn dây rối tại hiện trường:</strong> Một nhà máy sản xuất cell pin công nghiệp đối mặt với tỷ lệ phế phẩm phồng rộp màng cực <strong>14,5%</strong> (thiệt hại <strong>560.000 USD/năm</strong>). Kỹ sư Quy trình đã thử nghiệm riêng biến <code>A</code> (Nhiệt độ lò sấy) ở mức cao/thấp &rarr; không thấy thay đổi đáng kể; kỹ sư Hóa chất thử riêng biến <code>B</code> (Độ nhớt dung môi) &rarr; cũng không ra lỗi; kỹ sư Cơ khí thử riêng biến <code>C</code> (Tốc độ băng tải) &rarr; vẫn bình thường! Ba phòng ban kết luận &ldquo;không biến nào gây lỗi&rdquo; và đổ lỗi cho nhà cung cấp nguyên liệu.</p>
+      <p><strong>Cú lật tẩy của Master Black Belt theo Slide 2:</strong> MBB vẽ ngay sơ đồ <strong>7 tác động của 3 biến <code>(A, B, C, AB, BC, AC, ABC)</code></strong> và chỉ ra 3 kỹ sư mới kiểm tra đúng <strong>3 tác động chính (42,9%)</strong> mà bỏ sót trọn vẹn <strong>4 tác động tương tác (57,1%)</strong>! Khi chạy một thí nghiệm giai thừa đầy đủ <code>2<sup>3</sup> = 8</code> tổ hợp (chỉ tốn 1 ca sản xuất), biểu đồ tương tác Minitab phơi bày thủ phạm thực sự là <strong>tương tác hiệp đồng <code>AB</code> (Nhiệt độ cao &times; Độ nhớt cao)</strong>: dung môi bốc hơi lớp mặt quá nhanh khóa bọt khí bên trong! Sau khi khóa vùng vận hành an toàn cắt đứt tương tác <code>AB</code> (giảm nhiệt vùng đầu khi độ nhớt cao), tỷ lệ phồng rộp tụt từ <strong>14,5% xuống 0,4%</strong>, bảo toàn <strong>540.000 USD/năm Hard Savings</strong>!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Đánh Đồng Mọi Thứ Là Tuyến Tính &amp; Tách Rời</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Thêm ồ ạt biến thiết kế mới mà tưởng độ phức tạp chỉ tăng thêm 1 đơn vị thay vì nhân đôi số tương tác <code>2<sup>k</sup> &minus; 1</code>.</li>
+          <li>Chạy thử nghiệm từng biến <code>A</code>, <code>B</code>, <code>C</code> riêng rẽ nên mù hoàn toàn trước tương tác hiệp đồng <code>AB, BC, AC</code>.</li>
+          <li>Lạm dụng giả định độc lập từ pha đo lường <code>DPO</code> sang cả pha tối ưu hóa kỹ thuật dẫn tới bế tắc gốc rễ!</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Làm Chủ Ranh Giới <code>2<sup>k</sup> &minus; 1</code> vs. Đếm Cơ Hội <code>n</code></span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Dùng <code>n</code> (độc lập) đúng mục đích để đo lường chuẩn hóa <code>DPO</code>, <code>DPMO</code> và dự báo <code>Y<sub>RT</sub> = e<sup>&minus;n&middot;dpo</sup></code>.</li>
+          <li>Dùng DOE (Full/Fractional Factorial) ở pha Improve để bắt gọn cả tác động chính lẫn tương tác hiệp đồng <code>AB</code>.</li>
+          <li>Kiểm soát chặt ngân sách độ phức tạp ngay từ khâu R&amp;D: mỗi biến <code>X</code> thêm vào phải chứng minh giá trị xứng đáng với rủi ro tổ hợp!</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định quy luật bùng nổ tổ hợp Slide 2, phép tính <code>2<sup>k</sup> &minus; 1</code> &amp; <code>C(k,2)</code> và ranh giới giả định độc lập Six Sigma</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Giải Phẫu 7 Tác Động Của 3 Biến (Slide 2 &amp; VTT 08)</span>
+      <div class="quiz-question">Câu 1: Trong bài giảng <em>Unmasking Product and Process Complexity</em> (Slide 2), khi đưa <strong>3 biến số <code>A, B, C</code></strong> vào hệ thống có tương tác lẫn nhau, Dr. Mikel J. Harry liệt kê chính xác bao nhiêu tác động riêng biệt và đó là những tác động nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0302-1', 'Trap: Counting only the 3 main effects (A, B, C) assumes strict independence! Under True Complexity with interactions, 3 variables generate 2^3 - 1 = 7 unique effects: A, B, C, AB, BC, AC, and ABC!', 'Bẫy chỉ đếm 3 tác động chính độc lập (A, B, C): Khi có tương tác phụ thuộc lẫn nhau, 3 biến sinh ra tới 2^3 &minus; 1 = 7 tác động riêng biệt gồm A, B, C, AB, BC, AC và ABC!')">A. Đúng 3 tác động riêng biệt tương ứng với ba biến đầu vào độc lập là A, B và C mà không sinh thêm thành phần nào</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0302-1', 'Trap: Dropping the 3-way interaction ABC to get 6 effects! In VTT 08, Dr. Harry explicitly counts aloud: A, B, C, AB, BC, AC, ABC &mdash; one, two, three, four, five, six, SEVEN unique effects!', 'Bẫy bỏ sót tương tác bậc ba ABC nên chỉ đếm ra 6: Trong VTT 08, Dr. Harry đếm rõ từng thành phần A, B, C, AB, BC, AC và ABC &mdash; tròn đúng 7 tác động riêng biệt!')">B. Đúng 6 tác động riêng biệt bao gồm ba tác động chính A, B, C cùng ba tác động tương tác từng đôi là AB, BC và AC</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0302-1', 'Correct! Exact Slide 2 &amp; VTT 08 enumeration: 3 variables yield 2^3 - 1 = 7 unique effects&mdash;3 main effects (A, B, C), 3 two-way interactions (AB, BC, AC), and 1 three-way interaction (ABC)!', 'Chính xác! Đúng nguyên văn Slide 2 và VTT 08: 3 biến tạo ra 2^3 &minus; 1 = 7 tác động riêng biệt gồm 3 tác động chính (A, B, C), 3 tương tác đôi (AB, BC, AC) và 1 tương tác ba (ABC)!')">C. Đúng 7 tác động riêng biệt bao gồm ba tác động chính A, B, C, ba tương tác đôi AB, BC, AC và một tương tác ba ABC</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0302-1', 'Trap: Using 3^2 = 9 or counting AB and BA as separate effects! Interactions are symmetric combinations (AB = BA), so 3 variables yield strictly 2^3 - 1 = 7 unique effects, not 9!', 'Bẫy tính nhầm 3^2 = 9 hoặc đếm trùng AB với BA thành hai tác động khác nhau: Tương tác có tính đối xứng nên 3 biến tạo ra chính xác 2^3 &minus; 1 = 7 tác động riêng biệt!')">D. Đúng 9 tác động riêng biệt vì ba biến có thể hoán vị hai chiều như AB khác BA và tạo ra ma trận 3 nhân 3 đầy đủ</button>
+      </div>
+      <div id="fb-ap0302-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Giả Định Chiến Lược Của Six Sigma Đối Với Cơ Hội Lỗi (VTT 08)</span>
+      <div class="quiz-question">Câu 2: Theo phần kết luận của Dr. Mikel J. Harry trong VTT 08, để đo lường <strong>cơ hội lỗi (Defect Opportunities)</strong> trong Six Sigma một cách khả thi mà không bị tê liệt bởi &ldquo;cuộn dây rối&rdquo; <code>2<sup>k</sup> &minus; 1</code>, chúng ta áp dụng giả định nền tảng nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0302-2', 'Correct! Exact VTT 08 principle: For Six Sigma defect-opportunity purposes, we treat contributors as independent and non-interacting, so the simple count of contributors equals operational complexity (Count = Complexity)!', 'Chính xác! Đúng nguyên văn VTT 08: Cho mục đích đếm cơ hội lỗi Six Sigma, ta coi các yếu tố đóng góp độc lập không tương tác với nhau, do đó phép đếm đơn giản số yếu tố chính là độ phức tạp!')">A. Coi các cơ hội lỗi là độc lập không tương tác lẫn nhau, nên phép đếm đơn giản số yếu tố đóng góp chính là độ phức tạp</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0302-2', 'Trap: Attempting to enumerate all 2^k - 1 terms as defect opportunities! For even 50 parts, 2^50 - 1 exceeds 10^15, making DPO and DPMO calculation completely impossible in practice!', 'Bẫy đòi đếm toàn bộ 2^k &minus; 1 tương tác làm mẫu số tính DPO: Chỉ với 50 linh kiện, 2^50 &minus; 1 đã vượt 1 triệu tỷ khiến việc đo DPMO bất khả thi; Six Sigma dùng giả định độc lập (Count = n)!')">B. Đưa toàn bộ 2^k trừ 1 tổ hợp tương tác vào mẫu số cơ hội lỗi để làm cho chỉ số DPMO của nhà máy giảm xuống cực thấp</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0302-2', 'Trap: Claiming interactions physically disappear once a company adopts Six Sigma! Interactions STILL exist in reality (True Complexity); independence is strictly a tractable modeling assumption for defect-opportunity counting!', 'Bẫy nhầm giả định tính toán thành thực tế vật lý: Tương tác vẫn tồn tại ngoài hiện trường; coi chúng độc lập chỉ là giả định giúp tính DPO/Yield khả thi, còn tối ưu kỹ thuật vẫn phải bắt tương tác bằng DOE!')">C. Khẳng định rằng mọi tương tác vật lý giữa các biến sẽ tự động biến mất hoàn toàn ngay khi doanh nghiệp áp dụng Six Sigma</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0302-2', 'Trap: Deleting every variable that shows correlation from the BOM count! Every critical-to-quality characteristic still represents a real defect opportunity that must be counted in n!', 'Bẫy loại bỏ biến có tương quan ra khỏi bảng đếm cơ hội lỗi: Mọi đặc tính CTQ đều là một cơ hội tạo phế phẩm thực sự nên bắt buộc giữ trong số đếm cơ hội n khi tính năng lực!')">D. Loại bỏ toàn bộ các biến có khả năng tương tác ra khỏi bảng đếm cơ hội lỗi và chỉ giữ lại một biến duy nhất để đo DPO</button>
+      </div>
+      <div id="fb-ap0302-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính Số Tác Động &amp; Tỷ Trọng Tương Tác Của Hệ Thống 6 Biến (<code>k = 6</code>)</span>
+      <div class="quiz-question">Câu 3: Một công đoạn phủ quang khắc bán dẫn có <strong><code>k = 6</code> biến đầu vào trọng yếu</strong>. Áp dụng công thức tổ hợp <code>E<sub>total</sub> = 2<sup>k</sup> &minus; 1</code> và <code>C(k, 2)</code>, tổng số tác động riêng biệt, số tương tác đôi (2-way) và số tương tác từ bậc 2 trở lên của hệ thống này lần lượt là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0302-3', 'Trap: Computing 6^2 = 36 total effects instead of 2^6 - 1 = 63! The combinatorial power set formula uses base 2 raised to k (minus the empty set): 2^6 - 1 = 63, with C(6,2) = 15 two-way and 63 - 6 = 57 total interactions!', 'Bẫy nhầm lũy thừa thành k^2 = 36 thay vì 2^k &minus; 1: Công thức đúng phải là 2^6 &minus; 1 = 63 tác động, gồm 6 tác động chính, C(6,2) = 15 tương tác đôi và 57 tương tác từ bậc 2 trở lên!')">A. Tổng 36 tác động riêng biệt, trong đó có 12 tương tác đôi và 30 tác động tương tác từ bậc 2 trở lên trong hệ thống</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0302-3', 'Trap: Forgetting to subtract 1 (writing 2^6 = 64) and confusing 6*5 = 30 ordered pairs with C(6,2) = 15 unordered pairs! Always use 2^k - 1 = 63 and k(k-1)/2 = 15!', 'Bẫy quên trừ 1 ở công thức 2^6 &minus; 1 và quên chia 2 cho cặp đôi đối xứng C(6,2) = 6&times;5/2 = 15: Kết quả đúng là 63 tác động tổng, 15 tương tác đôi và 57 tương tác tổng!')">B. Tổng 64 tác động riêng biệt, trong đó có 30 tương tác đôi và 58 tác động tương tác từ bậc 2 trở lên trong hệ thống</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0302-3', 'Trap: Counting only main effects (6) plus two-way interactions (15) to get 21 and ignoring all 3-way, 4-way, 5-way, and 6-way combinations! Total unique effects across all orders is 2^6 - 1 = 63 (57 interactions)!', 'Bẫy chỉ cộng 6 tác động chính với 15 tương tác đôi ra 21 mà bỏ quên toàn bộ tương tác bậc 3 đến bậc 6: Tổng tác động tổ hợp đầy đủ là 2^6 &minus; 1 = 63, với 57 tương tác!')">C. Tổng 21 tác động riêng biệt, trong đó có 15 tương tác đôi và chỉ có đúng 15 tác động tương tác tồn tại trong hệ thống</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0302-3', 'Correct! Exact calculation for k = 6: Total = 2^6 - 1 = 63 effects; Main effects = 6; Two-way interactions = C(6,2) = 6*5/2 = 15; All interactions (&ge; 2-way) = 63 - 6 = 57 (over 90.5% of the effect space)!', 'Chính xác! Tính chuẩn với k = 6: Tổng tác động = 2^6 &minus; 1 = 63; tác động chính = 6; tương tác đôi C(6,2) = 15; và tổng số tương tác từ bậc 2 trở lên = 63 &minus; 6 = 57 (chiếm 90,5% không gian)!')">D. Tổng 63 tác động riêng biệt, trong đó có 15 tương tác đôi và 57 tác động tương tác từ bậc 2 trở lên trong hệ thống</button>
+      </div>
+      <div id="fb-ap0302-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tác Động Cận Biên Khi R&amp;D Thêm Từ <code>k = 5</code> Lên <code>k = 8</code> Biến Thiết Kế</span>
+      <div class="quiz-question">Câu 4: Đội R&amp;D muốn bổ sung thêm <strong>3 biến cấu hình mới</strong> vào một bộ điều khiển vốn đang có <strong><code>k = 5</code> biến</strong> (tăng từ <code>5</code> lên <code>8</code> biến, tức tăng thêm 60% số biến). Tổng số tác động riêng biệt <code>2<sup>k</sup> &minus; 1</code> và số cặp tương tác đôi <code>C(k, 2)</code> sẽ nhảy vọt như thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0302-4', 'Trap: Scaling complexity linearly by +60% (31 * 1.6 &approx; 50 effects)! Because effects scale exponentially as 2^k - 1, adding +3 variables multiplies the effect space by more than 8x (from 31 straight to 255)!', 'Bẫy nội suy tuyến tính tăng thêm 60% (từ 31 lên ~50): Do quy luật hàm mũ 2^k &minus; 1, thêm chỉ 3 biến làm tổng tác động nhân hơn 8,2 lần (từ 31 vọt lên 255) và cặp tương tác đôi từ 10 lên 28!')">A. Tổng tác động tăng tuyến tính đúng 60% từ 31 lên khoảng 50 tác động, còn số tương tác đôi tăng từ 10 lên 16 cặp</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0302-4', 'Correct! At k = 5: 2^5 - 1 = 31 effects and C(5,2) = 10 pairs. At k = 8: 2^8 - 1 = 255 effects (+8.2x!) and C(8,2) = 28 pairs (+2.8x)! Adding just 3 variables explodes hidden complexity more than eightfold!', 'Chính xác! Tại k = 5 có 2^5 &minus; 1 = 31 tác động và C(5,2) = 10 cặp; lên k = 8 nhảy vọt thành 2^8 &minus; 1 = 255 tác động (gấp 8,2 lần!) và C(8,2) = 28 cặp tương tác đôi (gấp 2,8 lần)!')">B. Tổng tác động vọt gấp 8,2 lần từ 31 lên 255 tác động, còn số cặp tương tác đôi tăng gấp 2,8 lần từ 10 lên 28 cặp</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0302-4', 'Trap: Adding 2^3 - 1 = 7 to 31 (getting 38) as if the 3 new variables never interact with the 5 existing variables! Every new variable interacts with ALL existing variables, multiplying total effects by ~2^3 = 8x!', 'Bẫy cộng tách rời 31 + 7 = 38 vì tưởng 3 biến mới không tương tác với 5 biến cũ: Ba biến mới đan chéo với toàn bộ 5 biến cũ làm tổng tác động tăng gấp ~2^3 = 8 lần (từ 31 lên 255)!')">C. Tổng tác động chỉ cộng thêm đúng 7 tác động mới (từ 31 lên 38) vì ba biến bổ sung chỉ tương tác nội bộ với nhau</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0302-4', 'Trap: Confusing 2^8 = 256 with 2^10 = 1,023 and C(8,2) = 28 with C(10,2) = 45! Double-check the exponent: k = 5 + 3 = 8 gives 2^8 - 1 = 255 and 8*7/2 = 28!', 'Bẫy cộng nhầm k lên 10 thay vì 5 + 3 = 8: Với k = 8 biến, tổng tác động bằng 2^8 &minus; 1 = 255 (không phải 1.023) và số tương tác đôi là 8&times;7/2 = 28 cặp (không phải 45)!')">D. Tổng tác động nhảy vọt từ 31 lên 1.023 tác động, còn số cặp tương tác đôi tăng tương ứng từ 10 lên đến 45 cặp</button>
+      </div>
+      <div id="fb-ap0302-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Áp Dụng Giả Định Cơ Hội Độc Lập Để Tính <code>DPO, DPMO</code> &amp; <code>Y<sub>RT</sub></code></span>
+      <div class="quiz-question">Câu 5: Một lô <strong><code>U = 500</code> bộ sản phẩm</strong>, mỗi bộ có <strong><code>n = 25</code> đặc tính CTQ độc lập</strong>, ghi nhận tổng cộng <strong><code>D = 50</code> khuyết tật</strong>. Áp dụng nguyên tắc đếm cơ hội độc lập của Dr. Harry (<code>Count = Complexity = n</code>), giá trị <strong><code>DPMO</code></strong>, <strong><code>DPU</code></strong> và xác suất sản phẩm đạt 0 lỗi <strong><code>Y<sub>RT</sub> = e<sup>&minus;DPU</sup></code></strong> (biết <code>e<sup>&minus;0,10</sup> = 0,9048</code>) là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0302-5', 'Correct! Total opportunities = U * n = 500 * 25 = 12,500 &rArr; DPO = 50 / 12,500 = 0.004 (4,000 DPMO)! DPU = 50 / 500 = 0.10 (or 25 * 0.004) &rArr; Y_RT = e^(-0.10) = 90.48%!', 'Chính xác! Tổng cơ hội = 500 &times; 25 = 12.500 &rArr; DPO = 50/12.500 = 0,004 (4.000 DPMO); DPU = 50/500 = 0,10 (tương đương 25 &times; 0,004) &rArr; Y_RT = e^(&minus;0,10) = 90,48%!')">A. DPMO đạt 4.000, DPU bằng 0,10 lỗi trên đơn vị và hiệu suất sạch lỗi Y_RT theo Poisson đạt chính xác 90,48%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0302-5', 'Trap: Dividing defects D = 50 only by U = 500 (forgetting n = 25 opportunities!) to call 0.10 = 100,000 DPMO! You MUST divide by U * n = 12,500 to normalize for complexity (DPMO = 4,000)!', 'Bẫy quên chia cho số cơ hội n = 25 khi tính DPMO (nhầm DPU = 0,10 thành 100.000 DPMO): Bắt buộc lấy D / (U &times; n) = 50 / 12.500 = 0,004 = 4.000 DPMO mới chuẩn hóa đúng độ phức tạp!')">B. DPMO lên tới 100.000 (vì bỏ qua n = 25), DPU bằng 0,10 và hiệu suất sạch lỗi Y_RT đạt đúng 90,00% tuyến tính</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0302-5', 'Trap: Plugging DPO = 0.004 directly into e^(-0.004) = 99.60% instead of DPU = 0.10! That measures yield of ONE single opportunity rather than the entire 25-opportunity product (e^-0.10 = 90.48%)!', 'Bẫy thay nhầm DPO = 0,004 thay vì DPU = 0,10 vào hàm mũ Poisson: e^(&minus;0,004) = 99,60% chỉ là hiệu suất của 1 cơ hội đơn lẻ; cả bộ 25 cơ hội phải là e^(&minus;0,10) = 90,48%!')">C. DPMO đạt 4.000, DPU bằng 0,004 lỗi trên đơn vị và hiệu suất sạch lỗi Y_RT của cả bộ sản phẩm đạt tới 99,60%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0302-5', 'Trap: Inflating opportunities to 2^25 - 1 = 33.5 million per unit! That artificially pushes DPMO down to 0.003 while hiding the true 10% defect load per unit&mdash;violating Dr. Harry&rsquo;s independent opportunity counting rule!', 'Bẫy thổi phồng mẫu số cơ hội bằng 2^25 &minus; 1 để ép DPMO ảo về gần 0: Đếm cơ hội lỗi chuẩn Six Sigma dùng phép đếm tuyến tính độc lập n = 25 nên DPMO thật là 4.000 và Y_RT là 90,48%!')">D. DPMO giảm về xấp xỉ 0,003 (vì chia cho 2^25 &minus; 1), DPU bằng 0,10 và hiệu suất sạch lỗi Y_RT đạt gần 100%</button>
+      </div>
+      <div id="fb-ap0302-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Ngăn Chặn Trò Gian Lận &ldquo;Bơm Ảo Số Cơ Hội <code>n</code>&rdquo; Để Làm Đẹp Chỉ Số DPMO</span>
+      <div class="quiz-question">Câu 6: Để đạt thưởng KPI cuối năm dưới <code>3.400 DPMO</code>, một quản lý sản xuất đề xuất tính cả <strong>các cặp tương tác đôi giữa 40 điểm hàn</strong> (<code>C(40, 2) = 780</code>) cộng thêm vào mẫu số cơ hội lỗi (đẩy <code>n</code> từ <code>40</code> lên <code>820</code>) nhằm kéo DPMO giảm tức thì 20 lần. Master Black Belt xử lý đề xuất này thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0302-6', 'Trap: Endorsing opportunity inflation! Adding 780 artificial interaction slots into the DPO denominator games DPMO down by 20x while ZERO real defects are removed and customer Y_RT = e^(-DPU) stays completely unchanged!', 'Bẫy duyệt chiêu bơm ảo mẫu số cơ hội: Chèn thêm 780 cặp tương tác vào mẫu số làm đẹp giả tạo DPMO xuống 20 lần trong khi khách hàng vẫn nhận y nguyên số lỗi (DPU và Y_RT không hề cải thiện)!')">A. Chấp thuận bổ sung 780 cặp tương tác vào mẫu số cơ hội vì phản ánh sát độ phức tạp thực và giúp đạt thưởng KPI</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0302-6', 'Trap: Compromising on half the pairs (390) still corrupts the integrity of DPMO benchmarking! Opportunity counts MUST represent independent, measurable CTQ characteristics defined before data collection&mdash;never negotiated for bonuses!', 'Bẫy thỏa hiệp cắt nửa còn 390 cặp: Định nghĩa cơ hội lỗi n là chuẩn đo lường khách quan các đặc tính CTQ độc lập (không bao giờ mặc cả để lấy thưởng KPI), vì mọi sai lệch mẫu số đều phá hỏng chuẩn so sánh!')">B. Thỏa hiệp chỉ cho phép cộng thêm một nửa số cặp tương tác (390 cơ hội) để vừa giữ chuẩn vừa hỗ trợ thưởng nhà máy</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0302-6', 'Correct! Textbook opportunity-padding fraud! Under Dr. Harry&rsquo;s rule, defect opportunities count ONLY independent measurable CTQs (n = 40), never combinatorial pairs&mdash;and crucially, DPU and customer Y_RT = e^(-DPU) are unaffected by denominator gaming!', 'Chính xác! Đây là trò gian lận bơm mẫu số kinh điển! Theo quy tắc Dr. Harry, cơ hội lỗi chỉ đếm đúng n = 40 điểm CTQ độc lập (không đếm tổ hợp cặp) &mdash; đồng thời chứng minh DPU và Y_RT khách hàng trải nghiệm hoàn toàn không đổi!')">C. Bác bỏ hoàn toàn trò bơm ảo mẫu số: giữ đúng n = 40 điểm CTQ độc lập và báo cáo kèm DPU cùng Y_RT mà khách hàng thật sự nhận</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0302-6', 'Trap: Abandoning DPMO entirely removes cross-product complexity benchmarking! The right MBB fix is enforcing strict independent CTQ opportunity definitions alongside unit-level DPU and RTY!', 'Bẫy vứt bỏ hẳn chỉ số DPMO: DPMO chuẩn hóa theo cơ hội độc lập n là công cụ so sánh công bằng giữa sản phẩm đơn giản và phức tạp; chỉ cần khóa chặt quy tắc đếm CTQ độc lập và báo cáo song song với DPU/RTY!')">D. Hủy bỏ hoàn toàn việc sử dụng chỉ số DPMO trong toàn công ty và cấm mọi phòng ban đếm số lượng cơ hội lỗi trên sản phẩm</button>
+      </div>
+      <div id="fb-ap0302-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Giải Quyết Xung Đột Thiết Kế Thí Nghiệm Khi Có <code>k = 10</code> Biến Nghi Ngờ</span>
+      <div class="quiz-question">Câu 7: Đội dự án đang đối mặt với <strong><code>k = 10</code> biến nghi ngờ</strong> gây nứt mối hàn laser. Một kỹ sư đòi chạy thí nghiệm giai thừa đầy đủ <code>2<sup>10</sup> = 1.024</code> mẫu (tốn <strong>180.000 USD</strong> vật tư); kỹ sư kia đòi chỉ chạy thử đơn lẻ 10 biến (OFAT, 11 mẫu). Master Black Belt ra quyết định chiến lược nào để vừa tiết kiệm tiền vừa bắt được tương tác?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0302-7', 'Trap: Approving 1,024 full-factorial runs for 10 unscreened factors burns 180,000 USD estimating 968 high-order (3-way to 10-way) interactions that are almost universally negligible in physical engineering!', 'Bẫy duyệt chi 180.000 USD chạy đủ 1.024 mẫu: Hơn 968 bậc tự do bị lãng phí chỉ để ước lượng các tương tác bậc 3 đến bậc 10 vốn cực kỳ hiếm gặp trong thực tế kỹ thuật!')">A. Phê duyệt ngay ngân sách 180.000 USD chạy đủ 1.024 mẫu giai thừa đầy đủ để đo chính xác cả tương tác bậc 10</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0302-7', 'Trap: Choosing 11-run OFAT fails catastrophically whenever a 2-way interaction (like Power &times; Scan Speed) drives cracking! OFAT cannot detect ANY of the C(10,2) = 45 two-way interactions!', 'Bẫy chọn thử đơn biến OFAT (11 mẫu): OFAT hoàn toàn mù trước cả 45 tương tác đôi C(10,2) (như Công suất &times; Tốc độ quét) nên dễ bỏ lọt nguyên nhân gốc và tốn lại chi phí lặp dự án!')">B. Chọn phương án thử đơn lẻ 11 mẫu (OFAT) của kỹ sư thứ hai vì tiết kiệm tối đa vật tư và đủ phát hiện mọi tương tác</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0302-7', 'Trap: Guessing 3 variables by seniority vote discards 7 potential Vital Few candidates without data! Screening designs exist specifically to let data&mdash;not opinions&mdash;narrow 10 factors down to 3&ndash;4!', 'Bẫy bỏ phiếu cảm tính loại bừa 7 biến chỉ giữ 3 biến: Làm vậy dễ ném nhầm đúng biến Vital Few ra khỏi thí nghiệm; phải dùng thiết kế sàng lọc có dữ liệu khách quan để thu hẹp từ 10 về 3&ndash;4 biến!')">C. Tổ chức bỏ phiếu kín trong phòng kỹ thuật để chọn cảm tính 3 biến quan trọng nhất rồi chỉ chạy thí nghiệm cho 3 biến đó</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0302-7', 'Correct! Sequential Fractional Factorial Screening (e.g., 16&ndash;32 runs) slashes cost by 95%+ versus 1,024 runs while cleanly separating main effects and 2-way interactions, then runs a compact full factorial on the 3&ndash;4 Vital Few!', 'Chính xác! Dùng Thiết kế Phân đoạn tuần tự (Fractional Factorial 16&ndash;32 mẫu) cắt giảm hơn 95% chi phí so với 1.024 mẫu để sàng lọc ra 3&ndash;4 biến Vital Few, rồi chạy giai thừa đầy đủ bắt trọn tương tác đôi!')">D. Chạy Thiết kế Phân đoạn (Fractional Factorial 16&ndash;32 mẫu) lọc ra 3&ndash;4 biến Vital Few rồi chạy giai thừa đầy đủ bắt tương tác</button>
+      </div>
+      <div id="fb-ap0302-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Quản Trị &ldquo;Độ Phức Tạp Tính Năng&rdquo; (Feature Creep) Trong Ra Mắt Sản Phẩm Mới</span>
+      <div class="quiz-question">Câu 8: Trước ngày chốt thiết kế phần mềm nhúng điều khiển động cơ, Giám đốc Marketing yêu cầu bổ sung thêm <strong>4 tùy chọn cài đặt phụ</strong> mà chỉ dưới 2% khách hàng hỏi đến (nâng số tham số cấu hình từ <code>6</code> lên <code>10</code>), cam kết &ldquo;chỉ mất thêm vài dòng code&rdquo;. Master Black Belt thuyết phục Hội đồng Sản phẩm bằng luận chứng định lượng nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0302-8', 'Trap: Accepting Marketing&rsquo;s &ldquo;just a few lines of code&rdquo; claim! Going from 6 to 10 coupled parameters multiplies total interaction combinations by 16.2x (from 63 to 1,023) and 2-way pairs by 3x (15 to 45)&mdash;exploding QA testing and field-failure risk!', 'Bẫy tin vào lời hứa chỉ thêm vài dòng code: Tăng từ 6 lên 10 tham số cấu hình làm không gian tương tác vọt gấp 16,2 lần (từ 63 lên 1.023) và cặp tương tác đôi gấp 3 lần (15 lên 45), gây vỡ tiến độ kiểm thử và tăng lỗi hiện trường!')">A. Chấp thuận thêm cả 4 tùy chọn vì phần mềm không tốn chi phí linh kiện vật lý nên độ phức tạp không tăng lên đáng kể</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0302-8', 'Correct! Quantifying the combinatorial cliff: moving from k = 6 to k = 10 explodes total effects 16.2x (63 &rarr; 1,023) and 2-way interaction tests 3x (15 &rarr; 45) for under 2% revenue! Reject feature creep to protect schedule, quality, and P&amp;L!', 'Chính xác! Lượng hóa cú sốc tổ hợp ngay trên bàn họp: tăng k từ 6 lên 10 làm số tác động vọt gấp 16,2 lần (63 &rarr; 1.023) và cặp kiểm thử tương tác tăng gấp 3 lần (15 &rarr; 45) chỉ đổi lấy dưới 2% nhu cầu &mdash; bác bỏ Feature Creep để bảo vệ chất lượng và P&amp;L!')">B. Chứng minh tăng 6 lên 10 tham số làm tổng tương tác vọt gấp 16,2 lần (63 lên 1.023) chỉ vì 2% nhu cầu để chặn Feature Creep</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0302-8', 'Trap: Adding all 4 options while skipping interaction testing to keep launch date! Shipping untested 2-way and 3-way software parameter interactions guarantees costly field recalls and warranty penalties!', 'Bẫy chiều Marketing thêm đủ 4 tùy chọn nhưng cắt bớt kiểm thử tương tác cho kịp ngày ra mắt: Đưa ra thị trường hàng trăm tương tác chưa kiểm thử sẽ tạo ra thảm họa lỗi hiện trường và án phạt bảo hành!')">C. Đồng ý thêm cả 4 tùy chọn nhưng chỉ kiểm thử riêng từng nút cài đặt độc lập để đảm bảo kịp ngày giao hàng đã công bố</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0302-8', 'Trap: Doubling QA headcount without challenging low-value complexity treats the symptom with permanent fixed cost! Always eliminate unnecessary design complexity first before spending on testing!', 'Bẫy tuyển gấp đôi nhân sự QA để chạy theo 4 tùy chọn ít khách dùng: Phải cắt bỏ độ phức tạp không tạo giá trị ngay từ khâu thiết kế thay vì nuôi đội kiểm thử cồng kềnh ăn mòn EBITDA!')">D. Chấp nhận thêm 4 tùy chọn và đề xuất CFO duyệt tuyển gấp đôi đội ngũ kỹ sư kiểm thử QA để kiểm tra toàn bộ 1.023 tổ hợp</button>
+      </div>
+      <div id="fb-ap0302-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Chân Lý Cốt Lõi Về Giải Mã Độ Phức Tạp (Slide 2)</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem chuẩn định nghĩa Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Định luật bùng nổ tác động nguyên văn trên Slide 2 của Dr. Mikel J. Harry?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><em>&ldquo;The base number of effects is increasing at a rate greater than the number of variables that we put into a system.&rdquo;</em> &mdash; Số tác động tăng theo cấp số mũ <strong><code>2<sup>k</sup> &minus; 1</code></strong>, bỏ xa tốc độ tăng tuyến tính của biến <code>k</code>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Với <code>k = 1, 2, 3</code> biến đầu vào tương tác, số tác động riêng biệt bằng bao nhiêu?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><code>k = 1 &rarr; <strong>1</strong></code> (<code>A</code>);<br><code>k = 2 &rarr; <strong>3</strong></code> (<code>A, B, AB</code>);<br><code>k = 3 &rarr; <strong>7</strong></code> (<code>A, B, C, AB, BC, AC, ABC</code>). Thêm mỗi biến mới làm tổng số tác động hơn gấp đôi!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Phân biệt <em>Main Effect</em> (Tác động chính) và <em>Interactive Effect</em> (Tác động hiệp đồng)?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>Main Effect (<code>A</code>, <code>B</code>):</strong> Tác động riêng rẽ của một biến lên <code>Y</code> độc lập với biến kia. <strong>Interactive / Synergistic Effect (<code>AB</code>):</strong> Tác động kết hợp chỉ xuất hiện khi cả <code>A</code> và <code>B</code> cùng tác động đồng thời!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Giả định nền tảng của Six Sigma khi đo lường cơ hội lỗi (Defect Opportunities)?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Coi các cơ hội lỗi là <strong>độc lập không tương tác với nhau</strong> &rArr; 3 yếu tố chỉ tạo 3 cơ hội lỗi &rArr; <strong>phép đếm đơn giản số yếu tố đóng góp chính là độ phức tạp (<code>Count = Complexity = n</code>)</strong>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Tại sao <code>k = 10</code> biến không thể thử bằng OFAT nhưng cũng không cần chạy <code>1.024</code> mẫu Full Factorial?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">OFAT mù hoàn toàn trước <strong>45 tương tác đôi <code>C(10,2)</code></strong>; còn 1.024 mẫu lãng phí tiền cho tương tác bậc cao. Giải pháp chuẩn Black Belt là <strong>Fractional Factorial DOE</strong> (16&ndash;32 mẫu) sàng lọc Vital Few rồi chạy giai thừa đầy đủ!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước áp dụng định luật <code>2<sup>k</sup> &minus; 1</code> và quy tắc đếm cơ hội độc lập ngay vào hoạt động R&amp;D và QA</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1: Kiểm Toán Bảng Đếm Cơ Hội Lỗi (<code>n</code>) Trong Toàn Bộ Báo Cáo DPMO:</strong> Khóa chuẩn định nghĩa cơ hội lỗi độc lập theo đúng CTQ khách hàng; cấm tuyệt đối việc nhồi thêm các cặp tương tác vào mẫu số làm đẹp ảo DPMO.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2: Áp Dụng &ldquo;Thuế Độ Phức Tạp <code>2<sup>k</sup> &minus; 1</code>&rdquo; Tại Cổng Duyệt Thay Đổi Thiết Kế (ECN / NPI Gate):</strong> Bắt buộc mọi đề xuất thêm tham số cấu hình hoặc tùy chọn mới phải chứng minh biên lợi nhuận lớn hơn chi phí kiểm thử các cặp tương tác <code>C(k,2)</code> phát sinh.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3: Thay Thế Thử Nghiệm Đơn Biến (OFAT) Bằng Thiết Kế Phân Đoạn (Fractional Factorial) Cho Các Lỗi Dai Dẳng:</strong> Với những bài toán kỹ thuật mà từng bộ phận đều khẳng định biến của mình &ldquo;đạt chuẩn&rdquo;, lập tức thiết kế ma trận sàng lọc DOE để lôi ra tương tác hiệp đồng <code>AB</code> đang lẩn trốn!</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

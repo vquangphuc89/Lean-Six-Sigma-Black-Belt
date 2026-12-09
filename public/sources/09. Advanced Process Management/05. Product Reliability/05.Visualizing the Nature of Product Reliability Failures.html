@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 05: Trực Quan Hóa Bản Chất Các Lỗi Độ Tin Cậy Sản Phẩm &amp; Dịch Vụ — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 960px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .math-card {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 20px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.25);
+  }
+  .math-card .title {
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--emerald-mint);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .math-equation {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-family: 'Cambria Math', Georgia, serif;
+    font-size: 1.14rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 8px 0 14px;
+    line-height: 1.4;
+  }
+  .math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    padding: 0 8px;
+  }
+  .math-num {
+    border-bottom: 2px solid var(--emerald-mint);
+    padding-bottom: 4px;
+    color: #ffffff;
+    font-size: 1.0rem;
+  }
+  .math-den {
+    padding-top: 4px;
+    color: var(--emerald-mint);
+    font-size: 1.0rem;
+  }
+  .math-var { font-style: italic; color: #ffffff; }
+  .math-card .desc {
+    font-size: 0.92rem;
+    color: #d1fae5;
+    margin-top: 10px;
+    line-height: 1.6;
+    border-top: 1px dashed rgba(110,231,183,0.3);
+    padding-top: 10px;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+  .math-card .desc strong { color: #ffffff; }
+  .math-card .desc em { color: var(--emerald-mint); font-style: normal; font-weight: 600; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.91rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 13px 14px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.77rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table td .td-sub {
+    display: block;
+    color: var(--vi-green-2);
+    font-style: italic;
+    font-size: 0.82rem;
+    margin-top: 2px;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 18px 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+  }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.08rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.92rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) {
+    background: #f1f5f9;
+    border-color: var(--emerald);
+    color: var(--wood-dark);
+  }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard {
+    height: 225px;
+    perspective: 1000px;
+    cursor: pointer;
+  }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.06rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.92rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Advanced Process Management &bull; Product Reliability &bull; Lesson 05</div>
+    <h1 class="hero-title">BÀI 05: TRỰC QUAN HÓA BẢN CHẤT CÁC LỖI ĐỘ TIN CẬY SẢN PHẨM &amp; DỊCH VỤ</h1>
+    <div class="hero-title-en">Visualizing the Nature of Product Reliability Failures</div>
+    <p class="hero-desc">Thấu thị bản chất trực quan của Độ tin cậy qua <strong>SSMI Slide 5 của Dr. Mikel J. Harry</strong>: <em>&ldquo;Hệ thống có hoạt động giống hệt nhau mỗi khi chúng ta kích hoạt nó không?&rdquo;</em> Từ chuỗi mô phỏng 3 khung hình <strong>Túi Khí Ô Tô (Airbag Deployment &mdash; <code>00:00:10 &rarr; 00:00:19 &rarr; 00:00:38</code>)</strong> đòi hỏi tuổi thọ cất giữ (Shelf Life) suốt <strong>20 năm không bảo dưỡng nhưng vẫn bung chính xác ở năm thứ 21</strong>, đến ví dụ <strong>Dịch vụ Giặt Thảm (Carpet Cleaning)</strong> &mdash; độ tin cậy là <strong>tính nhất quán theo thời gian</strong> áp dụng cho mọi hệ thống công nghiệp, thương mại, chính phủ và tổ chức!</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 • TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Tính Nhất Quán Khi Kích Hoạt Trên Mọi Hệ Thống Sản Phẩm &amp; Dịch Vụ</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Bản Chất Trực Quan Của Độ Tin Cậy (Consistency Over Time &mdash; Slide 5):</strong> Theo Dr. Mikel J. Harry, ở tầng trực giác sâu nhất, <strong>Độ tin cậy là một hình thức của tính nhất quán (Consistency)</strong> &mdash; trả lời câu hỏi sống còn: <em>&ldquo;Liệu hệ thống có tạo ra cùng một hiệu suất, theo đúng kỳ vọng, hết lần này đến lần khác mỗi khi chúng ta kích hoạt nó hay không?&rdquo;</em></li>
+        <li><strong>Phạm Vi Phổ Quát Toàn Diện (Universal Scope):</strong> Độ tin cậy không hề là đặc sản riêng của nhà máy cơ khí! Nó áp dụng đồng nhất cho mọi <strong>hệ thống công nghiệp (industrial), thương mại (commercial), chính phủ (governmental) và tổ chức (institutional)</strong>, kết hợp cả <strong>Tác động của Thiết kế (Design)</strong> lẫn <strong>Năng lực Quy trình (Process Capability)</strong> để tạo ra xác suất vận hành thành công <code>R(t)</code> và <strong>MTTF (Mean Time to Failure)</strong>!</li>
+        <li><strong>Thử Thách Tuổi Thọ Chờ 21 Năm &mdash; Ví Dụ Túi Khí Ô Tô (Slide 5):</strong> Hình ảnh 3 khung thử va chạm túi khí (<code>00:00:10 &rarr; 00:00:19 &rarr; 00:00:38</code>) lột tả loại độ tin cậy khắc nghiệt nhất &mdash; <strong>hệ thống kích hoạt một lần dạng ngủ đông (Dormant One-Shot System)</strong>: chiếc xe có thể chạy <strong>20 năm không hề bảo dưỡng túi khí</strong>, nhưng sang <strong>năm thứ 21</strong> khi tai nạn xảy ra, xác suất túi khí vẫn bung chuẩn xác là bao nhiêu? Đó chính là bài toán <strong>Tuổi thọ cất giữ (Shelf Life)</strong>!</li>
+        <li><strong>Độ Tin Cậy Dịch Vụ &mdash; Ví Dụ Giặt Thảm (Service Reliability):</strong> Dr. Harry mở rộng ngay sang khối dịch vụ: <em>&ldquo;Khi tôi gọi dịch vụ giặt thảm, xác suất họ đến đúng giờ, làm sạch đúng chất lượng và đáng tin cậy mỗi lần gọi là bao nhiêu?&rdquo;</em> Khách hàng đánh giá độ tin cậy dịch vụ bằng <strong>tích xác suất liên hoàn</strong> qua từng điểm chạm và qua nhiều lần lặp lại!</li>
+        <li><strong>Tác Động Sống Còn Đến Dòng Tiền P&amp;L:</strong> Với sản phẩm an toàn dạng ngủ đông (túi khí, cầu dao dự phòng, thiết bị y tế), suy giảm tuổi thọ chờ dẫn đến <strong>chiến dịch thu hồi hàng tỷ USD và kiện tụng pháp lý</strong>; còn với doanh nghiệp dịch vụ, thiếu nhất quán làm tỷ lệ <strong>rời bỏ khách hàng (Churn)</strong> tăng âm thầm và đốt sạch chi phí tiếp thị tìm khách mới!</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight)</div>
+      <p class="pro-tip-desc"><strong>Đừng Bao Giờ Dùng &ldquo;Chất Lượng Tại Ngày Xuất Xưởng (Year-0 Yield)&rdquo; Để Kết Luận Hệ Thống Đáng Tin Cậy!</strong> Một bộ kích nổ túi khí đạt <code>99,99%</code> khi kiểm tra xuất xưởng (Năm 0) vẫn có thể trở thành quả bom nổ chậm ở năm thứ 12 nếu phớt kín ẩm suy thoái làm thuốc nổ ngậm hơi nước (bài học kinh điển từ các đợt thu hồi túi khí hàng chục triệu xe toàn cầu!). Tương tự trong dịch vụ, mỗi KPI đơn lẻ đạt <code>92%</code> nghe có vẻ ổn, nhưng nhân 3 khâu liên tiếp rồi lặp lại 4 lần/năm chỉ còn <strong><code>38%</code> khách hàng hài lòng trọn vẹn cả năm</strong>! Master Black Belt luôn đo <strong>xác suất sống sót theo thời gian <code>R(t)</code></strong> và <strong>độ tin cậy lũy tích đa chu kỳ</strong>!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">3 Dạng Bản Chất Lỗi Độ Tin Cậy Cốt Tử Mà Mọi Black Belt Phải Nhận Diện</h3>
+    <div class="grid-3">
+      <div class="trait-card">
+        <span class="trait-badge">DẠNG 1 &bull; DORMANT / ONE-SHOT</span>
+        <h4 class="trait-title">Tuổi Thọ Chờ (Shelf Life &mdash; Túi Khí)</h4>
+        <p class="trait-desc">Nằm im suốt 1&ndash;20 năm không bảo dưỡng nhưng phải kích hoạt hoàn hảo ngay tích tắc va chạm ở năm thứ 21 (<code>00:00:10 &rarr; 00:00:38</code>)!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">DẠNG 2 &bull; CONTINUOUS / MTTF</span>
+        <h4 class="trait-title">Vận Hành Liên Tục (Industrial)</h4>
+        <p class="trait-desc">Hệ thống máy móc, máy chủ, dây chuyền công nghiệp đòi hỏi kéo dài <strong>MTTF</strong> và tối đa hóa xác suất không sự cố <code>R(t)</code> trong suốt ca chạy.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">DẠNG 3 &bull; SERVICE ACTIVATION</span>
+        <h4 class="trait-title">Nhất Quán Dịch Vụ (Giặt Thảm / SLA)</h4>
+        <p class="trait-desc">Mỗi lần khách gọi là một lần &ldquo;kích hoạt hệ thống&rdquo;: đến đúng giờ &times; làm đúng chuẩn &times; lặp lại nhất quán hết lần này đến lần khác!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: PURE CSS MATH, INLINE SVG SLIDE 5, DATA TABLE & TOOL RECIPE -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; TOÁN HỌC SỐNG SÓT <code>R(t)</code>, TUỔI THỌ CHỜ &amp; ĐỘ TIN CẬY DỊCH VỤ</span>
+    <h2 class="section-heading">Phương Trình Xác Suất Kích Hoạt Theo Thời Gian (Năm 1 &rarr; Năm 21) &amp; Chuỗi Dịch Vụ Lặp Lại</h2>
+    <div class="section-subheading">Định lượng trực diện hai kịch bản kinh điển trên SSMI Slide 5: Túi Khí Ô Tô 21 Năm &amp; Dịch Vụ Giặt Thảm</div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 1: Xác Suất Kích Hoạt Thành Công Theo Thời Gian (Exponential &amp; Weibull Shelf-Life Decay)</div>
+      <div class="math-equation">
+        <span class="math-var">R<sub>Exp</sub></span>(<span class="math-var">t</span>) = <span class="math-var">e</span><sup>&minus;t / MTTF</sup>
+        <span style="margin:0 12px; color:var(--emerald-mint);">|</span>
+        <span class="math-var">R<sub>Weibull</sub></span>(<span class="math-var">t</span>) = <span class="math-var">e</span><sup>&minus;(t / &eta;)<sup>&beta;</sup></sup>
+      </div>
+      <div class="desc">
+        <strong>Bấm số kịch bản Túi Khí Ô Tô của Dr. Harry (Năm 1 &rarr; Năm 21):</strong><br>
+        &bull; Nếu thiết kế túi khí chỉ đạt <code>MTTF = 100 năm</code> (tỷ suất hỏng không đổi <code>&lambda; = 0,01 /năm</code>): ở Năm 1, <code>R(1) = e<sup>&minus;0,01</sup> = <strong>99,00%</strong></code>; nhưng tới <strong>Năm thứ 21</strong> (không bảo dưỡng), xác suất bung đúng chỉ còn <code>R(21) = e<sup>&minus;0,21</sup> = <strong>81,06%</strong></code> &mdash; tức gần <strong>19% rủi ro không bung</strong> (thảm họa an toàn)!<br>
+        &bull; Khi vật liệu thuốc nổ/phớt bị lão hóa theo thời gian (<strong>Weibull <code>&beta; &gt; 1</code></strong>, ví dụ <code>&eta; = 60 năm, &beta; = 2,5</code>): ở Năm 21, <code>R(21) = e<sup>&minus;(21/60)<sup>2,5</sup></sup> = <strong>93,01%</strong></code>, nhưng sang Năm 40 lao dốc nhanh xuống <code><strong>69,57%</strong></code>! Muốn túi khí vẫn đạt <code>&gt;99,5%</code> ở năm thứ 21, thiết kế 6-Sigma phải đạt <code>MTTF &ge; 5.000 năm</code> (<code>R(21) = <strong>99,58%</strong></code>)!
+      </div>
+    </div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 2: Độ Tin Cậy Dịch Vụ Lũy Tích Qua Chuỗi Điểm Chạm &amp; Nhiều Lần Kích Hoạt (Service Consistency)</div>
+      <div class="math-equation">
+        <span class="math-var">R<sub>visit</sub></span> = <span class="math-var">R</span><sub>1</sub> &times; <span class="math-var">R</span><sub>2</sub> &times; &hellip; &times; <span class="math-var">R<sub>k</sub></span>
+        <span style="margin:0 12px; color:var(--emerald-mint);">&rArr;</span>
+        <span class="math-var">R<sub>n lần</sub></span> = (<span class="math-var">R<sub>visit</sub></span>)<sup><span class="math-var">n</span></sup>
+      </div>
+      <div class="desc">
+        <strong>Bấm số kịch bản Dịch Vụ Giặt Thảm / Bảo Trì Thực Địa:</strong> Mỗi lần khách gọi kích hoạt 3 lời hứa độc lập: (1) Đến đúng hẹn <code>R<sub>1</sub> = 92%</code>, (2) Làm sạch/sửa đạt chuẩn ngay lần đầu <code>R<sub>2</sub> = 90%</code>, (3) Không làm hư đồ &amp; hóa đơn chuẩn <code>R<sub>3</sub> = 95%</code>.<br>
+        &bull; Độ tin cậy 1 lần gọi: <code>R<sub>visit</sub> = 0,92 &times; 0,90 &times; 0,95 = <strong>78,66%</strong></code> (hơn 1/5 số lượt bị khách phàn nàn!).<br>
+        &bull; Sau <strong>4 lần gọi trong năm</strong>, xác suất khách hàng trải nghiệm nhất quán không gặp bất kỳ sự cố nào rơi thảm hại xuống <code>R<sub>4</sub> = (0,7866)<sup>4</sup> = <strong>38,28%</strong></code>! Nâng từng khâu lên <code>99%</code> sẽ kéo <code>R<sub>visit</sub> = 97,03%</code> và <code>R<sub>4</sub> = <strong>88,64%</strong></code>!
+      </div>
+    </div>
+
+    <!-- CUSTOM INLINE SVG: AUTHENTIC SSMI SLIDE 5 (3-FRAME AIRBAG CRASH SEQUENCE + 21-YEAR SHELF LIFE & SERVICE CHAIN) -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Trực Quan Hóa Bản Chất Lỗi Độ Tin Cậy (Chuẩn SSMI Slide 5): Kích Hoạt Túi Khí Sau 21 Năm &amp; Tính Nhất Quán Dịch Vụ!
+      </div>
+      <svg viewBox="0 0 980 432" width="100%" style="min-width:780px; display:block; margin:0 auto;" role="img" aria-label="Top panel faithfully reproducing SSMI Slide 5 three-frame automotive airbag deployment sequence at 00:00:10, 00:00:19, and 00:00:38 showing crash dummy seated in car and expanding blue airbag cushioning impact; Bottom left panel plotting 1 to 21 year dormant shelf-life survival curve comparing MTTF 100 yr decay versus Six Sigma MTTF 5000 yr design; Bottom right panel illustrating multiplicative Service Reliability consistency chain from Dr. Harry's carpet cleaning example">
+
+        <!-- TOP PANEL: AUTHENTIC 3-FRAME AIRBAG DEPLOYMENT SEQUENCE (SSMI SLIDE 5) -->
+        <rect x="14" y="12" width="952" height="196" rx="10" fill="#041b2d" stroke="#38bdf8" stroke-width="1.6"/>
+        <text x="490" y="34" fill="#fef08a" font-size="10.2" font-weight="900" text-anchor="middle">1. MÔ PHỎNG KÍCH HOẠT TÚI KHÍ Ô TÔ (CHUẨN SSMI SLIDE 5): NĂM 1 &rarr; NĂM 20 KHÔNG BẢO DƯỠNG &rarr; VA CHẠM NĂM 21!</text>
+
+        <!-- Frame 1: 00:00:10 (x=34..304) -->
+        <rect x="34" y="44" width="270" height="148" rx="6" fill="#020617" stroke="#64748b" stroke-width="1.4"/>
+        <rect x="34" y="44" width="270" height="18" rx="4" fill="#1e293b"/>
+        <text x="44" y="56" fill="#cbd5e1" font-size="7.6" font-weight="700">Crash Sim &bull; Frame 1 (Khởi phát va chạm)</text>
+        <text x="294" y="56" fill="#fef08a" font-size="7.8" font-weight="900" text-anchor="end">00:00:10</text>
+        <!-- Car cabin roof/windshield & seat -->
+        <polygon points="88,76 236,76 276,120 264,128 228,88 88,88" fill="#1d4ed8"/>
+        <line x1="68" y1="168" x2="262" y2="168" stroke="#14b8a6" stroke-width="4"/>
+        <line x1="86" y1="100" x2="108" y2="164" stroke="#10b981" stroke-width="7" stroke-linecap="round"/>
+        <!-- Crash Dummy (Green torso, Yellow limbs) -->
+        <circle cx="122" cy="100" r="11" fill="#4ade80" stroke="#15803d" stroke-width="1.5"/>
+        <path d="M 118,112 L 132,150 L 176,148 L 210,164" fill="none" stroke="#eab308" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+        <line x1="122" y1="116" x2="178" y2="132" stroke="#84cc16" stroke-width="7" stroke-linecap="round"/>
+        <!-- Partially inflated blue airbag -->
+        <ellipse cx="206" cy="112" rx="34" ry="22" fill="rgba(56,189,248,0.68)" stroke="#7dd3fc" stroke-width="2"/>
+        <text x="169" y="185" fill="#93c5fd" font-size="7.5" font-weight="800" text-anchor="middle">Tín hiệu cảm biến kích nổ pháo khí</text>
+
+        <!-- Arrow 1 -> 2 -->
+        <line x1="312" y1="118" x2="344" y2="118" stroke="#fef08a" stroke-width="2.6"/>
+        <polygon points="350,118 340,112 340,124" fill="#fef08a"/>
+
+        <!-- Frame 2: 00:00:19 (x=356..626) -->
+        <rect x="356" y="44" width="270" height="148" rx="6" fill="#020617" stroke="#64748b" stroke-width="1.4"/>
+        <rect x="356" y="44" width="270" height="18" rx="4" fill="#1e293b"/>
+        <text x="366" y="56" fill="#cbd5e1" font-size="7.6" font-weight="700">Crash Sim &bull; Frame 2 (Bung đầy áp suất)</text>
+        <text x="616" y="56" fill="#fef08a" font-size="7.8" font-weight="900" text-anchor="end">00:00:19</text>
+        <!-- Car cabin -->
+        <polygon points="410,76 558,76 598,120 586,128 550,88 410,88" fill="#1d4ed8"/>
+        <line x1="390" y1="168" x2="584" y2="168" stroke="#14b8a6" stroke-width="4"/>
+        <line x1="408" y1="100" x2="430" y2="164" stroke="#10b981" stroke-width="7" stroke-linecap="round"/>
+        <!-- Crash Dummy leaning slightly forward -->
+        <circle cx="448" cy="100" r="11" fill="#4ade80" stroke="#15803d" stroke-width="1.5"/>
+        <path d="M 442,112 L 456,150 L 502,148 L 538,164" fill="none" stroke="#eab308" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+        <line x1="446" y1="116" x2="504" y2="132" stroke="#84cc16" stroke-width="7" stroke-linecap="round"/>
+        <!-- Full inflated blue airbag -->
+        <ellipse cx="516" cy="112" rx="46" ry="30" fill="rgba(56,189,248,0.78)" stroke="#bae6fd" stroke-width="2.2"/>
+        <text x="491" y="185" fill="#7dd3fc" font-size="7.5" font-weight="800" text-anchor="middle">Túi khí phồng chuẩn áp &amp; đúng mili-giây</text>
+
+        <!-- Arrow 2 -> 3 -->
+        <line x1="634" y1="118" x2="666" y2="118" stroke="#fef08a" stroke-width="2.6"/>
+        <polygon points="672,118 662,112 662,124" fill="#fef08a"/>
+
+        <!-- Frame 3: 00:00:38 (x=678..948) -->
+        <rect x="678" y="44" width="270" height="148" rx="6" fill="#020617" stroke="#10b981" stroke-width="1.6"/>
+        <rect x="678" y="44" width="270" height="18" rx="4" fill="#064e3b"/>
+        <text x="688" y="56" fill="#ecfdf5" font-size="7.6" font-weight="700">Crash Sim &bull; Frame 3 (Hấp thụ xung lực)</text>
+        <text x="938" y="56" fill="#6ee7b7" font-size="7.8" font-weight="900" text-anchor="end">00:00:38</text>
+        <!-- Car cabin -->
+        <polygon points="732,76 880,76 920,120 908,128 872,88 732,88" fill="#1d4ed8"/>
+        <line x1="712" y1="168" x2="906" y2="168" stroke="#14b8a6" stroke-width="4"/>
+        <line x1="730" y1="100" x2="752" y2="164" stroke="#10b981" stroke-width="7" stroke-linecap="round"/>
+        <!-- Crash Dummy cushioned -->
+        <circle cx="776" cy="102" r="11" fill="#4ade80" stroke="#15803d" stroke-width="1.5"/>
+        <path d="M 768,114 L 780,150 L 826,148 L 860,164" fill="none" stroke="#eab308" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+        <line x1="772" y1="118" x2="828" y2="132" stroke="#84cc16" stroke-width="7" stroke-linecap="round"/>
+        <!-- Cushioning airbag embracing dummy -->
+        <ellipse cx="834" cy="112" rx="50" ry="33" fill="rgba(56,189,248,0.82)" stroke="#6ee7b7" stroke-width="2.4"/>
+        <text x="813" y="185" fill="#6ee7b7" font-size="7.5" font-weight="900" text-anchor="middle">Bảo vệ sống còn ngay cả ở Năm thứ 21!</text>
+
+        <!-- BOTTOM LEFT PANEL: 21-YEAR SHELF-LIFE SURVIVAL CURVE R(t) (x=14..512) -->
+        <rect x="14" y="218" width="498" height="202" rx="10" fill="#022c22" stroke="#10b981" stroke-width="1.5"/>
+        <text x="263" y="240" fill="#6ee7b7" font-size="9.6" font-weight="900" text-anchor="middle">2. SUY GIẢM ĐỘ TIN CẬY TUỔI THỌ CHỜ R(t) TỪ NĂM 1 ĐẾN NĂM 21</text>
+
+        <!-- Axes -->
+        <line x1="68" y1="256" x2="68" y2="376" stroke="#e2e8f0" stroke-width="1.8"/>
+        <line x1="68" y1="376" x2="486" y2="376" stroke="#ffffff" stroke-width="2"/>
+        <text x="42" y="316" fill="#a7f3d0" font-size="8.0" font-weight="800" text-anchor="middle" transform="rotate(-90 42 316)">R(t) %</text>
+        <text x="60" y="264" fill="#d1fae5" font-size="7.4" text-anchor="end">100%</text>
+        <text x="60" y="316" fill="#d1fae5" font-size="7.4" text-anchor="end">90%</text>
+        <text x="60" y="376" fill="#d1fae5" font-size="7.4" text-anchor="end">75%</text>
+
+        <!-- Year ticks: Y0=68, Y5=160, Y10=252, Y15=344, Y21=454 -->
+        <line x1="454" y1="256" x2="454" y2="380" stroke="#fbbf24" stroke-width="1.4" stroke-dasharray="4,3"/>
+        <text x="68" y="391" fill="#d1fae5" font-size="7.6" text-anchor="middle">Năm 0</text>
+        <text x="160" y="391" fill="#d1fae5" font-size="7.6" text-anchor="middle">Năm 5</text>
+        <text x="252" y="391" fill="#d1fae5" font-size="7.6" text-anchor="middle">Năm 10</text>
+        <text x="344" y="391" fill="#d1fae5" font-size="7.6" text-anchor="middle">Năm 15</text>
+        <text x="454" y="391" fill="#fef08a" font-size="8.0" font-weight="900" text-anchor="middle">Năm 21!</text>
+
+        <!-- Curve 1: Six Sigma Design MTTF=5000 yr (99.58% at Y21 -> stays right near y=262) -->
+        <path d="M 68,260 L 454,263" fill="none" stroke="#34d399" stroke-width="3.4"/>
+        <circle cx="454" cy="263" r="4.5" fill="#34d399"/>
+        <text x="330" y="255" fill="#6ee7b7" font-size="8.0" font-weight="900">Chuẩn 6&sigma; (MTTF 5.000 năm): R(21) = 99,58%</text>
+
+        <!-- Curve 2: Weibull Aging (eta=60, beta=2.5 -> 93.01% at Y21 -> y=296) -->
+        <path d="M 68,260 C 180,261 310,270 454,296" fill="none" stroke="#fbbf24" stroke-width="2.6" stroke-dasharray="5,3"/>
+        <circle cx="454" cy="296" r="4" fill="#fbbf24"/>
+        <text x="328" y="294" fill="#fde68a" font-size="7.6" font-weight="800">Lão hóa Weibull (&beta;=2,5): 93,01%</text>
+
+        <!-- Curve 3: Weak Design MTTF=100 yr (81.06% at Y21 -> y=348) -->
+        <path d="M 68,260 C 180,284 310,316 454,348" fill="none" stroke="#f87171" stroke-width="3.0"/>
+        <circle cx="454" cy="348" r="4.5" fill="#ef4444"/>
+        <text x="296" y="352" fill="#fca5a5" font-size="8.0" font-weight="900">Thiết kế yếu (MTTF 100 năm): R(21) = 81,06%!</text>
+
+        <text x="263" y="410" fill="#d1fae5" font-size="7.6" text-anchor="middle">Đạt 99% ở Năm 1 KHÔNG bảo đảm sống sót qua 20 năm ngủ đông không bảo dưỡng!</text>
+
+        <!-- BOTTOM RIGHT PANEL: SERVICE RELIABILITY CONSISTENCY CHAIN (x=524..966) -->
+        <rect x="524" y="218" width="442" height="202" rx="10" fill="#082f49" stroke="#38bdf8" stroke-width="1.5"/>
+        <text x="745" y="240" fill="#fef08a" font-size="9.6" font-weight="900" text-anchor="middle">3. ĐỘ TIN CẬY DỊCH VỤ (VÍ DỤ GIẶT THẢM &bull; VTT 05)</text>
+        <text x="745" y="255" fill="#bae6fd" font-size="7.8" text-anchor="middle">&ldquo;Không chỉ sản phẩm &mdash; Dịch vụ cũng phải nhất quán mỗi lần kích hoạt!&rdquo;</text>
+
+        <!-- 3 Series Service Nodes -->
+        <rect x="542" y="270" width="116" height="54" rx="6" fill="#041b2d" stroke="#38bdf8" stroke-width="1.4"/>
+        <text x="600" y="289" fill="#7dd3fc" font-size="8.0" font-weight="900" text-anchor="middle">1. ĐẾN ĐÚNG GIỜ</text>
+        <text x="600" y="304" fill="#ffffff" font-size="10.0" font-weight="900" text-anchor="middle">R1 = 92%</text>
+        <text x="600" y="317" fill="#bae6fd" font-size="7.0" text-anchor="middle">Show up on time</text>
+
+        <text x="670" y="301" fill="#fef08a" font-size="12.0" font-weight="900" text-anchor="middle">&times;</text>
+
+        <rect x="684" y="270" width="122" height="54" rx="6" fill="#041b2d" stroke="#38bdf8" stroke-width="1.4"/>
+        <text x="745" y="289" fill="#7dd3fc" font-size="8.0" font-weight="900" text-anchor="middle">2. LÀM TỐT LẦN ĐẦU</text>
+        <text x="745" y="304" fill="#ffffff" font-size="10.0" font-weight="900" text-anchor="middle">R2 = 90%</text>
+        <text x="745" y="317" fill="#bae6fd" font-size="7.0" text-anchor="middle">Do a good job</text>
+
+        <text x="818" y="301" fill="#fef08a" font-size="12.0" font-weight="900" text-anchor="middle">&times;</text>
+
+        <rect x="832" y="270" width="116" height="54" rx="6" fill="#041b2d" stroke="#38bdf8" stroke-width="1.4"/>
+        <text x="890" y="289" fill="#7dd3fc" font-size="8.0" font-weight="900" text-anchor="middle">3. CHUẨN HÓA ĐƠN</text>
+        <text x="890" y="304" fill="#ffffff" font-size="10.0" font-weight="900" text-anchor="middle">R3 = 95%</text>
+        <text x="890" y="317" fill="#bae6fd" font-size="7.0" text-anchor="middle">Zero damage/error</text>
+
+        <!-- Result Box -->
+        <rect x="542" y="336" width="406" height="72" rx="7" fill="#022c22" stroke="#fbbf24" stroke-width="1.4"/>
+        <text x="745" y="355" fill="#fca5a5" font-size="8.6" font-weight="900" text-anchor="middle">1 LẦN GỌI: R_visit = 78,66% &rArr; 4 LẦN/NĂM: R_4 = 38,28%!</text>
+        <text x="745" y="373" fill="#6ee7b7" font-size="8.4" font-weight="900" text-anchor="middle">Nâng mỗi khâu lên 99% &rArr; R_visit = 97,03% &amp; R_4 = 88,64%!</text>
+        <text x="745" y="394" fill="#fef08a" font-size="7.8" font-weight="800" text-anchor="middle">Hỏi trực diện: &ldquo;Does it perform the same each and every time?&rdquo;</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Phân Loại 4 Hệ Sinh Thái Ứng Dụng Độ Tin Cậy Theo Dr. Mikel J. Harry (VTT 05)</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Hệ Sinh Thái<span class="th-vi">System Domain</span></th>
+            <th>Khoảnh Khắc &ldquo;Kích Hoạt&rdquo;<span class="th-vi">Activation Event</span></th>
+            <th>Thước Đo Độ Tin Cậy Cốt Tử<span class="th-vi">Core Reliability Metric</span></th>
+            <th>Hậu Quả P&amp;L Khi Mất Nhất Quán<span class="th-vi">Financial &amp; Trust Impact</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Công nghiệp (Industrial)</strong><span class="td-sub">Túi khí, động cơ, dây chuyền</span></td>
+            <td>Va chạm khẩn cấp năm 21 hoặc vận hành liên tục 24/7</td>
+            <td><code>R(21)</code> Shelf Life, <code>MTTF</code>, <code>B<sub>1</sub> / B<sub>10</sub> Life</code></td>
+            <td>Thu hồi hàng tỷ USD, kiện tụng an toàn, dừng chuyền tốn hàng trăm nghìn USD/giờ!</td>
+          </tr>
+          <tr>
+            <td><strong>Thương mại (Commercial)</strong><span class="td-sub">Giặt thảm, giao vận, SaaS</span></td>
+            <td>Mỗi lần khách gọi đặt lịch hoặc đăng nhập giao dịch</td>
+            <td><code>R<sub>visit</sub></code> (Đúng giờ &times; Chuẩn chất lượng) &amp; <code>R<sub>n</sub></code></td>
+            <td>Tỷ lệ rời bỏ (Churn) âm thầm tăng vọt, mất giá trị vòng đời khách hàng (CLV)!</td>
+          </tr>
+          <tr>
+            <td><strong>Chính phủ (Governmental)</strong><span class="td-sub">Hạ tầng công, quốc phòng, thuế</span></td>
+            <td>Khai báo trực tuyến, cấp cứu khẩn, khí tài trực chiến</td>
+            <td>Độ sẵn sàng nhiệm vụ (<em>Mission Readiness</em>), <code>MTBF</code></td>
+            <td>Đội chi phí ngân sách công, gián đoạn an sinh và mất niềm tin xã hội!</td>
+          </tr>
+          <tr>
+            <td><strong>Tổ chức (Institutional)</strong><span class="td-sub">Bệnh viện, ngân hàng, giáo dục</span></td>
+            <td>Ca phẫu thuật cấp cứu, thanh toán liên ngân hàng</td>
+            <td><code>R(t)</code> thiết bị sinh tồn, SLA không gián đoạn</td>
+            <td>Rủi ro sinh mạng, phạt tuân thủ pháp lý và khủng hoảng uy tín thương hiệu!</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Black Belt Tool Recipe: Kiểm Định Tuổi Thọ Chờ (Shelf Life) &amp; Tính Nhất Quán Dịch Vụ (Minitab &amp; Excel)</div>
+      <p><strong>1. Ước lượng tuổi thọ chờ 21 năm (<code>B<sub>1</sub></code> / <code>R(21)</code>) trong Minitab:</strong> Với dữ liệu thử nghiệm lão hóa gia tốc (Accelerated Life Testing) của túi khí/phớt kín, vào <code>Stat &gt; Reliability/Survival &gt; Accelerated Life Testing</code> (mô hình Arrhenius cho nhiệt độ &amp; độ ẩm) để ngoại suy tham số <code>&eta;, &beta;</code> tại điều kiện sử dụng thực 20&ndash;21 năm và kiểm tra cận dưới khoảng tin cậy 95% của <code>R(21)</code>!</p>
+      <p><strong>2. Công thức Excel tính <code>R(t)</code> ngủ đông &amp; Độ tin cậy Dịch vụ đa chu kỳ:</strong> Tính <code>R<sub>Exp</sub>(t)</code> bằng <code>=EXP(-B$2/B$3)</code> (<code>B$2</code> = số năm <code>t</code>, <code>B$3</code> = <code>MTTF</code>); tính <code>R<sub>Weibull</sub>(t)</code> bằng <code>=EXP(-(B$2/B$4)^B$5)</code> (<code>B$4</code> = <code>&eta;</code>, <code>B$5</code> = <code>&beta;</code>). Với dịch vụ có <code>k</code> lời hứa ở cột <code>C$2:C$4</code> và số lần gọi/năm ở <code>C$5</code>: tính <code>R<sub>visit</sub></code> bằng <code>=PRODUCT(C$2:C$4)</code> và độ tin cậy cả năm bằng <code>=PRODUCT(C$2:C$4)^C$5</code>!</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY GEMBA &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Chặn Thảm Họa Lão Hóa Tuổi Thọ Chờ &amp; Cứu Doanh Thu 3,2 Triệu USD Từ Dịch Vụ Thiếu Nhất Quán</h2>
+    <div class="section-subheading">Ứng dụng đồng thời hai mặt của SSMI Slide 5: Kiểm soát Shelf Life sản phẩm ngủ đông và Khóa chuỗi nhất quán dịch vụ SLA</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống kép thực chiến: (A) Phớt cụm kích nổ an toàn 20 năm &amp; (B) Đội bảo trì điều hòa thương mại đánh mất 35% khách hàng dù KPI nào cũng trên 90%!</h4>
+      <p><strong>Kịch bản A &mdash; Cái bẫy &ldquo;Năm 0 hoàn hảo&rdquo; ở sản phẩm an toàn ngủ đông:</strong> Một hãng cung cấp cụm van chữa cháy kích hoạt tự động đạt tỷ lệ kiểm tra xuất xưởng <code>99,98%</code>, nên định hủy thử nghiệm lão hóa gia tốc 20 năm để tiết kiệm <code>350.000 USD</code>. Master Black Belt yêu cầu giữ lại bài test nhiệt ẩm Arrhenius: kết quả Weibull lộ rõ gioăng cao su có <code>&beta; = 2,6</code> và <code>&eta; = 24 năm</code> &mdash; nghĩa là đến năm thứ 15, tỷ lệ kẹt van vọt lên gần <strong><code>25%</code></strong>! Đổi sang phớt PTFE-Viton ngay từ khâu thiết kế giúp chặn đứng rủi ro thu hồi trị giá <strong>hơn 40 triệu USD</strong> trong tương lai!</p>
+      <p><strong>Kịch bản B &mdash; Cú sốc tính nhất quán dịch vụ (Service Reliability):</strong> Một công ty bảo trì hệ thống lạnh thương mại (<code>1.200</code> hợp đồng B2B) khoe KPI từng phòng rất đẹp: Điều phối đến đúng giờ <code>92%</code>, Kỹ thuật sửa chuẩn không quay lại <code>90%</code>, Kế toán xuất hóa đơn chuẩn <code>95%</code> &mdash; nhưng mỗi năm mất tới <code>35%</code> khách hàng (tổn thất <strong>3,2 triệu USD doanh thu tái ký</strong>)! Master Black Belt tính ngay <code>R<sub>visit</sub> = 0,92 &times; 0,90 &times; 0,95 = 78,66%</code> và qua 4 đợt bảo trì định kỳ/năm, chỉ <strong><code>38,28%</code> khách hàng</strong> không gặp sự cố nào! Nhờ chuẩn hóa điều phối định tuyến, checklist sửa một lần xong và tự động hóa hóa đơn đưa mỗi khâu lên <code>99%</code>, độ tin cậy cả năm vọt lên <strong><code>88,6%</code></strong> và tỷ lệ tái ký bật tăng lên <strong><code>91%</code></strong>!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Tư Duy &ldquo;Độ Tin Cậy Chỉ Là Chuyện Nhà Máy &amp; Năm 0&rdquo;</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Thấy tỷ lệ xuất xưởng Năm 0 đạt <code>99,9%</code> rồi tự tin bỏ qua thử nghiệm lão hóa tuổi thọ chờ 10&ndash;20 năm cho thiết bị an toàn.</li>
+          <li>Báo cáo KPI dịch vụ rời rạc từng phòng ban (<code>90%&ndash;95%</code>) mà che lấp xác suất hỏng lũy tích mà khách hàng thực sự gánh chịu.</li>
+          <li>Cho rằng Six Sigma Reliability chỉ áp dụng cho ô tô hay linh kiện điện tử, bỏ mặc quy trình dịch vụ thương mại và công vụ.</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Quản Trị Tính Nhất Quán Theo Thời Gian Chuẩn SSMI Slide 5</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Kiểm chứng bằng <strong>Weibull / Accelerated Life Testing</strong> để bảo đảm hệ thống ngủ đông vẫn kích hoạt chuẩn xác ở năm thứ 21!</li>
+          <li>Đo <strong>Độ tin cậy dịch vụ lũy tích</strong> <code>R<sub>n</sub> = (R<sub>1</sub> &times; R<sub>2</sub> &times; &hellip; &times; R<sub>k</sub>)<sup>n</sup></code> theo đúng trải nghiệm thực tế của khách hàng.</li>
+          <li>Áp dụng nhất quán tư duy <em>&ldquo;Same performance each and every time&rdquo;</em> cho cả công nghiệp, thương mại, chính phủ lẫn tổ chức!</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định tư duy nhất quán khi kích hoạt, bài toán tuổi thọ chờ 21 năm (Airbag) và độ tin cậy dịch vụ đa chu kỳ</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Bản Chất Trực Quan Của Độ Tin Cậy Theo Góc Nhìn Six Sigma (SSMI Slide 5)</span>
+      <div class="quiz-question">Câu 1: Trong VTT 05 (SSMI Slide 5), Dr. Mikel J. Harry khái quát bản chất trực quan sâu sắc nhất của <strong>Độ tin cậy (Reliability)</strong> từ góc độ Six Sigma bằng định nghĩa cốt lõi nào dưới đây?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0505-1', 'Trap: Factory initial inspection yield only measures snapshot quality at Time Zero (t = 0) — it ignores performance consistency over time and repeated activations!', 'Bẫy đánh đồng chất lượng xuất xưởng với độ tin cậy: Kiểm tra ngoại quan lúc xuất xưởng chỉ phản ánh chất lượng tức thời tại t = 0, hoàn toàn bỏ qua yếu tố thời gian và kích hoạt lặp lại!')">A. Tỷ lệ sản phẩm vượt qua khâu kiểm tra ngoại quan tại thời điểm vừa rời khỏi dây chuyền sản xuất (<code>t = 0</code>) trước khi đóng gói</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0505-1', 'Trap: Peak maximum performance in a one-time lab demo is NOT reliability! Reliability is repeating expected performance CONSISTENTLY time and time again over the operating life!', 'Bẫy nhầm hiệu suất đỉnh một lần với độ tin cậy: Chạy đạt công suất kỷ lục một lần trong phòng thí nghiệm không phải độ tin cậy; độ tin cậy là tính nhất quán lặp lại đúng kỳ vọng theo thời gian!')">B. Khả năng hệ thống đạt mức công suất cực đại kỷ lục trong một lần chạy thử duy nhất dưới điều kiện lý tưởng tại phòng thí nghiệm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0505-1', 'Correct! Exact SSMI Slide 5 essence: Reliability is a form of CONSISTENCY — delivering the exact same expected performance time and time again, each and every time the system is activated over time!', 'Chính xác! Đúng câu chốt Slide 5: Độ tin cậy là một hình thức của tính nhất quán (Consistency) &mdash; hoạt động đúng kỳ vọng hết lần này đến lần khác mỗi khi kích hoạt hệ thống theo thời gian!')">C. Một hình thức của <strong>tính nhất quán (Consistency)</strong>: lặp lại đúng hiệu suất như kỳ vọng hết lần này đến lần khác mỗi khi kích hoạt</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0505-1', 'Trap: Reliability is NOT restricted to physical warranty duration; it governs probability of successful operation over time for ALL products and services, regardless of warranty terms!', 'Bẫy thu hẹp độ tin cậy vào thời hạn bảo hành: Độ tin cậy là xác suất vận hành thành công nhất quán theo thời gian của mọi sản phẩm và dịch vụ, vượt xa ranh giới hợp đồng bảo hành!')">D. Độ dài cam kết bảo hành thương mại mà bộ phận kinh doanh ghi trên hóa đơn để trấn an khách hàng khi mua các thiết bị phần cứng</button>
+      </div>
+      <div id="fb-ap0505-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Ý Nghĩa Kép Của Ví Dụ Túi Khí 21 Năm &amp; Dịch Vụ Giặt Thảm (VTT 05)</span>
+      <div class="quiz-question">Câu 2: Tại sao trong cùng bài giảng VTT 05, Dr. Mikel J. Harry lại ghép ví dụ <strong>Túi khí ô tô 20&ndash;21 năm không bảo dưỡng (Slide 5)</strong> liền ngay với ví dụ <strong>gọi dịch vụ giặt thảm</strong>?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0505-2', 'Correct! Combining both proves Reliability spans dormant one-shot safety shelf life (Year-21 airbag deployment) AND everyday repeatable service consistency (showing up on time &amp; doing a good job)!', 'Chính xác! Ghép hai ví dụ chứng minh Độ tin cậy bao trùm từ hệ thống an toàn ngủ đông 21 năm (Shelf Life túi khí) đến tính nhất quán lặp lại của dịch vụ (đến đúng giờ, làm tốt mọi lần gọi)!')">A. Minh họa hai cực phổ quát của Độ tin cậy: <strong>tuổi thọ chờ ngủ đông</strong> (túi khí bung chuẩn năm 21) và <strong>nhất quán dịch vụ</strong> (đúng hẹn, làm tốt)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0505-2', 'Trap: Dr. Harry explicitly concludes &ldquo;it&rsquo;s not just product, it&rsquo;s service related as well&rdquo; — he uses carpet cleaning to INCLUDE services, NOT to argue services cannot be measured!', 'Bẫy hiểu ngược ý Dr. Harry: Ông dùng ví dụ giặt thảm để khẳng định độ tin cậy ÁP DỤNG TRỰC TIẾP cho dịch vụ (xác suất đến đúng giờ và làm tốt), không phải để loại trừ mảng dịch vụ!')">B. Chứng minh rằng chỉ các sản phẩm an toàn như túi khí ô tô mới đo được bằng thống kê, còn dịch vụ giặt thảm chỉ đánh giá bằng cảm tính</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0505-2', 'Trap: Neither example claims maintenance should be banned — the 20-year airbag illustrates dormant shelf-life requirement where owners never service the bag, NOT a rule against preventive maintenance!', 'Bẫy suy diễn cực đoan bỏ bảo trì: Ví dụ túi khí nêu thách thức thực tế của thiết bị không được bảo dưỡng suốt 20 năm, không hề khuyên doanh nghiệp hay dịch vụ bãi bỏ lịch bảo trì định kỳ!')">C. Khuyên các doanh nghiệp công nghiệp và dịch vụ nên xóa bỏ toàn bộ lịch bảo trì định kỳ trong 20 năm để giảm tối đa chi phí vận hành</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0505-2', 'Trap: Both examples share the SAME probability framework (successful operation upon activation), NOT opposing definitions where products focus on design and services ignore process capability!', 'Bẫy tách đôi lý thuyết: Cả sản phẩm lẫn dịch vụ đều chịu sự chi phối đồng thời của thiết kế quy trình/sản phẩm và năng lực quy trình để hình thành xác suất kích hoạt thành công!')">D. Chỉ ra rằng sản phẩm vật lý chỉ phụ thuộc vào thiết kế cơ khí còn dịch vụ thương mại chỉ phụ thuộc vào thái độ cá nhân của nhân viên</button>
+      </div>
+      <div id="fb-ap0505-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Bài Toán Suy Giảm Xác Suất Kích Hoạt Túi Khí Từ Năm 1 Đến Năm 21 (<code>R(t) = e<sup>&minus;t/MTTF</sup></code>)</span>
+      <div class="quiz-question">Câu 3: Một cụm kích nổ dự phòng có tỷ suất hỏng không đổi với <strong><code>MTTF = 100 năm</code></strong> (<code>&lambda; = 0,01 /năm</code>). Nếu không bảo dưỡng suốt 20 năm và xảy ra sự cố kích hoạt vào <strong>Năm thứ 21</strong>, xác suất kích hoạt thành công ở <strong>Năm 1 (<code>R(1)</code>)</strong> so với <strong>Năm 21 (<code>R(21)</code>)</strong> chính xác là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0505-3', 'Trap: Subtracted linearly (1 - 21/100 = 79.00%) instead of using exponential survival exp(-21/100) = 81.06%! Linear subtraction overstates failure probability as t grows!', 'Bẫy dùng phép trừ tuyến tính 1 &minus; 21/100 = 79,00% thay vì hàm mũ e^(-t/MTTF): Xác suất sống sót chính xác phải tính theo e^(-0,21) = 81,06%!')">A. Năm 1 đạt <strong><code>99,00%</code></strong> và đến Năm thứ 21 tụt xuống còn <strong><code>79,00%</code></strong> (do trừ tuyến tính <code>1 &minus; 21/100</code>) tương ứng rủi ro hỏng 21%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0505-3', 'Trap: Assumed constant hazard rate means constant survival probability R(t) = 99% every year! Constant hazard means CUMULATIVE survival decays exponentially as exp(-&lambda;t) down to 81.06% at Year 21!', 'Bẫy nhầm tỷ suất hỏng không đổi với xác suất sống sót không đổi: Tỷ suất hỏng &lambda; hằng số khiến xác suất sống sót R(t) giảm theo hàm mũ theo thời gian, tụt từ 99,00% xuống 81,06% ở năm 21!')">B. Năm 1 đạt <strong><code>99,00%</code></strong> và đến Năm thứ 21 vẫn giữ nguyên <strong><code>99,00%</code></strong> vì tỷ suất hỏng hằng số nên thời gian không đổi xác suất</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0505-3', 'Trap: Used t = 10 years instead of t = 21 years (exp(-0.10) = 90.48%)! Always substitute the full 21-year dormant exposure period t = 21 into exp(-21/100) = 81.06%!', 'Bẫy thay nhầm mốc 10 năm (e^(-0,10) = 90,48%) thay vì đủ 21 năm ngủ đông: Ở t = 21 năm, R(21) = e^(-21/100) = 81,06% (rủi ro không kích hoạt gần 19%)!')">C. Năm 1 đạt <strong><code>99,00%</code></strong> và đến Năm thứ 21 chỉ giảm nhẹ về <strong><code>90,48%</code></strong> (tính tại trung vị chu kỳ 10 năm), rủi ro hỏng dưới 10%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0505-3', 'Correct! R(1) = exp(-1/100) = 99.00%, whereas after 21 unmaintained years R(21) = exp(-21/100) = 81.06% — a massive 18.94% failure risk proving why safety bags require MTTF of thousands of years!', 'Chính xác! R(1) = e^(-0,01) = 99,00%, nhưng sau 21 năm ngủ đông R(21) = e^(-0,21) = 81,06% &mdash; rủi ro không bung vọt lên 18,94%, buộc thiết kế an toàn phải đạt MTTF hàng nghìn năm!')">D. Năm 1 đạt <strong><code>99,00%</code></strong> và đến Năm thứ 21 tụt sâu về <strong><code>81,06%</code></strong> (<code>e<sup>&minus;0,21</sup></code>), khiến rủi ro không kích hoạt vọt lên <strong><code>18,94%</code></strong></button>
+      </div>
+      <div id="fb-ap0505-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Bài Toán Độ Tin Cậy Dịch Vụ Đa Điểm Chạm &amp; Đa Chu Kỳ (Carpet Cleaning / SLA)</span>
+      <div class="quiz-question">Câu 4: Một hãng dịch vụ giặt thảm &amp; vệ sinh văn phòng có 3 chỉ tiêu độc lập cho mỗi lần phục vụ: <strong>Đến đúng giờ <code>R<sub>1</sub> = 92%</code></strong>, <strong>Làm sạch đạt chuẩn ngay lần đầu <code>R<sub>2</sub> = 90%</code></strong>, và <strong>Không hư hại &amp; hóa đơn chuẩn <code>R<sub>3</sub> = 95%</code></strong>. Độ tin cậy của <strong>1 lần gọi (<code>R<sub>visit</sub></code>)</strong> và xác suất khách hàng nhận dịch vụ không lỗi suốt <strong>4 lần gọi/năm (<code>R<sub>4</sub></code>)</strong> là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0505-4', 'Trap: Took the arithmetic average (92+90+95)/3 = 92.33% instead of multiplying series probabilities! Any single failed promise ruins the visit, so R_visit = 0.92 * 0.90 * 0.95 = 78.66%!', 'Bẫy tính trung bình cộng 3 KPI (92,33%): Chỉ cần trễ giờ HOẶC giặt bẩn là lần phục vụ đó hỏng, nên phải NHÂN chuỗi nối tiếp (78,66%/lần) rồi lũy thừa 4 lần/năm (38,28%)!')">A. Một lần gọi đạt <strong><code>92,33%</code></strong> (trung bình cộng 3 chỉ tiêu) và qua 4 lần gọi mỗi năm đạt mức độ tin cậy tổng hợp <strong><code>72,65%</code></strong></button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0505-4', 'Correct! Single visit R_visit = 0.92 * 0.90 * 0.95 = 78.66%; across 4 annual calls R_4 = (0.7866)^4 = 38.28% — proving how 90%+ individual KPIs quietly cause over 61% of repeat clients to suffer a failure!', 'Chính xác! R_visit = 0,92 &times; 0,90 &times; 0,95 = 78,66%; lặp lại 4 lần/năm còn R_4 = (0,7866)^4 = 38,28% &mdash; lột trần lý do KPI từng khâu trên 90% nhưng hơn 61% khách vẫn gặp sự cố trong năm!')">B. Một lần gọi chỉ đạt <strong><code>78,66%</code></strong> (<code>0,92&times;0,90&times;0,95</code>) và qua 4 lần gọi mỗi năm tụt xuống còn đúng <strong><code>38,28%</code></strong> (<code>0,7866<sup>4</sup></code>)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0505-4', 'Trap: Used the minimum step (90.00%) as the whole visit reliability instead of multiplying all three independent steps! Ignoring 8% late risk and 5% billing risk massively overstates true reliability!', 'Bẫy lấy khâu yếu nhất (90%) làm đại diện cả chuỗi: Bỏ quên 8% rủi ro đến trễ và 5% lỗi hóa đơn làm ảo tưởng cao hơn thực tế (đúng phải là 78,66% một lần và 38,28% sau 4 lần)!')">C. Một lần gọi đạt <strong><code>90,00%</code></strong> (bằng khâu nút thắt yếu nhất <code>R<sub>2</sub></code>) và qua 4 lần gọi mỗi năm đạt độ tin cậy lũy tích <strong><code>65,61%</code></strong></button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0505-4', 'Trap: Got single-visit R_visit = 78.66% right, then DIVIDED by 4 (19.67%) instead of raising to the 4th power (0.7866^4 = 38.28%)! Independent repeated trials multiply probabilities!', 'Bẫy chia 78,66% cho 4 ra 19,67% thay vì nâng lũy thừa bậc 4: Các lần kích hoạt độc lập tuân theo quy tắc nhân xác suất R_4 = (0,7866)^4 = 38,28%!')">D. Một lần gọi chỉ đạt <strong><code>78,66%</code></strong> và qua 4 lần gọi mỗi năm giảm tuyến tính bốn lần xuống còn đúng <strong><code>19,67%</code></strong> (<code>78,66% / 4</code>)</button>
+      </div>
+      <div id="fb-ap0505-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Bài Toán Mô Hình Lão Hóa Weibull (<code>&beta; &gt; 1</code>) Cho Tuổi Thọ Chờ Của Thuốc Nổ Túi Khí</span>
+      <div class="quiz-question">Câu 5: Thử nghiệm lão hóa gia tốc một loại thuốc nổ túi khí cho tham số Weibull <strong><code>&eta; = 60 năm</code></strong> và hệ số hình dáng lão hóa <strong><code>&beta; = 2,5</code></strong>. So sánh xác suất kích hoạt chuẩn tại <strong>Năm thứ 21 (<code>R(21)</code>)</strong> với <strong>Năm thứ 40 (<code>R(40)</code>)</strong> (dùng <code>R(t) = e<sup>&minus;(t/&eta;)<sup>&beta;</sup></sup></code>), ta rút ra kết luận định lượng nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0505-5', 'Correct! At t=21: (21/60)^2.5 = 0.0725 => R(21) = exp(-0.0725) = 93.01%; at t=40: (40/60)^2.5 = 0.3629 => R(40) = exp(-0.3629) = 69.57% — hazard accelerates sharply with beta = 2.5!', 'Chính xác! Tại Năm 21: R(21) = e^(-(21/60)^2,5) = 93,01%; sang Năm 40 tụt tốc độ cao về R(40) = e^(-(40/60)^2,5) = 69,57% &mdash; đặc trưng của lão hóa gia tốc khi &beta; = 2,5 &gt; 1!')">A. <code>R(21) = <strong>93,01%</strong></code> nhưng sang Năm 40 lao dốc nhanh xuống <code>R(40) = <strong>69,57%</strong></code> do hệ số <code>&beta; = 2,5 &gt; 1</code> làm tốc độ lão hóa tăng tốc</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0505-5', 'Trap: Ignored the shape parameter beta = 2.5 and computed exponential beta = 1 (exp(-21/60) = 70.47% and exp(-40/60) = 51.34%)! Always raise (t/&eta;) to the power &beta; in Weibull!', 'Bẫy quên lũy thừa hệ số hình dáng &beta; = 2,5 mà bấm nhầm mô hình mũ &beta; = 1 (ra 70,47% và 51,34%): Trong Weibull bắt buộc tính (t/&eta;)^&beta; trước khi lấy e^(-...)!')">B. <code>R(21) = <strong>70,47%</strong></code> và sang Năm 40 giảm xuống còn <code>R(40) = <strong>51,34%</strong></code> do tính trực tiếp <code>e<sup>&minus;t/60</sup></code> mà bỏ qua số mũ <code>&beta; = 2,5</code></button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0505-5', 'Trap: Inverted the ratio (&eta;/t instead of t/&eta;) or thought &eta; = 60 years guarantees 100% survival until Year 60! Remember: at t = &eta;, reliability has ALREADY dropped to 36.79% (63.2% failed)!', 'Bẫy hiểu sai &eta; = 60 năm là tuổi thọ an toàn tuyệt đối tới năm 60: Ở t = &eta;, xác suất sống sót chỉ còn 1/e = 36,79% (tức 63,2% đã hỏng!); tại năm 21 là 93,01% và năm 40 còn 69,57%!')">C. Cả <code>R(21)</code> lẫn <code>R(40)</code> đều giữ nguyên ở mức <strong><code>100,00%</code></strong> vì tuổi thọ đặc trưng <code>&eta; = 60 năm</code> bảo đảm không có hỏng hóc trước năm 60</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0505-5', 'Trap: Confused beta > 1 (Wear-Out aging) with beta < 1 (Infant Mortality decreasing hazard)! Because beta = 2.5 > 1, the failure hazard ACCELERATES over time, causing R(40) to drop steeply to 69.57%!', 'Bẫy nhầm ngược dấu hệ số hình dáng &beta;: &beta; = 2,5 &gt; 1 là cơ chế lão hóa tăng tốc (Wear-Out), làm độ tin cậy rơi nhanh từ 93,01% (Năm 21) xuống 69,57% (Năm 40) chứ không ổn định dần!')">D. <code>R(21) = <strong>93,01%</strong></code> và sang Năm 40 ổn định ở mức <code>R(40) = <strong>91,20%</strong></code> vì <code>&beta; = 2,5 &gt; 1</code> thể hiện tỷ suất hỏng giảm dần theo thời gian</button>
+      </div>
+      <div id="fb-ap0505-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Chặn Lệnh Hủy Thử Nghiệm Tuổi Thọ Chờ 20 Năm Vì Tỷ Lệ Xuất Xưởng Năm 0 Đạt 99,98%</span>
+      <div class="quiz-question">Câu 6: Để tiết kiệm ngân sách R&amp;D <code>400.000 USD</code> năm nay, Trưởng phòng Kỹ thuật đề xuất <strong>hủy bài thử nghiệm lão hóa gia tốc 20 năm (Shelf-Life ALT)</strong> cho cụm kích hoạt an toàn mới vì 5.000 mẫu thử xuất xưởng đầu tiên (Năm 0) đều đạt tỷ lệ kích hoạt <strong><code>99,98%</code></strong>. Master Black Belt phản biện thế nào trước Hội đồng Dự án?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0505-6', 'Trap: Approving cancellation based on 5,000 Year-0 tests confuses snapshot Quality with 20-year dormant Reliability! Moisture/seal degradation only surfaces after years of storage, causing billion-dollar recalls!', 'Bẫy đánh đổi 400.000 USD lấy thảm họa thu hồi hàng trăm triệu USD: 5.000 mẫu ở Năm 0 hoàn toàn không nhìn thấy suy thoái hóa học hay phớt kín ẩm sau 15&ndash;20 năm ngủ đông!')">A. Phê duyệt hủy bài thử lão hóa để chốt ngay <code>400.000 USD Hard Savings</code> vì mẫu <code>n = 5.000</code> đạt <code>99,98%</code> đã chứng minh đủ độ tin cậy</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0505-6', 'Trap: Testing 10,000 MORE units at Year 0 still measures t = 0 quality — larger sample size at Day 1 can NEVER reveal Year-15 or Year-21 aging physics (Arrhenius degradation)!', 'Bẫy tăng cỡ mẫu ở Năm 0 để thay thế trục thời gian: Dù test thêm 10.000 mẫu ở ngày đầu tiên vẫn chỉ đo chất lượng t = 0, tuyệt đối không đo được cơ chế lão hóa ở Năm thứ 21!')">B. Hủy thử lão hóa gia tốc nhưng yêu cầu nhà máy kiểm tra kích hoạt thêm <code>10.000</code> mẫu ở Năm 0 để nâng độ tin cậy thống kê lên <code>99,99%</code></button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0505-6', 'Trap: Waiting 10 real-world years to collect field accident reports on a life-safety device is ethically unacceptable and financially catastrophic — Accelerated Life Testing exists to predict Year 21 BEFORE launch!', 'Bẫy chờ tai nạn ngoài thị trường làm dữ liệu thử nghiệm: Với thiết bị an toàn sinh mạng, chờ 10 năm phản hồi thực tế là vô đạo đức và hủy diệt thương hiệu &mdash; bắt buộc chạy ALT trước khi xuất bán!')">C. Hủy thử lão hóa trong phòng thí nghiệm và chuyển sang theo dõi báo cáo sự cố thực tế từ khách hàng trong 10 năm đầu để điều chỉnh sau</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0505-6', 'Correct! Veto cancellation immediately: Year-0 yield (99.98%) measures initial quality, NOT 20-year dormant shelf life! Accelerated Life Testing is mandatory to verify Year-21 deployment and prevent billion-dollar recalls!', 'Chính xác! Phủ quyết ngay lệnh hủy: 99,98% ở Năm 0 chỉ là chất lượng xuất xưởng, không phải độ tin cậy tuổi thọ chờ 21 năm! Bắt buộc chạy ALT để ngăn rủi ro mất an toàn và thu hồi hàng trăm triệu USD!')">D. Phủ quyết ngay lệnh hủy: <code>99,98%</code> chỉ là chất lượng tại Năm 0, hoàn toàn không dự báo được suy thoái tuổi thọ chờ 21 năm; giữ nguyên bài test ALT</button>
+      </div>
+      <div id="fb-ap0505-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Giải Mã Nghịch Lý &ldquo;KPI Từng Phòng Đạt 93% Nhưng Khách Dịch Vụ Rời Bỏ 35%/Năm&rdquo;</span>
+      <div class="quiz-question">Câu 7: Giám đốc Dịch vụ Hậu mãi phản đối mở dự án Six Sigma vì bảng điểm nội bộ rất đẹp: 3 khâu <em>Đúng giờ</em>, <em>Sửa chuẩn lần đầu</em> và <em>Hóa đơn chính xác</em> đều đạt <strong><code>93%</code></strong>. Thế nhưng khách hàng (trung bình gọi <strong>5 lần/năm</strong>) lại bỏ hợp đồng tới <code>35%/năm</code>! Master Black Belt dùng dữ liệu nào để thuyết phục vị Giám đốc này?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0505-7', 'Trap: Blaming customers as &ldquo;too demanding&rdquo; ignores the mathematics of multiplicative reliability! When R_visit = 0.93^3 = 80.4%, over 5 annual calls two-thirds of customers suffer a failure!', 'Bẫy đổ lỗi cho khách hàng khó tính: Khi 3 khâu 93% nhân nối tiếp chỉ còn 80,4%/lần và qua 5 lần gọi chỉ 33,7% khách không dính lỗi, nguyên nhân mất khách nằm ngay trong sự thiếu nhất quán nội bộ!')">A. Kết luận lỗi không nằm ở vận hành vì <code>93%</code> đã đạt chuẩn xuất sắc, khuyên bộ phận Sales tăng chiết khấu giá để giữ chân nhóm khách hàng khó tính</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0505-7', 'Correct! Show multiplicative service reliability: single visit = 0.93^3 = 80.4%; across 5 calls/yr = (0.804)^5 = 33.7%! Over 66% of clients suffer at least one failure per year — proving urgent need for DMAIC!', 'Chính xác! Trình bày ngay phép nhân độ tin cậy dịch vụ: 1 lần gọi chỉ đạt 0,93^3 = 80,4%; qua 5 lần/năm chỉ còn 33,7% khách không gặp sự cố nào &rArr; 66,3% khách bị thất vọng mỗi năm, buộc phải chạy DMAIC!')">B. Chứng minh bằng xác suất lũy tích: mỗi lần gọi chỉ đạt <code>0,93<sup>3</sup> = 80,4%</code>, qua 5 lần/năm chỉ <strong><code>33,7%</code></strong> khách không dính lỗi &rArr; <code>66,3%</code> khách bị sự cố!</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0505-7', 'Trap: Merging the 3 KPIs into an arithmetic average (still 93%!) masks the exact multiplicative pain experienced by customers and fails to improve a single operational process!', 'Bẫy gộp KPI theo trung bình cộng để làm đẹp báo cáo: Trung bình cộng vẫn là 93% nhưng khách hàng vẫn dính lỗi 66,3% số năm và tiếp tục hủy hợp đồng hàng loạt!')">C. Gộp cả 3 chỉ số thành một KPI trung bình duy nhất <code>93%</code> để báo cáo gọn gàng hơn và tập trung tuyển thêm tổng đài viên xin lỗi khách hàng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0505-7', 'Trap: Limiting customers to 2 calls/year artificially reduces activation count without fixing poor 80.4% single-visit reliability, driving clients straight to competitors!', 'Bẫy hạn chế số lần khách gọi để giấu lỗi: Giảm tần suất tiếp xúc không hề cải thiện độ tin cậy 80,4% mỗi lượt mà chỉ đẩy khách hàng sang ký hợp đồng với đối thủ nhanh hơn!')">D. Sửa điều khoản hợp đồng giới hạn khách chỉ được gọi bảo trì tối đa 2 lần/năm nhằm giảm xác suất khách gặp lỗi khi kích hoạt dịch vụ nhiều lần</button>
+      </div>
+      <div id="fb-ap0505-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Hóa Giải Phản Kháng &ldquo;Độ Tin Cậy Chỉ Dùng Cho Phần Cứng, Không Hợp Hành Chính Công&rdquo;</span>
+      <div class="quiz-question">Câu 8: Khi triển khai chương trình Six Sigma tại một cơ quan bảo hiểm y tế công (<em>Governmental / Institutional</em>), Giám đốc Khối Hồ sơ phản bác rằng chuyên đề <em>Product Reliability</em> chỉ dành cho nhà máy sản xuất túi khí hay máy móc, không áp dụng được cho quy trình chi trả trực tuyến. Master Black Belt hóa giải chuẩn xác nhất ra sao?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0505-8', 'Trap: Skipping Reliability metrics for government/institutional systems directly contradicts Dr. Harry&rsquo;s VTT 05 teaching that Reliability applies equally to industrial, commercial, governmental, and institutional systems!', 'Bẫy nhượng bộ bỏ qua Độ tin cậy trong khối công: Trái ngược hoàn toàn VTT 05 của Dr. Harry &mdash; độ tin cậy áp dụng bình đẳng cho mọi hệ thống công nghiệp, thương mại, chính phủ và tổ chức!')">A. Đồng ý bỏ toàn bộ chỉ số Độ tin cậy khỏi phạm vi dự án công vụ và chỉ giữ lại công cụ sắp xếp văn phòng 5S để tối ưu gọn gàng hồ sơ hành chính</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0505-8', 'Trap: Limiting Reliability only to server hardware uptime ignores process-level service activation reliability (approving &amp; disbursing valid claims accurately and on time every single time)!', 'Bẫy chỉ đo máy chủ phần cứng mà bỏ quên quy trình nghiệp vụ: Khách hàng cần hệ thống chi trả chuẩn xác và đúng hạn mỗi khi nộp hồ sơ, không chỉ cần máy tính không tắt nguồn!')">B. Thỏa hiệp chỉ đo <code>MTTF</code> cho phần cứng máy chủ và máy in văn phòng, còn toàn bộ quy trình nghiệp vụ duyệt hồ sơ chi trả thì không đo độ tin cậy</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0505-8', 'Correct! Cite VTT 05: Reliability applies to governmental &amp; institutional systems — define activation reliability as probability every valid claim is processed accurately, on time, and consistently without system failure!', 'Chính xác! Dẫn thẳng học thuyết VTT 05: Độ tin cậy áp dụng trọn vẹn cho hệ thống chính phủ &amp; tổ chức &mdash; đo xác suất mỗi lần kích hoạt nộp hồ sơ đều được duyệt đúng chuẩn, đúng hạn và nhất quán!')">C. Dẫn chuẩn VTT 05 (hệ thống chính phủ &amp; tổ chức): đo Độ tin cậy bằng xác suất mỗi lần kích hoạt nộp hồ sơ đều được duyệt đúng hạn, chuẩn xác và nhất quán</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0505-8', 'Trap: Imposing automotive 20-year mechanical crash tests verbatim onto claims software makes Six Sigma look absurd! Must translate the CORE PRINCIPLE (consistent activation over time) to claims SLA!', 'Bẫy áp máy móc công cụ cơ khí vào hành chính: Phải chuyển dịch nguyên lý cốt lõi (tính nhất quán mỗi khi kích hoạt theo thời gian) sang SLA hồ sơ và độ sẵn sàng hệ thống thay vì rập khuôn!')">D. Áp dụng nguyên xi quy chuẩn thử va chạm 20 năm của túi khí ô tô vào quy trình xét duyệt bảo hiểm để bảo đảm tính đồng bộ học thuật</button>
+      </div>
+      <div id="fb-ap0505-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Chân Lý Cốt Lõi Về Bản Chất Lỗi Độ Tin Cậy (Slide 5)</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem chuẩn định nghĩa Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Câu hỏi cốt tử trên <strong>SSMI Slide 5</strong> lột tả bản chất của Độ tin cậy là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><em>&ldquo;Does it perform the same each and every time that we activate the system?&rdquo;</em> &mdash; Độ tin cậy là <strong>tính nhất quán (Consistency)</strong> lặp lại đúng kỳ vọng theo thời gian!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Ví dụ <strong>Túi khí ô tô (3 khung <code>00:00:10 &rarr; 00:00:38</code>)</strong> minh họa dạng độ tin cậy đặc biệt nào?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>Tuổi thọ chờ ngủ đông (Dormant One-Shot Shelf Life):</strong> 20 năm không bảo dưỡng nhưng khi xảy ra va chạm ở <strong>Năm thứ 21</strong>, hệ thống vẫn phải bung hoàn hảo ngay lần kích hoạt duy nhất!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Tại sao <strong>Dịch vụ Giặt Thảm</strong> có 3 KPI <code>90%&ndash;95%</code> lại làm hơn 60% khách thất vọng trong năm?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Vì độ tin cậy dịch vụ là <strong>tích xác suất nối tiếp &amp; lũy thừa theo số lần gọi</strong>: <code>(0,92&times;0,90&times;0,95)<sup>4</sup> = 38,28%</code>! Chỉ một lần trễ hẹn hay làm ẩu cũng phá vỡ niềm tin!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Trong mô hình lão hóa <strong>Weibull</strong> <code>R(t) = e<sup>&minus;(t/&eta;)<sup>&beta;</sup></sup></code>, hệ số <code>&beta; &gt; 1</code> cảnh báo điều gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Cảnh báo <strong>tỷ suất hỏng tăng tốc do lão hóa (Wear-Out / Aging)</strong> như suy thoái phớt kín hay thuốc nổ túi khí &mdash; xác suất kích hoạt lao dốc ngày càng nhanh theo tuổi thọ chờ!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">4 nhóm hệ thống nào theo Dr. Harry đều bắt buộc áp dụng tư duy Độ tin cậy Six Sigma?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Áp dụng phổ quát cho cả <strong>Công nghiệp (Industrial), Thương mại (Commercial), Chính phủ (Governmental) và Tổ chức (Institutional)</strong> &mdash; bao trùm cả sản phẩm vật lý lẫn dịch vụ!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước lập bản đồ rủi ro kích hoạt và nâng tính nhất quán theo thời gian cho cả sản phẩm lẫn dịch vụ</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1: Lập Danh Sách Toàn Bộ Chức Năng &ldquo;Ngủ Đông / Kích Hoạt Một Lần&rdquo; (Dormant Safety &amp; Backup):</strong> Xác định các van an toàn, nguồn dự phòng, cảm biến khẩn cấp trong sản phẩm/nhà máy và kiểm tra xem đã có dữ liệu kiểm chứng tuổi thọ chờ (<em>Shelf Life / ALT</em>) vượt toàn bộ vòng đời sử dụng hay chưa.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2: Quy Đổi KPI Dịch Vụ Rời Rạc Sang Độ Tin Cậy Lũy Tích Theo Trải Nghiệm Khách Hàng:</strong> Nhân chuỗi các lời hứa dịch vụ (<code>R<sub>1</sub> &times; R<sub>2</sub> &times; &hellip; &times; R<sub>k</sub></code>) và lũy thừa theo tần suất gọi trung bình/năm của khách để trình Ban Giám đốc con số nhất quán thật thay vì trung bình cộng ảo!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3: Gắn Kết Nhóm Thiết Kế (Design) Và Vận Hành (Process Capability) Chung Một Chỉ Số <code>R(t)</code>:</strong> Thiết lập bảng theo dõi <code>MTTF</code> và xác suất kích hoạt thành công theo từng năm sử dụng (Năm 1, Năm 2, Năm 5, Năm 10+) để ngăn chặn sớm các đợt thu hồi và tỷ lệ rời bỏ khách hàng.</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

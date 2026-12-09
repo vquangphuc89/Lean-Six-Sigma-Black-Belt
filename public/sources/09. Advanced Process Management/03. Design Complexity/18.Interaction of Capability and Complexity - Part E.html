@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 11: Thực Thi Sinh Dữ Liệu Mô Phỏng Monte Carlo Cho Ba Chữ C (Phần E) — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 960px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .math-card {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 20px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.25);
+  }
+  .math-card .title {
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--emerald-mint);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .math-equation {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-family: 'Cambria Math', Georgia, serif;
+    font-size: 1.14rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 8px 0 14px;
+    line-height: 1.4;
+  }
+  .math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    padding: 0 8px;
+  }
+  .math-num {
+    border-bottom: 2px solid var(--emerald-mint);
+    padding-bottom: 4px;
+    color: #ffffff;
+    font-size: 1rem;
+  }
+  .math-den {
+    padding-top: 4px;
+    color: var(--emerald-mint);
+    font-size: 1rem;
+  }
+  .math-var { font-style: italic; color: #ffffff; }
+  .math-card .desc {
+    font-size: 0.92rem;
+    color: #d1fae5;
+    margin-top: 10px;
+    line-height: 1.6;
+    border-top: 1px dashed rgba(110,231,183,0.3);
+    padding-top: 10px;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+  .math-card .desc strong { color: #ffffff; }
+  .math-card .desc em { color: var(--emerald-mint); font-style: normal; font-weight: 600; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.91rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 13px 14px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.76rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table td .td-sub {
+    display: block;
+    color: var(--vi-green-2);
+    font-style: italic;
+    font-size: 0.82rem;
+    margin-top: 2px;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 18px 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+  }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.08rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.92rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) {
+    background: #f1f5f9;
+    border-color: var(--emerald);
+    color: var(--wood-dark);
+  }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard {
+    height: 225px;
+    perspective: 1000px;
+    cursor: pointer;
+  }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.06rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.92rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Advanced Process Management &bull; Design Complexity &bull; Lesson 11</div>
+    <h1 class="hero-title">BÀI 11: THỰC THI SINH DỮ LIỆU MÔ PHỎNG MONTE CARLO CHO BA CHỮ C (PHẦN E)</h1>
+    <div class="hero-title-en">Interaction of Capability and Complexity - Part E</div>
+    <p class="hero-desc">Bước chuyển hóa từ thiết kế tham số sang <strong>thực thi sinh <code>1.000</code> tổ hợp ngẫu nhiên độc lập (Random Mating)</strong> trên Minitab &amp; <strong>Excel Template 05</strong> cho ba động lực chất lượng: <strong>Năng lực ngắn hạn <code>Capability ~ N(4,0; 0,33)</code></strong>, <strong>Độ dịch tâm kiểm soát <code>Control ~ N(1,5; 0,167)</code></strong> và <strong>Độ phức tạp thiết kế <code>Complexity ~ Uniform Integer [500; 1.500]</code></strong> &mdash; kèm quy trình kiểm chứng bằng Histogram trước khi tính DPU!</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 &bull; TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Kiến Trúc Sinh Dữ Liệu Monte Carlo 1.000 Kịch Bản</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Cơ Chế Ghép Cặp Ngẫu Nhiên (Random Mating &mdash; VTT 18):</strong> Thay vì tính DPU cho duy nhất một kịch bản danh nghĩa tĩnh (<code>4,0&sigma;</code>, <code>1,5&sigma;</code>, <code>1.000</code> bước), Dr. Mikel J. Harry sinh đồng thời <strong><code>1.000</code> điểm dữ liệu độc lập</strong> cho từng cột đầu vào nhằm ghép cặp ngẫu nhiên mọi khả năng xảy ra thực tế ngoài hiện trường.</li>
+        <li><strong>Hai Đầu Vào Phân Phối Chuẩn (Normal Inputs):</strong> <strong>Capability</strong> được sinh với trung bình <code>&mu; = 4,0&sigma;</code> và độ lệch chuẩn <code>&sigma; = 0,33</code> (biên <code>&plusmn;3&sigma; = &plusmn;1,0</code> phủ đúng khoảng <code>3&sigma; &ndash; 5&sigma;</code>); <strong>Control (Shift &amp; Drift)</strong> được sinh với <code>&mu; = 1,5&sigma;</code> và <code>&sigma; = 0,167</code> (biên <code>&plusmn;3&sigma; = &plusmn;0,5</code> phủ đúng khoảng <code>1,0&sigma; &ndash; 2,0&sigma;</code>).</li>
+        <li><strong>Bước Ngoặt Phân Phối Đều Nguyên Cho Độ Phức Tạp (Uniform Integer Complexity):</strong> Khác với hai biến liên tục trên, <strong>Complexity</strong> được sinh theo <strong>phân phối đều số nguyên rời rạc từ <code>500</code> đến <code>1.500</code></strong> (<code>Integer [500; 1.500]</code> trên Minitab và <code>RANDBETWEEN(500,1500)</code> trong Excel Template 05) để đảm bảo số bước/linh kiện là số nguyên dương và quét đồng đều toàn bộ không gian thiết kế!</li>
+        <li><strong>Kỷ Luật Kiểm Chứng Bằng Histogram Trước Khi Chạy Mô Hình:</strong> Dr. Harry yêu cầu vẽ ngay <strong>3 biểu đồ Histogram xác nhận</strong> cho Capability, Control và Complexity ngay sau khi sinh dữ liệu &mdash; phát hiện lập tức sai sót nhập lệch tham số (như nhầm <code>&sigma;</code> hay nhầm loại phân phối) trước khi dữ liệu rác lan truyền sang tính toán DPU và ngân sách COPQ.</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight)</div>
+      <p class="pro-tip-desc"><strong>Bẫy &ldquo;Công Thức Động Tự Nhảy Số&rdquo; Trong Excel Monte Carlo:</strong> Khi dùng <code>RAND()</code> và <code>RANDBETWEEN()</code> trong Excel Template 05, mỗi lần bạn bấm Enter hoặc gõ bất kỳ ô nào, cả 1.000 dòng dữ liệu sẽ tái tạo lại hoàn toàn! Để khóa cố định bộ 1.000 kịch bản trước khi vẽ biểu đồ hay chuyển sang Minitab hồi quy ở Bài 13, hãy luôn thực hiện <strong>Copy &rarr; Paste Values</strong> sang một bảng dữ liệu đóng băng (Frozen Dataset) và lưu lại ngày kiểm toán!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">Ba Cột Đầu Vào Monte Carlo Trong Bài Giảng Phần E (<code>N = 1.000</code> Kịch Bản)</h3>
+    <div class="grid-3">
+      <div class="trait-card">
+        <span class="trait-badge">CỘT 1 &bull; CAPABILITY</span>
+        <h4 class="trait-title">Phân Phối Chuẩn <code>N(4,0; 0,33)</code></h4>
+        <p class="trait-desc">Mode/Mean tại <code>4,0&sigma;</code>, trải dài trong vùng <code>&plusmn;3&sigma;</code> từ tối thiểu <code>3,0&sigma;</code> đến tối đa <code>5,0&sigma;</code> &mdash; phản ánh sự phân hóa năng lực giữa các nguyên công và nhà cung cấp.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">CỘT 2 &bull; CONTROL (SHIFT)</span>
+        <h4 class="trait-title">Phân Phối Chuẩn <code>N(1,5; 0,167)</code></h4>
+        <p class="trait-desc">Trung bình <code>1,5&sigma;</code>, trải dài trong vùng <code>&plusmn;3&sigma;</code> từ <code>1,0&sigma;</code> (kiểm soát chặt) đến <code>2,0&sigma;</code> (trôi tâm nặng) &mdash; mô phỏng độ bất định của mài mòn và chuyển ca.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">CỘT 3 &bull; COMPLEXITY (n)</span>
+        <h4 class="trait-title">Đều Nguyên <code>U<sub>int</sub>[500; 1.500]</code></h4>
+        <p class="trait-desc">Mọi mức số bước/tính năng nguyên từ <code>500</code> đến <code>1.500</code> có xác suất xuất hiện ngang nhau (<code>1/1.001</code>) &mdash; giúp khảo sát không thiên lệch mọi phương án thiết kế!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: PURE CSS MATH, SVG HISTOGRAMS, DATA TABLE, TOOL RECIPE -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; PHƯƠNG TRÌNH THAM SỐ HÓA, KIỂM CHỨNG HISTOGRAM &amp; MA TRẬN TEMPLATE 05</span>
+    <h2 class="section-heading">Toán Học Chuyển Đổi Biên Kỹ Thuật Sang Phân Phối Monte Carlo &amp; Kiểm Định Ba Biểu Đồ</h2>
+    <div class="section-subheading">Đối soát 100% giữa thao tác Minitab (VTT 18) và 1.000 dòng dữ liệu gốc trong <code>05.Excel Template Parts B-G.xlsx</code></div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 1: Quy Tắc 3-Sigma Tham Số Hóa Phân Phối Chuẩn Cho Capability &amp; Control</div>
+      <div class="math-equation">
+        <span class="math-var">&mu;</span> = Nominal
+        <span style="margin:0 12px; color:var(--emerald-mint);">|</span>
+        <span class="math-var">&sigma;</span> =
+        <div class="math-frac">
+          <span class="math-num">Max &minus; Nominal</span>
+          <span class="math-den">3</span>
+        </div>
+        =
+        <div class="math-frac">
+          <span class="math-num">Max &minus; Min</span>
+          <span class="math-den">6</span>
+        </div>
+        <span style="margin:0 12px; color:var(--emerald-mint);">&rArr;</span>
+        <span class="math-var">X<sub>i</sub></span> = &Phi;<sup>&minus;1</sup>(<span class="math-var">u<sub>i</sub></span>; <span class="math-var">&mu;</span>, <span class="math-var">&sigma;</span>)
+      </div>
+      <div class="desc">
+        <strong>Giải mã 2 tham số chính xác của Dr. Harry trong VTT 18 &amp; Template 05 (ô <code>C9:D9</code>):</strong><br>
+        &bull; <strong>Short-Term Capability (<code>Z<sub>ST</sub></code>):</strong> <code>Min = 3,0</code>, <code>Nominal = 4,0</code>, <code>Max = 5,0</code> &rArr; <code>&sigma;<sub>Cap</sub> = (5,0 &minus; 4,0) / 3 = <strong>0,3333 (&approx; 0,33)</strong></code>. Khi đó <code>&mu; &plusmn; 3&sigma; = 4,0 &plusmn; 1,0 = [3,0; 5,0]</code> phủ <code>99,73%</code> xác suất!<br>
+        &bull; <strong>Control / Shift &amp; Drift (<code>Z<sub>shift</sub></code>):</strong> <code>Min = 1,0</code>, <code>Nominal = 1,5</code>, <code>Max = 2,0</code> &rArr; <code>&sigma;<sub>Ctrl</sub> = (2,0 &minus; 1,5) / 3 = <strong>0,1667 (&approx; 0,167)</strong></code>. Khi đó <code>&mu; &plusmn; 3&sigma; = 1,5 &plusmn; 0,5 = [1,0; 2,0]</code>.<br>
+        &bull; <strong>Biến ngẫu nhiên chuẩn hóa <code>u<sub>i</sub> ~ U(0, 1)</code>:</strong> Hàm <code>RAND()</code> sinh xác suất đều trên <code>(0; 1)</code> rồi ánh xạ qua hàm ngược chuẩn <code>NORM.INV</code> để tạo phân phối hình chuông.
+      </div>
+    </div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 2: Phân Phối Đều Nguyên Rời Rạc Cho Complexity &amp; Ma Trận Ghép Cặp Độc Lập</div>
+      <div class="math-equation">
+        <span class="math-var">n<sub>i</sub></span> ~ U<sub>int</sub>{<span class="math-var">a</span>, <span class="math-var">b</span>} = {500, &hellip;, 1.500}
+        <span style="margin:0 12px; color:var(--emerald-mint);">|</span>
+        <span class="math-var">E</span>[<span class="math-var">n</span>] =
+        <div class="math-frac">
+          <span class="math-num"><span class="math-var">a</span> + <span class="math-var">b</span></span>
+          <span class="math-den">2</span>
+        </div>
+        = 1.000
+        <span style="margin:0 12px; color:var(--emerald-mint);">|</span>
+        <span class="math-var">&sigma;<sub>U</sub></span> =
+        <div class="math-frac">
+          <span class="math-num"><span class="math-var">b</span> &minus; <span class="math-var">a</span></span>
+          <span class="math-den">&radic;12</span>
+        </div>
+        &approx; 288,7
+      </div>
+      <div class="desc">
+        <strong>Tại sao độ lệch chuẩn thực nghiệm của Complexity (~289,9) lớn hơn giá trị <code>166,7</code> ở bảng tham số chuẩn?</strong><br>
+        &bull; Trong bảng setup ban đầu (ô <code>E9</code> Template 05), công thức <code>(1500 &minus; 1000)/3 = 166,67</code> giả định hình chuông tập trung quanh 1.000. Nhưng khi thực thi Monte Carlo (VTT 18 &amp; ô <code>E12:E1011</code>), Dr. Harry cố ý chọn <strong>Phân Phối Đều Nguyên (<code>Integer Uniform</code> / <code>RANDBETWEEN(500,1500)</code>)</strong>!<br>
+        &bull; Với phân phối đều, xác suất tại hai vùng biên <code>500</code> và <code>1.500</code> cao bằng vùng giữa <code>1.000</code>, khiến độ lệch chuẩn thực tế bằng <code>(1500 &minus; 500)/&radic;12 &approx; <strong>288,7</strong></code> (Template 05 đo thực nghiệm <code>289,9</code>) &mdash; cực kỳ lý tưởng để thăm dò công bằng độ nhạy của thiết kế trên toàn dải độ phức tạp!
+      </div>
+    </div>
+
+    <!-- CUSTOM INLINE SVG: 3 INPUT VERIFICATION HISTOGRAMS + RANDOM MATING MATRIX -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Kiểm Định Trực Quan 3 Biểu Đồ Histogram Đầu Vào &amp; Ma Trận Ghép Cặp Ngẫu Nhiên 1.000 Kịch Bản (VTT 18 &amp; Template 05)
+      </div>
+      <svg viewBox="0 0 960 415" width="100%" style="min-width:740px; display:block; margin:0 auto;" role="img" aria-label="Three side-by-side Monte Carlo input verification histograms for N equals 1,000 runs: Short-Term Capability Normal mean 4.0 stdev 0.33, Control Shift Normal mean 1.5 stdev 0.167, and Design Complexity Discrete Uniform Integer 500 to 1,500, feeding into a 1,000-row Random Mating matrix from Excel Template 05">
+
+        <!-- PANEL 1: CAPABILITY HISTOGRAM -->
+        <rect x="14" y="12" width="298" height="228" rx="10" fill="#022c22" stroke="#10b981" stroke-width="1.6"/>
+        <text x="163" y="33" fill="#6ee7b7" font-size="10" font-weight="900" text-anchor="middle">1. CAPABILITY ~ N(4,0; 0,33)</text>
+        <text x="163" y="47" fill="#cbd5e1" font-size="7.6" text-anchor="middle">Chuẩn liên tục &bull; Mode = 4,0&sigma; (Min ~3,0 | Max ~5,0)</text>
+        <!-- Axes -->
+        <line x1="38" y1="190" x2="294" y2="190" stroke="#94a3b8" stroke-width="1.2"/>
+        <line x1="38" y1="62" x2="38" y2="190" stroke="#94a3b8" stroke-width="1.2"/>
+        <!-- Normal histogram bars (11 bins from 2.9 to 5.1) -->
+        <rect x="44" y="184" width="20" height="6" fill="#059669" stroke="#6ee7b7" stroke-width="0.6"/>
+        <rect x="66" y="172" width="20" height="18" fill="#059669" stroke="#6ee7b7" stroke-width="0.6"/>
+        <rect x="88" y="148" width="20" height="42" fill="#059669" stroke="#6ee7b7" stroke-width="0.6"/>
+        <rect x="110" y="114" width="20" height="76" fill="#10b981" stroke="#a7f3d0" stroke-width="0.6"/>
+        <rect x="132" y="84" width="20" height="106" fill="#10b981" stroke="#a7f3d0" stroke-width="0.6"/>
+        <rect x="154" y="70" width="20" height="120" fill="#34d399" stroke="#ffffff" stroke-width="0.8"/>
+        <rect x="176" y="86" width="20" height="104" fill="#10b981" stroke="#a7f3d0" stroke-width="0.6"/>
+        <rect x="198" y="118" width="20" height="72" fill="#10b981" stroke="#a7f3d0" stroke-width="0.6"/>
+        <rect x="220" y="150" width="20" height="40" fill="#059669" stroke="#6ee7b7" stroke-width="0.6"/>
+        <rect x="242" y="174" width="20" height="16" fill="#059669" stroke="#6ee7b7" stroke-width="0.6"/>
+        <rect x="264" y="185" width="20" height="5" fill="#059669" stroke="#6ee7b7" stroke-width="0.6"/>
+        <!-- Mean line -->
+        <line x1="164" y1="62" x2="164" y2="195" stroke="#fef08a" stroke-width="1.6" stroke-dasharray="3 2"/>
+        <!-- X labels -->
+        <text x="54" y="206" fill="#cbd5e1" font-size="7.4" text-anchor="middle">3,0&sigma;</text>
+        <text x="109" y="206" fill="#cbd5e1" font-size="7.4" text-anchor="middle">3,5&sigma;</text>
+        <text x="164" y="206" fill="#fef08a" font-size="8" font-weight="900" text-anchor="middle">4,0&sigma;</text>
+        <text x="219" y="206" fill="#cbd5e1" font-size="7.4" text-anchor="middle">4,5&sigma;</text>
+        <text x="274" y="206" fill="#cbd5e1" font-size="7.4" text-anchor="middle">5,0&sigma;</text>
+        <text x="163" y="226" fill="#a7f3d0" font-size="7.4" font-weight="700" text-anchor="middle">Template 05: Mean = 3,997 | SD = 0,324</text>
+
+        <!-- PANEL 2: CONTROL HISTOGRAM -->
+        <rect x="331" y="12" width="298" height="228" rx="10" fill="#022c22" stroke="#f59e0b" stroke-width="1.6"/>
+        <text x="480" y="33" fill="#fde68a" font-size="10" font-weight="900" text-anchor="middle">2. CONTROL (SHIFT) ~ N(1,5; 0,167)</text>
+        <text x="480" y="47" fill="#cbd5e1" font-size="7.6" text-anchor="middle">Chuẩn liên tục &bull; Mean = 1,5&sigma; (Min ~1,0 | Max ~2,0)</text>
+        <line x1="355" y1="190" x2="611" y2="190" stroke="#94a3b8" stroke-width="1.2"/>
+        <line x1="355" y1="62" x2="355" y2="190" stroke="#94a3b8" stroke-width="1.2"/>
+        <rect x="361" y="184" width="20" height="6" fill="#b45309" stroke="#fde68a" stroke-width="0.6"/>
+        <rect x="383" y="170" width="20" height="20" fill="#b45309" stroke="#fde68a" stroke-width="0.6"/>
+        <rect x="405" y="144" width="20" height="46" fill="#d97706" stroke="#fde68a" stroke-width="0.6"/>
+        <rect x="427" y="112" width="20" height="78" fill="#d97706" stroke="#fde68a" stroke-width="0.6"/>
+        <rect x="449" y="82" width="20" height="108" fill="#f59e0b" stroke="#fef3c7" stroke-width="0.6"/>
+        <rect x="471" y="72" width="20" height="118" fill="#fbbf24" stroke="#ffffff" stroke-width="0.8"/>
+        <rect x="493" y="85" width="20" height="105" fill="#f59e0b" stroke="#fef3c7" stroke-width="0.6"/>
+        <rect x="515" y="116" width="20" height="74" fill="#d97706" stroke="#fde68a" stroke-width="0.6"/>
+        <rect x="537" y="148" width="20" height="42" fill="#d97706" stroke="#fde68a" stroke-width="0.6"/>
+        <rect x="559" y="173" width="20" height="17" fill="#b45309" stroke="#fde68a" stroke-width="0.6"/>
+        <rect x="581" y="185" width="20" height="5" fill="#b45309" stroke="#fde68a" stroke-width="0.6"/>
+        <line x1="481" y1="62" x2="481" y2="195" stroke="#ffffff" stroke-width="1.6" stroke-dasharray="3 2"/>
+        <text x="371" y="206" fill="#cbd5e1" font-size="7.4" text-anchor="middle">1,0&sigma;</text>
+        <text x="426" y="206" fill="#cbd5e1" font-size="7.4" text-anchor="middle">1,25&sigma;</text>
+        <text x="481" y="206" fill="#fef08a" font-size="8" font-weight="900" text-anchor="middle">1,5&sigma;</text>
+        <text x="536" y="206" fill="#cbd5e1" font-size="7.4" text-anchor="middle">1,75&sigma;</text>
+        <text x="591" y="206" fill="#cbd5e1" font-size="7.4" text-anchor="middle">2,0&sigma;</text>
+        <text x="480" y="226" fill="#fde68a" font-size="7.4" font-weight="700" text-anchor="middle">Template 05: Mean = 1,498 | SD = 0,168</text>
+
+        <!-- PANEL 3: COMPLEXITY UNIFORM INTEGER HISTOGRAM -->
+        <rect x="648" y="12" width="298" height="228" rx="10" fill="#022c22" stroke="#38bdf8" stroke-width="1.6"/>
+        <text x="797" y="33" fill="#7dd3fc" font-size="10" font-weight="900" text-anchor="middle">3. COMPLEXITY ~ UNIFORM INT [500; 1.500]</text>
+        <text x="797" y="47" fill="#cbd5e1" font-size="7.6" text-anchor="middle">Đều nguyên rời rạc &bull; Mọi mức n có xác suất ngang nhau</text>
+        <line x1="672" y1="190" x2="928" y2="190" stroke="#94a3b8" stroke-width="1.2"/>
+        <line x1="672" y1="62" x2="672" y2="190" stroke="#94a3b8" stroke-width="1.2"/>
+        <!-- Flat Uniform bars (10 bins of ~100 each) -->
+        <rect x="678" y="96" width="22" height="94" fill="#0284c7" stroke="#bae6fd" stroke-width="0.7"/>
+        <rect x="702" y="102" width="22" height="88" fill="#0284c7" stroke="#bae6fd" stroke-width="0.7"/>
+        <rect x="726" y="92" width="22" height="98" fill="#0ea5e9" stroke="#bae6fd" stroke-width="0.7"/>
+        <rect x="750" y="100" width="22" height="90" fill="#0284c7" stroke="#bae6fd" stroke-width="0.7"/>
+        <rect x="774" y="95" width="22" height="95" fill="#0ea5e9" stroke="#bae6fd" stroke-width="0.7"/>
+        <rect x="798" y="98" width="22" height="92" fill="#0284c7" stroke="#bae6fd" stroke-width="0.7"/>
+        <rect x="822" y="91" width="22" height="99" fill="#0ea5e9" stroke="#bae6fd" stroke-width="0.7"/>
+        <rect x="846" y="103" width="22" height="87" fill="#0284c7" stroke="#bae6fd" stroke-width="0.7"/>
+        <rect x="870" y="94" width="22" height="96" fill="#0ea5e9" stroke="#bae6fd" stroke-width="0.7"/>
+        <rect x="894" y="99" width="22" height="91" fill="#0284c7" stroke="#bae6fd" stroke-width="0.7"/>
+        <!-- Theoretical uniform flat line -->
+        <line x1="676" y1="96" x2="920" y2="96" stroke="#fef08a" stroke-width="1.6" stroke-dasharray="4 2"/>
+        <text x="688" y="206" fill="#cbd5e1" font-size="7.4" text-anchor="middle">500</text>
+        <text x="744" y="206" fill="#cbd5e1" font-size="7.4" text-anchor="middle">750</text>
+        <text x="798" y="206" fill="#fef08a" font-size="8" font-weight="900" text-anchor="middle">1.000</text>
+        <text x="852" y="206" fill="#cbd5e1" font-size="7.4" text-anchor="middle">1.250</text>
+        <text x="906" y="206" fill="#cbd5e1" font-size="7.4" text-anchor="middle">1.500</text>
+        <text x="797" y="226" fill="#bae6fd" font-size="7.4" font-weight="700" text-anchor="middle">Template 05: Mean = 1.004 | SD = 289,9</text>
+
+        <!-- ARROWS DOWN INTO RANDOM MATING MATRIX -->
+        <line x1="163" y1="240" x2="290" y2="274" stroke="#6ee7b7" stroke-width="2"/>
+        <polygon points="290,274 278,266 282,276" fill="#6ee7b7"/>
+        <line x1="480" y1="240" x2="480" y2="274" stroke="#fde68a" stroke-width="2"/>
+        <polygon points="480,274 475,264 485,264" fill="#fde68a"/>
+        <line x1="797" y1="240" x2="670" y2="274" stroke="#7dd3fc" stroke-width="2"/>
+        <polygon points="670,274 682,266 678,276" fill="#7dd3fc"/>
+
+        <!-- BOTTOM PANEL: RANDOM MATING MATRIX (TEMPLATE 05 ACTUAL ROWS) -->
+        <rect x="44" y="276" width="872" height="126" rx="10" fill="#082f49" stroke="#fef08a" stroke-width="1.6"/>
+        <text x="480" y="297" fill="#fef08a" font-size="10.2" font-weight="900" text-anchor="middle">MA TRẬN GHÉP CẶP NGẪU NHIÊN ĐỘC LẬP (RANDOM MATING &bull; 1.000 DÒNG TRONG TEMPLATE 05)</text>
+        <text x="480" y="313" fill="#bae6fd" font-size="8" text-anchor="middle">Mỗi dòng kết hợp ngẫu nhiên 1 giá trị Capability + 1 độ dịch Control + 1 mức Độ phức tạp nguyên để đưa vào tính DPU (Bài 12)</text>
+
+        <!-- Mini data pills -->
+        <rect x="64" y="324" width="268" height="62" rx="6" fill="#022c22" stroke="#10b981" stroke-width="1"/>
+        <text x="198" y="341" fill="#6ee7b7" font-size="8.2" font-weight="800" text-anchor="middle">Case 1 (Dòng 12 Template 05)</text>
+        <text x="198" y="357" fill="#ffffff" font-size="8" text-anchor="middle">Cap = 4,09&sigma; | Shift = 1,34&sigma; | n = 724</text>
+        <text x="198" y="373" fill="#a7f3d0" font-size="7.6" text-anchor="middle">&rarr; Z&#8343;&#8348; = 2,75&sigma; &rarr; Sẵn sàng tính DPU = 2,19</text>
+
+        <rect x="346" y="324" width="268" height="62" rx="6" fill="#291212" stroke="#f87171" stroke-width="1"/>
+        <text x="480" y="341" fill="#fca5a5" font-size="8.2" font-weight="800" text-anchor="middle">Case 998 (Tổ Hợp Xấu Kép!)</text>
+        <text x="480" y="357" fill="#ffffff" font-size="8" text-anchor="middle">Cap = 3,51&sigma; | Shift = 1,66&sigma; | n = 1.426</text>
+        <text x="480" y="373" fill="#fecaca" font-size="7.6" text-anchor="middle">&rarr; Z&#8343;&#8348; = 1,85&sigma; &rarr; Rủi ro DPU nổ tới 46,42!</text>
+
+        <rect x="628" y="324" width="268" height="62" rx="6" fill="#022c22" stroke="#38bdf8" stroke-width="1"/>
+        <text x="762" y="341" fill="#7dd3fc" font-size="8.2" font-weight="800" text-anchor="middle">Case 1.000 (Dòng 1011 Template 05)</text>
+        <text x="762" y="357" fill="#ffffff" font-size="8" text-anchor="middle">Cap = 4,49&sigma; | Shift = 1,86&sigma; | n = 1.341</text>
+        <text x="762" y="373" fill="#bae6fd" font-size="7.6" text-anchor="middle">&rarr; Z&#8343;&#8348; = 2,63&sigma; &rarr; DPU ổn định 5,70!</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng Đối Chiếu Tham Số Lý Thuyết vs. Kết Quả Kiểm Chứng 1.000 Dòng (Excel Template 05)</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Biến Đầu Vào (3 C&rsquo;s)<span class="th-vi">Monte Carlo Input</span></th>
+            <th>Loại Phân Phối<span class="th-vi">Distribution Family</span></th>
+            <th>Tham Số Cài Đặt (VTT 18)<span class="th-vi">Target Specification</span></th>
+            <th>Kiểm Chứng 1.000 Dòng (Template 05)<span class="th-vi">Empirical Mean / SD / Range</span></th>
+            <th>Lý Do Kỹ Thuật<span class="th-vi">Engineering Rationale</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. Capability (<code>Z<sub>ST</sub></code>)</strong><span class="td-sub">Năng lực ngắn hạn</span></td>
+            <td><strong>Normal</strong><span class="td-sub">Chuẩn liên tục</span></td>
+            <td><code>&mu; = 4,0&sigma;</code><br><code>&sigma; = 0,33</code> (biên 3&ndash;5&sigma;)</td>
+            <td>Mean: <strong><code>3,997</code></strong> | SD: <strong><code>0,324</code></strong><br>Min: <code>2,92</code> &ndash; Max: <code>5,08</code></td>
+            <td>Tập trung quanh năng lực điển hình công nghiệp 4&sigma;, cực trị &plusmn;3&sigma; hiếm gặp nhưng có thể vượt nhẹ biên 3&ndash;5&sigma;.</td>
+          </tr>
+          <tr>
+            <td><strong>2. Control (<code>Z<sub>shift</sub></code>)</strong><span class="td-sub">Dịch chuyển &amp; Trôi dạt</span></td>
+            <td><strong>Normal</strong><span class="td-sub">Chuẩn liên tục</span></td>
+            <td><code>&mu; = 1,5&sigma;</code><br><code>&sigma; = 0,167</code> (biên 1&ndash;2&sigma;)</td>
+            <td>Mean: <strong><code>1,498</code></strong> | SD: <strong><code>0,168</code></strong><br>Min: <code>0,97</code> &ndash; Max: <code>2,01</code></td>
+            <td>Phản ánh độ bất định tự nhiên của độ dịch tâm quanh chuẩn kinh điển 1,5&sigma; của Motorola/SSMI.</td>
+          </tr>
+          <tr style="background:#f0f9ff;">
+            <td><strong>3. Complexity (<code>n</code>)</strong><span class="td-sub">Số bước / Tính năng</span></td>
+            <td><strong>Uniform Integer</strong><span class="td-sub">Đều số nguyên rời rạc</span></td>
+            <td><code>Min = 500</code><br><code>Max = 1.500</code> (nguyên)</td>
+            <td>Mean: <strong><code>1.004,2</code></strong> | SD: <strong><code>289,9</code></strong><br>Min: <code>500</code> &ndash; Max: <code>1.498</code></td>
+            <td>Số bước/linh kiện bắt buộc là số nguyên và khảo sát đều mọi độ phức tạp từ 500 đến 1.500 không thiên lệch vùng giữa.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Black Belt Tool Recipe: Sinh 1.000 Dữ Liệu Monte Carlo Trên Minitab (VTT 18) &amp; Excel Template 05</div>
+      <p><strong>1. Thực thi trên Minitab (đúng từng thao tác Dr. Mikel J. Harry trong VTT 18):</strong><br>
+      &bull; <strong>Cột C1 (Capability):</strong> <code>Calc &gt; Random Data &gt; Normal</code> &rarr; Number of rows: <code>1000</code>, Store in: <code>Capability</code>, Mean: <code>4.0</code>, Standard deviation: <code>0.33</code>.<br>
+      &bull; <strong>Cột C2 (Control):</strong> <code>Calc &gt; Random Data &gt; Normal</code> &rarr; Number of rows: <code>1000</code>, Store in: <code>Control</code>, Mean: <code>1.5</code>, Standard deviation: <code>0.167</code>.<br>
+      &bull; <strong>Cột C3 (Complexity):</strong> <code>Calc &gt; Random Data &gt; Integer</code> &rarr; Number of rows: <code>1000</code>, Store in: <code>Complexity</code>, Minimum value: <code>500</code>, Maximum value: <code>1500</code>.<br>
+      &bull; <strong>Kiểm chứng đầu vào bắt buộc:</strong> <code>Graph &gt; Histogram &gt; Simple</code> chọn cả 3 cột để kiểm tra hai hình chuông (tâm <code>4,0</code> và <code>1,5</code>) cùng một hình chữ nhật đều (<code>500&ndash;1.500</code>)!</p>
+      <p><strong>2. Tái lập trên Excel (<code>05.Excel Template Parts B-G.xlsx</code>, vùng <code>C12:E1011</code>):</strong><br>
+      &bull; Ô <code>C12</code> (Capability): <code>=NORM.INV(RAND(),C$7,C$9)</code> (Excel cũ: <code>=NORMINV(RAND(),C$7,C$9)</code>).<br>
+      &bull; Ô <code>D12</code> (Control): <code>=NORM.INV(RAND(),D$7,D$9)</code>.<br>
+      &bull; Ô <code>E12</code> (Complexity): <code>=RANDBETWEEN(E$8,E$6)</code> &rArr; Kéo xuống đủ <code>1.000</code> dòng đến dòng <code>1011</code>, sau đó <strong>Copy &rarr; Paste Values</strong> để đóng băng mẫu phân tích!</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY GEMBA &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Bóc Trần Sai Lầm &ldquo;Chạy Thử Một Điểm Danh Nghĩa&rdquo; Trong Dự Án Mô-Đun Điều Khiển Điện Tử (ECM)</h2>
+    <div class="section-subheading">Tại sao mô hình tĩnh dự báo 6,2 lỗi/bộ lại che giấu kịch bản đụng trần 46 lỗi/bộ khi tổ hợp xấu cùng ập đến?</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Cuộc thẩm định thiết kế trước cổng đầu tư khuôn mẫu 3,5 triệu USD</h4>
+      <p><strong>Bảng tính tĩnh gây chủ quan:</strong> Một nhóm R&amp;D chuẩn bị phóng thích thiết kế bộ điều khiển điện tử ECM với thông số trung bình dự kiến <code>Capability = 4,0&sigma;</code>, <code>Shift = 1,5&sigma;</code> và <code>Complexity = 1.000</code> mối hàn/đặc tính CTQ. Họ chỉ bấm duy nhất một dòng công thức danh nghĩa và báo cáo Ban Giám đốc: &ldquo;Dây chuyền sẽ ổn định quanh 6 lỗi nhỏ/bộ, tổ kiểm tra sửa lại 8 người là dư sức gánh!&rdquo;</p>
+      <p><strong>Cú phản công bằng Monte Carlo Input Mating (Bài 11):</strong> Master Black Belt yêu cầu kiểm tra biên dao động thực tế từ lịch sử nhà cung cấp: năng lực các công đoạn dao động từ <code>3&sigma;</code> đến <code>5&sigma;</code> (<code>&sigma; = 0,33</code>), độ trôi giữa 3 ca dao động <code>1&sigma;&ndash;2&sigma;</code> (<code>&sigma; = 0,167</code>), còn biến thể cấu hình sản phẩm từ bản tiêu chuẩn đến bản cao cấp trải đều từ <code>500</code> đến <code>1.500</code> điểm CTQ. Khi sinh 1.000 tổ hợp ghép cặp ngẫu nhiên và kiểm chứng bằng 3 Histogram chuẩn xác, nhóm lập tức phát hiện các kịch bản tổ hợp xấu có thật (như Case 998 trong Template 05: <code>3,51&sigma;</code> gặp trôi tâm <code>1,66&sigma;</code> trên bản <code>1.426</code> CTQ &rarr; đẩy DPU vọt lên <code>46,4</code> lỗi/bộ, gấp 7,5 lần mức danh nghĩa!), kịp thời chặn phê duyệt khuôn và yêu cầu nâng cấp quy trình trước khi lỗ hàng triệu USD!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Mô Phỏng Sai Chuẩn &amp; Bỏ Qua Kiểm Chứng</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Thay giá trị trung bình tĩnh (<code>4,0</code>; <code>1,5</code>; <code>1.000</code>) mà bỏ qua toàn bộ tương tác ngẫu nhiên giữa các biên dao động.</li>
+          <li>Dùng nhầm phân phối liên tục cho Complexity (tạo ra <code>724,38</code> bước phi thực tế) hoặc gõ nhầm độ lệch chuẩn <code>1,0</code> thay vì <code>0,33</code>.</li>
+          <li>Không vẽ Histogram kiểm tra 3 cột đầu vào và quên đóng băng hàm <code>RAND()</code> khiến kết quả báo cáo nhảy loạn xạ.</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Chuẩn Thực Thi Monte Carlo SSMI (VTT 18)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Chuyển biên kỹ thuật sang <code>&sigma; = (Max &minus; Nom)/3</code> chuẩn xác: Capability <code>N(4,0; 0,33)</code> và Control <code>N(1,5; 0,167)</code>.</li>
+          <li>Sinh Complexity bằng <strong>Uniform Integer <code>[500; 1.500]</code></strong> (<code>RANDBETWEEN</code>) để bảo đảm số nguyên và quét đều biên độ thiết kế.</li>
+          <li>Vẽ 3 Histogram xác nhận đúng hình dạng, tâm và dải biên trên <code>1.000</code> dòng trước khi đẩy sang tính DPU ở bước tiếp theo!</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định tham số phân phối Monte Carlo, quy tắc 3-Sigma, Uniform Integer và bẫy thực thi trên Excel/Minitab</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Loại Phân Phối Của Ba Biến Đầu Vào Monte Carlo (VTT 18)</span>
+      <div class="quiz-question">Câu 1: Trong bài giảng <em>Interaction of Capability and Complexity &mdash; Part E</em> (VTT 18), Dr. Mikel J. Harry sử dụng bộ phân phối xác suất nào để sinh <strong><code>1.000</code> dữ liệu ngẫu nhiên</strong> cho ba biến <strong>Capability, Control và Complexity</strong>?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0311-1', 'Trap: Assuming all three variables use Normal distributions! While Capability and Control are generated as Normal distributions, Dr. Harry explicitly switches to a Uniform Integer distribution [500, 1500] for Complexity!', 'Bẫy tưởng cả ba biến đều dùng phân phối Chuẩn: Capability và Control dùng phân phối Chuẩn liên tục, nhưng Dr. Harry cố ý chọn phân phối Đều số nguyên [500; 1.500] cho Complexity!')">A. Cả ba biến Capability, Control và Complexity đều được sinh theo phân phối Chuẩn liên tục quanh giá trị danh nghĩa</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0311-1', 'Correct! Exact VTT 18 &amp; Template 05 architecture: Capability ~ Normal(4.0, 0.33), Control ~ Normal(1.5, 0.167), and Complexity ~ Discrete Uniform Integer [500, 1500] via Minitab Integer or Excel RANDBETWEEN!', 'Chính xác! Đúng cấu trúc VTT 18 &amp; Template 05: Capability ~ Chuẩn(4,0; 0,33), Control ~ Chuẩn(1,5; 0,167), còn Complexity dùng phân phối Đều số nguyên rời rạc trong đoạn [500; 1.500]!')">B. Capability và Control được sinh theo phân phối Chuẩn liên tục, còn Complexity sinh theo phân phối Đều số nguyên rời rạc</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0311-1', 'Trap: Reversing Normal and Uniform! Capability and Control cluster around realistic process averages (4.0s and 1.5s) via Normal curves, whereas Complexity explores integer step counts uniformly between 500 and 1,500!', 'Bẫy đảo ngược loại phân phối: Capability và Control phải tập trung quanh giá trị trung bình theo hình chuông Chuẩn, còn Complexity mới dùng phân phối Đều số nguyên từ 500 đến 1.500!')">C. Capability và Control được sinh theo phân phối Đều số nguyên, còn Complexity sinh theo phân phối Chuẩn liên tục</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0311-1', 'Trap: Confusing input distributions with Poisson defect counts! Poisson models the count of defects per unit; the three Monte Carlo INPUTS in VTT 18 are Normal (Capability), Normal (Control), and Uniform Integer (Complexity)!', 'Bẫy nhầm phân phối đầu vào với phân phối lỗi đầu ra Poisson: Trong VTT 18, hai biến đầu vào Capability và Control dùng phân phối Chuẩn, còn biến Complexity dùng phân phối Đều số nguyên!')">D. Capability sinh theo phân phối Poisson, Control sinh theo phân phối mũ, còn Complexity sinh theo phân phối nhị thức</button>
+      </div>
+      <div id="fb-ap0311-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Mục Đích Của Bước Vẽ Biểu Đồ Histogram Ngay Sau Khi Sinh Dữ Liệu (VTT 18)</span>
+      <div class="quiz-question">Câu 2: Ngay sau khi sinh <code>1.000</code> giá trị ngẫu nhiên cho Capability, Control và Complexity, tại sao Dr. Mikel J. Harry lập tức yêu cầu tạo các <strong>biểu đồ Histogram xác nhận</strong> trước khi chạy bất kỳ phép tính DPU nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0311-2', 'Trap: Thinking Histograms compute DPU directly! Histograms on input columns only inspect the generated input distributions; DPU is computed in Part F via -ln(NORM.S.DIST(Cap-Ctrl)^Complexity)!', 'Bẫy nhầm Histogram đầu vào có thể tính luôn DPU: Biểu đồ Histogram ở Phần E chỉ soi lại dữ liệu đầu vào vừa sinh; phép tính DPU được thực hiện ở bước sau trong Phần F!')">A. Để phần mềm tự động xuất ra ngay giá trị DPU trung bình và tỷ lệ sản phẩm đạt chuẩn mà không cần viết công thức</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0311-2', 'Trap: Thinking you should delete extreme tail values from a Monte Carlo draw! Removing rare tail points (~2.95s or ~5.05s) destroys the true Normal distribution and hides the worst-case risk exposure!', 'Bẫy đòi cắt bỏ các điểm đuôi hợp lệ của phân phối Chuẩn: Xóa đi các kịch bản đuôi hiếm gặp sẽ bóp méo mô phỏng Monte Carlo và làm che khuất hoàn toàn rủi ro phế phẩm cực đại!')">B. Để tìm và xóa sạch toàn bộ các điểm dữ liệu nằm gần hai biên cực trị nhằm ép dữ liệu hội tụ sát mức trung bình</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0311-2', 'Trap: Histograms inspect single-variable distributions, NOT correlation between two columns! Checking pairwise correlation requires scatter plots or correlation coefficients; here Dr. Harry verifies each column&rsquo;s shape, center, and range!', 'Bẫy nhầm công dụng của Histogram với biểu đồ phân tán Scatter Plot: Histogram chỉ kiểm tra hình dạng, giá trị trung tâm và dải biên của từng biến đơn lẻ chứ không đo tương quan giữa hai cột!')">C. Để đo hệ số tương quan tuyến tính giữa Capability và Control nhằm chắc chắn hai cột này biến thiên đồng bộ cùng nhau</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0311-2', 'Correct! Verbatim VTT 18 quality gate: Plotting Histograms immediately confirms each generated column matches the intended shape (Normal bells vs Uniform flat), center/mode (4.0s, 1.5s), and target range (3&ndash;5s, 1&ndash;2s, 500&ndash;1,500) before downstream DPU math!', 'Chính xác! Đúng cổng kiểm định chất lượng VTT 18: Vẽ Histogram giúp xác nhận trực quan từng cột vừa sinh đúng hình dạng (Chuẩn vs Đều), đúng tâm/mode (4,0&sigma;; 1,5&sigma;) và đúng khoảng biên trước khi tính DPU!')">D. Để kiểm chứng trực quan từng cột vừa sinh khớp đúng hình dạng phân phối, giá trị trung tâm và dải biên thiết kế mong muốn</button>
+      </div>
+      <div id="fb-ap0311-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Chuyển Đổi Khoảng Biên Kỹ Thuật Sang Độ Lệch Chuẩn Monte Carlo</span>
+      <div class="quiz-question">Câu 3: Một nhóm dự án thiết lập mô phỏng Monte Carlo cho công đoạn ép nhựa mới với năng lực ngắn hạn tối thiểu <code>Min = 3,6&sigma;</code>, danh nghĩa <code>Nominal = 4,5&sigma;</code>, tối đa <code>Max = 5,4&sigma;</code>, và độ dịch tâm <code>Control</code> trải từ <code>0,9&sigma;</code> đến <code>2,1&sigma;</code> (tâm <code>1,5&sigma;</code>). Theo đúng quy tắc <code>&plusmn;3&sigma;</code> của Dr. Harry (VTT 18 &amp; Template 05), cặp độ lệch chuẩn <code>(&sigma;<sub>Cap</sub>; &sigma;<sub>Ctrl</sub>)</code> cần nhập vào Minitab/Excel là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0311-3', 'Correct! Exact 3-sigma parameterization: sigma_Cap = (5.4 - 4.5)/3 = 0.9/3 = 0.30, and sigma_Ctrl = (2.1 - 1.5)/3 = 0.6/3 = 0.20 (equivalently (Max-Min)/6)!', 'Chính xác! Áp dụng chuẩn công thức &sigma; = (Max &minus; Nominal)/3: &sigma;_Cap = (5,4 &minus; 4,5)/3 = 0,30 và &sigma;_Ctrl = (2,1 &minus; 1,5)/3 = 0,20 (tương đương chia toàn dải biên cho 6)!')">A. Độ lệch chuẩn Capability bằng 0,30 và độ lệch chuẩn Control bằng 0,20 theo đúng nguyên lý chia nửa dải biên cho 3</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0311-3', 'Trap: Dividing full range (Max - Min) by 3 instead of 6! (5.4 - 3.6)/3 = 0.60 and (2.1 - 0.9)/3 = 0.40 creates a 6-sigma half-width twice as wide as intended, blowing far past [3.6, 5.4] and [0.9, 2.1]!', 'Bẫy chia cả toàn dải (Max &minus; Min) cho 3 thay vì chia cho 6: Làm vậy sẽ nhân đôi độ lệch chuẩn (0,60 và 0,40), đẩy dữ liệu mô phỏng tràn vọt ra khỏi biên kỹ thuật rất xa!')">B. Độ lệch chuẩn Capability bằng 0,60 và độ lệch chuẩn Control bằng 0,40 do lấy toàn bộ khoảng biên (Max trừ Min) chia cho 3</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0311-3', 'Trap: Entering the half-range (Max - Nominal) directly as standard deviation without dividing by 3! With sigma = 0.90, 3-sigma spans 4.5 +/- 2.7 = [1.8, 7.2] instead of [3.6, 5.4]!', 'Bẫy nhập trực tiếp nửa khoảng biên (Max &minus; Nominal) làm độ lệch chuẩn mà quên chia cho 3: Khi đó biên &plusmn;3&sigma; sẽ phình rộng gấp 3 lần thành [1,8; 7,2] và [0; 3,3]!')">C. Độ lệch chuẩn Capability bằng 0,90 và độ lệch chuẩn Control bằng 0,60 do lấy trực tiếp giá trị Max trừ giá trị Nominal</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0311-3', 'Trap: Dividing half-range by 2 instead of 3! Dividing by 2 sets the design limits at +/-2 sigma (only 95.4% coverage instead of 99.73%), causing 4.6% of draws to fall outside the target engineering limits!', 'Bẫy chia nửa khoảng biên cho 2 thay vì chia cho 3: Cách tính này chỉ giữ khoảng 95,4% dữ liệu nằm trong biên thay vì chuẩn 99,73% (&plusmn;3&sigma;) mà Dr. Harry quy định!')">D. Độ lệch chuẩn Capability bằng 0,45 và độ lệch chuẩn Control bằng 0,30 theo quy tắc chia nửa dải biên cho 2 sigma</button>
+      </div>
+      <div id="fb-ap0311-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Giải Mã Chênh Lệch Độ Lệch Chuẩn Của Biến Complexity (166,7 vs. 289,9)</span>
+      <div class="quiz-question">Câu 4: Khi đối chiếu <strong>Excel Template 05</strong>, một kỹ sư thắc mắc: tại ô thiết lập <code>E9</code> ghi độ lệch chuẩn <code>166,67</code> (từ <code>(1500&minus;1000)/3</code>), nhưng khi bấm <code>=STDEV.S(E12:E1011)</code> trên <code>1.000</code> dòng Complexity sinh bởi <code>=RANDBETWEEN(500,1500)</code> lại ra tới <strong><code>289,9</code></strong>! Master Black Belt giải thích nguyên nhân toán học chính xác nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0311-4', 'Trap: Blaming an Excel RANDBETWEEN bug! RANDBETWEEN works exactly as designed; the theoretical standard deviation of Uniform[500, 1500] is (1500-500)/sqrt(12) = 288.7, which matches 289.9 almost perfectly!', 'Bẫy đổ lỗi cho hàm Excel bị lỗi thuật toán: Hàm RANDBETWEEN hoàn toàn chuẩn xác; độ lệch chuẩn lý thuyết của phân phối Đều [500; 1.500] chính là 1.000/&radic;12 = 288,7, khớp sát 289,9!')">A. Do hàm RANDBETWEEN trong Excel gặp lỗi sinh số thiên lệch về hai đầu mút nên làm độ lệch chuẩn phình sai lệch</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0311-4', 'Trap: Blaming small sample size! With N = 1,000 draws, sample SD converges very tightly to the population SD (~288.7); adding 100,000 rows will STILL converge to 288.7, NOT 166.7!', 'Bẫy đổ lỗi thiếu cỡ mẫu: Với N = 1.000 dòng, độ lệch chuẩn mẫu đã hội tụ rất sát về giá trị tổng thể 288,7; dù có tăng lên 100.000 dòng thì nó vẫn tiến về 288,7 chứ không về 166,7!')">B. Do cỡ mẫu 1.000 dòng còn quá nhỏ nên độ lệch chuẩn mẫu chưa kịp hội tụ về 166,7; tăng lên 10.000 dòng sẽ hết lệch</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0311-4', 'Correct! Exact distribution theory: 166.7 assumes a Normal bell ((b-a)/6), whereas RANDBETWEEN generates a Uniform Integer distribution whose theoretical SD is (b-a)/sqrt(12) = 1,000/3.464 = 288.7 (&approx; 289.9)!', 'Chính xác! Con số 166,7 giả định hình chuông Chuẩn ((b&minus;a)/6), trong khi RANDBETWEEN sinh phân phối Đều có mật độ phẳng trên cả đoạn nên độ lệch chuẩn lý thuyết bằng (b&minus;a)/&radic;12 = 288,7 (&approx; 289,9)!')">C. Vì 166,7 giả định hình chuông Chuẩn ((b&minus;a)/6), còn RANDBETWEEN sinh phân phối Đều có SD lý thuyết bằng (b&minus;a)/&radic;12 &approx; 288,7</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0311-4', 'Trap: Claiming SD of 289.9 proves Complexity exceeded [500, 1500]! In Template 05, Min is exactly 500 and Max is 1,498; Uniform distributions naturally have 1.73x larger SD than Normal distributions sharing the same [min, max] bounds!', 'Bẫy tưởng SD = 289,9 chứng tỏ dữ liệu bị vượt biên [500; 1.500]: Thực tế Min = 500 và Max = 1.498; chỉ là phân phối Đều luôn có SD lớn gấp &radic;3 (&approx; 1,73 lần) phân phối Chuẩn trên cùng biên!')">D. Vì SD bằng 289,9 chứng tỏ công thức đã sinh nhầm nhiều điểm vượt khỏi giới hạn 500 và 1.500 nên cần sửa lại ngay</button>
+      </div>
+      <div id="fb-ap0311-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Kiểm Định Cú Pháp Công Thức Excel Template 05 Khi Sao Chép 1.000 Dòng</span>
+      <div class="quiz-question">Câu 5: Trong <strong>Excel Template 05</strong>, ô <code>C7</code> chứa <code>Nominal = 4,0</code>, ô <code>C9</code> chứa <code>Stdev = 0,333</code>, ô <code>E8</code> chứa <code>Min = 500</code> và ô <code>E6</code> chứa <code>Max = 1.500</code>. Công thức nào đặt ở dòng 12 (<code>C12</code> và <code>E12</code>) cho phép kéo thả chính xác xuống đủ <code>1.000</code> dòng mà không bị trượt tham chiếu ô?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0311-5', 'Trap: Missing dollar signs ($) to lock row references C7, C9, E8, E6! Dragging =NORM.INV(RAND(),C7,C9) down to row 13 shifts references to C8, C10 (blank/wrong rows), ruining all 999 remaining rows!', 'Bẫy quên dấu $ khóa dòng tham chiếu: Nếu không khóa C$7, C$9 và E$8, E$6, ngay khi kéo xuống dòng 13 công thức sẽ trượt xuống các ô trống và phá hỏng sạch 999 dòng mô phỏng!')">A. Ô C12 gõ <code>=NORM.INV(RAND(),C7,C9)</code> và ô E12 gõ <code>=RANDBETWEEN(E8,E6)</code> rồi kéo thẳng xuống dòng 1011</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0311-5', 'Correct! Exact Template 05 syntax: locking rows with C$7, C$9 and E$8, E$6 lets you drag C12 right to D12 (Control automatically picks D$7, D$9!) and down 1,000 rows without reference drift!', 'Chính xác! Đúng cú pháp gốc Template 05: Khóa hàng bằng C$7, C$9 giúp vừa kéo ngang sang D12 (tự nhận Control D$7, D$9) vừa kéo dọc xuống đủ 1.000 dòng mà không bao giờ trượt ô!')">B. Ô C12 gõ <code>=NORM.INV(RAND(),C$7,C$9)</code> và ô E12 gõ <code>=RANDBETWEEN(E$8,E$6)</code> rồi kéo ngang và dọc đủ 1.000 dòng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0311-5', 'Trap: Using NORM.S.INV (Standard Normal mean=0, sd=1) with 3 arguments returns an Excel syntax error, and putting E$6 before E$8 in RANDBETWEEN(1500,500) throws a #NUM! error because bottom &gt; top!', 'Bẫy nhầm hàm NORM.S.INV (chỉ nhận 1 tham số xác suất) và đảo ngược cận trên trước cận dưới trong RANDBETWEEN khiến Excel báo lỗi cú pháp và lỗi #NUM! ngay lập tức!')">C. Ô C12 gõ <code>=NORM.S.INV(RAND(),C$7,C$9)</code> và ô E12 gõ <code>=RANDBETWEEN(E$6,E$8)</code> rồi kéo thẳng xuống dòng 1011</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0311-5', 'Trap: Using NORM.DIST instead of NORM.INV converts a value into a probability (always between 0 and 1), NOT a simulated Sigma level between 3 and 5! Monte Carlo inverse-transform sampling ALWAYS requires NORM.INV!', 'Bẫy dùng nhầm hàm xuôi NORM.DIST thay vì hàm ngược NORM.INV: Hàm NORM.DIST chỉ trả về xác suất nằm trong [0; 1] chứ không thể sinh ra mức năng lực 3&ndash;5 Sigma cho mô phỏng!')">D. Ô C12 gõ <code>=NORM.DIST(RAND(),C$7,C$9,TRUE)</code> và ô E12 gõ <code>=RAND()*(E$6-E$8)</code> rồi kéo thẳng xuống dòng 1011</button>
+      </div>
+      <div id="fb-ap0311-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Kiểm Định Sai Lầm &ldquo;Sắp Xếp Lại 3 Cột Tăng Dần Cho Đẹp Bảng&rdquo;</span>
+      <div class="quiz-question">Câu 6: Sau khi sinh xong <code>1.000</code> dòng dữ liệu cho Capability, Control và Complexity, một Green Belt đã chọn từng cột rồi bấm <strong>Sort A&ndash;Z (sắp xếp tăng dần)</strong> riêng lẻ từng cột &ldquo;cho bảng báo cáo trình sếp trông gọn gàng dễ nhìn&rdquo; trước khi tính DPU. Master Black Belt lập tức dừng dự án vì sai phạm thống kê nghiêm trọng nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0311-6', 'Trap: Sorting columns individually does NOT change each column&rsquo;s individual Histogram (same 1,000 numbers!), so the single-variable histograms look identical while the joint correlation is completely corrupted!', 'Bẫy tưởng sắp xếp sẽ làm hỏng Histogram từng cột: Histogram đơn biến vẫn giữ nguyên 100% giá trị nên trông hoàn toàn bình thường; thảm họa nằm ở chỗ nó phá hủy tính độc lập ghép cặp!')">A. Vì sắp xếp tăng dần sẽ làm thay đổi giá trị trung bình và bóp méo biểu đồ Histogram đơn lẻ của từng cột đầu vào</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0311-6', 'Trap: Sorting integers does not create decimals or break Excel formulas! The fatal statistical flaw is destroying independent Random Mating by forcing perfect +1.0 artificial correlation across all three inputs!', 'Bẫy lo ngại lỗi kỹ thuật phần mềm không có thật: Excel không hề lỗi công thức; sai phạm chí tử nằm ở việc cưỡng ép tương quan giả +1,0 và phá hủy hoàn toàn cơ chế ghép cặp ngẫu nhiên!')">B. Vì thao tác sắp xếp sẽ làm biến Complexity mất định dạng số nguyên và gây ra lỗi tính toán trong các hàm Excel</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0311-6', 'Trap: Sorting all 3 columns ascending does NOT make DPU larger on every row&mdash;pairing lowest Capability (3s) with lowest Shift (1s) and lowest Complexity (500) actually hides the true worst-case corner (3s + 2s + 1,500)!', 'Bẫy suy đoán ngược chiều: Ghép 3&sigma; với trôi thấp nhất 1&sigma; và n thấp nhất 500 thực chất lại CHE GIẤU kịch bản thảm họa (3&sigma; gặp trôi 2&sigma; và 1.500 bước) thay vì phóng đại nó!')">C. Vì sắp xếp tăng dần cả ba cột sẽ ghép năng lực thấp nhất với trôi tâm cao nhất làm kết quả DPU bị phóng đại gấp 10 lần</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0311-6', 'Correct! Sorting each column independently destroys Random Mating (VTT 18), artificially injecting ~+1.0 rank correlation (pairing 3s ONLY with 1s shift &amp; 500 steps, and 5s ONLY with 2s shift &amp; 1,500 steps), completely invalidating the simulation!', 'Chính xác! Sắp xếp riêng từng cột đã giết chết nguyên lý ghép cặp ngẫu nhiên độc lập (Random Mating), ép tương quan giả gần +1,0 (3&sigma; chỉ đi với 1&sigma; &amp; 500 bước), làm vô hiệu hóa toàn bộ mô phỏng!')">D. Vì sắp xếp riêng từng cột đã phá hủy cơ chế ghép cặp ngẫu nhiên độc lập, tạo tương quan giả +1 và làm sai lệch toàn bộ rủi ro</button>
+      </div>
+      <div id="fb-ap0311-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Bẫy Rò Rỉ Dữ Liệu Rác Khi Bỏ Qua Kiểm Chứng Histogram</span>
+      <div class="quiz-question">Câu 7: Trong buổi rà soát dự án NPI, biểu đồ Histogram cột <strong>Control (Shift)</strong> hiện ra một hình chuông có trung bình <code>1,5&sigma;</code> nhưng kéo dài từ <strong><code>&minus;1,5&sigma;</code> đến <code>+4,5&sigma;</code></strong> (gần 7% số dòng bị âm!). Master Black Belt lập tức bắt ra lỗi thiết lập nào của kỹ sư mô phỏng?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0311-7', 'Correct! Exact 3-sigma diagnostic: 1.5 +/- 3(1.0) = [-1.5, +4.5]! The engineer mistakenly typed full range (Max - Min = 2.0 - 1.0 = 1.0) as the standard deviation instead of 0.167 (1.0/6), creating nonsensical negative shifts!', 'Chính xác! Chẩn đoán tức thì bằng quy tắc &plusmn;3&sigma;: 1,5 &plusmn; 3(1,0) = [&minus;1,5; +4,5]! Kỹ sư đã nhập nhầm toàn khoảng biên (1,0) làm độ lệch chuẩn thay vì 0,167, tạo ra độ dịch chuyển âm vô nghĩa!')">A. Kỹ sư đã gõ nhầm độ lệch chuẩn thành 1,0 (toàn khoảng biên) thay vì 0,167 nên vùng &plusmn;3&sigma; phình rộng từ &minus;1,5 đến +4,5</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0311-7', 'Trap: Using Uniform [1, 2] would stay strictly between 1.0 and 2.0 with zero negative values! Values stretching from -1.5 to +4.5 around mean 1.5 are the exact fingerprint of Normal(1.5, sigma = 1.0)!', 'Bẫy nghi ngờ dùng nhầm phân phối Đều [1; 2]: Phân phối Đều [1; 2] bị khóa cứng trong [1; 2] nên không bao giờ sinh số âm; biên [&minus;1,5; +4,5] là dấu vân tay chính xác của lỗi nhập &sigma; = 1,0!')">B. Kỹ sư đã chọn nhầm phân phối Đều [1; 2] thay vì phân phối Chuẩn khiến phần mềm tự mở rộng biên xuống các số âm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0311-7', 'Trap: A true Normal(1.5, 0.167) has zero probability of reaching -1.5 (that would be 18 standard deviations below the mean!); negative values here are NOT normal sampling noise&mdash;they prove a 6x parameter input error!', 'Bẫy coi số âm là nhiễu bình thường: Với N(1,5; 0,167), mức 0 cách trung bình tới 9 độ lệch chuẩn (xác suất bằng 0); xuất hiện số âm tới &minus;1,5 khẳng định 100% đã nhập sai độ lệch chuẩn gấp 6 lần!')">C. Đây là hiện tượng nhiễu ngẫu nhiên bình thường của phân phối Chuẩn nên chỉ cần giữ nguyên dữ liệu để tính tiếp DPU</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0311-7', 'Trap: Entering 10,000 rows instead of 1,000 rows would still stay tightly within [0.85, 2.15] if sigma = 0.167! Reaching [-1.5, +4.5] comes from setting sigma = 1.0 (6x too large), NOT from sample size!', 'Bẫy đổ lỗi cho cỡ mẫu quá lớn: Dù chạy 10.000 dòng với &sigma; = 0,167 thì dữ liệu vẫn nằm gọn quanh [0,9; 2,1]; dải rộng [&minus;1,5; +4,5] chắc chắn do nhập sai &sigma; = 1,0 lớn gấp 6 lần!')">D. Kỹ sư đã chạy dư cỡ mẫu lên 10.000 dòng thay vì 1.000 dòng làm đuôi phân phối bị kéo giãn quá mức về cả hai phía</button>
+      </div>
+      <div id="fb-ap0311-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Quản Trị Kỷ Luật Đóng Băng Dữ Liệu (Data Freeze) Trước Cổng Tollgate</span>
+      <div class="quiz-question">Câu 8: Trước cuộc họp Cổng Thiết Kế (Design Tollgate) với CFO, nhóm dự án trình bày biểu đồ trên PowerPoint (chụp từ Excel Template 05 tối hôm trước) có Mean DPU là <code>9,29</code>, nhưng khi CFO mở trực tiếp file Excel live chứa <code>RAND()</code> và <code>RANDBETWEEN()</code> để kiểm tra thì con số lập tức nhảy sang <code>8,84</code> rồi <code>9,61</code>, khiến CFO nghi ngờ tính liêm chính của mô hình. Master Black Belt xử lý chuẩn mực như thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0311-8', 'Trap: Abandoning Monte Carlo and reverting to a single deterministic point estimate destroys risk visibility! Monte Carlo is essential&mdash;you simply freeze the audited simulation sample via Paste Values (or fixed RNG seed)!', 'Bẫy từ bỏ Monte Carlo để quay về tính một điểm trung bình tĩnh: Bỏ mô phỏng sẽ làm mù rủi ro đuôi; cách chuẩn MBB là giải thích bản chất hàm động và khóa đóng băng mẫu kiểm toán!')">A. Bỏ hẳn mô phỏng Monte Carlo và thay bằng một phép tính tĩnh duy nhất tại mức danh nghĩa để số liệu không bao giờ đổi</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0311-8', 'Trap: Pressing F9 repeatedly until a flattering low DPU appears (cherry-picking!) is severe statistical fraud! An ethical Black Belt freezes ONE unbiased random draw (or increases N to 10,000 for tighter convergence) and documents it transparently!', 'Bẫy gian lận chọn lọc mẫu đẹp (Cherry-picking): Bấm F9 nhiều lần để chờ ra kịch bản DPU thấp rồi lưu lại là vi phạm đạo đức thống kê nghiêm trọng của Master Black Belt!')">B. Nhấn phím F9 nhiều lần cho tới khi file Excel nhảy ra con số DPU thấp đẹp nhất rồi lưu đè lại để báo cáo CFO</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0311-8', 'Correct! Best-practice MBB governance: Transparently explain Excel&rsquo;s volatile RAND()/RANDBETWEEN() recalculation to the CFO, show that all draws converge to the same risk profile (~9 DPU), and maintain a separate Frozen Dataset tab (Paste Values) or fixed Minitab RNG seed for reproducible Tollgate auditing!', 'Chính xác! Chuẩn quản trị MBB: Giải thích minh bạch cơ chế tái sinh của hàm động RAND(), chứng minh kết luận rủi ro ổn định quanh ~9 DPU, đồng thời tách riêng tab Dữ Liệu Đóng Băng (Paste Values) để mọi kiểm toán đều tái lập được!')">C. Giải thích minh bạch cơ chế hàm động RAND(), đồng thời tách riêng tab dữ liệu đã Paste Values đóng băng để kiểm toán tái lập 100%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0311-8', 'Trap: Hiding the Excel file behind a password and refusing CFO audit destroys executive trust! Finance partners deserve full transparency via a documented Live Engine tab plus a Frozen Audit Snapshot tab!', 'Bẫy giấu file mô phỏng và từ chối kiểm toán từ CFO: Hành động này phá hủy niềm tin của Ban Giám đốc; chuẩn mực SSMI yêu cầu minh bạch tuyệt đối bằng cả tab Công thức động lẫn tab Dữ liệu đóng băng!')">D. Khóa mật khẩu file Excel để CFO không thể mở trực tiếp và yêu cầu bộ phận Tài chính chỉ đọc báo cáo PDF tĩnh</button>
+      </div>
+      <div id="fb-ap0311-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Chân Lý Thực Thi Sinh Dữ Liệu Monte Carlo (Phần E)</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem chuẩn định nghĩa Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Bộ tham số Chuẩn cho <strong>Capability</strong> và <strong>Control</strong> trong mô phỏng Monte Carlo (VTT 18)?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">&bull; <strong>Capability:</strong> <code>N(&mu; = 4,0; &sigma; = 0,33)</code> &rarr; phủ <code>&plusmn;3&sigma;</code> từ <code>3,0</code> đến <code>5,0</code>.<br>&bull; <strong>Control (Shift):</strong> <code>N(&mu; = 1,5; &sigma; = 0,167)</code> &rarr; phủ <code>&plusmn;3&sigma;</code> từ <code>1,0</code> đến <code>2,0</code>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Tại sao <strong>Complexity</strong> dùng phân phối <strong>Uniform Integer [500; 1.500]</strong> thay vì phân phối Chuẩn?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Vì (1) số bước/linh kiện bắt buộc là <strong>số nguyên rời rạc</strong> (không có số thập phân), và (2) phân phối <strong>Đều</strong> khảo sát công bằng toàn bộ dải thiết kế từ <code>500</code> đến <code>1.500</code> không bỏ sót hai vùng biên!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Khái niệm <strong>Random Mating (Ghép Cặp Ngẫu Nhiên)</strong> trong VTT 18 nghĩa là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Là việc sinh <strong>độc lập</strong> 1.000 dòng cho từng cột (Capability, Control, Complexity) sao cho mỗi dòng kết hợp ngẫu nhiên một bộ ba thực tế &mdash; tuyệt đối không được Sort riêng từng cột!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Công thức Excel Template 05 để sinh <code>1.000</code> dòng cho Capability, Control và Complexity?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">&bull; <strong>Capability:</strong> <code>=NORM.INV(RAND(),C$7,C$9)</code><br>&bull; <strong>Control:</strong> <code>=NORM.INV(RAND(),D$7,D$9)</code><br>&bull; <strong>Complexity:</strong> <code>=RANDBETWEEN(E$8,E$6)</code> (nhớ khóa hàng bằng <code>$</code>!).</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Cổng kiểm định đầu tiên bắt buộc phải làm ngay sau khi sinh 1.000 dòng đầu vào?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Vẽ ngay <strong>3 biểu đồ Histogram xác nhận</strong> cho cả ba cột: xác minh đúng hình chuông (tâm <code>4,0</code> và <code>1,5</code>), đúng hình chữ nhật phẳng (<code>500&ndash;1.500</code>), không có số âm hay lỗi gõ nhầm <code>&sigma;</code>!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước thiết lập bộ sinh dữ liệu Monte Carlo chuẩn kiểm toán cho dự án thiết kế mới</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1: Thu Thập Biên Dao Động Thực Tế (<code>Min / Nominal / Max</code>) Của Ba Chữ C:</strong> Phỏng vấn Kỹ sư Quy trình và Quản đốc để xác định dải năng lực thực (<code>Z<sub>ST</sub></code>), biên độ dịch tâm giữa các ca (<code>Z<sub>shift</sub></code>) và phạm vi số bước/linh kiện (<code>n</code>), sau đó quy đổi <code>&sigma; = (Max &minus; Nominal)/3</code>.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2: Xây Dựng Bảng Sinh 1.000 Kịch Bản &amp; Chạy Cổng Kiểm Định 3 Histogram:</strong> Thiết lập công thức <code>NORM.INV(RAND(),...)</code> và <code>RANDBETWEEN(...)</code> (hoặc <code>Calc &gt; Random Data</code> trong Minitab), lập tức vẽ 3 Histogram xác nhận đúng hình dạng, tâm và dải biên trước khi tính DPU.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3: Đóng Băng Mẫu Kiểm Toán (Frozen Snapshot):</strong> Tách riêng tab <em>Live Engine</em> (chứa công thức động) và tab <em>Frozen Audit Data</em> (<code>Paste Values</code> đủ 1.000 dòng, tuyệt đối không Sort riêng từng cột) để sẵn sàng tính DPU ở Bài 12 và báo cáo minh bạch cho CFO!</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

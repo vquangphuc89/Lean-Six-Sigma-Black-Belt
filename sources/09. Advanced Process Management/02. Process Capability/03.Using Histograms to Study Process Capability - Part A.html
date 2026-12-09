@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 03: Sử Dụng Biểu Đồ Histogram Nghiên Cứu Năng Lực Quy Trình (Phần A) — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 960px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .math-card {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 20px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.25);
+  }
+  .math-card .title {
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--emerald-mint);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .math-equation {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-family: 'Cambria Math', Georgia, serif;
+    font-size: 1.16rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 8px 0 14px;
+    line-height: 1.4;
+  }
+  .math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    padding: 0 8px;
+  }
+  .math-num {
+    border-bottom: 2px solid var(--emerald-mint);
+    padding-bottom: 4px;
+    color: #ffffff;
+    font-size: 1.02rem;
+  }
+  .math-den {
+    padding-top: 4px;
+    color: var(--emerald-mint);
+    font-size: 1.02rem;
+  }
+  .math-var { font-style: italic; color: #ffffff; }
+  .math-card .desc {
+    font-size: 0.92rem;
+    color: #d1fae5;
+    margin-top: 10px;
+    line-height: 1.6;
+    border-top: 1px dashed rgba(110,231,183,0.3);
+    padding-top: 10px;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+  .math-card .desc strong { color: #ffffff; }
+  .math-card .desc em { color: var(--emerald-mint); font-style: normal; font-weight: 600; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.93rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 14px 16px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.78rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table td .td-sub {
+    display: block;
+    color: var(--vi-green-2);
+    font-style: italic;
+    font-size: 0.84rem;
+    margin-top: 2px;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 18px 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+  }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.08rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.92rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) {
+    background: #f1f5f9;
+    border-color: var(--emerald);
+    color: var(--wood-dark);
+  }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard {
+    height: 225px;
+    perspective: 1000px;
+    cursor: pointer;
+  }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.06rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.92rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Advanced Process Management &bull; Process Capability &bull; Lesson 03</div>
+    <h1 class="hero-title">BÀI 03: SỬ DỤNG BIỂU ĐỒ HISTOGRAM NGHIÊN CỨU NĂNG LỰC QUY TRÌNH (PHẦN A)</h1>
+    <div class="hero-title-en">Using Histograms to Study Process Capability - Part A</div>
+    <p class="hero-desc">Giải phẫu Slide 4 giáo trình SSMI (<em>Concept of Design Margin</em>) qua bài toán định lượng độ dày kinh điển của Dr. Mikel J. Harry: đặt <strong>Đường cong Chuẩn ẩn sau Biểu đồ Histogram</strong> đối chiếu trực tiếp với <strong>Target = 100 mm</strong>, <strong>USL = 130 mm</strong>, <strong>&sigma; = 5,0 mm</strong> (<code>(130 &minus; 100)/5 = 6&sigma;</code>), phân rã <strong>Biên độ Thiết kế / Biên độ An toàn Vốn có (Inherent Safety Margin)</strong> ở hai mốc <strong>25% (1,5&sigma; từ mốc 4,5&sigma;)</strong> và <strong>50% (3&sigma; từ mốc 3&sigma;)</strong>.</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 • TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Biểu Đồ Histogram &amp; Khái Niệm Biên Độ Thiết Kế (Design Margin)</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Đường Cong Hình Chuông Ẩn Sau Biểu Đồ Histogram (Bell Curve Behind the Histogram):</strong> Biểu đồ Histogram thực nghiệm phơi bày hình dạng, tâm điểm và độ trải của dữ liệu đo đạc thực tế trên dây chuyền, còn đường cong phân phối chuẩn phủ lên trên cho phép Black Belt đo chính xác số độ lệch chuẩn (<code>&sigma;</code>) chen lọt vào giữa <code>Target (T)</code> và giới hạn đặc tả <code>USL / LSL</code>. Một Histogram <em>không vẽ chồng đường đặc tả USL/LSL</em> chỉ là đồ thị mô tả &mdash; hoàn toàn vô dụng cho đánh giá năng lực!</li>
+        <li><strong>Ví Dụ Định Lượng Gốc Của Dr. Mikel J. Harry (Slide 4 &mdash; Độ Dày mm):</strong> Xét quy trình định tâm chuẩn với <strong>Mean = 100</strong>, <strong>Target = 100</strong>, <strong>USL = 130</strong> (ví dụ độ dày mm) và độ lệch chuẩn ngắn hạn <strong>&sigma; = 5,0 đơn vị</strong>. Ta lập tức kiểm chứng: <code>(130 &minus; 100) / 5 = 30 / 5 = <strong>6,0&sigma;</strong></code> &mdash; tức đặt vừa khít 6 độ lệch chuẩn ngắn hạn từ tâm quy trình tới giới hạn trên USL!</li>
+        <li><strong>Bản Chất Biên Độ Thiết Kế (Design Margin = Inherent Safety Margin):</strong> Dr. Harry gọi khoảng đệm trống giữa mép ngoài của Histogram và đường <code>USL</code> là <strong>Biên độ Thiết kế (Design Margin)</strong> hay <strong>Biên độ An toàn Vốn có (Inherent Safety Margin)</strong> &mdash; chiếc &ldquo;túi khí kỹ thuật&rdquo; hấp thụ mọi cú trượt tâm dài hạn mà không để sản phẩm lỗi lọt ra khách hàng.</li>
+        <li><strong>Hai Vùng Đệm Chuẩn Trên Slide 4 (25% Margin vs. 50% Margin):</strong> Trên nửa cửa sổ <code>100 &rarr; 130</code> rộng <code>6&sigma;</code> (30 mm):
+          (1) Mở <strong>25% Design Margin</strong> chiếm vùng rộng <strong>1,5&sigma; (7,5 mm)</strong> tính từ mốc <strong>4,5&sigma; (122,5 mm)</strong> đến <code>130 mm</code> (tương đương về xác suất đuôi với việc dịch phân phối đi 1,5&sigma;);
+          (2) Mở trọn <strong>50% Design Margin</strong> bao gồm cả hai khối <code>25% + 25%</code>, rộng đúng <strong>3&sigma; (15 mm)</strong> tính từ mép Histogram <strong>+3&sigma; (115 mm)</strong> tới <code>130 mm</code> &mdash; rộng ngang đúng nửa thân đường cong (<code>100 &rarr; 115</code>)!</li>
+        <li><strong>Giá Trị Kiểm Toán Tài Chính P&amp;L:</strong> Thiết lập Histogram có <strong>50% Design Margin</strong> ngay từ thiết kế giúp nhà máy giảm chi phí kiểm tra 100%, tránh dừng máy chỉnh dao liên tục (<em>tampering</em>), kéo dài chu kỳ bảo trì và khóa chặt chi phí chất lượng kém COPQ gần mức 0!</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight)</div>
+      <p class="pro-tip-desc">Mỗi khi vào họp đánh giá dự án, hãy kiểm tra 1 chi tiết sống còn trên biểu đồ Histogram của nhóm: <strong>có vẽ 3 đường dọc LSL &ndash; Target &ndash; USL và đánh dấu khoảng trống Biên độ Thiết kế hay không?</strong> Rất nhiều kỹ sư trình chiếu một biểu đồ Histogram &ldquo;đẹp như tranh vẽ&rdquo; nhưng giấu đường USL/LSL đi &mdash; tới khi đặt USL lên mới tá hỏa thấy <code>&sigma; = 10 mm</code> (Biên độ Thiết kế bằng <strong>0%</strong>) hoặc cả một góc thanh cột đang tràn sang vùng phế phẩm!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">Ba Góc Nhìn Đọc Vị Năng Lực Từ Biểu Đồ Histogram (Slide 4)</h3>
+    <div class="grid-3">
+      <div class="trait-card">
+        <span class="trait-badge">GÓC NHÌN 1 &bull; CENTERING &amp; SHAPE</span>
+        <h4 class="trait-title">Tâm Histogram Khớp Target (100)</h4>
+        <p class="trait-desc">Kiểm tra xem đỉnh cột cao nhất (<code>Mean = 100</code>) có nằm ngay trên <code>T = 100</code> và hai bên có đối xứng dạng chuông chuẩn hay bị lệch/hai đỉnh.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">GÓC NHÌN 2 &bull; 50% MARGIN (3&sigma;)</span>
+        <h4 class="trait-title">Đệm Ngắn Hạn 115 &rarr; 130 (15 mm)</h4>
+        <p class="trait-desc">Khi <code>&sigma; = 5,0</code>, mép <code>+3&sigma;</code> của Histogram dừng tại <code>115</code>, để trống đúng <strong>3&sigma; = 50%</strong> bề rộng nửa đặc tả làm vùng đệm an toàn.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">GÓC NHÌN 3 &bull; 25% MARGIN (1,5&sigma;)</span>
+        <h4 class="trait-title">Ngưỡng Dịch Tâm 122,5 &rarr; 130 (7,5 mm)</h4>
+        <p class="trait-desc">Mốc <code>4,5&sigma;</code> (<code>122,5</code>) đánh dấu ranh giới của <strong>25% Design Margin</strong> &mdash; chiếc cầu nối sang cơ chế dịch chuyển 1,5&sigma; ở Phần B!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: PURE CSS MATH CARDS, INLINE SVG (SLIDE 4 EXACT), DIAGNOSTIC TABLE & TOOL RECIPE -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; PHƯƠNG TRÌNH BIÊN ĐỘ THIẾT KẾ, TÁI HIỆN HISTOGRAM SLIDE 4 &amp; MA TRẬN CHẨN ĐOÁN</span>
+    <h2 class="section-heading">Định Lượng Năng Lực Trên Biểu Đồ Histogram &amp; Hai Mốc Biên Độ An Toàn (25% / 50%)</h2>
+    <div class="section-subheading">Công Thức Tọa Độ Các Mốc &sigma; Của Dr. Harry (100 &ndash; 115 &ndash; 122,5 &ndash; 130), Phần Trăm Biên Độ Thiết Kế &amp; Đồ Thị Slide 4 Chuẩn Xác</div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 1: Số Độ Lệch Chuẩn Khớp Vào Nửa Cửa Sổ Đặc Tả &amp; Tọa Độ Các Mốc Trên Histogram (Slide 4)</div>
+      <div class="math-equation">
+        <span class="math-var">Z<sub>USL</sub></span> =
+        <div class="math-frac">
+          <span class="math-num">USL &minus; &mu;</span>
+          <span class="math-den">&sigma;</span>
+        </div> =
+        <div class="math-frac">
+          <span class="math-num">130 &minus; 100</span>
+          <span class="math-den">5,0</span>
+        </div> =
+        <div class="math-frac">
+          <span class="math-num">30</span>
+          <span class="math-den">5,0</span>
+        </div> = 6,0&sigma;
+        <span style="margin:0 12px; color:var(--emerald-mint);">|</span>
+        <span class="math-var">X<sub>k&sigma;</sub></span> = <span class="math-var">T</span> + <span class="math-var">k</span> &middot; &sigma;
+      </div>
+      <div class="desc">
+        <strong>Ánh xạ 4 tọa độ vàng trên trục ngang Histogram Slide 4 (với <code>T = &mu; = 100</code>, <code>&sigma; = 5,0</code>, <code>USL = 130</code>):</strong><br>
+        &bull; <strong>Mốc 0&sigma; (Tâm Histogram):</strong> <code>X<sub>0</sub> = 100 + 0(5) = <strong>100,0 mm</strong></code> (đỉnh chuông nằm chính tâm mục tiêu).<br>
+        &bull; <strong>Mốc +3&sigma; (Mép ngoài Histogram &mdash; bắt đầu 50% Margin):</strong> <code>X<sub>+3&sigma;</sub> = 100 + 3(5) = <strong>115,0 mm</strong></code> (khoảng trống tới USL = <code>130 &minus; 115 = <strong>15,0 mm = 3&sigma;</strong></code>).<br>
+        &bull; <strong>Mốc +4,5&sigma; (Ranh giới bắt đầu 25% Margin):</strong> <code>X<sub>+4,5&sigma;</sub> = 100 + 4,5(5) = <strong>122,5 mm</strong></code> (khoảng trống tới USL = <code>130 &minus; 122,5 = <strong>7,5 mm = 1,5&sigma;</strong></code>).<br>
+        &bull; <strong>Mốc +6&sigma; (Giới hạn đặc tả trên):</strong> <code>X<sub>+6&sigma;</sub> = 100 + 6(5) = <strong>130,0 mm (USL)</strong></code>.
+      </div>
+    </div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 2: Công Thức Biên Độ Thiết Kế Vốn Có (Inherent Design Margin) Theo Đơn Vị Đo &amp; Phần Trăm</div>
+      <div class="math-equation">
+        <span class="math-var">DM<sub>%</sub></span> =
+        <div class="math-frac">
+          <span class="math-num">USL &minus; (<span class="math-var">&mu;</span> + 3&sigma;)</span>
+          <span class="math-den">USL &minus; <span class="math-var">T</span></span>
+        </div> &times; 100%
+        <span style="margin:0 10px; color:var(--emerald-mint);">=</span>
+        <span style="font-size:1.3rem;">(</span>1 &minus;
+        <div class="math-frac">
+          <span class="math-num">3</span>
+          <span class="math-den"><span class="math-var">Z<sub>USL</sub></span></span>
+        </div>
+        <span style="font-size:1.3rem;">)</span> &times; 100%
+        <span style="font-size:0.88rem; color:var(--emerald-mint); margin-left:6px;">(khi &mu; = T)</span>
+      </div>
+      <div class="desc">
+        <strong>Đọc vị nhanh Biên độ Thiết kế từ số Sigma khớp trên Histogram:</strong><br>
+        &bull; Khi <strong>Z<sub>USL</sub> = 6,0&sigma;</strong> (<code>&sigma; = 5,0</code>): <code>DM<sub>%</sub> = (1 &minus; 3/6) &times; 100% = <strong>50,0%</strong></code> (15 mm / 30 mm) &rArr; 2 khối đệm 25% + 25% trên Slide 4!<br>
+        &bull; Khi <strong>Z<sub>USL</sub> = 4,0&sigma;</strong> (<code>&sigma; = 7,5</code>): <code>DM<sub>%</sub> = (1 &minus; 3/4) &times; 100% = <strong>25,0%</strong></code> (7,5 mm / 30 mm) &rArr; biên độ ngắn hạn chỉ bằng đúng mức dài hạn của quy trình 6&sigma;!<br>
+        &bull; Khi <strong>Z<sub>USL</sub> = 3,0&sigma;</strong> (<code>&sigma; = 10,0</code>): <code>DM<sub>%</sub> = (1 &minus; 3/3) &times; 100% = <strong>0,0%</strong></code> (mép Histogram chạm cứng USL = 130, không còn 1 milimet dự phòng nào!).
+      </div>
+    </div>
+
+    <!-- CUSTOM INLINE SVG: EXACT RECREATION OF SLIDE 4 SSMI (CONCEPT OF DESIGN MARGIN) -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Tái Hiện Chính Xác Slide 4 SSMI: Concept of Design Margin (Histogram + Bell Curve &bull; T = 100, &sigma; = 5,0, USL = 130)
+      </div>
+      <svg viewBox="0 0 980 430" width="100%" style="min-width:760px; display:block; margin:0 auto;" role="img" aria-label="Exact recreation of SSMI Slide 4 Concept of Design Margin: Orange histogram bars centered at Target Mean equals 100 with standard deviation sigma equals 5.0, overlaid smooth red bell curve spanning to +3 sigma at 115, adjacent two red 25 percent Design Margin zones from 115 to 122.5 and 122.5 to USL 130, annotated with 6 sigma, 4.5 Sigma, 1.5 sigma, 3 sigma and 3 sigma arrows">
+        <defs>
+          <marker id="arrGold03" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#fef08a"/>
+          </marker>
+          <marker id="arrWhite03" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#ffffff"/>
+          </marker>
+          <marker id="arrRed03" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#fca5a5"/>
+          </marker>
+        </defs>
+
+        <!-- Outer Frame -->
+        <rect x="14" y="12" width="952" height="404" rx="10" fill="#022c22" stroke="#10b981" stroke-width="1.6"/>
+        <text x="490" y="36" fill="#fef08a" font-size="12" font-weight="900" text-anchor="middle">CONCEPT OF DESIGN MARGIN &mdash; BIỂU ĐỒ HISTOGRAM &amp; BIÊN ĐỘ AN TOÀN VỐN CÓ (SLIDE 4 SSMI)</text>
+
+        <!-- Sigma = 5.0 & Mean = 100 Badges -->
+        <rect x="46" y="54" width="122" height="36" rx="7" fill="#082f49" stroke="#38bdf8" stroke-width="1.6"/>
+        <text x="107" y="77" fill="#7dd3fc" font-size="14" font-weight="900" text-anchor="middle">&sigma; = 5,0</text>
+
+        <rect x="250" y="48" width="136" height="34" rx="7" fill="#064e3b" stroke="#6ee7b7" stroke-width="1.6"/>
+        <text x="318" y="70" fill="#ffffff" font-size="12.5" font-weight="900" text-anchor="middle">Mean = 100</text>
+
+        <!-- Coordinate System:
+             T = 100 at x = 318
+             1 sigma (5 units) = 80px => +3s (115) = 558, +4.5s (122.5) = 678, USL +6s (130) = 798
+             -3s (85) = 78
+             Baseline y = 330
+        -->
+
+        <!-- TWO ADJACENT RED 25% + 25% DESIGN MARGIN BLOCKS (x=558..678 and x=678..798) -->
+        <rect x="558" y="138" width="120" height="192" fill="rgba(220,38,38,0.72)" stroke="#fca5a5" stroke-width="1.6"/>
+        <rect x="678" y="138" width="120" height="192" fill="rgba(185,28,28,0.86)" stroke="#fca5a5" stroke-width="1.6"/>
+
+        <!-- Labels inside the two 25% Margin boxes -->
+        <rect x="576" y="220" width="84" height="44" rx="5" fill="#022c22" stroke="#fef08a" stroke-width="1.2"/>
+        <text x="618" y="238" fill="#fef08a" font-size="11.5" font-weight="900" text-anchor="middle">25%</text>
+        <text x="618" y="254" fill="#fde68a" font-size="10.2" font-weight="800" text-anchor="middle">Margin</text>
+
+        <rect x="696" y="220" width="84" height="44" rx="5" fill="#022c22" stroke="#fef08a" stroke-width="1.2"/>
+        <text x="738" y="238" fill="#fef08a" font-size="11.5" font-weight="900" text-anchor="middle">25%</text>
+        <text x="738" y="254" fill="#fde68a" font-size="10.2" font-weight="800" text-anchor="middle">Margin</text>
+
+        <!-- 7 HISTOGRAM BARS centered at x=318 (bar width = 56px: x=122,178,234,290,346,402,458) -->
+        <rect x="122" y="276" width="56" height="54" fill="#f59e0b" fill-opacity="0.72" stroke="#fef3c7" stroke-width="1.5"/>
+        <rect x="178" y="226" width="56" height="104" fill="#f59e0b" fill-opacity="0.78" stroke="#fef3c7" stroke-width="1.5"/>
+        <rect x="234" y="170" width="56" height="160" fill="#f59e0b" fill-opacity="0.85" stroke="#fef3c7" stroke-width="1.5"/>
+        <rect x="290" y="122" width="56" height="208" fill="#f59e0b" fill-opacity="0.92" stroke="#fef3c7" stroke-width="1.8"/>
+        <rect x="346" y="170" width="56" height="160" fill="#f59e0b" fill-opacity="0.85" stroke="#fef3c7" stroke-width="1.5"/>
+        <rect x="402" y="226" width="56" height="104" fill="#f59e0b" fill-opacity="0.78" stroke="#fef3c7" stroke-width="1.5"/>
+        <rect x="458" y="276" width="56" height="54" fill="#f59e0b" fill-opacity="0.72" stroke="#fef3c7" stroke-width="1.5"/>
+
+        <!-- Smooth Red Bell Curve Overlaid on Histogram (from x=78 to x=558) -->
+        <path d="M 78,330 C 174,312 246,120 318,120 C 390,120 462,312 558,330" fill="none" stroke="#ef4444" stroke-width="3.6"/>
+
+        <!-- Vertical Reference Lines: T=318, +3s=558, +4.5s=678, USL=798 -->
+        <line x1="318" y1="86" x2="318" y2="342" stroke="#fef08a" stroke-width="2" stroke-dasharray="6,4"/>
+        <line x1="558" y1="138" x2="558" y2="342" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4,3"/>
+        <line x1="678" y1="86" x2="678" y2="342" stroke="#ffffff" stroke-width="2.4"/>
+        <line x1="798" y1="86" x2="798" y2="342" stroke="#f87171" stroke-width="3"/>
+
+        <!-- DIMENSION ARROWS (EXACT SLIDE 4 LAYOUT) -->
+        <!-- Top Arrow: 6 sigma (318 -> 798) -->
+        <line x1="322" y1="100" x2="794" y2="100" stroke="#fef08a" stroke-width="2.2" marker-start="url(#arrGold03)" marker-end="url(#arrGold03)"/>
+        <rect x="530" y="88" width="56" height="20" rx="4" fill="#064e3b" stroke="#fef08a" stroke-width="1"/>
+        <text x="558" y="102" fill="#fef08a" font-size="11.2" font-weight="900" text-anchor="middle">6&sigma;</text>
+
+        <!-- Second Row: 4.5 Sigma (318 -> 678) & 1.5 sigma (678 -> 798) -->
+        <line x1="322" y1="158" x2="674" y2="158" stroke="#ffffff" stroke-width="2" marker-start="url(#arrWhite03)" marker-end="url(#arrWhite03)"/>
+        <rect x="448" y="140" width="90" height="20" rx="4" fill="#082f49" stroke="#38bdf8" stroke-width="1"/>
+        <text x="493" y="154" fill="#7dd3fc" font-size="10.6" font-weight="900" text-anchor="middle">4,5 Sigma</text>
+
+        <line x1="682" y1="158" x2="794" y2="158" stroke="#fef08a" stroke-width="2" marker-start="url(#arrGold03)" marker-end="url(#arrGold03)"/>
+        <rect x="716" y="138" width="44" height="19" rx="4" fill="#022c22"/>
+        <text x="738" y="151" fill="#fef08a" font-size="10.2" font-weight="900" text-anchor="middle">1,5&sigma;</text>
+
+        <!-- Third Row: 3 sigma (318 -> 558) & 3 sigma (558 -> 798 = Full 50% Margin!) -->
+        <line x1="322" y1="196" x2="554" y2="196" stroke="#6ee7b7" stroke-width="2" marker-start="url(#arrWhite03)" marker-end="url(#arrWhite03)"/>
+        <rect x="418" y="180" width="40" height="18" rx="4" fill="#064e3b"/>
+        <text x="438" y="193" fill="#6ee7b7" font-size="10.4" font-weight="900" text-anchor="middle">3&sigma;</text>
+
+        <line x1="562" y1="196" x2="794" y2="196" stroke="#fef08a" stroke-width="2.2" marker-start="url(#arrGold03)" marker-end="url(#arrGold03)"/>
+        <rect x="646" y="180" width="64" height="18" rx="4" fill="#022c22"/>
+        <text x="678" y="193" fill="#fef08a" font-size="10.2" font-weight="900" text-anchor="middle">3&sigma; (50%)</text>
+
+        <!-- Base Horizontal Axis -->
+        <line x1="46" y1="330" x2="928" y2="330" stroke="#e2e8f0" stroke-width="2.8"/>
+
+        <!-- Bottom Coordinate Boxes -->
+        <rect x="288" y="342" width="60" height="36" rx="6" fill="#064e3b" stroke="#6ee7b7" stroke-width="1.4"/>
+        <text x="318" y="357" fill="#6ee7b7" font-size="10.2" font-weight="900" text-anchor="middle">T</text>
+        <text x="318" y="372" fill="#ffffff" font-size="11" font-weight="900" text-anchor="middle">100</text>
+
+        <text x="558" y="357" fill="#7dd3fc" font-size="9.6" font-weight="900" text-anchor="middle">+3&sigma; (50% DM)</text>
+        <text x="558" y="372" fill="#e0f2fe" font-size="10.5" font-weight="800" text-anchor="middle">115,0</text>
+
+        <text x="678" y="357" fill="#fde68a" font-size="9.6" font-weight="900" text-anchor="middle">+4,5&sigma; (25% DM)</text>
+        <text x="678" y="372" fill="#fef08a" font-size="10.5" font-weight="800" text-anchor="middle">122,5</text>
+
+        <rect x="764" y="342" width="68" height="36" rx="6" fill="#450a0a" stroke="#f87171" stroke-width="1.5"/>
+        <text x="798" y="357" fill="#fca5a5" font-size="10.2" font-weight="900" text-anchor="middle">USL</text>
+        <text x="798" y="372" fill="#ffffff" font-size="11" font-weight="900" text-anchor="middle">130</text>
+
+        <!-- Side Note Box -->
+        <rect x="814" y="148" width="136" height="114" rx="8" fill="#082f49" stroke="#38bdf8" stroke-width="1.2"/>
+        <text x="882" y="170" fill="#fef08a" font-size="9.6" font-weight="900" text-anchor="middle">QUY TẮC SLIDE 4</text>
+        <text x="882" y="190" fill="#bae6fd" font-size="8.6" text-anchor="middle">(130 &minus; 100) / 5 = 6&sigma;</text>
+        <text x="882" y="210" fill="#a7f3d0" font-size="8.6" text-anchor="middle">25% DM = 1,5&sigma; (7,5)</text>
+        <text x="882" y="230" fill="#a7f3d0" font-size="8.6" text-anchor="middle">50% DM = 3,0&sigma; (15)</text>
+        <text x="882" y="250" fill="#fca5a5" font-size="8.4" font-weight="800" text-anchor="middle">Túi khí chống trôi!</text>
+
+        <!-- Exact Slide 4 Bottom Quote -->
+        <text x="490" y="402" fill="#a7f3d0" font-size="10" font-style="italic" font-weight="700" text-anchor="middle">&ldquo;To the edge of the design margin, actual margin is 3 Sigma.&rdquo; &mdash; Slide 4 SSMI (Dr. Mikel J. Harry)</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng Chẩn Đoán Trực Quan 4 Hình Thái Biểu Đồ Histogram Đối Chiếu Đặc Tả (USL / LSL)</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Hình Thái Histogram vs. Đặc Tả<span class="th-vi">Visual Histogram Signature</span></th>
+            <th>Mức Sigma &amp; Biên Độ Thiết Kế<span class="th-vi">Z<sub>USL</sub> &amp; Design Margin</span></th>
+            <th>Chẩn Đoán Của Master Black Belt<span class="th-vi">MBB Technical Diagnosis</span></th>
+            <th>Hành Động Ưu Tiên &amp; Tác Động P&amp;L<span class="th-vi">Immediate Action &amp; P&amp;L</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. Hẹp, Đứng Giữa, Đệm Rộng 2 Bên</strong></td>
+            <td><strong>Z<sub>ST</sub> &ge; 6&sigma;</strong> &bull; <strong>50% Design Margin</strong></td>
+            <td>Lý tưởng (Slide 4: <code>&sigma; = 5</code>, mép <code>115</code> cách <code>USL 130</code> trọn 3&sigma;).</td>
+            <td>Khóa bằng SPC định kỳ, giảm tần suất kiểm tra &rArr; tối ưu chi phí thẩm định.</td>
+          </tr>
+          <tr>
+            <td><strong>2. Đứng Giữa Nhưng Mép Chạm Sát USL/LSL</strong></td>
+            <td><strong>Z<sub>ST</sub> = 3&sigma;</strong> &bull; <strong>0% Design Margin</strong></td>
+            <td>Mong manh tuyệt đối; chỉ cần dao mòn hoặc đổi ca là nổ phế phẩm ngay!</td>
+            <td>Phải mở dự án giảm <code>&sigma;</code> (DOE/Taguchi) để tạo vùng đệm tối thiểu 25%&ndash;50%.</td>
+          </tr>
+          <tr>
+            <td><strong>3. Hẹp Nhưng Dạt Lệch Sát Một Phía USL</strong></td>
+            <td><code>C<sub>p</sub></code> cao nhưng biên độ phía gần &le; 0%</td>
+            <td>Lệch tâm nghiêm trọng (<em>Off-Center</em>) &mdash; đốt sạch biên độ thiết kế ở phía USL.</td>
+            <td><strong>Chỉnh tâm miễn phí ngay lập tức</strong> đưa <code>&mu; &rarr; T</code> để khôi phục 50% đệm an toàn!</td>
+          </tr>
+          <tr>
+            <td><strong>4. Rộng Tràn Ra Ngoài Cả Hai Phía (hoặc Hai Đỉnh)</strong></td>
+            <td><strong>Z<sub>ST</sub> &lt; 3&sigma;</strong> &bull; Biên độ âm (&lt; 0%)</td>
+            <td>Biến thiên lớn hơn dung sai hoặc trộn lẫn nhiều nguồn (2 khuôn/2 ca khác nhau).</td>
+            <td>Phân tầng Histogram (<em>Stratification</em>) tách nguồn gây 2 đỉnh trước khi cải tiến!</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Black Belt Tool Recipe: Vẽ Biểu Đồ Capability Histogram Kèm Đường Biên Độ Thiết Kế Trên Excel &amp; Minitab</div>
+      <p><strong>1. Thiết lập nhanh trên Excel (với dữ liệu đo tại <code>$A$2:$A$201</code>, <code>T = 100</code>, <code>USL = 130</code>):</strong><br>
+      &bull; Số khoảng cột (Bins) chuẩn theo quy tắc căn bậc hai: <code>=ROUND(SQRT(COUNT($A$2:$A$201)),0)</code> (ví dụ <code>n = 200 &rArr; 14 bins</code>).<br>
+      &bull; Tính nhanh 3 mốc tọa độ Slide 4: <code>Mean</code> = <code>=AVERAGE($A$2:$A$201)</code>; <code>StDev</code> = <code>=STDEV.S($A$2:$A$201)</code>; <code>Z_USL</code> = <code>=(130-AVERAGE($A$2:$A$201))/STDEV.S($A$2:$A$201)</code>; <code>Design_Margin_%</code> = <code>=(130-(AVERAGE($A$2:$A$201)+3*STDEV.S($A$2:$A$201)))/(130-100)</code>.</p>
+      <p><strong>2. Vẽ chuẩn Minitab trong 10 giây:</strong> Vào <code>Graph &gt; Histogram &gt; With Fit</code>, chọn cột đo CTQ, nhấn <code>Scale &gt; Reference Lines</code> và nhập 4 giá trị <code>100 115 122.5 130</code> vào ô <em>Show reference lines at data values</em>! Hoặc dùng <code>Stat &gt; Quality Tools &gt; Capability Analysis &gt; Normal</code> để Minitab tự động vẽ Histogram phủ đường cong chuông kèm vạch đỏ USL/LSL và xuất toàn bộ chỉ số <code>Cp, Cpk, PPM</code>!</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY GEMBA &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Bức Tranh Histogram Không Đường Đặc Tả &mdash; Giải Cứu Dây Chuyền Mạ Kẽm Khỏi 340.000 USD Lãng Phí Quá Dày</h2>
+    <div class="section-subheading">Ứng dụng bài toán độ dày Target = 100 &mu;m, USL = 130 &mu;m từ Slide 4 để mở rộng Biên độ Thiết kế từ 0% lên 50%</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Nhà máy mạ thép cuộn &mdash; &ldquo;Biểu đồ hình chuông đẹp hoàn hảo nhưng cứ đến ca đêm là vượt USL!&rdquo;</h4>
+      <p><strong>Sai lầm mù biên độ thiết kế:</strong> Một dây chuyền mạ kẽm tấm thép có yêu cầu độ dày lớp mạ <code>Target = 100 &mu;m</code>, <code>LSL = 70 &mu;m</code>, <code>USL = 130 &mu;m</code>. Suốt nhiều tháng, phòng QA vẫn nộp báo cáo Histogram nhìn &ldquo;rất đều và đối xứng hình chuông&rdquo; nhưng <strong>không kẻ đường USL/LSL và không tính Design Margin</strong>. Trên thực tế, độ lệch chuẩn lớp mạ là <code>&sigma; = 10,0 &mu;m</code> &mdash; nghĩa là mép <code>+3&sigma;</code> chạm cứng <code>130 &mu;m</code> (<strong>0% Design Margin!</strong>). Chỉ cần nhiệt độ bể mạ hoặc tốc độ gió dao khí hơi dao động vào ca đêm là hàng loạt cuộn thép vượt 130 &mu;m (phải hạ cấp) hoặc tiêu tốn kẽm quá mức, đốt <strong>340.000 USD/năm</strong>!</p>
+      <p><strong>Đột phá theo Slide 4 SSMI &amp; Kết quả kiểm toán:</strong> Master Black Belt yêu cầu vẽ ngay <strong>Capability Histogram có đường T = 100, 115 (+3&sigma; đích), 122,5 (+4,5&sigma;) và USL = 130</strong> lên bảng điện tử ngay tại xưởng để công nhân thấy rõ nhà máy đang chạy &ldquo;không túi khí an toàn&rdquo;. Sau khi cân bằng áp suất dao khí (air-knife pressure) và đồng bộ tốc độ cuộn bằng DOE, đội dự án nén <code>&sigma;</code> từ <code>10,0 &mu;m</code> xuống còn <strong><code>5,0 &mu;m</code></strong> &mdash; tái lập chuẩn xác đồ thị Slide 4 với mép <code>+3&sigma; = 115 &mu;m</code> và trọn <strong>50% Design Margin (15 &mu;m đệm an toàn)</strong>. Nhà máy không còn 1 cuộn nào vượt 130 &mu;m dù biến thiên ca đêm xảy ra, đồng thời tiết kiệm lượng kẽm dư và phế phẩm hạ cấp đạt <strong>340.000 USD/năm Hard Savings</strong>!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Vẽ Histogram Hình Thức Thiếu Biên Độ Thiết Kế</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Chỉ vẽ Histogram dữ liệu thô mà quên kẻ đường <code>LSL, Target, USL</code> nên nhìn &ldquo;đẹp mắt&rdquo; mà mù tịt về rủi ro phế phẩm.</li>
+          <li>Thỏa mãn khi thấy mép Histogram chạm sát USL (<code>3&sigma;</code> &mdash; <strong>0% Design Margin</strong>) và tưởng đó là đạt chuẩn tối ưu.</li>
+          <li>Không phân tầng dữ liệu trước khi vẽ, gộp chung 3 máy hoặc 2 khuôn vào 1 Histogram khiến đường cong bị kéo dẹt hoặc thành 2 đỉnh.</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Phân Tích Capability Histogram Chuẩn SSMI (Slide 4)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Luôn phủ đường cong chuẩn lên Histogram kèm đầy đủ vạch <code>LSL, Target, +3&sigma;, +4,5&sigma;, USL</code> để phơi bày ngay túi khí an toàn.</li>
+          <li>Lượng hóa rõ phần trăm <strong>Inherent Safety Margin</strong> (hướng tới <strong>50% ngắn hạn = 3&sigma;</strong> để vẫn giữ được <strong>25% dài hạn = 1,5&sigma;</strong>).</li>
+          <li>Phân tầng theo ca, máy, đầu khuôn trước khi đánh giá năng lực để bóc tách tức thì biến thiên tức thời khỏi sai khác giữa các nguồn.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định khái niệm Inherent Safety Margin (Slide 4), tính toán tọa độ Histogram 25%/50% và chẩn đoán Histogram thực chiến</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Khái Niệm Biên Độ Thiết Kế (Inherent Safety Margin) Trên Slide 4</span>
+      <div class="quiz-question">Câu 1: Trong bài giảng về sử dụng biểu đồ Histogram trên Slide 4, Dr. Mikel J. Harry định nghĩa <strong>Biên độ Thiết kế (Design Margin)</strong> là gì và tại sao nó đóng vai trò sống còn đối với chất lượng?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0203-1', 'Trap: Design Margin is NOT an arbitrary extra engineering tolerance added after defects appear! It is the inherent safety buffer zone BETWEEN the process distribution edge and the fixed specification limit.', 'Bẫy nhầm sang việc tự ý nới lỏng đặc tả: Design Margin là vùng đệm an toàn vốn có nằm GIỮA mép phân phối quy trình và giới hạn đặc tả cố định, không phải việc vẽ lại bản vẽ để nới dung sai!')">A. Khoảng dung sai bổ sung mà phòng R&amp;D tự ý nới rộng thêm trên bản vẽ thiết kế sau khi phát hiện sản phẩm bị lỗi vượt quá giới hạn ban đầu</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0203-1', 'Trap: Design Margin is NOT the histogram bin width! Bin width is merely a plotting choice for grouping bars, whereas Design Margin is the safety zone protecting against shift toward USL/LSL.', 'Bẫy nhầm với bề rộng cột (bin width) của Histogram: Độ rộng mỗi thanh cột chỉ là cách chia nhóm để vẽ đồ thị, còn Design Margin là khoảng đệm an toàn giữa phân phối và giới hạn đặc tả!')">B. Bề rộng của mỗi thanh cột (bin width) trên biểu đồ Histogram dùng để phân nhóm các giá trị đo đạc liên tục thành từng khoảng tần suất đều nhau</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0203-1', 'Correct! Dr. Harry defines Design Margin as the Inherent Safety Margin — the buffer zone between the edge of the process distribution (+3 sigma) and the specification limit (USL) that absorbs process shifts without creating defects!', 'Chính xác! Dr. Harry gọi Design Margin là Biên độ An toàn Vốn có (Inherent Safety Margin) &mdash; vùng đệm giữa mép ngoài phân phối quy trình và giới hạn đặc tả giúp hấp thụ dịch chuyển mà không phát sinh lỗi!')">C. Biên độ an toàn vốn có (Inherent Safety Margin) nằm giữa mép ngoài phân phối quy trình và giới hạn đặc tả, giúp hấp thụ dịch tâm mà không gây lỗi</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0203-1', 'Trap: Design Margin is NOT the percentage of defective parts outside USL! It is the SAFE unoccupied buffer INSIDE the specification window before reaching USL.', 'Bẫy hiểu ngược thành tỷ lệ phế phẩm vùng đuôi: Design Margin là phần không gian an toàn nằm BÊN TRONG giới hạn đặc tả chưa bị quy trình chạm tới, hoàn toàn không phải tỷ lệ lỗi ngoài USL!')">D. Tỷ lệ phần trăm sản phẩm bị rơi ra ngoài đường giới hạn đặc tả USL/LSL mà bộ phận kiểm soát chất lượng cho phép tái chế lại trong ngân sách năm</button>
+      </div>
+      <div id="fb-ap0203-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Quy Tắc Hai Mốc 25% &amp; 50% Design Margin Trên Slide 4 SSMI</span>
+      <div class="quiz-question">Câu 2: Đối với quy trình định tâm chuẩn <strong>Six Sigma</strong> trên Slide 4 (<code>T = 100</code>, <code>USL = 130</code>, <code>&sigma; = 5,0</code>), hai mốc <strong>25% Design Margin</strong> và <strong>50% Design Margin</strong> có chiều rộng thực tế bằng bao nhiêu độ lệch chuẩn tính từ giới hạn USL quay vào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0203-2', 'Correct! On Slide 4: 25% of the 6-sigma half-spec equals 1.5 sigma wide (starting at 4.5 sigma from Target), while full 50% Design Margin equals 3.0 sigma wide (starting at 3.0 sigma from Target — equal to the half-bell width)!', 'Chính xác! Trên Slide 4: 25% của 6 sigma rộng đúng 1,5 sigma (bắt đầu từ mốc 4,5 sigma tính từ tâm), còn mở trọn 50% Design Margin rộng đúng 3,0 sigma (bắt đầu từ mốc 3,0 sigma, ngang nửa thân chuông)!')">A. Mốc 25% Design Margin rộng 1,5&sigma; (bắt đầu từ điểm 4,5&sigma; tính từ tâm) còn mốc 50% Design Margin rộng 3,0&sigma; (bắt đầu từ điểm 3,0&sigma;)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0203-2', 'Trap: Took 25% and 50% of 12 sigma (3 sigma and 6 sigma) instead of the 6-sigma half-spec! Half of 6 sigma is 3 sigma (50% margin), and a quarter of 6 sigma is 1.5 sigma (25% margin)!', 'Bẫy lấy 25% và 50% của 12 sigma toàn cửa sổ thay vì 6 sigma từ Target tới USL: 50% của nửa cửa sổ 6 sigma là 3,0 sigma (không phải 6 sigma) và 25% là 1,5 sigma (không phải 3 sigma)!')">B. Mốc 25% Design Margin rộng 3,0&sigma; (bắt đầu từ điểm 3,0&sigma; tính từ tâm) còn mốc 50% Design Margin rộng 6,0&sigma; (phủ kín toàn bộ đến tâm Target)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0203-2', 'Trap: Confused 25% and 50% of 3 sigma (0.75 sigma and 1.5 sigma) with 25% and 50% of the 6-sigma spec distance! Always reference Design Margin as a percentage of (USL - T) = 6 sigma.', 'Bẫy tính phần trăm trên nền 3 sigma thay vì nền 6 sigma từ Target tới USL: 25% của 6 sigma là 1,5 sigma và 50% của 6 sigma là 3,0 sigma (đúng câu trích Slide 4: actual margin is 3 Sigma)!')">C. Mốc 25% Design Margin rộng 0,75&sigma; (bắt đầu từ điểm 5,25&sigma; tính từ tâm) còn mốc 50% Design Margin rộng 1,5&sigma; (bắt đầu từ điểm 4,5&sigma;)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0203-2', 'Trap: Swapped the margin width (1.5 sigma) with the distance from Target (4.5 sigma)! 25% margin is 1.5 sigma wide (not 4.5 sigma), while the distance from Target to its edge is 4.5 sigma.', 'Bẫy đảo ngược bề rộng vùng biên độ với khoảng cách tính từ tâm Target: 25% Design Margin rộng 1,5 sigma (chứ không phải rộng 4,5 sigma), còn 4,5 sigma là khoảng cách từ tâm Target tới mép vùng đó!')">D. Mốc 25% Design Margin rộng 4,5&sigma; (bắt đầu từ điểm 1,5&sigma; tính từ tâm) còn mốc 50% Design Margin rộng 3,0&sigma; (bắt đầu từ điểm 3,0&sigma;)</button>
+      </div>
+      <div id="fb-ap0203-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Bài Toán Tính Tọa Độ Mốc 25% &amp; 50% Design Margin Theo Ví Dụ Slide 4</span>
+      <div class="quiz-question">Câu 3: Một dây chuyền cán màng nhôm có độ dày mục tiêu <code>Target = 80 &mu;m</code>, <code>USL = 104 &mu;m</code> và quy trình đang định tâm đạt chuẩn 6&sigma; ngắn hạn (<code>&mu; = 80 &mu;m</code>). Hãy xác định độ lệch chuẩn <strong>&sigma;</strong>, tọa độ mép vùng <strong>50% Design Margin (+3&sigma;)</strong> và tọa độ mép vùng <strong>25% Design Margin (+4,5&sigma;)</strong>?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0203-3', 'Trap: Divided 24 by 3 instead of 6 to get sigma = 8 um (which is only 3 Sigma with 0% margin!), leaving no room for 50% or 25% design margins!', 'Bẫy chia nửa đặc tả 24 um cho 3 thay vì chia cho 6 để ra sigma = 8 um: Với sigma = 8 um thì quy trình chỉ đạt 3 Sigma (0% biên độ thiết kế), hoàn toàn không đạt chuẩn 6 Sigma như đề bài!')">A. Độ lệch chuẩn &sigma; = 8,0 &mu;m, mép vùng 50% Design Margin nằm tại 92 &mu;m và mép vùng 25% Design Margin nằm tại mốc 98 &mu;m</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0203-3', 'Trap: Solved sigma = 4.0 um correctly, then subtracted 50% (12) and 25% (6) in reverse order (swapping 98 and 92)! 50% margin is 104 - 12 = 92 (+3s), and 25% margin is 104 - 6 = 98 (+4.5s)!', 'Bẫy tính đúng sigma = 4,0 um nhưng lại đảo ngược vị trí 98 và 92: Vùng 50% Margin rộng hơn nên mép của nó nằm sâu hơn về phía tâm tại 92 um (+3 sigma), còn 25% Margin bắt đầu gần USL hơn tại 98 um (+4,5 sigma)!')">B. Độ lệch chuẩn &sigma; = 4,0 &mu;m, mép vùng 50% Design Margin nằm tại 98 &mu;m và mép vùng 25% Design Margin nằm tại mốc 92 &mu;m</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0203-3', 'Trap: Added 4.5 directly instead of 4.5*sigma (getting 84.5), or added 3 instead of 3*sigma (83)! Always multiply the sigma score by sigma = 4.0 um before adding to Target = 80 um.', 'Bẫy cộng thẳng số sigma (3 và 4,5) vào Target 80 mà quên nhân với độ lệch chuẩn sigma = 4,0 um: Phải nhân k với sigma = 4,0 rồi mới cộng vào 80 (80 + 12 = 92 và 80 + 18 = 98)!')">C. Độ lệch chuẩn &sigma; = 4,0 &mu;m, mép vùng 50% Design Margin nằm tại 83 &mu;m và mép vùng 25% Design Margin nằm tại mốc 84,5 &mu;m</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0203-3', 'Correct! Half-spec = 104 - 80 = 24 um. For 6 Sigma: sigma = 24 / 6 = 4.0 um! Edge of 50% Design Margin (+3 sigma) = 80 + 3(4.0) = 92 um; edge of 25% Design Margin (+4.5 sigma) = 80 + 4.5(4.0) = 98 um!', 'Chính xác! Nửa cửa sổ đặc tả = 104 - 80 = 24 um. Đạt 6 Sigma nên sigma = 24 / 6 = 4,0 um! Mép 50% Margin (+3 sigma) = 80 + 12 = 92 um; mép 25% Margin (+4,5 sigma) = 80 + 18 = 98 um!')">D. Độ lệch chuẩn &sigma; = 4,0 &mu;m, mép vùng 50% Design Margin nằm tại 92 &mu;m và mép vùng 25% Design Margin nằm tại mốc 98 &mu;m</button>
+      </div>
+      <div id="fb-ap0203-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Bài Toán Tính Phần Trăm Biên Độ Thiết Kế Khi Quy Trình Chỉ Đạt 4,8&sigma;</span>
+      <div class="quiz-question">Câu 4: Trên biểu đồ Histogram của chi tiết ống dẫn dầu (<code>Target = 100 mm</code>, <code>USL = 130 mm</code>), quy trình hiện đang định tâm đúng <code>&mu; = 100 mm</code> nhưng độ lệch chuẩn đo được là <code>&sigma; = 6,25 mm</code> (thay vì 5,0 mm như Slide 4). Hỏi quy trình đang đạt mức <strong>Z<sub>USL</sub></strong> bao nhiêu và <strong>Biên độ Thiết kế ngắn hạn (%)</strong> còn lại bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0203-4', 'Trap: Divided 130 by 6.25 instead of (130 - 100) / 6.25, or miscalculated DM% = (1 - 3/4.8) = 37.5% as 50%! Increasing sigma from 5.0 to 6.25 shrinks Z_USL to 4.8 and cuts margin from 50% to 37.5%!', 'Bẫy tưởng cứ định tâm đúng Target 100 là vẫn giữ được 50% biên độ thiết kế: Khi sigma phình từ 5,0 lên 6,25 mm, Z_USL giảm xuống 4,8 và mép +3 sigma tiến lên 118,75 mm nên biên độ giảm xuống còn 37,5%!')">A. Quy trình đạt Z<sub>USL</sub> = 4,8&sigma; và vì tâm vẫn trùng khít Target = 100 mm nên biên độ thiết kế ngắn hạn vẫn giữ nguyên mức 50,0%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0203-4', 'Correct! Z_USL = (130 - 100) / 6.25 = 30 / 6.25 = 4.8 sigma! The +3 sigma edge sits at 100 + 3(6.25) = 118.75 mm, leaving 130 - 118.75 = 11.25 mm buffer => DM% = 11.25 / 30 = 37.5% (or 1 - 3/4.8 = 37.5%)!', 'Chính xác! Z_USL = (130 - 100)/6,25 = 4,8 sigma! Mép +3 sigma nằm tại 100 + 3x6,25 = 118,75 mm, phần đệm còn lại = 11,25 mm &rArr; DM% = 11,25 / 30 = 37,5% (bằng đúng 1 - 3/4,8)!')">B. Quy trình đạt Z<sub>USL</sub> = 4,8&sigma;, mép +3&sigma; nằm ở 118,75 mm nên biên độ thiết kế ngắn hạn giảm xuống còn đúng 37,5% (11,25 mm)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0203-4', 'Trap: Computed 3 / 4.8 = 62.5% (the fraction CONSUMED by the +3 sigma half-curve!) instead of the REMAINING margin (1 - 62.5% = 37.5%)! Always subtract the occupied fraction from 100%.', 'Bẫy lấy phần bị chiếm dụng (18,75 / 30 = 62,5%) làm phần biên độ thiết kế còn lại! Biên độ Thiết kế là khoảng TRỐNG an toàn chưa dùng tới: 100% - 62,5% = 37,5% (11,25 mm)!')">C. Quy trình đạt Z<sub>USL</sub> = 4,8&sigma;, mép +3&sigma; nằm ở 118,75 mm nên biên độ thiết kế ngắn hạn chiếm tới 62,5% (18,75 mm) cửa sổ đặc tả</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0203-4', 'Trap: Computed (30 - 6.25)/30 = 79.2% by subtracting only 1 sigma instead of 3 sigma! The pragmatic Unity edge of the histogram is ALWAYS +3 sigma (18.75 mm), not +1 sigma!', 'Bẫy chỉ trừ 1 độ lệch chuẩn (6,25 mm) thay vì mép Unity +3 độ lệch chuẩn (18,75 mm): Khi tính Design Margin trên Histogram phải đo từ điểm +3 sigma tới USL nên chỉ còn 37,5%!')">D. Quy trình đạt Z<sub>USL</sub> = 4,8&sigma; và khoảng cách từ mốc +1&sigma; tới giới hạn USL còn lại 23,75 mm, tương ứng biên độ thiết kế là 79,2%</button>
+      </div>
+      <div id="fb-ap0203-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Bài Toán Tính Tác Động Của Lệch Tâm Lên Biên Độ Thiết Kế Trên Histogram</span>
+      <div class="quiz-question">Câu 5: Vẫn giữ thông số độ dày Slide 4 (<code>Target = 100 mm</code>, <code>USL = 130 mm</code>, <code>&sigma; = 5,0 mm</code>), nhưng do gá dao bị lệch nên trung bình thực tế trên Histogram trượt lên <strong><code>&mu; = 107,5 mm</code></strong>. Khi đó khoảng cách tới USL còn bao nhiêu <strong>&sigma;</strong> và <strong>Biên độ Thiết kế</strong> phía USL bị co lại còn bao nhiêu phần trăm?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0203-5', 'Trap: Assumed sigma = 5.0 alone locks in 6 sigma and 50% margin regardless of mu! Shifting mu from 100 to 107.5 (+1.5 sigma) cuts Z_USL from 6.0 to 4.5 and slashes margin from 50% to 25%!', 'Bẫy bỏ qua sự trượt tâm của Histogram: Khi mu trượt lên 107,5 (+1,5 sigma), mép +3 sigma cũng dời lên 122,5 mm, cắt đứt khoảng an toàn từ 6,0 sigma xuống 4,5 sigma và biên độ từ 50% xuống 25%!')">A. Vì độ lệch chuẩn &sigma; vẫn giữ nguyên 5,0 mm nên khoảng cách tới USL vẫn là 6,0&sigma; và biên độ thiết kế phía USL vẫn duy trì trọn 50%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0203-5', 'Trap: Divided 7.5 mm remaining margin by the new distance (130 - 107.5 = 22.5 mm -> 33.3%) instead of the fixed design half-spec (USL - T = 30 mm -> 25%)! Design Margin is measured against USL - T = 30 mm.', 'Bẫy chia khoảng đệm còn lại (7,5 mm) cho khoảng cách mới 22,5 mm (ra 33,3%) thay vì chia cho nửa cửa sổ thiết kế cố định USL - T = 30 mm: Theo chuẩn Slide 4, 7,5 / 30 = 25% Design Margin!')">B. Khoảng cách từ tâm mới tới USL giảm còn 4,5&sigma; (22,5 mm) và biên độ thiết kế còn lại tính trên phần đặc tả mới là 33,3% (7,5 mm)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0203-5', 'Correct! Shifting mu to 107.5 (+1.5 sigma) puts Z_USL = (130 - 107.5) / 5 = 4.5 sigma! The +3 sigma edge shifts to 107.5 + 15 = 122.5 mm, leaving 7.5 mm = 1.5 sigma => 7.5 / 30 = 25% Design Margin!', 'Chính xác! Tâm trượt lên 107,5 mm (+1,5 sigma) làm Z_USL = (130 - 107,5)/5 = 4,5 sigma! Mép +3 sigma dời lên 122,5 mm, chỉ còn 7,5 mm (1,5 sigma) tới USL &rArr; đúng 25% Design Margin (7,5 / 30)!')">C. Khoảng cách từ tâm mới tới USL giảm còn 4,5&sigma; (22,5 mm) và mép +3&sigma; chạm 122,5 mm nên biên độ thiết kế chỉ còn 25% (7,5 mm)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0203-5', 'Trap: Confused a +7.5 mm shift with a +15 mm shift! At mu = 107.5, +3 sigma lands at 122.5 (still 7.5 mm inside USL = 130), NOT at 130 (0% margin)!', 'Bẫy cộng nhầm độ lệch 7,5 mm thành 15 mm: Tại mu = 107,5 mm, mép +3 sigma dừng ở 122,5 mm (vẫn còn cách USL = 130 đúng 7,5 mm = 25% biên độ thiết kế), chưa chạm 0%!')">D. Khoảng cách từ tâm mới tới USL giảm còn 3,0&sigma; (15,0 mm) và mép +3&sigma; chạm đúng đường USL = 130 mm nên biên độ thiết kế giảm về 0%</button>
+      </div>
+      <div id="fb-ap0203-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Phát Hiện Histogram Hai Đỉnh (Bimodal) Khi Gộp Chung 2 Đầu Khuôn Ép</span>
+      <div class="quiz-question">Câu 6: Nhóm kỹ sư vẽ Histogram cho 300 chi tiết nhựa lấy ngẫu nhiên từ 1 máy ép khuôn 2 lòng (<em>2-cavity mold</em>) và thấy biểu đồ có <strong>2 đỉnh rõ rệt (Bimodal)</strong> tại 96 mm và 104 mm (<code>LSL = 85</code>, <code>USL = 115</code>), đẩy <code>&sigma;</code> gộp lên rất cao và <strong>Biên độ Thiết kế tụt xuống gần 0%</strong>. Master Black Belt chỉ đạo bước đầu tiên nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0203-6', 'Correct! A bimodal histogram screams TWO distinct sub-distributions mixed together! Stratify data by Cavity 1 vs Cavity 2 immediately — each cavity likely has tight sigma and huge Design Margin once both cavities are re-centered to Target = 100!', 'Chính xác! Histogram 2 đỉnh là dấu hiệu kinh điển của việc trộn 2 phân phối khác tâm! Phải phân tầng tách riêng Lòng khuôn 1 và Lòng khuôn 2 ngay &mdash; mỗi lòng đều rất tinh gọn, chỉ cần chỉnh tâm trùng về 100 mm là khôi phục ngay Biên độ Thiết kế!')">A. Phân tầng dữ liệu (Stratification) vẽ riêng Histogram cho từng lòng khuôn 1 và 2 để phát hiện độ lệch tâm riêng lẻ rồi hiệu chỉnh cả hai về Target = 100</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0203-6', 'Trap: Increasing sample size to 1,000 mixed parts from the same 2-cavity mold will ONLY make the two peaks smoother and sharper — it will NEVER eliminate bimodality or restore Design Margin!', 'Bẫy tăng cỡ mẫu mù quáng: Lấy thêm 1.000 mẫu trộn chung từ hai lòng khuôn lệch nhau chỉ làm hai đỉnh trên Histogram hiện ra sắc nét hơn chứ hoàn toàn không làm biến mất độ lệch tâm giữa hai lòng khuôn!')">B. Yêu cầu phòng QA đo bổ sung thêm 700 mẫu ngẫu nhiên nữa để nâng cỡ mẫu lên 1.000 chi tiết nhằm làm mượt đường cong Histogram về dạng chuông chuẩn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0203-6', 'Trap: Reducing the number of bins (e.g., to 4 giant bars) deliberately hides the bimodal root cause visually! Masking a two-cavity offset by coarsening bins is data manipulation, not problem solving.', 'Bẫy giảm số lượng thanh cột (bin) để che mắt lỗi: Gom cột thô thành 4 thanh to chỉ giấu đi hình dạng 2 đỉnh trên màn hình trong khi độ lệch chuẩn thực tế và nguy cơ phế phẩm vẫn còn nguyên vẹn!')">C. Giảm số khoảng cột (bins) trên biểu đồ Histogram xuống còn 4 cột lớn để gộp hai đỉnh gần nhau thành một khối trung tâm duy nhất cho dễ báo cáo</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0203-6', 'Trap: Scrapping an entire injection molding machine without stratifying cavities wastes huge CAPEX! The cavities themselves likely have low inherent variation — only a simple mold-offset balance is needed.', 'Bẫy vội vàng kết luận máy ép hỏng để đầu tư máy mới: Khi chưa phân tầng hai lòng khuôn, việc đổ lỗi cho toàn bộ máy ép sẽ đốt ngân sách CAPEX khổng lồ cho một vấn đề chỉ cần cân chỉnh lại độ mở hai lòng khuôn!')">D. Kết luận máy ép nhựa đã hết tuổi thọ vì độ phân tán quá rộng và lập tờ trình xin CFO ngân sách mua mới toàn bộ hệ thống máy ép khác</button>
+      </div>
+      <div id="fb-ap0203-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Bắt Quả Tang Histogram Bị &ldquo;Cắt Cụt Vách Đứng&rdquo; (Cliff / Truncated Histogram) Tại USL</span>
+      <div class="quiz-question">Câu 7: Khi kiểm toán nhà cung cấp linh kiện cơ khí chính xác, Master Black Belt nhìn thấy Histogram độ dày của họ có <strong>sườn trái thoai thoải hình chuông chuẩn, nhưng sườn phải đột ngột bị cắt phẳng đứng (cliff) ngay sát vạch USL = 130 mm</strong> với 0 mẫu nào vượt 130 mm. MBB chẩn đoán điều gì đang thực sự xảy ra tại xưởng nhà cung cấp?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0203-7', 'Trap: A sheer vertical cliff right at USL is NEVER natural Six Sigma capability! A truly capable 6-Sigma process tapers smoothly down to zero by 115 mm (leaving 50% margin), never slammed against 130 mm!', 'Bẫy tưởng vách đứng tại USL là quy trình 6 Sigma siêu chính xác: Quy trình 6 Sigma thực sự phải tắt dần êm ái từ mốc 115 mm (dư 50% biên độ thiết kế), tuyệt đối không bao giờ bị chém cụt sát vạch 130 mm!')">A. Nhà cung cấp sở hữu công nghệ gia công CNC siêu chính xác tự động dừng đúng 130 mm nên đạt hoàn hảo chuẩn Six Sigma không có phế phẩm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0203-7', 'Trap: Changing the bin width will NOT explain a razor-sharp cutoff right at the customer specification limit USL = 130! A cliff right on USL is the classic fingerprint of 100% screening or data falsification.', 'Bẫy đổ lỗi cho phần mềm vẽ đồ thị: Một vết cắt sắc lẹm rơi trùng khớp hoàn hảo ngay tại đường giới hạn khách hàng USL = 130 mm không bao giờ do lỗi chia cột, mà là dấu vân tay kinh điển của việc sàng lọc hoặc sửa số liệu!')">B. Lỗi phần mềm Minitab tự động cắt bớt trục hoành tại mốc 130 mm, chỉ cần chỉnh lại khoảng chia trục X là đường cong sẽ đối xứng trở lại</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0203-7', 'Trap: A physical natural boundary (like zero thickness or zero cycle time) creates a wall at ZERO, NOT at an arbitrary engineering USL = 130 mm! This cliff is human intervention (sorting/reworking/fudging).', 'Bẫy nhầm với biên vật lý tự nhiên (như mốc 0 giây hay 0 mm): Biên vật lý tự nhiên không bao giờ đứng chặn trùng khít đúng con số USL = 130 mm do khách hàng đặt ra!')">C. Đặc tính độ dày bị chặn bởi quy luật vật lý tự nhiên tại 130 mm nên phân phối chuẩn bị nén lại bên trái một cách hoàn toàn bình thường</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0203-7', 'Correct! A razor-sharp cliff right at USL = 130 mm is the unmistakable MBB fingerprint of 100% sorting/screening (throwing out or reworking >130 parts before shipping) OR inspector data fudging! Their true process has NEGATIVE Design Margin and massive hidden COPQ!', 'Chính xác! Vách đứng bị chém cụt ngay tại USL = 130 mm là dấu vân tay kinh điển của việc sàng lọc/tái chế 100% trước khi giao hoặc nhân viên sửa số liệu (fudging)! Quy trình thật đang có biên độ thiết kế âm và ẩn chứa rủi ro lọt lỗi cực lớn!')">D. Quy trình thật đang tràn mạnh qua USL (biên độ thiết kế âm) nhưng nhà cung cấp đang sàng lọc 100% bỏ mẫu lỗi trước khi đo hoặc nhân viên sửa dữ liệu</button>
+      </div>
+      <div id="fb-ap0203-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Đánh Giá Đề Xuất &ldquo;Giảm Tần Suất Kiểm Tra Khi Đạt 50% Biên Độ Thiết Kế&rdquo;</span>
+      <div class="quiz-question">Câu 8: Sau 6 tháng chạy ổn định, dự án cải tiến đã thu gọn Histogram độ dày từ <code>&sigma; = 10 mm</code> xuống <code>&sigma; = 5,0 mm</code> (<code>T = 100</code>, <code>USL = 130</code> &rArr; đạt chuẩn Slide 4 với <strong>50% Design Margin ngắn hạn</strong>). CFO hỏi Master Black Belt có thể cắt giảm bớt 4 nhân sự kiểm tra 100% cuối chuyền (tiết kiệm 120.000 USD/năm) mà vẫn an toàn cho khách hàng không?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0203-8', 'Trap: Keeping 100% manual end-of-line inspection on a verified, stable 6-Sigma process with 50% Design Margin wastes 120,000 USD/yr in non-value-added appraisal COPQ and defeats the business purpose of Six Sigma!', 'Bẫy duy trì kiểm tra 100% vì sợ trách nhiệm: Giữ nguyên 4 nhân sự sàng lọc thủ công trên một quy trình đã đạt chuẩn 6 Sigma ổn định với 50% Design Margin sẽ lãng phí vô ích 120.000 USD/năm chi phí thẩm định!')">A. Không được phép giảm kiểm tra 100% cuối chuyền vì kể cả quy trình đạt 50% Design Margin thì kiểm tra thủ công toàn bộ vẫn là hàng rào duy nhất</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0203-8', 'Correct! Once process stability is statistically verified (SPC in control) and 50% Design Margin (6 Sigma) is sustained, transition from wasteful 100% end-of-line inspection to lightweight SPC/audit sampling — safely unlocking the 120,000 USD/yr Hard Savings!', 'Chính xác! Khi đã xác nhận quy trình ổn định thống kê (SPC) và duy trì bền vững 50% Design Margin (6 Sigma), chuyển từ kiểm tra 100% cuối chuyền sang giám sát SPC lấy mẫu định kỳ để giải phóng an toàn 120.000 USD/năm Hard Savings!')">B. Được phép chuyển từ kiểm tra 100% sang giám sát SPC lấy mẫu định kỳ sau khi xác nhận ổn định thống kê, thu hồi an toàn 120.000 USD/năm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0203-8', 'Trap: Abolishing ALL monitoring (zero SPC, zero audits) is equally reckless! Even a 6-Sigma process with 50% margin will drift over time without a lightweight SPC early-warning control plan.', 'Bẫy cực đoan xóa bỏ hoàn toàn mọi giám sát kể cả SPC: Ngay cả khi có 50% biên độ thiết kế, nếu cắt bỏ luôn cả biểu đồ kiểm soát SPC thì khi máy mòn bất thường sẽ không ai hay biết cho tới khi khách hàng khiếu nại!')">C. Xóa bỏ hoàn toàn cả 4 nhân sự kiểm tra lẫn toàn bộ hệ thống biểu đồ kiểm soát SPC vì 50% Design Margin đảm bảo quy trình không bao giờ có thể trôi dạt</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0203-8', 'Trap: Tightening USL from 130 down to 115 just because sigma dropped destroys the hard-earned 50% Design Margin and throws the plant right back into 3-Sigma (0% margin) firefighting!', 'Bẫy tự bóp nghẹt thành quả bằng cách kéo USL về 115 mm: Làm vậy sẽ xóa sổ sạch 50% Biên độ Thiết kế vừa dày công xây dựng và đẩy nhà máy quay lại trạng thái 3 Sigma (0% vùng đệm an toàn)!')">D. Nên giữ nguyên 4 nhân sự kiểm tra và đề nghị R&amp;D siết chặt USL từ 130 mm xuống 115 mm để tận dụng hết năng lực mới của máy móc</button>
+      </div>
+      <div id="fb-ap0203-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Chân Lý Cốt Lõi Về Histogram &amp; Design Margin (Phần A)</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem chuẩn định nghĩa Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Ví dụ định lượng gốc của Dr. Harry trên Slide 4 gồm các thông số chính xác nào?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>Mean = 100</strong>, <strong>Target = 100</strong>, <strong>USL = 130</strong> (độ dày mm), <strong>&sigma; = 5,0</strong> &rArr; <code>(130 &minus; 100) / 5 = 30 / 5 = <strong>6,0&sigma;</strong></code>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Design Margin còn được Dr. Harry gọi là gì và 2 mốc chuẩn trên Slide 4 rộng bao nhiêu?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Gọi là <strong>Inherent Safety Margin</strong> (Biên độ An toàn Vốn có). <strong>25% Margin</strong> = <code>1,5&sigma;</code> (từ <code>4,5&sigma; = 122,5</code> tới <code>130</code>); <strong>50% Margin</strong> = <code>3,0&sigma;</code> (từ <code>3&sigma; = 115</code> tới <code>130</code>)!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Tại sao một biểu đồ Histogram không kẻ đường LSL/Target/USL bị coi là vô dụng khi đánh giá năng lực?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Vì nó chỉ cho thấy <em>Tiếng nói Quy trình (VOP)</em> mà thiếu <em>Tiếng nói Khách hàng (VOC)</em> &mdash; không thể biết có bao nhiêu độ lệch chuẩn khớp tới USL hay Biên độ Thiết kế còn lại là bao nhiêu!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Histogram xuất hiện vách đứng bị cắt cụt (Cliff) ngay sát USL tố cáo hiện tượng gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Dấu vân tay kinh điển của <strong>sàng lọc 100% loại bỏ/tái chế mẫu lỗi trước khi ghi nhận</strong> hoặc <strong>sửa số liệu (data fudging)</strong> để che giấu quy trình có Biên độ Thiết kế âm!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Histogram xuất hiện 2 đỉnh rõ rệt (Bimodal) thì bước xử lý bắt buộc đầu tiên là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>Phân tầng dữ liệu (Stratification)</strong> tách riêng theo từng máy, lòng khuôn, ca kíp hoặc lô vật liệu để lộ rõ từng phân phối đơn lẻ trước khi tính năng lực hay chỉnh tâm!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước triển khai tức thì để biến mọi biểu đồ Histogram tại xưởng thành công cụ đo Biên độ Thiết kế</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1: Nâng Cấp Mọi Biểu Đồ Histogram Báo Cáo Tuần Thành Capability Histogram:</strong> Bắt buộc bổ sung 4 đường tham chiếu <code>LSL, Target, +3&sigma;</code> và <code>USL</code> kèm đường cong chuẩn phủ lên trên trong Minitab/Excel để ban điều hành nhìn thấy ngay vùng đệm an toàn trong 3 giây.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2: Soi Hình Thái Dị Thường (Hai Đỉnh &amp; Vách Đứng Cắt Cụt):</strong> Quét nhanh Histogram của 5 nhà cung cấp và 5 công đoạn trọng yếu; nếu thấy 2 đỉnh thì phân tầng ngay theo lòng khuôn/ca kíp, nếu thấy vách đứng sát USL thì lập tức xuống Gemba kiểm toán dữ liệu gốc chống sàng lọc ẩn!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3: Xếp Hạng Danh Mục CTQ Theo Phần Trăm Biên Độ Thiết Kế (Design Margin %):</strong> Chấm điểm <code>DM<sub>%</sub> = [USL &minus; (&mu; + 3&sigma;)] / (USL &minus; T)</code> cho các thông số cốt lõi; ưu tiên chỉnh tâm và cắt giảm <code>&sigma;</code> ở các công đoạn có <code>DM<sub>%</sub> &le; 0%</code> để nhanh chóng kéo về chuẩn đích 50% ngắn hạn!</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

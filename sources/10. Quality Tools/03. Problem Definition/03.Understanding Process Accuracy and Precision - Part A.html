@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 03: Thấu Hiểu Độ Đúng (Accuracy) Và Độ Chụm (Precision) — Phần A — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 960px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .math-card {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 20px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.25);
+  }
+  .math-card .title {
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--emerald-mint);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .math-equation {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-family: 'Cambria Math', Georgia, serif;
+    font-size: 1.16rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 8px 0 14px;
+    line-height: 1.4;
+  }
+  .math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    padding: 0 8px;
+  }
+  .math-num {
+    border-bottom: 2px solid var(--emerald-mint);
+    padding-bottom: 4px;
+    color: #ffffff;
+    font-size: 1.02rem;
+  }
+  .math-den {
+    padding-top: 4px;
+    color: var(--emerald-mint);
+    font-size: 1.02rem;
+  }
+  .math-var { font-style: italic; color: #ffffff; }
+  .math-card .desc {
+    font-size: 0.92rem;
+    color: #d1fae5;
+    margin-top: 10px;
+    line-height: 1.6;
+    border-top: 1px dashed rgba(110,231,183,0.3);
+    padding-top: 10px;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+  .math-card .desc strong { color: #ffffff; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 13px 14px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.77rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 18px 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.08rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.92rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) { background: #f1f5f9; border-color: var(--emerald); color: var(--wood-dark); }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard { height: 225px; perspective: 1000px; cursor: pointer; }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.06rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.92rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Quality Tools &bull; Problem Definition &bull; Lesson 03</div>
+    <h1 class="hero-title">BÀI 03: THẤU HIỂU ĐỘ ĐÚNG (ACCURACY) VÀ ĐỘ CHỤM (PRECISION) &mdash; PHẦN A</h1>
+    <div class="hero-title-en">Understanding Process Accuracy and Precision - Part A</div>
+    <p class="hero-desc">Giải mã dứt điểm cặp khái niệm nền tảng hay bị nhầm lẫn nhất trong quản trị chất lượng Việt Nam trên <strong>Slide 3 (&ldquo;Accuracy vs. Precision&rdquo;)</strong> của Dr. Mikel J. Harry: tách bạch hoàn toàn <strong>Độ đúng (Accuracy &harr; Trung bình <code>X&#772;</code> so với tâm bia Target)</strong> khỏi <strong>Độ chụm (Precision &harr; Độ khít tụ nhóm đo bằng Range, Phương sai <code>s<sup>2</sup></code> và Độ lệch chuẩn <code>s</code>)</strong> thông qua hình tượng kinh điển <em>4 chữ X đỏ tỏa rộng quanh tâm</em> vs. <em>5 chữ X xanh tụ chặt lệch góc bia</em>!</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 • TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Phân Tách Độ Đúng (Accuracy) Khỏi Độ Chụm (Precision) Trên Bia Bắn Slide 3</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Chữ X Đỏ Trên Slide 3 &mdash; Đúng (Accurate) Nhưng KHÔNG Chụm (Not Precise):</strong> Khi bắn 4 phát rơi tản mác ở 4 phía Bắc &ndash; Đông &ndash; Nam &ndash; Tây trên vòng ngoài của tâm bia, <strong>trung bình cộng <code>X&#772;</code> rơi chính xác vào tâm vàng Bullseye</strong>! Quy trình này có <strong>Accuracy cao</strong> (trung bình đúng mục tiêu), nhưng <strong>Precision cực kém</strong> do biến thiên (variability) khổng lồ!</li>
+        <li><strong>Chữ X Xanh Trên Slide 3 &mdash; Chụm (Precise) Nhưng KHÔNG Đúng (Not Accurate):</strong> Khi bắn 5 phát gom cực chặt vào một vòng tròn nhỏ ở góc trên bên phải của bia, quy trình sở hữu <strong>Precision tuyệt vời</strong> (độ trải rộng rất khít), nhưng lại <strong>thiếu Accuracy nghiêm trọng</strong> vì cả cụm bắn đang lệch xa khỏi tâm vàng mục tiêu!</li>
+        <li><strong>Ánh Xạ Toán Học Thống Kê Bắt Buộc (Slide 3 VTT Mapping):</strong> Dr. Mikel J. Harry gắn chặt từng khái niệm với tham số thống kê riêng biệt: <strong>Accuracy (Độ đúng)</strong> được đo bằng <strong>Giá trị Trung bình (Average / Mean: <code>X&#772;</code>, <code>&mu;</code>)</strong> so với mục tiêu <code>T</code>; còn <strong>Precision (Độ chụm)</strong> được đo bằng <strong>Khoảng biến thiên (Range <code>R</code>)</strong>, <strong>Phương sai (Variance <code>s<sup>2</sup> / &sigma;<sup>2</sup></code>)</strong> và <strong>Độ lệch chuẩn (Standard Deviation <code>s / &sigma;</code>)</strong>!</li>
+        <li><strong>Đòn Bẩy Dòng Tiền P&amp;L (Tại Sao Chụm Mà Lệch Rẻ Hơn Rất Nhiều So Với Đúng Mà Tản Mác?):</strong> Trong thực tế sản xuất, hai trạng thái trên Slide 3 có chi phí khắc phục chênh nhau cả chục lần! Một dây chuyền <em>Chụm nhưng Lệch (Chữ X Xanh)</em> thường chỉ cần hiệu chỉnh thước ngắm / điểm đặt máy (<code>Offset Adjustment</code>) với chi phí vài nghìn USD để kéo cả cụm vào tâm bia; còn một dây chuyền <em>Đúng trung bình nhưng Tản mác (Chữ X Đỏ)</em> đang xả phế phẩm ra cả hai đầu <code>LSL</code> và <code>USL</code>, đòi hỏi kỹ thuật sâu cắt giảm phương sai <code>s<sup>2</sup></code>!</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight)</div>
+      <p class="pro-tip-desc">Lỗi dịch thuật phổ biến nhất tại các nhà máy Việt Nam là dịch cả <em>Accuracy</em> lẫn <em>Precision</em> thành cùng một cụm từ <em>&ldquo;Độ chính xác&rdquo;</em>! Hậu quả là khi kỹ sư báo <em>&ldquo;Máy kém chính xác&rdquo;</em>, trưởng xưởng không biết máy đang bị <strong>lệch tâm (kém Accuracy &rarr; chỉ cần vặn chỉnh điểm đặt)</strong> hay đang bị <strong>tản mác (kém Precision &rarr; phải khóa nguồn biến thiên cơ khí/nguyên liệu)</strong>! Từ hôm nay, mọi Black Belt bắt buộc chuẩn hóa thuật ngữ song ngữ trong nhà máy: <strong>Accuracy = Độ đúng (Chuẩn tâm <code>X&#772; &rarr; T</code>)</strong> và <strong>Precision = Độ chụm (Độ khít tụ <code>s &rarr; 0</code>)</strong>!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">Ba Chân Lý Định Lượng Của Slide 3 &ldquo;Accuracy vs. Precision&rdquo;</h3>
+    <div class="grid-3">
+      <div class="trait-card">
+        <span class="trait-badge">CHÂN LÝ 1 &bull; ACCURACY &harr; MEAN</span>
+        <h4 class="trait-title">Càng Gần Target, Độ Đúng Càng Cao</h4>
+        <p class="trait-desc"><em>&ldquo;As the Mean approaches a Target, the accuracy improves.&rdquo;</em> Đo trực tiếp bằng độ lệch tâm <code>|X&#772; &minus; T|</code> (tiến về <code>0</code> là hoàn hảo về Accuracy!).</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">CHÂN LÝ 2 &bull; PRECISION &harr; VARIANCE / SD</span>
+        <h4 class="trait-title">Phương Sai Càng Lớn, Độ Chụm Càng Kém</h4>
+        <p class="trait-desc"><em>&ldquo;The bigger the Variance, the greater the lack of precision.&rdquo;</em> Khối lượng phân tán đo bằng <code>Range</code>, <code>s<sup>2</sup></code> và <code>s</code> càng nhỏ thì cụm bắn càng sắc bén!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">CHÂN LÝ 3 &bull; ĐỘC LẬP VỚI NHAU</span>
+        <h4 class="trait-title">Chụm Không Bảo Đảm Đúng (Và Ngược Lại)</h4>
+        <p class="trait-desc">Bốn phát bắn đỏ có <code>X&#772; = T</code> vẫn trượt hết ra viền bia; năm phát bắn xanh tụ cực khít vẫn trượt toàn bộ tâm vàng &mdash; phải kiểm soát cả hai tham số độc lập!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: PURE CSS MATH CARDS, EXACT SLIDE 3 BULLSEYE SVG, PARAMETER TABLE & TOOL RECIPE (ARCHETYPE A) -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; CÔNG THỨC MEAN / RANGE / VARIANCE / STDEV, TÁI HIỆN BIA BẮN SLIDE 3 &amp; SO SÁNH 2 LÔ MẪU</span>
+    <h2 class="section-heading">Ánh Xạ Toán Học Accuracy vs. Precision &amp; Tái Hiện Bia Bắn Kinh Điển Slide 3 SSMI</h2>
+    <div class="section-subheading">Công Thức Trung Bình Mẫu (Accuracy), Phương Sai &amp; Độ Lệch Chuẩn Mẫu (Precision) Kèm Ví Dụ Bấm Số Cụm Đỏ vs. Cụm Xanh</div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 1: Thước Đo Độ Đúng (Accuracy) &mdash; Trung Bình Mẫu X&#772; &amp; Độ Lệch Tâm Bias</div>
+      <div class="math-equation">
+        <span class="math-var">X&#772;</span> =
+        <div class="math-frac">
+          <span class="math-num">&Sigma; x<sub>i</sub></span>
+          <span class="math-den">n</span>
+        </div>
+        <span style="margin:0 12px; color:var(--emerald-mint);">|</span>
+        <span class="math-var">Accuracy Error (Bias)</span> = <span class="math-var">X&#772;</span> &minus; <span class="math-var">T</span>
+      </div>
+      <div class="desc">
+        <strong>So sánh hai lô mẫu thực tế (Mục tiêu <code>T = 100,0 mm</code>, cửa sổ <code>96,0 &ndash; 104,0 mm</code>):</strong><br>
+        &bull; <strong>Lô Đỏ (Giống 4 chữ X đỏ trên Slide 3):</strong> <code>{90, 94, 106, 110}</code> &rArr; <code>X&#772;<sub>Đỏ</sub> = (90+94+106+110)/4 = <strong>100,0 mm</strong></code> (<code>Bias = 0,0 mm</code> &mdash; Độ đúng tuyệt đối, nhưng <strong>4/4 sản phẩm đều là phế phẩm</strong> nằm ngoài <code>[96, 104]</code>!).<br>
+        &bull; <strong>Lô Xanh (Giống 5 chữ X xanh trên Slide 3):</strong> <code>{105,6; 105,8; 106,0; 106,2; 106,4}</code> &rArr; <code>X&#772;<sub>Xanh</sub> = <strong>106,0 mm</strong></code> (<code>Bias = +6,0 mm</code> &mdash; lệch tâm nặng, nhưng mọi sản phẩm cực kỳ đồng nhất!).
+      </div>
+    </div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 2: Thước Đo Độ Chụm (Precision) &mdash; Range R, Phương Sai s<sup>2</sup> &amp; Độ Lệch Chuẩn s</div>
+      <div class="math-equation">
+        <span class="math-var">R</span> = <span class="math-var">x<sub>max</sub></span> &minus; <span class="math-var">x<sub>min</sub></span>
+        <span style="margin:0 10px; color:var(--emerald-mint);">|</span>
+        <span class="math-var">s<sup>2</sup></span> =
+        <div class="math-frac">
+          <span class="math-num">&Sigma; (x<sub>i</sub> &minus; X&#772;)<sup>2</sup></span>
+          <span class="math-den">n &minus; 1</span>
+        </div>
+        <span style="margin:0 10px; color:var(--emerald-mint);">|</span>
+        <span class="math-var">s</span> = &radic;<span class="math-var">s<sup>2</sup></span>
+      </div>
+      <div class="desc">
+        <strong>Đối chiếu Phương sai &amp; Độ lệch chuẩn giữa Lô Đỏ và Lô Xanh ở trên (n &minus; 1 bậc tự do!):</strong><br>
+        &bull; <strong>Lô Đỏ (<code>90, 94, 106, 110</code>; <code>X&#772; = 100</code>):</strong> <code>R = 110 &minus; 90 = <strong>20,0 mm</strong></code>; <code>s<sup>2</sup> = [(&minus;10)<sup>2</sup> + (&minus;6)<sup>2</sup> + 6<sup>2</sup> + 10<sup>2</sup>] / (4 &minus; 1) = 272 / 3 = <strong>90,67 mm<sup>2</sup></strong></code> &rArr; <code>s = <strong>9,52 mm</strong></code> (kém chụm khủng khiếp!).<br>
+        &bull; <strong>Lô Xanh (<code>105,6; 105,8; 106,0; 106,2; 106,4</code>; <code>X&#772; = 106</code>):</strong> <code>R = <strong>0,80 mm</strong></code>; <code>s<sup>2</sup> = [0,16 + 0,04 + 0 + 0,04 + 0,16] / (5 &minus; 1) = 0,40 / 4 = <strong>0,10 mm<sup>2</sup></strong></code> &rArr; <code>s = <strong>0,316 mm</strong></code> (độ chụm sắc bén hơn Lô Đỏ gấp <strong>30 lần</strong> về độ lệch chuẩn và <strong>907 lần</strong> về phương sai!).
+      </div>
+    </div>
+
+    <!-- CUSTOM INLINE SVG: EXACT RECREATION OF PROBLEM DEFINITION SLIDE 3 -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Tái Hiện Chính Xác Slide 3 SSMI: Bia Bắn Kinh Điển Accuracy (Chữ X Đỏ &amp; X&#772;) vs. Precision (Cụm Chữ X Xanh)
+      </div>
+      <svg viewBox="0 0 980 472" width="100%" style="min-width:740px; display:block; margin:0 auto;" role="img" aria-label="Exact recreation of SSMI Problem Definition Slide 3 Accuracy vs Precision: left panel showing the concentric bullseye target (white, grey, blue, pink, yellow center) with four widely scattered Red X marks at North, East, South, West whose mean X-bar sits dead-center in the yellow bullseye (Accurate but NOT Precise), and five tightly grouped Blue X marks circled in blue at upper-right off target (Precise but NOT Accurate); right panel showing statistical definitions linking Accuracy to Mean and Precision to Range, Variance, and Standard Deviation">
+        <!-- LEFT PANEL: EXACT SLIDE 3 BULLSEYE TARGET -->
+        <rect x="14" y="14" width="442" height="390" rx="10" fill="#022c22" stroke="#38bdf8" stroke-width="1.8"/>
+        <text x="235" y="38" fill="#fef08a" font-size="11.2" font-weight="900" text-anchor="middle">1. BIA BẮN SLIDE 3 GỐC: Accuracy vs. Precision</text>
+
+        <!-- Concentric Bullseye Rings (Center at cx=235, cy=220) -->
+        <circle cx="235" cy="220" r="158" fill="#f8fafc" stroke="#0f172a" stroke-width="2.6"/>
+        <circle cx="235" cy="220" r="128" fill="#9ca3af" stroke="#64748b" stroke-width="1.4"/>
+        <circle cx="235" cy="220" r="94" fill="#0ea5e9" stroke="#0f172a" stroke-width="1.6"/>
+        <circle cx="235" cy="220" r="60" fill="#fb7185" stroke="#0f172a" stroke-width="1.6"/>
+        <circle cx="235" cy="220" r="28" fill="#facc15" stroke="#0f172a" stroke-width="1.8"/>
+
+        <!-- 4 Widely Scattered Red X's (N, E, S, W on Grey Ring) -->
+        <text x="235" y="109" fill="#dc2626" font-size="26" font-weight="900" text-anchor="middle">X</text>
+        <text x="352" y="229" fill="#dc2626" font-size="26" font-weight="900" text-anchor="middle">X</text>
+        <text x="235" y="346" fill="#dc2626" font-size="26" font-weight="900" text-anchor="middle">X</text>
+        <text x="118" y="229" fill="#dc2626" font-size="26" font-weight="900" text-anchor="middle">X</text>
+
+        <!-- Red X-Bar dead center in yellow bullseye -->
+        <line x1="222" y1="200" x2="248" y2="200" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
+        <text x="235" y="233" fill="#dc2626" font-size="30" font-weight="900" text-anchor="middle">X</text>
+
+        <!-- Dashed symmetry lines connecting Red X's to center X-bar -->
+        <line x1="235" y1="114" x2="235" y2="194" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="4,3" opacity="0.65"/>
+        <line x1="235" y1="242" x2="235" y2="322" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="4,3" opacity="0.65"/>
+        <line x1="130" y1="220" x2="212" y2="220" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="4,3" opacity="0.65"/>
+        <line x1="258" y1="220" x2="338" y2="220" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="4,3" opacity="0.65"/>
+
+        <!-- 5 Tightly Clustered Blue X's Circled in Blue at Upper-Right (~1:30 o'clock) -->
+        <circle cx="322" cy="126" r="46" fill="#2563eb" fill-opacity="0.14" stroke="#1d4ed8" stroke-width="3.6"/>
+        <text x="312" y="114" fill="#1e3a8a" font-size="21" font-weight="900" text-anchor="middle">X</text>
+        <text x="331" y="121" fill="#1e3a8a" font-size="21" font-weight="900" text-anchor="middle">X</text>
+        <text x="303" y="138" fill="#1e3a8a" font-size="21" font-weight="900" text-anchor="middle">X</text>
+        <text x="322" y="148" fill="#1e3a8a" font-size="21" font-weight="900" text-anchor="middle">X</text>
+        <text x="342" y="146" fill="#1e3a8a" font-size="21" font-weight="900" text-anchor="middle">X</text>
+
+        <text x="235" y="394" fill="#a7f3d0" font-size="8.6" font-weight="700" text-anchor="middle">Đỏ: X&#772; trúng tâm nhưng tản mác &bull; Xanh: Tụ chặt nhưng lệch tâm!</text>
+
+        <!-- RIGHT PANEL: EXACT SLIDE 3 DEFINITIONS & STATISTICAL MAPPING -->
+        <rect x="472" y="14" width="494" height="390" rx="10" fill="#082f49" stroke="#fef08a" stroke-width="1.8"/>
+        <text x="719" y="38" fill="#fef08a" font-size="11" font-weight="900" text-anchor="middle">2. ÁNH XẠ THAM SỐ THỐNG KÊ CHUẨN SLIDE 3 SSMI</text>
+
+        <!-- Blue Card: Precision -->
+        <rect x="492" y="54" width="454" height="122" rx="8" fill="#022c22" stroke="#60a5fa" stroke-width="1.8"/>
+        <text x="510" y="78" fill="#93c5fd" font-size="11.6" font-weight="900">PRECISION (ĐỘ CHỤM &mdash; CỤM X XANH)</text>
+        <text x="510" y="99" fill="#e0f2fe" font-size="9.2">Các chữ X xanh tụ thành một cụm &ldquo;khít chặt&rdquo; (tight spread), dù bị lệch tâm!</text>
+        <text x="510" y="121" fill="#fef08a" font-size="9.5" font-weight="900">&bull; Tham số đo Precision: Range (R), Variance (s&sup2;), Standard Deviation (s)</text>
+        <text x="510" y="142" fill="#bae6fd" font-size="9">&bull; Quy luật Slide 3: Phương sai (Variance) càng LỚN &rArr; Độ chụm càng KÉM!</text>
+        <text x="510" y="162" fill="#6ee7b7" font-size="8.8" font-weight="700">&bull; Ý nghĩa thực chiến: Phản ánh mức độ đồng nhất / lặp lại nội tại của quy trình.</text>
+
+        <!-- Red Card: Accuracy -->
+        <rect x="492" y="190" width="454" height="122" rx="8" fill="#022c22" stroke="#f87171" stroke-width="1.8"/>
+        <text x="510" y="214" fill="#fca5a5" font-size="11.6" font-weight="900">ACCURACY (ĐỘ ĐÚNG &mdash; CỤM X ĐỎ &amp; X&#772;)</text>
+        <text x="510" y="235" fill="#fee2e2" font-size="9.2">Giá trị Trung bình (Average / Mean = X&#772;) rơi đúng tâm mục tiêu, dù từng phát tản mác!</text>
+        <text x="510" y="257" fill="#fef08a" font-size="9.5" font-weight="900">&bull; Tham số đo Accuracy: Process Average / Mean (X&#772; / &mu;) so với Target (T)</text>
+        <text x="510" y="278" fill="#fecaca" font-size="9">&bull; Quy luật Slide 3: Trung bình càng sát Target &rArr; Độ đúng càng CAO!</text>
+        <text x="510" y="298" fill="#6ee7b7" font-size="8.8" font-weight="700">&bull; Cảnh báo MBB: Accuracy đơn lẻ vô dụng nếu từng sản phẩm vẫn văng khỏi LSL/USL!</text>
+
+        <!-- Cost Comparison Strip -->
+        <rect x="492" y="326" width="454" height="64" rx="8" fill="#064e3b" stroke="#fef08a" stroke-width="1.4"/>
+        <text x="719" y="348" fill="#fef08a" font-size="9.6" font-weight="900" text-anchor="middle">QUY TẮC CHẨN ĐOÁN NHANH CỦA MASTER BLACK BELT:</text>
+        <text x="719" y="368" fill="#ecfdf5" font-size="8.8" text-anchor="middle"><tspan font-weight="800" fill="#93c5fd">Chụm mà Lệch (X Xanh)</tspan> &rArr; Chỉnh điểm đặt nhanh, rẻ! &nbsp;|&nbsp; <tspan font-weight="800" fill="#fca5a5">Đúng mà Tản (X Đỏ)</tspan> &rArr; Cần DMAIC giảm s&sup2;!</text>
+        <text x="719" y="383" fill="#a7f3d0" font-size="8.2" font-style="italic" text-anchor="middle">Đừng bao giờ dịch chung cả hai từ thành &ldquo;Độ chính xác&rdquo; &mdash; phải gọi rõ Độ Đúng vs. Độ Chụm!</text>
+
+        <!-- BOTTOM MAXIM BAR (EXACT 2 SLIDE 3 LINES) -->
+        <rect x="14" y="416" width="952" height="46" rx="8" fill="#064e3b" stroke="#fef08a" stroke-width="1.6"/>
+        <text x="490" y="435" fill="#fef08a" font-size="10.4" font-weight="900" text-anchor="middle">&ldquo;The bigger the Variance, the greater the lack of precision...</text>
+        <text x="490" y="453" fill="#6ee7b7" font-size="10.4" font-weight="900" text-anchor="middle">As the Mean approaches a Target, the accuracy improves.&rdquo; &mdash; Slide 3</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng Ma Trận Đối Chiếu Toàn Diện: Accuracy (Độ Đúng) vs. Precision (Độ Chụm)</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Tiêu Chí So Sánh<span class="th-vi">Comparison Dimension</span></th>
+            <th>Accuracy (Độ Đúng / Chuẩn Tâm)<span class="th-vi">Centering / Location</span></th>
+            <th>Precision (Độ Chụm / Tụ Nhóm)<span class="th-vi">Spread / Dispersion</span></th>
+            <th>Bẫy Hiểu Nhầm Phổ Biến<span class="th-vi">Common Field Trap</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Định nghĩa gốc Slide 3</strong></td>
+            <td>Mức độ gần của trung bình quy trình so với tâm mục tiêu (<code>Target</code>).</td>
+            <td>Mức độ khít chặt (<em>tightness of spread</em>) giữa các giá trị đo được với nhau.</td>
+            <td>Dịch gộp cả hai thành &ldquo;độ chính xác&rdquo; làm đội kỹ thuật chữa sai bệnh!</td>
+          </tr>
+          <tr>
+            <td><strong>Thống kê đặc trưng</strong></td>
+            <td>Trung bình cộng (<strong>Mean / Average</strong>: <code>X&#772;</code>, <code>&mu;</code>) và Độ lệch <code>Bias = X&#772; &minus; T</code>.</td>
+            <td>Khoảng biến thiên (<strong>Range <code>R</code></strong>), Phương sai (<strong>Variance <code>s<sup>2</sup></code></strong>), Độ lệch chuẩn (<strong>StDev <code>s</code></strong>).</td>
+            <td>Nhầm <code>Range</code> cho cỡ mẫu lớn (n &gt; 10 phải ưu tiên <code>s / s<sup>2</sup></code> vì <code>R</code> chỉ dùng 2 điểm cực trị!).</td>
+          </tr>
+          <tr>
+            <td><strong>Biểu hiện trên Slide 3</strong></td>
+            <td>4 chữ <strong>X Đỏ</strong> tản ra 4 góc ngoài nhưng trung bình <strong><code>X&#772;</code></strong> trúng giữa tâm vàng.</td>
+            <td>5 chữ <strong>X Xanh</strong> gom siêu khít trong vòng tròn xanh nhưng lệch lên góc trên phải.</td>
+            <td>Tưởng <code>X&#772; = T</code> là đạt chuẩn trong khi cả 4 phát đỏ đều trượt ngoài vùng chấp nhận!</td>
+          </tr>
+          <tr>
+            <td><strong>Biểu đồ kiểm soát &amp; Chỉ số</strong></td>
+            <td><code>Xbar Chart</code>, <code>1-Sample t-Test</code> (so <code>&mu;</code> với <code>T</code>), khoảng cách <code>C<sub>p</sub> &minus; C<sub>pk</sub></code>.</td>
+            <td><code>R / S Chart</code>, <code>Test for Equal Variances</code>, năng lực tiềm năng <code>C<sub>p</sub></code>.</td>
+            <td>Chỉ vẽ <code>Xbar</code> mà bỏ quên <code>R/S Chart</code> khiến mất dấu hiện tượng bung spread!</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Black Belt Tool Recipe: Định Lượng Nhanh Accuracy (Mean) &amp; Precision (Range / Variance / StDev) Trong Excel &amp; Minitab</div>
+      <p><strong>1. Bảng 4 hàm cốt tử trên Excel:</strong> Với dữ liệu mẫu tại <code>A2:A51</code> và mục tiêu <code>T</code> tại <code>C1</code>: tính Accuracy qua <code>=AVERAGE(A2:A51)</code> và độ lệch <code>=AVERAGE(A2:A51)-C1</code>; tính Precision qua <code>=MAX(A2:A51)-MIN(A2:A51)</code> (Range), <code>=VAR.S(A2:A51)</code> (Sample Variance <code>s<sup>2</sup></code> chia <code>n&minus;1</code>) và <code>=STDEV.S(A2:A51)</code> (Sample StDev <code>s</code>)!</p>
+      <p><strong>2. Kiểm định tóm tắt đồ họa 1-Click trong Minitab:</strong> Vào <code>Stat &gt; Basic Statistics &gt; Graphical Summary...</code> chọn biến CTQ &rarr; Minitab xuất ngay biểu đồ Histogram kèm <strong>khoảng tin cậy 95% của Mean</strong> (kiểm tra xem <code>Target</code> có nằm trong khoảng tin cậy Accuracy không!) và <strong>khoảng tin cậy 95% của StDev / Variance</strong> (định lượng Precision)!</p>
+      <p><strong>3. Phân biệt <code>STDEV.S</code> vs. <code>STDEV.P</code>:</strong> Trong thực chiến Six Sigma ta luôn lấy mẫu từ quy trình đang chạy liên tục nên bắt buộc dùng công thức mẫu chia <strong><code>n &minus; 1</code></strong> (<code>STDEV.S</code>, <code>VAR.S</code>) để có ước lượng không chệch (unbiased) của phương sai tổng thể!</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY GEMBA &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Cứu Lô Hàng Đóng Gói Cà Phê Xuất Khẩu 1,2 Triệu USD Bằng Cách Đánh Giá Đúng Accuracy vs. Precision</h2>
+    <div class="section-subheading">Tại sao dây chuyền có trọng lượng trung bình đúng chuẩn 500,0 g (Accuracy 100%) vẫn bị hải quan châu Âu phạt nặng vì kém Precision?</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Nhà máy đóng gói thực phẩm xuất khẩu &mdash; Bẫy &ldquo;Trung bình 500,0 g vẫn bị phạt thiếu cân!&rdquo;</h4>
+      <p><strong>Cú sốc từ báo cáo chỉ xem mỗi Accuracy (Chữ X Đỏ Slide 3):</strong> Dây chuyền đóng túi cà phê <code>Target = 500,0 g</code> (quy định pháp lý xuất khẩu EU: không được dưới <code>LSL = 490,0 g</code>, ngưỡng kinh tế tránh tặng thừa nguyên liệu <code>USL = 510,0 g</code>) hằng ngày đều được trưởng ca báo cáo đạt chuẩn xuất sắc vì <strong>trọng lượng trung bình 100 túi kiểm tra luôn bằng đúng <code>X&#772; = 500,1 g</code></strong>! Thế nhưng khi container hàng cập cảng Đức, cơ quan kiểm định đo ngẫu nhiên phát hiện <code>14%</code> số túi bị hụt dưới <code>490 g</code> (có túi chỉ nặng <code>476 g</code>, đồng thời có túi nặng vọt lên <code>524 g</code>!) &mdash; phạt và yêu cầu tái đóng gói toàn bộ lô hàng tốn <strong><code>185.000 USD</code></strong>!</p>
+      <p><strong>Tách Accuracy khỏi Precision &amp; Cắt giảm 82% Phương sai s<sup>2</sup> (Tiết kiệm 310.000 USD/năm):</strong> Master Black Belt lập tức kiểm tra <strong>độ chụm (Precision)</strong> và phát hiện cú sốc: trong khi <code>X&#772; = 500,1 g</code> (Accuracy gần như hoàn hảo), <strong><code>s = 9,2 g</code></strong> (<code>s<sup>2</sup> = 84,64 g<sup>2</sup></code>, <code>Range = 48 g</code>!) &mdash; y hệt <strong>4 chữ X Đỏ trên Slide 3</strong>! Thay vì tiếp tục ép công nhân tăng điểm đặt lên <code>520 g</code> để tránh bị phạt (sẽ đốt thêm <code>420.000 USD/năm</code> tiền cà phê tặng không!), MBB truy gốc nguồn phương sai và tìm ra van định lượng trục vít bị trượt bước khi độ ẩm hạt đổi và biến động điện áp phễu cấp liệu. Sau khi lắp cảm biến cân hồi tiếp Load-cell tốc độ cao + ổn định áp suất phễu (chi phí <code>26.000 USD</code>), <code>s</code> rơi từ <code>9,2 g</code> xuống chỉ còn <strong><code>2,1 g</code></strong> (giảm 95% phương sai <code>s<sup>2</sup></code>!) trong khi giữ nguyên <code>X&#772; = 500,5 g</code>! Tỷ lệ túi hụt dưới 490 g về <code>0 PPM</code>, đồng thời hạ được lượng cà phê bù dư <code>6 g/túi</code> trên 2 triệu túi/năm, mang lại <strong>310.000 USD/năm Hard Savings</strong> bền vững!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Đánh Đồng Trung Bình Đúng Là Chất Lượng Tốt</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Chỉ báo cáo duy nhất giá trị trung bình <code>X&#772; = 500 g</code> mà che khuất hoàn toàn <code>Range</code>, <code>Variance (s<sup>2</sup>)</code> và <code>StDev (s)</code>.</li>
+          <li>Đối phó với kém Precision bằng cách đẩy lệch tâm lên cao (tặng thừa nguyên liệu) khiến chi phí nguyên vật liệu phình to hàng trăm nghìn USD.</li>
+          <li>Gọi chung cả hai lỗi là <em>&ldquo;máy kém chính xác&rdquo;</em> khiến kỹ sư loay hoay chỉnh tâm cho một cỗ máy thực chất đang bị rung lắc tản mác!</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Báo Cáo Song Hành Cặp Tham Số Accuracy &amp; Precision (Slide 3)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Mọi báo cáo CTQ luôn đi thành cặp bất khả tách rời: <strong>Accuracy (<code>X&#772;</code> so với <code>T</code>)</strong> đi cùng <strong>Precision (<code>s</code>, <code>s<sup>2</sup></code>, <code>R</code>)</strong>!</li>
+          <li>Nhận diện ngay kịch bản <em>Chữ X Đỏ</em> (tấn công phương sai <code>s<sup>2</sup></code>) vs. <em>Chữ X Xanh</em> (hiệu chỉnh điểm đặt về <code>T</code>) để tối ưu tốc độ &amp; ngân sách!</li>
+          <li>Sử dụng đúng ngôn ngữ chuẩn hóa <strong>Độ đúng (Accuracy)</strong> &ndash; <strong>Độ chụm (Precision)</strong> trong toàn bộ SOP và giao ban hiện trường Gemba!</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định bia bắn Slide 3 (Chữ X Đỏ vs. Chữ X Xanh), ánh xạ tham số Mean vs. Range/Variance/StDev và tính toán thực chiến</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Giải Mã Biểu Tượng Chữ X Đỏ &amp; Chữ X Xanh Trên Bia Bắn Slide 3 SSMI</span>
+      <div class="quiz-question">Câu 1: Trên hình bia bắn kinh điển của Slide 3, Dr. Mikel J. Harry vẽ <strong>4 chữ X màu đỏ tỏa rộng ở 4 phía (có chữ <code>X&#772;</code> đỏ giữa tâm vàng)</strong> và <strong>5 chữ X màu xanh tụ chặt trong vòng tròn ở góc trên bên phải</strong>. Cách diễn giải nào dưới đây hoàn toàn chính xác?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0303-1', 'Trap: Reversing Accuracy and Precision! Red X marks have their mean right on the bullseye (Accurate) but wide spread (NOT Precise); Blue X marks are tightly grouped (Precise) but off target (NOT Accurate)!', 'Bẫy tráo ngược hai cụm bia bắn Slide 3: Cụm Đỏ là Đúng (Accurate) nhưng Không chụm (Not Precise), còn cụm Xanh mới là Chụm (Precise) nhưng Không đúng (Not Accurate)!')">A. Cụm chữ X Đỏ biểu thị độ chụm cao nhưng thiếu độ đúng; cụm chữ X Xanh biểu thị độ đúng cao nhưng thiếu độ chụm do lệch ra góc bia</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0303-1', 'Correct! Exact Slide 3 visual: the 4 Red X shots average right at the bullseye X-bar (Accurate, NOT Precise due to huge spread), while the 5 Blue X shots cluster tightly off-target (Precise, NOT Accurate)!', 'Chính xác! Đúng hình ảnh gốc Slide 3: 4 chữ X Đỏ có trung bình X&#772; trúng tâm vàng nhưng tản rộng (Đúng / Accurate nhưng KHÔNG Chụm), còn 5 chữ X Xanh tụ rất chặt nhưng lệch tâm (Chụm / Precise nhưng KHÔNG Đúng)!')">B. Cụm chữ X Đỏ là Đúng (Accurate) nhưng không Chụm (Not Precise); cụm chữ X Xanh là Chụm (Precise) nhưng không Đúng (Not Accurate)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0303-1', 'Trap: Neither Red nor Blue achieves BOTH Accuracy AND Precision! Red fails Precision (huge variability) while Blue fails Accuracy (off-target location)!', 'Bẫy tưởng một trong hai cụm đã đạt chuẩn Six Sigma: Cả cụm Đỏ lẫn cụm Xanh trên Slide 3 đều còn khuyết một nửa &mdash; cụm Đỏ hỏng độ chụm, cụm Xanh hỏng độ đúng!')">C. Cụm chữ X Đỏ đạt chuẩn Six Sigma vì trung bình rơi đúng tâm vàng, còn cụm chữ X Xanh bị lỗi nặng hơn vì không có phát nào trúng tâm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0303-1', 'Trap: Both Red and Blue shots are drawn on the SAME target to contrast two separate failure modes &mdash; neither represents &ldquo;both inaccurate and imprecise&rdquo; (which appears later on Slide 4)!', 'Bẫy hiểu sai ý đồ minh họa Slide 3: Cụm Đỏ đạt Accuracy (trung bình trúng tâm), cụm Xanh đạt Precision (độ trải rất khít) &mdash; mỗi cụm đại diện cho đúng 1 trong 2 trụ cột!')">D. Cả cụm chữ X Đỏ lẫn cụm chữ X Xanh đều đồng thời vừa thiếu độ đúng vừa thiếu độ chụm vì không có phát bắn đơn lẻ nào nằm trong tâm vàng</button>
+      </div>
+      <div id="fb-qt0303-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Ánh Xạ Chính Xác Các Tham Số Thống Kê Với Accuracy &amp; Precision Trên Slide 3</span>
+      <div class="quiz-question">Câu 2: Trong bài giảng VTT và chú thích Slide 3, Dr. Mikel J. Harry liên kết khái niệm <strong>Accuracy (Độ đúng)</strong> và <strong>Precision (Độ chụm)</strong> với những đại lượng thống kê cụ thể nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0303-2', 'Trap: Linking Accuracy to Variance/StDev and Precision to Mean reverses the fundamental statistical mapping! Accuracy = Mean/Average relative to Target; Precision = Range, Variance, and Standard Deviation!', 'Bẫy nối ngược tham số thống kê: Độ đúng (Accuracy) gắn với Trung bình (Mean/Average) so với Target, còn Độ chụm (Precision) mới gắn với Range, Phương sai (Variance) và Độ lệch chuẩn (StDev)!')">A. Accuracy được đo bằng Phương sai (Variance) và Độ lệch chuẩn (StDev); còn Precision được đo bằng Giá trị Trung bình (Mean) so với mục tiêu</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0303-2', 'Trap: Larger Standard Deviation means WORSE (lower) Precision, NOT higher Precision! Slide 3 headline: &ldquo;The bigger the Variance, the greater the lack of precision!&rdquo;', 'Bẫy hiểu ngược chiều Độ lệch chuẩn: Độ lệch chuẩn và Phương sai càng LỚN thì sự thiếu hụt độ chụm càng lớn (kém chụm hơn), hoàn toàn không phải chụm hơn!')">B. Accuracy gắn với Trung bình (Mean), còn Precision gắn với Độ lệch chuẩn (StDev) &mdash; trong đó Độ lệch chuẩn càng lớn thì độ chụm càng cao</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0303-2', 'Trap: Range alone is NOT Accuracy! Range (Max - Min) measures SPREAD (Precision), while Average / Mean measures CENTER (Accuracy)!', 'Bẫy xếp nhầm Range sang Accuracy: Khoảng biến thiên Range (Max &minus; Min) là thước đo độ trải rộng (Precision), còn Trung bình (Mean) mới là thước đo tâm (Accuracy)!')">C. Accuracy được đo đồng thời bằng Trung bình (Mean) và Khoảng biến thiên (Range); còn Precision chỉ được đo duy nhất bằng tỷ lệ lỗi PPM</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0303-2', 'Correct! Exact Slide 3 mapping: Accuracy links to process Average / Mean approaching Target; Precision links to Range, Variance, and Standard Deviation — the bigger the Variance/StDev, the greater the lack of precision!', 'Chính xác! Đúng nguyên văn Slide 3 của Dr. Harry: Accuracy gắn với Trung bình (Average/Mean) càng gần Target càng đúng; Precision gắn với Range, Phương sai (Variance) và Độ lệch chuẩn (StDev) &mdash; càng lớn càng kém chụm!')">D. Accuracy gắn với Trung bình (Average/Mean) so với Target; Precision gắn với Range, Phương sai (Variance) và Độ lệch chuẩn (càng lớn càng kém chụm)</button>
+      </div>
+      <div id="fb-qt0303-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính Chính Xác Mean, Range, Phương Sai Mẫu s<sup>2</sup> &amp; Độ Lệch Chuẩn s Để Xếp Hạng Hai Máy</span>
+      <div class="quiz-question">Câu 3: Đặc tả mục tiêu là <code>T = 20,0 mm</code>. Lấy mẫu <code>n = 5</code> sản phẩm từ hai máy: <strong>Máy 1:</strong> <code>{16, 18, 20, 22, 24}</code>; <strong>Máy 2:</strong> <code>{22,8; 22,9; 23,0; 23,1; 23,2}</code>. Kết quả tính toán <code>X&#772;</code>, <code>s<sup>2</sup></code> (chia <code>n &minus; 1</code>) và kết luận Accuracy vs. Precision nào đúng?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0303-3', 'Trap: Dividing sum of squares by n = 5 instead of n - 1 = 4 gives biased population variance 8.0 instead of unbiased sample variance 40/4 = 10.0! Always divide sample variance by n - 1!', 'Bẫy chia phương sai mẫu cho n = 5 thay vì n &minus; 1 = 4: Tổng bình phương sai lệch của Máy 1 là 16 + 4 + 0 + 4 + 16 = 40; chia cho (5 &minus; 1) = 4 ra s&sup2; = 10,00 (s = 3,16), không phải 8,00!')">A. Máy 1 có X&#772; = 20,0 và s<sup>2</sup> = 8,00 (chia cho n = 5); Máy 2 có X&#772; = 23,0 và s<sup>2</sup> = 0,020 &rArr; Máy 1 vừa đúng hơn vừa chụm hơn Máy 2</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0303-3', 'Trap: Swapping Accuracy and Precision conclusions! Machine 1 has X-bar = 20.0 (PERFECT Accuracy vs T = 20.0) but terrible Precision (s = 3.16), whereas Machine 2 has poor Accuracy (+3.0 bias) but super-tight Precision (s = 0.158)!', 'Bẫy kết luận ngược giữa hai máy: Máy 1 có X&#772; = 20,0 nên Đúng (Accurate) hơn, còn Máy 2 có s = 0,158 nhỏ gấp 20 lần Máy 1 nên Chụm (Precise) hơn nhiều!')">B. Máy 1 có X&#772; = 20,0 và s<sup>2</sup> = 10,00; Máy 2 có X&#772; = 23,0 và s<sup>2</sup> = 0,025 &rArr; Máy 2 có Độ đúng (Accuracy) cao hơn còn Máy 1 có Độ chụm cao hơn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0303-3', 'Correct! Machine 1: X-bar = 20.0 (Bias = 0 -> high Accuracy!), s^2 = 40/4 = 10.00 (s = 3.16, R = 8.0 -> poor Precision!). Machine 2: X-bar = 23.0 (Bias = +3.0 -> poor Accuracy!), s^2 = 0.10/4 = 0.025 (s = 0.158, R = 0.4 -> 20x tighter Precision!)', 'Chính xác! Máy 1: X&#772; = 20,0 (trúng Target = 20 &rarr; Accuracy cao!), s&sup2; = 40/4 = 10,00 (s = 3,16 &rarr; Precision kém!). Máy 2: X&#772; = 23,0 (lệch +3,0 &rarr; Accuracy kém!), s&sup2; = 0,10/4 = 0,025 (s = 0,158 &rarr; Precision sắc bén gấp 20 lần!)!')">C. Máy 1 có X&#772; = 20,0 và s<sup>2</sup> = 10,00 (Đúng nhưng kém Chụm); Máy 2 có X&#772; = 23,0 và s<sup>2</sup> = 0,025 (Chụm gấp 20 lần về s nhưng lệch +3,0 mm)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0303-3', 'Trap: Confusing Range (R = 8.0 and 0.4) with Standard Deviation s! For Machine 1, R = 8.0 while s = 3.16; for Machine 2, R = 0.40 while s = 0.158!', 'Bẫy nhầm Khoảng biến thiên Range sang Độ lệch chuẩn s: Với Máy 1, Range = 8,0 nhưng s = 3,16 (s&sup2; = 10,0); với Máy 2, Range = 0,40 nhưng s = 0,158 (s&sup2; = 0,025)!')">D. Máy 1 có X&#772; = 20,0 và s = 8,00 (bằng Max &minus; Min); Máy 2 có X&#772; = 23,0 và s = 0,40 &rArr; hai máy có năng lực tương đương nhau vì bù trừ độ lệch</button>
+      </div>
+      <div id="fb-qt0303-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Quan Hệ Bình Phương Giữa Phương Sai (Variance) &amp; Độ Lệch Chuẩn (StDev) Trong Đánh Giá Precision</span>
+      <div class="quiz-question">Câu 4: Một dự án cải tiến thu hẹp thành công <strong>Độ lệch chuẩn <code>s</code> giảm đi đúng 3 lần</strong> (từ <code>s<sub>1</sub> = 6,0 mm</code> xuống còn <code>s<sub>2</sub> = 2,0 mm</code>) trong khi giữ nguyên trung bình tại <code>T = 100,0 mm</code>. <strong>Phương sai <code>s<sup>2</sup></code></strong> của quy trình đã giảm đi bao nhiêu lần (tương đương giảm bao nhiêu %)?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0303-4', 'Correct! Variance is the SQUARE of Standard Deviation (s^2): s1^2 = 36.0 mm^2 drops to s2^2 = 4.0 mm^2 -> a 9-fold reduction (3^2 = 9x), cutting 32/36 = 88.9% of total variance!', 'Chính xác! Vì Phương sai bằng bình phương Độ lệch chuẩn (s&sup2;), giảm s đi 3 lần (6,0 &rarr; 2,0) làm Phương sai s&sup2; giảm từ 36,0 xuống 4,0 mm&sup2; &mdash; giảm đúng 9 lần (3&sup2; = 9), tương đương cắt bỏ tới 88,9% phương sai!')">A. Phương sai s<sup>2</sup> giảm từ 36,0 xuống còn 4,0 mm<sup>2</sup> &mdash; tức giảm đúng 9 lần (3<sup>2</sup>), tương đương cắt bỏ tới 88,9% tổng phương sai ban đầu</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0303-4', 'Trap: Thinking Variance scales linearly with Standard Deviation (3x -> 66.7%) forgets the SQUARING relationship (s^2)! Cutting s by 3x cuts s^2 by 3^2 = 9x (88.9%)!', 'Bẫy tỷ lệ tuyến tính: Phương sai KHÔNG giảm tuyến tính 3 lần như độ lệch chuẩn; vì s&sup2; là bình phương của s nên giảm s đi 3 lần sẽ hạ Phương sai đi 3&sup2; = 9 lần (88,9%)!')">B. Phương sai s<sup>2</sup> giảm tuyến tính đúng 3 lần từ 12,0 xuống còn 4,0 mm<sup>2</sup>, tương đương cắt bỏ khoảng 66,7% tổng biến thiên của quy trình</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0303-4', 'Trap: Taking the square root (sqrt(3) = 1.73x) goes in the WRONG direction! Variance scales with the SQUARE of s (3^2 = 9x), NOT the square root of 3!', 'Bẫy lấy căn bậc hai ngược chiều: Độ lệch chuẩn là căn bậc hai của Phương sai, nên khi s giảm 3 lần thì Phương sai s&sup2; giảm 3&sup2; = 9 lần chứ không phải &radic;3 = 1,73 lần!')">C. Phương sai s<sup>2</sup> chỉ giảm theo căn bậc hai khoảng 1,73 lần (tương đương giảm 42,3%) nên mức cải thiện độ chụm vẫn còn tương đối hạn chế</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0303-4', 'Trap: Confusing 3x reduction with 6x (3 * 2) forgets that squaring 3 gives 9 (3 * 3 = 9), NOT 6! From 36 to 4 is a 9-fold reduction (88.9%)!', 'Bẫy nhân đôi thay vì bình phương (3 &times; 2 = 6 thay vì 3&sup2; = 9): 6&sup2; = 36 và 2&sup2; = 4 &rArr; 36 / 4 = 9 lần (cắt 88,9% phương sai)!')">D. Phương sai s<sup>2</sup> giảm đúng 6 lần (bằng 3 &times; 2) từ 36,0 xuống còn 6,0 mm<sup>2</sup>, tương đương cắt bỏ khoảng 83,3% tổng phương sai ban đầu</button>
+      </div>
+      <div id="fb-qt0303-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Chọn Đúng Thước Đo Precision Khi Xuất Hiện Điểm Ngoại Lai (Range vs. Standard Deviation)</span>
+      <div class="quiz-question">Câu 5: Một kỹ sư đo <code>n = 50</code> trục máy có 49 chiếc tụ rất chặt trong khoảng <code>99,9 &ndash; 100,1 mm</code> (<code>s &asymp; 0,05 mm</code>), nhưng duy nhất 1 chiếc bị kẹt phôi vọt lên <code>104,0 mm</code> khiến <strong><code>Range R</code></strong> nhảy vọt gấp 20 lần từ <code>0,2 mm</code> lên <code>4,1 mm</code>. So sánh vai trò của <code>Range</code> và <code>StDev (s)</code> trong tình huống này?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0303-5', 'Trap: Blindly deleting the 104.0 mm part without investigating WHY a chip jammed destroys special-cause root-cause evidence! Always investigate outliers first AND know how Range vs StDev behave!', 'Bẫy xóa dấu vết nguyên nhân đặc biệt: Không bao giờ tự ý xóa điểm 104,0 mm mà chưa điều tra nguyên nhân kẹt phôi; đồng thời cần hiểu vì sao Range cực kỳ nhạy với ngoại lai khi n lớn!')">A. Nên xóa ngay điểm 104,0 mm mà không cần điều tra để Range trở lại 0,2 mm đẹp mắt và luôn dùng Range thay cho Độ lệch chuẩn ở mọi cỡ mẫu lớn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0303-5', 'Trap: Claiming Range uses ALL 50 data points is completely FALSE! Range (Max - Min) discards 48 out of 50 measurements, whereas Standard Deviation s incorporates ALL 50 data points!', 'Bẫy hiểu sai công thức Range: Range = Max &minus; Min vứt bỏ tới 48 trong số 50 điểm đo (chỉ nhìn 2 cực trị), trong khi Độ lệch chuẩn s mới sử dụng toàn bộ 50 điểm đo!')">B. Range luôn phản ánh chính xác hơn Độ lệch chuẩn s khi n = 50 vì Range tính toán đồng đều trên cả 50 giá trị còn Độ lệch chuẩn chỉ lấy 2 đầu mút</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0303-5', 'Trap: Range = 4.1 mm does NOT mean Accuracy is fine AND Precision is unaffected! One single jammed part is a special cause that inflates Range 20x — requiring root-cause check plus StDev on n = 50!', 'Bẫy xem nhẹ điểm ngoại lai 104,0 mm: Điểm kẹt phôi là tín hiệu nguyên nhân đặc biệt (Special Cause) bắt buộc điều tra, và với n = 50 phải dùng StDev (s) song song để đánh giá tổng thể chính xác hơn Range!')">C. Vì 49/50 sản phẩm nằm trong 99,9&ndash;100,1 mm nên chiếc 104,0 mm hoàn toàn không ảnh hưởng đến Độ lệch chuẩn s hay báo cáo năng lực khách hàng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0303-5', 'Correct! Range only uses 2 extreme values (Max - Min), so at n = 50 it is hyper-sensitive to a single outlier and loses efficiency! Use StDev (s) / Variance (s^2) for n > 10 AND investigate the 104.0 mm special cause (chip jam) immediately!', 'Chính xác! Range chỉ nhìn đúng 2 điểm cực trị (Max &minus; Min) nên cực kỳ nhạy với 1 điểm ngoại lai và kém hiệu quả khi n &gt; 10; cần ưu tiên dùng Độ lệch chuẩn s (khai thác đủ 50 điểm) đồng thời điều tra nguyên nhân đặc biệt gây kẹt phôi 104,0 mm!')">D. Range chỉ dùng 2 cực trị nên mất hiệu quả khi n &gt; 10; cần dùng Độ lệch chuẩn s (tính đủ 50 điểm) song song với điều tra nguyên nhân đặc biệt kẹt phôi</button>
+      </div>
+      <div id="fb-qt0303-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Lựa Chọn Nhà Cung Cấp Chiến Lược: Giữa NCC A (Chữ X Đỏ) Và NCC B (Chữ X Xanh)</span>
+      <div class="quiz-question">Câu 6: Công ty cần chọn 1 nhà cung cấp duy nhất cho linh kiện có đặc tả <code>50,0 &plusmn; 1,0 mm</code> (<code>LSL = 49,0</code>, <code>T = 50,0</code>, <code>USL = 51,0</code>). Qua thử nghiệm 100 mẫu đầu vào: <strong>NCC A</strong> đạt <code>X&#772; = 50,00 mm</code>, <code>s = 0,65 mm</code> (trúng tâm nhưng tản rộng &mdash; Chữ X Đỏ); <strong>NCC B</strong> đạt <code>X&#772; = 50,80 mm</code>, <code>s = 0,12 mm</code> (lệch tâm +0,8 mm nhưng tụ siêu chặt &mdash; Chữ X Xanh) với giá bằng nhau. Là MBB tư vấn mua hàng, bạn chọn ai và yêu cầu điều kiện gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0303-6', 'Trap: Picking Supplier A just because X-bar = 50.00 mm locks you into a terrible Cp = 2.0/(6*0.65) = 0.51 (~12.4% continuous defects!) that requires massive costly engineering overhaul to fix!', 'Bẫy chọn NCC A vì nhìn thấy trung bình 50,00 mm đẹp mắt: Với s = 0,65 mm, năng lực nội tại của NCC A chỉ là C_p = 0,51 (xả tới 12,4% phế phẩm đều đặn cả hai đầu!), cực kỳ tốn kém để cải thiện!')">A. Chọn ngay NCC A vì trung bình đạt chuẩn tuyệt đối 50,00 mm (Accuracy 100%), còn NCC B đang bị lệch tâm tới +0,80 mm gần chạm giới hạn trên USL</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0303-6', 'Correct! Supplier B has world-class Precision (Cp = 2.0/(6*0.12) = 2.78 — >8-Sigma capability!) and only needs a simple, cheap -0.80 mm setpoint/tooling offset to hit T = 50.00 mm! Supplier A has Cp = 0.51 (12.4% scrap) requiring painful variance-reduction!', 'Chính xác! NCC B sở hữu Độ chụm đẳng cấp thế giới (C_p = 2,0/(6&times;0,12) = 2,78!), chỉ cần hiệu chỉnh điểm đặt &minus;0,80 mm siêu nhanh và rẻ để đưa về tâm 50,00 mm trước khi ký hợp đồng! Còn NCC A có C_p = 0,51 (12,4% lỗi) cực khó và đắt để chữa!')">B. Chọn NCC B với điều kiện hiệu chỉnh điểm đặt &minus;0,80 mm về tâm 50,00 mm trước khi giao hàng, vì độ chụm của NCC B cực xuất sắc (C<sub>p</sub> = 2,78 vs. 0,51)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0303-6', 'Trap: Mixing 50% parts from Supplier A and 50% from Supplier B creates a hideous bimodal mixture with even WORSE combined spread and +0.40 mm mean shift!', 'Bẫy trộn lô hai nhà cung cấp: Ghép 50% lô A với 50% lô B sẽ tạo ra phân phối hai đỉnh (Bimodal) vừa lệch tâm +0,40 mm vừa có tổng phương sai lớn hơn nữa!')">C. Ký chia đôi 50% sản lượng cho NCC A và 50% cho NCC B rồi trộn chung vào kho để trung bình cân bằng lại gần 50,00 mm và giảm rủi ro đứt gãy nguồn cung</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0303-6', 'Trap: Rejecting Supplier B permanently without noticing its extraordinary Precision (s = 0.12 mm, Cp = 2.78) throws away the single best vendor! Fixing an offset bias is trivial compared to fixing a 5.4x larger spread!', 'Bẫy loại oan nhà cung cấp tinh nhuệ nhất: Từ chối NCC B chỉ vì độ lệch tâm +0,80 mm mà bỏ qua năng lực chụm C_p = 2,78 là bỏ lỡ viên ngọc quý có thể hiệu chỉnh trong 1 giờ!')">D. Loại bỏ cả hai nhà cung cấp vì NCC A có độ lệch chuẩn lớn còn NCC B có C<sub>pk</sub> hiện tại chỉ bằng 0,56 (thấp hơn ngưỡng tối thiểu 1,33)</button>
+      </div>
+      <div id="fb-qt0303-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Bóc Trần Ảo Giác KPI Giao Hàng &ldquo;Trung Bình Đúng Hạn&rdquo; Trong Logistics Dịch Vụ</span>
+      <div class="quiz-question">Câu 7: Bộ phận giao nhận cam kết thời gian giao hàng mục tiêu <code>T = 3 ngày</code> (chấp nhận <code>2 &ndash; 4 ngày</code>). Cuối quý, Giám đốc Vận tải báo cáo KPI <em>&ldquo;Thời gian giao trung bình đạt <code>3,0 ngày</code> &mdash; hoàn thành 100% mục tiêu!&rdquo;</em> nhưng điểm hài lòng khách hàng lại lao dốc vì 30% khách than giao trễ <code>6&ndash;8 ngày</code> (kéo trung bình cân bằng lại nhờ 30% đơn giao sớm ngay ngày 1 khi kho khách chưa sẵn sàng nhận!). MBB phải thiết kế lại bảng KPI thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0303-7', 'Trap: Reporting ONLY the average (3.0 days) hides the massive Spread (days 1 to 8) hurting BOTH early-unready customers and late-angry customers! Accuracy alone is blind to customer pain!', 'Bẫy tiếp tục tôn thờ mỗi chỉ số Trung bình: Khách hàng không trải nghiệm &ldquo;trung bình 3,0 ngày&rdquo; mà trải nghiệm độ trải rộng hỗn loạn từ 1 đến 8 ngày (Chữ X Đỏ Slide 3)!')">A. Bảo vệ Giám đốc Vận tải vì KPI trung bình 3,0 ngày đã khớp hoàn toàn mục tiêu T = 3 ngày, chỉ cần giải thích cho khách hàng hiểu đây là dao động bình thường</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0303-7', 'Trap: Simply delaying fast shipments to day 3 without fixing the 6-to-8-day late tail raises the mean to 4.5 days and leaves ALL 30% late customers just as angry!', 'Bẫy hãm đơn giao nhanh mà không chữa đuôi trễ 6&ndash;8 ngày: Giữ lại đơn ngày 1 không hề làm 30% đơn trễ 6&ndash;8 ngày nhanh hơn, mà chỉ làm trung bình vọt lên xấu hơn!')">B. Chỉ cần giữ các đơn giao sớm ngày 1 lại kho đến ngày 3 mới xuất phát để triệt tiêu đơn giao sớm, còn các đơn 6&ndash;8 ngày giữ nguyên vì chiếm thiểu số</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0303-7', 'Correct! Exact Slide 3 Red-X lesson in Services: &ldquo;Customers feel the VARIATION (Precision), not the Mean (Accuracy)!&rdquo; Redesign the executive dashboard to report BOTH Mean (Accuracy) AND StDev / % Within Window [2-4 days] (Precision), then eliminate root causes of the 1-to-8-day spread!', 'Chính xác! Khách hàng cảm nhận ĐỘ CHỤM (biến thiên), không cảm nhận &ldquo;trung bình&rdquo;! Phải thiết kế lại KPI bắt buộc báo cáo song song Trung bình (Accuracy) + Độ lệch chuẩn s &amp; Tỷ lệ giao đúng cửa sổ 2&ndash;4 ngày (Precision), sau đó triệt tiêu nguyên nhân gây dao động 1&ndash;8 ngày!')">C. Bắt buộc Dashboard báo cáo song song Trung bình (Accuracy) đi kèm Độ lệch chuẩn s và Tỷ lệ giao trong cửa sổ 2&ndash;4 ngày (Precision), rồi tấn công nguồn biến thiên</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0303-7', 'Trap: Switching from Mean to Mode without tracking Spread (s) or % out-of-window STILL hides the 30% severe 6-to-8-day delays causing customer churn!', 'Bẫy chỉ đổi sang Mode mà vẫn không đo độ trải rộng: Ngay cả khi phần lớn đơn rơi vào ngày 3 (Mode = 3), 30% đơn trễ 6&ndash;8 ngày vẫn sẽ giết chết trải nghiệm khách hàng nếu không đo Precision!')">D. Chuyển KPI duy nhất từ Trung bình (Mean) sang Yếu vị (Mode) để phản ánh số ngày giao phổ biến nhất của đa số đơn hàng mà không cần theo dõi độ lệch chuẩn</button>
+      </div>
+      <div id="fb-qt0303-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Kiểm Định Lệch Thuật Ngữ Trong Biên Bản Hiệu Chuẩn Thiết Bị Đo (Metrology Audit)</span>
+      <div class="quiz-question">Câu 8: Trong biên bản kiểm tra cân điện tử chuẩn <code>100,00 g</code>, kỹ thuật viên đo lặp 20 lần quả cân chuẩn và thu được 20 giá trị nằm sát nhau từ <code>102,48 g</code> đến <code>102,52 g</code> (<code>X&#772; = 102,50 g</code>, <code>s = 0,011 g</code>), rồi kết luận: <em>&ldquo;Cân bị hỏng độ chụm (Precision) nghiêm trọng nên phải vứt bỏ mua cân mới 18.000 USD!&rdquo;</em> Chẩn đoán đúng chuẩn Slide 3 của Master Black Belt cứu 18.000 USD là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0303-8', 'Correct! Classic Slide 3 Blue-X diagnosis: s = 0.011 g (Range = 0.04 g) proves EXCELLENT Precision (tight grouping!), while X-bar = 102.50 vs 100.00 g is purely a +2.50 g Accuracy (Bias) offset! Simply RECALIBRATE / zero-tare the scale for ~150 USD and save 18,000 USD!', 'Chính xác! Đây là kịch bản Chữ X Xanh kinh điển của Slide 3: s = 0,011 g chứng minh Độ chụm (Precision) của cân cực kỳ xuất sắc, cân chỉ bị lệch Độ đúng (Accuracy / Bias +2,50 g)! Chỉ cần hiệu chuẩn (Calibration / Zero-offset) tốn ~150 USD là cứu trọn 18.000 USD!')">A. Cân có Độ chụm (Precision) cực tốt (s = 0,011 g) và chỉ bị lệch Độ đúng (Accuracy / Bias +2,50 g); chỉ cần hiệu chuẩn lại về 0 (Calibration) cứu trọn 18.000 USD</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0303-8', 'Trap: Approving 18,000 USD to scrap a highly precise scale (s = 0.011 g) that merely needs a 5-minute zero-calibration wastes pure CAPEX because of confusing Accuracy with Precision!', 'Bẫy đốt 18.000 USD vì nhầm Accuracy với Precision: Vứt bỏ một chiếc cân có độ lặp lại s = 0,011 g siêu mượt chỉ vì nó bị lệch điểm 0 (+2,50 g) là lãng phí khủng khiếp!')">B. Phê duyệt mua cân mới 18.000 USD vì sai số +2,50 g vượt xa ngưỡng cho phép và chứng tỏ cảm biến tải trọng bên trong cân đã mất hoàn toàn độ ổn định</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0303-8', 'Trap: Letting operators mentally subtract 2.50 g on every shipment invites human error and violates ISO 9001/MSA calibration governance! Calibrate the scale hardware/firmware properly instead!', 'Bẫy xử lý chắp vá bằng trừ nhẩm: Bắt công nhân tự nhẩm trừ 2,50 g dễ gây sai sót con người và trượt kiểm toán ISO; phải hiệu chuẩn trực tiếp cân bằng quả cân chuẩn!')">C. Không cần hiệu chuẩn hay mua mới, chỉ cần dán mảnh giấy nhắc công nhân mỗi lần cân xong tự dùng máy tính cầm tay trừ đi 2,50 g vào sổ ghi chép</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0303-8', 'Trap: Measuring 100 more times on the same uncalibrated scale will ONLY confirm X-bar = 102.50 g with even higher confidence — repeated sampling NEVER fixes an Accuracy/Bias offset!', 'Bẫy đo lặp thêm để chữa lệch tâm: Đo thêm 100 lần vẫn chỉ cho ra đúng 102,50 g; tăng cỡ mẫu không bao giờ khử được sai số Độ đúng (Bias)!')">D. Yêu cầu kỹ thuật viên đo lặp thêm 100 lần nữa trên chính chiếc cân đó để kéo giá trị trung bình hội tụ dần từ 102,50 g về đúng chuẩn 100,00 g</button>
+      </div>
+      <div id="fb-qt0303-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Chân Lý Cốt Lõi Về Accuracy vs. Precision (Slide 3)</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem chuẩn định nghĩa Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Định nghĩa chuẩn tiếng Việt &amp; tham số thống kê của <strong>Accuracy</strong> trên Slide 3 là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>Accuracy = Độ đúng (Chuẩn tâm):</strong> Mức độ gần của <strong>Giá trị Trung bình (Average / Mean: <code>X&#772;</code>, <code>&mu;</code>)</strong> so với Mục tiêu (<code>Target</code>). Trung bình càng sát Target &rArr; Accuracy càng cao!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Định nghĩa chuẩn tiếng Việt &amp; 3 tham số thống kê của <strong>Precision</strong> trên Slide 3 là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>Precision = Độ chụm (Độ khít tụ nhóm):</strong> Đo độ trải rộng của quy trình bằng <strong>Range (<code>R</code>)</strong>, <strong>Phương sai (Variance <code>s<sup>2</sup></code>)</strong> và <strong>Độ lệch chuẩn (StDev <code>s</code>)</strong>. Phương sai càng lớn &rArr; càng kém chụm!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Trên bia bắn Slide 3, 4 chữ <strong>X Đỏ</strong> và 5 chữ <strong>X Xanh</strong> minh họa hai trạng thái đối nghịch nào?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>4 chữ X Đỏ:</strong> Đúng (<code>X&#772;</code> ở tâm vàng) nhưng <strong>KHÔNG Chụm</strong> (tản mác rộng).<br><strong>5 chữ X Xanh:</strong> Chụm (gom rất chặt) nhưng <strong>KHÔNG Đúng</strong> (lệch lên góc trên phải)!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Tại sao một quy trình <em>Chụm mà Lệch (X Xanh)</em> thường được ưa chuộng hơn <em>Đúng mà Tản (X Đỏ)</em> khi chọn máy/NCC?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Vì <strong>lệch Accuracy (Offset/Bias)</strong> thường dễ và siêu rẻ để hiệu chỉnh (vặn setpoint / hiệu chuẩn về tâm), còn <strong>kém Precision (<code>s<sup>2</sup></code> lớn)</strong> rất tốn kém thời gian và kỹ thuật để cắt giảm biến thiên!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Khi giảm Độ lệch chuẩn <code>s</code> đi <code>k</code> lần, Phương sai <code>s<sup>2</sup></code> giảm đi bao nhiêu lần?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Giảm đi <strong><code>k<sup>2</sup></code> lần!</strong> (VD: cắt <code>s</code> đi 2 lần &rArr; giảm Phương sai 4 lần = 75%; cắt <code>s</code> đi 3 lần &rArr; giảm Phương sai 9 lần = 88,9%!) &mdash; và nhớ dùng mẫu số <code>n &minus; 1</code> cho mẫu!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước chấm dứt nhầm lẫn thuật ngữ và đưa song hành cặp tham số Accuracy + Precision vào mọi bảng điều khiển quản trị</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1: Chuẩn Hóa Từ Điển Nội Bộ &mdash; Cấm Dùng Chung Cụm Từ &ldquo;Độ Chính Xác&rdquo; Mơ Hồ:</strong> Yêu cầu toàn bộ báo cáo kỹ thuật, phòng Lab và giao ban xưởng gọi rạch ròi <strong>Độ đúng (Accuracy / <code>X&#772; vs. T</code>)</strong> và <strong>Độ chụm (Precision / <code>s, s<sup>2</sup>, R</code>)</strong> để chặn ngay các đề xuất thay máy/thay cân oan ức!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2: Bổ Sung Cột Độ Lệch Chuẩn (<code>STDEV.S</code>) Vào Mọi Báo Cáo KPI Hiện Chỉ Có Trung Bình (<code>AVERAGE</code>):</strong> Kiểm tra các KPI trọng yếu (thời gian giao hàng, trọng lượng đóng gói, thời gian duyệt hồ sơ) để bóc trần ngay các &ldquo;chữ X Đỏ&rdquo; đang ẩn sau con số trung bình đẹp mắt!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3: Áp Dụng Bộ Lọc Đánh Giá Nhà Cung Cấp Theo Cặp <code>Accuracy + Precision</code>:</strong> Khi thẩm định mẫu thử đầu vào (PPAP/FAI), không loại oan nhà cung cấp có <code>s</code> siêu nhỏ chỉ vì lệch tâm nhẹ; hãy ưu tiên độ chụm nội tại (<code>C<sub>p</sub></code>) và yêu cầu họ hiệu chuẩn tâm về <code>T</code> trước khi sản xuất hàng loạt!</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

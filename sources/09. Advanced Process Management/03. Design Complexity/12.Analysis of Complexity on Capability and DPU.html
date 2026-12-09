@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 06: Phân Tích Tác Động Của Độ Phức Tạp Lên Năng Lực Và DPU — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 960px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .math-card {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 20px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.25);
+  }
+  .math-card .title {
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--emerald-mint);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .math-equation {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-family: 'Cambria Math', Georgia, serif;
+    font-size: 1.14rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 8px 0 14px;
+    line-height: 1.4;
+  }
+  .math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    padding: 0 8px;
+  }
+  .math-num {
+    border-bottom: 2px solid var(--emerald-mint);
+    padding-bottom: 4px;
+    color: #ffffff;
+    font-size: 1.0rem;
+  }
+  .math-den {
+    padding-top: 4px;
+    color: var(--emerald-mint);
+    font-size: 1.0rem;
+  }
+  .math-var { font-style: italic; color: #ffffff; }
+  .math-card .desc {
+    font-size: 0.92rem;
+    color: #d1fae5;
+    margin-top: 10px;
+    line-height: 1.6;
+    border-top: 1px dashed rgba(110,231,183,0.3);
+    padding-top: 10px;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+  .math-card .desc strong { color: #ffffff; }
+  .math-card .desc em { color: var(--emerald-mint); font-style: normal; font-weight: 600; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.91rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 13px 14px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.77rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table td .td-sub {
+    display: block;
+    color: var(--vi-green-2);
+    font-style: italic;
+    font-size: 0.82rem;
+    margin-top: 2px;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 18px 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+  }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.08rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.92rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) {
+    background: #f1f5f9;
+    border-color: var(--emerald);
+    color: var(--wood-dark);
+  }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard {
+    height: 225px;
+    perspective: 1000px;
+    cursor: pointer;
+  }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.06rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.92rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Advanced Process Management &bull; Design Complexity &bull; Lesson 06</div>
+    <h1 class="hero-title">BÀI 06: PHÂN TÍCH TÁC ĐỘNG CỦA ĐỘ PHỨC TẠP LÊN NĂNG LỰC VÀ DPU</h1>
+    <div class="hero-title-en">Analysis of Complexity on Capability and DPU</div>
+    <p class="hero-desc">Thiết kế thí nghiệm giai thừa <strong>2 &times; 2</strong> kinh điển của Dr. Mikel J. Harry lai chéo <strong>Năng lực ngắn hạn (<code>3,0&sigma;</code> vs. <code>4,5&sigma;</code>)</strong> với <strong>Độ phức tạp (<code>500</code> vs. <code>1.000</code> bước/CTQ)</strong>: tính chính xác <strong>DPU = &minus;ln([&Phi;(Z<sub>ST</sub> &minus; 1,5)]<sup>m</sup>)</strong>, dựng <strong>Biểu đồ Hiệu ứng chính (Main Effects)</strong>, <strong>Biểu đồ Tương tác (Interaction Plot)</strong> và phân rã phương sai <strong>ANOVA</strong> (<code>SS<sub>Total</sub> = 3.182</code>) để chứng minh <strong>Năng lực quy trình chiếm tới ~81% biến thiên DPU</strong> (yếu tố <em>Vital Few</em>) và triệt tiêu hoàn toàn tác hại của độ phức tạp khi đạt ngưỡng cao!</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 • TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Phân Rã Nguồn Biến Thiên DPU (Năng Lực vs. Độ Phức Tạp vs. Tương Tác)</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Thí Nghiệm Giai Thừa 2 &times; 2 Của Dr. Mikel J. Harry (4 Tổ Hợp Chuẩn):</strong> Lai chéo 2 mức <strong>Năng lực ngắn hạn</strong> (<code>3,0&sigma;</code> và <code>4,5&sigma;</code>, trừ độ dịch <code>1,5&sigma;</code> ra <code>Z<sub>LT</sub> = 1,5&sigma;</code> và <code>3,0&sigma;</code>) với 2 mức <strong>Độ phức tạp</strong> (<code>m = 500</code> và <code>1.000</code> công đoạn/đặc tính thiết kế). Áp dụng công thức <code>DPU = &minus;ln(&Phi;(Z<sub>ST</sub> &minus; 1,5)<sup>m</sup>)</code> cho ra 4 kết quả chính xác: <strong><code>34,57</code></strong> (<code>3&sigma;/500</code>), <strong><code>0,68</code></strong> (<code>4,5&sigma;/500</code> &mdash; thấp nhất), <strong><code>69,14</code></strong> (<code>3&sigma;/1.000</code> &mdash; thảm họa), và <strong><code>1,35</code></strong> (<code>4,5&sigma;/1.000</code>).</li>
+        <li><strong>Hiệu Ứng Chính (Main Effects Plot):</strong> Khi nâng năng lực từ <code>3,0&sigma; &rarr; 4,5&sigma;</code>, DPU trung bình sụt thẳng từ <strong><code>51,86</code> xuống chỉ còn <code>1,01</code></strong> (giảm <strong><code>50,84</code> lỗi/đơn vị</strong> &mdash; tương đương cắt giảm 98% tổng lỗi!). Trong khi đó, tăng gấp đôi độ phức tạp từ <code>500 &rarr; 1.000</code> chỉ đẩy DPU trung bình tăng từ <strong><code>17,62</code> lên <code>35,25</code></strong> (<code>+17,62</code>). Năng lực chi phối mạnh gấp gần 3 lần độ phức tạp về biên độ trung bình!</li>
+        <li><strong>Hiệu Ứng Tương Tác (Interaction Plot &mdash; Chân Lý Không Song Song):</strong> Hai đường biểu diễn cắt lệch hoàn toàn: ở <strong>Năng lực CAO (<code>4,5&sigma;</code>)</strong>, tăng gấp đôi độ phức tạp từ 500 lên 1.000 chỉ làm DPU nhích nhẹ <code>0,68 &rarr; 1,35</code> (tăng <strong><code>+0,68</code></strong> &mdash; <em>hầu như bằng 0</em> trên toàn cục!). Ngược lại, ở <strong>Năng lực THẤP (<code>3,0&sigma;</code>)</strong>, tăng độ phức tạp làm DPU nổ tung từ <code>34,57 &rarr; 69,14</code> (tăng <strong><code>+34,57</code> lỗi/sp</strong> &mdash; gấp <strong>51 lần</strong> mức tăng ở 4,5&sigma;!).</li>
+        <li><strong>Phân Rã Phương Sai ANOVA (<code>SS<sub>Total</sub> = 3.182</code> &mdash; Quy Luật 80/20):</strong> Dr. Harry phân tách tổng bình phương biến thiên <code>3.182</code> thành 3 phần rạch ròi: <strong>Năng lực (Capability) = <code>2.584</code> (~81,2% &approx; 80%)</strong>, <strong>Độ phức tạp (Complexity) = <code>310</code> (~9,8% &approx; 10%)</strong>, và <strong>Tương tác (Capability &times; Complexity) = <code>287</code> (~9,0% &approx; 10%)</strong>. Năng lực quy trình chính là <em>Vital Few Source of Variation</em> (nguồn biến thiên số ít trọng yếu)!</li>
+        <li><strong>Đòn Bẩy Tài Chính P&amp;L (Thứ Tự Phân Bổ Vốn CAPEX/OPEX):</strong> Trong dải độ phức tạp <code>500&ndash;1.000</code> bước, đổ hàng triệu USD vào tái thiết kế giảm một nửa số bước mà vẫn để dây chuyền kẹt ở <code>3,0&sigma;</code> vẫn để lại <strong><code>34,57</code> lỗi/sản phẩm</strong> (100% hàng vẫn phải sửa lại!). Ưu tiên số 1 phải là nâng <strong>Năng lực (<code>Z<sub>ST</sub></code>)</strong> lên <code>4,5&sigma;&ndash;6,0&sigma;</code> trước để cắt 98% chi phí phế phẩm (COPQ) và &ldquo;vô hiệu hóa&rdquo; đòn trừng phạt của độ phức tạp!</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight)</div>
+      <p class="pro-tip-desc"><strong>Hiểu Đúng Khái Niệm &ldquo;Trong Phạm Vi Xem Xét&rdquo; (Within the Range Considered):</strong> Khi kết luận <em>&ldquo;Năng lực chiếm 81% và Độ phức tạp + Tương tác chiếm 19%&rdquo;</em>, Dr. Harry nhấn mạnh rất chặt điều kiện biên <strong><code>m &isin; [500; 1.000]</code> và <code>Z<sub>ST</sub> &isin; [3,0; 4,5]</code></strong>. Nếu một doanh nghiệp có dây chuyền đã đạt chuẩn cao (<code>5,0&sigma;</code>) nhưng thiết kế phình to gấp 100 lần (<code>1.000 &rarr; 100.000</code> CTQ), tỷ trọng ANOVA sẽ xoay chiều ngay lập tức! Một Master Black Belt luôn gắn kết luận ANOVA với đúng miền thiết kế (<em>Design Space</em>) của thí nghiệm!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">Ba Thành Phần Của Mô Hình Thực Nghiệm <code>DPU = f(Capability, Complexity)</code></h3>
+    <div class="grid-3">
+      <div class="trait-card">
+        <span class="trait-badge">81,2% BIẾN THIÊN &bull; VITAL FEW</span>
+        <h4 class="trait-title">Hiệu Ứng Chính: Năng Lực (Capability)</h4>
+        <p class="trait-desc"><code>SS = 2.584 / 3.182</code>. Nâng từ <code>3,0&sigma; &rarr; 4,5&sigma;</code> cắt DPU trung bình từ <code>51,86</code> xuống <code>1,01</code> &mdash; đòn bẩy số 1 quyết định chất lượng.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">9,8% BIẾN THIÊN &bull; TUYẾN TÍNH</span>
+        <h4 class="trait-title">Hiệu Ứng Chính: Độ Phức Tạp (Complexity)</h4>
+        <p class="trait-desc"><code>SS = 310 / 3.182</code>. Nhân đôi số bước (<code>500 &rarr; 1.000</code>) luôn nhân đôi chính xác DPU (<code>34,57 &rarr; 69,14</code> và <code>0,68 &rarr; 1,35</code>).</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">9,0% BIẾN THIÊN &bull; TƯƠNG TÁC</span>
+        <h4 class="trait-title">Tương Tác Kép (Cap &times; Comp)</h4>
+        <p class="trait-desc"><code>SS = 287 / 3.182</code>. Độ phức tạp chỉ tàn phá nặng nề khi năng lực thấp (<code>+34,57 DPU</code> ở 3&sigma;), nhưng hầu như vô hại ở <code>4,5&sigma;</code> (<code>+0,68 DPU</code>)!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: PURE CSS MATH CARDS, INLINE SVG (MAIN EFFECTS + INTERACTION + ANOVA), DATA TABLE & TOOL RECIPE -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; PHƯƠNG TRÌNH DPU, THÍ NGHIỆM 2&times;2, ĐỒ THỊ TƯƠNG TÁC &amp; PHÂN RÃ ANOVA</span>
+    <h2 class="section-heading">Định Lượng DPU Từ Năng Lực &times; Độ Phức Tạp Và Tách Tổng Bình Phương (Sums of Squares)</h2>
+    <div class="section-subheading">Chuẩn Hóa Trọn Bộ Công Thức Excel (<code>C4</code>), Biểu Đồ Minitab &amp; Bảng ANOVA Nguyên Bản Của Dr. Mikel J. Harry</div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 1: Chuỗi Tính Rolled Throughput Yield (Y<sub>RT</sub>) &amp; Defects Per Unit (DPU) Trong Thí Nghiệm 2 &times; 2</div>
+      <div class="math-equation">
+        <span class="math-var">Y<sub>RT</sub></span> = [&Phi;(<span class="math-var">Z<sub>ST</sub></span> &minus; 1,5)]<sup><span class="math-var">m</span></sup> = <span class="math-var">e</span><sup>&minus;<span class="math-var">DPU</span></sup>
+        <span style="margin:0 10px; color:var(--emerald-mint);">|</span>
+        <span class="math-var">DPU</span> = &minus;ln(<span class="math-var">Y<sub>RT</sub></span>) = &minus;<span class="math-var">m</span> &middot; ln[&Phi;(<span class="math-var">Z<sub>ST</sub></span> &minus; 1,5)] &approx; <span class="math-var">m</span> &middot; <span class="math-var">dpo</span>
+      </div>
+      <div class="desc">
+        <strong>Kiểm chứng trực tiếp ô <code>C4</code> của Dr. Harry (<code>3,0&sigma;</code>, <code>m = 500</code>) và toàn bộ 4 tổ hợp:</strong><br>
+        &bull; <strong>Tổ hợp 1 (<code>3,0&sigma;; 500</code>):</strong> <code>Z<sub>LT</sub> = 3,0 &minus; 1,5 = 1,5&sigma;</code> &rArr; <code>&Phi;(1,5) = 0,93319</code> (~93% yield/bước) &rArr; <code>DPU = &minus;500 &times; ln(0,93319) = <strong>34,57 lỗi/đơn vị</strong></code>!<br>
+        &bull; <strong>Tổ hợp 2 (<code>4,5&sigma;; 500</code>):</strong> <code>Z<sub>LT</sub> = 4,5 &minus; 1,5 = 3,0&sigma;</code> &rArr; <code>&Phi;(3,0) = 0,99865</code> &rArr; <code>DPU = &minus;500 &times; ln(0,99865) = <strong>0,68 lỗi/đơn vị</strong></code> (<code>Y<sub>RT</sub> = e<sup>&minus;0,6754</sup> = 50,90%</code>).<br>
+        &bull; <strong>Tổ hợp 3 (<code>3,0&sigma;; 1.000</code>):</strong> Nhân đôi <code>m</code> &rArr; <code>DPU = 2 &times; 34,5717 = <strong>69,14 lỗi/đơn vị</strong></code>. <strong>Tổ hợp 4 (<code>4,5&sigma;; 1.000</code>):</strong> <code>DPU = 2 &times; 0,6754 = <strong>1,35 lỗi/đơn vị</strong></code>!
+      </div>
+    </div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 2: Phân Rã Tổng Bình Phương ANOVA Cho Thiết Kế 2 &times; 2 (<code>N = 4</code> Tổ Hợp)</div>
+      <div class="math-equation">
+        <span class="math-var">SS<sub>Total</sub></span> = <span class="math-var">SS<sub>Cap</sub></span> + <span class="math-var">SS<sub>Comp</sub></span> + <span class="math-var">SS<sub>Cap&times;Comp</sub></span>
+        <span style="margin:0 10px; color:var(--emerald-mint);">|</span>
+        %Đóng góp<sub><span class="math-var">i</span></sub> =
+        <div class="math-frac">
+          <span class="math-num"><span class="math-var">SS<sub>i</sub></span></span>
+          <span class="math-den"><span class="math-var">SS<sub>Total</sub></span></span>
+        </div>
+        &times; 100%
+      </div>
+      <div class="desc">
+        <strong>Tính chính xác khớp 100% kết quả Minitab của Dr. Mikel J. Harry (Trung bình tổng <code>&mu;&#770; = 26,44</code>):</strong><br>
+        &bull; <strong>Năng lực (Capability):</strong> <code>SS<sub>Cap</sub> = 2(51,86 &minus; 26,44)<sup>2</sup> + 2(1,01 &minus; 26,44)<sup>2</sup> = <strong>2.584,7</strong></code> &rArr; <strong><code>81,2%</code></strong> (<em>~80% &mdash; 25/31 phần</em>).<br>
+        &bull; <strong>Độ phức tạp (Complexity):</strong> <code>SS<sub>Comp</sub> = 2(17,62 &minus; 26,44)<sup>2</sup> + 2(35,25 &minus; 26,44)<sup>2</sup> = <strong>310,5</strong></code> &rArr; <strong><code>9,8%</code></strong> (<em>~10%</em>).<br>
+        &bull; <strong>Tương tác (Cap &times; Comp):</strong> <code>SS<sub>Int</sub> = 3.182,5 &minus; 2.584,7 &minus; 310,5 = <strong>287,3</strong></code> &rArr; <strong><code>9,0%</code></strong> (<em>~10%</em>) &rArr; Tổng <code>SS<sub>Total</sub> = <strong>3.182,5</strong></code>!
+      </div>
+    </div>
+
+    <!-- CUSTOM INLINE SVG: 3-PANEL MAIN EFFECTS, INTERACTION PLOT & ANOVA PARETO -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Thí Nghiệm 2 &times; 2 (Dr. Mikel J. Harry): Main Effects Plot, Interaction Plot &amp; Phân Rã Phương Sai ANOVA (SS<sub>Total</sub> = 3.182)
+      </div>
+      <svg viewBox="0 0 980 410" width="100%" style="min-width:780px; display:block; margin:0 auto;" role="img" aria-label="Three-panel statistical chart showing Main Effects of Capability (51.86 to 1.01 DPU) and Complexity (17.62 to 35.25 DPU), Interaction Plot showing steep slope at 3 Sigma (34.57 to 69.14) versus near-flat line at 4.5 Sigma (0.68 to 1.35), and ANOVA Sums of Squares decomposition (81.2% Capability, 9.8% Complexity, 9.0% Interaction)">
+        <!-- PANEL 1: MAIN EFFECTS PLOT (x=14..332) -->
+        <rect x="14" y="14" width="318" height="382" rx="10" fill="#022c22" stroke="#10b981" stroke-width="1.5"/>
+        <text x="173" y="38" fill="#6ee7b7" font-size="10.8" font-weight="900" text-anchor="middle">1. MAIN EFFECTS PLOT (DPU)</text>
+        <text x="173" y="54" fill="#d1fae5" font-size="8.2" text-anchor="middle">Độ dốc Năng lực gấp gần 3&times; Độ phức tạp</text>
+
+        <!-- Plot area y=74..294 (height 220px for DPU 0..70 => 3.143 px/DPU) -->
+        <line x1="54" y1="74" x2="54" y2="294" stroke="#6ee7b7" stroke-width="1.2"/>
+        <line x1="54" y1="294" x2="318" y2="294" stroke="#6ee7b7" stroke-width="1.2"/>
+        <!-- Divider between Capability and Complexity sub-panels -->
+        <line x1="186" y1="74" x2="186" y2="294" stroke="#1b4332" stroke-width="1.2" stroke-dasharray="4 3"/>
+        <!-- Grand Mean dashed line: DPU=26.44 => y = 294 - 26.44*3.143 = 210.9 -->
+        <line x1="54" y1="211" x2="318" y2="211" stroke="#fde68a" stroke-width="1" stroke-dasharray="5 4"/>
+        <text x="314" y="206" fill="#fde68a" font-size="7.6" text-anchor="end">TB tổng = 26,4</text>
+
+        <!-- Y-axis ticks (0, 20, 40, 60, 70) -->
+        <g font-size="8" fill="#a7f3d0" text-anchor="end">
+          <text x="48" y="297">0</text>
+          <text x="48" y="234">20</text>
+          <text x="48" y="171">40</text>
+          <text x="48" y="108">60</text>
+          <text x="48" y="78">70</text>
+        </g>
+        <line x1="54" y1="231" x2="318" y2="231" stroke="#0b3b2e" stroke-width="0.8"/>
+        <line x1="54" y1="168" x2="318" y2="168" stroke="#0b3b2e" stroke-width="0.8"/>
+        <line x1="54" y1="105" x2="318" y2="105" stroke="#0b3b2e" stroke-width="0.8"/>
+
+        <!-- Capability Main Effect: (3.0 -> 51.86 => y=131.0) to (4.5 -> 1.01 => y=290.8) -->
+        <line x1="86" y1="131" x2="154" y2="291" stroke="#10b981" stroke-width="3.2"/>
+        <circle cx="86" cy="131" r="5" fill="#f87171" stroke="#ffffff" stroke-width="1.4"/>
+        <circle cx="154" cy="291" r="5" fill="#10b981" stroke="#ffffff" stroke-width="1.4"/>
+        <text x="86" y="119" fill="#fca5a5" font-size="8.6" font-weight="900" text-anchor="middle">51,86</text>
+        <text x="154" y="281" fill="#6ee7b7" font-size="8.6" font-weight="900" text-anchor="middle">1,01</text>
+        <text x="86" y="310" fill="#ecfdf5" font-size="8.4" font-weight="700" text-anchor="middle">3,0&sigma;</text>
+        <text x="154" y="310" fill="#ecfdf5" font-size="8.4" font-weight="700" text-anchor="middle">4,5&sigma;</text>
+        <text x="120" y="328" fill="#6ee7b7" font-size="8.8" font-weight="900" text-anchor="middle">Capability (ZST)</text>
+
+        <!-- Complexity Main Effect: (500 -> 17.62 => y=238.6) to (1000 -> 35.25 => y=183.2) -->
+        <line x1="218" y1="239" x2="286" y2="183" stroke="#38bdf8" stroke-width="3.2"/>
+        <circle cx="218" cy="239" r="5" fill="#38bdf8" stroke="#ffffff" stroke-width="1.4"/>
+        <circle cx="286" cy="183" r="5" fill="#38bdf8" stroke="#ffffff" stroke-width="1.4"/>
+        <text x="218" y="255" fill="#7dd3fc" font-size="8.6" font-weight="900" text-anchor="middle">17,62</text>
+        <text x="286" y="172" fill="#7dd3fc" font-size="8.6" font-weight="900" text-anchor="middle">35,25</text>
+        <text x="218" y="310" fill="#ecfdf5" font-size="8.4" font-weight="700" text-anchor="middle">500</text>
+        <text x="286" y="310" fill="#ecfdf5" font-size="8.4" font-weight="700" text-anchor="middle">1.000</text>
+        <text x="252" y="328" fill="#7dd3fc" font-size="8.8" font-weight="900" text-anchor="middle">Complexity (m)</text>
+
+        <rect x="28" y="344" width="290" height="40" rx="6" fill="#064e3b" stroke="#34d399" stroke-width="1"/>
+        <text x="173" y="361" fill="#fef08a" font-size="8.2" font-weight="900" text-anchor="middle">&Delta; Capability = &minus;50,84 DPU (Giảm 98%!)</text>
+        <text x="173" y="376" fill="#d1fae5" font-size="7.9" text-anchor="middle">&Delta; Complexity = +17,62 DPU (Nhỏ hơn 2,9 lần)</text>
+
+        <!-- PANEL 2: INTERACTION PLOT (x=344..658) -->
+        <rect x="344" y="14" width="314" height="382" rx="10" fill="#082f49" stroke="#38bdf8" stroke-width="1.5"/>
+        <text x="501" y="38" fill="#fef08a" font-size="10.8" font-weight="900" text-anchor="middle">2. INTERACTION PLOT (CAP &times; COMP)</text>
+        <text x="501" y="54" fill="#bae6fd" font-size="8.2" text-anchor="middle">Hai đường phân kỳ mạnh &rArr; Có tương tác thực sự!</text>
+
+        <!-- Axes y=74..294 (0..70 DPU => 3.143 px/DPU) -->
+        <line x1="388" y1="74" x2="388" y2="294" stroke="#7dd3fc" stroke-width="1.2"/>
+        <line x1="388" y1="294" x2="640" y2="294" stroke="#7dd3fc" stroke-width="1.2"/>
+        <g font-size="8" fill="#bae6fd" text-anchor="end">
+          <text x="382" y="297">0</text>
+          <text x="382" y="234">20</text>
+          <text x="382" y="171">40</text>
+          <text x="382" y="108">60</text>
+          <text x="382" y="78">70</text>
+        </g>
+        <line x1="388" y1="231" x2="640" y2="231" stroke="#0c4a6e" stroke-width="0.8"/>
+        <line x1="388" y1="168" x2="640" y2="168" stroke="#0c4a6e" stroke-width="0.8"/>
+        <line x1="388" y1="105" x2="640" y2="105" stroke="#0c4a6e" stroke-width="0.8"/>
+
+        <!-- Low Capability 3.0 Sigma line: (500 -> 34.57 => y=185.3) to (1000 -> 69.14 => y=76.7) -->
+        <line x1="444" y1="185" x2="594" y2="77" stroke="#f87171" stroke-width="3.4"/>
+        <circle cx="444" cy="185" r="5.2" fill="#dc2626" stroke="#ffffff" stroke-width="1.5"/>
+        <circle cx="594" cy="77" r="5.2" fill="#dc2626" stroke="#ffffff" stroke-width="1.5"/>
+        <text x="444" y="173" fill="#fecaca" font-size="8.8" font-weight="900" text-anchor="middle">34,57</text>
+        <text x="594" y="96" fill="#fecaca" font-size="8.8" font-weight="900" text-anchor="middle">69,14</text>
+        <text x="515" y="114" fill="#fca5a5" font-size="8.3" font-weight="900" text-anchor="middle">3,0&sigma; (Thấp): +34,57 DPU!</text>
+
+        <!-- High Capability 4.5 Sigma line: (500 -> 0.68 => y=291.9) to (1000 -> 1.35 => y=289.8) -->
+        <line x1="444" y1="292" x2="594" y2="290" stroke="#10b981" stroke-width="3.4"/>
+        <circle cx="444" cy="292" r="5.2" fill="#10b981" stroke="#ffffff" stroke-width="1.5"/>
+        <circle cx="594" cy="290" r="5.2" fill="#10b981" stroke="#ffffff" stroke-width="1.5"/>
+        <text x="444" y="280" fill="#6ee7b7" font-size="8.6" font-weight="900" text-anchor="middle">0,68</text>
+        <text x="594" y="278" fill="#6ee7b7" font-size="8.6" font-weight="900" text-anchor="middle">1,35</text>
+        <text x="519" y="264" fill="#6ee7b7" font-size="8.3" font-weight="900" text-anchor="middle">4,5&sigma; (Cao): +0,68 (Gần như phẳng!)</text>
+
+        <text x="444" y="310" fill="#ecfdf5" font-size="8.6" font-weight="700" text-anchor="middle">500 bước</text>
+        <text x="594" y="310" fill="#ecfdf5" font-size="8.6" font-weight="700" text-anchor="middle">1.000 bước</text>
+        <text x="519" y="328" fill="#7dd3fc" font-size="8.8" font-weight="900" text-anchor="middle">Độ Phức Tạp (Complexity m)</text>
+
+        <rect x="358" y="344" width="286" height="40" rx="6" fill="#041b2d" stroke="#fbbf24" stroke-width="1"/>
+        <text x="501" y="361" fill="#fef08a" font-size="8.2" font-weight="900" text-anchor="middle">Khi Capability CAO &rArr; Complexity gần như vô hại!</text>
+        <text x="501" y="376" fill="#fca5a5" font-size="7.9" text-anchor="middle">Khi Capability THẤP &rArr; Complexity khuếch đại lỗi 51&times;!</text>
+
+        <!-- PANEL 3: ANOVA SUMS OF SQUARES DECOMPOSITION (x=670..966) -->
+        <rect x="670" y="14" width="296" height="382" rx="10" fill="#022c22" stroke="#10b981" stroke-width="1.5"/>
+        <text x="818" y="38" fill="#6ee7b7" font-size="10.8" font-weight="900" text-anchor="middle">3. PHÂN RÃ ANOVA (SS = 3.182)</text>
+        <text x="818" y="54" fill="#d1fae5" font-size="8.2" text-anchor="middle">Quy luật 80/20: Năng lực là Vital Few</text>
+
+        <!-- Stacked Horizontal Bar + Individual Bars -->
+        <rect x="688" y="76" width="260" height="24" rx="4" fill="#04221a" stroke="#1b4332"/>
+        <!-- 81.2% of 260 = 211px; 9.8% = 25.5px; 9.0% = 23.5px -->
+        <rect x="688" y="76" width="211" height="24" rx="4" fill="#10b981"/>
+        <rect x="899" y="76" width="26" height="24" fill="#0284c7"/>
+        <rect x="925" y="76" width="23" height="24" rx="3" fill="#f59e0b"/>
+        <text x="793" y="92" fill="#022c22" font-size="9" font-weight="900" text-anchor="middle">81,2% Năng lực</text>
+
+        <!-- Detailed Breakdown Cards -->
+        <rect x="688" y="118" width="260" height="62" rx="7" fill="#064e3b" stroke="#34d399" stroke-width="1.2"/>
+        <text x="700" y="138" fill="#fef08a" font-size="9.4" font-weight="900">1. Capability (Năng Lực Quy Trình)</text>
+        <text x="700" y="156" fill="#ffffff" font-size="10.2" font-weight="900">SS = 2.584,7 / 3.182,5 (81,2%)</text>
+        <text x="700" y="172" fill="#a7f3d0" font-size="8.1">Dr. Harry: &ldquo;25 trong 31 phần (~80%) &mdash; Vital Few!&rdquo;</text>
+
+        <rect x="688" y="190" width="260" height="58" rx="7" fill="#082f49" stroke="#38bdf8" stroke-width="1.2"/>
+        <text x="700" y="210" fill="#7dd3fc" font-size="9.4" font-weight="900">2. Complexity (Độ Phức Tạp)</text>
+        <text x="700" y="227" fill="#ffffff" font-size="10.0" font-weight="900">SS = 310,5 / 3.182,5 (9,8%)</text>
+        <text x="700" y="241" fill="#bae6fd" font-size="8.1">Dr. Harry: &ldquo;Khoảng 10% biến thiên DPU&rdquo;</text>
+
+        <rect x="688" y="258" width="260" height="58" rx="7" fill="#451a03" stroke="#fbbf24" stroke-width="1.2"/>
+        <text x="700" y="278" fill="#fef08a" font-size="9.4" font-weight="900">3. Interaction (Cap &times; Comp)</text>
+        <text x="700" y="295" fill="#ffffff" font-size="10.0" font-weight="900">SS = 287,3 / 3.182,5 (9,0%)</text>
+        <text x="700" y="309" fill="#fde68a" font-size="8.1">Dr. Harry: &ldquo;Thêm ~10% &rArr; Tổng Comp+Int ~20%&rdquo;</text>
+
+        <rect x="688" y="330" width="260" height="54" rx="7" fill="#04221a" stroke="#10b981" stroke-width="1.2"/>
+        <text x="818" y="349" fill="#6ee7b7" font-size="8.6" font-weight="900" text-anchor="middle">KẾT LUẬN CHIẾN LƯỢC (m &isin; 500..1.000)</text>
+        <text x="818" y="365" fill="#ecfdf5" font-size="8.1" text-anchor="middle">Tối ưu Năng lực (ZST) trước tiên để kiểm soát</text>
+        <text x="818" y="378" fill="#fef08a" font-size="8.1" font-weight="800" text-anchor="middle">81% biến thiên lỗi &amp; khóa chặt hiệu ứng tương tác!</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng Dữ Liệu Giai Thừa 2 &times; 2 &amp; Phân Rã ANOVA Nguyên Bản (Dr. Mikel J. Harry)</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Tổ Hợp Thực Nghiệm<span class="th-vi">Factorial Combination</span></th>
+            <th>Năng Lực Ngắn Hạn (Z<sub>ST</sub>)<span class="th-vi">Cell A4:A7</span></th>
+            <th>Năng Lực Dài Hạn (Z<sub>LT</sub>)<span class="th-vi">Z<sub>ST</sub> &minus; 1,5&sigma;</span></th>
+            <th>Xác Suất 1 Bước (&Phi;(Z<sub>LT</sub>))<span class="th-vi">Yield per Step</span></th>
+            <th>Độ Phức Tạp (m)<span class="th-vi">Cell B4:B7</span></th>
+            <th>Rolled Yield (Y<sub>RT</sub>)<span class="th-vi">e<sup>&minus;DPU</sup></span></th>
+            <th>DPU Kỳ Vọng (C4:C7)<span class="th-vi">&minus;LN(&Phi;(Z<sub>LT</sub>)<sup>m</sup>)</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Thử nghiệm 1 (Thấp &ndash; Thấp)</strong><span class="td-sub">Low Cap &times; Low Comp</span></td>
+            <td><strong>3,0&sigma;</strong></td>
+            <td>1,5&sigma;</td>
+            <td>0,93319 (~93%)</td>
+            <td>500</td>
+            <td>9,68 &times; 10<sup>&minus;16</sup> (&approx; 0%)</td>
+            <td><strong style="color:#b91c1c;">34,57</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Thử nghiệm 2 (Cao &ndash; Thấp)</strong><span class="td-sub">High Cap &times; Low Comp</span></td>
+            <td><strong>4,5&sigma;</strong></td>
+            <td>3,0&sigma;</td>
+            <td>0,99865 (99,87%)</td>
+            <td>500</td>
+            <td><strong style="color:#047857;">50,90%</strong></td>
+            <td><strong style="color:#047857;">0,68</strong><span class="td-sub">Ít lỗi nhất!</span></td>
+          </tr>
+          <tr>
+            <td><strong>Thử nghiệm 3 (Thấp &ndash; Cao)</strong><span class="td-sub">Low Cap &times; High Comp</span></td>
+            <td><strong>3,0&sigma;</strong></td>
+            <td>1,5&sigma;</td>
+            <td>0,93319 (~93%)</td>
+            <td>1.000</td>
+            <td>9,36 &times; 10<sup>&minus;31</sup> (0%)</td>
+            <td><strong style="color:#b91c1c;">69,14</strong><span class="td-sub">Gấp 102&times; ô tốt nhất!</span></td>
+          </tr>
+          <tr>
+            <td><strong>Thử nghiệm 4 (Cao &ndash; Cao)</strong><span class="td-sub">High Cap &times; High Comp</span></td>
+            <td><strong>4,5&sigma;</strong></td>
+            <td>3,0&sigma;</td>
+            <td>0,99865 (99,87%)</td>
+            <td>1.000</td>
+            <td><strong>25,90%</strong></td>
+            <td><strong style="color:#047857;">1,35</strong><span class="td-sub">Chỉ tăng +0,68 DPU!</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Black Belt Tool Recipe: Dựng Thí Nghiệm 2 &times; 2 DPU Trong Excel &amp; Phân Tích ANOVA Trong Minitab</div>
+      <p><strong>1. Dựng đúng công thức ô <code>$C$4</code> của Dr. Harry trong Excel:</strong> Đặt cột <code>A4:A7</code> = <code>{3.0, 4.5, 3.0, 4.5}</code> (Capability), cột <code>B4:B7</code> = <code>{500, 500, 1000, 1000}</code> (Complexity). Tại ô <code>C4</code> gõ <code>=-LN(NORM.S.DIST(A4-1.5,TRUE)^B4)</code> (bản Excel cổ dùng <code>=-LN(NORMSDIST(A4-1.5)^B4)</code>) rồi kéo xuống <code>C7</code>. <em>Lưu ý chống tràn số (Underflow Guard):</em> khi <code>m</code> cực lớn khiến <code>Y<sub>RT</sub></code> nhỏ hơn <code>10<sup>&minus;308</sup></code>, viết tương đương thành <code>=-B4*LN(NORM.S.DIST(A4-1.5,TRUE))</code> để luôn cho kết quả chính xác tuyệt đối!</p>
+      <p><strong>2. Chạy Main Effects, Interaction Plot &amp; ANOVA trong Minitab:</strong> Dán 3 cột <code>Capability</code>, <code>Complexity</code>, <code>DPU</code> vào Worksheet &rArr; Vào <code>Stat &gt; ANOVA &gt; Main Effects Plot</code> (Response: <code>DPU</code>, Factors: <code>Capability Complexity</code>) &rArr; Vào <code>Stat &gt; ANOVA &gt; Interactions Plot</code> &rArr; Vào <code>Stat &gt; ANOVA &gt; General Linear Model &gt; Fit General Linear Model</code> (thêm số hạng tương tác <code>Capability*Complexity</code> trong mục <code>Model</code>) để đọc thẳng bảng <strong>Adj SS</strong>: <code>2584,7</code> / <code>310,5</code> / <code>287,3</code> / <code>3182,5</code>!</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY GEMBA &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Cuộc Chiến Phân Bổ 600.000 USD: Rút Gọn Thiết Kế Hay Nâng Năng Lực Quy Trình Trước?</h2>
+    <div class="section-subheading">Ứng dụng phân rã ANOVA 80/20 tại nhà máy lắp ráp cụm van thủy lực công nghiệp (1.000 đặc tính CTQ ở 3,0&sigma;)</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Dây chuyền lắp ráp cụm van thủy lực <code>1.000 CTQ</code> mắc kẹt tại <code>3,0&sigma;</code> &mdash; Chi phí sửa lại (Rework) 2,4 triệu USD/năm</h4>
+      <p><strong>Xung đột chiến lược giữa R&amp;D và Sản xuất:</strong> Một cụm van điều áp công nghiệp có <strong><code>m = 1.000</code> đặc tính/thao tác CTQ</strong> đang vận hành ở mức năng lực trung bình <code>3,0&sigma;</code> (<code>Z<sub>LT</sub> = 1,5&sigma;</code>), phát sinh trung bình <strong><code>69,14</code> lỗi/sản phẩm</strong> (100% van phải qua 3 vòng tháo lắp, mài sửa và kiểm thử áp suất trước khi xuất xưởng, tiêu tốn <strong>2,4 triệu USD/năm</strong> COPQ). Giám đốc R&amp;D xin duyệt ngân sách <strong>600.000 USD</strong> để tái thiết kế mô-đun trong 14 tháng nhằm cắt một nửa số đặc tính xuống còn <code>500 CTQ</code>. Master Black Belt lập tức chạy mô hình <code>2 &times; 2</code> của Dr. Harry và trình lên CFO một sự thật gây sốc: nếu chỉ cắt độ phức tạp từ <code>1.000 &rarr; 500</code> mà giữ nguyên năng lực <code>3,0&sigma;</code>, DPU chỉ giảm từ <code>69,14</code> xuống <strong><code>34,57</code> lỗi/van</strong> &mdash; <code>Y<sub>RT</sub></code> vẫn bằng <strong><code>0,00%</code></strong> (vẫn 100% sản phẩm phải đi qua dây chuyền sửa lại!).</p>
+      <p><strong>Quyết định ưu tiên theo Vital Few (81,2% ANOVA) &amp; Đột phá P&amp;L:</strong> Thay vì đóng băng 14 tháng chờ tái thiết kế, Ban Giám Đốc kích hoạt chiến dịch DMAIC kiểm soát thông số gia công CNC, mô-men siết và chuẩn hóa đồ gá để nâng năng lực trung bình từ <code>3,0&sigma;</code> lên <strong><code>4,5&sigma;</code></strong> ngay trên thiết kế <code>1.000 CTQ</code> hiện hữu trong 5 tháng (chi phí chỉ 180.000 USD). Kết quả: DPU lao dốc <strong>98%</strong> từ <strong><code>69,14</code> xuống chỉ còn <code>1,35</code> lỗi/van</strong> (đẩy <code>Y<sub>RT</sub></code> từ 0% lên <code>25,9%</code> ngay lập tức!), giải phóng <strong>1,65 triệu USD/năm Hard Savings</strong> từ giảm nhân công sửa lại và phế phẩm. Giai đoạn 2 sau đó mới kết hợp DFMA giảm dần độ phức tạp xuống <code>500 CTQ</code> (kéo DPU về <code>0,68</code> và tiến lên <code>5,5&sigma;</code> để đạt <code>Y<sub>RT</sub> &gt; 97%</code>)!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Tư Duy Cảm Tính &ldquo;Cứ Cắt Bước Là Xong&rdquo;</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Phản xạ đổ toàn bộ vốn vào tái thiết kế giảm độ phức tạp (<code>1.000 &rarr; 500</code>) mà bỏ mặc năng lực <code>3,0&sigma;</code> &rArr; DPU vẫn ở mức thảm họa <code>34,57</code>.</li>
+          <li>Chỉ nhìn hiệu ứng đơn lẻ (OFAT) mà bỏ qua <strong>tương tác <code>Capability &times; Complexity</code></strong>, không thấy độ phức tạp bị khuếch đại gấp 51&times; khi năng lực thấp.</li>
+          <li>Trình bày cảm tính với CFO thay vì lượng hóa chính xác tỷ trọng tổng bình phương <strong>ANOVA (<code>SS<sub>Cap</sub> = 81,2%</code>)</strong>.</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Phân Tích Giai Thừa &amp; ANOVA Chuẩn SSMI</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Mô phỏng đồng thời <code>2 &times; 2</code> (Năng lực &times; Độ phức tạp) bằng công thức <code>DPU = &minus;ln(&Phi;(Z<sub>ST</sub>&minus;1,5)<sup>m</sup>)</code> trước khi quyết chi CAPEX.</li>
+          <li>Đọc đúng <strong>Interaction Plot</strong>: nâng năng lực lên <code>4,5&sigma;+</code> vừa cắt 98% DPU vừa biến độ phức tạp thành đường nằm ngang gần như vô hại.</li>
+          <li>Dùng bảng <strong>ANOVA Sums of Squares</strong> xác định rõ <em>Vital Few</em> (~81% do Capability) trong miền hoạt động để phân bổ nguồn lực tối ưu!</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định công thức DPU giai thừa 2 &times; 2, đọc Main Effects / Interaction Plot, phân rã ANOVA 80/20 và ưu tiên hóa vốn P&amp;L</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Công Thức Tính DPU Trong Thí Nghiệm Giai Thừa Của Dr. Mikel J. Harry</span>
+      <div class="quiz-question">Câu 1: Trong phiên thực hành Excel của Dr. Mikel J. Harry (ô <code>C4</code>), công thức nào chuyển đổi trực tiếp từ <strong>Năng lực ngắn hạn (<code>Z<sub>ST</sub></code> ở ô <code>A4</code>)</strong> và <strong>Độ phức tạp (<code>m</code> ở ô <code>B4</code>)</strong> sang <strong>Số lỗi trung bình trên mỗi đơn vị sản phẩm dài hạn (DPU)</strong>?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0306-1', 'Trap: Forgot BOTH the 1.5 sigma long-term shift AND the negative natural log! NORMSDIST(A4)^B4 calculates SHORT-TERM Rolled Throughput Yield, not long-term DPU!', 'Bẫy quên cả độ dịch 1,5 sigma lẫn logarit tự nhiên âm: NORMSDIST(A4)^B4 chỉ cho ra năng suất thông suốt ngắn hạn Y_RT chứ không phải số lỗi dài hạn DPU!')">A. Dùng <code>=NORM.S.DIST(A4,TRUE)^B4</code> để lấy lũy thừa trực tiếp xác suất đạt ngắn hạn theo số bước mà không cần trừ 1,5&sigma; hay lấy logarit</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0306-1', 'Correct! Dr. Harry enters =-LN(NORMSDIST(A4-1.5)^B4) in cell C4: first subtract 1.5 sigma to get long-term Z_LT, raise step yield to complexity B4 for Y_RT, then take -LN(Y_RT) to obtain exact DPU!', 'Chính xác! Trong ô C4, Dr. Harry trừ 1,5 sigma để về năng lực dài hạn Z_LT, lũy thừa bậc B4 để có Y_RT rồi lấy -LN(Y_RT) để thu được chính xác DPU dài hạn!')">B. Dùng <code>=-LN(NORM.S.DIST(A4-1.5,TRUE)^B4)</code> bằng cách trừ 1,5&sigma; về dài hạn, lũy thừa theo <code>B4</code> ra <code>Y<sub>RT</sub></code> rồi lấy logarit tự nhiên âm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0306-1', 'Trap: Subtracted 1 - Y_RT instead of taking -LN(Y_RT)! Linear subtraction 1 - Y_RT gives the fraction of defective UNITS (max 1.0), NOT total defects per unit DPU (which can be 34.57 or 69.14)!', 'Bẫy lấy 1 trừ Y_RT thay vì lấy -LN(Y_RT): Phép trừ 1 - Y_RT chỉ ra tỷ lệ đơn vị có ít nhất 1 lỗi (tối đa bằng 1), không thể tính ra 34,57 hay 69,14 lỗi/đơn vị!')">C. Dùng <code>=1-(NORM.S.DIST(A4-1.5,TRUE)^B4)</code> để trừ ngược năng suất thông suốt dài hạn khỏi 100% nhằm đo tổng số lỗi bình quân trên mỗi đơn vị</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0306-1', 'Trap: Took base-10 logarithm and ADDED 1.5 instead of subtracting 1.5! DPU comes from the Poisson relation Y_RT = e^(-DPU), requiring NATURAL log (LN) and subtracting the 1.5 sigma shift!', 'Bẫy cộng ngược 1,5 sigma và dùng logarit cơ số 10: Quan hệ Poisson Y_RT = e^(-DPU) bắt buộc dùng logarit tự nhiên âm (-LN) và phải TRỪ 1,5 sigma khi chuyển sang dài hạn!')">D. Dùng <code>=-LOG10(NORM.S.DIST(A4+1.5,TRUE)^B4)</code> bằng cách cộng thêm 1,5&sigma; sang dài hạn rồi lấy logarit cơ số 10 âm của tích xác suất</button>
+      </div>
+      <div id="fb-ap0306-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Đọc Ý Nghĩa Biểu Đồ Tương Tác (Interaction Plot: Capability &times; Complexity)</span>
+      <div class="quiz-question">Câu 2: Khi quan sát <strong>Biểu đồ Tương tác (Interaction Plot)</strong> giữa Năng lực (<code>3,0&sigma;</code> vs. <code>4,5&sigma;</code>) và Độ phức tạp (<code>500</code> vs. <code>1.000</code>) với phản hồi là <strong>DPU</strong>, dấu hiệu hình học và kết luận bản chất của Dr. Mikel J. Harry là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0306-2', 'Trap: Parallel lines indicate NO interaction! In Dr. Harry&rsquo;s chart, the 3.0 sigma line shoots up steeply (+34.57 DPU) while the 4.5 sigma line stays virtually flat (+0.68 DPU), proving strong interaction!', 'Bẫy nhầm hai đường song song: Đường 3,0 sigma dốc dựng lên mạnh (+34,57 DPU) còn đường 4,5 sigma gần như nằm ngang (+0,68 DPU) &mdash; hai đường phân kỳ mạnh chứng minh có tương tác rõ rệt!')">A. Hai đường biểu diễn hoàn toàn song song với nhau trên đồ thị, chứng minh Năng lực và Độ phức tạp tác động độc lập và không hề có tương tác</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0306-2', 'Trap: Backwards! When capability is HIGH (4.5 sigma), the effect of complexity is virtually nil (+0.68 DPU), whereas when capability is LOW (3.0 sigma), complexity causes a massive DPU surge (+34.57)!', 'Bẫy đảo ngược chiều tương tác: Khi năng lực CAO (4,5 sigma) ảnh hưởng của độ phức tạp mới gần như bằng 0 (+0,68 DPU), còn khi năng lực THẤP (3,0 sigma) độ phức tạp mới bùng nổ (+34,57 DPU)!')">B. Khi năng lực ở mức cao (4,5&sigma;) ảnh hưởng của độ phức tạp đạt cực đại, còn khi năng lực ở mức thấp (3,0&sigma;) độ phức tạp hầu như không đáng kể</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0306-2', 'Trap: Increasing complexity ALWAYS multiplies DPU linearly by the complexity ratio at EVERY capability level; it NEVER reduces DPU! At 4.5 sigma DPU still doubles from 0.68 to 1.35.', 'Bẫy suy diễn độ phức tạp làm giảm lỗi: Tăng độ phức tạp không bao giờ làm giảm DPU; ngay ở 4,5 sigma DPU vẫn tăng từ 0,68 lên 1,35, chỉ là biên độ tuyệt đối cực nhỏ so với 3,0 sigma!')">C. Hai đường cắt chéo tạo thành hình chữ X đối xứng vì ở mức năng lực 4,5&sigma;, việc tăng độ phức tạp lên 1.000 bước lại giúp kéo giảm tổng DPU</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0306-2', 'Correct! Dr. Harry&rsquo;s exact words: when capability is HIGH (4.5 sigma), the effect of complexity is virtually nil (+0.68 DPU); when capability is LOW (3.0 sigma), the effect of complexity is massive (+34.57 DPU)!', 'Chính xác! Đúng kết luận của Dr. Harry: hai đường phân kỳ mạnh &mdash; khi năng lực CAO (4,5 sigma) tác động của độ phức tạp hầu như không đáng kể, nhưng khi năng lực THẤP (3,0 sigma) tác động tăng vọt!')">D. Hai đường phân kỳ mạnh cho thấy tương tác rõ rệt: khi năng lực cao (4,5&sigma;) tác động của độ phức tạp gần như bằng 0, còn khi thấp (3,0&sigma;) lại cực lớn</button>
+      </div>
+      <div id="fb-ap0306-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Bài Toán Tính DPU Cho Tổ Hợp Nền Tảng (3,0&sigma; &times; 500 Bước)</span>
+      <div class="quiz-question">Câu 3: Một quy trình dịch vụ tài chính có đúng <strong><code>500</code> bước xử lý</strong>, mỗi bước đạt năng lực ngắn hạn <strong><code>3,0&sigma;</code></strong> và chịu độ dịch chuyển dài hạn chuẩn <strong><code>1,5&sigma;</code></strong> (<code>&Phi;(1,5) = 0,93319</code>). Mức <strong>DPU kỳ vọng</strong> trên mỗi hồ sơ là bao nhiêu, và nếu mở rộng lên <code>1.000</code> bước thì DPU đổi thành bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0306-3', 'Correct! Matches Dr. Harry&rsquo;s exact cell values: DPU(500) = -500 * ln(0.93319) = 34.57 defects/unit; doubling complexity to 1,000 doubles DPU linearly to 69.14 defects/unit!', 'Chính xác! Khớp tuyệt đối kết quả tính của Dr. Harry: DPU(500) = -500 x ln(0,93319) = 34,57 lỗi/hồ sơ; khi tăng gấp đôi lên 1.000 bước thì DPU nhân đôi đúng thành 69,14 lỗi/hồ sơ!')">A. Ở 500 bước đạt đúng 34,57 lỗi/hồ sơ (<code>&minus;500 &times; ln(0,93319)</code>), và khi mở rộng lên 1.000 bước thì DPU nhân đôi tuyến tính lên 69,14 lỗi/hồ sơ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0306-3', 'Trap: Forgot the 1.5 sigma long-term shift! Using Z_ST = 3.0 directly gives Phi(3.0) = 0.99865 => DPU(500) = 0.68 and DPU(1000) = 1.35 — those are actually the 4.5 sigma short-term results!', 'Bẫy quên trừ độ dịch 1,5 sigma dài hạn: Dùng thẳng Phi(3,0) = 0,99865 sẽ ra 0,68 và 1,35 &mdash; đó thực chất là kết quả của mức năng lực ngắn hạn 4,5 sigma, không phải 3,0 sigma!')">B. Ở 500 bước chỉ phát sinh 0,68 lỗi/hồ sơ (<code>&minus;500 &times; ln(0,99865)</code>), và khi mở rộng lên 1.000 bước thì DPU tăng nhẹ lên mức 1,35 lỗi/hồ sơ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0306-3', 'Trap: Used approximate linear m*dpo = 500*0.06681 = 33.40 correctly for small dpo, EXCEPT 6.68% is NOT small so -ln(0.93319) = 0.06914 differs from 0.06681, AND falsely squared DPU when doubling m!', 'Bẫy xấp xỉ tuyến tính bỏ qua sai lệch logarit và bình phương sai khi gấp đôi bước: Với dpo = 6,68%, -ln(1-dpo) = 0,06914 cho DPU = 34,57; khi gấp đôi m thì DPU chỉ nhân 2 chứ không bình phương!')">C. Ở 500 bước phát sinh 33,40 lỗi/hồ sơ (<code>500 &times; 6,68%</code>), và khi mở rộng gấp đôi lên 1.000 bước thì DPU tăng theo bình phương thành 133,60 lỗi/hồ sơ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0306-3', 'Trap: Divided 500 by 34.57 or took base-10 log (-500 * log10(0.93319) = 15.01)! Remember Poisson yield uses Euler&rsquo;s number e, requiring natural log LN (34.57), NOT base-10 log (15.01)!', 'Bẫy bấm nhầm phím LOG cơ số 10 thay vì LN tự nhiên: -500 x log10(0,93319) = 15,01 là sai đơn vị mũ; phương trình Poisson Y_RT = e^(-DPU) bắt buộc dùng LN tự nhiên để ra 34,57 và 69,14!')">D. Ở 500 bước phát sinh 15,01 lỗi/hồ sơ (<code>&minus;500 &times; log10(0,93319)</code>), và khi mở rộng lên 1.000 bước thì DPU nhân đôi lên mức 30,03 lỗi/hồ sơ</button>
+      </div>
+      <div id="fb-ap0306-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Bài Toán Tính Hiệu Ứng Chính (Main Effects) Từ Ma Trận 4 Ô</span>
+      <div class="quiz-question">Câu 4: Từ 4 giá trị DPU trong thí nghiệm <code>2 &times; 2</code> (<code>34,57</code>; <code>0,68</code>; <code>69,14</code>; <code>1,35</code>), hãy tính chính xác <strong>biên độ Hiệu ứng chính (Main Effect)</strong> của Năng lực (<code>3,0&sigma; &rarr; 4,5&sigma;</code>) so với Độ phức tạp (<code>500 &rarr; 1.000</code>)?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0306-4', 'Trap: Took only the m = 1,000 slice (69.14 - 1.35 = 67.79) instead of averaging across BOTH complexity levels (500 and 1,000)! Main effects ALWAYS compare marginal means across all levels of the other factor!', 'Bẫy chỉ lấy lát cắt đơn tại 1.000 bước thay vì tính trung bình biên: Hiệu ứng chính bắt buộc phải tính chênh lệch giữa hai giá trị TRUNG BÌNH của mỗi mức trên toàn thí nghiệm!')">A. Năng lực làm giảm 67,79 DPU (chỉ so tại mức 1.000 bước) trong khi Độ phức tạp làm tăng 34,57 DPU (chỉ so tại mức 3,0&sigma; thấp nhất)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0306-4', 'Trap: Swapped the two factor averages! Capability marginal means are 51.86 (at 3 sigma) and 1.01 (at 4.5 sigma) giving -50.84, whereas Complexity marginal means are 17.62 (at 500) and 35.25 (at 1,000) giving +17.62!', 'Bẫy hoán đổi hai trung bình biên giữa Năng lực và Độ phức tạp: Năng lực mới kéo giảm 50,84 DPU (từ 51,86 xuống 1,01), còn Độ phức tạp chỉ đẩy tăng 17,62 DPU (từ 17,62 lên 35,25)!')">B. Năng lực làm giảm 17,62 DPU (từ 35,25 xuống 17,62) trong khi Độ phức tạp làm tăng mạnh 50,84 DPU (từ 1,01 vọt lên 51,86 lỗi/đơn vị)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0306-4', 'Correct! Mean(3.0 sigma) = (34.57 + 69.14)/2 = 51.86 vs Mean(4.5 sigma) = (0.68 + 1.35)/2 = 1.01 => Delta = -50.84 DPU; Mean(500) = (34.57 + 0.68)/2 = 17.62 vs Mean(1000) = (69.14 + 1.35)/2 = 35.25 => Delta = +17.62 DPU!', 'Chính xác! Trung bình 3,0 sigma = 51,86 vs 4,5 sigma = 1,01 (&Delta; = -50,84 DPU); trung bình 500 bước = 17,62 vs 1.000 bước = 35,25 (&Delta; = +17,62 DPU) &mdash; Năng lực mạnh gấp 2,89 lần!')">C. Năng lực kéo giảm trung bình 50,84 DPU (từ 51,86 xuống 1,01) trong khi Độ phức tạp đẩy tăng trung bình 17,62 DPU (từ 17,62 lên 35,25)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0306-4', 'Trap: Divided the difference by 2 (reporting half-effects -25.42 and +8.81 instead of full main effects)! In DOE/Main Effects Plots, the main effect is Mean(High) - Mean(Low), not half of it!', 'Bẫy chia đôi hiệu số (báo cáo nửa hiệu ứng thay vì hiệu ứng toàn phần): Trên Main Effects Plot, hiệu ứng chính là chênh lệch toàn phần giữa trung bình mức cao và mức thấp (-50,84 và +17,62)!')">D. Năng lực kéo giảm trung bình 25,42 DPU (một nửa chênh lệch biên) trong khi Độ phức tạp đẩy tăng trung bình 8,81 DPU quanh mức 26,44</button>
+      </div>
+      <div id="fb-ap0306-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Bài Toán Đọc Bảng Phân Rã Tổng Bình Phương ANOVA (SS = 3.182)</span>
+      <div class="quiz-question">Câu 5: Trong bảng phân tích phương sai ANOVA của Dr. Mikel J. Harry (<code>SS<sub>Total</sub> = 3.182</code>), tỷ lệ phần trăm biến thiên DPU đóng góp bởi <strong>Năng lực (<code>SS = 2.584</code>)</strong>, <strong>Độ phức tạp (<code>SS = 310</code>)</strong> và <strong>Tương tác (<code>SS = 287</code>)</strong> phân bổ chính xác như thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0306-5', 'Trap: Computed simple ratio of main effects (50.84 / (50.84 + 17.62) = 74%) instead of SQUARED sums of squares! ANOVA variance contribution uses SS_i / SS_Total, giving 81.2% / 9.8% / 9.0%!', 'Bẫy lấy tỷ số tuyến tính của độ dốc thay vì tỷ số Tổng bình phương (SS): Trong ANOVA phải chia SS từng nguồn cho SS_Total = 3.182 để ra 81,2% Năng lực, 9,8% Độ phức tạp và 9,0% Tương tác!')">A. Năng lực chiếm 74,3%, Độ phức tạp chiếm 25,7% và Tương tác bằng 0,0% vì tổng hai hiệu ứng chính đã giải thích toàn bộ biến thiên dữ liệu</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0306-5', 'Trap: Treated the interaction SS (287) as pure random error! In a deterministic simulation of Y = f(Cap, Comp), there is ZERO random noise; SS = 287 (9.0%) is the exact Cap x Comp interaction!', 'Bẫy gán nhầm SS = 287 vào sai số nhiễu ngẫu nhiên: Đây là thí nghiệm mô phỏng tất định (không có nhiễu ngẫu nhiên), toàn bộ 287 (9,0%) chính là nguồn tương tác Capability x Complexity!')">B. Năng lực chiếm 81,2%, Độ phức tạp chiếm 9,8% và 9,0% còn lại là nhiễu đo lường ngẫu nhiên (Pure Error) không thể giải thích bằng mô hình</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0306-5', 'Trap: Split the 3 sources almost evenly (~33% each) or claimed Complexity dominates! Actually 2,584 / 3,182 = 81.2% comes from Capability alone, while Complexity + Interaction combined is only 18.8% (~20%)!', 'Bẫy chia đều tỷ trọng hoặc nhầm Độ phức tạp chiếm ưu thế: 2.584 / 3.182 = 81,2% thuộc riêng về Năng lực, còn Độ phức tạp (9,8%) cộng với Tương tác (9,0%) gộp lại mới chỉ gần 19% (~20%)!')">C. Năng lực chiếm 50,0%, Độ phức tạp chiếm 30,0% và Tương tác chiếm 20,0% nên cả ba nguồn biến thiên đều phải đầu tư ngân sách ngang nhau</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0306-5', 'Correct! Exact ANOVA decomposition from Dr. Harry: 2,584/3,182 = 81.2% (~80% Capability = Vital Few), 310/3,182 = 9.8% (~10% Complexity), and 287/3,182 = 9.0% (~10% Cap x Comp Interaction)!', 'Chính xác! Khớp 100% phân rã ANOVA của Dr. Harry: Năng lực = 2.584/3.182 = 81,2% (~80%, Vital Few), Độ phức tạp = 310/3.182 = 9,8% (~10%) và Tương tác = 287/3.182 = 9,0% (~10%)!')">D. Năng lực chiếm 81,2% (~80% &mdash; Vital Few), Độ phức tạp chiếm 9,8% (~10%) và Tương tác giữa hai yếu tố chiếm 9,0% (~10%, gộp với độ phức tạp ~20%)</button>
+      </div>
+      <div id="fb-ap0306-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Bóc Trần Quyết Định Sai Thứ Tự Ưu Tiên Vốn Giữa R&amp;D Và Sản Xuất</span>
+      <div class="quiz-question">Câu 6: Một dây chuyền thiết bị điện (<code>1.000 CTQ</code> ở mức <code>3,0&sigma;</code>, đang gánh <code>69,14 DPU</code>) có hai đề xuất đầu tư ngang tiền: (1) R&amp;D tái thiết kế cắt xuống <code>500 CTQ</code> nhưng giữ nguyên dây chuyền <code>3,0&sigma;</code>; (2) DMAIC nâng năng lực lên <code>4,5&sigma;</code> trên đúng <code>1.000 CTQ</code>. Master Black Belt tư vấn chọn phương án nào cho CFO?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0306-6', 'Trap: Cutting complexity from 1,000 to 500 at 3.0 sigma only drops DPU from 69.14 to 34.57 — Y_RT is STILL 0.000% (100% of units still fail and need rework!), wasting the entire budget!', 'Bẫy chọn giảm độ phức tạp trước khi năng lực còn quá yếu: Giảm từ 1.000 xuống 500 bước ở mức 3,0 sigma vẫn còn tới 34,57 lỗi/sp (Y_RT vẫn bằng 0% &mdash; 100% sản phẩm vẫn dính lỗi phải sửa lại)!')">A. Chọn phương án (1) cắt giảm độ phức tạp về 500 CTQ trước vì loại bỏ một nửa số bước sẽ lập tức đưa tỷ lệ đạt ngay lần đầu Y<sub>RT</sub> vượt ngưỡng 50%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0306-6', 'Correct! Option (2) cuts DPU by 98.0% (from 69.14 down to 1.35) and lifts Y_RT from 0% to 25.9% immediately, whereas Option (1) leaves 34.57 DPU (Y_RT = 0%)! Capability is the 81% Vital Few lever!', 'Chính xác! Phương án (2) cắt phăng 98% tổng lỗi (từ 69,14 xuống 1,35 DPU) và kéo Y_RT từ 0% lên 25,9% ngay lập tức, trong khi phương án (1) vẫn để lại 34,57 DPU (Y_RT = 0%)!')">B. Chọn phương án (2) nâng năng lực lên 4,5&sigma; trước để cắt 98% DPU (từ 69,14 xuống 1,35 và đưa Y<sub>RT</sub> lên 25,9%), tránh bẫy vẫn còn 34,57 DPU ở phương án (1)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0306-6', 'Trap: The two options are NOT financially equivalent! Option (2) eliminates 67.79 defects per unit (98% reduction) whereas Option (1) eliminates only 34.57 defects per unit (50%) and achieves zero defect-free units!', 'Bẫy ngộ nhận hai phương án ngang nhau: Nâng năng lực xóa bỏ 67,79 lỗi/sp (98% lỗi) và tạo ra ngay 25,9% hàng không lỗi, còn cắt bước chỉ giảm 50% lỗi và vẫn có 0% hàng đạt ngay lần đầu!')">C. Hai phương án mang lại hiệu quả tài chính ngang bằng nhau nên chọn phương án (1) của R&amp;D để dễ quản lý bản vẽ hơn thay vì can thiệp vận hành nhà máy</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0306-6', 'Trap: Splitting the budget half-and-half underfunds BOTH initiatives (e.g. ending at 3.5 sigma and 750 steps -> DPU = 17.3, Y_RT = 0%), violating Vital Few focus!', 'Bẫy chia đôi ngân sách kiểu dàn hàng ngang: Chia nửa tiền khiến cả hai đều nửa vời (ví dụ chỉ lên 3,5 sigma / 750 bước vẫn còn 17,3 DPU, Y_RT = 0%), đánh mất hoàn toàn sức mạnh tập trung vào Vital Few!')">D. Chia đôi ngân sách đồng đều 50/50 cho cả hai phòng ban chạy song song để duy trì hòa khí nội bộ và đảm bảo chỉ tiêu đồng thời trên cả hai chỉ số</button>
+      </div>
+      <div id="fb-ap0306-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Cạm Bẫy Ngoại Suy Vượt Miền Thiết Kế (Extrapolation Outside Design Space)</span>
+      <div class="quiz-question">Câu 7: Sau khi xem bảng ANOVA của Dr. Harry (<code>SS<sub>Complexity</sub> = 9,8%</code> trên miền <code>500&ndash;1.000</code> bước), một Giám đốc Sản phẩm tuyên bố: <em>&ldquo;Vì độ phức tạp chỉ chiếm 10% biến thiên, ta cứ thoải mái nhồi thêm tính năng lên <code>50.000 CTQ</code> miễn giữ quy trình ở <code>4,5&sigma;</code>!&rdquo;</em>. Master Black Belt bác bỏ tuyên bố này bằng lập luận nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0306-7', 'Correct! Dr. Harry explicitly warns: ANOVA percentages hold ONLY within the tested range (500 to 1,000)! Extrapolating 50x to 50,000 CTQs at 4.5 sigma explodes DPU to 67.54 (Y_RT = 0%!) — completely reversing the variance balance!', 'Chính xác! Kết luận ANOVA 81%/10%/9% CHỈ đúng trong miền thí nghiệm 500&ndash;1.000 bước! Ngoại suy lên 50.000 CTQ ở 4,5 sigma sẽ đẩy DPU vọt lên 67,54 lỗi/sp (Y_RT = 0%) &mdash; sụp đổ hoàn toàn!')">A. Chỉ rõ tỷ trọng 10% chỉ đúng trong miền thí nghiệm 500&ndash;1.000 bước; nếu phình lên 50.000 CTQ ở 4,5&sigma; thì DPU bùng nổ lên 67,54 lỗi/sp (Y<sub>RT</sub> = 0%)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0306-7', 'Trap: Agreeing with extrapolation outside the experimental space is a fatal DOE error! At 4.5 sigma (Z_LT = 3.0, dpo = 0.00135), 50,000 CTQs produces 50,000 * 0.00135 = 67.54 defects per unit!', 'Bẫy đồng tình ngoại suy vô hạn: Ở 4,5 sigma (Z_LT = 3,0, tỷ lệ lỗi 1.350 PPM/bước), 50.000 CTQ sẽ sinh tới 67,54 lỗi/đơn vị &mdash; hoàn toàn trái ngược tuyên bố &ldquo;miễn nhiễm&rdquo;!')">B. Đồng ý với Giám đốc Sản phẩm vì kết quả ANOVA đã chứng minh toán học rằng ở mức 4,5&sigma; thì ảnh hưởng của độ phức tạp luôn bằng 0 ở mọi quy mô</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0306-7', 'Trap: At 50,000 CTQs, raising capability from 4.5 to 5.0 sigma (Z_LT = 3.5, 233 PPM) STILL leaves DPU = 11.63 (Y_RT = 0.0009%)! You must BOTH push toward 6+ sigma AND restrain complexity via DFMA!', 'Bẫy đánh giá thấp sức tàn phá ở 50.000 CTQ: Nâng lên 5,0 sigma (233 PPM/bước) nhân với 50.000 CTQ vẫn còn 11,63 DPU (Y_RT gần 0%)! Phải đồng thời kiểm soát độ phức tạp và đẩy lên 6&sigma;+!')">C. Chỉ cần nâng nhẹ năng lực từ 4,5&sigma; lên 5,0&sigma; là đủ gánh trọn 50.000 CTQ với tỷ lệ đạt thông suốt Y<sub>RT</sub> trên 95% mà không cần tinh giản thiết kế</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0306-7', 'Trap: Rejecting ANOVA completely misses the point! ANOVA is mathematically valid inside its factor levels [500, 1000] and [3.0, 4.5]; the error is extrapolating 50x beyond the tested factor range!', 'Bẫy phủ nhận sai công cụ ANOVA: Bảng ANOVA không sai mà rất chuẩn trong miền [500; 1.000] bước; cái sai ở đây là lỗi ngoại suy gấp 50 lần ra ngoài phạm vi thực nghiệm đã khảo sát!')">D. Khẳng định bảng ANOVA hoàn toàn vô dụng cho các hàm logarit như DPU nên không được phép dùng tỷ lệ phần trăm tổng bình phương ở bất kỳ phạm vi nào</button>
+      </div>
+      <div id="fb-ap0306-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Xử Lý Lỗi Tràn Số Excel (<code>#NUM!</code>) Khi Mô Phỏng Độ Phức Tạp Lớn</span>
+      <div class="quiz-question">Câu 8: Một Black Belt mở rộng bảng Excel của Dr. Harry (<code>=-LN(NORM.S.DIST(A4-1.5,TRUE)^B4)</code>) để kiểm tra tình huống xấu nhất (<code>Z<sub>ST</sub> = 2,5&sigma;</code> và <code>m = 5.000</code> bước), nhưng Excel bất ngờ báo lỗi <code>#NUM!</code> tại ô DPU khiến ban dự án nghi ngờ dữ liệu hỏng. Master Black Belt xử lý chuẩn xác ra sao?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0306-8', 'Trap: Replacing #NUM! with zero hides a CATASTROPHIC defect rate (DPU = 871 defects/unit!) and fools leadership into thinking the process is defect-free!', 'Bẫy che giấu thảm họa bằng IFERROR(..., 0): Khi Z_LT = 1,0 sigma (Y_step = 84,13%) qua 5.000 bước, thực tế DPU lên tới 864 lỗi/sp; gán bằng 0 sẽ đánh lừa lãnh đạo rằng không có lỗi!')">A. Bọc hàm <code>IFERROR(..., 0)</code> quanh công thức để tự động trả về 0 lỗi/đơn vị mỗi khi Excel báo lỗi nhằm giúp bảng báo cáo hiển thị sạch sẽ trước CFO</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0306-8', 'Trap: Rounding 0.84134 up to 0.99 artificially fabricates a fake 3.83 sigma capability, completely destroying the accuracy of the baseline assessment!', 'Bẫy làm tròn khống xác suất bước: Sửa xác suất 0,84134 lên 0,99 là bóp méo dữ liệu gốc (giả mạo năng lực từ 2,5 sigma lên 3,83 sigma), phá hỏng hoàn toàn độ tin cậy của mô hình!')">B. Làm tròn tăng xác suất từng bước lên 0,99 và chia nhỏ <code>m</code> xuống còn 100 bước để phép lũy thừa không bao giờ chạm giới hạn tính toán của Excel</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0306-8', 'Correct! At Z_LT = 1.0 (Phi = 0.84134), 0.84134^5000 = 10^-375 underflows IEEE-754 float (min ~10^-308) to 0, making LN(0) return #NUM! Apply log identity ln(p^m) = m*ln(p) => =-B4*LN(NORM.S.DIST(A4-1.5,TRUE)) = 863.8 DPU!', 'Chính xác! Vì (0,84134)^5000 nhỏ hơn giới hạn 10^-308 của Excel nên bị làm tròn về 0 gây lỗi LN(0) = #NUM!; dùng quy tắc logarit =-B4*LN(NORM.S.DIST(A4-1.5,TRUE)) tính ra chính xác 863,8 DPU!')">C. Giải thích lỗi tràn số dưới (<code>p<sup>m</sup> &lt; 10<sup>&minus;308</sup> &rArr; LN(0)</code>) và viết lại đẳng thức logarit <code>=-B4*LN(NORM.S.DIST(A4-1.5,TRUE))</code> để ra đúng 863,8 DPU</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0306-8', 'Trap: Deleting the 1.5 sigma shift just to avoid #NUM! corrupts long-term risk estimation and fails to fix the underlying floating-point underflow problem for larger m!', 'Bẫy bỏ độ dịch 1,5 sigma để né lỗi phần mềm: Xóa 1,5 sigma làm sai lệch hoàn toàn năng lực dài hạn, trong khi chỉ cần đưa số mũ B4 ra ngoài dấu LN là giải quyết triệt để mọi giá trị m!')">D. Tạm thời xóa hằng số dịch tâm 1,5&sigma; ra khỏi công thức cho riêng các kịch bản có trên 2.000 bước để kết quả xác suất bước lớn hơn và tránh lỗi tràn số</button>
+      </div>
+      <div id="fb-ap0306-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Chân Lý Cốt Lõi Về Phân Tích Giai Thừa 2 &times; 2 (DPU)</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem chuẩn định nghĩa Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">4 kết quả DPU trong thí nghiệm 2 &times; 2 (<code>3,0&sigma;/4,5&sigma;</code> &times; <code>500/1.000</code>) của Dr. Harry là bao nhiêu?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><code>(3,0&sigma;; 500)</code> = <strong>34,57</strong> | <code>(4,5&sigma;; 500)</code> = <strong>0,68</strong> (thấp nhất) | <code>(3,0&sigma;; 1.000)</code> = <strong>69,14</strong> | <code>(4,5&sigma;; 1.000)</code> = <strong>1,35</strong>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Bảng ANOVA của Dr. Harry phân rã <code>SS<sub>Total</sub> = 3.182</code> theo tỷ lệ nào?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>Capability: <code>2.584</code> (~81,2%)</strong> &bull; <strong>Complexity: <code>310</code> (~9,8%)</strong> &bull; <strong>Interaction: <code>287</code> (~9,0%)</strong>. Năng lực chiếm ~80% &mdash; nguồn <em>Vital Few</em>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Bản chất của tương tác <code>Capability &times; Complexity</code> trên Interaction Plot là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Khi năng lực <strong>CAO (<code>4,5&sigma;</code>)</strong>, tăng gấp đôi độ phức tạp chỉ tăng <code>+0,68 DPU</code> (gần như vô hại). Khi năng lực <strong>THẤP (<code>3,0&sigma;</code>)</strong>, độ phức tạp đẩy DPU tăng vọt <code>+34,57</code> (gấp 51&times;)!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Công thức Excel chống tràn số (<code>#NUM!</code>) tương đương với <code>=-LN(NORM.S.DIST(A4-1.5,TRUE)^B4)</code> là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><code>=-B4*LN(NORM.S.DIST(A4-1.5,TRUE))</code>! Đưa số mũ <code>B4</code> ra ngoài logarit theo đẳng thức <code>ln(p<sup>m</sup>) = m&middot;ln(p)</code> giúp tính chính xác với mọi độ phức tạp <code>m</code> mà không bao giờ bị tràn số dưới!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Tại sao không được tùy tiện ngoại suy kết luận &ldquo;Độ phức tạp chỉ chiếm 10%&rdquo; ra ngoài miền <code>500&ndash;1.000</code> bước?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Tỷ trọng SS trong ANOVA phụ thuộc chặt vào <strong>biên độ thiết kế (Design Space)</strong>! Nếu mở rộng độ phức tạp gấp 50 lần lên <code>50.000</code> bước, ngay cả <code>4,5&sigma;</code> cũng bùng lên <code>67,54 DPU</code> (<code>Y<sub>RT</sub> = 0%</code>)!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước áp dụng thí nghiệm 2 &times; 2 &amp; ANOVA để ưu tiên hóa ngân sách cải tiến P&amp;L đúng chỗ</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1: Dựng Ma Trận Thí Nghiệm 2 &times; 2 Theo Đúng Miền Hoạt Động Thực Tế Của Doanh Nghiệp:</strong> Khảo sát dải <code>[Z<sub>ST,min</sub>; Z<sub>ST,max</sub>]</code> và dải độ phức tạp <code>[m<sub>min</sub>; m<sub>max</sub>]</code> của danh mục sản phẩm/quy trình cốt lõi, tính 4 điểm DPU bằng công thức chống tràn số <code>=-m*LN(NORM.S.DIST(Z_ST-1.5,TRUE))</code>.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2: Xuất Biểu Đồ Main Effects, Interaction Plot &amp; Bảng ANOVA (<code>%SS</code>) Trình Hội Đồng Dự Án:</strong> Dùng Minitab lượng hóa rõ tỷ trọng phần trăm biến thiên DPU đến từ Năng lực, Độ phức tạp và Tương tác trong đúng miền thiết kế hiện tại để chấm dứt tranh cãi cảm tính giữa R&amp;D và Sản xuất.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3: Khóa Thứ Tự Phân Bổ Vốn Theo Quy Luật Vital Few:</strong> Nếu dây chuyền đang kẹt ở mức <code>&le; 3,5&sigma;</code>, ưu tiên giải phóng ngân sách DMAIC nâng năng lực lên <code>4,5&sigma;&ndash;6,0&sigma;</code> trước để cắt 90&ndash;98% DPU và vô hiệu hóa tương tác, sau đó mới chạy sóng 2 tinh giản độ phức tạp (DFMA)!</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

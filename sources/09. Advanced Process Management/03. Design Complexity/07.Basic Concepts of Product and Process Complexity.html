@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 01: Các Khái Niệm Cơ Bản Về Độ Phức Tạp Sản Phẩm &amp; Quy Trình — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 960px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .math-card {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 20px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.25);
+  }
+  .math-card .title {
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--emerald-mint);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .math-equation {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-family: 'Cambria Math', Georgia, serif;
+    font-size: 1.16rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 8px 0 14px;
+    line-height: 1.4;
+  }
+  .math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    padding: 0 8px;
+  }
+  .math-num {
+    border-bottom: 2px solid var(--emerald-mint);
+    padding-bottom: 4px;
+    color: #ffffff;
+    font-size: 1.02rem;
+  }
+  .math-den {
+    padding-top: 4px;
+    color: var(--emerald-mint);
+    font-size: 1.02rem;
+  }
+  .math-var { font-style: italic; color: #ffffff; }
+  .math-card .desc {
+    font-size: 0.92rem;
+    color: #d1fae5;
+    margin-top: 10px;
+    line-height: 1.6;
+    border-top: 1px dashed rgba(110,231,183,0.3);
+    padding-top: 10px;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+  .math-card .desc strong { color: #ffffff; }
+  .math-card .desc em { color: var(--emerald-mint); font-style: normal; font-weight: 600; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.93rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 14px 16px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.78rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table td .td-sub {
+    display: block;
+    color: var(--vi-green-2);
+    font-style: italic;
+    font-size: 0.84rem;
+    margin-top: 2px;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 18px 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+  }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.08rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.92rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) {
+    background: #f1f5f9;
+    border-color: var(--emerald);
+    color: var(--wood-dark);
+  }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard {
+    height: 225px;
+    perspective: 1000px;
+    cursor: pointer;
+  }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.06rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.92rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Advanced Process Management &bull; Design Complexity &bull; Lesson 01</div>
+    <h1 class="hero-title">BÀI 01: CÁC KHÁI NIỆM CƠ BẢN VỀ ĐỘ PHỨC TẠP SẢN PHẨM &amp; QUY TRÌNH</h1>
+    <div class="hero-title-en">Basic Concepts of Product and Process Complexity</div>
+    <p class="hero-desc">Giải mã đối cực nền tảng trên <strong>Slide 1 SSMI (System A vs. System B)</strong> của Dr. Mikel J. Harry: thế giới lý tưởng đơn biến <code>Y = f(X)</code> như công tắc đèn bật/tắt so với mê cung thực tế đa biến chằng chịt núm vặn, mặt số và công tắc tương tác chéo trong cả sản xuất công nghiệp lẫn dịch vụ thương mại &mdash; cùng bộ 3 phương trình quy đổi trực tiếp trong <strong>Excel Template 01</strong> (<code>Y<sub>RT</sub> = Y<sub>i</sub><sup>n</sup></code>, <code>Y<sub>i</sub> = Y<sub>RT</sub><sup>1/n</sup></code> và <code>n = ln(Y<sub>RT</sub>)/ln(Y<sub>i</sub>)</code>) giúp Black Belt &ldquo;cắt xuyên độ phức tạp như dao nóng cắt bơ&rdquo;.</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 &bull; TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Tuyên Ngôn Cắt Xuyên Độ Phức Tạp Của Six Sigma</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Tuyên Ngôn Slide 1 (Dr. Mikel J. Harry Verbatim):</strong> <em>&ldquo;Slicing through complexity is the purpose of Six Sigma.&rdquo;</em> Sứ mệnh tối thượng của Six Sigma không phải là vặn mò từng núm điều chỉnh, mà là xác định chính xác những biến <code>X</code> mang tính đòn bẩy cao (<em>Vital Few X&rsquo;s</em>) để <strong>cắt xuyên qua độ phức tạp như dao nóng cắt bơ</strong>!</li>
+        <li><strong>Đối Cực System A (Ảo Tưởng Đơn Biến) vs. System B (Thực Tại Đa Biến):</strong> Chúng ta luôn mong hệ thống đơn giản như <strong>System A</strong> (1 công tắc đèn + 1 bóng đèn: <code>Y = f(X<sub>1</sub>)</code>). Nhưng thực tế sản xuất công nghiệp lẫn thương mại/dịch vụ đều là <strong>System B</strong>: hàng chục núm vặn, đồng hồ đo và công tắc tương tác qua lại trong một mê cung phức tạp &mdash; chỉnh đúng núm này nhưng chỉ cần núm khác hơi lệch, toàn bộ đầu ra <code>Y</code> vẫn sụp đổ!</li>
+        <li><strong>Bản Chất Toán Học Của Độ Phức Tạp Trong Excel Template 01:</strong> Mỗi bước quy trình hoặc đặc tính CTQ trong System B là một cơ hội lỗi <code>n</code>. Dưới giả định độc lập, hiệu suất thông suốt không sửa lại tuân theo quy luật lũy thừa <strong><code>Y<sub>RT</sub> = Y<sub>i</sub><sup>n</sup> = (1 &minus; dpo)<sup>n</sup> &approx; e<sup>&minus;DPU</sup></code></strong>: chỉ cần <code>n = 100</code> bước ở mức &ldquo;99% đạt&rdquo;, <code>Y<sub>RT</sub></code> lập tức tụt xuống chỉ còn <strong>36,60%</strong>!</li>
+        <li><strong>Tác Động Tài Chính P&amp;L &amp; Nhà Máy Ẩn (Hidden Factory):</strong> Khi lãnh đạo vận hành System B bằng tư duy System A (sửa cháy từng núm một cách ngẫu nhiên &mdash; <em>OFAT / Tampering</em>), hơn <strong>63,40%</strong> đơn vị bị mắc kẹt trong vòng lặp sửa lại, kiểm tra lại và phế phẩm &mdash; đốt sạch biên lợi nhuận EBITDA mà báo cáo hiệu suất cục bộ 99% hoàn toàn che khuất!</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight)</div>
+      <p class="pro-tip-desc"><strong>Đừng Mang Tư Duy &ldquo;Công Tắc Đèn&rdquo; Đi Điều Hành Nhà Máy 100 Công Đoạn:</strong> Rất nhiều Giám đốc Vận hành nhìn thấy từng công đoạn đạt 99% liền yên tâm ký duyệt kế hoạch giao hàng, rồi bàng hoàng khi cuối chuyền phải tuyển thêm cả phân xưởng sửa lại (<em>Hidden Factory</em>). Bài học xương máu của Dr. Mikel J. Harry: Trước khi bỏ tiền mua máy mới, hãy kiểm kê chính xác <strong>tổng số núm vặn / cơ hội lỗi <code>n</code></strong> và dùng 3 công thức ngược trong Excel Template 01 để phơi bày sức tàn phá thật của độ phức tạp lên dòng tiền!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">Ba Trụ Cột Tư Duy Khi Đối Mặt Với Độ Phức Tạp (System B)</h3>
+    <div class="grid-3">
+      <div class="trait-card">
+        <span class="trait-badge">PHẠM VI PHỔ QUÁT</span>
+        <h4 class="trait-title">Cả Công Nghiệp Lẫn Thương Mại</h4>
+        <p class="trait-desc">Độ phức tạp không chỉ là linh kiện cơ khí hay bo mạch điện tử; quy trình duyệt tín dụng, xuất hóa đơn, logistics và dịch vụ đều chứa hàng trăm điểm chạm <code>X</code> tương tác chéo.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">MỤC TIÊU TỐI ƯU</span>
+        <h4 class="trait-title">Tổ Hợp Đòn Bẩy (Vital Few)</h4>
+        <p class="trait-desc">Thay vì tinh chỉnh mò mẫm 100 núm vặn (OFAT), Black Belt tìm ra <strong>tổ hợp tối ưu</strong> của vài biến <code>X</code> quyết định 80%+ biến thiên đầu ra <code>Y</code>.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">TAM GIÁC TEMPLATE 01</span>
+        <h4 class="trait-title">3 Chiều Quy Đổi <code>Y<sub>i</sub> &harr; n &harr; Y<sub>RT</sub></code></h4>
+        <p class="trait-desc">Biết 2 đại lượng bất kỳ trong bộ ba <code>(Y<sub>i</sub>, n, Y<sub>RT</sub>)</code>, bạn lập tức giải ra đại lượng còn lại bằng lũy thừa, căn bậc <code>n</code> hoặc logarit tự nhiên <code>LN()</code>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: PURE CSS MATH, SLIDE 1 SVG, DATA TABLE, TOOL RECIPE -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; MÔ HÌNH SYSTEM A VS. SYSTEM B &amp; TAM GIÁC TOÁN HỌC TEMPLATE 01</span>
+    <h2 class="section-heading">Phương Trình Hàm Truyền Đa Biến &amp; Bộ 3 Công Thức Quy Đổi Độ Phức Tạp</h2>
+    <div class="section-subheading">Từ đối cực trực quan trên Slide 1 đến hệ phương trình tính xuôi &ndash; tính ngược chính xác trên Excel Template 01</div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 1: Chuyển Dịch Từ Hệ Thống Lý Tưởng (System A) Sang Thực Tại Đa Biến (System B)</div>
+      <div class="math-equation">
+        <span class="math-var">System A:</span>&nbsp;<span class="math-var">Y</span> = <span class="math-var">f</span>(<span class="math-var">X<sub>1</sub></span>)
+        <span style="margin:0 14px; color:var(--emerald-mint);">&rarr;</span>
+        <span class="math-var">System B:</span>&nbsp;<span class="math-var">Y</span> = <span class="math-var">f</span>(<span class="math-var">X<sub>1</sub></span>, <span class="math-var">X<sub>2</sub></span>, &hellip;, <span class="math-var">X<sub>n</sub></span>, <span class="math-var">X<sub>i</sub>X<sub>j</sub></span>)
+        <span style="margin:0 14px; color:var(--emerald-mint);">|</span>
+        <span class="math-var">Y<sub>RT</sub></span> = <span class="math-var">Y<sub>1</sub></span> &times; <span class="math-var">Y<sub>2</sub></span> &times; &hellip; &times; <span class="math-var">Y<sub>n</sub></span>
+      </div>
+      <div class="desc">
+        <strong>Ý nghĩa quản trị cốt lõi:</strong> Trong <em>System A</em>, chỉ có 1 công tắc điều khiển trực tiếp <code>Y</code> nên xác suất lỗi không bị khuếch đại. Trong <em>System B</em>, <code>n</code> biến đầu vào vừa tạo ra <strong>tương tác chéo</strong> (<em>interlocking knobs &amp; dials</em>), vừa bắt buộc cả <code>n</code> cơ hội lỗi đều phải đồng thời đạt chuẩn để sản phẩm hoặc giao dịch vượt qua toàn bộ hệ thống mà không phải sửa lại (<em>Rolled Throughput Yield</em> <code>Y<sub>RT</sub></code>).
+      </div>
+    </div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 2: Tam Giác Quy Đổi 3 Chiều Trong Excel Template 01 (<code>Y<sub>i</sub></code>, <code>n</code>, <code>Y<sub>RT</sub></code>) &amp; Xấp Xỉ Poisson</div>
+      <div class="math-equation">
+        <span class="math-var">Y<sub>RT</sub></span> = (<span class="math-var">Y<sub>i</sub></span>)<sup><span class="math-var">n</span></sup> = (1 &minus; <span class="math-var">dpo</span>)<sup><span class="math-var">n</span></sup> &approx; <span class="math-var">e</span><sup>&minus;<span class="math-var">n&middot;dpo</span></sup>
+        <span style="margin:0 12px; color:var(--emerald-mint);">|</span>
+        <span class="math-var">Y<sub>i</sub></span> = (<span class="math-var">Y<sub>RT</sub></span>)<sup>1/<span class="math-var">n</span></sup>
+        <span style="margin:0 12px; color:var(--emerald-mint);">|</span>
+        <span class="math-var">n</span> =
+        <div class="math-frac">
+          <span class="math-num">ln(<span class="math-var">Y<sub>RT</sub></span>)</span>
+          <span class="math-den">ln(<span class="math-var">Y<sub>i</sub></span>)</span>
+        </div>
+      </div>
+      <div class="desc">
+        <strong>Kiểm chứng số liệu nguyên bản từ <code>01.Excel Template Basic Concepts of Product and Process Complexity.xlsx</code>:</strong><br>
+        &bull; <strong>Chiều 1 &mdash; Dự báo Yield tổng (<code>B3=0,99</code>, <code>C3=100</code>):</strong> <code>D3 = B3^C3 = 0,99<sup>100</sup> = <strong>0,366032 (36,60%)</strong></code> (xấp xỉ Poisson: <code>e<sup>&minus;100&times;0,01</sup> = e<sup>&minus;1</sup> = 36,79%</code>).<br>
+        &bull; <strong>Chiều 2 &mdash; Truy ngược năng lực từng bước (<code>D7=0,36</code>, <code>C7=100</code>):</strong> <code>B7 = D7^(1/C7) = 0,36<sup>1/100</sup> = <strong>0,989835 (98,98%)</strong></code> &mdash; biết tổng Yield 36% qua 100 bước, lập tức biết mỗi bước đang đạt trung bình 98,98%!<br>
+        &bull; <strong>Chiều 3 &mdash; Giải số bước tương đương (<code>B11=0,989835</code>, <code>D11=0,36</code>):</strong> <code>C11 = LN(D11)/LN(B11) = ln(0,36)/ln(0,989835) = <strong>100 bước</strong></code>!
+      </div>
+    </div>
+
+    <!-- CUSTOM INLINE SVG: SLIDE 1 SYSTEM A vs SYSTEM B + HOT KNIFE VITAL FEW FILTER -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Tái Hiện Nguyên Bản Slide 1 SSMI: System A (Thế Giới Lý Tưởng) vs. System B (Mê Cung Thực Tế) &amp; Bộ Lọc Vital Few
+      </div>
+      <svg viewBox="0 0 960 410" width="100%" style="min-width:740px; display:block; margin:0 auto;" role="img" aria-label="Comparison diagram of SSMI Slide 1 showing System A as a single toggle switch and green indicator light Y=f(X) on the left versus System B as a complex control panel full of interacting knobs, gauges, oscilloscope, and switches Y=f(X1..Xn) on the right, bridged by Six Sigma hot-knife Vital Few isolation and Excel Template 01 3-way yield formulas">
+
+        <!-- LEFT PANEL: SYSTEM A -->
+        <rect x="16" y="16" width="268" height="320" rx="10" fill="#042f2e" stroke="#6ee7b7" stroke-width="1.6"/>
+        <text x="150" y="40" fill="#6ee7b7" font-size="11.5" font-weight="900" text-anchor="middle">SYSTEM A &bull; LÝ TƯỞNG HÓA</text>
+        <text x="150" y="56" fill="#cbd5e1" font-size="8.4" text-anchor="middle">Đơn biến: Y = f(X&#8321;) &mdash; 1 Công tắc, 1 Đèn</text>
+
+        <!-- Metallic faceplate for System A -->
+        <rect x="52" y="72" width="196" height="176" rx="8" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/>
+        <!-- Green LED bulb -->
+        <circle cx="150" cy="112" r="18" fill="#10b981" stroke="#064e3b" stroke-width="2.5"/>
+        <circle cx="144" cy="106" r="5" fill="#a7f3d0" opacity="0.85"/>
+        <!-- Toggle Switch base & lever -->
+        <circle cx="150" cy="182" r="24" fill="#94a3b8" stroke="#334155" stroke-width="2"/>
+        <circle cx="150" cy="182" r="14" fill="#475569"/>
+        <rect x="143" y="182" width="14" height="38" rx="7" fill="#e2e8f0" stroke="#334155" stroke-width="1.8"/>
+        <text x="150" y="236" fill="#0f172a" font-size="9" font-weight="900" text-anchor="middle">ON / OFF (n = 1)</text>
+
+        <!-- System A Summary Strip -->
+        <rect x="32" y="260" width="236" height="62" rx="6" fill="#022c22" stroke="#10b981" stroke-width="1.1"/>
+        <text x="150" y="278" fill="#6ee7b7" font-size="8.6" font-weight="800" text-anchor="middle">Bật 1 công tắc &rarr; Hệ thống hoạt động</text>
+        <text x="150" y="294" fill="#d1fae5" font-size="8" text-anchor="middle">&bull; Không có biến tương tác chéo</text>
+        <text x="150" y="309" fill="#d1fae5" font-size="8" text-anchor="middle">&bull; Y&#8339;&#8348; = 0,99&#185; = 99,00% (chỉ 1% lỗi)</text>
+
+        <!-- CENTER BRIDGE: SIX SIGMA HOT KNIFE -->
+        <rect x="300" y="54" width="150" height="244" rx="10" fill="#082f49" stroke="#f59e0b" stroke-width="1.8"/>
+        <text x="375" y="78" fill="#fef08a" font-size="10.2" font-weight="900" text-anchor="middle">SỨ MỆNH</text>
+        <text x="375" y="94" fill="#fef08a" font-size="10.2" font-weight="900" text-anchor="middle">SIX SIGMA</text>
+        <line x1="318" y1="104" x2="432" y2="104" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="4 3"/>
+
+        <!-- Funnel / Knife Icon -->
+        <polygon points="324,120 426,120 390,174 360,174" fill="#f59e0b" opacity="0.25" stroke="#fbbf24" stroke-width="1.6"/>
+        <text x="375" y="143" fill="#ffffff" font-size="8.2" font-weight="900" text-anchor="middle">TRIVIAL MANY (X&#8321;..X&#8345;)</text>
+        <text x="375" y="160" fill="#fef08a" font-size="7.8" font-weight="800" text-anchor="middle">Lọc Đòn Bẩy</text>
+        <line x1="375" y1="174" x2="375" y2="202" stroke="#10b981" stroke-width="3"/>
+        <polygon points="369,198 381,198 375,209" fill="#10b981"/>
+
+        <rect x="314" y="214" width="122" height="70" rx="6" fill="#022c22" stroke="#10b981" stroke-width="1.3"/>
+        <text x="375" y="232" fill="#6ee7b7" font-size="8.6" font-weight="900" text-anchor="middle">VITAL FEW X&rsquo;s</text>
+        <text x="375" y="248" fill="#ecfdf5" font-size="7.6" text-anchor="middle">Tìm tổ hợp tối ưu</text>
+        <text x="375" y="261" fill="#ecfdf5" font-size="7.6" text-anchor="middle">Cắt xuyên độ phức tạp</text>
+        <text x="375" y="274" fill="#fef08a" font-size="7.6" font-weight="800" text-anchor="middle">như dao nóng cắt bơ!</text>
+
+        <!-- Arrows between panels -->
+        <line x1="284" y1="176" x2="298" y2="176" stroke="#6ee7b7" stroke-width="2.2"/>
+        <line x1="450" y1="176" x2="466" y2="176" stroke="#f59e0b" stroke-width="2.2"/>
+        <polygon points="462,171 471,176 462,181" fill="#f59e0b"/>
+
+        <!-- RIGHT PANEL: SYSTEM B (REAL-WORLD CONSOLE) -->
+        <rect x="472" y="16" width="472" height="320" rx="10" fill="#1e1b18" stroke="#ef4444" stroke-width="1.8"/>
+        <text x="708" y="40" fill="#fca5a5" font-size="11.5" font-weight="900" text-anchor="middle">SYSTEM B &bull; THỰC TẠI CÔNG NGHIỆP &amp; THƯƠNG MẠI</text>
+        <text x="708" y="56" fill="#e2e8f0" font-size="8.4" text-anchor="middle">Đa biến tương tác chéo: Y = f(X&#8321;, X&#8322;, &hellip;, X&#8345;, Interactions)</text>
+
+        <!-- Analog Meters Top Left -->
+        <rect x="492" y="70" width="96" height="62" rx="5" fill="#fef3c7" stroke="#78350f" stroke-width="2"/>
+        <path d="M 506,120 A 34,34 0 0,1 574,120" fill="none" stroke="#991b1b" stroke-width="2.5"/>
+        <line x1="540" y1="120" x2="564" y2="94" stroke="#0f172a" stroke-width="2.2"/>
+        <text x="540" y="84" fill="#78350f" font-size="8" font-weight="900" text-anchor="middle">AMP (X&#8321;)</text>
+
+        <rect x="598" y="70" width="96" height="62" rx="5" fill="#fef3c7" stroke="#78350f" stroke-width="2"/>
+        <path d="M 612,120 A 34,34 0 0,1 680,120" fill="none" stroke="#047857" stroke-width="2.5"/>
+        <line x1="646" y1="120" x2="626" y2="92" stroke="#0f172a" stroke-width="2.2"/>
+        <text x="646" y="84" fill="#78350f" font-size="8" font-weight="900" text-anchor="middle">VOLT (X&#8322;)</text>
+
+        <!-- Oscilloscope Top Right -->
+        <rect x="706" y="70" width="220" height="84" rx="6" fill="#0f172a" stroke="#64748b" stroke-width="2.2"/>
+        <line x1="712" y1="112" x2="920" y2="112" stroke="#1e293b" stroke-width="1"/>
+        <line x1="816" y1="74" x2="816" y2="150" stroke="#1e293b" stroke-width="1"/>
+        <path d="M 714,112 Q 736,78 758,112 T 802,112 T 846,112 T 890,112 T 918,104" fill="none" stroke="#38bdf8" stroke-width="2"/>
+        <path d="M 714,126 Q 748,92 782,128 T 850,96 T 918,124" fill="none" stroke="#ef4444" stroke-width="1.8" stroke-dasharray="4 2"/>
+        <text x="816" y="146" fill="#fca5a5" font-size="7.6" font-weight="800" text-anchor="middle">DAO ĐỘNG NHIỄU TƯƠNG TÁC (Y)</text>
+
+        <!-- Red Rocker Switches & LED Row -->
+        <rect x="492" y="144" width="202" height="36" rx="5" fill="#334155" stroke="#64748b" stroke-width="1.2"/>
+        <rect x="504" y="151" width="26" height="22" rx="3" fill="#dc2626"/>
+        <rect x="538" y="151" width="26" height="22" rx="3" fill="#dc2626"/>
+        <rect x="572" y="151" width="26" height="22" rx="3" fill="#059669"/>
+        <rect x="606" y="151" width="26" height="22" rx="3" fill="#dc2626"/>
+        <circle cx="652" cy="162" r="7" fill="#facc15"/>
+        <circle cx="674" cy="162" r="7" fill="#10b981"/>
+
+        <!-- Rotary Knobs & Dials Bottom Area -->
+        <circle cx="534" cy="222" r="28" fill="#0f172a" stroke="#94a3b8" stroke-width="2.5"/>
+        <line x1="534" y1="222" x2="554" y2="206" stroke="#fef08a" stroke-width="3"/>
+        <text x="534" y="261" fill="#fde68a" font-size="7.5" font-weight="800" text-anchor="middle">DIAL X&#8323;</text>
+
+        <circle cx="614" cy="222" r="22" fill="#0f172a" stroke="#94a3b8" stroke-width="2"/>
+        <line x1="614" y1="222" x2="599" y2="209" stroke="#6ee7b7" stroke-width="2.5"/>
+        <text x="614" y="256" fill="#fde68a" font-size="7.5" font-weight="800" text-anchor="middle">KNOB X&#8324;</text>
+
+        <circle cx="684" cy="222" r="22" fill="#0f172a" stroke="#94a3b8" stroke-width="2"/>
+        <line x1="684" y1="222" x2="696" y2="237" stroke="#f87171" stroke-width="2.5"/>
+        <text x="684" y="256" fill="#fde68a" font-size="7.5" font-weight="800" text-anchor="middle">KNOB X&#8325;</text>
+
+        <circle cx="754" cy="222" r="22" fill="#0f172a" stroke="#94a3b8" stroke-width="2"/>
+        <line x1="754" y1="222" x2="754" y2="202" stroke="#38bdf8" stroke-width="2.5"/>
+        <text x="754" y="256" fill="#fde68a" font-size="7.5" font-weight="800" text-anchor="middle">KNOB X&#8326;</text>
+
+        <!-- Digital Frequency Readout & Coupling Arrows -->
+        <rect x="794" y="172" width="132" height="78" rx="6" fill="#450a0a" stroke="#ef4444" stroke-width="1.5"/>
+        <text x="860" y="191" fill="#fca5a5" font-size="8.4" font-weight="900" text-anchor="middle">EXCEL TEMPLATE 01</text>
+        <text x="860" y="208" fill="#ffffff" font-size="8.6" font-weight="900" text-anchor="middle">n = 100 | Y&#7522; = 99%</text>
+        <text x="860" y="225" fill="#fef08a" font-size="10.2" font-weight="900" text-anchor="middle">Y&#8339;&#8348; = 36,60%</text>
+        <text x="860" y="241" fill="#fecaca" font-size="7.4" text-anchor="middle">63,40% rơi vào sửa lại!</text>
+
+        <!-- Coupling dashed web inside System B -->
+        <path d="M 556,210 Q 584,185 604,205" fill="none" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="3 2"/>
+        <path d="M 634,216 Q 659,192 674,210" fill="none" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="3 2"/>
+        <path d="M 704,216 Q 729,192 744,210" fill="none" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="3 2"/>
+
+        <!-- System B Warning Strip -->
+        <rect x="492" y="272" width="434" height="50" rx="6" fill="#291212" stroke="#f87171" stroke-width="1.1"/>
+        <text x="709" y="291" fill="#fca5a5" font-size="8.4" font-weight="900" text-anchor="middle">CHỈNH ĐÚNG 1 NÚM NHƯNG NÚM KHÁC LỆCH &rarr; TƯƠNG TÁC QUA LẠI TRONG MÊ CUNG!</text>
+        <text x="709" y="309" fill="#fecaca" font-size="7.9" text-anchor="middle">Bẫy quản trị: Vặn mò từng núm (OFAT) làm khuếch đại nhiễu &mdash; bắt buộc cô lập Vital Few bằng Six Sigma!</text>
+
+        <!-- BOTTOM BANNER -->
+        <rect x="16" y="350" width="928" height="46" rx="8" fill="#082f49" stroke="#fef08a" stroke-width="1.6"/>
+        <text x="480" y="370" fill="#fef08a" font-size="10.4" font-weight="900" text-anchor="middle">NGUYÊN VĂN SLIDE 1 SSMI: &ldquo;SLICING THROUGH COMPLEXITY IS THE PURPOSE OF SIX SIGMA.&rdquo;</text>
+        <text x="480" y="387" fill="#bae6fd" font-size="8.4" font-weight="700" text-anchor="middle">Tìm đúng biến đòn bẩy (Vital Few) và quản trị độ phức tạp (n) là con đường duy nhất bảo vệ Y&#8339;&#8348; và biên lợi nhuận EBITDA!</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng Đối Chiếu 3 Chiều Tính Toán Trong Excel Template 01 &amp; So Sánh System A vs. System B</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Khối Tính Toán (Excel Template 01)<span class="th-vi">Calculation Block</span></th>
+            <th>Đầu Vào Đã Biết<span class="th-vi">Known Inputs</span></th>
+            <th>Công Thức Excel Nguyên Bản<span class="th-vi">Exact Template Formula</span></th>
+            <th>Kết Quả Định Lượng<span class="th-vi">Exact Output</span></th>
+            <th>Ý Nghĩa Chẩn Đoán Black Belt<span class="th-vi">Diagnostic Meaning</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Khối 1: Dự Báo Hiệu Suất Tổng</strong><span class="td-sub">Forward Rolled Yield (Row 3)</span></td>
+            <td><code>Y<sub>i</sub> = 0,99</code> (ô <code>B3</code>)<br><code>n = 100</code> (ô <code>C3</code>)</td>
+            <td><code>=B3^C3</code> (ô <code>D3</code>)</td>
+            <td><strong><code>0,366032</code> (36,60%)</strong></td>
+            <td>Bóc trần cú sốc System B: 100 bước đạt 99% chỉ cho 36,60% sản phẩm sạch lỗi lần đầu (63,40% sửa lại!).</td>
+          </tr>
+          <tr>
+            <td><strong>Khối 2: Truy Ngược Năng Lực Bước</strong><span class="td-sub">Inverse Step Yield (Row 7)</span></td>
+            <td><code>Y<sub>RT</sub> = 0,36</code> (ô <code>D7</code>)<br><code>n = 100</code> (ô <code>C7</code>)</td>
+            <td><code>=D7^(1/C7)</code> (ô <code>B7</code>)</td>
+            <td><strong><code>0,989835</code> (98,98%)</strong></td>
+            <td>Khi biết Yield cuối chuyền và số công đoạn, tính ngược tức thời chất lượng trung bình mỗi bước.</td>
+          </tr>
+          <tr>
+            <td><strong>Khối 3: Giải Số Bước Tương Đương</strong><span class="td-sub">Inverse Complexity Count (Row 11)</span></td>
+            <td><code>Y<sub>i</sub> = 0,989835</code> (ô <code>B11</code>)<br><code>Y<sub>RT</sub> = 0,36</code> (ô <code>D11</code>)</td>
+            <td><code>=LN(D11)/LN(B11)</code> (ô <code>C11</code>)</td>
+            <td><strong><code>100,00</code> bước</strong></td>
+            <td>Định lượng &ldquo;độ phức tạp hiệu dụng&rdquo; (số cơ hội lỗi ẩn) đang chi phối toàn bộ quy trình.</td>
+          </tr>
+          <tr>
+            <td><strong>Kiểm Định Xấp Xỉ Poisson</strong><span class="td-sub">Exponential Benchmark</span></td>
+            <td><code>dpo = 0,01</code><br><code>n = 100 &rArr; DPU = 1,00</code></td>
+            <td><code>=EXP(-C3*(1-B3))</code></td>
+            <td><strong><code>0,367879</code> (36,79%)</strong></td>
+            <td>Khớp sát <code>0,99<sup>100</sup> = 36,60%</code> (sai lệch chỉ 0,18 điểm %), xác nhận cầu nối <code>Y<sub>RT</sub> &approx; e<sup>&minus;DPU</sup></code>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Black Belt Tool Recipe: Thực Hành Excel Template 01 &amp; Cô Lập Biến Đòn Bẩy Trên Minitab</div>
+      <p><strong>1. Tái lập chính xác <code>01.Excel Template Basic Concepts of Product and Process Complexity.xlsx</code>:</strong><br>
+      &bull; Dòng 3 (Tính xuôi <code>Y<sub>RT</sub></code>): Nhập <code>0.99</code> vào <code>B3</code>, <code>100</code> vào <code>C3</code>, gõ <code>=B3^C3</code> tại <code>D3</code> &rArr; ra <code>0,366032</code>.<br>
+      &bull; Dòng 7 (Tính ngược <code>Y<sub>i</sub></code>): Nhập <code>100</code> vào <code>C7</code>, <code>0.36</code> vào <code>D7</code>, gõ <code>=D7^(1/C7)</code> tại <code>B7</code> &rArr; ra <code>0,989835</code>.<br>
+      &bull; Dòng 11 (Tính ngược số bước <code>n</code>): Gõ <code>=LN(D11)/LN(B11)</code> tại <code>C11</code> &rArr; kiểm tra nhanh số bước phức tạp tối đa cho phép nếu muốn nâng <code>Y<sub>RT</sub></code> lên 90% bằng <code>=LN(0.90)/LN($B$3)</code> (chỉ được phép tối đa <strong>10 bước</strong> ở mức 99%/bước!).</p>
+      <p><strong>2. Cắt xuyên độ phức tạp trên Minitab (Tách Vital Few khỏi Trivial Many):</strong> Dùng <code>Stat &gt; Quality Tools &gt; Pareto Chart</code> để chọn 20% lỗi chiếm 80% <code>DPU</code>, sau đó chạy sàng lọc đa biến <code>Stat &gt; DOE &gt; Factorial &gt; Create Factorial Design</code> (Plackett-Burman / Fractional Factorial) để phát hiện đúng các núm vặn có đòn bẩy và tương tác <code>X<sub>i</sub>X<sub>j</sub></code>!</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY GEMBA &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Bóc Trần &ldquo;Ảo Giác 99% Từng Bước&rdquo; Tại Trung Tâm Xử Lý Hồ Sơ Tín Dụng Doanh Nghiệp</h2>
+    <div class="section-subheading">Áp dụng tư duy System B và Template 01 để giải phóng 480.000 USD/năm chi phí sửa lại ẩn (Hidden Factory)</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Tại sao KPI từng bộ phận đều đạt 99% nhưng khách hàng vẫn chờ gấp 3 lần cam kết?</h4>
+      <p><strong>Cái bẫy System A trong dịch vụ thương mại:</strong> Một ngân hàng thương mại vận hành quy trình thẩm định và giải ngân tín dụng doanh nghiệp gồm <strong><code>n = 100</code> trường dữ liệu và chốt duyệt CTQ</strong> (từ nhập hồ sơ, định giá tài sản, pháp lý, kiểm soát rủi ro đến hạch toán). Giám đốc Vận hành tự hào báo cáo KPI từng điểm chạm đều đạt <strong>99% chính xác</strong> (<code>dpo = 0,01</code>). Thế nhưng tỷ lệ hồ sơ đi thẳng một mạch không bị trả ngược (<em>First-Time-Right Yield</em>) thực tế chỉ đạt <strong>36%</strong>! Hơn <strong>64% hồ sơ</strong> bị đẩy qua đẩy lại giữa 5 phòng ban, tạo ra một &ldquo;Nhà máy ẩn&rdquo; ngốn <strong>480.000 USD/năm</strong> chi phí tăng ca và gây mất hợp đồng khách hàng VIP.</p>
+      <p><strong>Cú cắt dao nóng của Master Black Belt:</strong> Thay vì kỷ luật nhân viên hay chỉnh mò từng biểu mẫu (OFAT trên System B), MBB mở ngay <strong>Excel Template 01</strong> chứng minh trước Ban Điều Hành: với <code>n = 100</code> cơ hội và <code>Y<sub>i</sub> = 99%</code>, xác suất sạch lỗi toán học chính xác là <strong><code>0,99<sup>100</sup> = 36,60%</code></strong> (căn bậc 100 của <code>0,36</code> là <code>98,98%</code>)! MBB dẫn dắt dự án cắt giảm số trường nhập tay trùng lặp từ <code>100</code> xuống còn <code>28</code> điểm kiểm soát tự động hóa và cô lập đúng <strong>4 biến Vital Few</strong> (mẫu hợp đồng chuẩn hóa, API kiểm tra mã số thuế, danh mục tài sản cố định, luồng duyệt song song) giúp nâng <code>Y<sub>i</sub></code> lên <code>99,85%</code>. Kết quả: <code>Y<sub>RT</sub></code> nhảy vọt từ <strong>36% lên 95,88%</strong> (<code>0,9985<sup>28</sup></code>), thu hồi trọn vẹn <strong>410.000 USD/năm Hard Savings</strong> và rút ngắn Lead Time từ 11 ngày xuống 2,5 ngày!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Vận Hành System B Bằng Tư Duy Công Tắc Đèn</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Nhìn KPI cục bộ từng bước đạt 99% và ảo tưởng chất lượng toàn hệ thống cũng đạt gần 99%.</li>
+          <li>Vặn mò từng núm riêng lẻ (<em>One-Factor-At-a-Time</em>), chỉnh chỗ này lại làm lệch chỗ kia do tương tác chéo.</li>
+          <li>Đổ lỗi cho nhân viên hoặc bổ sung thêm bước kiểm tra (tăng <code>n</code>) khiến mê cung phức tạp càng phình to và <code>Y<sub>RT</sub></code> càng tụt!</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Cắt Xuyên Độ Phức Tạp Chuẩn SSMI</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Đo lường đồng thời cả 3 biến <code>(Y<sub>i</sub>, n, Y<sub>RT</sub>)</code> bằng Template 01 để bóc trần ngay quy mô Hidden Factory.</li>
+          <li>Dùng Pareto và sàng lọc đa biến (DOE) để tìm tổ hợp tối ưu của nhóm biến đòn bẩy (<em>Vital Few X&rsquo;s</em>).</li>
+          <li>Vừa đơn giản hóa thiết kế để giảm số cơ hội lỗi <code>n</code>, vừa nâng năng lực <code>Y<sub>i</sub></code> tại các nút cổ chai chiến lược!</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định tư duy System A vs. System B, 3 chiều tính toán Excel Template 01 và bản lĩnh xử lý độ phức tạp tại Gemba</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Thông Điệp Cốt Lõi Slide 1 (System A vs. System B)</span>
+      <div class="quiz-question">Câu 1: Trong bài giảng mở đầu về độ phức tạp (Slide 1), Dr. Mikel J. Harry đối chiếu <strong>System A</strong> (một công tắc đèn bật/tắt) với <strong>System B</strong> (bảng điều khiển dày đặc núm vặn, mặt số và công tắc) để nhấn mạnh sứ mệnh cốt lõi nào của Six Sigma?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0301-1', 'Trap: Believing Six Sigma replaces all real-world systems with a literal single on/off switch! Real industrial and commercial processes naturally contain many variables; Six Sigma&rsquo;s purpose is identifying high-leverage Vital Few X&rsquo;s to slice through that complexity!', 'Bẫy hiểu máy móc sang xóa bỏ mọi biến số thành 1 công tắc vật lý: Hệ thống công nghiệp và thương mại vốn đa biến; sứ mệnh của Six Sigma là nhận diện đúng biến đòn bẩy Vital Few để cắt xuyên độ phức tạp đó!')">A. Loại bỏ hoàn toàn mọi biến số vận hành trong nhà máy để đưa mọi dây chuyền trở về đúng một công tắc bật tắt duy nhất</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0301-1', 'Correct! Verbatim Slide 1 &amp; VTT 07: Slicing through complexity like a hot knife through butter is the purpose of Six Sigma&mdash;identifying which knobs and dials have true leverage (Vital Few) and finding their optimal combination!', 'Chính xác! Nguyên văn Slide 1 và VTT 07: Cắt xuyên qua độ phức tạp như dao nóng cắt bơ là mục đích của Six Sigma &mdash; xác định đúng những biến có đòn bẩy (Vital Few) và tìm ra tổ hợp cài đặt tối ưu!')">B. Xác định đúng những biến có đòn bẩy thực sự và tổ hợp tối ưu để cắt xuyên qua độ phức tạp như dao nóng cắt bơ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0301-1', 'Trap: Restricting complexity only to heavy industrial manufacturing! Dr. Harry explicitly states in VTT 07 that whether it is a COMMERCIAL operation or an INDUSTRIAL operation, real life is full of interacting knobs, dials, and switches!', 'Bẫy giới hạn độ phức tạp chỉ trong nhà máy sản xuất: Dr. Harry khẳng định rõ trong VTT 07 rằng dù là hoạt động THƯƠNG MẠI hay CÔNG NGHIỆP, thực tế đều đầy rẫy các núm vặn và công tắc tương tác chéo!')">C. Chỉ áp dụng phân tích độ phức tạp cho các dây chuyền cơ khí nặng và bỏ qua hoàn toàn quy trình dịch vụ thương mại</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0301-1', 'Trap: Advocating One-Factor-At-a-Time (OFAT) tuning on System B! Dr. Harry warns that even when you adjust one knob right, if another knob is slightly off, they interact back and forth in a complex maze&mdash;OFAT fails under interaction!', 'Bẫy cổ vũ chỉnh mò từng núm riêng lẻ (OFAT): Dr. Harry cảnh báo ngay cả khi chỉnh đúng một núm, chỉ cần núm khác hơi lệch chúng sẽ tương tác qua lại trong mê cung phức tạp nên chỉnh đơn lẻ luôn thất bại!')">D. Huấn luyện kỹ sư xoay chỉnh từng núm vặn độc lập một cách thủ công hàng ngày cho đến khi đồng hồ đo dừng dao động</button>
+      </div>
+      <div id="fb-ap0301-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Bản Chất Hàm Truyền Thực Tế Của System B</span>
+      <div class="quiz-question">Câu 2: Tại sao Dr. Mikel J. Harry cảnh báo rằng trong <strong>System B</strong> (thế giới thực), việc chỉnh đúng một thông số vận hành <code>X<sub>1</sub></code> vẫn hoàn toàn có thể thất bại trong việc đạt phản hồi mục tiêu <code>Y</code>?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0301-2', 'Trap: Blaming statistical formulas or blaming measurement units rather than physical/process interaction! The root issue in System B is that multiple input variables (knobs, dials, switches) interact back and forth with one another!', 'Bẫy đổ lỗi cho công thức toán học thay vì bản chất tương tác của hệ thống: Nguyên nhân gốc trong System B là nhiều biến đầu vào tương tác chéo qua lại khiến một biến đúng không đủ đảm bảo đầu ra Y đạt chuẩn!')">A. Vì phương trình toán học chỉ đúng khi doanh nghiệp có dưới năm biến đầu vào và không thể tính được khi có thêm biến mới</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0301-2', 'Trap: Assuming the response Y is purely random and unlinked to any X! Six Sigma is built on Y = f(X)&mdash;output IS driven by inputs, specifically by the optimal combination and interactions of the Vital Few X&rsquo;s!', 'Bẫy phủ nhận quy luật nhân quả Y = f(X): Đầu ra Y không hề ngẫu nhiên vô căn cứ; nó phụ thuộc vào tổ hợp tối ưu và các tương tác giữa những biến đầu vào quan trọng trong hệ thống!')">B. Vì đầu ra Y của hệ thống phức tạp hoàn toàn mang tính ngẫu nhiên thuần túy và không chịu chi phối bởi bất kỳ biến X nào</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0301-2', 'Trap: Claiming only the final process step determines Y! In a multi-step serial or coupled system, an off-target upstream knob propagates defects and interacts with downstream settings, collapsing overall Y_RT!', 'Bẫy cho rằng chỉ bước cuối cùng quyết định đầu ra Y: Trong hệ thống đa biến và đa bước, sai lệch từ bất kỳ núm vặn đầu nguồn nào đều tương tác và cộng dồn lỗi làm sụp đổ kết quả cuối cùng!')">C. Vì chất lượng đầu ra Y luôn chỉ phụ thuộc duy nhất vào công đoạn kiểm tra cuối cùng mà không liên quan đến các bước trước</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0301-2', 'Correct! Exact VTT 07 insight: Even when one knob is set right, if another knob is slightly off, variables interact back and forth in a complex maze&mdash;requiring the optimal joint combination of high-leverage inputs!', 'Chính xác! Đúng tinh thần VTT 07: Dù chỉnh đúng một núm, chỉ cần núm khác hơi lệch, các biến sẽ tương tác qua lại trong mê cung phức tạp nên bắt buộc phải kiểm soát tổ hợp tối ưu của các biến đòn bẩy!')">D. Vì chỉ cần một biến khác hơi lệch, các núm vặn sẽ tương tác qua lại trong mê cung phức tạp và làm sai lệch phản hồi Y</button>
+      </div>
+      <div id="fb-ap0301-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính Xuôi Hiệu Suất Tổng Bằng Công Thức Template 01 (<code>Y<sub>RT</sub> = Y<sub>i</sub><sup>n</sup></code>)</span>
+      <div class="quiz-question">Câu 3: Một quy trình lắp ráp mô-đun cảm biến có <strong><code>n = 100</code> bước độc lập</strong>, mỗi bước đạt hiệu suất lần đầu đúng <strong><code>Y<sub>i</sub> = 99%</code> (<code>0,99</code>)</strong>. Theo Khối 1 trong <strong>Excel Template 01</strong> (<code>=B3^C3</code>), hiệu suất thông suốt toàn chuyền <code>Y<sub>RT</sub></code> và tỷ lệ sản phẩm phải đi vào Nhà máy ẩn (<em>Hidden Factory</em>) bằng bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0301-3', 'Correct! Exact Excel Template 01 Row 3 calculation: Y_RT = 0.99^100 = 0.366032 (36.60%), meaning 1 - 0.366032 = 63.40% of units encounter at least one defect and enter the Hidden Factory!', 'Chính xác! Đúng Khối 1 Excel Template 01: Y_RT = 0,99^100 = 0,366032 (36,60%), đồng nghĩa 1 &minus; 36,60% = 63,40% sản phẩm dính ít nhất một lỗi và rơi vào Nhà máy ẩn (sửa lại/phế phẩm)!')">A. Hiệu suất thông suốt Y_RT đạt 36,60% (tính theo 0,99^100) và 63,40% sản phẩm bị lỗi phải rơi vào Nhà máy ẩn sửa lại</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0301-3', 'Trap: Averaging per-step yields (99%) instead of multiplying them! Independent sequential step yields NEVER average&mdash;they multiply exponentially as (0.99)^100 = 36.60%, leaving 63.40% Hidden Factory rework!', 'Bẫy lấy trung bình cộng hiệu suất các bước (99%): Hiệu suất qua các bước nối tiếp không bao giờ cộng trung bình mà NHÂN LŨY THỪA với nhau: 0,99^100 = 36,60%, tức 63,40% rơi vào sửa lại!')">B. Hiệu suất thông suốt Y_RT vẫn giữ nguyên mức trung bình 99,00% và chỉ có đúng 1,00% sản phẩm phải đi vào sửa lại</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0301-3', 'Trap: Linear subtraction fallacy (1 - 100 * 0.01 = 0%)! Because multiple defects can land on the SAME unit across 100 steps, you cannot subtract n*dpo linearly&mdash;exact multiplicative probability leaves 0.99^100 = 36.60% clean units!', 'Bẫy phép trừ tuyến tính 1 &minus; 100 &times; 1% = 0%: Vì nhiều lỗi có thể rơi trùng lên cùng một sản phẩm, luật nhân xác suất (0,99)^100 chứng minh vẫn còn đúng 36,60% sản phẩm đạt sạch lỗi lần đầu!')">C. Hiệu suất thông suốt Y_RT tụt về đúng 0,00% (do 100 bước nhân 1% bằng 100%) và toàn bộ 100% sản phẩm đều bị hỏng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0301-3', 'Trap: Calculating 0.99^10 = 90.44% instead of 0.99^100 = 36.60%! Dropping one zero from n = 100 to n = 10 dramatically hides the 63.40% Hidden Factory loss!', 'Bẫy nhập thiếu một chữ số 0 (tính nhầm 0,99^10 = 90,44% thay vì 0,99^100): Với đủ 100 bước, hiệu suất thông suốt thực sự rơi tự do xuống còn 36,60% chứ không phải 90,44%!')">D. Hiệu suất thông suốt Y_RT đạt 90,44% (tính theo lũy thừa bậc 10) và chỉ có 9,56% sản phẩm cần đưa sang tổ sửa lại</button>
+      </div>
+      <div id="fb-ap0301-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Truy Ngược Năng Lực Trung Bình Mỗi Bước Bằng Khối 2 Template 01 (<code>Y<sub>i</sub> = Y<sub>RT</sub><sup>1/n</sup></code>)</span>
+      <div class="quiz-question">Câu 4: Một dây chuyền kiểm toán hóa đơn gồm <strong><code>n = 100</code> điểm kiểm tra độc lập</strong> đang ghi nhận hiệu suất lần đầu sạch lỗi <strong><code>Y<sub>RT</sub> = 36%</code> (<code>0,36</code>)</strong>. Áp dụng công thức Khối 2 trong <strong>Excel Template 01</strong> (<code>=D7^(1/C7)</code>), hiệu suất trung bình mỗi bước <code>Y<sub>i</sub></code> và công thức tính đúng là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0301-4', 'Trap: Dividing 0.36 by 100 (0.0036 = 0.36%) instead of taking the 100th root! Dividing linear yield by n treats multiplication as addition; the inverse of Y_i^n = Y_RT is strictly the nth root Y_RT^(1/n) = 98.98%!', 'Bẫy chia tuyến tính 0,36 / 100 thay vì lấy căn bậc 100: Nghịch đảo của phép lũy thừa Y_i^n = Y_RT bắt buộc là căn bậc n (0,36^(1/100) = 98,98%), không bao giờ lấy Y_RT chia cho n!')">A. Lấy 0,36 chia cho 100 bước bằng công thức =D7/C7 để suy ra hiệu suất trung bình mỗi bước chỉ đạt 0,36% cực thấp</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0301-4', 'Trap: Computing 1 - (1 - 0.36)/100 = 99.36% (linear error splitting)! That overstates step capability because it ignores overlapping defects; exact Template 01 formula D7^(1/C7) gives 0.989835 (98.98%)!', 'Bẫy chia đều phần lỗi tuyến tính 1 &minus; 0,64/100 = 99,36%: Cách này đánh giá quá cao năng lực từng bước vì bỏ qua lỗi chồng lấp; công thức chuẩn Template 01 là =D7^(1/C7) ra chính xác 98,98%!')">B. Lấy 1 trừ đi 0,64 chia 100 bước bằng công thức =1-(1-D7)/C7 để suy ra hiệu suất trung bình mỗi bước đạt 99,36%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0301-4', 'Correct! Exact Excel Template 01 Row 7 formula: B7 = D7^(1/C7) = 0.36^(1/100) = 0.989835 (98.98% per step)! Even a dismal 36% system yield hides behind 98.98%-good individual steps!', 'Chính xác! Đúng công thức Khối 2 Excel Template 01: B7 = D7^(1/C7) = 0,36^(1/100) = 0,989835 (98,98%/bước)! Một hiệu suất tổng tệ hại 36% vẫn có thể ẩn sau các bước riêng lẻ đạt tới 98,98%!')">C. Lấy căn bậc 100 của 0,36 bằng công thức =D7^(1/C7) để suy ra hiệu suất trung bình mỗi bước đạt 98,98% (0,9898)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0301-4', 'Trap: Raising 0.36 to the 100th power (=D7^C7 &approx; 0%) instead of the (1/100)th power! Raising a fraction to +100 compounds it forward; going BACKWARD from system yield to step yield requires exponent 1/n!', 'Bẫy lũy thừa ngược chiều =D7^C7 (ra gần 0%): Muốn đi ngược từ hiệu suất tổng Y_RT về hiệu suất từng bước Y_i phải dùng số mũ phân số 1/n (=D7^(1/C7) = 98,98%) chứ không mũ n!')">D. Lấy 0,36 lũy thừa bậc 100 bằng công thức =D7^C7 để suy ra hiệu suất trung bình mỗi bước gần bằng 0,00% tuyệt đối</button>
+      </div>
+      <div id="fb-ap0301-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Giải Ngược Độ Phức Tạp Tối Đa Cho Phép Bằng Hàm <code>LN()</code> (Khối 3 Template 01)</span>
+      <div class="quiz-question">Câu 5: Một công ty muốn đạt hiệu suất thông suốt mục tiêu <strong><code>Y<sub>RT</sub> = 90%</code> (<code>0,90</code>)</strong> với năng lực hiện hữu của mỗi công đoạn là <strong><code>Y<sub>i</sub> = 99%</code> (<code>0,99</code>)</strong>. Dùng công thức Khối 3 trong <strong>Excel Template 01</strong> (<code>=LN(Y<sub>RT</sub>)/LN(Y<sub>i</sub>)</code>, biết <code>ln(0,90) = &minus;0,10536</code> và <code>ln(0,99) = &minus;0,01005</code>), quy trình chỉ được phép có tối đa bao nhiêu bước?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0301-5', 'Trap: Inverting the ratio LN(0.99)/LN(0.90) = 0.095 steps (or multiplying 0.90 * 99 = 89 steps)! Always put Target System Yield in the NUMERATOR and Step Yield in the DENOMINATOR: LN(0.90)/LN(0.99) = 10.48 &rArr; max 10 steps!', 'Bẫy đảo ngược tử số và mẫu số hoặc nhân thẳng 0,90 &times; 99: Công thức chuẩn Template 01 đặt LN(Y_RT) ở tử số và LN(Y_i) ở mẫu số: (&minus;0,10536)/(&minus;0,01005) = 10,48 &rArr; tối đa 10 bước!')">A. Tối đa 90 bước vì chỉ cần lấy mục tiêu 90% chia cho tỷ lệ lỗi 1% của mỗi công đoạn rồi trừ đi sai số</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0301-5', 'Correct! Exact Template 01 Row 11 formula: n = LN(0.90) / LN(0.99) = (-0.10536) / (-0.01005) = 10.48 &rArr; at 99% per step, the process can tolerate AT MOST 10 steps (0.99^10 = 90.44%; at 11 steps it drops to 89.53% &lt; 90%)!', 'Chính xác! Đúng công thức Khối 3 Template 01: n = LN(0,90)/LN(0,99) = (&minus;0,10536)/(&minus;0,01005) = 10,48 &rArr; ở mức 99%/bước, quy trình chỉ chịu được tối đa 10 bước (0,99^10 = 90,44%; bước 11 đã rớt xuống 89,53%)!')">B. Tối đa 10 bước vì LN(0,90)/LN(0,99) bằng 10,48 (ở bước thứ 10 đạt 90,44%, sang bước 11 đã rớt xuống dưới 90%)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0301-5', 'Trap: Confusing 0.99^100 = 36.60% with 90%! At 100 steps with 99% per step, yield crashes to 36.60%&mdash;far below the 90% target! Only 10 steps can hold &ge; 90% yield at 99% per step.', 'Bẫy nhớ nhầm con số 100 bước của bảng mẫu: Ở 100 bước với 99%/bước, Y_RT đã sập xuống tận 36,60%; muốn giữ Y_RT &ge; 90% thì độ phức tạp tối đa chỉ là 10 bước!')">C. Tối đa 100 bước vì 99% trên từng công đoạn đủ cao để duy trì hiệu suất hệ thống vượt mốc 90% suốt 100 bước</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0301-5', 'Trap: Forgetting that both LN(0.90) and LN(0.99) are negative numbers whose ratio is positive (+10.48), and misreading 10.48 as 105 steps by shifting a decimal place!', 'Bẫy sai một bậc thập phân khi chia (&minus;0,10536) cho (&minus;0,01005): Kết quả chính xác là 10,48 bước (chứ không phải 105 bước), nên trần độ phức tạp an toàn chỉ là 10 bước!')">D. Tối đa 105 bước vì lấy giá trị tuyệt đối của logarit 0,10536 chia cho 0,001005 ra xấp xỉ 105 công đoạn an toàn</button>
+      </div>
+      <div id="fb-ap0301-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Phản Biện Dự Án Thêm Bước Kiểm Duyệt (Tăng <code>n</code>) Trong Dịch Vụ Thương Mại</span>
+      <div class="quiz-question">Câu 6: Sau khi khách hàng khiếu nại sai sót hợp đồng, Trưởng phòng Pháp chế đề xuất chèn thêm <strong>12 chốt ký duyệt thủ công mới</strong> vào quy trình vốn đã có 40 bước (tổng lên <code>52</code> bước), trong khi không chuẩn hóa biểu mẫu gốc. Master Black Belt phản biện thế nào dựa trên nguyên lý độ phức tạp của Dr. Harry?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0301-6', 'Trap: Approving 12 extra manual sign-off steps blindly! Adding manual handoffs increases complexity count n, multiplies interaction/rework loops, and inflates Lead Time &amp; COPQ without fixing the root X&rsquo;s generating contract errors!', 'Bẫy đồng ý chèn thêm 12 chốt ký thủ công: Mỗi chốt ký thủ công là thêm điểm lỗi, độ trễ và tương tác chéo làm tăng độ phức tạp n mà không hề xử lý nguyên nhân gốc tạo ra sai sót hợp đồng!')">A. Ủng hộ chèn thêm 12 chốt ký duyệt thủ công vì càng nhiều lớp kiểm tra chéo thì hiệu suất thông suốt Y_RT càng cao</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0301-6', 'Trap: Deleting ALL 40 governance steps overnight without isolating Vital Few controls! Reckless removal causes compliance disasters; the MBB path is cutting non-value-added complexity while mistake-proofing Vital Few X&rsquo;s!', 'Bẫy cắt bỏ cực đoan toàn bộ 40 bước kiểm soát ngay lập tức: Làm vậy sẽ gây khủng hoảng tuân thủ pháp lý; chuẩn MBB là loại bỏ bước thừa không tạo giá trị và khóa lỗi tại đúng nhóm biến Vital Few!')">B. Yêu cầu xóa bỏ ngay toàn bộ 40 bước hiện hữu để thu gọn quy trình hợp đồng về đúng một chữ ký duy nhất như System A</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0301-6', 'Trap: Treating contract processing as outside Six Sigma complexity scope! Dr. Harry explicitly emphasizes complexity governs commercial operations just as strictly as industrial factories!', 'Bẫy đẩy quy trình thương mại ra ngoài phạm vi Six Sigma: Dr. Harry nhấn mạnh quy luật độ phức tạp chi phối cả hoạt động thương mại lẫn công nghiệp nên cần định lượng ngay bằng dữ liệu!')">C. Đứng ngoài cuộc tranh luận vì mô hình độ phức tạp System B chỉ áp dụng cho dây chuyền máy móc chứ không dùng cho pháp chế</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0301-6', 'Correct! Adding 12 manual steps bloats complexity (n: 40 &rarr; 52), lengthening lead time and adding new handoff defect opportunities without fixing root causes! Instead, isolate the Vital Few error drivers, eliminate redundant steps, and mistake-proof templates!', 'Chính xác! Chèn thêm 12 chốt ký thủ công chỉ làm phình độ phức tạp (n: 40 &rarr; 52), kéo dài thời gian xử lý và đẻ thêm cơ hội lỗi chuyển giao! Phải cô lập biến Vital Few gây lỗi, cắt bước thừa và chống sai lỗi ngay tại mẫu gốc!')">D. Bác bỏ việc chèn thêm 12 chốt ký làm phình độ phức tạp n; thay vào đó cô lập Vital Few gây lỗi và tinh giản chống sai mẫu gốc</button>
+      </div>
+      <div id="fb-ap0301-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Chẩn Đoán Thất Bại Của Chỉnh Mò Từng Núm (OFAT) Trên Dây Chuyền Ép Nhựa</span>
+      <div class="quiz-question">Câu 7: Một dây chuyền ép nhựa chính xác có <strong>18 thông số máy</strong> (nhiệt độ 4 vùng, áp suất giữ, tốc độ phun, thời gian làm nguội...). Ba ca sản xuất thay nhau xoay chỉnh riêng lẻ từng thông số mỗi khi thấy phế phẩm, nhưng tỷ lệ lỗi vẫn dao động hỗn loạn từ 8% đến 27%. Master Black Belt giải quyết khủng hoảng này theo trình tự chuẩn nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0301-7', 'Correct! Classic System B tampering trap: tweaking knobs one-by-one across shifts triggers hidden interactions! First lock standard settings (stop tampering), use Pareto/Multi-vari/Screening DOE to isolate the Vital Few X&rsquo;s and their optimal joint combination!', 'Chính xác! Đây là bẫy vặn mò kinh điển trong System B: chỉnh đơn lẻ qua từng ca kích hoạt tương tác chéo làm dao động nặng hơn! Phải khóa ngay chế độ chuẩn (dừng Tampering), dùng sàng lọc/DOE cô lập Vital Few và khóa tổ hợp tối ưu!')">A. Dừng ngay việc xoay chỉnh mò giữa các ca (khóa chuẩn), rồi sàng lọc đa biến để cô lập Vital Few và tìm tổ hợp cài đặt tối ưu</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0301-7', 'Trap: Expanding OFAT trials to all 18 knobs sequentially! Testing one variable at a time across 18 interacting knobs completely misses joint synergistic effects and wastes weeks of machine capacity!', 'Bẫy tiếp tục chạy thử đơn lẻ từng thông số trong cả 18 biến (OFAT): Thử lần lượt từng núm hoàn toàn bỏ sót hiệu ứng tương tác chéo giữa các thông số và lãng phí hàng tuần công suất máy!')">B. Lập kế hoạch thử nghiệm chỉnh lần lượt từng thông số một trong cả 18 biến suốt ba tháng để tìm giá trị tốt nhất cho từng biến</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0301-7', 'Trap: Allowing each shift operator to keep personal &ldquo;golden recipes&rdquo; institutionalizes shift-to-shift variation and drift, directly worsening process control and collapsing rolled throughput yield!', 'Bẫy cho phép mỗi ca giữ bí quyết vặn máy riêng: Điều này hợp thức hóa biến thiên giữa các ca, đẩy độ dịch tâm tăng vọt và phá hủy hoàn toàn khả năng kiểm soát quy trình!')">C. Cho phép trưởng ca nào có tỷ lệ lỗi thấp nhất trong tuần tự giữ bộ công thức vặn máy riêng cho từng ca làm việc khác nhau</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0301-7', 'Trap: Purchasing a brand-new 24-parameter machine adds EVEN MORE complexity (24 knobs instead of 18!) without understanding which Vital Few X&rsquo;s govern Y&mdash;wasting CAPEX while reproducing the exact same maze!', 'Bẫy vội chi CAPEX mua máy mới có tới 24 thông số: Tăng thêm núm vặn khi chưa hiểu biến Vital Few nào chi phối Y chỉ mở rộng thêm mê cung phức tạp và lặp lại y nguyên hỗn loạn cũ!')">D. Đề xuất CFO duyệt chi vốn đầu tư mua ngay máy ép đời mới có 24 thông số điều khiển tinh vi hơn thay thế máy 18 thông số</button>
+      </div>
+      <div id="fb-ap0301-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Bóc Trần Báo Cáo &ldquo;Chất Lượng 99%&rdquo; Trước Hội Đồng CFO</span>
+      <div class="quiz-question">Câu 8: Trong cuộc họp quý, Giám đốc Nhà máy báo cáo CFO: &ldquo;Cả 80 công đoạn của dòng sản phẩm chủ lực đều đạt chuẩn <code>99%</code>, nên chất lượng nhà máy đang ở đẳng cấp xuất sắc!&rdquo; Trong khi đó, báo cáo kế toán cho thấy chi phí sửa lại và làm thêm giờ tăng vọt <strong>320.000 USD</strong>. Master Black Belt dùng dữ liệu nào để hóa giải nghịch lý này?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0301-8', 'Trap: Blaming Accounting for misallocating rework costs instead of auditing Rolled Throughput Yield! With 80 steps at 99% each, Y_RT = 0.99^80 = 44.75%, proving 55.25% of units truly require rework&mdash;Accounting is seeing the real Hidden Factory!', 'Bẫy nghi ngờ kế toán hạch toán nhầm chi phí: Với 80 công đoạn đạt 99%, hiệu suất thông suốt thật là 0,99^80 = 44,75% (tức 55,25% sản phẩm phải sửa lại!), chứng minh con số 320.000 USD của kế toán hoàn toàn có thật!')">A. Đề nghị kiểm toán lại phòng Kế toán vì khi cả 80 công đoạn đều đạt 99% thì không thể phát sinh 320.000 USD chi phí sửa lại</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0301-8', 'Trap: Celebrating Final Yield (after rework) while ignoring First-Pass RTY! Final Yield hides rework costs inside standard labor and overtime, blinding leadership to the 55.25% Hidden Factory!', 'Bẫy dùng Hiệu suất xuất xưởng sau sửa lại (Final Yield) để bảo vệ báo cáo 99%: Final Yield che giấu sạch chi phí làm lại, khiến ban lãnh đạo mù mờ trước 55,25% đơn vị lỗi lẩn khuất bên trong chuyền!')">B. Bảo vệ báo cáo 99% bằng cách chỉ đo Hiệu suất xuất xưởng cuối cùng sau khi tổ sửa lại đã khắc phục xong toàn bộ lỗi</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0301-8', 'Correct! Applying Template 01: Y_RT = 0.99^80 = 44.75%! Over 55.25% of units fail somewhere across those 80 steps and feed the 320,000 USD Hidden Factory! Shift KPI reporting from local step yield to RTY &amp; complexity reduction!', 'Chính xác! Bấm ngay công thức Template 01: Y_RT = 0,99^80 = 44,75%! Tức tới 55,25% sản phẩm bị lỗi ít nhất một lần trên 80 bước và nuôi sống Nhà máy ẩn 320.000 USD &mdash; phải chuyển KPI sang RTY và cắt giảm độ phức tạp!')">C. Tính ngay Y_RT = 0,99^80 = 44,75% để chứng minh 55,25% sản phẩm đang nuôi Nhà máy ẩn 320.000 USD và chuyển KPI sang RTY</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0301-8', 'Trap: Asking all 80 stations simultaneously to jump from 99% to 99.5% via motivational posters without focusing on Vital Few drivers or reducing step count n! At 80 steps, even 99.5% still leaves 1 - 0.995^80 = 33.0% rework!', 'Bẫy phát động phong trào thi đua dàn trải lên 99,5% cho cả 80 trạm mà không giảm độ phức tạp hay cô lập Vital Few: Kể cả 99,5% qua 80 bước vẫn còn tới 33% sản phẩm dính lỗi sửa lại!')">D. Phát động phong trào thi đua nâng đồng đều cả 80 công đoạn từ 99% lên 99,5% mà không cần đo lường lại hiệu suất thông suốt</button>
+      </div>
+      <div id="fb-ap0301-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Chân Lý Cốt Lõi Về Khái Niệm Độ Phức Tạp (Slide 1 &amp; Template 01)</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem chuẩn định nghĩa Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Tuyên ngôn nguyên văn trên Slide 1 của Dr. Mikel J. Harry về mục đích của Six Sigma?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><em>&ldquo;Slicing through complexity is the purpose of Six Sigma.&rdquo;</em> &mdash; Tìm đúng những biến có đòn bẩy (<em>Vital Few X&rsquo;s</em>) và tổ hợp tối ưu để <strong>cắt xuyên độ phức tạp như dao nóng cắt bơ</strong>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Phân biệt cốt lõi giữa System A và System B trên Slide 1?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>System A (Lý tưởng):</strong> 1 công tắc bật/tắt + 1 đèn (<code>Y = f(X)</code>). <strong>System B (Thực tế công nghiệp &amp; thương mại):</strong> Hàng loạt núm vặn, mặt số, công tắc tương tác chéo qua lại trong một mê cung phức tạp!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">3 công thức cốt lõi trong <code>01.Excel Template Basic Concepts</code> để quy đổi <code>(Y<sub>i</sub>, n, Y<sub>RT</sub>)</code>?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">1. Tính xuôi: <code>Y<sub>RT</sub> = Y<sub>i</sub><sup>n</sup></code> (<code>=B3^C3</code>).<br>2. Truy ngược bước: <code>Y<sub>i</sub> = Y<sub>RT</sub><sup>1/n</sup></code> (<code>=D7^(1/C7)</code>).<br>3. Giải số bước: <code>n = LN(Y<sub>RT</sub>)/LN(Y<sub>i</sub>)</code> (<code>=LN(D11)/LN(B11)</code>)!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Nếu <code>n = 100</code> bước độc lập đều đạt <code>99%</code>, <code>Y<sub>RT</sub></code> thật và tỷ lệ Hidden Factory bằng bao nhiêu?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong><code>Y<sub>RT</sub> = 0,99<sup>100</sup> = 36,60%</code></strong> (xấp xỉ Poisson <code>e<sup>&minus;1</sup> = 36,79%</code>). Tức tới <strong>63,40%</strong> đơn vị bị dính ít nhất 1 lỗi và phải rơi vào Nhà máy ẩn để sửa lại hoặc loại bỏ!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Tại sao chỉnh mò từng núm riêng lẻ (OFAT) luôn thất bại trong System B?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Vì các biến đầu vào trong System B <strong>tương tác chéo</strong> với nhau: chỉnh đúng núm <code>X<sub>1</sub></code> nhưng chỉ cần <code>X<sub>2</sub></code> hơi lệch, tương tác <code>X<sub>1</sub>X<sub>2</sub></code> làm đầu ra <code>Y</code> vẫn lệch chuẩn &mdash; cần sàng lọc đa biến tìm tổ hợp tối ưu!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước triển khai tức thì để biến khái niệm độ phức tạp thành đòn bẩy kiểm toán Hidden Factory</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1: Lập Bản Đồ Đếm Độ Phức Tạp (<code>n</code>) Cho 1 Dây Chuyền Hoặc Quy Trình Dịch Vụ Chủ Lực:</strong> Kiểm kê chính xác tổng số công đoạn, linh kiện CTQ hoặc điểm nhập liệu thủ công (<code>n</code>) thay vì chỉ nhìn vào 1 chỉ số tổng hợp đầu cuối.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2: Chạy Kiểm Toán 3 Chiều Bằng <code>Excel Template 01</code> Trước Ban Điều Hành:</strong> Nhập <code>Y<sub>RT</sub></code> thực tế và số bước <code>n</code> vào ô <code>D7^(1/C7)</code> để phơi bày khoảng cách giữa &ldquo;KPI cục bộ 99%&rdquo; với tỷ lệ lỗi thật của Nhà máy ẩn đang ăn mòn EBITDA.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3: Ban Hành Lệnh &ldquo;Ngừng Vặn Mò&rdquo; (Freeze OFAT) &amp; Sàng Lọc Nhóm Biến Vital Few:</strong> Khóa cứng bảng cài đặt chuẩn giữa các ca làm việc, sau đó chạy Pareto kết hợp sàng lọc đa biến để cắt xuyên độ phức tạp vào đúng 20% biến <code>X</code> tạo ra 80% biến thiên đầu ra <code>Y</code>!</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

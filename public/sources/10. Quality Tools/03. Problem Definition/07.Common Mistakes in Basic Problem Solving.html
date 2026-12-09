@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 07: Những Sai Lầm Phổ Biến Trong Giải Quyết Vấn Đề Cơ Bản — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 960px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 13px 14px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.77rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 18px 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.08rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.92rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) { background: #f1f5f9; border-color: var(--emerald); color: var(--wood-dark); }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard { height: 225px; perspective: 1000px; cursor: pointer; }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.06rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.92rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Quality Tools &bull; Problem Definition &bull; Lesson 07</div>
+    <h1 class="hero-title">BÀI 07: NHỮNG SAI LẦM PHỔ BIẾN TRONG GIẢI QUYẾT VẤN ĐỀ CƠ BẢN</h1>
+    <div class="hero-title-en">Common Mistakes in Basic Problem Solving</div>
+    <p class="hero-desc">Bóc trần sai lầm chết người khi đảo ngược chuỗi thu thập dữ liệu trên <strong>Slide 7 (&ldquo;Question FLOW &ndash; for Problem Solving&rdquo;)</strong> của Dr. Mikel J. Harry: làm chủ luật vàng <strong>&ldquo;Lập kế hoạch Từ Trên Xuống (Top-Down) &mdash; Thực thi Từ Dưới Lên (Bottom-Up)&rdquo;</strong> qua 6 tầng <strong>Decision &rarr; Knowledge &rarr; See &rarr; Tool &rarr; Data &rarr; Location</strong> và nguyên lý <strong>&ldquo;Dữ liệu không tự là thông tin &mdash; phải dùng công cụ tra vấn để nó thú nhận tri thức&rdquo;</strong>!</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 • TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Luồng Câu Hỏi 6 Tầng Chống Đảo Ngược Dữ Liệu (Slide 7)</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Quy Luật Vàng Trên Slide 7 (&ldquo;Plan Top-Down, Execute Bottom-Up&rdquo;):</strong> Giải quyết vấn đề đẳng cấp Black Belt bắt đầu bằng một luồng câu hỏi kiểm định <strong>6 tầng từ trên xuống</strong>: <strong>(1) Decision</strong> (Cần quyết định gì để vấn đề biến mất?) &rarr; <strong>(2) Knowledge</strong> (Cần tri thức gì để ra quyết định?) &rarr; <strong>(3) See</strong> (Cần nhìn tri thức dưới dạng bảng, biểu đồ, hình ảnh nào?) &rarr; <strong>(4) Tool</strong> (Cần bộ công cụ phân tích nào tạo ra hình ảnh đó?) &rarr; <strong>(5) Data</strong> (Cần loại dữ liệu nào nuôi công cụ?) &rarr; <strong>(6) Location</strong> (Đi đâu trong quy trình để lấy dữ liệu đó?). Khi đã chốt xong tầng 6, ta lập <strong>Kế hoạch lấy mẫu (Sampling Plan)</strong> rồi <strong>thực thi ngược từ dưới lên (6 &rarr; 1)</strong>!</li>
+        <li><strong>Sai Lầm Phổ Biến Nhất Của Doanh Nghiệp (Đảo Ngược Chuỗi &mdash; Process Inversion):</strong> Ngay khi nghe có sự cố, đa số đội nhóm lập tức chạy ra <strong>Location</strong> có sẵn số liệu trong ERP/Excel và vơ lấy dữ liệu sẵn có! Phút giây bạn chọn dữ liệu sẵn có (ví dụ: dữ liệu rời rạc Đạt/Hỏng), nó lập tức <strong>loại trừ hàng loạt công cụ thống kê mạnh</strong> (vốn đòi hỏi dữ liệu liên tục) &rarr; thu hẹp thứ bạn <strong>Nhìn thấy (See)</strong> &rarr; làm cạn kiệt <strong>Tri thức (Knowledge)</strong> &rarr; và <strong>bóp nghẹt chất lượng Quyết định (Decision)</strong>!</li>
+        <li><strong>Khẩu Quyết Bất Hủ Của Dr. Mikel J. Harry Về Dữ Liệu &amp; Công Cụ:</strong> <em>&ldquo;Dữ liệu tự thân không phải là thông tin; nó phải bị &lsquo;tra vấn&rsquo; bởi một công cụ phân tích để thú nhận những gì nó biết!&rdquo;</em> (Data is not information; it has to be tortured by a tool to confess what it knows). Gom hàng triệu dòng số thô vào kho dữ liệu mà không chạy qua công cụ phù hợp sẽ không bao giờ tạo ra tri thức phục vụ quyết định!</li>
+        <li><strong>Đòn Bẩy Dòng Tiền P&amp;L (Chấm Dứt Lãng Phí &ldquo;Cơn Khát Dữ Liệu Rác&rdquo;):</strong> Trong thực tế dự án Six Sigma, 40%&ndash;60% thời gian giai đoạn Measure bị đốt sạch vì thu thập nhầm loại dữ liệu (rời rạc thay vì liên tục) hoặc đo nhầm vị trí công đoạn, khiến dự án chậm 2&ndash;3 tháng và kéo dài thời gian rò rỉ phế phẩm COPQ. Lập kế hoạch Top-Down 6 tầng trước khi bước xuống xưởng giúp cắt sạch lấy mẫu thừa và rút ngắn một nửa thời gian chạm tới Hard Savings!</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight)</div>
+      <p class="pro-tip-desc">Kẻ thù nguy hiểm nhất của Black Belt trong tuần đầu tiên dự án chính là câu nói nghe rất &ldquo;nhiệt tình&rdquo; của Trưởng phòng IT hoặc QA: <em>&ldquo;Cứ lấy bộ file Excel lịch sử 2 năm có sẵn trên hệ thống mà phân tích cho nhanh, khỏi phải xuống xưởng đo lại!&rdquo;</em> Hãy kiểm tra ngay theo luồng 6 tầng Slide 7: nếu dữ liệu lịch sử đó chỉ ghi nhãn rời rạc (Đạt/Lỗi) trong khi quyết định cần tìm độ lệch tâm &amp; biến thiên liên tục của từng đầu khuôn, việc &ldquo;tiện tay lấy dữ liệu sẵn có&rdquo; sẽ khóa chết công cụ mạnh nhất của bạn và làm hỏng toàn bộ dự án!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">Ba Cạm Bẫy Chết Người Khi Đảo Ngược Chuỗi 6 Tầng Slide 7</h3>
+    <div class="grid-3">
+      <div class="trait-card">
+        <span class="trait-badge">BẪY 1 &bull; TIỆN ĐÂU LẤY ĐẤY</span>
+        <h4 class="trait-title">Xuất Phát Từ Location Sẵn Có</h4>
+        <p class="trait-desc">Lấy dữ liệu chỉ vì nó <em>dễ xuất từ phần mềm</em> thay vì đi từ Quyết định cần giải quyết, dẫn tới thu thập hàng nghìn bản ghi vô dụng cho bài toán gốc.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">BẪY 2 &bull; KHÓA CHẾT CÔNG CỤ</span>
+        <h4 class="trait-title">Dữ Liệu Rời Rạc Loại Trừ Công Cụ Mạnh</h4>
+        <p class="trait-desc">Vơ nhầm dữ liệu rời rạc (Pass/Fail) tại điểm cuối chuyền khiến bạn không thể dùng Multi-Vari, ANOVA hay Hồi quy vốn cần dữ liệu liên tục!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">BẪY 3 &bull; BÁO CÁO SỐ THÔ</span>
+        <h4 class="trait-title">Nhầm Dữ Liệu Là Thông Tin</h4>
+        <p class="trait-desc">Trình chiếu bảng số liệu thô dày đặc mà chưa dùng công cụ phân tích &ldquo;tra vấn&rdquo; thành biểu đồ trực quan (See) giúp não bộ lãnh đạo chốt quyết định.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: EXACT SLIDE 7 SVG, 6-STAGE GOVERNANCE MATRIX & TOOL RECIPE (ARCHETYPE B) -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; TÁI HIỆN SLIDE 7 SSMI, MA TRẬN QUẢN TRỊ 6 TẦNG &amp; CÔNG THỨC LẬP KẾ HOẠCH LẤY MẪU</span>
+    <h2 class="section-heading">Kiến Trúc Luồng Câu Hỏi 6 Tầng (Question FLOW &mdash; Slide 7) &amp; Cơ Chế Chống Đảo Ngược</h2>
+    <div class="section-subheading">Tái Hiện Chính Xác Slide 7 &ldquo;Question FLOW &ndash; for Problem Solving&rdquo;, So Sánh Chuỗi Thuận Top-Down VS Chuỗi Đảo Ngược &amp; Khung Lập Kế Hoạch Lấy Mẫu</div>
+
+    <!-- CUSTOM INLINE SVG: EXACT RECREATION OF PROBLEM DEFINITION SLIDE 7 -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Tái Hiện Chính Xác Slide 7 SSMI: Luồng Câu Hỏi Giải Quyết Vấn Đề (Plan Top-Down, Execute Bottom-Up) &amp; Hiệu Ứng Bẫy Đảo Ngược
+      </div>
+      <svg viewBox="0 0 980 492" width="100%" style="min-width:740px; display:block; margin:0 auto;" role="img" aria-label="Exact recreation of SSMI Problem Definition Slide 7 Question FLOW for Problem Solving: left panel showing vertical 6-stage chain Decision, Knowledge, See, Tool, Data, Location with left green downward arrows labeled Plan and right green upward arrow labeled Execute, plus all 6 exact questions; right panel showing the Common Mistake Inverted Trap starting at Location and cascading upward to restrict Data, exclude Tools, limit See, shrink Knowledge, and cripple Decisions">
+        <defs>
+          <marker id="arrBlue07" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#60a5fa"/>
+          </marker>
+          <marker id="arrGreen07" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981"/>
+          </marker>
+          <marker id="arrRed07" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171"/>
+          </marker>
+        </defs>
+
+        <!-- LEFT PANEL: EXACT SLIDE 7 QUESTION FLOW -->
+        <rect x="14" y="14" width="584" height="410" rx="10" fill="#022c22" stroke="#38bdf8" stroke-width="1.8"/>
+        <text x="306" y="38" fill="#fef08a" font-size="11.2" font-weight="900" text-anchor="middle">1. SLIDE 7 GỐC: Question FLOW &ndash; for Problem Solving (Chuẩn SSMI)</text>
+
+        <!-- PLAN Downward Arrow Rail (Left) -->
+        <text x="48" y="64" fill="#6ee7b7" font-size="13" font-weight="900" font-style="italic" text-anchor="middle">Plan</text>
+        <line x1="48" y1="74" x2="48" y2="178" stroke="#10b981" stroke-width="4.5" marker-end="url(#arrGreen07)"/>
+        <line x1="48" y1="194" x2="48" y2="294" stroke="#10b981" stroke-width="4.5" marker-end="url(#arrGreen07)"/>
+        <line x1="48" y1="310" x2="48" y2="404" stroke="#10b981" stroke-width="4.5" marker-end="url(#arrGreen07)"/>
+        <text x="27" y="242" fill="#a7f3d0" font-size="8.4" font-weight="800" transform="rotate(-90 27 242)" text-anchor="middle">TOP-DOWN PLANNING</text>
+
+        <!-- 6 EXACT QUESTIONS + 6 STAGE BOXES -->
+        <!-- Stage 1: Decision -->
+        <rect x="76" y="54" width="278" height="44" rx="6" fill="#082f49" stroke="#38bdf8" stroke-width="1.2"/>
+        <text x="215" y="72" fill="#e0f2fe" font-size="9.4" font-weight="700" font-style="italic" text-anchor="middle">What Decision to make to</text>
+        <text x="215" y="87" fill="#e0f2fe" font-size="9.4" font-weight="700" font-style="italic" text-anchor="middle">solve the problem...</text>
+        <rect x="368" y="54" width="136" height="44" rx="7" fill="#065f46" stroke="#6ee7b7" stroke-width="1.8"/>
+        <text x="436" y="81" fill="#ffffff" font-size="14" font-weight="900" font-style="italic" text-anchor="middle">Decision</text>
+        <line x1="436" y1="99" x2="436" y2="112" stroke="#60a5fa" stroke-width="3.2" marker-end="url(#arrBlue07)"/>
+
+        <!-- Stage 2: Knowledge -->
+        <rect x="76" y="114" width="278" height="44" rx="6" fill="#082f49" stroke="#38bdf8" stroke-width="1.2"/>
+        <text x="215" y="132" fill="#e0f2fe" font-size="9.4" font-weight="700" font-style="italic" text-anchor="middle">What Knowledge do we</text>
+        <text x="215" y="147" fill="#e0f2fe" font-size="9.4" font-weight="700" font-style="italic" text-anchor="middle">need to make the decision...</text>
+        <rect x="368" y="114" width="136" height="44" rx="7" fill="#047857" stroke="#6ee7b7" stroke-width="1.6"/>
+        <text x="436" y="141" fill="#ffffff" font-size="14" font-weight="900" font-style="italic" text-anchor="middle">Knowledge</text>
+        <line x1="436" y1="159" x2="436" y2="172" stroke="#60a5fa" stroke-width="3.2" marker-end="url(#arrBlue07)"/>
+
+        <!-- Stage 3: See -->
+        <rect x="76" y="174" width="278" height="44" rx="6" fill="#082f49" stroke="#38bdf8" stroke-width="1.2"/>
+        <text x="215" y="192" fill="#e0f2fe" font-size="9.4" font-weight="700" font-style="italic" text-anchor="middle">How to See the knowledge to</text>
+        <text x="215" y="207" fill="#e0f2fe" font-size="9.4" font-weight="700" font-style="italic" text-anchor="middle">make a decision... (Chart/Table)</text>
+        <rect x="368" y="174" width="136" height="44" rx="7" fill="#0f766e" stroke="#5eead4" stroke-width="1.6"/>
+        <text x="436" y="201" fill="#ffffff" font-size="14" font-weight="900" font-style="italic" text-anchor="middle">See</text>
+        <line x1="436" y1="219" x2="436" y2="232" stroke="#60a5fa" stroke-width="3.2" marker-end="url(#arrBlue07)"/>
+
+        <!-- Stage 4: Tool -->
+        <rect x="76" y="234" width="278" height="44" rx="6" fill="#082f49" stroke="#38bdf8" stroke-width="1.2"/>
+        <text x="215" y="252" fill="#e0f2fe" font-size="9.4" font-weight="700" font-style="italic" text-anchor="middle">What tool/sets do I need to</text>
+        <text x="215" y="267" fill="#e0f2fe" font-size="9.4" font-weight="700" font-style="italic" text-anchor="middle">create what I want to see...</text>
+        <rect x="368" y="234" width="136" height="44" rx="7" fill="#0e7490" stroke="#38bdf8" stroke-width="1.6"/>
+        <text x="436" y="261" fill="#ffffff" font-size="14" font-weight="900" font-style="italic" text-anchor="middle">Tool</text>
+        <line x1="436" y1="279" x2="436" y2="292" stroke="#60a5fa" stroke-width="3.2" marker-end="url(#arrBlue07)"/>
+
+        <!-- Stage 5: Data -->
+        <rect x="76" y="294" width="278" height="44" rx="6" fill="#082f49" stroke="#38bdf8" stroke-width="1.2"/>
+        <text x="215" y="312" fill="#e0f2fe" font-size="9.4" font-weight="700" font-style="italic" text-anchor="middle">What kind of data do I need</text>
+        <text x="215" y="327" fill="#e0f2fe" font-size="9.4" font-weight="700" font-style="italic" text-anchor="middle">to put into the tool...</text>
+        <rect x="368" y="294" width="136" height="44" rx="7" fill="#1d4ed8" stroke="#93c5fd" stroke-width="1.6"/>
+        <text x="436" y="321" fill="#ffffff" font-size="14" font-weight="900" font-style="italic" text-anchor="middle">Data</text>
+        <line x1="436" y1="339" x2="436" y2="352" stroke="#60a5fa" stroke-width="3.2" marker-end="url(#arrBlue07)"/>
+
+        <!-- Stage 6: Location -->
+        <rect x="76" y="354" width="278" height="44" rx="6" fill="#082f49" stroke="#38bdf8" stroke-width="1.2"/>
+        <text x="215" y="372" fill="#e0f2fe" font-size="9.4" font-weight="700" font-style="italic" text-anchor="middle">Where in the process can I</text>
+        <text x="215" y="387" fill="#e0f2fe" font-size="9.4" font-weight="700" font-style="italic" text-anchor="middle">get that data... (Sampling Plan)</text>
+        <rect x="368" y="354" width="136" height="44" rx="7" fill="#1e3a8a" stroke="#fef08a" stroke-width="1.8"/>
+        <text x="436" y="381" fill="#fef08a" font-size="14" font-weight="900" font-style="italic" text-anchor="middle">Location</text>
+
+        <!-- EXECUTE Upward Arrow Rail (Right of Left Panel) -->
+        <line x1="548" y1="392" x2="548" y2="68" stroke="#10b981" stroke-width="5" marker-end="url(#arrGreen07)"/>
+        <text x="548" y="412" fill="#6ee7b7" font-size="12.5" font-weight="900" font-style="italic" text-anchor="middle">Execute</text>
+        <text x="574" y="236" fill="#a7f3d0" font-size="8.4" font-weight="800" transform="rotate(-90 574 236)" text-anchor="middle">BOTTOM-UP EXECUTION</text>
+
+        <!-- RIGHT PANEL: THE INVERTED TRAP -->
+        <rect x="614" y="14" width="352" height="410" rx="10" fill="#450a0a" stroke="#f87171" stroke-width="1.8"/>
+        <text x="790" y="38" fill="#fca5a5" font-size="10.8" font-weight="900" text-anchor="middle">2. BẪY ĐẢO NGƯỢC PHỔ BIẾN (INVERTED FLOW)</text>
+        <text x="790" y="54" fill="#fecaca" font-size="8.4" text-anchor="middle">Lập kế hoạch ngược từ Dữ Liệu Sẵn Có &rarr; Bóp Nghẹt Quyết Định!</text>
+
+        <!-- Cascade from bottom up in red -->
+        <rect x="634" y="348" width="312" height="52" rx="7" fill="#7f1d1d" stroke="#f87171" stroke-width="1.6"/>
+        <text x="790" y="368" fill="#fef08a" font-size="10.2" font-weight="900" text-anchor="middle">BƯỚC SAI 1: Chạy ngay ra Location có sẵn!</text>
+        <text x="790" y="386" fill="#fee2e2" font-size="8.4" text-anchor="middle">Vơ lấy file ERP / bảng ghi Đạt-Hỏng sẵn có vì &ldquo;tiện&rdquo;</text>
+
+        <line x1="790" y1="346" x2="790" y2="328" stroke="#f87171" stroke-width="2.6" marker-end="url(#arrRed07)"/>
+
+        <rect x="634" y="274" width="312" height="48" rx="7" fill="#7f1d1d" stroke="#fca5a5" stroke-width="1.2"/>
+        <text x="790" y="294" fill="#ffffff" font-size="9.8" font-weight="800" text-anchor="middle">HỆ LỤY 2: Dữ liệu rời rạc LOẠI TRỪ công cụ!</text>
+        <text x="790" y="311" fill="#fecaca" font-size="8.2" text-anchor="middle">Bị khóa khỏi ANOVA, DOE, Hồi quy, Multi-Vari liên tục</text>
+
+        <line x1="790" y1="272" x2="790" y2="254" stroke="#f87171" stroke-width="2.6" marker-end="url(#arrRed07)"/>
+
+        <rect x="634" y="200" width="312" height="48" rx="7" fill="#7f1d1d" stroke="#fca5a5" stroke-width="1.2"/>
+        <text x="790" y="220" fill="#ffffff" font-size="9.8" font-weight="800" text-anchor="middle">HỆ LỤY 3: Hạn chế thứ bạn NHÌN THẤY (See)</text>
+        <text x="790" y="237" fill="#fecaca" font-size="8.2" text-anchor="middle">Chỉ thấy tỷ lệ % lỗi mờ nhạt, không thấy độ lệch &amp; Spread</text>
+
+        <line x1="790" y1="198" x2="790" y2="180" stroke="#f87171" stroke-width="2.6" marker-end="url(#arrRed07)"/>
+
+        <rect x="634" y="126" width="312" height="48" rx="7" fill="#7f1d1d" stroke="#fca5a5" stroke-width="1.2"/>
+        <text x="790" y="146" fill="#ffffff" font-size="9.8" font-weight="800" text-anchor="middle">HỆ LỤY 4: Nghèo nàn TRI THỨC (Knowledge)</text>
+        <text x="790" y="163" fill="#fecaca" font-size="8.2" text-anchor="middle">Dữ liệu chưa bị &ldquo;tra vấn&rdquo; đúng công cụ &rarr; không ra gốc rễ</text>
+
+        <line x1="790" y1="124" x2="790" y2="106" stroke="#f87171" stroke-width="2.6" marker-end="url(#arrRed07)"/>
+
+        <rect x="634" y="64" width="312" height="36" rx="7" fill="#991b1b" stroke="#fef08a" stroke-width="1.6"/>
+        <text x="790" y="87" fill="#fef08a" font-size="10.2" font-weight="900" text-anchor="middle">HẬU QUẢ CUỐI: Quyết Định Yếu &amp; Sai Hướng!</text>
+
+        <!-- BOTTOM MAXIM BAR -->
+        <rect x="14" y="436" width="952" height="44" rx="8" fill="#064e3b" stroke="#fef08a" stroke-width="1.6"/>
+        <text x="490" y="463" fill="#fef08a" font-size="11.6" font-weight="900" text-anchor="middle">&ldquo;Plan problem solving &lsquo;top-down&rsquo;, Execute &lsquo;bottom-up&rsquo;.&rdquo; &mdash; Slide 7 SSMI</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng Ma Trận Quản Trị 6 Tầng Question FLOW (Lập Kế Hoạch Top-Down &amp; Thực Thi Bottom-Up)</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Tầng<span class="th-vi">Level</span></th>
+            <th>Câu Hỏi Chuẩn Slide 7<span class="th-vi">Exact SSMI Question</span></th>
+            <th>Đầu Ra Khi Lập Kế Hoạch (Top-Down)<span class="th-vi">Planning Deliverable</span></th>
+            <th>Hành Động Khi Thực Thi (Bottom-Up)<span class="th-vi">Execution Action</span></th>
+            <th>Rủi Ro Nếu Bị Đảo Ngược<span class="th-vi">Inversion Consequence</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. Decision</strong></td>
+            <td><em>What Decision to make to solve the problem?</em></td>
+            <td>Chốt rõ quyết định kinh doanh/kỹ thuật cần đưa ra (ví dụ: chỉnh tâm hay siết Spread khuôn nào?).</td>
+            <td>Chốt quyết định cải tiến cuối cùng dựa trên bằng chứng khoa học để đóng khoảng cách.</td>
+            <td>Ra quyết định cảm tính hoặc giải sai câu hỏi kinh doanh dù báo cáo dài 50 trang.</td>
+          </tr>
+          <tr>
+            <td><strong>2. Knowledge</strong></td>
+            <td><em>What Knowledge do we need to make the decision?</em></td>
+            <td>Định nghĩa chính xác tri thức nhân quả còn thiếu (ví dụ: nguồn biến thiên chính nằm giữa ca hay giữa khuôn?).</td>
+            <td>Tổng hợp tri thức đã được kiểm chứng thống kê (<code>p-value</code>, tỷ trọng phương sai) từ hình ảnh phân tích.</td>
+            <td>Ngập trong bảng số liệu thô nhưng không biết biến <code>X</code> nào thực sự chi phối <code>Y</code>.</td>
+          </tr>
+          <tr>
+            <td><strong>3. See</strong></td>
+            <td><em>How to See the knowledge to make a decision?</em></td>
+            <td>Chọn trước dạng trực quan giúp não bộ chốt nhanh: Bảng, Biểu đồ, Đồ thị, Sơ đồ, Ảnh hay Video.</td>
+            <td>Xuất đúng biểu đồ mục tiêu (Multi-Vari Chart, Boxplot, Capability Plot, Pareto, Video thao tác).</td>
+            <td>Vẽ biểu đồ cột đơn giản không bóc tách được cấu trúc biến thiên thực tế của quy trình.</td>
+          </tr>
+          <tr>
+            <td><strong>4. Tool</strong></td>
+            <td><em>What tool/sets do I need to create what I want to see?</em></td>
+            <td>Xác định bộ công cụ thống kê phù hợp (ANOVA, Multi-Vari, Regression, I-MR, Chi-Square).</td>
+            <td>Nạp dữ liệu sạch vào công cụ để <strong>&ldquo;tra vấn dữ liệu&rdquo; (torture the data)</strong> cho tới khi nó thú nhận sự thật!</td>
+            <td>Công cụ mạnh bị loại trừ vì không tương thích với loại dữ liệu sẵn có vừa gom về.</td>
+          </tr>
+          <tr>
+            <td><strong>5. Data</strong></td>
+            <td><em>What kind of data do I need to put into the tool?</em></td>
+            <td>Quy định rõ thang đo (Liên tục hay Rời rạc), độ phân giải thiết bị đo và cỡ mẫu cần thiết.</td>
+            <td>Thu thập dữ liệu theo đúng đặc tả thang đo, có gắn nhãn phân tầng (Ca, Máy, Lô, Khuôn).</td>
+            <td>Chỉ thu được dữ liệu rời rạc Đạt/Hỏng khiến mất 90% sức mạnh thông tin thống kê!</td>
+          </tr>
+          <tr>
+            <td><strong>6. Location</strong></td>
+            <td><em>Where in the process can I get that data?</em></td>
+            <td>Chỉ định chính xác công đoạn lấy mẫu trên bản đồ quy trình và lập <strong>Sampling Plan</strong> hoàn chỉnh.</td>
+            <td>Xuống đúng vị trí hiện trường (Gemba), kiểm tra MSA rồi thực hiện lấy mẫu chuẩn hóa đầu tiên!</td>
+            <td>Chạy vào điểm cuối chuyền hoặc kho ERP tiện lợi nhất nhưng mất sạch dấu vết nguồn gốc lỗi!</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tool-recipe">
+      <div class="recipe-title">📋 Black Belt Tool Recipe: Thiết Kế Kế Hoạch Thu Thập Dữ Liệu Top-Down (Sampling Plan Matrix)</div>
+      <p><strong>1. Dựng Bảng 6 Cột Từ Trái Sang Phải (Plan Top-Down) trên Excel trước khi đo:</strong> Tạo 6 cột đúng thứ tự Slide 7: <code>[1. Decision] &rarr; [2. Knowledge Needed] &rarr; [3. Visual (See)] &rarr; [4. Minitab Tool] &rarr; [5. Data Type &amp; Stratification] &rarr; [6. Process Location &amp; Sampling Plan]</code>. Cấm tuyệt đối mở cột 6 trước khi cột 1&ndash;5 được Champion và MBB ký duyệt!</p>
+      <p><strong>2. Kiểm tra điều kiện tương thích Thang đo &harr; Công cụ (Tầng 4 &amp; 5):</strong> Nếu Cột 4 yêu cầu <code>Stat &gt; Quality Tools &gt; Capability Analysis &gt; Normal</code>, <code>Stat &gt; Quality Tools &gt; Multi-Vari Chart</code> hoặc <code>Stat &gt; ANOVA &gt; One-Way</code>, thì Cột 5 <strong>bắt buộc phải thu dữ liệu liên tục (Continuous)</strong> chứ không được chấp nhận báo cáo Đạt/Hỏng (Discrete) có sẵn trong ERP!</p>
+      <p><strong>3. Thực thi ngược 6 &rarr; 1 (Execute Bottom-Up) &amp; &ldquo;Tra vấn Dữ liệu&rdquo;:</strong> Chạy kiểm định hệ thống đo lường (<code>MSA / Gage R&amp;R</code>) tại vị trí Cột 6 &rarr; Thu mẫu sạch theo kế hoạch &rarr; Nạp vào công cụ Minitab ở Cột 4 &rarr; Xuất biểu đồ ở Cột 3 &rarr; Rút kết luận tri thức Cột 2 &rarr; Ra quyết định hành động Cột 1!</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY GEMBA &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Phá Bẫy &ldquo;Dữ Liệu ERP Sẵn Có&rdquo; Tại Nhà Máy Ép Nhựa Linh Kiện Ô Tô: Thu Hồi 480.000 USD/Năm</h2>
+    <div class="section-subheading">Cách đảo ngược từ lấy dữ liệu tiện tay (Bottom-Up Planning) sang lập kế hoạch 6 tầng Top-Down Slide 7 để bóc trần nguồn phế phẩm trong 10 ngày</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: 6 tuần phân tích 1,2 triệu dòng dữ liệu ERP mà vẫn không tìm ra nguyên nhân cong vênh!</h4>
+      <p><strong>Cú sập bẫy đảo ngược kinh điển (Location First):</strong> Một nhà máy ép nhựa linh kiện taplo ô tô gặp tỷ lệ cong vênh <code>7,4%</code>, tiêu tốn <strong><code>540.000 USD/năm</code></strong> tiền phế phẩm. Ngay ngày đầu khởi động, nhóm dự án chạy ngay vào kho dữ liệu ERP của bộ phận QC cuối chuyền (<strong>Location sẵn có</strong>) và tải xuống <code>1,2 triệu dòng</code> lịch sử kiểm tra Đạt/Hỏng (<strong>Data rời rạc</strong>). Trong suốt 6 tuần, nhóm chỉ có thể vẽ vài biểu đồ cột phần trăm lỗi theo tháng vì dữ liệu rời rạc đã <strong>loại trừ hoàn toàn</strong> các công cụ mạnh như <em>Multi-Vari Chart</em>, <em>Capability Analysis</em> và <em>ANOVA</em>! Kết quả: nhóm không thể phân biệt lỗi do từng lòng khuôn (Cavity), do nhiệt độ nhựa hay do thời gian làm nguội &mdash; bế tắc hoàn toàn khi phải ra quyết định sửa chữa!</p>
+      <p><strong>Lập lại trật tự Top-Down &amp; Thực thi Bottom-Up (Slide 7):</strong> Master Black Belt yêu cầu dừng ngay việc lục lọi báo cáo ERP cũ và lập bảng Question FLOW 6 tầng từ đỉnh xuống đáy: <strong>(1) Decision:</strong> Quyết định cần hiệu chỉnh lòng khuôn nào hay vùng nhiệt nào trên máy ép #4 để triệt tiêu cong vênh; <strong>(2) Knowledge:</strong> Phân tách tỷ trọng biến thiên độ phẳng giữa các lòng khuôn, giữa các chu kỳ và giữa các ca; <strong>(3) See:</strong> Biểu đồ <em>Multi-Vari Chart</em> và <em>Boxplot</em> độ phẳng tính bằng <code>mm</code>; <strong>(4) Tool:</strong> Multi-Vari &amp; ANOVA trong Minitab; <strong>(5) Data:</strong> Dữ liệu <strong>liên tục</strong> độ phẳng (độ phân giải <code>0,01 mm</code>) kèm mã lòng khuôn <code>1&ndash;8</code> và chu kỳ ép; <strong>(6) Location:</strong> Lấy mẫu trực tiếp ngay sau tay gắp robot tại máy ép #4 trước khi đổ chung vào thùng hàng! Khi thực thi ngược <strong>6 &rarr; 1</strong> trên chỉ <code>240 chi tiết mẫu</code> trong đúng 3 ngày, công cụ Multi-Vari lập tức &ldquo;tra vấn&rdquo; dữ liệu và phơi bày sự thật: <strong>79% độ cong vênh đến từ duy nhất lòng khuôn #3 và #7</strong> do tắc đường nước giải nhiệt! Chỉ tốn <code>14.000 USD</code> thông mạch làm mát và chuẩn hóa kiểm soát nhiệt nước khuôn, tỷ lệ lỗi rơi từ <code>7,4%</code> xuống <code>0,6%</code>, tạo <strong>480.000 USD/năm Hard Savings</strong>!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Đảo Ngược Chuỗi (Lấy Dữ Liệu Sẵn Có Trước)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Vừa thấy vấn đề liền chạy tới kho ERP hoặc chốt QC cuối chuyền có sẵn dữ liệu để tải về phân tích cho &ldquo;nhanh&rdquo;.</li>
+          <li>Để dữ liệu rời rạc sẵn có quyết định và <strong>loại trừ</strong> các công cụ thống kê mạnh cần dữ liệu liên tục.</li>
+          <li>Trình chiếu hàng loạt bảng số thô chưa qua công cụ phân tích &ldquo;tra vấn&rdquo;, khiến lãnh đạo không đủ tri thức ra quyết định.</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Plan Top-Down &bull; Execute Bottom-Up (Slide 7)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Lập kế hoạch dọc từ đỉnh: <strong>Decision &rarr; Knowledge &rarr; See &rarr; Tool &rarr; Data &rarr; Location</strong> rồi mới lập Sampling Plan.</li>
+          <li>Chọn đúng thang đo dữ liệu (ưu tiên liên tục) và đúng công đoạn lấy mẫu để giữ nguyên sức mạnh của bộ công cụ phân tích.</li>
+          <li>Thực thi ngược từ dưới lên (<strong>6 &rarr; 1</strong>), dùng công cụ ép dữ liệu &ldquo;thú nhận&rdquo; tri thức qua hình ảnh sắc nét phục vụ quyết định!</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định luồng câu hỏi 6 tầng Slide 7, nguyên lý Plan Top-Down / Execute Bottom-Up, bẫy đảo ngược dữ liệu và xử lý khủng hoảng lấy mẫu</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Trình Tự Chuẩn 6 Tầng &ldquo;Question FLOW &ndash; for Problem Solving&rdquo; Trên Slide 7</span>
+      <div class="quiz-question">Câu 1: Trên Slide 7 của Dr. Mikel J. Harry, trình tự <strong>Lập kế hoạch Từ Trên Xuống (Plan Top-Down)</strong> đúng chuẩn gồm 6 tầng nào và hướng thực thi (Execute) đi theo chiều nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0307-1', 'Trap: Starting planning at Location and Data is the exact COMMON MISTAKE (inverted flow) that Dr. Harry warns against on Slide 7 because existing data restricts tools and decisions!', 'Bẫy đảo ngược thứ tự lập kế hoạch: Bắt đầu lập kế hoạch từ Location và Data chính là sai lầm phổ biến nhất mà Slide 7 cảnh báo vì dữ liệu sẵn có sẽ khóa chết công cụ và quyết định!')">A. Lập kế hoạch từ Location &rarr; Data &rarr; Tool &rarr; See &rarr; Knowledge &rarr; Decision; sau đó thực thi từ Decision xuống Location</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0307-1', 'Correct! Exact Slide 7 architecture: Plan Top-Down from Decision -> Knowledge -> See -> Tool -> Data -> Location, then build a sampling plan and Execute Bottom-Up from Location back to Decision!', 'Chính xác! Đúng 100% Slide 7: Lập kế hoạch Top-Down theo chuỗi Decision &rarr; Knowledge &rarr; See &rarr; Tool &rarr; Data &rarr; Location, rồi lập kế hoạch lấy mẫu và Thực thi Bottom-Up ngược từ Location lên Decision!')">B. Lập kế hoạch từ Decision &rarr; Knowledge &rarr; See &rarr; Tool &rarr; Data &rarr; Location; sau đó thực thi ngược từ Location lên Decision</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0307-1', 'Trap: Putting Tool before Decision and Knowledge creates Tool-Driven Bias (hammer looking for a nail) — on Slide 7, Decision, Knowledge, and See MUST precede Tool selection!', 'Bẫy chọn công cụ trước khi biết quyết định: Đặt Tool lên đầu danh sách là bệnh thích dùng công cụ sẵn có; trên Slide 7 phải xác định Decision, Knowledge và See trước khi chọn Tool!')">C. Lập kế hoạch từ Tool &rarr; Data &rarr; Location &rarr; See &rarr; Decision &rarr; Knowledge; sau đó thực thi song song cả hai chiều</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0307-1', 'Trap: Skipping See and Tool breaks the translation from raw Data to Knowledge! Dr. Harry explicitly teaches that data must be tortured by a tool and visualized so the brain can make a decision!', 'Bẫy bỏ qua tầng See và Tool: Nếu không xác định cách nhìn (See) và công cụ phân tích (Tool) để tra vấn dữ liệu thì dữ liệu thô sẽ không bao giờ biến thành tri thức ra quyết định!')">D. Lập kế hoạch từ Decision &rarr; Data &rarr; Location &rarr; Knowledge (bỏ qua See và Tool); sau đó thực thi từ trên xuống</button>
+      </div>
+      <div id="fb-qt0307-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Triết Lý &ldquo;Dữ Liệu Không Tự Là Thông Tin&rdquo; Của Dr. Mikel J. Harry</span>
+      <div class="quiz-question">Câu 2: Ở cuối bài giảng Slide 7, Dr. Mikel J. Harry nhấn mạnh câu nói kinh điển: <em>&ldquo;Data is just not information; it has to be tortured by a tool to confess what it knows.&rdquo;</em> Thông điệp thực chiến này khẳng định điều gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0307-2', 'Trap: Manipulating or fabricating numbers to force a desired result violates Six Sigma Management by Fact! Torturing data with a tool means rigorous statistical analysis to uncover hidden truth!', 'Bẫy hiểu sai chữ tra vấn thành sửa khống số liệu: Tra vấn dữ liệu bằng công cụ nghĩa là dùng phân tích thống kê nghiêm ngặt để lộ ra sự thật ẩn giấu, tuyệt đối không phải bóp méo số liệu!')">A. Black Belt cần chỉnh sửa và lọc bớt các điểm dữ liệu ngoại lai bất lợi cho đến khi bảng số liệu xác nhận giả thuyết ban đầu của lãnh đạo</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0307-2', 'Trap: More raw data without analytical tools only creates more noise! Dr. Harry teaches that raw data by itself is NOT information until processed through the right analytical tool!', 'Bẫy tôn sùng số lượng dữ liệu thô: Càng gom nhiều dữ liệu thô mà không dùng đúng công cụ phân tích thì càng tăng nhiễu chứ không tự sinh ra tri thức phục vụ quyết định!')">B. Chỉ cần thu thập đủ hàng triệu bản ghi dữ liệu thô từ hệ thống ERP thì bản thân bảng dữ liệu đó đã tự động trở thành thông tin rõ ràng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0307-2', 'Trap: Complex math is not an end in itself — tools exist ONLY to generate the visual (See) and Knowledge needed for a specific Decision! Never run tools purely to impress stakeholders!', 'Bẫy chạy công cụ phức tạp để phô diễn: Công cụ chỉ có giá trị khi tạo ra đúng hình ảnh trực quan (See) và tri thức phục vụ Quyết định mục tiêu, không phải để làm dày báo cáo!')">C. Mọi dự án Six Sigma đều bắt buộc phải chạy đầy đủ mọi công cụ thống kê phức tạp nhất trong Minitab dù chỉ cần đếm tần suất đơn giản</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0307-2', 'Correct! Raw data alone is NOT actionable information — it must be rigorously analyzed by the right statistical tool and visualized (See) so its hidden patterns become Knowledge driving Decisions!', 'Chính xác! Dữ liệu thô tự thân chưa phải thông tin hữu ích; nó phải được xử lý qua đúng công cụ phân tích và trực quan hóa (See) để bộc lộ quy luật ẩn thành Tri thức phục vụ Quyết định!')">D. Dữ liệu thô tự thân chưa phải thông tin; phải xử lý qua đúng công cụ phân tích để trích xuất quy luật ẩn thành tri thức giúp ra quyết định</button>
+      </div>
+      <div id="fb-qt0307-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Hệ Quả Toán Học &amp; Công Cụ Khi Bị Đảo Ngược Sang Dữ Liệu Rời Rạc Sẵn Có</span>
+      <div class="quiz-question">Câu 3: Quyết định cần đưa ra là chọn đúng máy tiện (trong 4 máy) và ca làm việc gây ra độ rộng <code>Spread</code> quá lớn trên đường kính trục (<code>25,00 &plusmn; 0,05 mm</code>). Nếu nhóm đảo ngược quy trình, lấy bảng kiểm tra <em>Go / No-Go</em> (Đạt/Hỏng) có sẵn tại kho thành phẩm thay vì đo liên tục bằng panme điện tử ngay tại 4 máy, chuỗi thiệt hại nào xảy ra theo Slide 7?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0307-3', 'Correct! Exact Slide 7 inversion chain: grabbing discrete Go/No-Go data at finished goods excludes continuous tools (Multi-Vari, ANOVA, Cp/Cpk) -> hides whether machines suffer centering or spread -> blinds Knowledge -> cripples the Decision!', 'Chính xác! Đúng chuỗi sụp đổ Slide 7: Lấy dữ liệu rời rạc Go/No-Go tại kho loại trừ ngay các công cụ liên tục (Multi-Vari, ANOVA, C_p/C_pk), làm mất khả năng phân biệt lệch tâm hay rộng Spread theo máy/ca và tê liệt quyết định chỉnh máy!')">A. Dữ liệu rời rạc Go/No-Go loại trừ công cụ liên tục (Multi-Vari, ANOVA, C<sub>p</sub>/C<sub>pk</sub>), làm mù cấu trúc biến thiên theo máy/ca và tê liệt quyết định</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0307-3', 'Trap: Discrete Pass/Fail data at finished goods NEVER preserves continuous Spread/Centering information or machine/shift traceability! Running ANOVA on binary Go/No-Go is invalid!', 'Bẫy ảo tưởng sức mạnh của dữ liệu rời rạc: Dữ liệu Go/No-Go tại kho đã xóa sạch dấu vết máy nào, ca nào và không thể tính C_p/C_pk hay phân tách phương sai liên tục bằng ANOVA!')">B. Dữ liệu rời rạc Go/No-Go vẫn chạy được đầy đủ biểu đồ Multi-Vari và tính chính xác C<sub>p</sub>/C<sub>pk</sub> từng máy nên giúp tiết kiệm 100% chi phí đo</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0307-3', 'Trap: Increasing sample size of finished-goods Go/No-Go data cannot magically restore lost machine-level traceability or continuous measurement precision! Fixing Location & Data Type is mandatory!', 'Bẫy lấy số lượng bù chất lượng thang đo: Dù tăng mẫu Go/No-Go ở kho lên 10.000 chi tiết cũng không khôi phục được dữ liệu đo liên tục (mm) hay dấu vết của từng máy tiện và ca làm việc!')">C. Chỉ cần lấy cỡ mẫu Go/No-Go tại kho thành phẩm lớn gấp 5 lần bình thường thì kết quả sẽ tự động tương đương với việc đo panme tại từng máy</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0307-3', 'Trap: Visual formatting cannot rescue missing data granularity! Changing chart colors or styles on binary warehouse counts still cannot reveal Spread vs. Centering per machine!', 'Bẫy chỉnh hình thức đồ thị để bù lỗi dữ liệu: Không một biểu đồ đẹp nào có thể biến dữ liệu Đạt/Hỏng gộp chung ở kho thành thông tin độ lệch chuẩn liên tục của từng máy tiện!')">D. Thiệt hại duy nhất chỉ là biểu đồ hiển thị kém trực quan hơn một chút, chỉ cần đổi sang biểu đồ tròn 3D là đủ tri thức để ra quyết định</button>
+      </div>
+      <div id="fb-qt0307-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Ánh Xạ Chính Xác Tầng 3 (See) &ndash; Tầng 4 (Tool) &ndash; Tầng 5 (Data) Cho Bài Toán Thời Gian Giao Hàng</span>
+      <div class="quiz-question">Câu 4: Một trung tâm logistics cần <strong>Quyết định (Tầng 1)</strong> có nên thay đổi lịch đóng hàng ở 3 kho vùng hay không, và cần <strong>Tri thức (Tầng 2)</strong> xem thời gian giao hàng trung bình và độ dao động giữa 3 kho có khác biệt có ý nghĩa thống kê hay không. Bộ ghép <strong>See (Tầng 3) &rarr; Tool (Tầng 4) &rarr; Data (Tầng 5)</strong> nào chuẩn nhất theo Slide 7?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0307-4', 'Trap: Pie charts + Pareto on discrete Late/On-Time counts cannot test statistically whether MEAN delivery time and SPREAD differ across 3 warehouses! Use continuous hours + Boxplot + ANOVA!', 'Bẫy hạ cấp sang dữ liệu rời rạc Đúng/Trễ: Biểu đồ tròn và Pareto trên nhãn Đúng/Trễ không đo được chênh lệch trung bình (giờ) và độ dao động Spread giữa 3 kho như yêu cầu Tầng 2!')">A. See: Biểu đồ tròn tỷ lệ đơn trễ &rarr; Tool: Biểu đồ Pareto &rarr; Data: Nhãn rời rạc Đúng hạn/Trễ hạn gộp chung toàn công ty theo tuần</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0307-4', 'Trap: A qualitative brainstorming Fishbone diagram does NOT test statistical differences in mean and variation across 3 warehouses! You need continuous lead-time data + ANOVA / Test for Equal Variances!', 'Bẫy dùng công cụ định tính cho câu hỏi định lượng: Sơ đồ xương cá chỉ giúp liệt kê giả thuyết chứ không kiểm định thống kê được sự khác biệt về trung bình và độ rộng giữa 3 kho!')">B. See: Sơ đồ xương cá định tính &rarr; Tool: Phiên động não nhóm &rarr; Data: Ý kiến đánh giá chủ quan của 3 trưởng kho theo thang điểm 1 đến 5</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0307-4', 'Correct! Perfect Top-Down alignment: To compare mean AND spread across 3 warehouses -> See: Boxplot + Interval Plot -> Tool: One-Way ANOVA & Test for Equal Variances -> Data: Continuous delivery lead time (hours) tagged by Warehouse!', 'Chính xác! Đồng bộ hoàn hảo Top-Down Slide 7: Để so sánh cả trung bình và độ dao động 3 kho &rArr; See: Boxplot &amp; Interval Plot &rarr; Tool: One-Way ANOVA &amp; Test for Equal Variances &rarr; Data: Thời gian giao hàng liên tục (giờ) gắn mã từng kho!')">C. See: Boxplot &amp; Interval Plot 3 kho &rarr; Tool: One-Way ANOVA &amp; Test Equal Variances &rarr; Data: Thời gian giao hàng liên tục (giờ) gắn mã kho</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0307-4', 'Trap: Correlation/Scatter plot requires TWO continuous variables (X and Y), whereas Warehouse A/B/C is a categorical grouping factor! And monthly averages destroy within-warehouse spread information!', 'Bẫy chọn sai công cụ tương quan và mất dữ liệu Spread: Mã 3 kho là biến phân loại chứ không phải biến liên tục cho Scatter Plot, còn trung bình gộp theo tháng sẽ xóa sạch thông tin độ dao động từng đơn hàng!')">D. See: Biểu đồ phân tán Scatter Plot &rarr; Tool: Hồi quy tuyến tính đơn &rarr; Data: Thời gian giao hàng trung bình gộp theo từng tháng của năm trước</button>
+      </div>
+      <div id="fb-qt0307-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Định Lượng Chi Phí Cơ Hội Của Sai Lầm Đảo Ngược Chuỗi Lấy Mẫu (Cost of Delay)</span>
+      <div class="quiz-question">Câu 5: Một dây chuyền đóng gói đang đốt <strong><code>36.000 USD/tháng</code></strong> tiền phế phẩm COPQ. Phương án 1 (đảo ngược): dùng dữ liệu lỗi rời rạc sẵn có mất <code>6 tuần</code> phân tích rồi vẫn phải dừng làm lại vì thiếu biến liên tục, sau đó mới mất thêm <code>3 tuần</code> thu mẫu đúng. Phương án 2 (Top-Down Slide 7): bỏ <code>1 tuần</code> thiết kế Sampling Plan + MSA rồi mất <code>2 tuần</code> lấy mẫu liên tục chuẩn (chi phí gá đo thêm <code>4.000 USD</code>). Chọn Phương án 2 giúp giảm thiệt hại ròng bao nhiêu USD so với Phương án 1?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0307-5', 'Trap: Comparing only the 4,000 USD gauge cost and ignoring 6 weeks (1.5 months) of ongoing 36,000 USD/month COPQ bleeding is classic penny-wise, pound-foolish accounting! Net savings = 54,000 - 4,000 = 50,000 USD!', 'Bẫy chỉ nhìn chi phí gá đo 4.000 USD mà bỏ quên dòng tiền phế phẩm đang chảy máu mỗi tuần: Chậm thêm 6 tuần (1,5 tháng) làm mất 54.000 USD COPQ, nên Phương án 2 tiết kiệm ròng 50.000 USD!')">A. Phương án 2 lỗ ròng 4.000 USD vì phải tốn tiền đầu tư gá đo liên tục trong khi Phương án 1 tận dụng miễn phí dữ liệu sẵn có trên hệ thống</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0307-5', 'Correct! Option 1 takes 6 + 3 = 9 weeks vs. Option 2 taking 1 + 2 = 3 weeks -> saving 6 weeks (1.5 months) of COPQ bleeding = 1.5 * 36,000 = 54,000 USD avoided minus 4,000 USD gauge cost = 50,000 USD net benefit!', 'Chính xác! Phương án 1 tốn 6 + 3 = 9 tuần so với Phương án 2 chỉ tốn 1 + 2 = 3 tuần &rArr; rút ngắn 6 tuần (1,5 tháng) rò rỉ COPQ = 1,5 &times; 36.000 = 54.000 USD, trừ 4.000 USD gá đo = lợi ích ròng 50.000 USD!')">B. Phương án 2 tiết kiệm ròng 50.000 USD (rút ngắn 6 tuần = 1,5 tháng rò rỉ 54.000 USD COPQ, trừ đi 4.000 USD chi phí gá đo liên tục)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0307-5', 'Trap: Calculating 54,000 USD forgets to subtract the 4,000 USD incremental measurement fixture cost! Finance audits NET Hard Savings = Gross COPQ avoided (54,000) - Cost (4,000) = 50,000 USD!', 'Bẫy quên trừ chi phí đầu tư 4.000 USD khi tính lợi ích ròng: Tổng COPQ tránh được trong 6 tuần là 54.000 USD, nhưng sau khi trừ 4.000 USD gá đo thì lợi ích ròng chuẩn kiểm toán CFO là 50.000 USD!')">C. Phương án 2 tiết kiệm ròng đúng 54.000 USD vì rút ngắn được 6 tuần chờ đợi tương đương 1,5 tháng mà không cần trừ chi phí thiết bị đo</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0307-5', 'Trap: Treating 6 weeks as 6 months or 2 months miscalculates the time gap! 9 weeks - 3 weeks = 6 weeks = 1.5 months -> 1.5 * 36,000 - 4,000 = 50,000 USD (not 68,000 USD)!', 'Bẫy quy đổi sai 6 tuần thành 2 tháng (2 &times; 36.000 &minus; 4.000 = 68.000 USD): Chênh lệch chính xác là 9 &minus; 3 = 6 tuần = 1,5 tháng &rArr; 1,5 &times; 36.000 &minus; 4.000 = 50.000 USD!')">D. Phương án 2 tiết kiệm ròng 68.000 USD do rút ngắn khoảng 2 tháng phế phẩm tương đương 72.000 USD sau khi đã trừ 4.000 USD tiền gá đo</button>
+      </div>
+      <div id="fb-qt0307-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Đối Đầu Với Yêu Cầu &ldquo;Dùng Ngay Dashboard ERP Có Sẵn Cho Nhanh&rdquo; Của Quản Lý</span>
+      <div class="quiz-question">Câu 6: Tại buổi khởi động dự án giảm lỗi hàn điện tử, Giám đốc CNTT yêu cầu Black Belt không cần xuống xưởng đo mẫu mới mà hãy dùng luôn báo cáo tỷ lệ lỗi gộp theo ca trên hệ thống ERP để tiết kiệm công sức. Phản hồi chuẩn mực Master Black Belt theo Slide 7 là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0307-6', 'Trap: Blindly accepting ERP shift-level discrete averages just to avoid conflict surrenders the entire Top-Down chain! You will be locked out of diagnostic tools and fail to find root causes!', 'Bẫy thỏa hiệp bỏ qua chuẩn Slide 7: Chấp nhận số liệu gộp sẵn có chỉ để khỏi tranh luận sẽ khóa chết toàn bộ công cụ phân tích nguyên nhân gốc và khiến dự án thất bại sau nhiều tuần lãng phí!')">A. Đồng ý hoàn toàn với Giám đốc CNTT để giữ hòa khí nội bộ và cố gắng chạy hồi quy trên bảng tỷ lệ lỗi gộp sẵn có của hệ thống ERP</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0307-6', 'Trap: Rejecting ALL ERP data automatically without checking the Top-Down chain is dogmatic! ERP data is usable ONLY if it satisfies Levels 1-5 (Decision -> Knowledge -> See -> Tool -> Data)!', 'Bẫy cực đoan bác bỏ vô điều kiện mọi dữ liệu hệ thống: Dữ liệu ERP có thể dùng nếu nó đáp ứng đúng Tầng 1&ndash;5; vấn đề là phải kiểm chứng ngược từ Quyết định chứ không phủ nhận cảm tính!')">B. Từ chối thẳng thừng mọi dữ liệu trích xuất từ hệ thống ERP của công ty vì Six Sigma nghiêm cấm sử dụng bất kỳ dữ liệu lịch sử nào</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0307-6', 'Trap: Downloading 5 years of historical ERP logs just increases data volume without fixing data type or location! More wrong data still fails to answer the Decision!', 'Bẫy gom thêm số lượng dữ liệu sai loại: Kéo rộng dữ liệu ERP lên 5 năm vẫn chỉ là số liệu rời rạc gộp theo ca, hoàn toàn không thay thế được dữ liệu liên tục gắn theo vị trí chân hàn!')">C. Đề nghị Giám đốc CNTT xuất thêm dữ liệu tỷ lệ lỗi gộp của 5 năm gần nhất thay vì 1 năm để tăng độ tin cậy thống kê của phân tích</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0307-6', 'Correct! Walk the IT Director through Slide 7 Top-Down (Decision -> Knowledge -> See -> Tool -> Data -> Location): prove objectively what ERP data can support (high-level baseline) and why a targeted continuous Sampling Plan at the solder line is mandatory for root-cause decisions!', 'Chính xác! Trình bày luồng 6 tầng Top-Down Slide 7 với Giám đốc CNTT: dùng ERP cho mức cơ sở tổng quan, đồng thời chứng minh bằng chứng rõ ràng vì sao công cụ tìm gốc rễ đòi hỏi kế hoạch lấy mẫu liên tục đúng công đoạn hàn!')">D. Dùng bảng 6 tầng Top-Down Slide 7 chỉ rõ dữ liệu ERP chỉ đủ lập baseline, còn quyết định gốc rễ bắt buộc cần Sampling Plan liên tục tại chuyền</button>
+      </div>
+      <div id="fb-qt0307-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Bẫy &ldquo;Thấy Búa Nào Đóng Đinh Nấy&rdquo; (Tool-First Bias) Trong Đội Dự Án</span>
+      <div class="quiz-question">Câu 7: Một Green Belt vừa học xong khóa Thiết kế Thí nghiệm (DOE) nên hào hứng đề xuất thiết kế ngay thí nghiệm <code>2<sup>4</sup></code> trên dây chuyền đang sản xuất dù đội dự án chưa hề chốt <strong>Quyết định cần đưa ra (Decision)</strong>, chưa biết cần <strong>Tri thức gì (Knowledge)</strong> và cũng chưa kiểm tra hệ thống đo. Lỗi tư duy này vi phạm nguyên tắc nào của Slide 7?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0307-7', 'Correct! Jumping straight to Tool (Level 4) violates Top-Down Planning! On Slide 7, Tool selection MUST follow Decision (1) -> Knowledge (2) -> See (3); otherwise a costly DOE may answer the wrong question on noisy data!', 'Chính xác! Nhảy thẳng vào chọn Công cụ (Tầng 4) đã phá vỡ chuỗi Top-Down Slide 7: Chỉ được chọn Tool sau khi chốt rõ Decision (1) &rarr; Knowledge (2) &rarr; See (3), nếu không sẽ đốt tiền chạy DOE trả lời sai câu hỏi!')">A. Vi phạm chuỗi lập kế hoạch Top-Down vì nhảy thẳng vào tầng Công cụ (Tầng 4) trước khi xác định rõ Decision, Knowledge và cách nhìn See</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0307-7', 'Trap: DOE is an extraordinary Six Sigma tool when applied at the RIGHT time in Analyze/Improve after Levels 1-3 justify it! The mistake is skipping Top-Down planning, not that DOE is banned!', 'Bẫy gán nhãn cấm dùng DOE: DOE là công cụ đỉnh cao khi đúng thời điểm; sai lầm ở đây là chọn công cụ trước khi xác lập Quyết định và Tri thức cần biết ở Tầng 1&ndash;3!')">B. Vi phạm quy định phân cấp đai vì Thiết kế Thí nghiệm (DOE) chỉ được phép dùng trong phòng thí nghiệm R&amp;D chứ không dùng trên chuyền sản xuất</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0307-7', 'Trap: Expanding a premature DOE from 4 factors to 8 factors multiplies wasted production cost without solving the missing Decision & Knowledge definition at Levels 1-2!', 'Bẫy mở rộng sai lầm cho lớn hơn: Khi chưa biết cần ra quyết định gì mà tăng lên 8 nhân tố sẽ làm chi phí thí nghiệm và rủi ro dừng chuyền phình to gấp bội mà vẫn vô ích!')">C. Chỉ vi phạm ở chỗ chọn thí nghiệm 4 nhân tố quá nhỏ; cần mở rộng ngay lên 8 nhân tố để thu được nhiều dữ liệu nhất ngay trong tuần đầu</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0307-7', 'Trap: Running a DOE BEFORE checking Decision/Knowledge/MSA is NEVER faster — failed experiments on unvalidated measurements waste weeks and destroy management trust in Six Sigma!', 'Bẫy ngụy biện tăng tốc: Chạy DOE trước khi chốt Decision, Knowledge và kiểm định MSA gần như chắc chắn cho ra nhiễu, khiến dự án mất uy tín với ban lãnh đạo và phải làm lại từ đầu!')">D. Không hề vi phạm Slide 7 vì chạy trực tiếp công cụ DOE ngay từ đầu giúp đội dự án bỏ qua các bước trung gian và rút ngắn thời gian</button>
+      </div>
+      <div id="fb-qt0307-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Đứt Gãy Tầng 3 (See) Khi Trình Bày Kết Quả &ldquo;Thực Thi Bottom-Up&rdquo; Cho Ban Lãnh Đạo</span>
+      <div class="quiz-question">Câu 8: Đội dự án đã thu thập đúng dữ liệu liên tục tại hiện trường và chạy xong phân tích ANOVA, nhưng tại buổi họp Tollgate, trưởng nhóm lại chiếu nguyên bảng <code>500 dòng số thô Excel</code> kèm bảng xuất văn bản Minitab dày đặc mà không chuẩn bị biểu đồ trực quan, khiến Giám đốc nhà máy lắc đầu chưa dám duyệt ngân sách sửa máy. Lỗ hổng nằm ở tầng nào của Slide 7?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0307-8', 'Trap: The team ALREADY collected the right continuous data at the right Location (Levels 5 & 6)! Recollecting another 500 rows will NOT fix the missing visual presentation at Level 3 (See)!', 'Bẫy đổ lỗi cho việc lấy mẫu: Đội đã thu đúng dữ liệu liên tục ở Tầng 5&ndash;6; đo thêm 500 dòng nữa vẫn thất bại nếu không dịch kết quả phân tích sang biểu đồ trực quan ở Tầng 3 (See)!')">A. Lỗ hổng nằm ở Tầng 6 (Location) vì cỡ mẫu 500 dòng dữ liệu liên tục vẫn còn quá ít để Giám đốc nhà máy tin tưởng phê duyệt ngân sách</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0307-8', 'Trap: Replacing statistical ANOVA with gut-feeling testimonials abandons Level 4 (Tool)! The solution is translating the ANOVA output into a crystal-clear visual at Level 3 (See) so the executive brain decides instantly!', 'Bẫy bỏ công cụ thống kê quay về cảm tính: Không bỏ ANOVA mà phải chuyển kết quả ANOVA thành hình ảnh trực quan (Boxplot, Interval Plot) ở Tầng 3 (See) để não bộ lãnh đạo thấy ngay sự thật!')">B. Lỗ hổng nằm ở Tầng 4 (Tool) vì không nên dùng ANOVA trong họp lãnh đạo mà nên thay bằng lời kể cảm tính từ các tổ trưởng sản xuất</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0307-8', 'Correct! Broken Level 3 (See)! Dr. Harry stresses on Slide 7: you must SEE the knowledge (graph, chart, table, diagram, picture, or video) to help the human brain convert statistical outputs into confident Decisions!', 'Chính xác! Đứt gãy đúng Tầng 3 (See): Dr. Harry nhấn mạnh trên Slide 7 rằng não bộ con người cần NHÌN THẤY tri thức qua biểu đồ, đồ thị, sơ đồ hoặc ảnh/video sắc nét để chuyển hóa kết quả công cụ thành Quyết định dứt khoát!')">C. Lỗ hổng nằm ở Tầng 3 (See) vì chưa chuyển kết quả công cụ thành biểu đồ trực quan sắc nét giúp não bộ lãnh đạo nhìn thấy tri thức và chốt quyết định</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0307-8', 'Trap: Blaming the Plant Manager for not reading raw Minitab text tables misses Black Belt accountability! It is the Black Belt job to design Level 3 (See) so the Decision is unmistakable in 60 seconds!', 'Bẫy đổ lỗi cho lãnh đạo không biết đọc bảng số thô: Trách nhiệm thiết kế hình ảnh trực quan ở Tầng 3 (See) để người ra quyết định hiểu ngay trong 60 giây thuộc hoàn toàn về Black Belt!')">D. Không có lỗ hổng nào trong quy trình 6 tầng; nguyên nhân chỉ là Giám đốc nhà máy chưa được đào tạo kỹ năng đọc bảng số liệu thô</button>
+      </div>
+      <div id="fb-qt0307-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Chân Lý Cốt Lõi Về Luồng Câu Hỏi Giải Quyết Vấn Đề (Slide 7)</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem chuẩn định nghĩa Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Khẩu quyết cốt lõi nhất ở chân <strong>Slide 7</strong> của Dr. Mikel J. Harry là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>&ldquo;Plan problem solving &lsquo;top-down&rsquo;, Execute &lsquo;bottom-up&rsquo;.&rdquo;</strong> &mdash; Lập kế hoạch dọc từ đỉnh Quyết định xuống Vị trí lấy mẫu, rồi thực thi ngược từ lấy mẫu lên chốt Quyết định!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Kể đúng thứ tự <strong>6 tầng Question FLOW</strong> khi lập kế hoạch Top-Down trên Slide 7?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>1. Decision</strong> &rarr; <strong>2. Knowledge</strong> &rarr; <strong>3. See</strong> &rarr; <strong>4. Tool</strong> &rarr; <strong>5. Data</strong> &rarr; <strong>6. Location</strong> (kèm Sampling Plan) &rarr; sau đó thực thi ngược từ 6 lên 1!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Điều gì xảy ra khi đội dự án <strong>đảo ngược quy trình</strong> (chạy thẳng ra Location có sẵn dữ liệu)?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Dữ liệu sẵn có (thường là rời rạc) lập tức <strong>loại trừ các công cụ mạnh</strong> &rarr; giới hạn thứ bạn <strong>Nhìn thấy (See)</strong> &rarr; thu hẹp <strong>Tri thức (Knowledge)</strong> &rarr; và làm tê liệt <strong>Quyết định (Decision)</strong>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Tại sao Dr. Harry khẳng định <strong>&ldquo;Data is just not information&rdquo;</strong>?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Vì dữ liệu thô tự nó chưa nói lên điều gì &mdash; nó phải được <strong>&ldquo;tra vấn&rdquo; bởi đúng công cụ phân tích (tortured by a tool)</strong> để thú nhận quy luật ẩn thành Tri thức phục vụ Quyết định!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Vai trò của tầng <strong>&ldquo;See&rdquo; (Tầng 3)</strong> trong luồng 6 tầng Slide 7 là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Xác định hình thức trực quan (bảng, biểu đồ, đồ thị, sơ đồ, ảnh hay video) để <strong>não bộ con người nhìn thấy tri thức</strong> một cách sắc nét và tự tin đưa ra Quyết định!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước thiết lập kỷ luật Plan Top-Down / Execute Bottom-Up (Slide 7) để chấm dứt lấy mẫu thừa và dữ liệu rác</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1: Áp Dụng Biểu Mẫu 6 Cột Question FLOW Trước Mọi Hoạt Động Thu Thập Dữ Liệu:</strong> Yêu cầu mọi dự án DMAIC điền kín từ trái sang phải (<code>Decision &rarr; Knowledge &rarr; See &rarr; Tool &rarr; Data &rarr; Location</code>) trước khi cử bất kỳ ai xuống xưởng lấy mẫu hay tải dữ liệu ERP!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2: Kiểm Toán &ldquo;Bẫy Dữ Liệu Sẵn Có&rdquo; Trong Các Báo Cáo Hiện Tại:</strong> Rà soát 3 báo cáo chất lượng đang dùng hàng tuần xem báo cáo nào đang ép đội ngũ dùng dữ liệu rời rạc Đạt/Hỏng thay vì đo liên tục, rồi thiết kế lại <em>Sampling Plan</em> tại đúng công đoạn nguồn!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3: Chuẩn Hóa Tầng &ldquo;See&rdquo; Cho Mọi Cuộc Họp Tollgate Với Lãnh Đạo:</strong> Cấm trình chiếu bảng số thô quá 10 dòng; mọi dữ liệu phải được &ldquo;tra vấn&rdquo; qua công cụ thống kê và cô đọng thành 1&ndash;2 biểu đồ trực quan giúp Champion chốt quyết định ngay trong 60 giây!</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

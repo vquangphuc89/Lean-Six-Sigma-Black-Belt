@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 03: Sử Dụng Chỉ Số Ưu Tiên Rủi Ro (RPN) Trong Phân Tích FMEA — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 960px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .math-card {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 20px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.25);
+  }
+  .math-card .title {
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--emerald-mint);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .math-equation {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-family: 'Cambria Math', Georgia, serif;
+    font-size: 1.18rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 8px 0 14px;
+    line-height: 1.4;
+  }
+  .math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    padding: 0 8px;
+  }
+  .math-num {
+    border-bottom: 2px solid var(--emerald-mint);
+    padding-bottom: 4px;
+    color: #ffffff;
+    font-size: 1.02rem;
+  }
+  .math-den {
+    padding-top: 4px;
+    color: var(--emerald-mint);
+    font-size: 1.02rem;
+  }
+  .math-var { font-style: italic; color: #ffffff; }
+  .math-card .desc {
+    font-size: 0.92rem;
+    color: #d1fae5;
+    margin-top: 10px;
+    line-height: 1.6;
+    border-top: 1px dashed rgba(110,231,183,0.3);
+    padding-top: 10px;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+  .math-card .desc strong { color: #ffffff; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 13px 14px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.77rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 18px 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.08rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.92rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) { background: #f1f5f9; border-color: var(--emerald); color: var(--wood-dark); }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard { height: 225px; perspective: 1000px; cursor: pointer; }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.06rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.92rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Quality Tools &bull; Failure Mode Analysis &bull; Lesson 03</div>
+    <h1 class="hero-title">BÀI 03: SỬ DỤNG CHỈ SỐ ƯU TIÊN RỦI RO (RPN) TRONG PHÂN TÍCH FMEA</h1>
+    <div class="hero-title-en">Use of Risk Priority Numbers in a FMEA Analysis</div>
+    <p class="hero-desc">Làm chủ hoàn toàn bản chất toán học của <strong><code>RPN = S &times; O &times; D</code></strong> trên <strong>Slide 3 SSMI</strong> của Dr. Mikel J. Harry: lý do dùng <strong>phép nhân xác suất đồng thời (Joint Risk)</strong>, thang chuẩn công nghiệp <strong><code>1&ndash;10</code> (RPN từ 1 đến 1.000)</strong> so với thang tùy biến <code>0&ndash;3</code>, biểu đồ <strong>Pareto Charting</strong> cô lập <strong>Vital Few</strong>, cùng quy tắc sống còn của Master Black Belt về <strong>Ưu tiên Tuyệt đối cho High-Severity (9&ndash;10)</strong> và chuẩn hiện đại <strong>Action Priority (AP)</strong>!</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 • TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Cơ Chế Nhân Rủi Ro Đồng Thời RPN &amp; Quy Tắc Phá Bẫy (Slide 3)</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Bản Chất Toán Học Của Phép Nhân (Joint Occurrence Logic &mdash; Slide 3):</strong> Dr. Mikel J. Harry giải thích rõ tại sao <code>RPN = S &times; O &times; D</code> dùng <strong>phép nhân</strong> thay vì phép cộng: để một rủi ro thực sự gây tổn hại cho khách hàng, cả ba điều kiện phải <em>cùng lúc xảy ra (jointly occur)</em> &mdash; hiệu ứng phải nghiêm trọng (<code>S</code>), nguyên nhân phải phát sinh (<code>O</code>), <strong>VÀ</strong> hệ thống kiểm soát hiện tại phải để lọt (<code>D</code>)!</li>
+        <li><strong>Linh Hoạt Thang Đo Nhưng Kỷ Luật Mốc Gán (Scale 0&ndash;3 vs. Scale 1&ndash;10):</strong> Slide 3 đặt song song hai thang đo ví dụ (<code>0&ndash;3</code> và thang chuẩn công nghiệp <code>1&ndash;10</code> cho <strong><code>RPN<sub>Max</sub> = 10 &times; 10 &times; 10 = 1.000</code></strong>). Thang số cụ thể có thể tùy biến theo tình huống, nhưng điều kiện sống còn là <em>mọi điểm số trên thang phải có mô tả định nghĩa rõ ràng</em> cho từng hạng mục S, O và D!</li>
+        <li><strong>Sắp Xếp Pareto &amp; Cô Lập Vital Few (Pareto Charting):</strong> Sau khi tính RPN cho từng chế độ lỗi, vẽ biểu đồ <strong>Pareto</strong> (trục tung = <code>RPN</code>, trục hoành = <code>MODES</code> xếp giảm dần) giúp cô lập ngay nhóm <strong>Vital Few</strong> khỏi <strong>Trivial Many</strong> để hướng dẫn phân bổ nguồn lực hành động có tác động tối đa.</li>
+        <li><strong>Quy Tắc Bất Khả Xâm Phạm Của Master Black Belt (High-Severity Override &amp; Action Priority):</strong> <strong>Tuyệt đối KHÔNG bao giờ xếp hạng rủi ro một cách mù quáng chỉ theo ngưỡng RPN!</strong> Một lỗi an toàn gây cháy nổ hoặc tử vong có <code>S = 10, O = 2, D = 4 &rArr; RPN = 80</code> <em>nguy hiểm gấp vạn lần</em> lỗi trầy xước thẩm mỹ có <code>S = 4, O = 5, D = 5 &rArr; RPN = 100</code>. Theo chuẩn AIAG-VDA hiện đại, mọi chế độ lỗi có <strong>Severity = 9&ndash;10</strong> hoặc <strong>Action Priority = High (H)</strong> bắt buộc xử lý ngay lập tức bất kể RPN đứng ở đâu!</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight)</div>
+      <p class="pro-tip-desc">Hãy cảnh giác với <strong>&ldquo;Bẫy Ngưỡng Cắt RPN Cứng&rdquo; (Arbitrary RPN Cutoff Trap)</strong> như câu khẩu hiệu nguy hiểm tại nhiều nhà máy: <em>&ldquo;Cứ RPN dưới 100 là bỏ qua không cần hành động!&rdquo;</em> Vì RPN là tích của 3 thang thứ bậc (Ordinal scales), một hộp rủi ro <code>(10 &times; 2 &times; 4 = 80)</code> ẩn chứa thảm họa pháp lý và sinh mạng có thể bị quét dưới thảm nếu dùng ngưỡng 100! Luôn áp dụng quy tắc sàng lọc 3 tầng: <strong>Tầng 1: Mọi mục Severity 9&ndash;10</strong> &rarr; <strong>Tầng 2: Tích S&times;O cao (Criticality / Action Priority = High)</strong> &rarr; <strong>Tầng 3: Top Pareto RPN (Vital Few)</strong>!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">Ba Cấp Độ Đòn Bẩy Giảm RPN Theo Thứ Tự Hiệu Quả Kỹ Thuật</h3>
+    <div class="grid-3">
+      <div class="trait-card">
+        <span class="trait-badge">ĐÒN BẨY 1 &bull; MẠNH NHẤT</span>
+        <h4 class="trait-title">Giảm Severity (S) &mdash; Đổi Thiết Kế</h4>
+        <p class="trait-desc">Chỉ có thể đạt được bằng cách <strong>thiết kế lại sản phẩm/hệ thống (DFMEA)</strong> để loại bỏ mối nguy an toàn hoặc tạo cơ chế tự an toàn (Fail-Safe)!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">ĐÒN BẨY 2 &bull; HIỆU QUẢ CAO</span>
+        <h4 class="trait-title">Giảm Occurrence (O) &mdash; Phòng Ngừa</h4>
+        <p class="trait-desc">Triệt tiêu nguyên nhân gốc bằng <strong>Poka-Yoke, tối ưu DOE, nâng năng lực <code>C<sub>pk</sub></code></strong> hoặc chuẩn hóa tự động hóa để lỗi không thể sinh ra!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">ĐÒN BẨY 3 &bull; CUỐI CÙNG</span>
+        <h4 class="trait-title">Giảm Detection (D) &mdash; Kiểm Soát</h4>
+        <p class="trait-desc">Bổ sung cảm biến tự động, kiểm định tại nguồn hay SPC giúp chặn lỗi lọt lưới, nhưng nhớ rằng <strong>kiểm tra không làm hết phế phẩm nội bộ</strong>!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: PURE CSS MATH CARD, EXACT SLIDE 3 SVG, 1-10 ANCHOR TABLE + ACTION PRIORITY & TOOL RECIPE (ARCHETYPE A) -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; TOÁN HỌC RPN, TÁI HIỆN SLIDE 3 SSMI, THANG CHUẨN 1&ndash;10 &amp; ACTION PRIORITY</span>
+    <h2 class="section-heading">Phương Trình RPN = S &times; O &times; D, Quy Tắc Vượt Ngưỡng Severity 9&ndash;10 &amp; Thang Chuẩn Công Nghiệp 1&ndash;10</h2>
+    <div class="section-subheading">Phương Trình Nhân Rủi Ro &amp; Giảm Rủi Ro Tương Đối (&Delta;RPN%), Tái Hiện Slide 3 SSMI &amp; Ma Trận AIAG-VDA Action Priority (AP)</div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 1: Chỉ Số Ưu Tiên Rủi Ro (Risk Priority Number) &amp; Hiệu Quả Giảm Rủi Ro Sau Cải Tiến</div>
+      <div class="math-equation">
+        <span class="math-var">RPN</span> = <span class="math-var">S</span> &times; <span class="math-var">O</span> &times; <span class="math-var">D</span>
+        <span style="margin:0 12px; color:var(--emerald-mint);">|</span>
+        <span class="math-var">% Giảm RPN</span> =
+        <div class="math-frac">
+          <span class="math-num">RPN<sub>Trước</sub> &minus; RPN<sub>Sau</sub></span>
+          <span class="math-den">RPN<sub>Trước</sub></span>
+        </div>
+        &times; 100%
+      </div>
+      <div class="desc">
+        <strong>Ví dụ định lượng bóc trần &ldquo;Bẫy Đồng Nhất RPN&rdquo; trên thang chuẩn <code>1&ndash;10</code> (<code>RPN<sub>Min</sub> = 1</code>, <code>RPN<sub>Max</sub> = 1.000</code>):</strong><br>
+        &bull; <strong>Chế độ lỗi A (Rò điện vỏ máy &mdash; Nguy hiểm tính mạng):</strong> <code>S = 10</code>, <code>O = 2</code>, <code>D = 4</code> &rArr; <strong><code>RPN<sub>A</sub> = 10 &times; 2 &times; 4 = 80</code></strong>.<br>
+        &bull; <strong>Chế độ lỗi B (Xước nhẹ nắp nhựa &mdash; Lỗi thẩm mỹ):</strong> <code>S = 4</code>, <code>O = 5</code>, <code>D = 5</code> &rArr; <strong><code>RPN<sub>B</sub> = 4 &times; 5 &times; 5 = 100</code></strong>.<br>
+        &bull; <strong>Phán quyết Master Black Belt:</strong> Dù <code>RPN<sub>A</sub> (80) &lt; RPN<sub>B</sub> (100)</code>, <strong>Lỗi A bắt buộc xếp ưu tiên SỐ 1 (High-Severity Override / AP = High)</strong>! Sau khi lắp bộ ngắt rò đất tự động &amp; kiểm tra cách điện 100% tự động tại nguồn, Lỗi A hạ xuống <code>S&prime; = 10</code> (nguy cơ điện giật không đổi nếu hỏng), <code>O&prime; = 1</code>, <code>D&prime; = 1</code> &rArr; <strong><code>RPN&prime;<sub>A</sub> = 10</code></strong> (giảm <strong><code>(80 &minus; 10)/80 = 87,5%</code></strong> chỉ số rủi ro)!<br>
+        &bull; <em>Lưu ý thống kê thang thứ bậc (Ordinal Scale Warning):</em> Trên thang <code>1&ndash;10</code>, trong 1.000 tổ hợp bộ ba <code>(S, O, D)</code> chỉ tạo ra đúng <strong>120 giá trị RPN khác nhau</strong> và phân phối lệch phải cực mạnh &mdash; vì vậy tuyệt đối không coi <code>RPN = 200</code> là &ldquo;gấp đôi thiệt hại tiền&rdquo; so với <code>RPN = 100</code>; chỉ dùng RPN để <strong>xếp hạng thứ tự ưu tiên tương đối</strong> kết hợp quy tắc khóa <code>S &ge; 9</code>!
+      </div>
+    </div>
+
+    <!-- CUSTOM INLINE SVG: EXACT RECREATION OF FAILURE MODE ANALYSIS SLIDE 3 -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Tái Hiện Chính Xác Slide 3 SSMI: Công Thức RPN = S &times; O &times; D, So Sánh Thang 0&ndash;3 vs. 1&ndash;10 (Max = 1.000) &amp; Pareto Charting
+      </div>
+      <svg viewBox="0 0 980 468" width="100%" style="min-width:740px; display:block; margin:0 auto;" role="img" aria-label="Exact recreation of SSMI Failure Mode Analysis Slide 3: Left panel shows RPN = S x O x D with downward arrow to two arbitrary scale bars (0 to 3 and 1 to 10 yielding RPN_Max = 1,000) plus High-Severity Override callout; Right panel shows Pareto Charting with RPN on vertical axis, MODES on horizontal axis, green ellipse around Vital Few and red ellipse around Trivial Many; bottom maxim The Risk Priority Number is simply the product of S x O x D">
+        <defs>
+          <marker id="arrFmea03" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#fef08a"/>
+          </marker>
+        </defs>
+
+        <!-- LEFT PANEL: EXACT SLIDE 3 FORMULA & TWO SCALES (0-3 vs 1-10) -->
+        <rect x="16" y="14" width="474" height="384" rx="10" fill="#022c22" stroke="#10b981" stroke-width="1.8"/>
+        <text x="253" y="38" fill="#fef08a" font-size="11.2" font-weight="900" text-anchor="middle">1. CÔNG THỨC NHÂN &amp; CÁC THANG ĐO (SLIDE 3 TRÁI)</text>
+
+        <!-- Large RPN = S x O x D -->
+        <text x="253" y="88" fill="#ffffff" font-size="34" font-weight="900" font-style="italic" text-anchor="middle">RPN = <tspan fill="#4ade80">S</tspan> &times; <tspan fill="#7dd3fc">O</tspan> &times; <tspan fill="#fde68a">D</tspan></text>
+
+        <!-- Downward arrow from S to scales (exact Slide 3 arrow!) -->
+        <line x1="210" y1="100" x2="210" y2="146" stroke="#fef08a" stroke-width="3.4" marker-end="url(#arrFmea03)"/>
+
+        <!-- Scale 1: 0 to 3 -->
+        <text x="86" y="196" fill="#e2e8f0" font-size="14" font-weight="900" font-style="italic" text-anchor="end">Scale</text>
+        <polyline points="116,162 116,196 390,196 390,162" fill="none" stroke="#94a3b8" stroke-width="3.6"/>
+        <text x="116" y="152" fill="#e2e8f0" font-size="14.5" font-weight="900" font-style="italic" text-anchor="middle">0</text>
+        <text x="390" y="152" fill="#e2e8f0" font-size="14.5" font-weight="900" font-style="italic" text-anchor="middle">3</text>
+        <text x="436" y="188" fill="#94a3b8" font-size="9" font-weight="700" text-anchor="middle">Max = 27</text>
+
+        <!-- Scale 2: 1 to 10 (Industry Standard!) -->
+        <text x="86" y="274" fill="#7dd3fc" font-size="14" font-weight="900" font-style="italic" text-anchor="end">Scale</text>
+        <polyline points="116,240 116,274 390,274 390,240" fill="none" stroke="#38bdf8" stroke-width="3.8"/>
+        <text x="116" y="230" fill="#7dd3fc" font-size="14.5" font-weight="900" font-style="italic" text-anchor="middle">1</text>
+        <text x="390" y="230" fill="#7dd3fc" font-size="14.5" font-weight="900" font-style="italic" text-anchor="middle">10</text>
+        <text x="438" y="266" fill="#fef08a" font-size="9.2" font-weight="900" text-anchor="middle">Max = 1.000</text>
+
+        <!-- High-Severity Override MBB Warning Box -->
+        <rect x="34" y="302" width="438" height="82" rx="8" fill="#450a0a" stroke="#f87171" stroke-width="1.6"/>
+        <text x="253" y="322" fill="#fef08a" font-size="9.8" font-weight="900" text-anchor="middle">QUY TẮC MBB: HIGH-SEVERITY OVERRIDE (KHÔNG NHÌN MÙ RPN!)</text>
+        <text x="48" y="342" fill="#fecaca" font-size="8.7">&bull; Lỗi An toàn (S=10, O=2, D=4 &rArr; RPN=80) &gt;&gt; Lỗi Thẩm mỹ (S=4, O=5, D=5 &rArr; RPN=100)</text>
+        <text x="48" y="360" fill="#ecfdf5" font-size="8.7">&bull; Mọi chế độ lỗi <tspan font-weight="900" fill="#fef08a">Severity 9&ndash;10</tspan> bắt buộc ưu tiên hành động NGAY dù RPN trung bình!</text>
+        <text x="48" y="376" fill="#a7f3d0" font-size="8.5">&bull; Chuẩn AIAG-VDA dùng ma trận Action Priority (H / M / L) kết hợp S &rarr; O &rarr; D.</text>
+
+        <!-- RIGHT PANEL: EXACT SLIDE 3 PARETO CHARTING -->
+        <rect x="506" y="14" width="458" height="384" rx="10" fill="#082f49" stroke="#fef08a" stroke-width="1.8"/>
+        <text x="735" y="38" fill="#fef08a" font-size="11.2" font-weight="900" text-anchor="middle">2. PARETO CHARTING CÔ LẬP VITAL FEW (SLIDE 3 PHẢI)</text>
+
+        <!-- Axes -->
+        <line x1="564" y1="80" x2="564" y2="306" stroke="#ffffff" stroke-width="3"/>
+        <line x1="564" y1="306" x2="940" y2="306" stroke="#ffffff" stroke-width="3"/>
+        <text x="564" y="68" fill="#fef08a" font-size="12" font-weight="900" font-style="italic" text-anchor="middle">RPN</text>
+        <text x="752" y="330" fill="#7dd3fc" font-size="12.5" font-weight="900" font-style="italic" text-anchor="middle">MODES</text>
+        <text x="752" y="366" fill="#ffffff" font-size="15" font-weight="900" font-style="italic" text-anchor="middle">Pareto Charting</text>
+
+        <!-- 6 Descending Bars -->
+        <rect x="574" y="108" width="48" height="198" fill="#10b981" fill-opacity="0.30" stroke="#6ee7b7" stroke-width="2.4"/>
+        <text x="598" y="102" fill="#6ee7b7" font-size="9.5" font-weight="900" text-anchor="middle">480</text>
+        <rect x="626" y="136" width="48" height="170" fill="#10b981" fill-opacity="0.24" stroke="#6ee7b7" stroke-width="2.4"/>
+        <text x="650" y="130" fill="#6ee7b7" font-size="9.5" font-weight="900" text-anchor="middle">360</text>
+        <rect x="678" y="196" width="48" height="110" fill="#f87171" fill-opacity="0.22" stroke="#fca5a5" stroke-width="2"/>
+        <text x="702" y="190" fill="#fca5a5" font-size="9" font-weight="700" text-anchor="middle">144</text>
+        <rect x="730" y="226" width="48" height="80" fill="#f87171" fill-opacity="0.18" stroke="#fca5a5" stroke-width="2"/>
+        <text x="754" y="220" fill="#fca5a5" font-size="9" font-weight="700" text-anchor="middle">96</text>
+        <rect x="782" y="246" width="48" height="60" fill="#f87171" fill-opacity="0.14" stroke="#fca5a5" stroke-width="2"/>
+        <text x="806" y="240" fill="#fca5a5" font-size="9" font-weight="700" text-anchor="middle">64</text>
+        <rect x="834" y="272" width="48" height="34" fill="#f87171" fill-opacity="0.10" stroke="#fca5a5" stroke-width="2"/>
+        <text x="858" y="266" fill="#fca5a5" font-size="9" font-weight="700" text-anchor="middle">32</text>
+
+        <!-- Exact Slide 3 Green & Red Ovals -->
+        <ellipse cx="624" cy="204" rx="74" ry="114" fill="none" stroke="#22c55e" stroke-width="3.6"/>
+        <text x="688" y="88" fill="#4ade80" font-size="13.5" font-weight="900" font-style="italic" text-anchor="middle">Vital Few</text>
+
+        <ellipse cx="780" cy="244" rx="128" ry="68" fill="none" stroke="#ef4444" stroke-width="3.4"/>
+        <text x="844" y="162" fill="#f87171" font-size="13.5" font-weight="900" font-style="italic" text-anchor="middle">Trivial Many</text>
+
+        <!-- Caption inside Right Panel -->
+        <text x="735" y="388" fill="#a7f3d0" font-size="8.6" font-weight="700" text-anchor="middle">Cô lập nhanh số ít chế độ lỗi chi phối rủi ro &rarr; Dồn nguồn lực cải tiến!</text>
+
+        <!-- BOTTOM MAXIM BAR (EXACT SLIDE 3 QUOTE) -->
+        <rect x="16" y="412" width="948" height="42" rx="8" fill="#064e3b" stroke="#fef08a" stroke-width="1.6"/>
+        <text x="490" y="438" fill="#fef08a" font-size="11.8" font-weight="900" text-anchor="middle">&ldquo;The Risk Priority Number is simply the product of S &times; O &times; D.&rdquo; &mdash; Slide 3 SSMI</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng Thang Chuẩn Công Nghiệp 1&ndash;10 (AIAG / Six Sigma) &amp; Quy Tắc Action Priority (AP)</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Dải Điểm (1&ndash;10)<span class="th-vi">Standard 1&ndash;10 Band</span></th>
+            <th>Severity (S)<span class="th-vi">Customer / Safety Effect</span></th>
+            <th>Occurrence (O)<span class="th-vi">Failure Rate / C<sub>pk</sub></span></th>
+            <th>Detection (D)<span class="th-vi">Control Capability</span></th>
+            <th>Mức Ưu Tiên Hành Động (AP)<span class="th-vi">AIAG-VDA Action Priority</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>9 &ndash; 10</strong><br><em>(Nguy kịch / Đỏ)</em></td>
+            <td><strong>Nguy hiểm an toàn tính mạng hoặc vi phạm pháp lý</strong> (10: không cảnh báo; 9: có cảnh báo).</td>
+            <td>Rất cao (&ge; 1/10 đến &ge; 1/2 sản phẩm; quy trình mất năng lực <code>C<sub>pk</sub> &lt; 0,33</code>).</td>
+            <td>Gần như không thể / mù hoàn toàn (10: không có bất kỳ cơ chế kiểm soát nào).</td>
+            <td><strong>HIGH (Ưu tiên Tuyệt đối):</strong> Bắt buộc cải tiến ngay lập tức nếu <code>S &ge; 9</code> &amp; <code>O &ge; 2</code> (bất kể RPN)!</td>
+          </tr>
+          <tr>
+            <td><strong>7 &ndash; 8</strong><br><em>(Cao / Cam)</em></td>
+            <td>Mất chức năng chính (8) hoặc suy giảm nặng (7); khách hàng cực kỳ bất mãn, dừng dây chuyền.</td>
+            <td>Cao (khoảng 1/50 đến 1/20; quy trình yếu <code>C<sub>pk</sub> &asymp; 0,51&ndash;0,67</code>).</td>
+            <td>Rất thấp &mdash; chỉ kiểm tra mắt thường ngẫu nhiên gián tiếp hoặc rất khó phát hiện.</td>
+            <td><strong>HIGH / MEDIUM:</strong> Bắt buộc cải tiến phòng ngừa (hạ O) hoặc tự động hóa phát hiện tại nguồn (hạ D).</td>
+          </tr>
+          <tr>
+            <td><strong>4 &ndash; 6</strong><br><em>(Trung bình / Vàng)</em></td>
+            <td>Suy giảm hiệu năng trung bình hoặc hỏng tiện ích phụ; phải sửa lại (Rework) một phần lô hàng.</td>
+            <td>Trung bình (1/2.000 đến 1/200; năng lực khoảng <code>C<sub>pk</sub> &asymp; 0,83&ndash;1,00</code>).</td>
+            <td>Trung bình &mdash; kiểm tra bằng dưỡng cơ khí / đo lấy mẫu SPC sau khi bước đó hoàn tất.</td>
+            <td><strong>MEDIUM:</strong> Cân nhắc cải tiến theo thứ tự Pareto RPN hoặc tối ưu hóa chi phí phòng ngừa.</td>
+          </tr>
+          <tr>
+            <td><strong>2 &ndash; 3</strong><br><em>(Thấp / Xanh lá)</em></td>
+            <td>Lỗi ngoại quan rất nhỏ, chỉ khách hàng cực kỳ tinh mắt mới nhận ra; không ảnh hưởng chức năng.</td>
+            <td>Thấp (1/150.000 đến 1/15.000; năng lực tốt <code>C<sub>pk</sub> &asymp; 1,33&ndash;1,50</code>).</td>
+            <td>Cao &mdash; cảm biến tự động phát hiện và cảnh báo dừng máy ngay tại trạm thao tác.</td>
+            <td><strong>LOW:</strong> Duy trì kế hoạch kiểm soát hiện tại (Control Plan) và theo dõi định kỳ.</td>
+          </tr>
+          <tr>
+            <td><strong>1</strong><br><em>(Tối thiểu)</em></td>
+            <td>Không có tác động nhận thấy được đối với khách hàng hay công đoạn sau.</td>
+            <td>Cực hiếm (&le; 1/1.500.000 &mdash; đạt đẳng cấp Six Sigma <code>C<sub>pk</sub> &ge; 1,67</code>; phòng ngừa triệt để).</td>
+            <td>Chắc chắn phát hiện (100% Poka-Yoke ngăn không cho tạo ra hoặc chuyển tiếp sản phẩm lỗi).</td>
+            <td><strong>LOW (Chuẩn mực):</strong> Khóa chuẩn quy trình (Standard Work) để giữ vững lâu dài!</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Black Belt Tool Recipe: Bảng Tính RPN &amp; Cảnh Báo Tự Động High-Severity Override Trên Excel &amp; Minitab</div>
+      <p><strong>1. Thiết lập công thức RPN &amp; Đánh dấu Tự Động High-Severity / Action Priority Trên Excel:</strong> Giả sử cột <code>E</code> là <code>S</code>, cột <code>F</code> là <code>O</code>, cột <code>G</code> là <code>D</code> (dữ liệu từ dòng 2 đến dòng 50), và đặt ngưỡng RPN mục tiêu tại ô tuyệt đối <code>$K$1</code> (ví dụ <code>100</code>). Ô <code>RPN (H2)</code> gõ <code>=E2*F2*G2</code>. Ô <code>Tỷ trọng % Pareto (I2)</code> gõ <code>=H2/SUM($H$2:$H$50)</code>. Ô <strong>Cảnh Báo Ưu Tiên Kép (J2)</strong> gõ: <code>=IF(AND(E2&gt;=9,F2&gt;=2),"HIGH - SEVERITY OVERRIDE",IF(H2&gt;=$K$1,"HIGH - TOP RPN",IF(E2*F2&gt;=40,"MEDIUM - HIGH SxO","LOW")))</code>!</p>
+      <p><strong>2. Theo Dõi Hiệu Quả Trước &ndash; Sau (Before/After Re-scoring):</strong> Thêm nhóm 4 cột bên phải: <code>S&prime; (N2)</code>, <code>O&prime; (O2)</code>, <code>D&prime; (P2)</code>, <code>RPN&prime; (Q2 = N2*O2*P2)</code> và <code>% Giảm RPN (R2 = (H2-Q2)/H2)</code>. Kiểm tra tự động lỗi logic bằng công thức <code>=IF(N2&lt;E2,"KIỂM TRA: CHỈ ĐỔI THIẾT KẾ MỚI GIẢM S!","OK")</code>!</p>
+      <p><strong>3. Vẽ Biểu Đồ Pareto Trước vs. Sau Cải Tiến Trên Minitab:</strong> Vào <code>Stat &gt; Quality Tools &gt; Pareto Chart...</code> với <code>Failure_Mode</code> và <code>RPN_Before</code> (đặt <code>Do not combine</code> để nhìn rõ từng mode), sau đó lặp lại cho <code>RPN_After</code> để trình diễn trực quan mức cắt giảm rủi ro trước Ban Lãnh Đạo tại cổng Control Tollgate!</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY GEMBA &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Phá Bẫy &ldquo;Ngưỡng RPN = 100&rdquo; Trên Bộ Pin Xe Điện: Ngăn Thảm Họa Quá Nhiệt Và Bảo Toàn 1,45 Triệu USD</h2>
+    <div class="section-subheading">Tại sao chế độ lỗi có RPN = 80 (S = 10) lại phải nhảy vượt lên trước chế độ lỗi có RPN = 144 (S = 4)?</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Dây chuyền lắp ráp mô-đun pin xe điện (EV Battery Pack) &mdash; Cú thoát hiểm nhờ High-Severity Override</h4>
+      <p><strong>Cạm bẫy xếp hạng mù quáng theo RPN thuần túy:</strong> Bảng PFMEA trên thang <code>1&ndash;10</code> của dây chuyền lắp ráp mô-đun pin có 32 chế độ lỗi. Hai chế độ lỗi gây tranh cãi gay gắt trong buổi duyệt ngân sách là: <strong>Mode X (Trầy xước sơn nắp bảo vệ pin)</strong> có <code>S = 4, O = 6, D = 6 &rArr; RPN = 144</code>; và <strong>Mode Y (Đầu cực cảm biến nhiệt hàn tiếp xúc chập chờn gây mất cảnh báo quá nhiệt cháy pin)</strong> có <code>S = 10, O = 2, D = 4 &rArr; RPN = 80</code>. Nếu làm theo quy định cũ của nhà máy là &ldquo;chỉ xử lý các dòng có RPN &ge; 100&rdquo;, toàn bộ ngân sách <code>65.000 USD</code> sẽ đổ vào cải tiến giá đỡ chống xước nắp sơn (Mode X), còn Mode Y (RPN = 80) bị xếp vào nhóm Trivial Many bỏ qua!</p>
+      <p><strong>Kích hoạt Quy tắc High-Severity Override &amp; Chuyển đổi sang Action Priority:</strong> Master Black Belt lập tức dừng biểu quyết và chỉ ra hai sự thật tàn khốc: (1) Một sự cố cháy pin ngoài thị trường (<code>S = 10</code>) kéo theo thu hồi toàn bộ lô 5.000 xe và án phạt an toàn lên tới hàng triệu USD, dù xác suất xảy ra <code>O = 2</code>; (2) Trong khi đó, nâng cấp đầu hàn siêu âm kiểm soát năng lượng thời gian thực (kéo <code>O</code> từ <code>2 &rarr; 1</code>) kết hợp kiểm tra điện trở tiếp xúc tự động 100% bằng phần mềm (kéo <code>D</code> từ <code>4 &rarr; 1</code>) chỉ tốn <code>38.000 USD</code>, hạ <code>RPN<sub>Y</sub></code> từ <code>80</code> xuống <strong><code>10</code> (giảm 87,5% rủi ro!)</strong> và đưa <strong>Action Priority từ HIGH xuống LOW</strong>! Phần ngân sách còn dư <code>27.000 USD</code> dùng bọc đệm silicone cho khay vận chuyển, kéo Mode X từ <code>144</code> xuống <code>32</code>. Công ty vượt qua kiểm định an toàn OEM ngay lần đầu, tránh được dự toán rủi ro bảo hành và thu hồi trị giá <strong><code>1.450.000 USD</code></strong>!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Sùng Bái Ngưỡng Cứng RPN (RPN-Cutoff Dogma)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Áp cứng luật &ldquo;RPN &lt; 100 thì bỏ qua&rdquo;, vô tình bỏ lọt các chế độ lỗi nguy hiểm tính mạng/pháp lý (<code>S = 9&ndash;10</code>) có <code>O</code> thấp!</li>
+          <li>Coi RPN như thang tỷ lệ tuyệt đối (nhầm <code>RPN = 200</code> bằng đúng gấp đôi chi phí thiệt hại của <code>RPN = 100</code>).</li>
+          <li>Lạm dụng giải pháp rẻ tiền là thêm nhân viên soi mắt để hạ tạm <code>D</code>, giữ nguyên nguyên nhân gốc <code>O</code> tiếp tục đẻ phế phẩm.</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Sàng Lọc Đa Tầng RPN + Severity Override + AP</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Luôn khóa cứng <strong>Tầng 1: High-Severity Override (<code>S = 9&ndash;10</code>)</strong> &rarr; <strong>Tầng 2: Action Priority / S&times;O</strong> &rarr; <strong>Tầng 3: Pareto RPN (Vital Few)</strong>.</li>
+          <li>Tấn công theo đúng thứ bậc đòn bẩy: ưu tiên đổi thiết kế (hạ <code>S</code>) và phòng ngừa tại nguồn / Poka-Yoke (hạ <code>O</code>) trước khi dựa vào kiểm tra (hạ <code>D</code>).</li>
+          <li>Tái chấm điểm <code>(S&prime;, O&prime;, D&prime; &rarr; RPN&prime;)</code> dựa trên bằng chứng thực địa để chứng minh mức giảm rủi ro kiểm toán được!</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định logic phép nhân RPN Slide 3, thang 1&ndash;10 (Max 1.000), bẫy đồng nhất RPN, tái chấm điểm Sau cải tiến và quy tắc High-Severity Override</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Lý Do Toán Học Của Phép Nhân Trong Công Thức RPN = S &times; O &times; D</span>
+      <div class="quiz-question">Câu 1: Trong bài giảng Slide 3, Dr. Mikel J. Harry giải thích tại sao chúng ta phải <strong>nhân</strong> ba thành phần <code>S</code>, <code>O</code> và <code>D</code> với nhau (<code>RPN = S &times; O &times; D</code>) thay vì cộng chúng lại?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0703-1', 'Correct! Exact Slide 3 VTT reasoning: because all three conditions (serious effect, occurring cause, and missed detection) must JOINTLY occur for the customer to suffer the risk, we multiply S x O x D!', 'Chính xác! Đúng nguyên văn giải thích trên Slide 3 của Dr. Harry: vì cả ba yếu tố (tác động nghiêm trọng, nguyên nhân phát sinh và không phát hiện được) phải CÙNG LÚC XẢY RA (jointly occur) mới tạo thành rủi ro tới khách hàng, nên ta nhân chúng lại!')">A. Vì cả ba yếu tố (tác động nghiêm trọng, nguyên nhân phát sinh và kiểm soát để lọt) phải cùng lúc xảy ra (jointly occur) mới tạo thành rủi ro thực tế</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0703-1', 'Trap: Multiplication is NOT used merely to make numbers look big on PowerPoint! It reflects the joint occurrence logic (all three factors acting concurrently) AND creates clear Pareto separation!', 'Bẫy giải thích hình thức: Phép nhân không phải để làm đẹp con số trên báo cáo trình chiếu mà phản ánh logic xảy ra đồng thời (joint risk) của cả S, O và D!')">B. Vì phép nhân giúp con số trông lớn hơn trên bảng báo cáo PowerPoint để dễ thuyết phục Ban Giám đốc phê duyệt tăng ngân sách phòng QA</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0703-1', 'Trap: RPN is NOT a dollar cost formula! S, O, and D are dimensionless ordinal rankings, so their product measures RELATIVE risk priority, NOT direct USD warranty cost!', 'Bẫy nhầm RPN sang công thức tính tiền trực tiếp: S, O, D là thang thứ bậc không thứ nguyên, nên tích RPN đo thứ tự ưu tiên rủi ro tương đối chứ không đổi trực tiếp sang USD!')">C. Vì nhân ba số S, O và D lại sẽ chuyển đổi trực tiếp thang điểm thứ bậc sang chính xác số tiền USD tổn thất bảo hành trên từng sản phẩm lỗi</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0703-1', 'Trap: Multiplying three factors does NOT mean they are mutually exclusive! In probability, addition is for mutually exclusive events whereas multiplication models JOINT occurrence!', 'Bẫy nhớ ngược quy tắc xác suất: Các sự kiện xung khắc (mutually exclusive) mới dùng phép cộng; còn khi cả ba điều kiện phải đồng thời xảy ra mới dùng phép nhân!')">D. Vì ba yếu tố Severity, Occurrence và Detection là các biến cố xung khắc hoàn toàn không thể đồng thời xuất hiện trên cùng một chế độ lỗi</button>
+      </div>
+      <div id="fb-qt0703-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Thang Đo RPN Linh Hoạt Trên Slide 3 &amp; Điều Kiện Bắt Buộc Khi Thiết Lập Thang</span>
+      <div class="quiz-question">Câu 2: Trên Slide 3, Dr. Mikel J. Harry đặt song song thang <code>0&ndash;3</code> và thang <code>1&ndash;10</code> (<code>RPN<sub>Max</sub> = 1.000</code>). Theo ông, yếu tố <strong>then chốt (the key)</strong> quyết định tính hợp lệ của bất kỳ thang điểm RPN nào là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0703-2', 'Trap: Dr. Harry explicitly says scales are arbitrary depending on the situation (1-5 on Slide 2, 0-3 or 1-10 on Slide 3) — the key is having an explicit definition assigned to EVERY point on the scale!', 'Bẫy cứng nhắc thang đo: Dr. Harry nêu rõ có thể dùng thang 1&ndash;5, 0&ndash;3 hay 1&ndash;10 tùy bối cảnh; chìa khóa sống còn là MỖI MỐC ĐIỂM trên thang phải có mô tả định nghĩa rõ ràng cho S, O và D!')">A. Bắt buộc mọi ngành nghề trên thế giới chỉ được dùng duy nhất thang 1&ndash;10 và cấm tuyệt đối việc sử dụng thang 1&ndash;5 hay thang 0&ndash;3</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0703-2', 'Trap: Using 0-100 without written anchor definitions creates massive subjectivity and inconsistent ratings! Precision comes from clear operational definitions for each point on a compact scale!', 'Bẫy mở rộng thang vô ích: Kéo thang lên 1&ndash;100 mà không có mô tả từng mốc chỉ làm tăng nhiễu tranh cãi chủ quan; cốt lõi nằm ở định nghĩa rành mạch cho từng điểm trên thang!')">B. Thang đo càng có nhiều bậc (ví dụ 1&ndash;100) thì càng chính xác, hoàn toàn không cần ghi mô tả bằng chữ cho từng mức điểm đánh giá</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0703-2', 'Correct! Exact Slide 3 VTT principle: the numerical range is arbitrary depending on context, and THE KEY is assigning a clear written description to each point on the scale for Severity, Occurrence, and Detection!', 'Chính xác! Đúng nguyên văn Slide 3 của Dr. Harry: biên độ thang đo có thể chọn linh hoạt theo bối cảnh, nhưng yếu tố then chốt là mỗi điểm trên thang phải có định nghĩa mô tả cụ thể cho S, O và D!')">C. Biên độ thang có thể chọn linh hoạt theo bối cảnh, nhưng điều then chốt là mỗi điểm trên thang phải có mô tả định nghĩa rõ ràng cho S, O và D</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0703-2', 'Trap: Letting each department pick its own secret scale breaks comparability across failure modes and makes Pareto rank-ordering mathematically meaningless!', 'Bẫy mỗi phòng một thang đo: Nếu phòng Thiết kế chấm thang 1&ndash;5 còn phòng Sản xuất chấm thang 1&ndash;10 trong cùng bảng FMEA thì mọi phép so sánh Pareto RPN đều vô nghĩa!')">D. Cho phép mỗi phòng ban tự chọn một biên độ thang điểm riêng phù hợp với đặc thù chuyên môn của họ ngay trong cùng một bảng FMEA</button>
+      </div>
+      <div id="fb-qt0703-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính % Giảm RPN Trước &ndash; Sau Cải Tiến Trên Thang Chuẩn 1&ndash;10</span>
+      <div class="quiz-question">Câu 3: Trên thang chuẩn <code>1&ndash;10</code>, một chế độ lỗi đứt dây hàn siêu âm có điểm ban đầu <code>S = 8, O = 6, D = 5</code>. Sau khi đội Black Belt tối ưu thông số hàn qua DOE (kéo <code>O</code> từ <code>6 &rarr; 2</code>) và bổ sung cảm biến lực kéo tự động tại trạm (kéo <code>D</code> từ <code>5 &rarr; 2</code>), giữ nguyên thiết kế sản phẩm (<code>S = 8</code>). Giá trị <strong>RPN Trước</strong>, <strong>RPN Sau</strong> và <strong>% Giảm RPN</strong> chính xác là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0703-3', 'Trap: Computing RPN_After = 64 multiplies 8 x 2 x 4 instead of 8 x 2 x 2 = 32! Check carefully: Before = 8*6*5 = 240; After = 8*2*2 = 32; Reduction = (240 - 32)/240 = 208/240 = 86.7%!', 'Bẫy nhân nhầm RPN Sau: Trước = 8 &times; 6 &times; 5 = 240; Sau = 8 &times; 2 &times; 2 = 32 (không phải 64!); tỷ lệ giảm = (240 &minus; 32)/240 = 86,7%!')">A. RPN Trước = 240, RPN Sau = 64 và mức cắt giảm chỉ số rủi ro đạt 73,3% nhờ đồng thời hạ Occurrence và Detection</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0703-3', 'Correct! Before RPN = 8 x 6 x 5 = 240; After RPN = 8 x 2 x 2 = 32 (S stays 8 because only a design change lowers S!); Reduction = (240 - 32)/240 = 208/240 = 86.7%!', 'Chính xác! RPN Trước = 8 &times; 6 &times; 5 = 240; RPN Sau = 8 &times; 2 &times; 2 = 32 (S giữ nguyên 8 vì chưa đổi thiết kế); mức giảm = (240 &minus; 32)/240 = 86,7%!')">B. RPN Trước = 240, RPN Sau = 32 và mức cắt giảm chỉ số rủi ro đạt 86,7% nhờ đồng thời hạ Occurrence và Detection</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0703-3', 'Trap: Lowering S to 4 without a design change gives 4*2*2 = 16 (93.3%) — invalid in PFMEA! Process optimization lowers O and sensor inspection lowers D, while S remains 8!', 'Bẫy tự ý giảm Severity từ 8 xuống 4 khi chưa sửa thiết kế: DOE quy trình và cảm biến chỉ hạ O và D, không đổi hậu quả nếu đứt dây nên S vẫn là 8 &rArr; RPN Sau = 32 (giảm 86,7%)!')">C. RPN Trước = 240, RPN Sau = 16 (do S tự giảm còn 4) và mức cắt giảm chỉ số rủi ro đạt 93,3% sau khi hoàn tất cải tiến</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0703-3', 'Trap: Taking simple average of percentage drops on O (67%) and D (60%) gives 63.5% — WRONG because RPN is a PRODUCT! Multiplicative drop = 1 - (2/6)*(2/5) = 1 - 4/30 = 86.7%!', 'Bẫy tính trung bình cộng phần trăm giảm của O (66,7%) và D (60%): Vì RPN là PHÉP NHÂN nên tỷ lệ còn lại là (2/6) &times; (2/5) = 13,3%, tức giảm tới 86,7% chứ không phải 63,5%!')">D. RPN Trước = 240, RPN Sau = 88 và mức cắt giảm chỉ số rủi ro đạt 63,3% theo trung bình cộng tỷ lệ giảm của O và D</button>
+      </div>
+      <div id="fb-qt0703-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Giải Mã Bẫy Đồng Nhất RPN (Equal-RPN Trap) &amp; Độ Nhạy Thang 0&ndash;3</span>
+      <div class="quiz-question">Câu 4: Ba chế độ lỗi khác nhau trên thang <code>1&ndash;10</code> tình cờ có <strong>cùng đúng một chỉ số <code>RPN = 120</code></strong>: <strong>Mode 1 = (10, 3, 4)</strong>; <strong>Mode 2 = (6, 5, 4)</strong>; <strong>Mode 3 = (3, 5, 8)</strong>. Theo chuẩn Master Black Belt &amp; AIAG-VDA Action Priority, thứ tự ưu tiên hành động chuẩn xác từ cao nhất đến thấp nhất là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0703-4', 'Trap: Treating all three as identical priority just because RPN = 120 ignores that Mode 1 carries a lethal/regulatory S = 10 hazard whereas Mode 3 is a minor S = 3 nuisance!', 'Bẫy đánh đồng ba chế độ lỗi cùng RPN = 120: Mode 1 mang mối nguy sống còn/pháp lý (S = 10) ở đẳng cấp rủi ro hoàn toàn khác với Mode 3 chỉ là lỗi nhẹ (S = 3)!')">A. Cả ba chế độ lỗi đều có mức ưu tiên ngang nhau tuyệt đối vì tích RPN đều bằng 120 nên có thể chọn ngẫu nhiên thứ tự xử lý</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0703-4', 'Trap: Ranking by highest Detection first (Mode 3 with D = 8) puts a minor S = 3 cosmetic issue ahead of a lethal S = 10 failure! Always prioritize S first, then S x O (Criticality), then D!', 'Bẫy xếp hạng theo Detection cao nhất (Mode 3 có D = 8): Đặt lỗi ngoại quan nhẹ (S = 3) lên trước lỗi an toàn chết người (S = 10) là sai lầm nghiêm trọng nhất trong FMEA!')">B. Xếp ưu tiên theo thứ tự Mode 3 &rarr; Mode 2 &rarr; Mode 1 vì Mode 3 có điểm Detection = 8 cao nhất nên khó phát hiện nhất</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0703-4', 'Trap: Ranking by Occurrence first puts Mode 2 (S=6, O=5) and Mode 3 (S=3, O=5) ahead of Mode 1 (S=10, O=3)! Severity ALWAYS ranks first in tie-breaking and Action Priority!', 'Bẫy xếp theo Occurrence trước Severity: Mode 2 và Mode 3 có O = 5 nhưng Severity chỉ là 6 và 3; quy tắc chuẩn luôn khóa Severity cao nhất (Mode 1: S = 10) ở vị trí SỐ 1!')">C. Xếp ưu tiên theo thứ tự Mode 2 &rarr; Mode 3 &rarr; Mode 1 vì Mode 2 và Mode 3 có tần suất xảy ra Occurrence = 5 cao hơn Mode 1</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0703-4', 'Correct! Exact tie-breaking hierarchy (S -> SxO -> D / AIAG-VDA AP): Mode 1 (S=10, High-Severity safety/regulatory!) MUST come #1, followed by Mode 2 (S=6, SxO=30) #2, and Mode 3 (S=3, SxO=15) #3!', 'Chính xác! Thứ bậc phá thế hòa RPN chuẩn MBB &amp; AIAG-VDA (khóa S trước &rarr; S&times;O &rarr; D): Mode 1 (S = 10 an toàn/pháp lý) bắt buộc SỐ 1 &rarr; Mode 2 (S = 6, S&times;O = 30) SỐ 2 &rarr; Mode 3 (S = 3) SỐ 3!')">D. Xếp ưu tiên theo thứ tự Mode 1 &rarr; Mode 2 &rarr; Mode 3 vì luôn ưu tiên Severity cao nhất trước (S = 10 &gt; 6 &gt; 3), kế đến là S &times; O</button>
+      </div>
+      <div id="fb-qt0703-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Cảnh Báo Toán Học Khi Dùng Mốc 0 Trên Thang 0&ndash;3 (Slide 3)</span>
+      <div class="quiz-question">Câu 5: Trên Slide 3, Dr. Mikel J. Harry có nhắc ví dụ thang <code>0&ndash;3</code> bên cạnh thang <code>1&ndash;10</code>. Nếu một đội dự án chọn thang <code>0&ndash;3</code> và chấm một lỗi cháy nổ thiết bị ở mức <code>S = 3, O = 2</code> nhưng lại chấm <code>D = 0</code> (với suy nghĩ chủ quan rằng &ldquo;chúng tôi có máy đo nên phát hiện hoàn hảo&rdquo;), hệ quả toán học nào sẽ lập tức xảy ra trên biểu đồ Pareto RPN?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0703-5', 'Trap: Multiplying 3 x 2 x 0 equals 0, NOT 6! Even one zero factor annihilates the ENTIRE product and makes a catastrophic S = 3 hazard disappear to the bottom of the Pareto chart!', 'Bẫy tính nhầm 3 &times; 2 &times; 0 = 6: Trong phép nhân, chỉ cần MỘT thừa số bằng 0 sẽ triệt tiêu toàn bộ tích RPN = 0, khiến lỗi cháy nổ (S = 3) biến mất khỏi biểu đồ Pareto!')">A. RPN của chế độ lỗi cháy nổ vẫn giữ ở mức 6 (= 3 &times; 2) vì số 0 ở cột Detection chỉ làm trung hòa yếu tố kiểm tra mà không ảnh hưởng S và O</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0703-5', 'Trap: Zero does NOT inflate RPN to 27! It collapses RPN to 0! That is why industrial FMEA standards (AIAG 1-10 or 1-5) deliberately START at 1 — never 0 — for S, O, and D!', 'Bẫy hiểu ngược phép nhân với 0: Điểm D = 0 làm RPN sụp về 0 chứ không tăng lên 27; đó là lý do chuẩn công nghiệp 1&ndash;10 hay 1&ndash;5 luôn khởi đầu từ mốc 1 (không bao giờ dùng 0)!')">B. RPN của chế độ lỗi cháy nổ sẽ tự động nhảy lên mức tối đa 27 để cảnh báo hệ thống rằng cảm biến phát hiện đang gặp lỗi chia cho không</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0703-5', 'Correct! Zero-product annihilation trap! RPN = 3 x 2 x 0 = 0 completely erases a maximum-severity hazard (S = 3) from the Pareto chart! That is why MBBs prefer scales starting at 1 (1-5 or 1-10) AND enforce High-Severity Override!', 'Chính xác! Bẫy triệt tiêu tích số về 0: RPN = 3 &times; 2 &times; 0 = 0 khiến mối nguy cháy nổ (S = 3) biến mất hoàn toàn khỏi Pareto! Vì vậy chuẩn thực chiến luôn bắt đầu thang từ 1 (1&ndash;5 hoặc 1&ndash;10) kết hợp khóa Severity cao!')">C. Tích RPN bị triệt tiêu thẳng về 0 (= 3 &times; 2 &times; 0), làm mối nguy cháy nổ (S = 3) biến mất khỏi biểu đồ Pareto; vì vậy chuẩn công nghiệp bắt đầu từ mốc 1</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0703-5', 'Trap: Calling RPN = 0 &ldquo;mathematically proof of zero real-world risk&rdquo; is dangerously false! Any sensor can drift or fail, so real risk is never truly zero when S = 3 and O = 2!', 'Bẫy ảo giác rủi ro bằng không: Không có máy đo nào hoàn hảo tuyệt đối 100% suốt vòng đời; đặt D = 0 để tạo ra RPN = 0 chỉ là ảo giác toán học che giấu mối nguy nghiêm trọng!')">D. Tích RPN bằng 0 chứng minh toán học rằng rủi ro cháy nổ ngoài thực tế đã bị xóa sổ tuyệt đối 100% và đội ngũ có thể đóng vĩnh viễn hồ sơ</button>
+      </div>
+      <div id="fb-qt0703-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Phản Biện Quy Định &ldquo;Ngưỡng Cắt RPN = 100&rdquo; Trước Hội Đồng Đánh Giá Dự Án</span>
+      <div class="quiz-question">Câu 6: Tại cuộc họp Gate Review nhà máy linh kiện phanh ô tô, Giám đốc Kỹ thuật tuyên bố: <em>&ldquo;Theo quy chuẩn nội bộ, chỉ các dòng có RPN &ge; 100 mới được cấp vốn cải tiến; lỗi gãy chốt kẹp phanh có S = 10, O = 2, D = 4 (RPN = 80) dưới ngưỡng nên tạm dừng, còn lỗi lem mực mã vạch thùng (S = 3, O = 7, D = 6 &rArr; RPN = 126) được duyệt trước!&rdquo;</em> Là MBB, bạn phản biện thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0703-6', 'Trap: Obeying an arbitrary RPN >= 100 cutoff when a brake caliper pin fracture (S = 10) sits at RPN = 80 invites fatal accidents, NHTSA recalls, and catastrophic liability!', 'Bẫy phục tùng máy móc ngưỡng cứng RPN = 100: Bỏ qua lỗi gãy chốt phanh (S = 10, RPN = 80) để đi sửa lem mực thùng (S = 3, RPN = 126) là sai lầm quản trị rủi ro cực kỳ nguy hiểm!')">A. Tuân thủ nghiêm ngặt quy định RPN &ge; 100 của nhà máy để giữ tính kỷ luật tài chính, ưu tiên cấp vốn sửa lỗi lem mực mã vạch (RPN = 126) trước</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0703-6', 'Correct! High-Severity Override &amp; AIAG-VDA Action Priority! Reject the blind RPN >= 100 cutoff: a brake-pin fracture (S = 10, O = 2, D = 4) is Action Priority HIGH and MUST receive top funding ahead of a cosmetic box smudge (S = 3, RPN = 126)!', 'Chính xác! Áp dụng Quy tắc Vượt ngưỡng Severity (High-Severity Override / AP = High): bác bỏ ngưỡng cứng RPN = 100, bắt buộc ưu tiên số 1 cho lỗi gãy chốt phanh (S = 10) trước lỗi lem mực thùng (S = 3) dù 80 &lt; 126!')">B. Phản bác ngưỡng cứng RPN = 100 bằng quy tắc High-Severity Override (AP = High): bắt buộc cấp vốn ưu tiên số 1 cho lỗi gãy chốt phanh (S = 10) trước lỗi lem mực</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0703-6', 'Trap: Artificially inflating O from 2 to 3 just to push RPN to 120 games the system! Fix the GOVERNANCE RULE (adopt High-Severity Override / Action Priority) instead of falsifying data!', 'Bẫy sửa khống điểm O để lách luật nội bộ: Không được bịa tăng O từ 2 lên 3 cho đủ RPN = 120; Master Black Belt phải sửa QUY TẮC QUẢN TRỊ (áp dụng High-Severity Override / AP) thay vì bóp méo số liệu!')">C. Giữ nguyên quy định ngưỡng cứng RPN &ge; 100 nhưng ngầm sửa tăng điểm Occurrence của lỗi gãy chốt phanh từ 2 lên 3 để RPN thành 120 cho qua vòng duyệt</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0703-6', 'Trap: Splitting the budget 50/50 leaves BOTH failure modes underfunded and fails to treat a life-safety S = 10 hazard with the unconditional engineering rigor it demands!', 'Bẫy chia đều ngân sách cào bằng: Chia đôi tiền cho lỗi an toàn tính mạng (S = 10) và lỗi lem mực thùng (S = 3) khiến giải pháp chốt phanh thiếu vốn đầu tư triệt để, để lại rủi ro chí mạng!')">D. Đề nghị chia đôi ngân sách 50/50 cho cả hai chế độ lỗi để vừa thỏa mãn yêu cầu của Giám đốc Kỹ thuật vừa xử lý một phần lỗi gãy chốt phanh</button>
+      </div>
+      <div id="fb-qt0703-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Đánh Giá Chiến Lược Cải Tiến RPN: Giảm O (Poka-Yoke) vs. Giảm D (Soi KCS)</span>
+      <div class="quiz-question">Câu 7: Chế độ lỗi <strong>Lắp nhầm vòng đệm cao su</strong> có <code>S = 8, O = 6, D = 6 &rArr; RPN = 288</code>. Hai phương án cải tiến cùng giảm RPN xuống <strong><code>96</code></strong>: <strong>Phương án 1</strong> tốn <code>22.000 USD</code> thuê thêm 3 nhân viên KCS soi mắt 2 lớp (giữ <code>O = 6</code>, hạ <code>D &rarr; 2</code> &rArr; <code>8&times;6&times;2 = 96</code>); <strong>Phương án 2</strong> tốn <code>18.000 USD</code> đổi khuôn khay định vị chống lắp nhầm Poka-Yoke (hạ <code>O &rarr; 2</code>, giữ <code>D = 6</code> &rArr; <code>8&times;2&times;6 = 96</code>). Bạn duyệt phương án nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0703-7', 'Trap: Choosing human double-inspection (Option 1) over Poka-Yoke (Option 2) ignores recurring annual payroll COPQ, high scrap/rework (O stays 6!), AND manual inspection fatigue!', 'Bẫy chọn kiểm tra KCS tốn kém lặp lại: Phương án 1 tốn lương nhân công mỗi năm, vẫn đẻ ra tỷ lệ lỗi nội bộ cao (O = 6) và dễ bị mệt mỏi bỏ sót, còn Phương án 2 chặn tận gốc!')">A. Chọn Phương án 1 vì việc bổ sung 3 nhân viên KCS soi 2 lớp tạo cảm giác an tâm hơn về mặt kiểm soát và có thể triển khai ngay hôm sau</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0703-7', 'Trap: Treating both options as equivalent just because both yield RPN = 96 ignores the fundamental FMEA hierarchy (Preventing Occurrence >> Downstream Detection) AND CAPEX/OPEX economics!', 'Bẫy đánh đồng hai phương án có cùng RPN = 96: Phòng ngừa không cho lỗi sinh ra (giảm O) luôn vượt trội hoàn toàn so với để lỗi sinh ra rồi mới thuê người ngồi nhặt (giảm D)!')">B. Cả hai phương án đều mang lại đúng RPN = 96 nên giá trị kỹ thuật và tài chính hoàn toàn ngang nhau, bộ phận Sản xuất thích chọn cách nào cũng được</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0703-7', 'Trap: Spending 40,000 USD on BOTH when Poka-Yoke already prevents wrong-part insertion wastes 22,000 USD/year of non-value-added manual inspection payroll!', 'Bẫy đầu tư thừa thãi không cần thiết: Khi Poka-Yoke cơ khí đã chống lắp nhầm tận gốc tại trạm, việc thuê thêm 3 nhân viên KCS đứng soi lặp lại chỉ tạo thêm chi phí thẩm định lãng phí (Appraisal COPQ)!')">C. Phê duyệt triển khai đồng thời cả hai phương án với tổng chi phí 40.000 USD để đẩy điểm RPN xuống thấp nhất mà không cần xét hiệu quả dòng tiền</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0703-7', 'Correct! Textbook FMEA Action Hierarchy &amp; P&amp;L Mastery: Option 2 (Poka-Yoke lowering O from 6 -> 2) eliminates defects/rework AT THE SOURCE with a one-time 18,000 USD fix, vastly outperforming recurring manual inspection (Option 1) even at identical RPN = 96!', 'Chính xác! Đúng thứ bậc đòn bẩy FMEA &amp; P&amp;L: Phương án 2 (Poka-Yoke kéo O từ 6 xuống 2) chặn phế phẩm ngay tại nguồn bằng chi phí 1 lần 18.000 USD, vượt trội hoàn toàn phương án thuê KCS soi mắt tốn lương lặp lại dù cả hai cùng ra RPN = 96!')">D. Chọn Phương án 2 (Poka-Yoke hạ Occurrence từ 6 xuống 2) vì phòng ngừa tại nguồn cắt sạch phế phẩm nội bộ với chi phí một lần rẻ hơn thuê KCS lặp lại</button>
+      </div>
+      <div id="fb-qt0703-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Kiểm Toán Báo Cáo &ldquo;Cắt Giảm 50% Tổn Thất Tài Chính Dựa Trên Giảm 50% RPN&rdquo;</span>
+      <div class="quiz-question">Câu 8: Tại buổi nghiệm thu Control Tollgate, một Black Belt trình bày với CFO: <em>&ldquo;Dự án đã hạ tổng điểm RPN của phân xưởng từ 1.200 xuống 600 (giảm đúng 50%), suy ra doanh nghiệp chắc chắn tiết kiệm được đúng 50% chi phí bảo hành hàng năm là 400.000 USD!&rdquo;</em> Là Master Black Belt đồng thẩm định cùng CFO, nhận định chuẩn mực của bạn là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0703-8', 'Correct! Ordinal-scale financial rigor! RPN is a product of ordinal rankings (not a linear ratio scale of USD!), so a 50% RPN drop does NOT automatically equal 50% Hard Savings! Require actual post-improvement defect rate (DPMO/PPM) and CFO-verified warranty/scrap cost data!', 'Chính xác! Kỷ luật kiểm toán dòng tiền &amp; thang đo thứ bậc: RPN là tích các điểm xếp hạng thứ bậc (không tỷ lệ tuyến tính với USD!), nên giảm 50% RPN KHÔNG tự động đồng nghĩa giảm 50% tiền bảo hành; phải chứng minh bằng tỷ lệ lỗi PPM thực tế và sổ kế toán CFO!')">A. Bác bỏ phép quy đổi tuyến tính đó vì RPN là tích thang thứ bậc dùng để xếp ưu tiên tương đối, không tỷ lệ thuận với USD; yêu cầu đo PPM và chi phí thực tế</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0703-8', 'Trap: Endorsing a linear conversion from % RPN drop to % USD Hard Savings will fail CFO audit immediately! RPN ranks relative risk; only measured scrap/rework/warranty reductions prove Hard Savings!', 'Bẫy hạch toán lợi ích ảo từ điểm RPN: Một giám đốc tài chính sắc sảo sẽ bác bỏ ngay con số 400.000 USD tính bằng % giảm RPN; Hard Savings chỉ được công nhận qua tỷ lệ lỗi thực tế và hóa đơn chi phí!')">B. Ủng hộ cách quy đổi đó và cùng ký xác nhận 400.000 USD Hard Savings vì giảm 50% RPN toán học luôn tương đương giảm đúng 50% chi phí bảo hành</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0703-8', 'Trap: Calling RPN useless and discarding the FMEA misses the point! RPN is hugely valuable for prioritizing Vital Few risks — it simply cannot replace actual financial/PPM measurement for CFO Hard Savings!', 'Bẫy phủ nhận sai công cụ: RPN cực kỳ mạnh để định hướng ưu tiên phòng ngừa (Vital Few), chỉ sai khi đem đi nhân tuyến tính sang USD thay cho đo lường PPM và chi phí kế toán!')">C. Kết luận chỉ số RPN hoàn toàn vô giá trị trong dự án Six Sigma và yêu cầu xóa bỏ toàn bộ bảng FMEA khỏi hồ sơ nghiệm thu Control Tollgate</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0703-8', 'Trap: Converting 1-10 RPN to 1-5 RPN does NOT turn an ordinal product into a ratio dollar metric! Whether 1-5 or 1-10, Hard Savings MUST come from measured defect/cost reduction!', 'Bẫy đổi thang đo sai bản chất: Dù dùng thang 1&ndash;5 hay thang 1&ndash;10 thì RPN vẫn là chỉ số thứ bậc tương đối; muốn chứng minh Hard Savings cho CFO luôn phải dùng dữ liệu phế phẩm và bảo hành thực tế!')">D. Yêu cầu Black Belt chấm lại toàn bộ bảng FMEA sang thang 1&ndash;5 của Slide 2 để phép nhân tỷ lệ % giảm RPN khớp chính xác hơn với dòng tiền bảo hành</button>
+      </div>
+      <div id="fb-qt0703-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Chân Lý Cốt Lõi Về RPN &amp; Ưu Tiên Hành Động (Slide 3)</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem chuẩn định nghĩa Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Tại sao <code>RPN = S &times; O &times; D</code> dùng phép nhân thay vì phép cộng theo bài giảng Slide 3?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Vì để rủi ro thực sự tác động tới khách hàng, cả 3 yếu tố (Tác động nghiêm trọng <code>S</code>, Nguyên nhân phát sinh <code>O</code> và Kiểm soát để lọt <code>D</code>) phải <strong>cùng lúc xảy ra (jointly occur)</strong>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Trên thang chuẩn công nghiệp <code>1&ndash;10</code> của Slide 3, biên độ RPN chạy từ bao nhiêu đến bao nhiêu?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong><code>RPN<sub>Min</sub> = 1 &times; 1 &times; 1 = 1</code></strong> đến <strong><code>RPN<sub>Max</sub> = 10 &times; 10 &times; 10 = 1.000</code></strong> (và chỉ tạo ra đúng 120 giá trị RPN phân biệt do tính chất tích các số nguyên 1..10)!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Quy tắc <strong>High-Severity Override</strong> giải quyết cạm bẫy nào của việc xếp hạng RPN thuần túy?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Phá bỏ bẫy &ldquo;ngưỡng cắt RPN mù quáng&rdquo;: mọi chế độ lỗi có <strong><code>Severity = 9&ndash;10</code></strong> (an toàn tính mạng / pháp lý) <strong>bắt buộc ưu tiên xử lý ngay</strong> bất kể RPN chỉ ở mức trung bình (ví dụ <code>10&times;2&times;4 = 80</code>)!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Thứ tự ưu tiên 3 đòn bẩy hạ RPN (giảm S, giảm O, giảm D) theo chuẩn kỹ thuật Master Black Belt?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">1. <strong>Đổi Thiết kế (hạ S)</strong> &mdash; cách duy nhất giảm Severity; 2. <strong>Phòng ngừa tại nguồn / Poka-Yoke / DOE (hạ O)</strong> &mdash; triệt phế phẩm; 3. <strong>Cải thiện phát hiện (hạ D)</strong> &mdash; phương án cuối cùng!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Tại sao KHÔNG được quy đổi trực tiếp &ldquo;giảm 50% RPN = giảm 50% chi phí USD&rdquo; khi báo cáo CFO?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Vì RPN là tích của 3 <strong>thang đo thứ bậc (Ordinal scales)</strong> chỉ có ý nghĩa xếp thứ tự ưu tiên tương đối (Pareto); Hard Savings phải chứng minh bằng tỷ lệ lỗi PPM/phế phẩm và sổ sách kế toán thực tế!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước nâng cấp bảng RPN từ ngưỡng cắt cứng lỗi thời lên hệ thống Action Priority chuẩn Master Black Belt</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1: Xóa Bỏ &ldquo;Ngưỡng Cắt RPN Cứng&rdquo; &amp; Cài Công Thức High-Severity Override Vào Excel FMEA:</strong> Rà soát ngay toàn bộ bảng FMEA hiện tại xem có chế độ lỗi nào có <code>S = 9&ndash;10</code> đang bị ẩn dưới ngưỡng RPN 100 hay không và đưa lập tức lên danh sách hành động ưu tiên SỐ 1!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2: Kiểm Toán Chất Lượng Hành Động Khắc Phục Theo Thứ Bậc S &rarr; O &rarr; D:</strong> Kiểm tra Top 5 dòng rủi ro cao nhất xem đội ngũ đang đề xuất giải pháp &ldquo;thêm người soi mắt hạ D&rdquo; hay giải pháp &ldquo;Poka-Yoke / DOE phòng ngừa tại nguồn hạ O&rdquo;; yêu cầu ưu tiên tuyệt đối giải pháp hạ O!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3: Dựng Biểu Đồ Pareto RPN Trước vs. Sau Cải Tiến Kèm Số Liệu PPM Thực Tế:</strong> Sau khi hoàn tất hành động tại hiện trường, tái chấm điểm trung thực <code>(S&prime;, O&prime;, D&prime; &rarr; RPN&prime;)</code> và đối chiếu song song với mức giảm tỷ lệ lỗi PPM thực tế để báo cáo minh bạch cho CFO!</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

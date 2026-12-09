@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 04: Mô Phỏng Mẫu Tìm Kiếm Tối Ưu Hóa — Đồ Thị Hiệu Ứng Chính &amp; Tương Tác Trên Minitab — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 960px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .math-card {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 20px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.25);
+  }
+  .math-card .title {
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--emerald-mint);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .math-equation {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-family: 'Cambria Math', Georgia, serif;
+    font-size: 1.14rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 8px 0 14px;
+    line-height: 1.4;
+  }
+  .math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    padding: 0 8px;
+  }
+  .math-num {
+    border-bottom: 2px solid var(--emerald-mint);
+    padding-bottom: 4px;
+    color: #ffffff;
+    font-size: 1.0rem;
+  }
+  .math-den {
+    padding-top: 4px;
+    color: var(--emerald-mint);
+    font-size: 1.0rem;
+  }
+  .math-var { font-style: italic; color: #ffffff; }
+  .math-card .desc {
+    font-size: 0.92rem;
+    color: #d1fae5;
+    margin-top: 10px;
+    line-height: 1.6;
+    border-top: 1px dashed rgba(110,231,183,0.3);
+    padding-top: 10px;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+  .math-card .desc strong { color: #ffffff; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 13px 14px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.77rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 16px 18px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.04rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.91rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) { background: #f1f5f9; border-color: var(--emerald); color: var(--wood-dark); }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard { height: 225px; perspective: 1000px; cursor: pointer; }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.05rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.91rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Quality Tools &bull; Search Patterns &bull; Lesson 04</div>
+    <h1 class="hero-title">BÀI 04: MÔ PHỎNG MẪU TÌM KIẾM TỐI ƯU HÓA &mdash; MAIN EFFECTS &amp; INTERACTION PLOT TRÊN MINITAB</h1>
+    <div class="hero-title-en">Simulation of an Optimization Search Pattern</div>
+    <p class="hero-desc">Thực hành trực tiếp trên <strong>Minitab</strong> thí nghiệm mô phỏng kinh điển <strong>Vòi Hoa Sen (<code>Temp</code> &times; <code>Volume</code> &rarr; <code>Discomfort</code>: <code>2, 4, 6, 9</code>) của Slide 4 &amp; VTT 04 SSMI</strong>: bóc tách sức mạnh gấp gần <code>2</code> lần của Lưu lượng nước (<code>&Delta;Volume = 4.5</code> so với <code>&Delta;Temp = 2.5</code>) trên <strong>Main Effects Plot</strong> và đọc chuẩn dấu hiệu <strong>hai đường gần như song song trên Interaction Plot</strong> để chứng minh hai biến hành xử <strong>độc lập, không tương tác</strong>!</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 • TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Thí Nghiệm Vòi Hoa Sen &mdash; Kiểm Định Tương Tác Bằng Đường Song Song (Slide 4)</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Thiết Kế <code>2 &times; 2</code> Trực Quan Từ Đời Sống (Slide 4 &amp; VTT 04):</strong> Dr. Mikel J. Harry thử nghiệm hai biến đầu vào của vòi hoa sen: <strong>Nhiệt độ nước (<code>Temp</code>: <code>Cold</code> / <code>Hot</code>)</strong> và <strong>Lưu lượng nước (<code>Volume</code>: <code>Low</code> / <code>High</code>)</strong> trên thang đo <strong>Độ Khó Chịu (<code>Discomfort</code>: <code>1&ndash;10</code>, càng thấp càng tốt)</strong>, thu được <code>4</code> tổ hợp: <code>Cold/Low = 2</code>, <code>Hot/Low = 4</code>, <code>Cold/High = 6</code>, <code>Hot/High = 9</code>!</li>
+        <li><strong>Giải Mã Main Effects Plot (<code>Stat &gt; ANOVA &gt; Main Effects Plot</code>):</strong> Trung bình <code>Temp</code> tăng từ <code>4.0</code> (<code>Cold</code>) lên <code>6.5</code> (<code>Hot</code>) &rArr; <strong><code>&Delta;Temp = +2.5</code></strong>. Trong khi đó, trung bình <code>Volume</code> nhảy vọt từ <code>3.0</code> (<code>Low</code>) lên <code>7.5</code> (<code>High</code>) &rArr; <strong><code>&Delta;Volume = +4.5</code></strong>! Lưu lượng nước có <strong>tác động gần gấp đôi (<code>1.8&times;</code>)</strong> nhiệt độ nước &mdash; lý giải bằng trực giác vật lý: <em>nếu nước chỉ nhỏ giọt (<code>Low</code>), dù nóng hay lạnh bạn đều dễ dàng né sang một bên; còn khi xả xối xả (<code>High</code>), bạn lập tức gặp rắc rối!</em></li>
+        <li><strong>Kiểm Định Tương Tác Bằng Interaction Plot (<code>Stat &gt; ANOVA &gt; Interaction Plot</code>):</strong> Vẽ đường đen (<code>Cold</code>: <code>6 &rarr; 2</code>, giảm <code>4</code>) và đường đỏ đứt nét (<code>Hot</code>: <code>9 &rarr; 4</code>, giảm <code>5</code>) theo trục <code>Volume</code> (<code>High &rarr; Low</code>). Vì <strong>hai đường gần như song song (<em>almost in parallel</em>)</strong>, kết luận rõ ràng: <strong><code>Temp</code> và <code>Volume</code> hành xử độc lập, không có tương tác thực tế!</strong></li>
+        <li><strong>Giá Trị Quyết Định Đầu Tư Của Tính Độc Lập (Additive System):</strong> Khi hai yếu tố không tương tác, bạn có thể tối ưu từng biến độc lập và <strong>dồn toàn bộ ngân sách kỹ thuật vào biến có độ dốc lớn nhất (<code>Volume</code>)</strong> trước để đạt mức giảm phế phẩm / khó chịu lớn nhất trên mỗi đồng vốn bỏ ra!</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight &mdash; Cẩn Thận Cạm Bẫy Thứ Tự Chữ Cái A&ndash;Z Trên Trục Hoành Minitab!)</div>
+      <p class="pro-tip-desc"><strong>Một lỗi thực tế khiến rất nhiều kỹ sư mới dùng Minitab đọc ngược hoàn toàn chiều khuyến nghị!</strong> Hãy nhìn vào trục hoành của <strong>Slide 4 Minitab Plots</strong>: Minitab tự động xếp các mức dạng văn bản (<em>text</em>) theo <strong>thứ tự bảng chữ cái A&ndash;Z</strong>! Vì chữ <strong><code>H</code> (<code>High</code>)</strong> đứng trước chữ <strong><code>L</code> (<code>Low</code>)</strong> trong bảng chữ cái, nên trên đồ thị <code>Volume</code>, bên trái là <code>High</code> (<code>7.5</code>) còn bên phải là <code>Low</code> (<code>3.0</code>), tạo ra một đường dốc đi xuống! Nếu đọc máy móc &ldquo;đường đi xuống nghĩa là tăng <code>Volume</code> làm giảm khó chịu&rdquo; thì bạn đã ra lệnh ngược 180&deg;! Master Black Belt <strong>luôn đọc tên nhãn dưới từng điểm đo</strong> (<code>Low = 3.0</code> thấp hơn <code>High = 7.5</code>) trước khi phát ngôn kết luận!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">Quy Trình 4 Bước Chạy Phân Tích Minitab Chuẩn VTT 04 (Slide 4)</h3>
+    <div class="grid-4">
+      <div class="trait-card">
+        <span class="trait-badge">BƯỚC 1 &bull; DATA ENTRY</span>
+        <h4 class="trait-title">Dán Bảng <code>2 &times; 2</code> Vào Minitab</h4>
+        <p class="trait-desc">Nhập <code>3</code> cột: <code>Temp</code>, <code>Volume</code>, <code>Discomfort</code> (<code>2, 4, 6, 9</code>) từ Excel thẳng vào Minitab Worksheet.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">BƯỚC 2 &bull; MAIN EFFECTS</span>
+        <h4 class="trait-title">Xếp Hạng Biến Chủ Lực</h4>
+        <p class="trait-desc">Vào <code>Stat &gt; ANOVA &gt; Main Effects Plot</code> &rarr; phát hiện ngay <code>|&Delta;Volume| = 4.5</code> gần gấp đôi <code>|&Delta;Temp| = 2.5</code>!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">BƯỚC 3 &bull; INTERACTION</span>
+        <h4 class="trait-title">Kiểm Tra Song Song Hay Cắt Nhau</h4>
+        <p class="trait-desc">Vào <code>Stat &gt; ANOVA &gt; Interaction Plot</code> &rarr; hai đường <code>Cold</code> (<code>6&rarr;2</code>) và <code>Hot</code> (<code>9&rarr;4</code>) gần như song song!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">BƯỚC 4 &bull; ACTION</span>
+        <h4 class="trait-title">Khóa Cài Đặt Tối Ưu Độc Lập</h4>
+        <p class="trait-desc">Vì độc lập (không tương tác), chọn mức tối ưu từng biến riêng lẻ: ưu tiên kiểm soát <code>Volume = Low</code> rồi tới <code>Temp = Cold</code>!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: PURE CSS MATH CARDS, EXACT SLIDE 4 SVG, DATA TABLE & TOOL RECIPE (ARCHETYPE A) -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; TOÁN HỌC MAIN EFFECTS, HỆ SỐ TƯƠNG TÁC I<sub>AB</sub> &amp; TÁI HIỆN SLIDE 4 MINITAB</span>
+    <h2 class="section-heading">Phương Trình Hiệu Ứng Chính, Độ Lớn Tương Tác &amp; Tái Hiện Đồ Thị Minitab Slide 4 SSMI</h2>
+    <div class="section-subheading">Kiểm Chứng Định Lượng Vì Sao Hiệu Ứng Tương Tác (0.5) Quá Nhỏ So Với Hai Hiệu Ứng Chính (4.5 &amp; 2.5)</div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 1: Hai Hiệu Ứng Chính (Main Effects) &amp; Trung Bình Chung (Grand Mean) Trên Slide 4</div>
+      <div class="math-equation">
+        <span class="math-var">&Delta;Y</span><sub>Temp</sub> =
+        <div class="math-frac">
+          <span class="math-num">4 + 9</span>
+          <span class="math-den">2</span>
+        </div>
+        &minus;
+        <div class="math-frac">
+          <span class="math-num">2 + 6</span>
+          <span class="math-den">2</span>
+        </div>
+        = 6.5 &minus; 4.0 = <strong>+2.5</strong>
+        <span style="margin:0 12px; color:var(--emerald-mint);">|</span>
+        <span class="math-var">&Delta;Y</span><sub>Volume</sub> =
+        <div class="math-frac">
+          <span class="math-num">6 + 9</span>
+          <span class="math-den">2</span>
+        </div>
+        &minus;
+        <div class="math-frac">
+          <span class="math-num">2 + 4</span>
+          <span class="math-den">2</span>
+        </div>
+        = 7.5 &minus; 3.0 = <strong>+4.5</strong>
+      </div>
+      <div class="desc">
+        <strong>Đường tham chiếu trung bình chung (Grand Mean Reference Line trên Minitab):</strong><br>
+        &bull; <code>&#x0232;<sub>Grand</sub> = (2 + 4 + 6 + 9) / 4 = <strong>5.25</strong></code> (vạch ngang giữa trên Main Effects Plot Slide 4!).<br>
+        &bull; Tỷ số sức mạnh tác động: <code>4.5 / 2.5 = <strong>1.80 lần</strong></code> (xấp xỉ gấp đôi &mdash; khớp chính xác nhận định của Dr. Harry trong VTT 04!).
+      </div>
+    </div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 2: Định Lượng Độ Lớn Tương Tác (Two-Factor Interaction Effect I<sub>AB</sub>) &amp; Điều Kiện Song Song Tuyệt Đối</div>
+      <div class="math-equation">
+        <span class="math-var">I</span><sub>Temp &times; Vol</sub> =
+        <div class="math-frac">
+          <span class="math-num">(&Delta;<sub>Temp | High Vol</sub>) &minus; (&Delta;<sub>Temp | Low Vol</sub>)</span>
+          <span class="math-den">2</span>
+        </div>
+        =
+        <div class="math-frac">
+          <span class="math-num">(9 &minus; 6) &minus; (4 &minus; 2)</span>
+          <span class="math-den">2</span>
+        </div>
+        =
+        <div class="math-frac">
+          <span class="math-num">3 &minus; 2</span>
+          <span class="math-den">2</span>
+        </div>
+        = <strong>0.5</strong>
+      </div>
+      <div class="desc">
+        <strong>Tại sao Dr. Harry kết luận hai đường &ldquo;gần như song song &mdash; không tương tác&rdquo;?</strong><br>
+        &bull; So sánh độ dốc hai đường trên Interaction Plot: Đường <code>Cold</code> giảm <code>6 &rarr; 2</code> (<code>&minus;4</code>); đường <code>Hot</code> giảm <code>9 &rarr; 4</code> (<code>&minus;5</code>). Hiệu độ lớn tương tác <code>I<sub>AB</sub> = 0.5</code> nhỏ hơn tới <strong><code>9</code> lần</strong> so với <code>&Delta;Volume (4.5)</code> và <strong><code>5</code> lần</strong> so với <code>&Delta;Temp (2.5)</code>!<br>
+        &bull; <em>Điều kiện song song toán học tuyệt đối (<code>I<sub>AB</sub> = 0</code>):</em> Nếu ô <code>Hot + High</code> bằng <strong><code>8</code></strong> (thay vì <code>9</code>), thì <code>(8 &minus; 6) = 2 = (4 &minus; 2)</code> &rArr; hai đường song song hoàn hảo <code>100%</code>! Mức <code>9</code> chỉ nhích nhẹ <code>+1</code> đơn vị do phản xạ bỏng nước nóng nên về mặt thực tiễn vẫn hành xử như hệ cộng tuyến tính độc lập!
+      </div>
+    </div>
+
+    <!-- CUSTOM INLINE SVG: EXACT RECREATION OF SEARCH PATTERNS SLIDE 4 -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Tái Hiện Chính Xác Slide 4 SSMI: Bảng Dữ Liệu Vòi Hoa Sen (2, 4, 6, 9), Main Effects Plot &amp; Interaction Plot Trên Minitab
+      </div>
+      <svg viewBox="0 0 980 480" width="100%" style="min-width:740px; display:block; margin:0 auto;" role="img" aria-label="Exact recreation of SSMI Search Patterns Slide 4 showing the 4-row Shower experiment table (Cold/Low=2, Hot/Low=4, Cold/High=6, Hot/High=9), Minitab Main Effects Plot for Discomfort (Temp 4.0 to 6.5 vs Volume 7.5 down to 3.0 with Grand Mean 5.25), and Minitab Interaction Plot showing nearly parallel Cold (6 to 2) and Hot (9 to 4) lines confirming independence">
+        <!-- LEFT TOP: DATA TABLE (SLIDE 4) -->
+        <rect x="14" y="14" width="420" height="162" rx="10" fill="#052e23" stroke="#6ee7b7" stroke-width="1.6"/>
+        <text x="224" y="36" fill="#fef08a" font-size="11.4" font-weight="900" text-anchor="middle">BẢNG DỮ LIỆU VÒI HOA SEN (EXCEL &rarr; MINITAB &mdash; SLIDE 4)</text>
+
+        <rect x="30" y="48" width="388" height="24" fill="#082f49" stroke="#38bdf8"/>
+        <text x="100" y="64" fill="#fef08a" font-size="9.6" font-weight="900" text-anchor="middle">Temp (A)</text>
+        <text x="224" y="64" fill="#fef08a" font-size="9.6" font-weight="900" text-anchor="middle">Volume (B)</text>
+        <text x="350" y="64" fill="#6ee7b7" font-size="9.6" font-weight="900" text-anchor="middle">Discomfort (1&ndash;10)</text>
+
+        <rect x="30" y="72" width="388" height="23" fill="#022c22" stroke="#065f46"/>
+        <text x="100" y="88" fill="#bae6fd" font-size="9.6" font-weight="800" text-anchor="middle">Cold</text>
+        <text x="224" y="88" fill="#d1fae5" font-size="9.6" font-weight="800" text-anchor="middle">Low</text>
+        <text x="350" y="88" fill="#6ee7b7" font-size="10.2" font-weight="900" text-anchor="middle">2</text>
+
+        <rect x="30" y="95" width="388" height="23" fill="#043927" stroke="#065f46"/>
+        <text x="100" y="111" fill="#fca5a5" font-size="9.6" font-weight="800" text-anchor="middle">Hot</text>
+        <text x="224" y="111" fill="#d1fae5" font-size="9.6" font-weight="800" text-anchor="middle">Low</text>
+        <text x="350" y="111" fill="#fde047" font-size="10.2" font-weight="900" text-anchor="middle">4</text>
+
+        <rect x="30" y="118" width="388" height="23" fill="#022c22" stroke="#065f46"/>
+        <text x="100" y="134" fill="#bae6fd" font-size="9.6" font-weight="800" text-anchor="middle">Cold</text>
+        <text x="224" y="134" fill="#fde047" font-size="9.6" font-weight="800" text-anchor="middle">High</text>
+        <text x="350" y="134" fill="#fb923c" font-size="10.2" font-weight="900" text-anchor="middle">6</text>
+
+        <rect x="30" y="141" width="388" height="23" fill="#043927" stroke="#065f46"/>
+        <text x="100" y="157" fill="#fca5a5" font-size="9.6" font-weight="800" text-anchor="middle">Hot</text>
+        <text x="224" y="157" fill="#fde047" font-size="9.6" font-weight="800" text-anchor="middle">High</text>
+        <text x="350" y="157" fill="#ef4444" font-size="10.4" font-weight="900" text-anchor="middle">9</text>
+
+        <!-- LEFT BOTTOM: MINITAB MAIN EFFECTS PLOT FOR DISCOMFORT -->
+        <rect x="14" y="188" width="420" height="236" rx="10" fill="#052e23" stroke="#38bdf8" stroke-width="1.6"/>
+        <text x="224" y="210" fill="#bae6fd" font-size="11.2" font-weight="900" text-anchor="middle">MAIN EFFECTS PLOT (DATA MEANS) FOR DISCOMFORT</text>
+
+        <!-- Plot Box: y=236 (8) to y=386 (3) -> 30px per unit; Grand Mean 5.25 -> y=318.5 -->
+        <rect x="64" y="226" width="352" height="168" fill="#022c22" stroke="#6ee7b7"/>
+        <!-- Panel Header Bar -->
+        <rect x="64" y="226" width="176" height="20" fill="#082f49" stroke="#38bdf8"/>
+        <text x="152" y="240" fill="#fef08a" font-size="9.6" font-weight="900" text-anchor="middle">Temp (&Delta; = +2.5)</text>
+        <rect x="240" y="226" width="176" height="20" fill="#082f49" stroke="#38bdf8"/>
+        <text x="328" y="240" fill="#6ee7b7" font-size="9.6" font-weight="900" text-anchor="middle">Volume (&Delta; = 4.5 &mdash; 1.8&times;!)</text>
+        <line x1="240" y1="246" x2="240" y2="394" stroke="#6ee7b7" stroke-width="1.2"/>
+
+        <!-- Y-axis Ticks (y = 384 - (val-3)*25 -> val=3:384, 4:359, 5:334, 6:309, 7:284, 8:259) -->
+        <text x="56" y="263" fill="#a7f3d0" font-size="9" text-anchor="end">8</text>
+        <text x="56" y="288" fill="#a7f3d0" font-size="9" text-anchor="end">7</text>
+        <text x="56" y="313" fill="#a7f3d0" font-size="9" text-anchor="end">6</text>
+        <text x="56" y="338" fill="#a7f3d0" font-size="9" text-anchor="end">5</text>
+        <text x="56" y="363" fill="#a7f3d0" font-size="9" text-anchor="end">4</text>
+        <text x="56" y="388" fill="#a7f3d0" font-size="9" text-anchor="end">3</text>
+
+        <!-- Grand Mean Line 5.25 -> y=327.75 -->
+        <line x1="64" y1="328" x2="416" y2="328" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4,3"/>
+
+        <!-- Temp Line: Cold (4.0 -> y=359) to Hot (6.5 -> y=296.5) -->
+        <line x1="112" y1="359" x2="192" y2="297" stroke="#fef08a" stroke-width="3"/>
+        <circle cx="112" cy="359" r="4.5" fill="#fef08a"/>
+        <circle cx="192" cy="297" r="4.5" fill="#fef08a"/>
+        <text x="112" y="375" fill="#fef08a" font-size="8.8" font-weight="800" text-anchor="middle">4.0</text>
+        <text x="192" y="288" fill="#fef08a" font-size="8.8" font-weight="800" text-anchor="middle">6.5</text>
+        <text x="112" y="410" fill="#ffffff" font-size="9.6" font-weight="800" text-anchor="middle">Cold</text>
+        <text x="192" y="410" fill="#ffffff" font-size="9.6" font-weight="800" text-anchor="middle">Hot</text>
+
+        <!-- Volume Line (Minitab A-Z order: High on Left, Low on Right!): High (7.5 -> y=271.5) to Low (3.0 -> y=384) -->
+        <line x1="288" y1="272" x2="368" y2="384" stroke="#6ee7b7" stroke-width="3.4"/>
+        <circle cx="288" cy="272" r="4.5" fill="#6ee7b7"/>
+        <circle cx="368" cy="384" r="4.5" fill="#6ee7b7"/>
+        <text x="288" y="263" fill="#6ee7b7" font-size="8.8" font-weight="800" text-anchor="middle">7.5</text>
+        <text x="382" y="388" fill="#6ee7b7" font-size="8.8" font-weight="800" text-anchor="start">3.0</text>
+        <text x="288" y="410" fill="#fde047" font-size="9.6" font-weight="800" text-anchor="middle">High</text>
+        <text x="368" y="410" fill="#6ee7b7" font-size="9.6" font-weight="800" text-anchor="middle">Low</text>
+
+        <!-- RIGHT PANEL: MINITAB INTERACTION PLOT FOR DISCOMFORT (EXACT SLIDE 4) -->
+        <rect x="450" y="14" width="516" height="410" rx="10" fill="#052e23" stroke="#fbbf24" stroke-width="2"/>
+        <text x="708" y="40" fill="#fef08a" font-size="12.6" font-weight="900" text-anchor="middle">INTERACTION PLOT (DATA MEANS) FOR DISCOMFORT (SLIDE 4)</text>
+
+        <!-- Plot Area: y=72 (9) down to y=352 (2) -> 40px per unit! -->
+        <rect x="518" y="60" width="332" height="304" fill="#022c22" stroke="#ecfdf5" stroke-width="1.6"/>
+        <text x="474" y="216" fill="#fef08a" font-size="11" font-weight="900" text-anchor="middle" transform="rotate(-90 474 216)">Mean Discomfort</text>
+
+        <!-- Y Ticks (9 down to 2: y = 352 - (v-2)*40) -->
+        <line x1="518" y1="72" x2="850" y2="72" stroke="#065f46" stroke-dasharray="3,2"/><text x="510" y="76" fill="#a7f3d0" font-size="9.8" font-weight="800" text-anchor="end">9</text>
+        <line x1="518" y1="112" x2="850" y2="112" stroke="#065f46" stroke-dasharray="3,2"/><text x="510" y="116" fill="#a7f3d0" font-size="9.8" font-weight="800" text-anchor="end">8</text>
+        <line x1="518" y1="152" x2="850" y2="152" stroke="#065f46" stroke-dasharray="3,2"/><text x="510" y="156" fill="#a7f3d0" font-size="9.8" font-weight="800" text-anchor="end">7</text>
+        <line x1="518" y1="192" x2="850" y2="192" stroke="#065f46" stroke-dasharray="3,2"/><text x="510" y="196" fill="#a7f3d0" font-size="9.8" font-weight="800" text-anchor="end">6</text>
+        <line x1="518" y1="232" x2="850" y2="232" stroke="#065f46" stroke-dasharray="3,2"/><text x="510" y="236" fill="#a7f3d0" font-size="9.8" font-weight="800" text-anchor="end">5</text>
+        <line x1="518" y1="272" x2="850" y2="272" stroke="#065f46" stroke-dasharray="3,2"/><text x="510" y="276" fill="#a7f3d0" font-size="9.8" font-weight="800" text-anchor="end">4</text>
+        <line x1="518" y1="312" x2="850" y2="312" stroke="#065f46" stroke-dasharray="3,2"/><text x="510" y="316" fill="#a7f3d0" font-size="9.8" font-weight="800" text-anchor="end">3</text>
+        <line x1="518" y1="352" x2="850" y2="352" stroke="#065f46" stroke-dasharray="3,2"/><text x="510" y="356" fill="#a7f3d0" font-size="9.8" font-weight="800" text-anchor="end">2</text>
+
+        <!-- X-axis labels: High (x=598), Low (x=770) -->
+        <text x="598" y="384" fill="#fde047" font-size="11.2" font-weight="900" text-anchor="middle">High</text>
+        <text x="770" y="384" fill="#6ee7b7" font-size="11.2" font-weight="900" text-anchor="middle">Low</text>
+        <text x="684" y="406" fill="#fef08a" font-size="11.6" font-weight="900" text-anchor="middle">Volume (X-Axis)</text>
+
+        <!-- Hot Line (Red Dashed with Squares): (598, 72 [9]) to (770, 272 [4]) -->
+        <line x1="598" y1="72" x2="770" y2="272" stroke="#ef4444" stroke-width="3.2" stroke-dasharray="9,5"/>
+        <rect x="593" y="67" width="10" height="10" fill="#ef4444" stroke="#ffffff" stroke-width="1"/>
+        <rect x="765" y="267" width="10" height="10" fill="#ef4444" stroke="#ffffff" stroke-width="1"/>
+        <text x="614" y="76" fill="#fca5a5" font-size="10.2" font-weight="900">Hot/High = 9</text>
+        <text x="782" y="276" fill="#fca5a5" font-size="10.2" font-weight="900">Hot/Low = 4</text>
+
+        <!-- Cold Line (Cyan/White Solid with Circles): (598, 192 [6]) to (770, 352 [2]) -->
+        <line x1="598" y1="192" x2="770" y2="352" stroke="#38bdf8" stroke-width="3.2"/>
+        <circle cx="598" cy="192" r="5.5" fill="#38bdf8" stroke="#ffffff" stroke-width="1.2"/>
+        <circle cx="770" cy="352" r="5.5" fill="#38bdf8" stroke="#ffffff" stroke-width="1.2"/>
+        <text x="614" y="196" fill="#bae6fd" font-size="10.2" font-weight="900">Cold/High = 6</text>
+        <text x="782" y="356" fill="#bae6fd" font-size="10.2" font-weight="900">Cold/Low = 2</text>
+
+        <!-- Parallelism Callout Badge -->
+        <rect x="556" y="120" width="182" height="36" rx="6" fill="#064e3b" stroke="#6ee7b7" stroke-width="1.4"/>
+        <text x="647" y="135" fill="#6ee7b7" font-size="9.4" font-weight="900" text-anchor="middle">HAI ĐƯỜNG GẦN SONG SONG!</text>
+        <text x="647" y="149" fill="#d1fae5" font-size="8.6" text-anchor="middle">Hot (&minus;5) vs Cold (&minus;4) &rArr; Độc lập!</text>
+
+        <!-- Legend Box (Top Right inside Right Panel) -->
+        <rect x="862" y="64" width="92" height="84" rx="6" fill="#082f49" stroke="#38bdf8" stroke-width="1.2"/>
+        <text x="908" y="83" fill="#fef08a" font-size="9.8" font-weight="900" text-anchor="middle">Temp</text>
+        <line x1="872" y1="104" x2="898" y2="104" stroke="#38bdf8" stroke-width="2.6"/>
+        <circle cx="885" cy="104" r="3.2" fill="#38bdf8"/>
+        <text x="906" y="108" fill="#bae6fd" font-size="9.2" font-weight="800">Cold</text>
+        <line x1="872" y1="128" x2="898" y2="128" stroke="#ef4444" stroke-width="2.6" stroke-dasharray="5,3"/>
+        <rect x="882" y="125" width="6" height="6" fill="#ef4444"/>
+        <text x="906" y="132" fill="#fca5a5" font-size="9.2" font-weight="800">Hot</text>
+
+        <!-- Interaction Summary Card Right Bottom -->
+        <rect x="862" y="164" width="92" height="198" rx="6" fill="#064e3b" stroke="#fbbf24" stroke-width="1.2"/>
+        <text x="908" y="186" fill="#fef08a" font-size="9.4" font-weight="900" text-anchor="middle">KẾT LUẬN</text>
+        <text x="908" y="210" fill="#6ee7b7" font-size="9.2" font-weight="900" text-anchor="middle">&Delta;Vol = 4.5</text>
+        <text x="908" y="230" fill="#fef08a" font-size="9.2" font-weight="900" text-anchor="middle">&Delta;Temp = 2.5</text>
+        <text x="908" y="254" fill="#d1fae5" font-size="8.8" text-anchor="middle">I_AB = 0.5</text>
+        <text x="908" y="274" fill="#d1fae5" font-size="8.6" text-anchor="middle">(Rất nhỏ!)</text>
+        <text x="908" y="304" fill="#6ee7b7" font-size="9" font-weight="800" text-anchor="middle">Tối ưu độc lập:</text>
+        <text x="908" y="324" fill="#ffffff" font-size="9.2" font-weight="900" text-anchor="middle">Low + Cold</text>
+        <text x="908" y="344" fill="#6ee7b7" font-size="9.6" font-weight="900" text-anchor="middle">(Y = 2)</text>
+
+        <!-- BOTTOM MAXIM BAR -->
+        <rect x="14" y="436" width="952" height="32" rx="8" fill="#064e3b" stroke="#fef08a" stroke-width="1.5"/>
+        <text x="490" y="457" fill="#fef08a" font-size="11.2" font-weight="900" text-anchor="middle">Slide 4 SSMI: &ldquo;Since the two lines are almost in parallel, the temperature and volume of water is independent and do not interact.&rdquo;</text>
+      </svg>
+    </div>
+
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Phép Phân Tích Minitab<span class="th-vi">Minitab Diagnostic</span></th>
+            <th>Số Liệu Cụ Thể (Slide 4)<span class="th-vi">Exact Shower Numbers</span></th>
+            <th>Dấu Hiệu Hình Học<span class="th-vi">Visual Signature</span></th>
+            <th>Kết Luận Kỹ Thuật<span class="th-vi">Engineering Conclusion</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Main Effect: <code>Temp</code></strong></td>
+            <td><code>Cold = 4.0</code> &rarr; <code>Hot = 6.5</code> (<code>&Delta; = +2.5</code>)</td>
+            <td>Đường dốc lên mức trung bình</td>
+            <td>Yếu tố phụ; hạ nhiệt độ giúp giảm <code>2.5</code> điểm khó chịu</td>
+          </tr>
+          <tr>
+            <td><strong>Main Effect: <code>Volume</code></strong></td>
+            <td><code>High = 7.5</code> &rarr; <code>Low = 3.0</code> (<code>|&Delta;| = 4.5</code>)</td>
+            <td>Đường dốc gắt gần gấp đôi <code>Temp</code> (<code>1.8&times;</code>)</td>
+            <td><strong>Biến chủ lực (Big Hitter)</strong> &mdash; ưu tiên kiểm soát số 1!</td>
+          </tr>
+          <tr>
+            <td><strong>Interaction: <code>Temp &times; Volume</code></strong></td>
+            <td><code>Cold</code> giảm <code>&minus;4</code>; <code>Hot</code> giảm <code>&minus;5</code> (<code>I<sub>AB</sub> = 0.5</code>)</td>
+            <td>Hai đường gần như <strong>song song</strong></td>
+            <td><strong>Độc lập, không tương tác thực tế</strong> (Additive Model)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Black Belt Tool Recipe: Thực Hành Trọn Bộ Main Effects &amp; Interaction Plot Chuẩn VTT 04 Trên Minitab &amp; Excel</div>
+      <p><strong>1. Đường dẫn chuẩn trên Minitab (VTT 04):</strong> Dán <code>3</code> cột <code>Temp</code>, <code>Volume</code>, <code>Discomfort</code> vào Worksheet. Chạy <strong><code>Stat &gt; ANOVA &gt; Main Effects Plot...</code></strong> (<code>Responses: Discomfort</code>; <code>Factors: Temp Volume</code> &rarr; <code>OK</code>). Tiếp tục chạy <strong><code>Stat &gt; ANOVA &gt; Interaction Plot...</code></strong> (<code>Responses: Discomfort</code>; <code>Factors: Temp Volume</code> &rarr; <code>OK</code>) để kiểm tra ngay tính song song!</p>
+      <p><strong>2. Kiểm chứng định lượng trên Excel:</strong> Tính <code>&Delta;Temp</code> bằng <code>=AVERAGEIF($A$2:$A$5,"Hot",$C$2:$C$5)-AVERAGEIF($A$2:$A$5,"Cold",$C$2:$C$5)</code> (= <code>2.5</code>), tính <code>&Delta;Volume</code> tương tự (= <code>4.5</code>), và tính độ lớn tương tác bằng <code>=((C5-C4)-(C3-C2))/2</code> (= <code>0.5</code>)!</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY GEMBA &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Tránh Lãng Phí 180.000 USD Mua Lò Sấy Nhiệt Chính Xác Cao Nhờ Kiểm Định Tương Tác Chuẩn Slide 4</h2>
+    <div class="section-subheading">Tại sao 4 mẻ thử và hai đồ thị Minitab lật tẩy biến lưu lượng mới là thủ phạm thật sự chứ không phải nhiệt độ?</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Một dây chuyền rửa sấy linh kiện quang học bị lỗi ố nước (water-spot defects) gây thiệt hại <code>210.000 USD/năm</code>. Bộ phận bảo trì tin chắc nguyên nhân do nhiệt độ khí sấy dao động nên trình duyệt mua bộ gia nhiệt PID siêu chính xác trị giá <code>180.000 USD</code>!</h4>
+      <p><strong>Lật Ngược Giả Định Bằng Thí Nghiệm <code>2 &times; 2</code> &amp; Minitab Slide 4:</strong> Trước khi ký ngân sách, Master Black Belt yêu cầu chạy nhanh thí nghiệm <code>2 &times; 2</code> giống hệt cấu trúc Vòi Hoa Sen: <code>Temp</code> (Thấp / Cao) &times; <code>Air Flow Volume</code> (Thấp / Cao) đo mức lỗi ố nước. Kết quả <strong>Main Effects Plot</strong> gây ngỡ ngàng: Lưu lượng khí thổi (<code>Volume</code>) tạo độ dốc <strong>gấp <code>2.1</code> lần</strong> Nhiệt độ (<code>Temp</code>)! Và trên <strong>Interaction Plot</strong>, hai đường Nhiệt độ Cao/Thấp chạy <strong>gần như song song hoàn toàn</strong> &mdash; chứng tỏ hai biến độc lập!</p>
+      <p><strong>Quyết Định Đầu Tư Sinh Lời Tối Đa (Hard Savings):</strong> Thay vì chi <code>180.000 USD</code> nâng cấp lò gia nhiệt có tác động nhỏ, nhà máy chỉ tốn <strong><code>14.000 USD</code></strong> lắp van ổn định lưu lượng và vòi thổi tầng khí đều, kéo tỷ lệ ố nước giảm <code>87%</code>, tiết kiệm ròng <strong><code>182.000 USD/năm</code></strong> đồng thời bảo toàn nguyên vẹn <code>166.000 USD</code> vốn đầu tư CAPEX!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Đổ Tiền Theo Cảm Tính &amp; Bỏ Qua Interaction Plot</span>
+        <ul style="margin:0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Chỉ nhìn Main Effects Plot mà không vẽ Interaction Plot &mdash; dễ bỏ sót tương tác chéo làm vô hiệu hóa cài đặt!</li>
+          <li>Đọc nhầm hướng dốc trên Minitab do không để ý trục hoành xếp <code>High</code> trước <code>Low</code> theo thứ tự A&ndash;Z!</li>
+          <li>Đầu tư CAPEX đắt đỏ vào biến phụ (<code>Temp</code>) trong khi biến chủ lực (<code>Volume</code>) rẻ hơn gấp mười lần!</li>
+          <li>Ngộ nhận sai lệch nhỏ <code>I<sub>AB</sub> = 0.5</code> là tương tác khổng lồ dù hai đường gần như song song.</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Bộ Đôi Main Effects + Interaction Plot Chuẩn Slide 4</span>
+        <ul style="margin:0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Luôn chạy song hành cả <code>Main Effects Plot</code> lẫn <code>Interaction Plot</code> trên Minitab chỉ trong <code>60</code> giây!</li>
+          <li>Kiểm tra kỹ nhãn từng mức trên trục hoành (<code>High</code> vs <code>Low</code>) trước khi ra lệnh điều chỉnh thông số xưởng.</li>
+          <li>Xác nhận hai đường song song &rArr; hai biến độc lập &rArr; dồn vốn đánh thẳng vào <strong>Big Hitter (<code>Volume</code>)</strong> trước!</li>
+          <li>Định lượng rành mạch cả độ lớn tương tác <code>I<sub>AB</sub></code> so với độ lớn hai hiệu ứng chính để tránh nhiễu giả!</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA-CERTIFIED QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG THỰC CHIẾN &amp; PHẢN XẠ 3D</span>
+    <h2 class="section-heading">Đấu Trường 8 Câu Hỏi Chuẩn MSA &amp; 5 Thẻ Flashcards 3D</h2>
+    <div class="section-subheading">Kiểm định năng lực đọc Main Effects, Interaction Plot &amp; bẫy thứ tự nhãn A&ndash;Z trên Minitab</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Dấu Hiệu Hình Học Của Tính Độc Lập Trên Interaction Plot (Slide 4 &amp; VTT 04)</span>
+      <div class="quiz-question">Câu 1: Khi đọc <strong>Interaction Plot</strong> cho thí nghiệm Vòi Hoa Sen (<code>Temp</code> &times; <code>Volume</code> &rarr; <code>Discomfort</code>) trên <strong>Slide 4 SSMI</strong>, dấu hiệu hình học nào khẳng định hai biến hoạt động <strong>độc lập và không tương tác</strong>?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1304-1', 'Trap: Crossing lines (an X shape) are the STRONGEST signature of a crossover interaction, NOT independence! Independence requires parallel (or nearly parallel) lines!', 'Bẫy ngược bản chất: Hai đường cắt chéo hình chữ X là dấu hiệu TƯƠNG TÁC MẠNH NHẤT (crossover interaction), hoàn toàn trái ngược với tính độc lập!')">A. Hai đường biểu diễn cắt chéo nhau tạo thành hình chữ X ngay tại trung tâm biểu đồ tương tác</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1304-1', 'Trap: Both lines being completely flat horizontal only means Volume has ZERO main effect — independence between Temp and Volume depends on the two lines having the SAME slope (parallel), whether sloped or flat!', 'Bẫy nhầm không có hiệu ứng với không có tương tác: Trên Slide 4 cả hai đường đều dốc mạnh xuống dưới (Volume tác động lớn!), nhưng chúng SONG SONG với nhau nên không tương tác!')">B. Cả hai đường phải nằm ngang tuyệt đối song song với trục hoành và trùng khít lên nhau tại mọi điểm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1304-1', 'Trap: Diverging lines (fanning out with sharply different slopes) signal a strong synergistic interaction, NOT independence! Parallel lines mean no interaction!', 'Bẫy hiểu sai hình quạt phân kỳ: Hai đường tách rộng hình nan quạt chứng tỏ độ dốc khác nhau mạnh &mdash; đó là dấu hiệu CÓ TƯƠNG TÁC chứ không phải độc lập!')">C. Hai đường tách rộng dần về một phía như hình nan quạt chứng tỏ biến này khuếch đại mạnh biến kia</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt1304-1', 'Correct! Exact Slide 4 conclusion: Because the Cold line (6 -> 2) and Hot line (9 -> 4) are nearly PARALLEL (almost identical slopes), water temperature and volume act independently and do not interact!', 'Chính xác! Đúng kết luận Slide 4: Vì đường Cold (6 &rarr; 2) và đường Hot (9 &rarr; 4) gần như SONG SONG nhau (độ dốc tương đương), nên nhiệt độ và lưu lượng nước độc lập và không tương tác!')">D. Hai đường Cold và Hot chạy gần như song song với nhau (độ dốc giảm gần như giống hệt nhau)</button>
+      </div>
+      <div id="fb-qt1304-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Đường Dẫn Menu Chính Xác Trên Minitab Trong Video VTT 04</span>
+      <div class="quiz-question">Câu 2: Trong <strong>VTT 04</strong>, sau khi dán bảng dữ liệu <code>Temp</code>, <code>Volume</code>, <code>Discomfort</code> vào Minitab Worksheet, Dr. Mikel J. Harry đi theo đúng hai đường dẫn menu nào để tạo ra bộ đồ thị trên <strong>Slide 4</strong>?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1304-2', 'Trap: Stat > Quality Tools > Pareto Chart & Gage Study are for defect categorization and measurement system analysis, NOT for plotting 2x2 factorial Main Effects and Interaction Plots!', 'Bẫy nhầm phân hệ Quality Tools: Pareto và Gage Study dùng cho phân loại lỗi và kiểm định đo lường; Main Effects và Interaction Plot nằm trong Stat &gt; ANOVA!')">A. Vào Stat &gt; Quality Tools &gt; Pareto Chart trước, sau đó vào Stat &gt; Quality Tools &gt; Gage Study</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt1304-2', 'Correct! Exact VTT 04 workflow: Stat > ANOVA > Main Effects Plot (Response: Discomfort; Factors: Temp, Volume) followed by Stat > ANOVA > Interaction Plot with the exact same fields!', 'Chính xác! Đúng từng thao tác của Dr. Harry trong VTT 04: Stat &gt; ANOVA &gt; Main Effects Plot trước để tìm biến chủ lực, sau đó Stat &gt; ANOVA &gt; Interaction Plot để kiểm tra song song!')">B. Vào Stat &gt; ANOVA &gt; Main Effects Plot trước, sau đó vào Stat &gt; ANOVA &gt; Interaction Plot</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1304-2', 'Trap: Control Charts (I-MR, Xbar-R) track time-ordered process stability, NOT factorial Main Effects or 2-way Interactions across experimental settings!', 'Bẫy nhầm với biểu đồ kiểm soát SPC: Control Charts theo dõi ổn định quy trình theo thời gian, không phải công cụ vẽ Main Effects hay Interaction Plot của VTT 04!')">C. Vào Stat &gt; Control Charts &gt; Individuals Chart trước, sau đó vào Stat &gt; Control Charts &gt; Xbar-R</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1304-2', 'Trap: Basic Statistics > Normality Test & Correlation do not produce categorical Main Effects Plots or Interaction Plots! Dr. Harry explicitly used Stat > ANOVA!', 'Bẫy chọn sai menu thống kê cơ bản: Normality Test và Correlation không vẽ được Main Effects hay Interaction Plot hai yếu tố như trên Slide 4!')">D. Vào Stat &gt; Basic Statistics &gt; Normality Test, rồi Stat &gt; Basic Statistics &gt; Correlation</button>
+      </div>
+      <div id="fb-qt1304-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính Chính Xác Trung Bình Mức &amp; Độ Lớn Main Effects Của Thí Nghiệm Vòi Hoa Sen (Slide 4)</span>
+      <div class="quiz-question">Câu 3: Dựa trên đúng <code>4</code> số liệu <strong>Slide 4</strong> (<code>Cold/Low = 2</code>, <code>Hot/Low = 4</code>, <code>Cold/High = 6</code>, <code>Hot/High = 9</code>), hiệu ứng chính của <strong><code>Temp</code></strong> và <strong><code>Volume</code></strong> cùng tỷ lệ tác động giữa hai biến bằng bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt1304-3', 'Correct! Exact VTT 04 math: Temp means are 4.0 (Cold) and 6.5 (Hot) -> delta_Temp = 2.5; Volume means are 3.0 (Low) and 7.5 (High) -> delta_Volume = 4.5 (1.8x, nearly double Temp)!', 'Chính xác! Temp đi từ 4.0 (Cold) lên 6.5 (Hot) &rArr; &Delta; = 2.5; Volume đi từ 3.0 (Low) lên 7.5 (High) &rArr; &Delta; = 4.5 &mdash; lớn gấp 1.8 lần (gần gấp đôi) Temp!')">A. Hiệu ứng Temp = 2.5 (4.0 &rarr; 6.5) và Volume = 4.5 (3.0 &rarr; 7.5); Volume tác động mạnh gấp 1.8 lần Temp</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1304-3', 'Trap: Reversed! Temp is (6.5 - 4.0) = 2.5, while Volume is (7.5 - 3.0) = 4.5! Always group Cold={2,6}->4.0, Hot={4,9}->6.5 and Low={2,4}->3.0, High={6,9}->7.5!', 'Bẫy đảo ngược hai biến: Nhóm Cold={2,6} có TB=4.0, Hot={4,9} có TB=6.5 (&Delta;Temp = 2.5); còn Low={2,4} có TB=3.0, High={6,9} có TB=7.5 (&Delta;Volume = 4.5)!')">B. Hiệu ứng Temp = 4.5 (3.0 &rarr; 7.5) và Volume = 2.5 (4.0 &rarr; 6.5); Temp tác động mạnh gấp 1.8 lần Volume</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1304-3', 'Trap: 5.0 and 9.0 forgot to DIVIDE BY 2 when taking the average of each pair! (4+9)=13 -> /2 = 6.5; (2+6)=8 -> /2 = 4.0 -> difference = 2.5 (NOT 5.0)!', 'Bẫy quên chia 2 khi tính trung bình mức: Tổng chênh lệch chưa chia 2 mới ra 5.0 và 9.0; sau khi chia 2 tính trung bình mỗi mức, hiệu ứng chính đúng là 2.5 và 4.5!')">C. Hiệu ứng Temp = 5.0 (8.0 &rarr; 13.0) và Volume = 9.0 (6.0 &rarr; 15.0); Volume tác động mạnh gấp 1.8 lần Temp</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1304-3', 'Trap: 2.0 and 4.0 came from Lesson 02/03 solder data (2,4,6,8), NOT Slide 4 shower data (2,4,6,9)! Because Hot/High is 9 instead of 8, Temp is 2.5 and Volume is 4.5!', 'Bẫy nhớ nhầm số bài Mối Hàn (2, 4, 6, 8): Ở bài Vòi Hoa Sen ô Hot/High bằng 9 (chứ không phải 8), nên &Delta;Temp tăng lên 2.5 và &Delta;Volume tăng lên 4.5!')">D. Hiệu ứng Temp = 2.0 (4.0 &rarr; 6.0) và Volume = 4.0 (3.0 &rarr; 7.0); Volume tác động mạnh gấp 2.0 lần Temp</button>
+      </div>
+      <div id="fb-qt1304-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính Chính Xác Độ Lớn Hiệu Ứng Tương Tác I<sub>AB</sub> Trên Slide 4</span>
+      <div class="quiz-question">Câu 4: Với <code>4</code> giá trị của Slide 4 (<code>Cold/Low = 2</code>, <code>Hot/Low = 4</code>, <code>Cold/High = 6</code>, <code>Hot/High = 9</code>), độ lớn chính xác của <strong>hiệu ứng tương tác <code>I<sub>Temp &times; Vol</sub></code></strong> (tính bằng một nửa hiệu hai độ dốc) là bao nhiêu, và nó nhỏ hơn <code>&Delta;Volume</code> bao nhiêu lần?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1304-4', 'Trap: 1.0 forgot to divide by 2! Slope difference = (9 - 6) - (4 - 2) = 3 - 2 = 1.0, so the standard factorial Interaction Effect I_AB = 1.0 / 2 = 0.5 (9x smaller than 4.5)!', 'Bẫy quên chia 2 theo định nghĩa hiệu ứng tương tác chuẩn DOE: Hiệu hai độ dốc là (9&minus;6) &minus; (4&minus;2) = 1.0; chia 2 cho độ lớn tương tác chuẩn I_AB = 0.5 (nhỏ hơn &Delta;Volume 9 lần)!')">A. I_AB = 1.0 (nhỏ hơn hiệu ứng Volume 4.5 lần), cho thấy mức tương tác trung bình cần kiểm soát</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1304-4', 'Trap: 2.0 is the difference between Hot and Cold at Low volume (4 - 2 = 2), NOT the interaction! Interaction measures how much that gap CHANGES from Low to High: (3 - 2)/2 = 0.5!', 'Bẫy lấy hiệu độ cao làm tương tác: 4 &minus; 2 = 2 chỉ là chênh lệch của Temp ở mức Volume thấp; tương tác là một nửa mức thay đổi của chênh lệch đó = (3 &minus; 2)/2 = 0.5!')">B. I_AB = 2.0 (nhỏ hơn hiệu ứng Volume 2.25 lần), bằng đúng khoảng cách giữa đường nóng và đường lạnh</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt1304-4', 'Correct! Exact DOE formula: I_AB = [(9 - 6) - (4 - 2)] / 2 = (3 - 2) / 2 = 0.5, which is 9x smaller than delta_Volume (4.5) and 5x smaller than delta_Temp (2.5) — confirming negligible interaction!', 'Chính xác! Áp dụng công thức chuẩn DOE: I_AB = [(9 &minus; 6) &minus; (4 &minus; 2)] / 2 = 0.5 &mdash; nhỏ hơn 9 lần so với &Delta;Volume (4.5), khẳng định hai đường gần như song song!')">C. I_AB = 0.5 (nhỏ hơn hiệu ứng Volume đúng 9 lần), chứng minh tương tác thực tế hầu như không đáng kể</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1304-4', 'Trap: I_AB is NOT exactly 0.0 because (9 - 6) = 3 differs slightly from (4 - 2) = 2! It equals 0.5 (tiny, so lines are ALMOST parallel, as Slide 4 carefully states)!', 'Bẫy làm tròn quá đà thành 0.0: Vì 9 &minus; 6 = 3 hơi lệch so với 4 &minus; 2 = 2 nên I_AB = 0.5 (rất nhỏ nên Slide 4 ghi rất chuẩn xác là gần như song song &mdash; almost in parallel)!')">D. I_AB = 0.0 tuyệt đối vì hai đường thẳng trên Minitab có hệ số góc toán học bằng hệt nhau từng chữ số</button>
+      </div>
+      <div id="fb-qt1304-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Điều Kiện Song Song Tuyệt Đối (I<sub>AB</sub> = 0) Trên Bảng Thí Nghiệm 2 &times; 2</span>
+      <div class="quiz-question">Câu 5: Giữ nguyên ba ô đầu tiên của Slide 4 (<code>Cold/Low = 2</code>, <code>Hot/Low = 4</code>, <code>Cold/High = 6</code>). Hỏi giá trị tại ô thứ tư <strong><code>Hot/High</code></strong> phải bằng đúng bao nhiêu để hai đường trên Interaction Plot <strong>song song tuyệt đối <code>100%</code> (<code>I<sub>AB</sub> = 0</code>)</strong>?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1304-5', 'Trap: If Hot/High = 6 (same as Cold/High = 6), the two lines MEET at High volume — creating a strong converging interaction (I_AB = -1.0), NOT parallel lines!', 'Bẫy làm hai đường chạm nhau: Nếu Hot/High = 6 thì tại mức High đường nóng và đường lạnh gặp nhau (độ dốc &minus;2 vs &minus;4), tạo tương tác mạnh chứ không song song!')">A. Hot/High = 6 để hai đường gặp nhau tại cùng một điểm ở mức lưu lượng High và triệt tiêu chênh lệch</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1304-5', 'Trap: If Hot/High = 7, then (7 - 6) = 1 != (4 - 2) = 2, giving I_AB = -0.5! To keep the exact same gap of +2 at High as at Low, Hot/High must be 6 + 2 = 8!', 'Bẫy lệch một đơn vị: Với Hot/High = 7, khoảng cách tại High chỉ là 7 &minus; 6 = 1 trong khi tại Low là 4 &minus; 2 = 2; phải bằng 6 + 2 = 8 mới song song tuyệt đối!')">B. Hot/High = 7 để tổng bốn điểm tạo thành số lẻ cân bằng quanh trung bình chung bằng đúng 4.75</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1304-5', 'Trap: If Hot/High = 10, then (10 - 6) = 4 (double the 4 - 2 = 2 gap at Low!), creating a noticeable diverging interaction (I_AB = +1.0)! Exact parallelism requires 6 + 2 = 8!', 'Bẫy làm đường đỏ tách rộng ra: Với Hot/High = 10, khoảng cách tại High thành 4 (gấp đôi mức 2 tại Low), tạo tương tác dương mạnh I_AB = +1.0!')">C. Hot/High = 10 để tạo độ dốc cộng dồn gấp đôi mức nhiệt độ lạnh khi lưu lượng nước tăng lên mức High</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt1304-5', 'Correct! Exact zero-interaction condition: (Hot/High - 6) must equal (4 - 2) = 2 -> Hot/High = 6 + 2 = 8! Then Cold drops 6 -> 2 (-4) and Hot drops 8 -> 4 (-4): 100% mathematically parallel!', 'Chính xác! Điều kiện song song tuyệt đối I_AB = 0: (Hot/High &minus; 6) = (4 &minus; 2) = 2 &rArr; Hot/High = 8! Khi đó cả hai đường đều có đúng độ dốc giảm &minus;4 (6&rarr;2 và 8&rarr;4)!')">D. Hot/High = 8 để khoảng cách giữa Hot và Cold giữ nguyên bằng đúng +2 ở cả hai mức Low và High</button>
+      </div>
+      <div id="fb-qt1304-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Phân Bổ Vốn Cải Tiến Dựa Trên Logic Vật Lý Của Thí Nghiệm Vòi Hoa Sen (VTT 04)</span>
+      <div class="quiz-question">Câu 6: Trong một quy trình sơn tĩnh điện tương đồng hệt cấu trúc <strong>Slide 4</strong> (<code>Lưu lượng phun B</code> có <code>&Delta; = 4.5</code>; <code>Nhiệt độ buồng A</code> có <code>&Delta; = 2.5</code>; hai đường trên Interaction Plot song song). Ngân sách quý này chỉ đủ nâng cấp bộ điều khiển tự động cho <strong>một</strong> trong hai thông số. Quyết định chuẩn MBB là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1304-6', 'Trap: Upgrading Temperature first tackles the WEAKER factor (2.5 vs 4.5), yielding nearly half the defect reduction per dollar spent! Always target the big hitter (Volume) first!', 'Bẫy đánh vào biến yếu trước: Nâng cấp Nhiệt độ (&Delta; = 2.5) chỉ mang lại hiệu quả xấp xỉ một nửa so với Lưu lượng (&Delta; = 4.5); phải đánh vào tay đập chủ lực trước!')">A. Đầu tư bộ ổn định Nhiệt độ trước vì nhiệt độ là biến dễ xảy ra sự cố cháy nổ hơn trong nhà máy sơn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt1304-6', 'Correct! Because the factors are independent (parallel lines) and Volume has 1.8x the effect of Temp (4.5 vs 2.5), investing first in Volume control delivers the highest immediate defect reduction and P&L ROI!', 'Chính xác! Vì hai biến độc lập (song song) và Lưu lượng có tác động mạnh gấp 1.8 lần Nhiệt độ (4.5 vs 2.5), dồn vốn khóa chặt Lưu lượng trước mang lại Hard Savings lớn nhất ngay lập tức!')">B. Đầu tư bộ điều khiển Lưu lượng (Volume) trước vì không có tương tác và biến này tạo tác động mạnh gấp 1.8 lần</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1304-6', 'Trap: Parallel lines mean the factors do NOT interact, so you do NOT need to hold off investment waiting for a joint redesign! Act decisively on Volume right away!', 'Bẫy trì hoãn vô cớ: Hai đường song song chứng tỏ KHÔNG có tương tác phức tạp nên hoàn toàn có thể cải tiến độc lập từng biến ngay lập tức, bắt đầu từ Lưu lượng!')">C. Dừng giải ngân chờ quý sau có đủ tiền mua cả hai bộ điều khiển cùng lúc vì hai biến luôn phải cải tiến đồng bộ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1304-6', 'Trap: Adding manual post-paint sanding/rework attacks the symptom, NOT the verified vital-X (Volume)! Controlling Volume prevents the defect at the source!', 'Bẫy chữa triệu chứng bằng tái chế: Thuê thêm công nhân chà nhám sửa lỗi sơn chỉ nuôi lớn Nhà Máy Ẩn thay vì kiểm soát tận gốc biến chủ lực Lưu lượng!')">D. Giữ nguyên cả hai thông số máy và dùng ngân sách thuê thêm nhân công chà nhám sửa lại các sản phẩm bị chảy sơn</button>
+      </div>
+      <div id="fb-qt1304-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Hóa Giải Cạm Bẫy Thứ Tự Chữ Cái A&ndash;Z (High Trước Low) Trên Đồ Thị Minitab Slide 4</span>
+      <div class="quiz-question">Câu 7: Một Green Belt mới nhìn lướt <strong>Main Effects Plot của <code>Volume</code> trên Slide 4</strong> thấy đường thẳng dốc mạnh đi xuống từ trái sang phải, liền báo cáo trong cuộc họp: <em>&ldquo;Độ dốc âm nghĩa là càng TĂNG lưu lượng nước thì độ khó chịu càng giảm!&rdquo;</em> Là Master Black Belt, bạn chỉnh lỗi chí mạng này ngay tại chỗ như thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt1304-7', 'Correct! Classic Minitab alphabetical-order trap: Minitab plots text levels A-Z, placing High (7.5) on the LEFT and Low (3.0) on the RIGHT! Reading labels directly shows LOWERING Volume cuts discomfort from 7.5 down to 3.0!', 'Chính xác! Lỗi kinh điển do Minitab xếp nhãn văn bản theo bảng chữ cái A&ndash;Z (High bên trái = 7.5, Low bên phải = 3.0)! Đọc đúng nhãn cho thấy phải GIẢM Volume về Low mới kéo khó chịu xuống 3.0!')">A. Chỉ ngay trục hoành Minitab xếp A&ndash;Z (High bên trái = 7.5, Low bên phải = 3.0) nên phải GIẢM Volume để hạ khó chịu</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1304-7', 'Trap: Minitab did NOT miscalculate the means! High truly averages 7.5 and Low truly averages 3.0; the error is purely the Green Belt misreading the alphabetical X-axis order!', 'Bẫy đổ lỗi cho phần mềm: Minitab tính trung bình hoàn toàn đúng (High = 7.5, Low = 3.0); lỗi là do người đọc không nhìn nhãn trục hoành bị xếp theo thứ tự A&ndash;Z!')">B. Kết luận phần mềm Minitab bị lỗi thuật toán đảo dấu nên yêu cầu xóa file chạy lại hoàn toàn bằng Excel</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1304-7', 'Trap: Agreeing with the Green Belt would send the factory straight to High volume (Discomfort = 7.5, the WORST setting)! Never trust visual slope direction on text axes without reading the tick labels!', 'Bẫy hùa theo kết luận ngược: Vặn Volume lên High sẽ đẩy độ khó chịu lên tới 7.5 (tệ nhất!) thay vì 3.0; luôn phải kiểm tra nhãn trục hoành trước khi đọc độ dốc!')">C. Xác nhận báo cáo của Green Belt là đúng vì mọi đường dốc xuống từ trái sang phải đều luôn đại diện cho tương quan nghịch</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1304-7', 'Trap: Swapping Low and High labels manually without checking the underlying data corrupts traceability! Simply code levels as -1 (Low) and +1 (High) or use Value Order in Minitab!', 'Bẫy sửa nhãn tay tùy tiện: Không được tự ý đảo chữ trên ảnh mà phải mã hóa chuẩn Low = &minus;1, High = +1 (hoặc chỉnh Column Properties &gt; Value Order trong Minitab)!')">D. Gỡ bỏ hoàn toàn trục hoành khỏi biểu đồ thuyết trình và chỉ đưa con số chênh lệch tuyệt đối 4.5 lên slide</button>
+      </div>
+      <div id="fb-qt1304-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Tại Sao Bắt Buộc Vẽ Interaction Plot Ngay Cả Khi Main Effects Plot Cho Thấy Một Biến Có Đường Nằm Ngang?</span>
+      <div class="quiz-question">Câu 8: Sau khi học xong <strong>VTT 04</strong>, một học viên hỏi: <em>&ldquo;Nếu Main Effects Plot đã cho thấy biến A có đường nằm ngang phẳng lì (&Delta;A &approx; 0), tại sao Master Black Belt vẫn bắt tôi mất công vẽ thêm Interaction Plot làm gì?&rdquo;</em> Giải thích chuẩn xác nhất về mặt thống kê DOE là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1304-8', 'Trap: Interaction Plots do NOT measure normal distribution or p-values of residual normality! They exist to expose crossover/non-parallel joint effects that cancel out inside marginal means!', 'Bẫy nhầm mục đích công cụ: Interaction Plot không phải để kiểm tra phân phối chuẩn của dữ liệu mà để phát hiện tương tác chéo giữa các biến đầu vào!')">A. Vì Interaction Plot là công cụ duy nhất giúp kiểm định xem dữ liệu đầu ra Y có tuân theo phân phối chuẩn hay không</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1304-8', 'Trap: A flat Main Effect line does NOT guarantee the factor is useless! If A helps strongly at B+ (+6) and hurts strongly at B- (-6), the two opposite slopes cancel to 0 on the Main Effects Plot!', 'Bẫy tin mù vào đường ngang Main Effects: Nếu ở B+ tăng A cho +6 còn ở B&minus; tăng A lại mất &minus;6, trung bình biên sẽ triệt tiêu về 0 dù A thực tế cực kỳ nguy hiểm!')">B. Thực ra không cần vẽ thêm, vì một biến có đường Main Effect nằm ngang chắc chắn không ảnh hưởng gì tới đầu ra Y</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt1304-8', 'Correct! Classic Crossover Interaction Trap: A factor can have a huge positive effect at B+ and an equal negative effect at B-, canceling out to a flat zero Main Effect — ONLY the Interaction Plot unmasks that hidden X-shaped interaction!', 'Chính xác! Cạm bẫy tương tác cắt chéo (Crossover Interaction): Biến A có thể tăng mạnh Y khi B cao (+6) nhưng giảm mạnh Y khi B thấp (&minus;6), tự triệt tiêu thành đường ngang bằng 0 trên Main Effects Plot &mdash; chỉ Interaction Plot mới lột mặt nạ được!')">C. Vì tương tác cắt chéo hình chữ X có thể làm hiệu ứng dương và âm tự triệt tiêu thành đường ngang trên Main Effects Plot</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1304-8', 'Trap: Interaction Plots use the EXACT same 4 cell means — they do NOT automatically add sample size or double statistical power!', 'Bẫy hiểu sai cỡ mẫu: Interaction Plot vẽ trên chính 4 trung bình ô đã có chứ không hề tự tạo thêm cỡ mẫu mới cho thí nghiệm!')">D. Vì vẽ thêm Interaction Plot giúp phần mềm Minitab tự động nhân đôi cỡ mẫu thống kê cho toàn bộ bảng thí nghiệm</button>
+      </div>
+      <div id="fb-qt1304-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Chân Lý Cốt Lõi Của Mô Phỏng Vòi Hoa Sen (Slide 4)</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem chuẩn định nghĩa Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Bộ <code>4</code> số liệu kinh điển của thí nghiệm <strong>Vòi Hoa Sen (<code>Temp &times; Volume &rarr; Discomfort</code>)</strong> trên Slide 4 là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><code>Cold/Low = 2</code> &bull; <code>Hot/Low = 4</code> &bull; <code>Cold/High = 6</code> &bull; <code>Hot/High = 9</code> (trung bình chung <code>Grand Mean = 5.25</code>)!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Độ lớn <strong>Main Effects</strong> của <code>Temp</code> và <code>Volume</code> trên <strong>Slide 4 Minitab</strong> bằng bao nhiêu?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><code>Temp</code>: <code>4.0 &rarr; 6.5</code> (<strong><code>&Delta; = 2.5</code></strong>) | <code>Volume</code>: <code>3.0 &rarr; 7.5</code> (<strong><code>&Delta; = 4.5</code></strong>) &rArr; <code>Volume</code> mạnh gấp <strong><code>1.8</code> lần</strong> (gần gấp đôi) <code>Temp</code>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Kết luận cốt lõi của Dr. Harry khi thấy <strong>hai đường gần như song song</strong> trên <strong>Interaction Plot Slide 4</strong> là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><em>&ldquo;Since the two lines are almost in parallel, the temperature and volume of water is independent and do not interact.&rdquo;</em> (<code>I<sub>AB</sub> = 0.5</code> rất nhỏ!)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Cạm bẫy hiển thị trục hoành nào trên <strong>Minitab Slide 4</strong> dễ khiến học viên đọc ngược chiều <code>Volume</code>?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Minitab xếp chữ theo thứ tự <strong>A&ndash;Z</strong> nên đặt <strong><code>High</code> bên trái</strong> (<code>7.5</code>) và <strong><code>Low</code> bên phải</strong> (<code>3.0</code>)! Luôn mã hóa <code>&minus;1 / +1</code> hoặc đọc kỹ nhãn trục!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Hai đường dẫn menu Minitab chuẩn mực mà Dr. Harry thao tác liên hoàn trong <strong>VTT 04</strong> là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><code>Stat &gt; ANOVA &gt; Main Effects Plot</code> (xếp hạng biến chủ lực) nối tiếp ngay bằng <code>Stat &gt; ANOVA &gt; Interaction Plot</code> (kiểm tra tính song song)!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước áp dụng bộ đôi Main Effects + Interaction Plot trên Minitab trước mọi quyết định đầu tư thiết bị</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1: Mã Hóa Biến Mức Thấp/Cao Thành <code>&minus;1</code> Và <code>+1</code> Trước Khi Đưa Vào Minitab:</strong> Thay vì để chữ <code>Low/High</code> khiến Minitab tự xếp <code>High</code> trước <code>Low</code> theo bảng chữ cái A&ndash;Z, mã hóa số <code>&minus;1</code> và <code>+1</code> để trục hoành luôn đi đúng chiều từ Thấp sang Cao!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2: Luôn Đính Kèm Cả Hai Đồ Thị <code>Main Effects</code> &amp; <code>Interaction Plot</code> Trên Cùng Một Slide Báo Cáo:</strong> Tuyệt đối không phê duyệt cài đặt chỉ từ Main Effects Plot &mdash; phải xác minh hai đường song song (độc lập) hay cắt/phân kỳ (có tương tác) trước khi hành động!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3: Xếp Hạng CAPEX Theo Tỷ Số Độ Dốc Thực Nghiệm Thay Vì Cảm Tính Bảo Trì:</strong> Khi hai biến độc lập (đường song song), ưu tiên giải ngân cho yếu tố có <code>|&Delta;Y|</code> lớn nhất trước để thu hồi Hard Savings nhanh nhất với vốn đầu tư thấp nhất!</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 08: Xây Dựng Định Nghĩa Vấn Đề (Phần A) — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 960px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 13px 14px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.77rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 18px 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.08rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.92rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) { background: #f1f5f9; border-color: var(--emerald); color: var(--wood-dark); }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard { height: 225px; perspective: 1000px; cursor: pointer; }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.06rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.92rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Quality Tools &bull; Problem Definition &bull; Lesson 08</div>
+    <h1 class="hero-title">BÀI 08: XÂY DỰNG ĐỊNH NGHĨA VẤN ĐỀ (PHẦN A)</h1>
+    <div class="hero-title-en">Developing the Definition of a Problem - Part A</div>
+    <p class="hero-desc">Thấu suốt nền tảng học thuật của <strong>Slide 8 (&ldquo;Definition of a Problem&rdquo;)</strong> từ Dr. Mikel J. Harry: vì sao <strong>Định nghĩa Vấn đề có trọng lượng ngang bằng ANOVA và DOE</strong>, bản chất cốt lõi <strong>Vấn đề = Một câu hỏi đặt ra để khảo cứu (Merriam-Webster 1a) = Khoảng cách giữa Hiện Trạng (What Is) và Chuẩn Kỳ Vọng (What Ought To Be)</strong>, cơ chế thiên kiến ngôn từ tự động bẻ lái giải pháp, và <strong>5 trụ cột thiết kế định nghĩa</strong> chuẩn bị bước vào Phần B!</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 • TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Bản Chất Học Thuật Của Định Nghĩa Vấn Đề (Slide 8)</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Trọng Lượng Ngang Bằng ANOVA &amp; DOE:</strong> Định nghĩa vấn đề nghe có vẻ &ldquo;đơn giản&rdquo; vì ta làm mỗi ngày, nhưng Dr. Mikel J. Harry khẳng định trong dự án Six Sigma: <strong>Định nghĩa Vấn đề có sức nặng ngang bằng Phân tích Phương sai (ANOVA) hay Thiết kế Thí nghiệm (DOE)</strong>! Định nghĩa sai ngay từ cổng Define sẽ dẫn cả tổ chức đi chệch hướng dù bạn giải thống kê xuất sắc đến đâu!</li>
+        <li><strong>Định Nghĩa Từ Điển Merriam-Webster Trên Slide 8 (Biểu Tượng Dấu Chấm Hỏi <code>?</code>):</strong> Ý nghĩa gốc <strong><code>1a: a question raised for inquiry, consideration, or solution</code></strong> (Một câu hỏi được đặt ra để khảo cứu, xem xét hoặc giải quyết) &mdash; giống như một bài toán! Hãy luôn mang dấu chấm hỏi <strong><code>?</code></strong> đó trong đầu: <strong>cách bạn đặt câu hỏi quyết định toàn bộ cuộc chơi</strong>!</li>
+        <li><strong>Mục Tiêu (Goal) = Khoảng Cách (Gap) = Vấn Đề (Problem):</strong> Dr. Harry hợp nhất ba khái niệm quản trị: một <strong>Mục tiêu</strong> thực chất là một <strong>Khoảng cách (Gap)</strong> giữa <em>những gì đang có (What Is)</em> và <em>những gì cần có (What Ought To Be)</em>. Sự tồn tại của khoảng cách tự nó đặt ra câu hỏi trọng tâm: <strong>Làm thế nào để đóng hoặc bắc cầu qua khoảng cách đó?</strong></li>
+        <li><strong>Hiểm Họa Thiên Kiến Đóng Khung (Framing Bias) &amp; Đòn Bẩy Dòng Tiền P&amp;L:</strong> Định nghĩa mà bạn chọn có thể <strong>dễ dàng bẻ lái hướng tìm giải pháp</strong> &mdash; thậm chí trong nhiều trường hợp <strong>quyết định hoàn toàn giải pháp trước khi kịp điều tra</strong>! Đóng khung thiên lệch (như gài sẵn giải pháp mua máy mới hay tăng ca) có thể đốt hàng trăm nghìn USD vốn đầu tư CAPEX cho một sai lầm điều hướng, trong khi 5 yếu tố chuẩn hóa (<strong>Specific, Format, Quantification, Factual, Checklist</strong>) khóa chặt dòng tiền đúng gốc rễ!</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight)</div>
+      <p class="pro-tip-desc">Trong hơn 70% dự án Six Sigma bị đóng giữa chừng hoặc mang lại 0 đồng Hard Savings, thủ phạm KHÔNG PHẢI là tính sai công thức thống kê mà là <strong>&ldquo;giải xuất sắc một bài toán sai&rdquo; (Type III Error)</strong>! Khi một Phó Tổng Giám đốc giao đề bài <em>&ldquo;Vấn đề của chúng ta là thiếu 2 máy đóng gói mới&rdquo;</em>, ông ta đã vô tình biến giải pháp giả định thành định nghĩa vấn đề. Bản lĩnh của Master Black Belt là kéo cả phòng họp dừng lại đúng 30 phút để gỡ thiên kiến ngôn từ và đưa vấn đề về dạng câu hỏi khảo cứu trung lập về Khoảng cách!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">Ba Chân Lý Định Hướng Nhận Thức Trên Slide 8 SSMI</h3>
+    <div class="grid-3">
+      <div class="trait-card">
+        <span class="trait-badge">CHÂN LÝ 1 &bull; DẤU CHẤM HỎI ?</span>
+        <h4 class="trait-title">Vấn Đề Là Câu Hỏi Khảo Cứu</h4>
+        <p class="trait-desc">Theo Merriam-Webster <code>1a</code>, vấn đề là câu hỏi mở để điều tra sự thật &mdash; chứ không phải lời than phiền cảm tính (<code>2b: distress</code>) hay phán xét nguyên nhân sớm!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">CHÂN LÝ 2 &bull; ĐỊNH LUẬT BẺ LÁI</span>
+        <h4 class="trait-title">Định Nghĩa Bóp Méo Giải Pháp</h4>
+        <p class="trait-desc">Chỉ một cụm từ thiên kiến trong cách đặt vấn đề cũng đủ làm lệch hướng toàn bộ đội dự án, thậm chí khóa cứng đội vào duy nhất một giải pháp đắt đỏ sai chỗ!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">CHÂN LÝ 3 &bull; 5 TRỤ CỘT CHUẨN</span>
+        <h4 class="trait-title">Khung 5 Yếu Tố Xây Định Nghĩa</h4>
+        <p class="trait-desc">Để định nghĩa vấn đề đạt chuẩn Black Belt, Dr. Harry xác lập 5 yếu tố then chốt: <strong>Specific, Format, Quantification, Factual</strong> và <strong>Checklist</strong> (triển khai chi tiết ở Bài 09)!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: EXACT SLIDE 8 SVG, FRAMING BIAS MATRIX & TOOL RECIPE (ARCHETYPE B) -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; TÁI HIỆN SLIDE 8 SSMI, MA TRẬN THIÊN KIẾN ĐÓNG KHUNG &amp; 5 YẾU TỐ NỀN TẢNG</span>
+    <h2 class="section-heading">Cơ Chế Định Nghĩa Vấn Đề (Slide 8) &amp; Kiểm Soát Thiên Kiến Bẻ Lái Giải Pháp</h2>
+    <div class="section-subheading">Tái Hiện Chính Xác Slide 8 &ldquo;Definition of a Problem&rdquo; (Merriam-Webster 1a &amp; Dấu Chấm Hỏi ?), Ma Trận Tái Đóng Khung Trung Lập &amp; 5 Trụ Cột Thực Thi</div>
+
+    <!-- CUSTOM INLINE SVG: EXACT RECREATION OF PROBLEM DEFINITION SLIDE 8 -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Tái Hiện Chính Xác Slide 8 SSMI: Định Nghĩa Merriam-Webster, Dấu Chấm Hỏi Khảo Cứu &amp; Phân Nhánh Thiên Kiến Giải Pháp
+      </div>
+      <svg viewBox="0 0 980 486" width="100%" style="min-width:740px; display:block; margin:0 auto;" role="img" aria-label="Exact recreation of SSMI Problem Definition Slide 8 Definition of a Problem: left panel showing Merriam-Webster dictionary definition highlighting 1a a question raised for inquiry, consideration, or solution alongside 1b, 2a, 2b, 2c and synonym MYSTERY plus the iconic large Question Mark; right panel illustrating Goal equals Gap between What Is and What Ought To Be, contrasting Biased Framing that locks into a wrong solution against Neutral Inquiry Framing backed by the 5 Key Elements preview">
+        <defs>
+          <marker id="arrMint08" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#6ee7b7"/>
+          </marker>
+          <marker id="arrRed08" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171"/>
+          </marker>
+          <marker id="arrGold08" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#fef08a"/>
+          </marker>
+        </defs>
+
+        <!-- LEFT PANEL: EXACT SLIDE 8 MERRIAM-WEBSTER + BIG QUESTION MARK -->
+        <rect x="14" y="14" width="468" height="404" rx="10" fill="#022c22" stroke="#38bdf8" stroke-width="1.8"/>
+        <text x="248" y="38" fill="#fef08a" font-size="11.2" font-weight="900" text-anchor="middle">1. SLIDE 8 GỐC: Definition of a Problem (Merriam-Webster)</text>
+
+        <!-- Merriam-Webster Emblem -->
+        <rect x="30" y="52" width="174" height="52" rx="6" fill="#0f3d56" stroke="#7dd3fc" stroke-width="1.2"/>
+        <circle cx="62" cy="78" r="20" fill="#b91c1c" stroke="#ffffff" stroke-width="2"/>
+        <text x="62" y="75" fill="#ffffff" font-size="7.2" font-weight="900" text-anchor="middle">Merriam-</text>
+        <text x="62" y="85" fill="#ffffff" font-size="7.2" font-weight="900" text-anchor="middle">Webster</text>
+        <text x="144" y="81" fill="#e0f2fe" font-size="9.5" font-weight="800" text-anchor="middle">SINCE 1828</text>
+
+        <!-- Iconic Giant Question Mark with Shadow -->
+        <rect x="336" y="52" width="130" height="122" rx="8" fill="#064e3b" stroke="#6ee7b7" stroke-width="1.4"/>
+        <text x="415" y="152" fill="#022c22" font-size="108" font-weight="900" font-family="Georgia, serif" text-anchor="middle" opacity="0.55">?</text>
+        <text x="394" y="144" fill="#fef08a" font-size="102" font-weight="900" font-family="Georgia, serif" text-anchor="middle">?</text>
+        <text x="401" y="166" fill="#a7f3d0" font-size="7.8" font-weight="800" text-anchor="middle">MANG ? TRONG ĐẦU!</text>
+
+        <text x="30" y="126" fill="#6ee7b7" font-size="12.5" font-weight="900">Definition of <tspan font-style="italic" fill="#ffffff">problem</tspan></text>
+
+        <!-- Highlighted 1a Box (Exact Yellow Highlight from Slide 8) -->
+        <rect x="30" y="140" width="296" height="58" rx="6" fill="#082f49" stroke="#fef08a" stroke-width="1.6"/>
+        <rect x="52" y="146" width="264" height="20" rx="3" fill="#facc15"/>
+        <text x="38" y="160" fill="#fef08a" font-size="10" font-weight="900">1a:</text>
+        <text x="58" y="160" fill="#0f172a" font-size="9.6" font-weight="900">a question raised for inquiry,</text>
+        <text x="38" y="177" fill="#e0f2fe" font-size="9.2">consideration, or solution</text>
+        <text x="38" y="191" fill="#93c5fd" font-size="8.6"><tspan font-weight="800" fill="#ffffff">1b:</tspan> proposition in math/physics to be done</text>
+
+        <!-- 2a, 2b, 2c, MYSTERY -->
+        <rect x="30" y="208" width="436" height="106" rx="6" fill="#0b1f1a" stroke="#334155" stroke-width="1.2"/>
+        <text x="42" y="228" fill="#d1fae5" font-size="9.4"><tspan font-weight="900" fill="#6ee7b7">2a:</tspan> an intricate unsettled question</text>
+        <text x="42" y="248" fill="#d1fae5" font-size="9.4"><tspan font-weight="900" fill="#6ee7b7">2b:</tspan> a source of perplexity, distress, or vexation</text>
+        <text x="42" y="268" fill="#d1fae5" font-size="9.2"><tspan font-weight="900" fill="#6ee7b7">2c:</tspan> difficulty in understanding or accepting</text>
+        <text x="42" y="286" fill="#94a3b8" font-size="8.6" font-style="italic">&lt;I have a problem with your saying that&gt;</text>
+        <text x="42" y="305" fill="#fef08a" font-size="9.4" font-weight="800">synonym see <tspan text-decoration="underline" fill="#38bdf8">MYSTERY</tspan> (Bí ẩn cần dùng khoa học giải mã!)</text>
+
+        <!-- Equal Weight Callout -->
+        <rect x="30" y="326" width="436" height="78" rx="7" fill="#064e3b" stroke="#10b981" stroke-width="1.5"/>
+        <text x="248" y="348" fill="#fef08a" font-size="10.2" font-weight="900" text-anchor="middle">⚖️ TRỌNG LƯỢNG NGANG BẰNG ANOVA &amp; DOE</text>
+        <text x="248" y="368" fill="#ecfdf5" font-size="8.8" text-anchor="middle">&ldquo;It has as much weight as Analysis of Variance (ANOVA),</text>
+        <text x="248" y="384" fill="#ecfdf5" font-size="8.8" text-anchor="middle">or Design of Experiments (DOE). Simple, yet critical!&rdquo;</text>
+
+        <!-- RIGHT PANEL: GAP LOGIC + FRAMING BIAS + 5 KEY ELEMENTS -->
+        <rect x="498" y="14" width="468" height="404" rx="10" fill="#082f49" stroke="#fef08a" stroke-width="1.8"/>
+        <text x="732" y="38" fill="#fef08a" font-size="10.8" font-weight="900" text-anchor="middle">2. CƠ CHẾ KHOẢNG CÁCH (GAP) &amp; THIÊN KIẾN ĐÓNG KHUNG</text>
+
+        <!-- Gap Equation Visual -->
+        <rect x="516" y="52" width="142" height="46" rx="7" fill="#022c22" stroke="#38bdf8" stroke-width="1.4"/>
+        <text x="587" y="72" fill="#93c5fd" font-size="9.6" font-weight="900" text-anchor="middle">WHAT IS</text>
+        <text x="587" y="88" fill="#e0f2fe" font-size="8.2" text-anchor="middle">Hiện trạng đang có</text>
+
+        <line x1="660" y1="75" x2="804" y2="75" stroke="#fef08a" stroke-width="3" stroke-dasharray="5,3" marker-end="url(#arrGold08)"/>
+        <rect x="688" y="59" width="88" height="32" rx="14" fill="#d97706"/>
+        <text x="732" y="79" fill="#ffffff" font-size="9.6" font-weight="900" text-anchor="middle">GAP = GOAL</text>
+
+        <rect x="808" y="52" width="142" height="46" rx="7" fill="#022c22" stroke="#6ee7b7" stroke-width="1.4"/>
+        <text x="879" y="72" fill="#6ee7b7" font-size="9.6" font-weight="900" text-anchor="middle">WHAT OUGHT TO BE</text>
+        <text x="879" y="88" fill="#d1fae5" font-size="8.2" text-anchor="middle">Chuẩn kỳ vọng cần đạt</text>
+
+        <!-- Diverging Arrows: Biased vs Neutral -->
+        <line x1="732" y1="98" x2="620" y2="132" stroke="#f87171" stroke-width="2.6" marker-end="url(#arrRed08)"/>
+        <line x1="732" y1="98" x2="844" y2="132" stroke="#6ee7b7" stroke-width="2.6" marker-end="url(#arrMint08)"/>
+
+        <!-- Left Branch: Biased Framing -->
+        <rect x="516" y="138" width="206" height="126" rx="8" fill="#450a0a" stroke="#f87171" stroke-width="1.6"/>
+        <text x="619" y="158" fill="#fca5a5" font-size="9.4" font-weight="900" text-anchor="middle">❌ ĐÓNG KHUNG THIÊN KIẾN</text>
+        <text x="619" y="177" fill="#fee2e2" font-size="8.3" text-anchor="middle">&ldquo;Làm sao mua thêm máy đóng</text>
+        <text x="619" y="191" fill="#fee2e2" font-size="8.3" text-anchor="middle">gói để đạt 900 chai/phút?&rdquo;</text>
+        <line x1="534" y1="204" x2="704" y2="204" stroke="#991b1b" stroke-width="1"/>
+        <text x="619" y="222" fill="#fef08a" font-size="8.4" font-weight="800" text-anchor="middle">&rArr; Khóa cứng 1 giải pháp CAPEX!</text>
+        <text x="619" y="238" fill="#fecaca" font-size="8.1" text-anchor="middle">Bỏ lỡ 90% nguyên nhân gốc rễ</text>
+        <text x="619" y="252" fill="#fecaca" font-size="8.1" text-anchor="middle">Đẩy cả tổ chức đi sai hướng!</text>
+
+        <!-- Right Branch: Neutral Inquiry -->
+        <rect x="742" y="138" width="208" height="126" rx="8" fill="#022c22" stroke="#10b981" stroke-width="1.6"/>
+        <text x="846" y="158" fill="#6ee7b7" font-size="9.4" font-weight="900" text-anchor="middle">✅ KHẢO CỨU TRUNG LẬP</text>
+        <text x="846" y="177" fill="#d1fae5" font-size="8.3" text-anchor="middle">&ldquo;Khoảng cách giữa 680 và 900</text>
+        <text x="846" y="191" fill="#d1fae5" font-size="8.3" text-anchor="middle">chai/phút ở Chuyền 2 do đâu?&rdquo;</text>
+        <line x1="760" y1="204" x2="932" y2="204" stroke="#065f46" stroke-width="1"/>
+        <text x="846" y="222" fill="#fef08a" font-size="8.4" font-weight="800" text-anchor="middle">&rArr; Mở rộng toàn bộ không gian X!</text>
+        <text x="846" y="238" fill="#a7f3d0" font-size="8.1" text-anchor="middle">Kiểm chứng mọi giả thuyết gốc</text>
+        <text x="846" y="252" fill="#a7f3d0" font-size="8.1" text-anchor="middle">Đóng khoảng cách ít tốn kém nhất!</text>
+
+        <!-- 5 KEY ELEMENTS PREVIEW (Leading to Part B) -->
+        <rect x="516" y="280" width="434" height="124" rx="8" fill="#022c22" stroke="#fef08a" stroke-width="1.5"/>
+        <text x="733" y="301" fill="#fef08a" font-size="9.6" font-weight="900" text-anchor="middle">5 YẾU TỐ CỐT LÕI XÂY ĐỊNH NGHĨA VẤN ĐỀ (MỞ ĐƯỜNG PHẦN B)</text>
+
+        <rect x="528" y="314" width="76" height="54" rx="6" fill="#065f46" stroke="#6ee7b7" stroke-width="1.2"/>
+        <text x="566" y="336" fill="#fef08a" font-size="9" font-weight="900" text-anchor="middle">1. Specific</text>
+        <text x="566" y="354" fill="#d1fae5" font-size="7.6" text-anchor="middle">Cụ thể hóa</text>
+
+        <rect x="612" y="314" width="76" height="54" rx="6" fill="#065f46" stroke="#6ee7b7" stroke-width="1.2"/>
+        <text x="650" y="336" fill="#fef08a" font-size="9" font-weight="900" text-anchor="middle">2. Format</text>
+        <text x="650" y="354" fill="#d1fae5" font-size="7.6" text-anchor="middle">Định dạng</text>
+
+        <rect x="696" y="314" width="84" height="54" rx="6" fill="#065f46" stroke="#6ee7b7" stroke-width="1.2"/>
+        <text x="738" y="336" fill="#fef08a" font-size="8.8" font-weight="900" text-anchor="middle">3. Quantify</text>
+        <text x="738" y="354" fill="#d1fae5" font-size="7.6" text-anchor="middle">Định lượng</text>
+
+        <rect x="788" y="314" width="74" height="54" rx="6" fill="#065f46" stroke="#6ee7b7" stroke-width="1.2"/>
+        <text x="825" y="336" fill="#fef08a" font-size="9" font-weight="900" text-anchor="middle">4. Factual</text>
+        <text x="825" y="354" fill="#d1fae5" font-size="7.6" text-anchor="middle">Dữ kiện thật</text>
+
+        <rect x="870" y="314" width="70" height="54" rx="6" fill="#0f766e" stroke="#fef08a" stroke-width="1.3"/>
+        <text x="905" y="336" fill="#fef08a" font-size="8.6" font-weight="900" text-anchor="middle">5. Check</text>
+        <text x="905" y="354" fill="#d1fae5" font-size="7.6" text-anchor="middle">Bảng kiểm</text>
+
+        <text x="733" y="391" fill="#a7f3d0" font-size="8.2" font-weight="700" text-anchor="middle">Tất cả 5 yếu tố này sẽ được triển khai thành chuẩn thực hành &amp; CELTS ở Bài 09!</text>
+
+        <!-- BOTTOM MAXIM BAR -->
+        <rect x="14" y="430" width="952" height="44" rx="8" fill="#064e3b" stroke="#fef08a" stroke-width="1.6"/>
+        <text x="490" y="457" fill="#fef08a" font-size="11.4" font-weight="900" text-anchor="middle">&ldquo;Problem Definition, if not done correctly, we can get everyone going off in a wrong direction...&rdquo; &mdash; Slide 8</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Ma Trận Chẩn Đoán Thiên Kiến Đóng Khung (Framing Bias Audit) Qua 4 Lĩnh Vực Doanh Nghiệp</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Lĩnh Vực<span class="th-vi">Domain</span></th>
+            <th>Định Nghĩa Thiên Kiến (Bẻ Lái Giải Pháp)<span class="th-vi">Biased / Solution-Locked Framing</span></th>
+            <th>Giải Pháp Bị Khóa Cứng Sớm<span class="th-vi">Pre-Determined Trap</span></th>
+            <th>Khảo Cứu Khoảng Cách Trung Lập (Slide 8)<span class="th-vi">Neutral Gap Framing</span></th>
+            <th>Không Gian Giả Thuyết X Được Giải Phóng<span class="th-vi">Unlocked Hypothesis Space</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Sản Xuất</strong><br>(Đóng Chai)</td>
+            <td><em>&ldquo;Làm sao tuyển thêm 4 công nhân đóng thùng ở cuối chuyền?&rdquo;</em></td>
+            <td>Tăng quỹ lương cố định mãi mãi dù nút cổ chai nằm ở máy trước đó.</td>
+            <td>Thu hẹp khoảng cách sản lượng Chuyền 2 giữa <strong>680 chai/phút (What Is)</strong> và <strong>900 chai/phút (What Ought To Be)</strong>.</td>
+            <td>Dừng vặt máy dán nhãn, đổi khuôn lâu, tốc độ băng tải, lỗi nắp chai, bố trí thao tác.</td>
+          </tr>
+          <tr>
+            <td><strong>Dịch Vụ</strong><br>(Tổng Đài)</td>
+            <td><em>&ldquo;Làm sao mua phần mềm AI chatbot để giảm khách hàng phàn nàn?&rdquo;</em></td>
+            <td>Đốt <code>250.000 USD</code> phần mềm mà bỏ qua nguyên nhân khách phải gọi điện!</td>
+            <td>Thu hẹp khoảng cách thời gian chờ máy từ <strong>8,5 phút</strong> về chuẩn <strong>&le; 2,0 phút</strong> và cắt <strong>34% cuộc gọi lặp lại</strong>.</td>
+            <td>Hóa đơn ghi khó hiểu, lỗi ứng dụng di động, phân luồng cuộc gọi sai, thiếu quyền xử lý tại chỗ.</td>
+          </tr>
+          <tr>
+            <td><strong>Chuỗi Cung Ứng</strong><br>(Kho Bãi)</td>
+            <td><em>&ldquo;Làm sao mở rộng thêm 2.000 m<sup>2</sup> kho vì kho đang quá tải?&rdquo;</em></td>
+            <td>Ký hợp đồng thuê kho dài hạn hàng tỷ đồng để chứa thêm... tồn kho chết!</td>
+            <td>Thu hẹp khoảng cách tỷ lệ lấp đầy kho giữa <strong>96% hiện tại</strong> và <strong>80% chuẩn vận hành an toàn</strong>.</td>
+            <td>Dự báo đặt hàng sai lệch, kích thước lô sản xuất quá lớn, hàng chậm luân chuyển (SLOB), bố trí kệ kém.</td>
+          </tr>
+          <tr>
+            <td><strong>Y Tế</strong><br>(Khoa Cấp Cứu)</td>
+            <td><em>&ldquo;Làm sao tăng thêm 3 bác sĩ trực đêm để bệnh nhân đỡ chờ?&rdquo;</em></td>
+            <td>Tốn ngân sách nhân sự cao mà phòng chờ vẫn tắc nghẽn do khâu xét nghiệm!</td>
+            <td>Thu hẹp khoảng cách thời gian lưu cấp cứu từ <strong>142 phút</strong> về chuẩn mục tiêu <strong>&le; 60 phút</strong>.</td>
+            <td>Trễ trả kết quả máu, quy trình nhập viện rườm rà, thiếu giường chuyển khoa nội trú, phân loại bệnh nhân.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tool-recipe">
+      <div class="recipe-title">🔍 Black Belt Tool Recipe: Quy Trình Kiểm Thử Độ Trung Lập Của Định Nghĩa Vấn Đề (Framing Neutrality Stress-Test)</div>
+      <p><strong>1. Bài kiểm tra &ldquo;Gỡ Khóa Giải Pháp&rdquo; (Solution-Lock Test) trong 5 phút:</strong> Đọc bản nháp định nghĩa vấn đề của Champion và hỏi cả nhóm: <em>&ldquo;Câu phát biểu này có tự động bắt chúng ta chỉ nghĩ đến 1&ndash;2 giải pháp cụ thể (mua máy, tuyển người, đào tạo lại, đổi phần mềm) không?&rdquo;</em> Nếu CÓ &rArr; câu đó bị nhiễm Thiên kiến Đóng khung và phải viết lại!</p>
+      <p><strong>2. Bài kiểm tra &ldquo;What Is vs. What Ought To Be&rdquo; (Gap Anchor):</strong> Bắt buộc tách bạch 2 con số đặt cạnh nhau trên bảng Charter: Cột <code>What Is (Hiện trạng thực đo)</code> và Cột <code>What Ought To Be (Mục tiêu / Chuẩn khách hàng)</code>. Nếu không viết ra được hai vế này, bạn mới chỉ có một <em>nỗi bực dọc (vexation &mdash; nghĩa 2b)</em> chứ chưa có một bài toán khảo cứu chuẩn Six Sigma!</p>
+      <p><strong>3. Chuẩn bị 5 ô Kiểm định Mở đường sang Bài 09 (5-Element Gate):</strong> Chấm điểm Đạt/Chưa đạt cho 5 trụ cột preview của Slide 8: <code>[1. Specific]</code> &bull; <code>[2. Format]</code> &bull; <code>[3. Quantified]</code> &bull; <code>[4. Factual]</code> &bull; <code>[5. Checklist]</code> trước khi ký duyệt Project Charter!</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY GEMBA &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Tái Đóng Khung Dự Án Dây Chuyền Đóng Chai: Tránh Lãng Phí 450.000 USD CAPEX &amp; Thu Về 520.000 USD/Năm</h2>
+    <div class="section-subheading">Sức mạnh của một định nghĩa vấn đề trung lập ngang tầm ANOVA/DOE khi lật ngược đề xuất mua máy mới cảm tính của ban vận hành</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Bản đề xuất &ldquo;Mua thêm máy đóng thùng mới 450.000 USD&rdquo; suýt được duyệt ngay trong cuộc họp quý!</h4>
+      <p><strong>Cạm bẫy định nghĩa tự quyết định giải pháp (Framing Bias):</strong> Một nhà máy đồ uống đối mặt với tình trạng Chuyền 2 chỉ đạt trung bình <code>680 chai/phút</code> trong khi kế hoạch giao hàng cao điểm đòi hỏi <code>900 chai/phút</code>. Quản đốc xưởng trình tờ trình xin duyệt <strong><code>450.000 USD</code></strong> vốn đầu tư mua thêm máy đóng thùng và tuyển thêm 4 công nhân với bản định nghĩa vấn đề: <em>&ldquo;Làm thế nào để lắp thêm máy đóng thùng và tăng nhân sự đóng gói nhằm kéo sản lượng Chuyền 2 lên 900 chai/phút?&rdquo;</em> Ngay lập tức, mọi cuộc thảo luận trong phòng họp đều bị hút chặt vào việc chọn nhà cung cấp máy mới nào &mdash; đúng như cảnh báo trên Slide 8: <strong>cách đặt câu hỏi đã quyết định hoàn toàn giải pháp và kéo cả tổ chức đi sai hướng!</strong></p>
+      <p><strong>Tái định nghĩa theo chuẩn Slide 8 &amp; Bùng nổ 520.000 USD/năm Hard Savings:</strong> Master Black Belt can thiệp trước khi CFO đặt bút ký, yêu cầu mang dấu chấm hỏi khảo cứu <strong><code>?</code></strong> trở lại bàn họp và tái đóng khung trung lập thành bài toán Khoảng cách: <em>&ldquo;Đóng khoảng cách sản lượng thực tế trên Chuyền 2 giữa 680 chai/phút (What Is) và 900 chai/phút (What Ought To Be) trong ca sản xuất chính.&rdquo;</em> Khi thiên kiến &ldquo;máy đóng thùng&rdquo; bị gỡ bỏ, đội dự án tiến hành đo đạc thực địa toàn tuyến và phát hiện sự thật chấn động: máy đóng thùng hoàn toàn đủ công suất <code>1.050 chai/phút</code>, nhưng phải chờ khô rỗng tới <strong><code>24%</code> thời gian ca</strong> vì máy dán nhãn phía thượng nguồn bị kẹt giấy dừng vặt trung bình <code>19 lần/ca</code> do độ căng cuộn nhãn sai lệch! Chỉ tốn <code>18.000 USD</code> thay bộ cảm biến lực căng và chuẩn hóa cuộn nhãn, tốc độ thực tế của Chuyền 2 nhảy vọt từ <code>680</code> lên <code>925 chai/phút</code> &mdash; công ty <strong>né trọn 450.000 USD CAPEX vô ích</strong> và thu thêm <strong>520.000 USD/năm Hard Savings</strong> tiền giảm tăng ca &amp; phế phẩm chai đổ vỡ!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Định Nghĩa Qua Loa &amp; Gài Sẵn Thiên Kiến</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Xem nhẹ Định nghĩa Vấn đề là thủ tục giấy tờ vụn vặt, vội vã nhảy ngay sang chạy ANOVA hay mua thiết bị.</li>
+          <li>Cài ngầm giải pháp yêu thích vào câu đặt vấn đề, vô tình <strong>bẻ lái và khóa cứng</strong> tư duy của cả đội dự án.</li>
+          <li>Chạy theo nỗi bức xúc mơ hồ (<em>distress / vexation</em>) mà không xác lập rõ Khoảng cách giữa <em>What Is</em> và <em>What Ought To Be</em>.</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Chuẩn Khảo Cứu Trung Lập &amp; 5 Trụ Cột Slide 8</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Đặt trọng lượng cho Định nghĩa Vấn đề <strong>ngang bằng ANOVA và DOE</strong> trước khi tiêu tốn bất kỳ giờ công phân tích nào.</li>
+          <li>Giữ vững tâm thế dấu chấm hỏi khảo cứu <strong><code>?</code></strong>: mô tả trung lập Khoảng cách (<em>What Is vs. What Ought To Be</em>) để mở rộng mọi giả thuyết <code>X</code>.</li>
+          <li>Kiểm tra chặt qua 5 yếu tố nền tảng (<strong>Specific, Format, Quantification, Factual, Checklist</strong>) để đưa cả tổ chức đi đúng một hướng!</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định định nghĩa Merriam-Webster Slide 8, tầm vóc ngang ANOVA/DOE, cơ chế Gap = Goal = Problem và bóc trần bẫy Thiên kiến Đóng khung</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Định Nghĩa Gốc Từ Điển Merriam-Webster &amp; Tầm Quan Trọng Trên Slide 8</span>
+      <div class="quiz-question">Câu 1: Trên Slide 8, Dr. Mikel J. Harry trích dẫn định nghĩa <code>1a</code> của từ điển Merriam-Webster về một <strong>Vấn đề (Problem)</strong> và so sánh trọng lượng của bước Định nghĩa Vấn đề trong dự án Six Sigma với công cụ nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0308-1', 'Correct! Exact Slide 8 & VTT teaching: Merriam-Webster 1a defines a problem as a question raised for inquiry, consideration, or solution, and Dr. Harry gives Problem Definition equal weight to ANOVA and DOE!', 'Chính xác! Đúng nguyên văn Slide 8 và bài giảng: Nghĩa 1a là một câu hỏi được đặt ra để khảo cứu, xem xét hoặc giải quyết, và bước Định nghĩa Vấn đề có trọng lượng ngang bằng ANOVA và DOE!')">A. Một câu hỏi được đặt ra để khảo cứu, xem xét hoặc giải quyết; có trọng lượng ngang bằng Phân tích Phương sai (ANOVA) hoặc Thiết kế Thí nghiệm (DOE)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0308-1', 'Trap: Treating Problem Definition as a minor administrative step lighter than Pareto or Check Sheets contradicts Dr. Harry! He explicitly places it on the same level of critical weight as ANOVA and DOE!', 'Bẫy xem nhẹ bước Định nghĩa Vấn đề: Dr. Harry khẳng định dù nghe có vẻ đơn giản nhưng Định nghĩa Vấn đề có trọng lượng ngang hàng với ANOVA và DOE vì sai một ly là đi sai cả dự án!')">B. Một biên bản ghi nhận phàn nàn khách hàng theo thủ tục hành chính; có trọng lượng nhẹ hơn nhiều so với biểu đồ Pareto hay bảng kiểm đếm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0308-1', 'Trap: A Problem is NOT a pre-selected technical solution! Embedding a solution inside the definition violates Slide 8 and biases the entire team in the wrong direction!', 'Bẫy nhầm Vấn đề với Giải pháp: Định nghĩa 1a nhấn mạnh đây là câu hỏi đặt ra để khảo cứu sự thật chứ tuyệt đối không phải một giải pháp kỹ thuật đã chọn sẵn!')">C. Một phương án kỹ thuật đã được lãnh đạo chọn sẵn để triển khai ngay; có trọng lượng ngang bằng bảng kế hoạch kiểm soát SPC ở giai đoạn cuối</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0308-1', 'Trap: Focusing solely on personal distress/vexation (meaning 2b) without framing an inquiry question leads to emotional blame rather than scientific problem solving!', 'Bẫy dừng ở nghĩa 2b cảm xúc (bực dọc/phiền toái): Slide 8 tô vàng nổi bật nghĩa 1a (câu hỏi khảo cứu khoa học) và nâng tầm nó ngang bằng hai công cụ mạnh nhất là ANOVA và DOE!')">D. Một nguồn gây bực dọc hoặc tranh cãi cảm tính giữa các phòng ban; chỉ cần xử lý bằng họp hòa giải trước khi bước sang giai đoạn phân tích dữ liệu</button>
+      </div>
+      <div id="fb-qt0308-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Mối Liên Hệ Giữa Goal (Mục Tiêu), Gap (Khoảng Cách) Và 5 Yếu Tố Xây Định Nghĩa</span>
+      <div class="quiz-question">Câu 2: Trong bài giảng Phần A, Dr. Mikel J. Harry giải thích một <strong>Mục tiêu (Goal)</strong> cũng chính là một <strong>Vấn đề</strong> như thế nào, và giới thiệu trước <strong>5 yếu tố cốt lõi</strong> nào để xây dựng định nghĩa vấn đề hiệu quả?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0308-2', 'Trap: Goals are NOT unrelated to problems — every goal creates a Gap between What Is and What Ought To Be! And the 5 preview elements in Part A are Specific, Format, Quantification, Factual, and Checklist!', 'Bẫy tách rời Mục tiêu khỏi Vấn đề: Dr. Harry nêu rõ Mục tiêu tạo ra Khoảng cách giữa hiện tại và kỳ vọng nên chính là Vấn đề; 5 yếu tố chuẩn gồm Specific, Format, Quantification, Factual và Checklist!')">A. Mục tiêu tách biệt hoàn toàn với vấn đề; 5 yếu tố cốt lõi là Ngân sách, Nhân sự, Tiến độ, Thiết bị và Sự phê duyệt của ban giám đốc</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0308-2', 'Trap: Speed, Simplicity, Creativity, Consensus, and Intuition are NOT Dr. Harry 5 elements! Part A explicitly lists: Specific, Format, Quantification, Factual, and Checklist!', 'Bẫy nhầm sang 5 tính từ chung chung: Cuối bài giảng Phần A, Dr. Harry điểm mặt chính xác 5 trụ cột để xây định nghĩa vấn đề: Specific, Format, Quantification, Factual và Checklist!')">B. Mục tiêu là tuyên ngôn tầm nhìn trừu tượng; 5 yếu tố cốt lõi là Nhanh gọn, Sáng tạo, Dễ đồng thuận, Trực giác lãnh đạo và Linh hoạt</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0308-2', 'Correct! Exact Part A teaching: A Goal is a Gap between What Is and What Ought To Be (posing the question how to close/bridge it), and effective Problem Definition rests on Specific, Format, Quantification, Factual, and Checklist!', 'Chính xác! Đúng 100% bài giảng Phần A: Mục tiêu là Khoảng cách giữa What Is và What Ought To Be đặt ra câu hỏi cách thu hẹp khoảng cách, dựa trên 5 yếu tố: Specific, Format, Quantification, Factual và Checklist!')">C. Mục tiêu là khoảng cách giữa hiện trạng (What Is) và chuẩn kỳ vọng (What Ought To Be); 5 yếu tố gồm Specific, Format, Quantification, Factual, Checklist</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0308-2', 'Trap: Define, Measure, Analyze, Improve, Control (DMAIC) are the 5 project phases, NOT the 5 specific elements for crafting a Problem Definition previewed at the end of Part A!', 'Bẫy nhầm 5 pha dự án DMAIC với 5 yếu tố viết Định nghĩa Vấn đề: DMAIC là lộ trình 5 giai đoạn toàn dự án, còn 5 yếu tố trên Phần A là Specific, Format, Quantification, Factual và Checklist!')">D. Mục tiêu là phần chênh lệch lợi nhuận giữa hai năm tài chính; 5 yếu tố cốt lõi viết định nghĩa vấn đề lần lượt là Define, Measure, Analyze, Improve, Control</button>
+      </div>
+      <div id="fb-qt0308-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Chẩn Đoán Thiên Kiến Đóng Khung (Solution-Locking Bias) Trong Phát Biểu Vấn Đề</span>
+      <div class="quiz-question">Câu 3: Một nhóm cải tiến dịch vụ khách hàng viết 4 phương án phác thảo trọng tâm vấn đề cho dự án giảm thời gian xử lý khiếu nại (hiện tại <code>7,2 ngày</code> so với cam kết SLA <code>2,0 ngày</code>). Phát biểu nào <strong>KHÔNG</strong> bị nhiễm thiên kiến bẻ lái giải pháp theo nguyên lý Slide 8?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0308-3', 'Trap: Asking how to buy a new CRM software ALREADY pre-determines an IT purchasing solution before investigating whether the 5.2-day gap comes from approval handoffs or unclear policies!', 'Bẫy khóa giải pháp mua phần mềm: Đặt vấn đề xoay quanh việc mua hệ thống CRM mới đã bẻ lái cả nhóm sang chọn nhà cung cấp IT thay vì điều tra gốc rễ của khoảng cách 5,2 ngày!')">A. Làm thế nào để đầu tư và triển khai nhanh hệ thống phần mềm CRM tự động hóa mới nhằm rút ngắn thời gian xử lý khiếu nại về 2,0 ngày?</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0308-3', 'Trap: Asking how to hire 6 additional specialists locks the solution into headcount expansion without testing whether rework, missing info, or bottlenecks cause the delay!', 'Bẫy khóa giải pháp tuyển thêm người: Nhắm thẳng vào tuyển thêm 6 chuyên viên đã quyết định sẵn giải pháp tăng chi phí nhân sự trước khi chứng minh nguyên nhân gốc!')">B. Làm thế nào để tuyển dụng và đào tạo gấp 6 chuyên viên chăm sóc khách hàng mới nhằm xóa bỏ tình trạng tồn đọng hồ sơ khiếu nại kéo dài?</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0308-3', 'Trap: Asking how to penalize slow staff assumes human laziness is the root cause and locks the team into HR disciplinary actions instead of analyzing process flow!', 'Bẫy khóa giải pháp kỷ luật nhân viên: Giả định sẵn lỗi do nhân viên chây ì sẽ khóa dự án vào giải pháp phạt hành chính mà bỏ qua lỗi quy trình hệ thống!')">C. Làm thế nào để áp dụng cơ chế trừ thưởng nghiêm khắc hơn với nhân viên xử lý chậm nhằm ép thời gian giải quyết khiếu nại xuống dưới 2,0 ngày?</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0308-3', 'Correct! Pure neutral Gap framing: defines What Is (7.2 days), What Ought To Be (2.0 days), and the measurable 5.2-day gap WITHOUT presuming CRM software, extra headcount, or staff penalties!', 'Chính xác! Đóng khung Khoảng cách trung lập hoàn hảo: neo rõ What Is (7,2 ngày), What Ought To Be (2,0 ngày) và khoảng cách 5,2 ngày mà KHÔNG gài sẵn giải pháp mua CRM, tuyển người hay phạt nhân viên!')">D. Xác định và thu hẹp khoảng cách 5,2 ngày giữa thời gian xử lý khiếu nại thực tế (7,2 ngày) và cam kết dịch vụ SLA mục tiêu (2,0 ngày) tại trung tâm</button>
+      </div>
+      <div id="fb-qt0308-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Định Lượng Chi Phí Sai Hướng (Type III Error) Do Định Nghĩa Vấn Đề Thiên Kiến</span>
+      <div class="quiz-question">Câu 4: Do đóng khung vấn đề thiên lệch theo hướng <em>&ldquo;làm sao tăng thêm ca sản xuất&rdquo;</em>, một xưởng cơ khí đã chi <strong><code>180.000 USD</code></strong> tiền phụ cấp tăng ca trong 6 tháng để bù cho mức thiếu hụt <code>15%</code> sản lượng. Sau đó, MBB tái định nghĩa trung lập khoảng cách <code>15%</code> và phát hiện nguyên nhân gốc là thời gian chuyển đổi khuôn (Changeover) mất <code>75 phút</code>; dự án SMED tốn <strong><code>25.000 USD</code></strong> đã xóa sạch khoảng cách <code>15%</code> vĩnh viễn. Tổng thiệt hại lãng phí do đóng khung sai ban đầu là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0308-4', 'Trap: Subtracting 25,000 from 180,000 (155,000 USD) forgets that the 180,000 USD spent on overtime solved ZERO root causes — the company ALREADY burned all 180,000 USD AND still had to pay 25,000 USD for SMED!', 'Bẫy trừ nhầm 25.000 USD khỏi 180.000 USD: Khoản 25.000 USD là chi phí thật phải bỏ ra để xử lý gốc rễ, còn toàn bộ 180.000 USD tăng ca đã đốt cháy hoàn toàn vô ích vì đóng khung sai hướng ban đầu!')">A. Thiệt hại lãng phí là 155.000 USD vì lấy 180.000 USD tiền tăng ca trừ đi 25.000 USD chi phí triển khai giải pháp chuyển đổi khuôn nhanh SMED</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0308-4', 'Correct! The ENTIRE 180,000 USD overtime spend was pure Type III Error waste caused by biased framing (solving the wrong question), because the 25,000 USD SMED fix alone permanently eliminated the 15% gap!', 'Chính xác! Toàn bộ 180.000 USD phụ cấp tăng ca suốt 6 tháng là thiệt hại lãng phí thuần túy do đóng khung sai hướng (Type III Error), bởi chỉ cần 25.000 USD làm SMED ngay từ đầu là đã xóa vĩnh viễn khoảng cách 15%!')">B. Thiệt hại lãng phí là trọn vẹn 180.000 USD tiền tăng ca đã đốt vô ích trong 6 tháng (bởi nếu đóng khung đúng từ đầu thì chỉ cần 25.000 USD SMED)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0308-4', 'Trap: Adding 180,000 + 25,000 = 205,000 USD mistakenly counts the legitimate, high-ROI 25,000 USD SMED engineering investment as waste! Only the avoidable 180,000 USD overtime was wasted!', 'Bẫy cộng cả khoản đầu tư SMED hiệu quả vào thiệt hại: 25.000 USD làm SMED là chi phí cần thiết giải quyết vĩnh viễn gốc rễ; chỉ riêng 180.000 USD tăng ca tránh được mới là phần lãng phí do định nghĩa sai!')">C. Thiệt hại lãng phí lên tới 205.000 USD vì phải cộng dồn cả 180.000 USD phụ cấp tăng ca lẫn 25.000 USD chi phí cải tiến kỹ thuật SMED sau đó</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0308-4', 'Trap: Calling 180,000 USD zero waste just because orders were temporarily shipped ignores 180,000 USD of avoidable EBITDA erosion caused by locking into overtime instead of root-cause inquiry!', 'Bẫy tự an ủi miễn giao đủ hàng là không lãng phí: Chi 180.000 USD tăng ca để che đậy thời gian đổi khuôn 75 phút là đốt trực tiếp lợi nhuận EBITDA chỉ vì định nghĩa vấn đề bị khóa vào giải pháp tăng ca!')">D. Không có thiệt hại lãng phí nào (0 USD) vì khoản chi 180.000 USD tăng ca đã giúp xưởng hoàn thành kịp tiến độ giao hàng trong 6 tháng đó</button>
+      </div>
+      <div id="fb-qt0308-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Rà Soát 5 Yếu Tố Nền Tảng (Part A Preview) Trên Một Bản Nháp Charter</span>
+      <div class="quiz-question">Câu 5: Một bản nháp Charter ghi: <em>&ldquo;Chất lượng giao hàng của bộ phận kho gần đây rất tệ do nhân viên kho làm việc cẩu thả.&rdquo;</em> Khi soi chiếu qua <strong>5 yếu tố xây dựng định nghĩa vấn đề</strong> ở cuối Phần A (<code>Specific, Format, Quantification, Factual, Checklist</code>), phát biểu này đồng thời vi phạm rõ rệt nhất các yếu tố nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0308-5', 'Correct! It fails Specific (which products/warehouses/dates?), fails Quantification (what is the measurable gap vs. standard?), and fails Factual (unproven blame/assumption claiming staff carelessness)!', 'Chính xác! Phát biểu vi phạm đồng thời Specific (không rõ kho nào, sản phẩm nào, mốc ngày nào), Quantification (chữ rất tệ không có số đo khoảng cách) và Factual (suy diễn vô căn cứ đổ lỗi nhân viên cẩu thả)!')">A. Vi phạm đồng thời Specific (mơ hồ địa điểm/thời gian), Quantification (chữ &ldquo;rất tệ&rdquo; không đo được) và Factual (suy diễn đổ lỗi vô căn cứ)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0308-5', 'Trap: Claiming it ONLY lacks a Checklist overlooks glaring violations of Specific (vague recently), Quantification (no numbers at all), and Factual (unverified accusation of carelessness)!', 'Bẫy chỉ thấy thiếu bảng kiểm: Bản nháp này sai nặng ở 3 yếu tố nền tảng: mơ hồ không cụ thể (Specific), thiếu hoàn toàn số liệu định lượng (Quantification) và chứa suy diễn đổ lỗi phi dữ kiện (Factual)!')">B. Đã đạt chuẩn cả 4 yếu tố Specific, Format, Quantification, Factual và chỉ còn thiếu duy nhất một bảng Checklist đính kèm ở trang phụ lục</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0308-5', 'Trap: Writing it as a question would actually worsen the Format error (as Part B proves: Problem Statements must be declarative)! And the draft blatantly violates Quantification and Factual!', 'Bẫy sửa sai hướng sang dấu chấm hỏi: Phần B sẽ khẳng định phát biểu vấn đề không viết dạng câu hỏi; quan trọng hơn, bản nháp trên thiếu sạch số đo định lượng và nhiễm suy diễn đổ lỗi phi dữ kiện!')">C. Chỉ vi phạm yếu tố Format vì viết thành câu kể thay vì đặt dấu chấm hỏi, còn các yếu tố Specific, Quantification và Factual đều đã đầy đủ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0308-5', 'Trap: Naming staff carelessness is NOT being Factual — it is an unproven assumption/innuendo! Management by Fact demands observable symptom data, never assumptions about employee attitude!', 'Bẫy nhầm lời đổ lỗi thành dữ kiện thực tế: Khẳng định nhân viên cẩu thả khi chưa có bằng chứng là giả định chủ quan (vi phạm Factual), cộng thêm thiếu hoàn toàn tính cụ thể và định lượng!')">D. Chỉ vi phạm yếu tố Quantification vì thiếu số liệu phần trăm, còn việc nêu rõ nhân viên kho cẩu thả đã đáp ứng rất tốt yêu cầu Factual</button>
+      </div>
+      <div id="fb-qt0308-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Hóa Giải Áp Lực Chính Trị Khi Sếp Cấp Cao Tự Đóng Khung Vấn Đề Bằng Giải Pháp</span>
+      <div class="quiz-question">Câu 6: Trong cuộc họp khởi động, Giám đốc Kinh doanh tuyên bố: <em>&ldquo;Tôi đã biết rõ vấn đề rồi &mdash; tỷ lệ chốt đơn thấp là vì đội sales chưa có công cụ thuyết trình mới; Black Belt hãy lập Charter triển khai ngay bộ công cụ đó trong 60 ngày!&rdquo;</em> Cách xử lý chuẩn Master Black Belt theo Slide 8 là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0308-6', 'Trap: Executing a pre-baked solution directly under a Six Sigma label is a Just-Do-It IT task, NOT a DMAIC project — if the real cause is pricing or lead quality, the Black Belt owns the failed ROI!', 'Bẫy biến dự án Six Sigma thành đội làm thuê Just-Do-It: Nếu chấp nhận đóng khung giải pháp sẵn rồi tỷ lệ chốt đơn vẫn không tăng, chính Black Belt và chương trình Six Sigma sẽ mất uy tín trước CFO!')">A. Lập tức viết Project Charter theo đúng câu chữ của Giám đốc Kinh doanh để lấy lòng bảo trợ và rút ngắn tối đa thời gian qua cổng Define</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0308-6', 'Trap: Publicly dismissing the VP hypothesis as wrong without data triggers unnecessary political warfare! Keep their idea as ONE testable hypothesis while neutralizing the Problem Definition!', 'Bẫy đối đầu trực diện gây xung đột chính trị: Không bác bỏ ngang ý tưởng của lãnh đạo khi chưa có dữ liệu; cách đẳng cấp là đưa ý tưởng đó vào danh sách giả thuyết X và trung lập hóa Định nghĩa Vấn đề!')">B. Phản bác thẳng thừng ngay trước toàn phòng họp rằng bộ công cụ thuyết trình chắc chắn không phải nguyên nhân gốc để khẳng định quyền Black Belt</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0308-6', 'Correct! Master Black Belt diplomacy + Slide 8 rigor: Respectfully log the presentation tool as Hypothesis X1 in the parking lot, and align the VP on a neutral Gap definition (Current Close Rate vs. Target) so data proves which X closes the gap!', 'Chính xác! Bản lĩnh MBB kết hợp kỷ luật Slide 8: Ghi nhận tôn trọng công cụ thuyết trình vào danh sách giả thuyết X_1 cần kiểm chứng, đồng thời thống nhất Định nghĩa Vấn đề trung lập theo Khoảng cách tỷ lệ chốt đơn để dữ liệu trả lời!')">C. Ghi nhận công cụ thuyết trình là một giả thuyết X<sub>1</sub> cần kiểm chứng, đồng thời thống nhất định nghĩa vấn đề trung lập theo khoảng cách tỷ lệ chốt đơn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0308-6', 'Trap: Secretly rewriting the Charter behind the Champion/VP back destroys executive buy-in! Alignment on the neutral Problem Definition must happen transparently with the stakeholder!', 'Bẫy sửa lén Charter sau lưng lãnh đạo: Khi không có sự đồng thuận minh bạch về Định nghĩa Vấn đề, dự án sẽ lập tức bị đóng băng nguồn lực ngay ở cổng Tollgate tiếp theo!')">D. Tạm đồng ý trên cuộc họp nhưng âm thầm tự viết lại định nghĩa vấn đề theo ý mình rồi chỉ báo cáo Giám đốc Kinh doanh khi đã xong giai đoạn Improve</button>
+      </div>
+      <div id="fb-qt0308-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Ngăn Chặn &ldquo;Bệnh Coi Thường Giai Đoạn Define&rdquo; Của Các Kỹ Sư Thích Chạy Thống Kê Nâng Cao</span>
+      <div class="quiz-question">Câu 7: Một nhóm kỹ sư R&amp;D giỏi toán chê bước thảo luận Định nghĩa Vấn đề mất 2 buổi là &ldquo;quá sơ đẳng, tốn thời gian&rdquo; và đòi bỏ qua để chạy ngay ANOVA đa nhân tố và DOE trên 12 thông số máy. Master Black Belt nên dùng lập luận cốt lõi nào của Dr. Mikel J. Harry trên Slide 8 để chấn chỉnh?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0308-7', 'Trap: Problem Definition is NOT merely a corporate HR paperwork rule! Dr. Harry teaches it is a scientific navigation mechanism with equal technical weight to ANOVA and DOE!', 'Bẫy lý giải theo kiểu thủ tục hành chính: Nếu nói làm chỉ để đối phó quy định công ty, các kỹ sư giỏi toán sẽ càng coi thường; phải giải thích bản chất khoa học điều hướng của Slide 8!')">A. Giải thích rằng Định nghĩa Vấn đề là thủ tục giấy tờ bắt buộc do phòng nhân sự đặt ra nên dù không giúp ích kỹ thuật vẫn phải điền cho đủ hồ sơ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0308-7', 'Trap: ANOVA and DOE are NOT obsolete or less useful than Problem Definition — Slide 8 states they carry EQUAL weight! Problem Definition aims the cannon; ANOVA/DOE fires the shot accurately!', 'Bẫy hạ thấp giá trị của ANOVA và DOE: Slide 8 không nói bỏ ANOVA/DOE, mà khẳng định Định nghĩa Vấn đề có trọng lượng NGANG BẰNG vì nó quyết định hướng ngắm trước khi bắn đạn thống kê!')">B. Yêu cầu hủy bỏ hoàn toàn kế hoạch dùng ANOVA và DOE vì trong Six Sigma hiện đại chỉ cần Định nghĩa Vấn đề tốt là đủ giải quyết mọi lỗi</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0308-7', 'Trap: Letting them burn weeks on an unguided 12-factor DOE and writing the Problem Definition afterward is classic backward rationalization — massive wasted experiment budget!', 'Bẫy để chạy DOE trước rồi viết Định nghĩa sau: Đó là sự hợp thức hóa ngược cực kỳ tốn kém; chạy thí nghiệm 12 thông số khi chưa định đúng bài toán sẽ đốt sạch vật tư và giờ máy!')">C. Cho phép nhóm chạy xong DOE trên 12 thông số trước cho đỡ mất hứng rồi mới quay lại viết Định nghĩa Vấn đề cho khớp với kết quả vừa tìm được</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0308-7', 'Correct! Exact Slide 8 maxim: Problem Definition carries equal weight to ANOVA and DOE — if the question is defined poorly, even flawless ANOVA/DOE simply accelerates the entire team in the WRONG direction!', 'Chính xác! Đúng chân lý Slide 8: Định nghĩa Vấn đề đơn giản nhưng có trọng lượng ngang bằng ANOVA và DOE &mdash; nếu xác định sai câu hỏi ban đầu, các công cụ thống kê đỉnh cao chỉ đẩy cả nhóm chạy cực nhanh về hướng sai!')">D. Nhấn mạnh Định nghĩa Vấn đề có trọng lượng ngang ANOVA và DOE: nếu đặt sai bài toán ban đầu thì thống kê xuất sắc chỉ đẩy cả nhóm đi nhanh về hướng sai</button>
+      </div>
+      <div id="fb-qt0308-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Chuyển Hóa &ldquo;Nỗi Bực Dọc Chủ Quan&rdquo; (Nghĩa 2b) Thành &ldquo;Câu Hỏi Khảo Cứu Về Khoảng Cách&rdquo; (Nghĩa 1a)</span>
+      <div class="quiz-question">Câu 8: Trong cuộc họp liên phòng ban, phòng Bán hàng than phiền: <em>&ldquo;Chúng tôi rất bức xúc vì phòng Sản xuất lúc nào cũng giao hàng thiếu chuyên nghiệp và hay làm khách phật lòng!&rdquo;</em> Để chuyển hóa câu nói cảm tính này (nghĩa <code>2b/2c</code> trên Slide 8) thành nền tảng định nghĩa vấn đề khoa học (nghĩa <code>1a</code>), hành động đầu tiên của Black Belt là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0308-8', 'Trap: Putting Sales complaints directly into the Charter preserves emotional blame (vexation 2b) and guarantees Production will sabotage data collection!', 'Bẫy chép nguyên lời phàn nàn cảm tính vào Charter: Giữ nguyên từ thiếu chuyên nghiệp và hay phật lòng sẽ biến dự án thành tòa án đấu tố giữa hai phòng ban, phá hủy hoàn toàn tinh thần hợp tác!')">A. Ghi nguyên văn lời phản ánh của phòng Bán hàng vào biên bản Charter để tạo áp lực tối đa buộc phòng Sản xuất phải lập tức thay đổi thái độ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0308-8', 'Correct! Convert emotional vexation (2b) into a factual Gap question (1a): ask both teams to define observable What Is vs. What Ought To Be metrics (e.g. On-Time In-Full % or defect PPM) so inquiry replaces blame!', 'Chính xác! Chuyển hóa bức xúc cảm tính (nghĩa 2b) thành câu hỏi khảo cứu về Khoảng cách (nghĩa 1a): yêu cầu hai bên chuyển chữ thiếu chuyên nghiệp thành khoảng cách đo được giữa Hiện trạng (What Is) và Chuẩn kỳ vọng (What Ought To Be)!')">B. Yêu cầu hai bên bóc tách chữ &ldquo;thiếu chuyên nghiệp&rdquo; thành khoảng cách đo được giữa Hiện trạng (What Is) và Chuẩn giao hàng kỳ vọng (What Ought To Be)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0308-8', 'Trap: Running a subjective satisfaction vote between two feuding departments only measures who shouts louder — it never establishes an objective, quantifiable process Gap!', 'Bẫy bỏ phiếu cảm xúc: Khảo sát ý kiến nội bộ hai phòng đang mâu thuẫn chỉ đo mức độ căng thẳng chứ không tạo ra định nghĩa khoảng cách đo lường được theo chuẩn Slide 8!')">C. Tổ chức khảo sát bỏ phiếu kín trong hai phòng ban xem đa số nhân viên đánh giá phòng Sản xuất có thiếu chuyên nghiệp thật hay không</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0308-8', 'Trap: Canceling the project immediately because the initial complaint sounded emotional risks ignoring a huge hidden COPQ/OTIF failure! A Black Belt translates emotional pain into factual inquiry!', 'Bẫy từ chối dự án quá sớm: Phía sau một lời phàn nàn cảm tính thường ẩn giấu một lỗ hổng OTIF hay COPQ rất lớn; nhiệm vụ của Black Belt là phiên dịch cảm xúc sang câu hỏi dữ kiện!')">D. Hủy bỏ ngay đề xuất dự án vì mọi phàn nàn bắt đầu bằng cảm xúc bức xúc đều không bao giờ ẩn chứa vấn đề quy trình có thật bên dưới</button>
+      </div>
+      <div id="fb-qt0308-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Chân Lý Cốt Lõi Về Xây Dựng Định Nghĩa Vấn Đề (Phần A &mdash; Slide 8)</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem chuẩn định nghĩa Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Định nghĩa gốc <strong><code>1a</code> (Merriam-Webster)</strong> về một <em>Problem</em> trên Slide 8 là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>&ldquo;A question raised for inquiry, consideration, or solution&rdquo;</strong> &mdash; Một câu hỏi được đặt ra để khảo cứu, xem xét hoặc giải quyết (gắn với biểu tượng dấu chấm hỏi <strong><code>?</code></strong> và từ đồng nghĩa <em>MYSTERY</em>)!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Dr. Mikel J. Harry so sánh <strong>trọng lượng của Định nghĩa Vấn đề</strong> ngang bằng với hai công cụ nào?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Ngang bằng với <strong>Phân tích Phương sai (ANOVA)</strong> và <strong>Thiết kế Thí nghiệm (DOE)</strong> &mdash; đơn giản nhưng mang tính sống còn, quyết định thành bại của toàn dự án Six Sigma!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Vì sao Dr. Harry nói <strong>&ldquo;A Goal is really a Problem, so is a Gap&rdquo;</strong>?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Vì mọi Mục tiêu đều tạo ra một <strong>Khoảng cách (Gap)</strong> giữa <em>What Is</em> (hiện trạng) và <em>What Ought To Be</em> (chuẩn kỳ vọng) &mdash; bản thân khoảng cách đó lập tức đặt ra câu hỏi: <em>Làm sao đóng/bắc cầu qua nó?</em></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Cơ chế nguy hiểm nhất của <strong>Thiên kiến Đóng khung (Framing Bias)</strong> trong bài giảng Phần A là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Cách phát biểu vấn đề có thể <strong>bẻ lái hướng tìm giải pháp</strong> &mdash; thậm chí trong nhiều trường hợp <strong>quyết định hoàn toàn giải pháp trước khi kịp điều tra</strong>, dẫn cả tổ chức đi sai hướng!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">5 yếu tố nền tảng xây dựng định nghĩa vấn đề được mở đường ở cuối <strong>Phần A</strong> là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>1. Specific</strong> (Cụ thể) &bull; <strong>2. Format</strong> (Định dạng) &bull; <strong>3. Quantification</strong> (Định lượng) &bull; <strong>4. Factual</strong> (Dữ kiện thực tế) &bull; <strong>5. Checklist</strong> (Danh sách kiểm thẩm định)!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước thiết lập kỷ luật Khảo cứu Trung lập (Slide 8) để khóa chặn sai lầm định hướng ngay từ cổng Define</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1: Chạy Bài Kiểm Tra &ldquo;Gỡ Khóa Giải Pháp&rdquo; Trên Mọi Charter Đang Chờ Duyệt:</strong> Đọc to từng bản Định nghĩa Vấn đề của đội và gạch đỏ mọi cụm từ gài sẵn giải pháp (<em>&ldquo;mua thêm...&rdquo;, &ldquo;tuyển thêm...&rdquo;, &ldquo;đào tạo lại...&rdquo;</em>) để đưa chúng sang danh sách giả thuyết <code>X</code>!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2: Chuyển Mọi Lời Phàn Nàn Cảm Tính Sang Cặp Số <code>What Is</code> vs. <code>What Ought To Be</code>:</strong> Trong cuộc họp tuần tới, bất cứ khi nào một phòng ban than phiền chung chung, hãy kẻ ngay hai cột <em>Hiện trạng đang có</em> và <em>Chuẩn kỳ vọng cần có</em> lên bảng trắng!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3: Thiết Lập Cổng Phê Duyệt 5 Yếu Tố Trước Khi Cho Phép Thu Mẫu Hoặc Chạy ANOVA/DOE:</strong> Thống nhất với Champion rằng không một đội dự án nào được bước sang Measure/Analyze nếu bản định nghĩa chưa vượt qua 5 trụ cột nền tảng (chuẩn bị triển khai sâu theo chuẩn <code>CELTS</code> ở Bài 09)!</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

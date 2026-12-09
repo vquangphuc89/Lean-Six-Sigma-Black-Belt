@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 01: Bản Chất Và Mục Đích Của Phân Tích Ma Trận (R×C) — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 960px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .math-card {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 20px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.25);
+  }
+  .math-card .title {
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--emerald-mint);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .math-equation {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-family: 'Cambria Math', Georgia, serif;
+    font-size: 1.16rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 8px 0 14px;
+    line-height: 1.4;
+  }
+  .math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    padding: 0 8px;
+  }
+  .math-num {
+    border-bottom: 2px solid var(--emerald-mint);
+    padding-bottom: 4px;
+    color: #ffffff;
+    font-size: 1.02rem;
+  }
+  .math-den {
+    padding-top: 4px;
+    color: var(--emerald-mint);
+    font-size: 1.02rem;
+  }
+  .math-var { font-style: italic; color: #ffffff; }
+  .math-card .desc {
+    font-size: 0.92rem;
+    color: #d1fae5;
+    margin-top: 10px;
+    line-height: 1.6;
+    border-top: 1px dashed rgba(110,231,183,0.3);
+    padding-top: 10px;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+  .math-card .desc strong { color: #ffffff; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 13px 14px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.77rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 18px 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.08rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.92rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) { background: #f1f5f9; border-color: var(--emerald); color: var(--wood-dark); }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard { height: 225px; perspective: 1000px; cursor: pointer; }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.06rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.92rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Quality Tools &bull; Matrix Analysis &bull; Lesson 01</div>
+    <h1 class="hero-title">BÀI 01: BẢN CHẤT VÀ MỤC ĐÍCH CỦA PHÂN TÍCH MA TRẬN (R&times;C)</h1>
+    <div class="hero-title-en">Nature and Purpose of Matrix Analysis</div>
+    <p class="hero-desc">Làm chủ nền tảng phân tích chéo giữa các biến qua <strong>Slide 1 (&ldquo;R x C Matrixes&rdquo;)</strong> của Dr. Mikel J. Harry: từ bảng chéo <strong>2&times;2 (4 ô: Giới tính &times; Đồng xu 45/60/55/40)</strong>, mở rộng sang <strong>2&times;3 (6 ô: B High/Low &times; C 1-2-3)</strong>, đến kỹ thuật <strong>cắt đôi phân phối biến liên tục <code>X &ndash; Y</code> qua trung bình</strong> để lập ma trận 4 góc phần tư và kiểm định <strong>Chi-Square (<code>&chi;<sup>2</sup></code>)</strong> bóc trần sự phụ thuộc vượt ngoài ngẫu nhiên!</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 • TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Kiến Trúc Ma Trận R&times;C Phân Tích Liên Biến (Slide 1)</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Bản Chất Cốt Lõi Trên Slide 1 (<em>Analysis Across Variables</em>):</strong> Một ma trận <strong><code>R &times; C</code></strong> (<em>Rows by Columns</em> &mdash; Hàng nhân Cột) được hình thành khi ta lấy các cấp độ phân loại của một biến đặt theo Hàng và giao cắt với các cấp độ của biến thứ hai đặt theo Cột. Số ô giao điểm luôn bằng tích <strong><code>R &times; C</code></strong> (như <code>2 &times; 2 = 4 ô</code> hay <code>2 &times; 3 = 6 ô</code>), giúp lượng hóa trực tiếp cách phân phối của biến này thay đổi theo biến kia!</li>
+        <li><strong>Bảng Chéo Rời Rạc &times; Rời Rạc &amp; Cánh Cửa Kiểm Định Chi-Square (<code>&chi;<sup>2</sup></code>):</strong> Trong ví dụ kinh điển trên Slide 1 (<code>200</code> lần tung đồng xu: Nam đạt <code>45 Ngửa / 55 Sấp</code>, Nữ đạt <code>60 Ngửa / 40 Sấp</code>; tổng lề <code>105 Ngửa / 95 Sấp</code>), ma trận <code>2 &times; 2</code> không chỉ để đếm tần suất giao điểm mà còn là đầu vào trực tiếp cho <strong>kiểm định Chi-Square (<code>&chi;<sup>2</sup> = 4,511; p = 0,0337 &lt; 0,05</code>)</strong> nhằm kết luận liệu sự chênh lệch này có thực sự <em>vượt quá kỳ vọng ngẫu nhiên</em> hay không!</li>
+        <li><strong>Kỹ Thuật Chuyển Hóa Hai Biến Liên Tục <code>X &ndash; Y</code> Thành Ma Trận 4 Ô:</strong> Ngay cả khi cả <code>X</code> và <code>Y</code> đều là <strong>biến liên tục</strong> có phân phối chuông (như hình góc dưới bên phải Slide 1), Black Belt vẫn có thể cắt ngang hai trục tại chính <strong>giá trị trung bình (<code>X&#772;</code> và <code>Y&#772;</code>)</strong> để tạo 4 tổ hợp góc phần tư (<em>Dưới-Trên, Trên-Trên, Dưới-Dưới, Trên-Dưới</em>), nhanh chóng đếm tỷ lệ % hội tụ chéo khi dữ liệu chưa thỏa điều kiện hồi quy tuyến tính!</li>
+        <li><strong>Đòn Bẩy Dòng Tiền P&amp;L (Bóc Tách Ổ Phế Phẩm Ẩn Dưới Trung Bình Chung):</strong> Báo cáo tổng hợp đơn biến (ví dụ tỷ lệ lỗi toàn xưởng <code>5%</code>) luôn che giấu sự chênh lệch khổng lồ giữa các giao điểm <em>Ca làm việc &times; Khuôn máy</em> hoặc <em>Nhà cung cấp &times; Dây chuyền</em>. Lập ma trận <code>R &times; C</code> giúp khoanh vùng ngay ô giao điểm chứa 70%&ndash;80% phế phẩm COPQ, chấm dứt việc sửa đại trà tốn kém trên toàn nhà máy!</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight)</div>
+      <p class="pro-tip-desc">Tại hiện trường Gemba, đừng bao giờ tin vào cảm giác mắt thường khi nhìn một bảng ma trận <code>R &times; C</code> có số liệu chênh nhau! Trong ví dụ đồng xu của Dr. Mikel J. Harry (<code>45 vs 60</code> trên <code>100</code> lần tung), nhiều quản lý vội phán &ldquo;chắc do ngẫu nhiên thôi&rdquo;, nhưng phép tính <code>&chi;<sup>2</sup> = 4,511</code> (<code>p = 0,0337</code>) chứng minh sự khác biệt đó <strong>vượt ngưỡng thống kê 95%</strong>! Luôn đối chiếu Tần suất Quan sát (<code>O<sub>ij</sub></code>) với Tần suất Kỳ vọng (<code>E<sub>ij</sub></code>) trước khi chốt quyết định phân bổ nguồn lực!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">Ba Hình Thái Cốt Lõi Của Ma Trận R&times;C Trên Slide 1 SSMI</h3>
+    <div class="grid-3">
+      <div class="trait-card">
+        <span class="trait-badge">HÌNH THÁI 1 &bull; 2&times;2 RỜI RẠC</span>
+        <h4 class="trait-title">4 Ô Giao Điểm &amp; Tổng Lề</h4>
+        <p class="trait-desc">Giao cắt 2 biến nhị phân (<code>Giới tính &times; Mặt xu</code>) tạo <code>4 ô</code> tần suất cùng hàng/cột tổng lề (<code>100/100</code> và <code>105/95</code>) khóa tổng chung <code>N = 200</code>.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">HÌNH THÁI 2 &bull; 2&times;3 ĐA CẤP ĐỘ</span>
+        <h4 class="trait-title">Mở Rộng Lên 6 Ô (Level 3)</h4>
+        <p class="trait-desc">Kết hợp biến <code>B</code> (<code>Cao / Thấp</code>) với 3 cấp độ biến <code>C</code> (<code>1, 2, 3</code>) thành ma trận <code>2 &times; 3 = 6 ô</code> để quan sát phân tầng sâu hơn.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">HÌNH THÁI 3 &bull; CẮT BIẾN LIÊN TỤC</span>
+        <h4 class="trait-title">4 Góc Phần Tư Quanh Trung Bình</h4>
+        <p class="trait-desc">Cắt hai đường cong phân phối liên tục <code>X</code> và <code>Y</code> tại điểm trung bình <code>X&#772;, Y&#772;</code> tạo ma trận <code>2 &times; 2</code> đếm tỷ lệ % trên/dưới trung bình!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: PURE CSS MATH CARDS, EXACT SLIDE 1 SVG, REFERENCE TABLE & TOOL RECIPE (ARCHETYPE A) -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; TOÁN HỌC MA TRẬN R&times;C, KIỂM ĐỊNH CHI-SQUARE &amp; TÁI HIỆN SLIDE 1</span>
+    <h2 class="section-heading">Cấu Trúc Ô R&times;C, Tần Suất Kỳ Vọng E<sub>ij</sub> &amp; Kiểm Định Chi-Square (&chi;<sup>2</sup>) Trên Dữ Liệu Slide 1</h2>
+    <div class="section-subheading">Phương Trình Kỳ Vọng &amp; Chi-Square Chuẩn SSMI, Tái Hiện Đầy Đủ 3 Cụm Hình Slide 1 &amp; Công Thức Thực Thi Excel / Minitab</div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 1: Cấu Trúc Ma Trận R&times;C, Bậc Tự Do &amp; Tần Suất Kỳ Vọng Dưới Giả Thuyết Độc Lập</div>
+      <div class="math-equation">
+        <span class="math-var">N<sub>cells</sub></span> = <span class="math-var">R</span> &times; <span class="math-var">C</span>
+        <span style="margin:0 10px; color:var(--emerald-mint);">|</span>
+        <span class="math-var">df</span> = (<span class="math-var">R</span> &minus; 1)(<span class="math-var">C</span> &minus; 1)
+        <span style="margin:0 10px; color:var(--emerald-mint);">|</span>
+        <span class="math-var">E<sub>ij</sub></span> =
+        <div class="math-frac">
+          <span class="math-num"><span class="math-var">R<sub>i</sub></span> &times; <span class="math-var">C<sub>j</sub></span></span>
+          <span class="math-den"><span class="math-var">N</span></span>
+        </div>
+      </div>
+      <div class="desc">
+        <strong>Áp dụng trực tiếp lên Bảng 2&times;2 Tung Đồng Xu (Slide 1: <code>R = 2</code>, <code>C = 2</code>, <code>N = 200</code>):</strong><br>
+        &bull; Số ô giao điểm: <code>N<sub>cells</sub> = 2 &times; 2 = 4 ô</code>; Bậc tự do kiểm định độc lập: <code>df = (2 &minus; 1)(2 &minus; 1) = <strong>1</strong></code> (với ma trận <code>2 &times; 3</code> bên phải Slide 1: <code>6 ô</code> và <code>df = (2 &minus; 1)(3 &minus; 1) = <strong>2</strong></code>).<br>
+        &bull; Tần suất kỳ vọng (nếu mặt đồng xu hoàn toàn độc lập với giới tính): Hàng Ngửa (<code>R<sub>1</sub> = 105</code>): <code>E<sub>H,M</sub> = (105 &times; 100) / 200 = <strong>52,5</strong></code> và <code>E<sub>H,F</sub> = <strong>52,5</strong></code>; Hàng Sấp (<code>R<sub>2</sub> = 95</code>): <code>E<sub>T,M</sub> = (95 &times; 100) / 200 = <strong>47,5</strong></code> và <code>E<sub>T,F</sub> = <strong>47,5</strong></code>.
+      </div>
+    </div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 2: Kiểm Định Chi-Square (&chi;<sup>2</sup>) Xem Sai Biệt Trong Ma Trận R&times;C Có Vượt Kỳ Vọng Hay Không</div>
+      <div class="math-equation">
+        <span class="math-var">&chi;<sup>2</sup></span> = &Sigma;
+        <div class="math-frac">
+          <span class="math-num">(<span class="math-var">O<sub>ij</sub></span> &minus; <span class="math-var">E<sub>ij</sub></span>)<sup>2</sup></span>
+          <span class="math-den"><span class="math-var">E<sub>ij</sub></span></span>
+        </div>
+        <span style="margin:0 10px; color:var(--emerald-mint);">&rArr;</span>
+        <span>&chi;<sup>2</sup><sub>Slide 1</sub> = 1,071 + 1,071 + 1,184 + 1,184 = <strong>4,511</strong></span>
+      </div>
+      <div class="desc">
+        <strong>Tính từng ô trên dữ liệu Slide 1 (<code>O = 45, 60, 55, 40</code> vs. <code>E = 52,5; 52,5; 47,5; 47,5</code>):</strong><br>
+        &bull; Ô (H, M) &amp; Ô (H, F): <code>(45 &minus; 52,5)<sup>2</sup> / 52,5 = 56,25 / 52,5 = <strong>1,0714</strong></code> mỗi ô; Ô (T, M) &amp; Ô (T, F): <code>(55 &minus; 47,5)<sup>2</sup> / 47,5 = 56,25 / 47,5 = <strong>1,1842</strong></code> mỗi ô.<br>
+        &bull; Tổng <code>&chi;<sup>2</sup> = <strong>4,5113</strong></code> lớn hơn giá trị tới hạn <code>&chi;<sup>2</sup><sub>0,05; df=1</sub> = <strong>3,841</strong></code> (cho <strong><code>p-value = 0,0337 &lt; 0,05</code></strong>) &rArr; Bác bỏ giả thuyết độc lập <code>H<sub>0</sub></code>: sự chênh lệch mặt ngửa giữa Nữ (<code>60%</code>) và Nam (<code>45%</code>) là <strong>vượt ngoài kỳ vọng ngẫu nhiên</strong> ở mức tin cậy 95%!
+      </div>
+    </div>
+
+    <!-- CUSTOM INLINE SVG: EXACT RECREATION OF MATRIX ANALYSIS SLIDE 1 -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Tái Hiện Chính Xác Slide 1 SSMI: Ma Trận 2&times;2 (Coin/Gender), Ma Trận 2&times;3 (Level 3) &amp; Cắt Đôi Biến Liên Tục X&ndash;Y
+      </div>
+      <svg viewBox="0 0 980 480" width="100%" style="min-width:740px; display:block; margin:0 auto;" role="img" aria-label="Exact recreation of SSMI Matrix Analysis Slide 1 R x C Matrixes: left panel showing 2x2 discrete table Gender (M, F) vs Coin (H, T) with cells 45, 60, 55, 40 and margins 105, 95, 100, 100 totaling 200 plus 2x2=4 cells and 2x3=6 cells notes; top-right showing 2x3 Level 3 matrix B (High, Low) vs C (1, 2, 3) with checkmarks; bottom-right showing continuous Y and X normal curves cut at their means forming a 4-quadrant matrix">
+        <!-- LEFT PANEL: 2x2 COIN & GENDER MATRIX -->
+        <rect x="14" y="14" width="460" height="394" rx="10" fill="#022c22" stroke="#38bdf8" stroke-width="1.8"/>
+        <text x="244" y="38" fill="#fef08a" font-size="11.2" font-weight="900" text-anchor="middle">1. MA TRẬN 2&times;2 (RỜI RẠC &times; RỜI RẠC): 100 Coin Tosses</text>
+
+        <!-- Column Header: GENDER -->
+        <rect x="174" y="56" width="144" height="34" fill="#1d4ed8" stroke="#93c5fd" stroke-width="1.4"/>
+        <text x="246" y="78" fill="#ffffff" font-size="12" font-weight="900" text-anchor="middle">GENDER</text>
+        <rect x="174" y="90" width="72" height="32" fill="#3b82f6" stroke="#93c5fd" stroke-width="1.2"/>
+        <text x="210" y="111" fill="#ffffff" font-size="12" font-weight="800" text-anchor="middle">M</text>
+        <rect x="246" y="90" width="72" height="32" fill="#3b82f6" stroke="#93c5fd" stroke-width="1.2"/>
+        <text x="282" y="111" fill="#ffffff" font-size="12" font-weight="800" text-anchor="middle">F</text>
+        <rect x="318" y="90" width="76" height="32" fill="#064e3b" stroke="#6ee7b7" stroke-width="1.2"/>
+        <text x="356" y="111" fill="#6ee7b7" font-size="10.2" font-weight="800" text-anchor="middle">Row Sum</text>
+
+        <!-- Row Header: COIN -->
+        <rect x="58" y="122" width="68" height="84" fill="#1d4ed8" stroke="#93c5fd" stroke-width="1.4"/>
+        <text x="92" y="169" fill="#ffffff" font-size="12" font-weight="900" text-anchor="middle">COIN</text>
+        <rect x="126" y="122" width="48" height="42" fill="#3b82f6" stroke="#93c5fd" stroke-width="1.2"/>
+        <text x="150" y="148" fill="#ffffff" font-size="12" font-weight="800" text-anchor="middle">H</text>
+        <rect x="126" y="164" width="48" height="42" fill="#3b82f6" stroke="#93c5fd" stroke-width="1.2"/>
+        <text x="150" y="190" fill="#ffffff" font-size="12" font-weight="800" text-anchor="middle">T</text>
+
+        <!-- 4 Core Cells -->
+        <rect x="174" y="122" width="72" height="42" fill="#ecfdf5" stroke="#0f172a" stroke-width="2"/>
+        <text x="210" y="149" fill="#022c22" font-size="16" font-weight="900" text-anchor="middle">45</text>
+        <rect x="246" y="122" width="72" height="42" fill="#ecfdf5" stroke="#0f172a" stroke-width="2"/>
+        <text x="282" y="149" fill="#022c22" font-size="16" font-weight="900" text-anchor="middle">60</text>
+        <rect x="318" y="122" width="76" height="42" fill="#065f46" stroke="#6ee7b7" stroke-width="1.6"/>
+        <text x="356" y="149" fill="#6ee7b7" font-size="15.5" font-weight="900" text-anchor="middle">105</text>
+
+        <rect x="174" y="164" width="72" height="42" fill="#ecfdf5" stroke="#0f172a" stroke-width="2"/>
+        <text x="210" y="191" fill="#022c22" font-size="16" font-weight="900" text-anchor="middle">55</text>
+        <rect x="246" y="164" width="72" height="42" fill="#ecfdf5" stroke="#0f172a" stroke-width="2"/>
+        <text x="282" y="191" fill="#022c22" font-size="16" font-weight="900" text-anchor="middle">40</text>
+        <rect x="318" y="164" width="76" height="42" fill="#065f46" stroke="#6ee7b7" stroke-width="1.6"/>
+        <text x="356" y="191" fill="#6ee7b7" font-size="15.5" font-weight="900" text-anchor="middle">95</text>
+
+        <!-- Column Margin Totals & Grand Total -->
+        <rect x="174" y="206" width="72" height="40" fill="#065f46" stroke="#6ee7b7" stroke-width="1.6"/>
+        <text x="210" y="232" fill="#6ee7b7" font-size="15.5" font-weight="900" text-anchor="middle">100</text>
+        <rect x="246" y="206" width="72" height="40" fill="#065f46" stroke="#6ee7b7" stroke-width="1.6"/>
+        <text x="282" y="232" fill="#6ee7b7" font-size="15.5" font-weight="900" text-anchor="middle">100</text>
+        <rect x="318" y="206" width="76" height="40" fill="#fefce8" stroke="#f59e0b" stroke-width="2"/>
+        <text x="356" y="232" fill="#065f46" font-size="16" font-weight="900" text-anchor="middle">200</text>
+
+        <!-- Summary Callout Box Inside Left Panel -->
+        <rect x="38" y="266" width="412" height="126" rx="8" fill="#082f49" stroke="#6ee7b7" stroke-width="1.4"/>
+        <text x="244" y="290" fill="#6ee7b7" font-size="13.5" font-weight="900" text-anchor="middle">R &times; C :  2 &times; 2 = 4 cells  |  2 &times; 3 = 6 cells</text>
+        <text x="54" y="315" fill="#ecfdf5" font-size="9.4">&bull; Tổng cột: 100 Nam + 100 Nữ = 200; Tổng hàng: 105 Ngửa + 95 Sấp = 200</text>
+        <text x="54" y="337" fill="#fef08a" font-size="9.4" font-weight="800">&bull; Kỳ vọng E(H,M) = E(H,F) = 52,5  |  E(T,M) = E(T,F) = 47,5</text>
+        <text x="54" y="359" fill="#6ee7b7" font-size="9.4" font-weight="800">&bull; Kiểm định Chi-Square: &chi;&sup2; = 4,511 (df = 1) &rArr; p = 0,0337 &lt; 0,05!</text>
+        <text x="54" y="380" fill="#cbd5e1" font-size="8.6">&rArr; Sai biệt giữa Nam (45%) &amp; Nữ (60%) vượt kỳ vọng ngẫu nhiên!</text>
+
+        <!-- TOP-RIGHT PANEL: 2x3 LEVEL 3 MATRIX -->
+        <rect x="492" y="14" width="474" height="176" rx="10" fill="#082f49" stroke="#38bdf8" stroke-width="1.6"/>
+        <text x="729" y="36" fill="#fef08a" font-size="10.8" font-weight="900" text-anchor="middle">2. MỞ RỘNG LEVEL 3 &ndash; MA TRẬN 2&times;3 (6 Ô GIAO ĐIỂM)</text>
+
+        <rect x="646" y="48" width="216" height="28" fill="#1d4ed8" stroke="#93c5fd" stroke-width="1.2"/>
+        <text x="754" y="67" fill="#ffffff" font-size="12" font-weight="900" text-anchor="middle">Variable C (3 Levels)</text>
+        <rect x="646" y="76" width="72" height="26" fill="#3b82f6" stroke="#93c5fd" stroke-width="1.1"/>
+        <text x="682" y="94" fill="#ffffff" font-size="11.5" font-weight="800" text-anchor="middle">1</text>
+        <rect x="718" y="76" width="72" height="26" fill="#3b82f6" stroke="#93c5fd" stroke-width="1.1"/>
+        <text x="754" y="94" fill="#ffffff" font-size="11.5" font-weight="800" text-anchor="middle">2</text>
+        <rect x="790" y="76" width="72" height="26" fill="#3b82f6" stroke="#93c5fd" stroke-width="1.1"/>
+        <text x="826" y="94" fill="#ffffff" font-size="11.5" font-weight="800" text-anchor="middle">3</text>
+
+        <rect x="536" y="102" width="44" height="68" fill="#1d4ed8" stroke="#93c5fd" stroke-width="1.2"/>
+        <text x="558" y="141" fill="#ffffff" font-size="12.5" font-weight="900" text-anchor="middle">B</text>
+        <rect x="580" y="102" width="66" height="34" fill="#3b82f6" stroke="#93c5fd" stroke-width="1.1"/>
+        <text x="613" y="123" fill="#ffffff" font-size="11" font-weight="800" text-anchor="middle">High</text>
+        <rect x="580" y="136" width="66" height="34" fill="#3b82f6" stroke="#93c5fd" stroke-width="1.1"/>
+        <text x="613" y="157" fill="#ffffff" font-size="11" font-weight="800" text-anchor="middle">Low</text>
+
+        <!-- 6 checkmark cells -->
+        <rect x="646" y="102" width="72" height="34" fill="#ecfdf5" stroke="#0f172a" stroke-width="1.6"/>
+        <text x="682" y="125" fill="#065f46" font-size="15" font-weight="900" text-anchor="middle">&#10003;</text>
+        <rect x="718" y="102" width="72" height="34" fill="#ecfdf5" stroke="#0f172a" stroke-width="1.6"/>
+        <text x="754" y="125" fill="#065f46" font-size="15" font-weight="900" text-anchor="middle">&#10003;</text>
+        <rect x="790" y="102" width="72" height="34" fill="#ecfdf5" stroke="#0f172a" stroke-width="1.6"/>
+        <text x="826" y="125" fill="#065f46" font-size="15" font-weight="900" text-anchor="middle">&#10003;</text>
+
+        <rect x="646" y="136" width="72" height="34" fill="#ecfdf5" stroke="#0f172a" stroke-width="1.6"/>
+        <text x="682" y="159" fill="#065f46" font-size="15" font-weight="900" text-anchor="middle">&#10003;</text>
+        <rect x="718" y="136" width="72" height="34" fill="#ecfdf5" stroke="#0f172a" stroke-width="1.6"/>
+        <text x="754" y="159" fill="#065f46" font-size="15" font-weight="900" text-anchor="middle">&#10003;</text>
+        <rect x="790" y="136" width="72" height="34" fill="#ecfdf5" stroke="#0f172a" stroke-width="1.6"/>
+        <text x="826" y="159" fill="#065f46" font-size="15" font-weight="900" text-anchor="middle">&#10003;</text>
+
+        <!-- BOTTOM-RIGHT PANEL: CONTINUOUS X & Y DICHOTOMIZED AT MEANS -->
+        <rect x="492" y="202" width="474" height="206" rx="10" fill="#082f49" stroke="#fef08a" stroke-width="1.6"/>
+        <text x="729" y="224" fill="#fef08a" font-size="10.8" font-weight="900" text-anchor="middle">3. CẮT HAI BIẾN LIÊN TỤC (X &amp; Y) TẠI TRUNG BÌNH &rArr; 4 Ô</text>
+
+        <!-- Vertical Bell Curve for Y on left of 2x2 box -->
+        <path d="M 656 238 Q 642 260 584 288 Q 642 316 656 338" fill="#38bdf8" fill-opacity="0.18" stroke="#60a5fa" stroke-width="2.8"/>
+        <line x1="576" y1="288" x2="842" y2="288" stroke="#fef08a" stroke-width="2.2" stroke-dasharray="5,3"/>
+        <text x="588" y="254" fill="#7dd3fc" font-size="13" font-weight="900" font-style="italic">Y</text>
+        <text x="540" y="292" fill="#fef08a" font-size="9.5" font-weight="800" text-anchor="middle">Mean Y</text>
+
+        <!-- Horizontal Bell Curve for X below 2x2 box -->
+        <path d="M 656 338 Q 702 346 749 396 Q 796 346 842 338" fill="#38bdf8" fill-opacity="0.18" stroke="#60a5fa" stroke-width="2.8"/>
+        <line x1="749" y1="238" x2="749" y2="398" stroke="#fef08a" stroke-width="2.2" stroke-dasharray="5,3"/>
+        <text x="858" y="388" fill="#7dd3fc" font-size="13" font-weight="900" font-style="italic">X</text>
+        <text x="749" y="406" fill="#fef08a" font-size="8.6" font-weight="800" text-anchor="middle">Mean X</text>
+
+        <!-- 4 Quadrant Matrix Box -->
+        <rect x="656" y="238" width="93" height="50" fill="#ecfdf5" fill-opacity="0.92" stroke="#0f172a" stroke-width="2"/>
+        <text x="702" y="264" fill="#022c22" font-size="14" font-weight="900" text-anchor="middle">X</text>
+        <text x="702" y="280" fill="#065f46" font-size="7.8" font-weight="700" text-anchor="middle">Dưới X / Trên Y</text>
+
+        <rect x="749" y="238" width="93" height="50" fill="#dcfce7" fill-opacity="0.95" stroke="#0f172a" stroke-width="2"/>
+        <text x="795" y="264" fill="#022c22" font-size="14" font-weight="900" text-anchor="middle">X</text>
+        <text x="795" y="280" fill="#065f46" font-size="7.8" font-weight="700" text-anchor="middle">Trên X / Trên Y</text>
+
+        <rect x="656" y="288" width="93" height="50" fill="#dcfce7" fill-opacity="0.95" stroke="#0f172a" stroke-width="2"/>
+        <text x="702" y="314" fill="#022c22" font-size="14" font-weight="900" text-anchor="middle">X</text>
+        <text x="702" y="330" fill="#065f46" font-size="7.8" font-weight="700" text-anchor="middle">Dưới X / Dưới Y</text>
+
+        <rect x="749" y="288" width="93" height="50" fill="#ecfdf5" fill-opacity="0.92" stroke="#0f172a" stroke-width="2"/>
+        <text x="795" y="314" fill="#022c22" font-size="14" font-weight="900" text-anchor="middle">X</text>
+        <text x="795" y="330" fill="#065f46" font-size="7.8" font-weight="700" text-anchor="middle">Trên X / Dưới Y</text>
+
+        <!-- Note right side of continuous panel -->
+        <text x="904" y="264" fill="#a7f3d0" font-size="8.4" font-weight="700" text-anchor="middle">Đếm % điểm</text>
+        <text x="904" y="278" fill="#a7f3d0" font-size="8.4" font-weight="700" text-anchor="middle">rơi vào từng</text>
+        <text x="904" y="292" fill="#a7f3d0" font-size="8.4" font-weight="700" text-anchor="middle">góc phần tư</text>
+        <text x="904" y="308" fill="#fef08a" font-size="8.4" font-weight="800" text-anchor="middle">(4 Tổ Hợp)</text>
+
+        <!-- BOTTOM MAXIM BAR -->
+        <rect x="14" y="422" width="952" height="44" rx="8" fill="#064e3b" stroke="#fef08a" stroke-width="1.6"/>
+        <text x="490" y="449" fill="#fef08a" font-size="12" font-weight="900" text-anchor="middle">&ldquo;R &times; C Matrixes are used for analysis across variables.&rdquo; &mdash; Slide 1 SSMI</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng Phân Loại Ứng Dụng Các Kiến Trúc Ma Trận R&times;C Theo Thang Đo Dữ Liệu</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Kiểu Ma Trận R&times;C<span class="th-vi">Matrix Architecture</span></th>
+            <th>Loại Biến Giao Cắt<span class="th-vi">Variable Types</span></th>
+            <th>Số Ô &amp; Bậc Tự Do<span class="th-vi">Cells &amp; df</span></th>
+            <th>Công Cụ Thống Kê Tiếp Nối<span class="th-vi">Follow-up Statistical Test</span></th>
+            <th>Tình Huống Thực Chiến Tại Nhà Máy<span class="th-vi">Gemba Application</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>2&times;2 Nhị Phân</strong><br>(Slide 1 Trái)</td>
+            <td>Rời rạc (2 mức) &times; Rời rạc (2 mức)</td>
+            <td><code>4 ô</code> | <code>df = 1</code></td>
+            <td>Chi-Square 2&times;2, Fisher Exact Test, 2-Proportions Test</td>
+            <td>So sánh tỷ lệ lỗi Đạt/Hỏng giữa Ca Ngày vs. Ca Đêm hoặc Máy A vs. Máy B.</td>
+          </tr>
+          <tr>
+            <td><strong>2&times;3 / R&times;C Đa Mức</strong><br>(Slide 1 Phải trên)</td>
+            <td>Rời rạc (<code>R</code> mức) &times; Rời rạc (<code>C</code> mức)</td>
+            <td><code>6 ô</code> (hoặc <code>R&times;C</code>) | <code>df = (R&minus;1)(C&minus;1)</code></td>
+            <td>Chi-Square Test for Association (kiểm tra từng ô đóng góp <code>&chi;<sup>2</sup></code> lớn nhất)</td>
+            <td>Phân tích phân bố 3 dạng lỗi (Trầy, Nứt, Lệch) trên 2 mức tốc độ ép (Cao/Thấp).</td>
+          </tr>
+          <tr>
+            <td><strong>2&times;2 Cắt Trung Bình</strong><br>(Slide 1 Phải dưới)</td>
+            <td>Liên tục <code>X</code> &times; Liên tục <code>Y</code> (chia 2 nửa tại <code>X&#772;, Y&#772;</code>)</td>
+            <td><code>4 ô</code> góc phần tư | <code>df = 1</code></td>
+            <td>Kiểm tra hội tụ góc phần tư (Quadrant Count), dẫn đường sang Hồi quy &amp; Tương quan</td>
+            <td>Sàng lọc nhanh xem Nhiệt độ lò (trên/dưới trung bình) có kéo theo Độ bền hàn (trên/dưới trung bình) không.</td>
+          </tr>
+          <tr>
+            <td><strong>R&times;C Tổng Quát (4&times;4, 5&times;5)</strong><br>(Bài 02 &ndash; Bài 04)</td>
+            <td>Thứ bậc (Ordinal 1&ndash;5) hoặc Ô giá trị liên tục</td>
+            <td><code>16&ndash;25 ô</code> | <code>df = 9&ndash;16</code></td>
+            <td>Spearman Rank Correlation, Thống kê Hàng/Cột, Two-Way ANOVA</td>
+            <td>Ma trận khảo sát VOC 5 mức độ, ma trận ra quyết định có trọng số &amp; mô phỏng Monte Carlo.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Black Belt Tool Recipe: Lập Bảng Chéo R&times;C &amp; Chạy Kiểm Định Chi-Square Trên Excel &amp; Minitab</div>
+      <p><strong>1. Dựng Ma trận R&times;C &amp; Tính Chi-Square tức thời trên Excel:</strong> Dùng <code>Insert &gt; PivotTable</code> kéo biến Hàng vào <code>Rows</code>, biến Cột vào <code>Columns</code> và đếm <code>Values (Count)</code>. Hoặc dùng <code>=COUNTIFS($A$2:$A$201,"Male",$B$2:$B$201,"Heads")</code> để lấy <code>O<sub>ij</sub></code>. Dựng bảng kỳ vọng <code>E<sub>ij</sub> = ($E3 * C$5) / $E$5</code> rồi gọi hàm <strong><code>=CHISQ.TEST(C3:D4, C8:D9)</code></strong> &mdash; Excel trả thẳng <code>p-value = 0,0337</code> cho bảng Slide 1!</p>
+      <p><strong>2. Chạy Phân tích Ma trận &amp; Chi-Square chuyên sâu trên Minitab:</strong> Vào <code>Stat &gt; Tables &gt; Cross Tabulation and Chi-Square...</code> (hoặc <code>Stat &gt; Tables &gt; Chi-Square Test for Association...</code> khi đã có bảng tóm tắt như <code>45, 60 / 55, 40</code>). Tích chọn <strong><code>Expected cell counts</code></strong> và <strong><code>Each cell contribution to Chi-Square</code></strong> để thấy ngay ô nào đang &ldquo;gánh&rdquo; lệch chuẩn lớn nhất!</p>
+      <p><strong>3. Phân loại nhanh 2 biến liên tục thành 4 ô góc phần tư trên Excel:</strong> Dùng công thức nhãn <code>=IF(A2&gt;=AVERAGE($A$2:$A$101),"High_X","Low_X")</code> và tương tự cho <code>Y</code>, sau đó ném hai cột nhãn mới vào PivotTable <code>2&times;2</code> để kiểm tra tức thì mật độ % trên hai đường chéo!</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY GEMBA &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Bóc Trần Ổ Lỗi Ẩn Qua Ma Trận 2&times;3 Tại Xưởng Dập Kim Loại Ô Tô: Thu Hồi 320.000 USD/Năm</h2>
+    <div class="section-subheading">Tại sao phân tích chéo Tốc Độ Dập (Cao/Thấp) &times; 3 Dòng Khuôn (1, 2, 3) lại đánh bại hoàn toàn báo cáo tỷ lệ phế phẩm đơn biến?</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Tỷ lệ nứt biên toàn xưởng ở mức 4,8% &mdash; nhưng quản đốc lại định giảm tốc độ dập trên cả 3 khuôn!</h4>
+      <p><strong>Ảo giác báo cáo đơn biến:</strong> Một xưởng dập thân vỏ ô tô ghi nhận tỷ lệ phế phẩm nứt biên <code>4,8%</code>, gây thiệt hại <strong><code>380.000 USD/năm</code></strong>. Khi xem báo cáo đơn biến theo tốc độ máy, tốc độ <em>Cao</em> có <code>6,5%</code> lỗi còn tốc độ <em>Thấp</em> chỉ có <code>3,1%</code> lỗi. Quản đốc lập tức đề xuất hạ tốc độ toàn bộ 3 khuôn dập xuống mức Thấp &mdash; một quyết định tưởng hợp lý nhưng sẽ làm mất <strong>22% sản lượng giờ máy</strong> (tổn thất công suất <code>450.000 USD/năm</code>)!</p>
+      <p><strong>Đột phá bằng Ma trận 2&times;3 (Slide 1 Level 3) &amp; Chi-Square:</strong> Black Belt dừng lệnh hạ tốc độ đại trà và lập bảng chéo <strong><code>2 &times; 3 = 6 ô</code></strong> giữa <em>Tốc độ dập (Cao / Thấp)</em> và <em>3 Khuôn dập (Khuôn 1, Khuôn 2, Khuôn 3)</em> trên <code>1.200</code> chi tiết mẫu (<code>200</code> chi tiết mỗi ô). Bảng ma trận phơi bày sự thật chấn động: ở tốc độ Cao, <strong>Khuôn 1 chỉ lỗi <code>1,5%</code></strong> và <strong>Khuôn 2 chỉ lỗi <code>2,0%</code></strong>, trong khi riêng ô giao điểm <strong>(Tốc độ Cao &times; Khuôn 3) vọt lên <code>16,0%</code> lỗi</strong> (<code>&chi;<sup>2</sup> = 58,4; df = 2; p &lt; 0,0001</code>)! Kiểm tra vật lý lập tức phát hiện rãnh bôi trơn tự động trên duy nhất Khuôn 3 bị nghẹt dầu khi chạy chu kỳ nhanh! Chỉ tốn <code>9.500 USD</code> phục hồi hệ thống phun dầu Khuôn 3, cả 3 khuôn vẫn giữ nguyên tốc độ Cao an toàn, kéo phế phẩm từ <code>4,8%</code> xuống <code>0,8%</code> và thu hồi <strong>320.000 USD/năm Hard Savings</strong> mà không mất một phút công suất máy nào!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Nhìn Trung Bình Đơn Biến &amp; Đoán Cảm Tính</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Chỉ xem một biến độc lập (như tổng lỗi theo ca hoặc theo tốc độ) rồi áp dụng biện pháp đồng loạt làm sụt giảm năng suất các máy đang chạy tốt.</li>
+          <li>Nhìn thấy <code>45 vs 60</code> trong bảng chéo liền kết luận cảm tính mà không tính Tần suất kỳ vọng <code>E<sub>ij</sub></code> và kiểm định <code>&chi;<sup>2</sup></code>.</li>
+          <li>Bỏ qua mối liên hệ giữa 2 biến liên tục <code>X &ndash; Y</code> khi gặp nhiễu phi tuyến thay vì dùng ma trận cắt trung bình 4 góc phần tư để sàng lọc nhanh.</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Phân Tích Chéo R&times;C &amp; Kiểm Định Chi-Square (Slide 1)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Giao cắt các cấp độ biến theo cấu trúc <code>R &times; C</code> (<code>2&times;2</code>, <code>2&times;3</code>) để định vị chính xác ô giao điểm chứa ổ phế phẩm COPQ.</li>
+          <li>Chứng minh vượt ngưỡng ngẫu nhiên bằng <code>&chi;<sup>2</sup> = &Sigma;(O &minus; E)<sup>2</sup>/E</code> và <code>p-value &lt; 0,05</code> trước khi duyệt ngân sách sửa chữa.</li>
+          <li>Linh hoạt chuyển đổi hai biến liên tục <code>X &ndash; Y</code> qua đường cắt <code>X&#772;, Y&#772;</code> thành ma trận 4 ô để trực quan hóa tương quan nhanh tại Gemba!</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định cấu trúc ma trận R&times;C Slide 1, biến liên tục cắt trung bình, tính toán E<sub>ij</sub> / &chi;<sup>2</sup> / df và xử lý khủng hoảng dữ liệu chéo</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Bản Chất Cấu Trúc &amp; Mục Đích Của Ma Trận R&times;C Trên Slide 1</span>
+      <div class="quiz-question">Câu 1: Theo Slide 1 (<em>&ldquo;R x C Matrixes&rdquo;</em>) của Dr. Mikel J. Harry, bản chất cốt lõi của việc xây dựng một ma trận <code>R &times; C</code> là gì và tổng số ô giao điểm bên trong ma trận được xác định như thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0501-1', 'Trap: A matrix analyzes relationships ACROSS two variables (not just summing one single variable), and total cells equal the PRODUCT R times C, NOT the sum R + C!', 'Bẫy cộng nhầm R + C và phân tích đơn biến: Ma trận R&times;C dùng để phân tích CHÉO giữa hai biến, và số ô giao điểm bằng TÍCH R &times; C (ví dụ 2&times;3 = 6 ô, không phải 2 + 3 = 5 ô)!')">A. Tổng hợp biến thiên của một biến duy nhất theo thời gian liên tục, với tổng số ô dữ liệu bên trong luôn bằng tổng cộng số hàng và số cột (R + C)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0501-1', 'Correct! Exact Slide 1 principle: an R x C matrix crosses the levels of one variable (R rows) against the levels of another variable (C columns), yielding R x C cells to analyze how one variable distributes relative to the other!', 'Chính xác! Đúng nguyên lý Slide 1: Giao cắt các cấp độ của biến hàng (R) với các cấp độ của biến cột (C) để tạo đúng R &times; C ô giao điểm, giúp nhìn rõ phân phối của biến này theo biến kia!')">B. Giao cắt các cấp độ của biến thứ nhất (R hàng) với các cấp độ của biến thứ hai (C cột) tạo R &times; C ô giao điểm để phân tích quan hệ giữa hai biến</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0501-1', 'Trap: Matrices work for BOTH discrete-discrete variables (Coin x Gender) AND continuous-continuous variables (dichotomized at their means into 4 quadrants on Slide 1)!', 'Bẫy giới hạn sai loại biến: Slide 1 chứng minh ma trận R&times;C dùng được cho cả cặp biến rời rạc (Đồng xu &times; Giới tính) lẫn cặp biến liên tục X&ndash;Y cắt qua giá trị trung bình!')">C. Chỉ áp dụng riêng cho hai biến liên tục phân phối chuẩn tuyệt đối, với số ô bên trong cố định bằng bốn góc phần tư và không bao giờ mở rộng sang 2&times;3</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0501-1', 'Trap: Marginal totals (105, 95, 100, 100) are summary margins OUTSIDE the R x C cell grid, NOT included in the R x C cell count (2x2 has 4 cells, 2x3 has 6 cells)!', 'Bẫy tính cả các ô tổng lề vào R&times;C: Trên Slide 1, ma trận 2&times;2 chỉ tính 4 ô giao điểm lõi bên trong (45, 60, 55, 40); các ô tổng lề (105, 95, 100, 100, 200) là phần tổng kết bên ngoài!')">D. Liệt kê tất cả tổng lề hàng, tổng lề cột và tổng chung N vào chung một lưới, nên ma trận 2&times;2 thực tế chứa 9 ô còn ma trận 2&times;3 thực tế chứa 12 ô</button>
+      </div>
+      <div id="fb-qt0501-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Biến Đổi Hai Biến Liên Tục X &amp; Y Thành Ma Trận 4 Ô Trên Slide 1</span>
+      <div class="quiz-question">Câu 2: Ở góc dưới bên phải Slide 1, Dr. Mikel J. Harry trình bày cách lập ma trận cho <strong>hai biến liên tục <code>X</code> và <code>Y</code></strong> (mỗi biến có một đường cong phân phối). Kỹ thuật ông sử dụng để hình thành 4 tổ hợp ma trận là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0501-2', 'Trap: Slide 1 cuts across the AVERAGES (means) of X and Y to form 4 below/above quadrants, NOT cutting at customer USL/LSL boundaries!', 'Bẫy nhầm đường cắt: Slide 1 cắt ngang qua giá trị TRUNG BÌNH (Mean) của X và Mean của Y để chia 4 góc phần tư Trên/Dưới trung bình, KHÔNG phải cắt tại biên USL và LSL!')">A. Cắt đường cong phân phối X và Y tại hai biên đặc tả USL và LSL rồi loại bỏ toàn bộ điểm dữ liệu nằm bên trong vùng dung sai để đếm đuôi lỗi</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0501-2', 'Trap: Multiplying X times Y creates a single derived continuous variable, NOT a 2x2 cross-classification matrix of four below-mean and above-mean combinations!', 'Bẫy nhân đại số hai biến: Nhân thẳng X &times; Y chỉ tạo ra một chuỗi số đơn biến, không phải phép giao cắt tạo ma trận 4 tổ hợp (Trên/Dưới trung bình) như Slide 1!')">B. Nhân đại số từng cặp giá trị liên tục X và Y lại với nhau rồi chia đều kết quả thành bốn khoảng phần trăm bằng nhau từ thấp nhất đến cao nhất</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0501-2', 'Trap: Dr. Harry explicitly retains BOTH continuous variables and dichotomizes each at its own mean — he does NOT drop variable X or convert it to a fixed constant!', 'Bẫy loại bỏ biến đầu vào: Dr. Harry giữ nguyên cả hai biến liên tục X và Y, dùng hai đường trung bình cắt ngang tạo thành 4 góc phần tư để đếm tỷ lệ % hội tụ chéo!')">C. Giữ nguyên phân phối liên tục của biến đầu ra Y nhưng loại bỏ hoàn toàn phân phối của biến đầu vào X bằng cách ép X về một hằng số trung bình duy nhất</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0501-2', 'Correct! Exact Slide 1 &amp; VTT teaching: cut across the averages (Mean of X and Mean of Y) to classify points into 4 quadrants (Below-Above, Below-Below, Above-Above, Above-Below) and inspect cell percentages!', 'Chính xác! Đúng nguyên văn Slide 1: Cắt ngang qua trung bình của X và trung bình của Y để lập 4 tổ hợp (Dưới-Trên, Dưới-Dưới, Trên-Trên, Trên-Dưới) và đếm % xuất hiện trong từng góc phần tư!')">D. Cắt ngang qua giá trị trung bình của X và trung bình của Y để chia thành 4 tổ hợp góc phần tư (Dưới-Trên, Dưới-Dưới, Trên-Trên, Trên-Dưới) và đếm % xuất hiện</button>
+      </div>
+      <div id="fb-qt0501-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính Tần Suất Kỳ Vọng E<sub>ij</sub> &amp; Bậc Tự Do Trong Ma Trận 2&times;3</span>
+      <div class="quiz-question">Câu 3: Một nhà máy kiểm tra <code>N = 300</code> bo mạch qua ma trận <code>2 &times; 3</code> giữa <strong>Ca sản xuất (Ngày: <code>180</code> chiếc; Đêm: <code>120</code> chiếc)</strong> và <strong>3 Dây chuyền hàn (Line 1: <code>100</code>; Line 2: <code>120</code>; Line 3: <code>80</code>)</strong>. Nếu số lượng lỗi hoàn toàn độc lập với Ca và Dây chuyền, <strong>Tần suất kỳ vọng <code>E<sub>Đêm, Line 2</sub></code></strong> và <strong>bậc tự do <code>df</code></strong> của kiểm định Chi-Square bằng bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0501-3', 'Correct! E_(Night, Line 2) = (Row_Night x Col_Line2) / N = (120 x 120) / 300 = 14,400 / 300 = 48.0! And df = (R - 1)(C - 1) = (2 - 1)(3 - 1) = 2!', 'Chính xác! Tần suất kỳ vọng E_(Đêm, Line 2) = (120 &times; 120) / 300 = 14.400 / 300 = 48,0 chiếc; và bậc tự do df = (R &minus; 1)(C &minus; 1) = (2 &minus; 1)(3 &minus; 1) = 2!')">A. Tần suất kỳ vọng E<sub>Đêm, Line 2</sub> = 48,0 (tính bằng 120 &times; 120 / 300) và bậc tự do kiểm định Chi-Square là df = (2 &minus; 1)(3 &minus; 1) = 2</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0501-3', 'Trap: Dividing N = 300 equally across 6 cells (300 / 6 = 50.0) ignores unequal marginal totals (Night has 120 vs Day 180, Line 2 has 120 vs Line 3 80), AND df = 6 forgets to subtract 1 from R and C!', 'Bẫy chia đều N/6 và quên trừ 1 ở bậc tự do: Khi tổng hàng/cột không bằng nhau, KHÔNG được lấy 300/6 = 50 mà phải tính (R_i &times; C_j)/N = 48,0; và df = (2&minus;1)(3&minus;1) = 2 chứ không phải 6!')">B. Tần suất kỳ vọng E<sub>Đêm, Line 2</sub> = 50,0 (chia đều 300 cho 6 ô ma trận) và bậc tự do kiểm định Chi-Square bằng đúng số ô là df = 2 &times; 3 = 6</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0501-3', 'Trap: Using Day margin (180) instead of Night margin (120) gives (180 x 120) / 300 = 72.0 (which belongs to Day x Line 2!), AND using R x C - 1 = 5 is the Goodness-of-Fit df, NOT the R x C independence df = 2!', 'Bẫy lấy nhầm tổng hàng Ca Ngày (180) và nhầm công thức df: (180 &times; 120)/300 = 72,0 là kỳ vọng của ô (Ngày, Line 2), còn bậc tự do độc lập R&times;C là (R&minus;1)(C&minus;1) = 2, không phải R&times;C&minus;1 = 5!')">C. Tần suất kỳ vọng E<sub>Đêm, Line 2</sub> = 72,0 (tính bằng 180 &times; 120 / 300) và bậc tự do kiểm định Chi-Square là df = (2 &times; 3) &minus; 1 = 5</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0501-3', 'Trap: Averaging Row and Column totals ((120 + 120) / 2 = 120, or dividing by 3 lines -> 40.0) violates the multiplicative probability rule P(A and B) = P(A) x P(B), which yields (120 x 120) / 300 = 48.0!', 'Bẫy chia đều tổng Ca Đêm cho 3 dây chuyền (120/3 = 40): Quy tắc xác suất độc lập đòi hỏi nhân tỷ lệ lề (120/300)&times;(120/300)&times;300 = 48,0 và bậc tự do df = (2&minus;1)(3&minus;1) = 2!')">D. Tần suất kỳ vọng E<sub>Đêm, Line 2</sub> = 40,0 (lấy tổng Ca Đêm 120 chia đều cho 3 dây chuyền) và bậc tự do kiểm định Chi-Square là df = 3 &minus; 1 = 2</button>
+      </div>
+      <div id="fb-qt0501-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính Toán Trực Tiếp Thống Kê Chi-Square (&chi;<sup>2</sup>) Cho Một Ma Trận 2&times;2</span>
+      <div class="quiz-question">Câu 4: Kiểm tra <code>N = 200</code> sản phẩm theo ma trận <code>2 &times; 2</code> giữa <strong>Nhà cung cấp (NCC A: <code>100</code>; NCC B: <code>100</code>)</strong> và <strong>Trạng thái (Lỗi: <code>40</code>; Đạt: <code>160</code>)</strong>. Kết quả quan sát: <strong>NCC A có <code>30</code> Lỗi / <code>70</code> Đạt</strong>; <strong>NCC B có <code>10</code> Lỗi / <code>90</code> Đạt</strong>. Giá trị <strong><code>&chi;<sup>2</sup></code></strong> tính được bằng bao nhiêu (với <code>&chi;<sup>2</sup><sub>crit</sub> = 3,841</code> tại <code>&alpha; = 0,05</code>)?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0501-4', 'Trap: Computing (30 - 20)^2 / 20 + (10 - 20)^2 / 20 = 5 + 5 = 10.0 ONLY sums the Defect row and forgets to add the Pass row contributions ((70 - 80)^2 / 80 + (90 - 80)^2 / 80 = 1.25 + 1.25 = 2.50 -> Total = 12.50)!', 'Bẫy quên cộng 2 ô hàng Đạt: Tổng hai ô Lỗi là 5 + 5 = 10,0, nhưng bắt buộc phải cộng thêm đóng góp của hai ô Đạt là 1,25 + 1,25 = 2,50 &rArr; tổng &chi;&sup2; = 12,50!')">A. Giá trị &chi;<sup>2</sup> = 10,00 (chỉ tính tổng sai biệt hai ô hàng Lỗi là 5,0 + 5,0), vượt ngưỡng 3,841 nên hai nhà cung cấp có tỷ lệ lỗi khác biệt rõ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0501-4', 'Trap: Dividing by Observed counts O instead of Expected counts E gives 100/30 + 100/10 + 100/70 + 100/90 = 15.87! The Chi-Square formula ALWAYS divides (O - E)^2 by EXPECTED frequency E!', 'Bẫy chia nhầm cho tần suất Quan sát O thay vì Kỳ vọng E: Công thức chuẩn &chi;&sup2; = &Sigma;(O &minus; E)&sup2; / E luôn lấy mẫu số là E (20 và 80), cho kết quả đúng 12,50 chứ không phải 15,87!')">B. Giá trị &chi;<sup>2</sup> = 15,87 (chia bình phương sai lệch cho tần suất quan sát O từng ô), vượt xa ngưỡng 3,841 nên chứng minh sự khác biệt rất mạnh</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0501-4', 'Correct! Expected counts: E_Defect = (40x100)/200 = 20 each, E_Pass = (160x100)/200 = 80 each. Cell contributions: 100/20 + 100/20 + 100/80 + 100/80 = 5 + 5 + 1.25 + 1.25 = 12.50 >> 3.841 (p = 0.0004)!', 'Chính xác! Kỳ vọng E_Lỗi = 20 và E_Đạt = 80 cho mỗi NCC &rArr; &chi;&sup2; = (30&minus;20)&sup2;/20 + (10&minus;20)&sup2;/20 + (70&minus;80)&sup2;/80 + (90&minus;80)&sup2;/80 = 5 + 5 + 1,25 + 1,25 = 12,50 &gt;&gt; 3,841 (p &lt; 0,001)!')">C. Giá trị &chi;<sup>2</sup> = 12,50 (tổng 4 ô là 5,0 + 5,0 + 1,25 + 1,25 với E<sub>Lỗi</sub> = 20, E<sub>Đạt</sub> = 80), vượt xa 3,841 nên NCC A lỗi cao hơn có ý nghĩa</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0501-4', 'Trap: Forgetting to SQUARE (O - E) causes positive (+10) and negative (-10) deviations to cancel out to 0.00! Squaring (O - E)^2 ensures every deviation adds positively -> 12.50!', 'Bẫy quên bình phương (O &minus; E): Vì tổng sai lệch có dấu (+10 và &minus;10) luôn triệt tiêu về 0, ta bắt buộc phải bình phương (O &minus; E)&sup2; mới ra đúng &chi;&sup2; = 12,50!')">D. Giá trị &chi;<sup>2</sup> = 0,00 (do độ lệch +10 của NCC A và &minus;10 của NCC B triệt tiêu nhau hoàn toàn), nên chưa có bằng chứng hai nhà cung cấp khác nhau</button>
+      </div>
+      <div id="fb-qt0501-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Đọc Mẫu Hình Ma Trận 4 Góc Phần Tư Cắt Trung Bình Của Hai Biến Liên Tục X &ndash; Y</span>
+      <div class="quiz-question">Câu 5: Áp dụng kỹ thuật góc dưới bên phải Slide 1 lên <code>200</code> mẻ trộn hóa chất (<code>X</code> = Áp suất bơm, <code>Y</code> = Độ nhớt), sau khi cắt ngang tại <code>X&#772;</code> và <code>Y&#772;</code>, bạn thu được bảng 4 góc phần tư: <strong>(Dưới X, Dưới Y) = <code>82</code> mẻ</strong>; <strong>(Trên X, Trên Y) = <code>84</code> mẻ</strong>; <strong>(Dưới X, Trên Y) = <code>18</code> mẻ</strong>; <strong>(Trên X, Dưới Y) = <code>16</code> mẻ</strong>. Tỷ lệ hội tụ trên đường chéo thuận là bao nhiêu và điều này báo hiệu gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0501-5', 'Correct! Concordant diagonal cells (Below-Below 82 + Above-Above 84) = 166 / 200 = 83%! That overwhelming positive clustering signals a strong positive association between pump pressure X and viscosity Y!', 'Chính xác! Hai ô đường chéo thuận (Dưới-Dưới 82 + Trên-Trên 84) chiếm 166/200 = 83% tổng số mẻ (so với 50% nếu độc lập), báo hiệu mối tương quan đồng biến rất mạnh giữa Áp suất X và Độ nhớt Y!')">A. Hai ô đường chéo thuận chiếm 83% (166/200 mẻ), cao vượt trội so với mức ngẫu nhiên 50%, báo hiệu mối tương quan đồng biến mạnh giữa X và Y</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0501-5', 'Trap: Below-Below (82) + Above-Above (84) means LOW X pairs with LOW Y and HIGH X pairs with HIGH Y — that is a POSITIVE (concordant) relationship, NOT an inverse (negative) relationship!', 'Bẫy đọc ngược dấu tương quan: Khi X thấp đi cùng Y thấp (82 mẻ) và X cao đi cùng Y cao (84 mẻ), đó là tương quan ĐỒNG BIẾN (dương), KHÔNG phải tương quan nghịch biến (âm)!')">B. Hai ô đường chéo thuận chiếm 83% (166/200 mẻ), chứng tỏ khi Áp suất X tăng lên trên trung bình thì Độ nhớt Y có xu hướng tụt mạnh xuống dưới trung bình</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0501-5', 'Trap: Adding the two row totals (82+18 = 100 and 84+16 = 100) only confirms the split sits near the median/mean (50% below X, 50% above X) — it does NOT mean X and Y are independent! Look inside the 4 cells (82/84 vs 18/16)!', 'Bẫy chỉ nhìn tổng lề 100/100 rồi phán độc lập: Tổng lề 100/100 chỉ chứng tỏ đường cắt chia đều hai nửa, còn mật độ lõi 82 &amp; 84 so với 18 &amp; 16 chứng minh phụ thuộc cực mạnh (83% vs 17%)!')">C. Vì tổng cột Dưới X bằng 100 và Trên X bằng 100 (tỷ lệ 50% / 50%), hai biến X và Y hoàn toàn độc lập với nhau và không cần chạy hồi quy tiếp</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0501-5', 'Trap: 17% (34 / 200) is the OFF-diagonal (discordant) percentage (18 + 16), NOT the main positive diagonal (82 + 84 = 166 = 83%)!', 'Bẫy cộng nhầm đường chéo phụ: 34/200 = 17% là tỷ lệ của hai ô nghịch chiều (18 + 16), còn đường chéo đồng biến chính chiếm tới 166/200 = 83%!')">D. Đường chéo đồng biến chỉ chiếm 17% (34/200 mẻ), thấp hơn nhiều so với mức kỳ vọng 50%, chứng tỏ dữ liệu áp suất bơm đang bị nhiễu ngẫu nhiên</button>
+      </div>
+      <div id="fb-qt0501-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Bẫy Tương Quan Giả &amp; Cỡ Mẫu Quá Nhỏ Trong Kiểm Định Chi-Square (E<sub>ij</sub> &lt; 5)</span>
+      <div class="quiz-question">Câu 6: Một Green Belt nộp báo cáo ma trận <code>2 &times; 3</code> kiểm tra lỗi giữa 2 Ca và 3 Máy trên tổng cộng chỉ <strong><code>N = 18</code> sản phẩm</strong>, trong đó có 4 ô có tần suất kỳ vọng <code>E<sub>ij</sub></code> chỉ từ <code>1,5</code> đến <code>3,0</code>. Phần mềm hiện cảnh báo đỏ nhưng Green Belt vẫn dựa vào <code>p = 0,041</code> để đề xuất thay mới Máy #2 trị giá <code>180.000 USD</code>. Là MBB thẩm định, quyết định đúng của bạn là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0501-6', 'Trap: Blindly trusting p = 0.041 when 4 of 6 cells violate E_ij >= 5 causes severe Chi-Square p-value distortion! Approving 180,000 USD CapEx on N = 18 violates Black Belt rigor!', 'Bẫy mù quáng tin p = 0,041: Khi tần suất kỳ vọng E_ij &lt; 5, phân phối xấp xỉ Chi-Square bị méo nặng khiến p-value mất hiệu lực! Không thể duyệt 180.000 USD chỉ dựa trên 18 mẫu!')">A. Phê duyệt ngay khoản đầu tư 180.000 USD vì p = 0,041 đã nhỏ hơn 0,05 và cảnh báo tần suất kỳ vọng nhỏ chỉ là nhắc nhở giao diện không ảnh hưởng kết luận</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0501-6', 'Trap: Artificially multiplying every observed count by 10 to fake N = 180 fabricates statistical significance (multiplies Chi-Square by 10x!) and constitutes data falsification!', 'Bẫy nhân khống cỡ mẫu lên 10 lần: Nhân giả mạo bảng đếm lên 10 lần làm phóng đại &chi;&sup2; gấp 10 lần, là hành vi giả mạo bằng chứng thống kê tuyệt đối bị cấm trong Six Sigma!')">B. Giữ nguyên tỷ lệ phần trăm của 18 sản phẩm đó rồi nhân tất cả các ô lên 10 lần thành N = 180 để vượt qua ngưỡng cảnh báo E<sub>ij</sub> &ge; 5 và chốt dự án</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0501-6', 'Trap: Deleting Machine #2 column from the matrix throws away the exact machine under suspicion! The right solution is collecting adequate sample size (or running Fisher Exact Test on small tables)!', 'Bẫy xóa bỏ cột đang nghi ngờ: Xóa cột Máy #2 làm mất sạch thông tin về máy cần kiểm tra; cách đúng là thu thêm mẫu thật (hoặc dùng Fisher Exact Test) trước khi quyết định đầu tư!')">C. Xóa bỏ cột Máy #2 khỏi ma trận để rút gọn từ bảng 2&times;3 xuống bảng 2&times;2 nhằm tăng số lượng quan sát trung bình cho các ô còn lại rồi mới kết luận</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0501-6', 'Correct! Textbook Chi-Square assumption gate: standard Pearson Chi-Square requires E_ij >= 5 in at least 80% of cells (and none < 1). Halt the 180,000 USD CapEx, run Fisher Exact Test for immediate screening, and expand real sampling to N >= 60-100!', 'Chính xác! Kiểm định Chi-Square đòi hỏi tần suất kỳ vọng E_ij &ge; 5 để xấp xỉ p-value chính xác: phải tạm hoãn khoản chi 180.000 USD, kiểm tra tạm bằng Fisher Exact Test và mở rộng lấy mẫu thật trước khi chốt đầu tư!')">D. Tạm dừng duyệt chi 180.000 USD vì vi phạm điều kiện E<sub>ij</sub> &ge; 5 làm méo p-value Chi-Square; yêu cầu kiểm tra Fisher Exact Test và thu thêm mẫu thực tế</button>
+      </div>
+      <div id="fb-qt0501-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Bóc Trần Nghịch Lý Simpson Khi Gộp Nhầm Dữ Liệu Ma Trận R&times;C</span>
+      <div class="quiz-question">Câu 7: Trong một bệnh viện đa khoa, bảng <code>2 &times; 2</code> tổng hợp cho thấy <strong>Phác đồ Mới</strong> có tỷ lệ biến chứng chung (<code>12%</code>) cao hơn <strong>Phác đồ Cũ</strong> (<code>8%</code>). Tuy nhiên khi tách ma trận theo tầng <em>Mức độ bệnh (Nhẹ vs. Nặng)</em>, Phác đồ Mới lại tốt hơn Phác đồ Cũ ở <strong>cả hai nhóm bệnh Nhẹ lẫn Nặng</strong> (vì bác sĩ hay chỉ định Phác đồ Mới cho ca cực nặng!). Bài học quản trị ma trận <code>R &times; C</code> nào rút ra từ hiện tượng này?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0501-7', 'Trap: Blindly trusting the pooled 2x2 table (12% vs 8%) and banning the superior New Protocol is falling straight into Simpson Paradox caused by a lurking confounding variable (patient severity)!', 'Bẫy Nghịch lý Simpson: Tin mù quáng vào bảng gộp 2&times;2 (12% vs 8%) rồi cấm Phác đồ Mới là quyết định chết người vì đã bỏ qua biến nhiễu ẩn (Mức độ nặng của ca bệnh)!')">A. Luôn ưu tiên kết quả bảng gộp tổng thể 2&times;2 (12% so với 8%) vì cỡ mẫu lớn hơn sẽ triệt tiêu sai lệch, và lập tức đình chỉ hoàn toàn Phác đồ Mới</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0501-7', 'Correct! Textbook Simpson Paradox defense: a pooled 2x2 matrix can reverse true relationships if a lurking stratification variable (Case Severity) is imbalanced across columns — always stratify R x C matrices by critical confounders before deciding!', 'Chính xác! Đây là Nghịch lý Simpson kinh điển: bảng 2&times;2 gộp chung có thể đảo ngược sự thật nếu tồn tại biến phân tầng nhiễu (Mức độ nặng) phân bổ lệch &mdash; Black Belt bắt buộc phân tầng ma trận theo biến nền trước khi ra quyết định!')">B. Nhận diện Nghịch lý Simpson do biến nhiễu ẩn (Mức độ bệnh) phân bổ lệch; luôn phân tầng ma trận R&times;C theo các biến bối cảnh trọng yếu trước khi kết luận</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0501-7', 'Trap: Discarding all severe cases destroys clinical relevance for the exact high-risk population! Stratifying into separate matrices (Mild vs Severe) preserves 100% of data without bias!', 'Bẫy vứt bỏ dữ liệu nhóm nặng: Loại bỏ toàn bộ ca nặng làm mất dữ liệu nhóm rủi ro cao nhất; giải pháp chuẩn là phân tách thành hai lớp ma trận (Nhẹ và Nặng) song song!')">C. Loại bỏ toàn bộ hồ sơ các ca bệnh nặng khỏi cơ sở dữ liệu phân tích để hai phác đồ chỉ còn so sánh công bằng trên duy nhất nhóm bệnh nhân nhẹ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0501-7', 'Trap: Simpson Paradox does NOT mean R x C matrices are mathematically broken — it proves that UNSTRATIFIED marginal aggregation hides lurking variables, which multi-layer matrices cleanly reveal!', 'Bẫy đổ lỗi cho công cụ ma trận: Ma trận R&times;C không sai; chính việc gộp mù mà không phân tầng mới gây đảo chiều, và mở rộng ma trận phân tầng giúp bóc trần sự thật ngay lập tức!')">D. Từ bỏ hoàn toàn công cụ phân tích ma trận R&times;C trong y tế và dịch vụ vì bảng đếm chéo rời rạc luôn tạo ra các nghịch lý toán học không thể kiểm chứng</button>
+      </div>
+      <div id="fb-qt0501-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Bảo Toàn Thông Tin Khi Chọn Giữa Cắt Trung Bình 2&times;2 Và Hồi Quy Liên Tục</span>
+      <div class="quiz-question">Câu 8: Một kỹ sư có bộ dữ liệu liên tục cực sạch (<code>N = 150</code>) đo <strong>Nhiệt độ lò nung (<code>X</code>, độ C)</strong> và <strong>Độ cứng gốm (<code>Y</code>, MPa)</strong>. Kỹ sư muốn áp dụng hình cắt trung bình <code>2 &times; 2</code> ở Slide 1 để trình bày nhanh cho Ban Giám đốc, nhưng đồng thời tuyên bố sẽ <em>chỉ lưu 4 ô đếm rồi xóa bỏ toàn bộ cột số liên tục</em> để tiết kiệm dung lượng. Phản hồi chuẩn MBB của bạn là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0501-8', 'Trap: Dichotomizing continuous data into 4 quadrants ALWAYS discards statistical power (~35%+ information loss) and CANNOT optimize the exact mathematical temperature setpoint!', 'Bẫy đánh đồng sức mạnh thông tin: Ép biến liên tục về 4 ô rời rạc làm mất hàng chục % thông tin định lượng và không thể tìm ra phương trình nhiệt độ tối ưu như hồi quy!')">A. Hoàn toàn đồng ý xóa cột số liên tục vì ma trận 4 góc phần tư giữ lại 100% thông tin thống kê của dữ liệu gốc và tính toán nhanh gọn hơn hẳn hồi quy</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0501-8', 'Trap: Rejecting the 4-quadrant visual completely ignores its legitimate executive storytelling power taught on Slide 1! Use the 4-quadrant matrix for rapid visual communication while KEEPING raw continuous data for Regression!', 'Bẫy cực đoan cấm biểu đồ 4 góc phần tư: Slide 1 dạy kỹ thuật cắt trung bình 4 ô rất hiệu quả để truyền thông trực quan nhanh &mdash; chỉ cần giữ nguyên dữ liệu liên tục gốc để chạy Hồi quy song song!')">B. Cấm tuyệt đối việc vẽ ma trận 4 góc phần tư Slide 1 cho biến liên tục vì phương pháp cắt qua trung bình không được chấp nhận trong báo cáo lãnh đạo</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt0501-8', 'Correct! Balanced MBB guidance: use the Slide 1 mean-split 2x2 matrix as a crisp visual screening/executive summary tool, but ALWAYS preserve raw continuous X-Y data for Scatterplot, Correlation (r), and Regression to pinpoint the exact optimal setpoint!', 'Chính xác! Dùng ma trận 4 góc phần tư Slide 1 để sàng lọc nhanh và truyền thông trực quan với C-Suite, nhưng TUYỆT ĐỐI bảo toàn dữ liệu liên tục gốc để chạy Biểu đồ phân tán &amp; Hồi quy tìm chính xác nhiệt độ tối ưu!')">C. Dùng ma trận 4 góc phần tư để sàng lọc và truyền thông nhanh với lãnh đạo, nhưng bắt buộc lưu nguyên dữ liệu liên tục gốc để chạy Hồi quy tìm điểm cài tối ưu</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt0501-8', 'Trap: Replacing averages with random arbitrary cutoffs destroys interpretability AND still throws away continuous measurement precision needed for modeling!', 'Bẫy đổi điểm cắt tùy tiện: Cắt ngẫu nhiên thay cho trung bình vừa phá vỡ cấu trúc cân bằng 4 góc phần tư Slide 1 vừa không khắc phục được mất mát thông tin nếu xóa dữ liệu gốc!')">D. Yêu cầu kỹ sư cắt dữ liệu tại hai mốc tùy chọn thay cho trung bình X&#772; và Y&#772; rồi chuyển vĩnh viễn sang bảng đếm rời rạc để tránh nhiễu đường cong chuẩn</button>
+      </div>
+      <div id="fb-qt0501-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Chân Lý Cốt Lõi Về Ma Trận R&times;C (Slide 1)</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem chuẩn định nghĩa Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Khẩu quyết định nghĩa mục đích của Ma trận R&times;C dưới chân Slide 1 là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><em>&ldquo;R &times; C Matrixes are used for analysis across variables.&rdquo;</em> &mdash; Giao cắt cấp độ của biến hàng (<code>R</code>) với biến cột (<code>C</code>) tạo <code>R &times; C</code> ô để phân tích mối liên hệ liên biến!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Kết quả kiểm định Chi-Square (<code>&chi;<sup>2</sup></code>) trên bảng 2&times;2 Đồng xu &times; Giới tính Slide 1 (45/60/55/40)?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><code>E = 52,5 / 47,5</code> &rArr; <strong><code>&chi;<sup>2</sup> = 4,511</code></strong> (<code>df = 1</code>, <code>p = 0,0337 &lt; 0,05</code>) &mdash; vượt ngưỡng <code>3,841</code>, chứng minh sự chênh lệch vượt ngoài kỳ vọng ngẫu nhiên!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Công thức tính Tần suất Kỳ vọng <code>E<sub>ij</sub></code> và Bậc tự do <code>df</code> cho ma trận <code>R &times; C</code> bất kỳ?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong><code>E<sub>ij</sub> = (Tổng Hàng R<sub>i</sub> &times; Tổng Cột C<sub>j</sub>) / N</code></strong> và <strong><code>df = (R &minus; 1)(C &minus; 1)</code></strong>. Điều kiện tin cậy: tối thiểu 80% số ô phải có <code>E<sub>ij</sub> &ge; 5</code>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Làm thế nào chuyển hai biến liên tục <code>X</code> và <code>Y</code> thành ma trận <code>2 &times; 2</code> theo góc dưới phải Slide 1?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Cắt ngang hai phân phối tại <strong>giá trị trung bình <code>X&#772;</code> và <code>Y&#772;</code></strong> để tạo 4 góc phần tư (<em>Dưới-Trên, Dưới-Dưới, Trên-Trên, Trên-Dưới</em>), đếm % mật độ chéo &mdash; nhưng luôn giữ dữ liệu liên tục gốc cho Hồi quy!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Nghịch lý Simpson (Simpson&rsquo;s Paradox) cảnh báo điều gì khi đọc bảng chéo <code>R &times; C</code> gộp chung?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Xu hướng trong bảng gộp <code>2&times;2</code> có thể <strong>đảo ngược hoàn toàn</strong> khi tách theo biến nền ẩn (như Độ nặng ca bệnh, Cỡ lô, Chủng loại sản phẩm). Luôn phân tầng bảng <code>R &times; C</code> trước khi ra quyết định!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước áp dụng Ma trận R&times;C và kiểm định Chi-Square ngay tại hiện trường để bóc tách ổ phế phẩm COPQ</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1: Chuyển Đổi Báo Cáo Phế Phẩm Đơn Biến Sang Ma Trận Chéo <code>R &times; C</code> Bằng PivotTable:</strong> Lấy dữ liệu lỗi 30 ngày gần nhất và lập ngay bảng chéo <em>Ca sản xuất &times; Dây chuyền</em> hoặc <em>Dạng lỗi &times; Nhà cung cấp</em> để lộ diện ô giao điểm chiếm tỷ trọng COPQ cao nhất!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2: Chạy Kiểm Định <code>&chi;<sup>2</sup></code> &amp; Soát Điều Kiện <code>E<sub>ij</sub> &ge; 5</code> Trước Khi Họp Giao Ban:</strong> Đưa bảng chéo vào Minitab (<code>Cross Tabulation and Chi-Square</code>) hoặc Excel (<code>CHISQ.TEST</code>) để tách biệt sự phụ thuộc thực sự (<code>p &lt; 0,05</code>) khỏi dao động ngẫu nhiên!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3: Sàng Lọc Nhanh Cặp Biến Liên Tục Bằng Ma Trận 4 Góc Phần Tư Quanh Trung Bình:</strong> Với 2 thông số quy trình nghi ngờ có tương quan (ví dụ Nhiệt độ &times; Tỷ lệ co ngót), vẽ đường cắt <code>X&#772;, Y&#772;</code> đếm % hội tụ chéo trước khi tiến hành phân tích Hồi quy đầy đủ!</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

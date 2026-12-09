@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 02: Sử Dụng Thẻ Điểm Để Chẩn Đoán Hiệu Suất &amp; Phân Tầng Z.Bench — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 960px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .math-card {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 20px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.25);
+  }
+  .math-card .title {
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--emerald-mint);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .math-equation {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-family: 'Cambria Math', Georgia, serif;
+    font-size: 1.14rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 8px 0 14px;
+    line-height: 1.4;
+  }
+  .math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    padding: 0 8px;
+  }
+  .math-num {
+    border-bottom: 2px solid var(--emerald-mint);
+    padding-bottom: 4px;
+    color: #ffffff;
+    font-size: 1.0rem;
+  }
+  .math-den {
+    padding-top: 4px;
+    color: var(--emerald-mint);
+    font-size: 1.0rem;
+  }
+  .math-var { font-style: italic; color: #ffffff; }
+  .math-card .desc {
+    font-size: 0.92rem;
+    color: #d1fae5;
+    margin-top: 10px;
+    line-height: 1.6;
+    border-top: 1px dashed rgba(110,231,183,0.3);
+    padding-top: 10px;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+  .math-card .desc strong { color: #ffffff; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 13px 14px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.77rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 16px 18px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.04rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.91rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) { background: #f1f5f9; border-color: var(--emerald); color: var(--wood-dark); }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard { height: 225px; perspective: 1000px; cursor: pointer; }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.05rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.91rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Quality Tools &bull; Score Cards &bull; Lesson 02</div>
+    <h1 class="hero-title">BÀI 02: SỬ DỤNG THẺ ĐIỂM ĐỂ CHẨN ĐOÁN HIỆU SUẤT &amp; PHÂN TẦNG Z.BENCH</h1>
+    <div class="hero-title-en">Using Score Cards for Diagnosing Performance</div>
+    <p class="hero-desc">Nâng tầm từ thẻ điểm một quy trình lên <strong>tổng hợp phân cấp toàn doanh nghiệp (Hierarchical Pooling Up)</strong> theo <strong>Slide 2 &amp; VTT 02 SSMI</strong>: định nghĩa chính xác <strong><code>Z.Bench</code></strong> (năng lực chuẩn hóa <em>trên mỗi cơ hội / CTQ</em>, không phải trên mỗi đơn vị sản phẩm!) và làm chủ cây thiết kế 5 cấp <strong><code>Sys &harr; Sub Sys &harr; Assy. &harr; Part &harr; Feature</code></strong> cho cả hai chiều <strong>Flow Up (Capabilities)</strong> lẫn <strong>Flow Down (Allocation)</strong>!</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 • TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Tích Hợp Phân Cấp Z.Bench (Slide 2)</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Cơ Chế Gộp Phân Cấp (Hierarchical Pooling Up):</strong> Dòng <strong>Grand</strong> của một Process Scorecard (<code>TOP = 4,500</code>, <code>Defects = 220</code>, <code>3.16&sigma;</code>) trở thành <strong>đúng một dòng mục (one line item)</strong> trong Scorecard cấp cao hơn, xếp cùng các quy trình/sản phẩm A, B, C (dao động từ <code>2&sigma;</code> đến <code>5&sigma;</code>) rồi tiếp tục gộp từ <strong>Process (&ldquo;hàng tỷ cơ hội&rdquo;) &rarr; Operations &rarr; Business</strong>!</li>
+        <li><strong>Định Nghĩa Cốt Tử Của <code>Z.Bench</code> (Nguyên Văn Slide 2):</strong> <em>&ldquo;Z.Bench is the benchmark Sigma, which is the Benchmark capability <strong>per opportunity</strong>.&rdquo;</em> Khi doanh nghiệp tuyên bố đạt <code>3.8&sigma;</code> (hay <code>6&sigma;</code>), điều đó <strong>KHÔNG có nghĩa một đơn vị sản phẩm đạt <code>3.8&sigma;</code></strong> &mdash; mà nghĩa là <strong>cơ hội điển hình được chuẩn hóa (typical normalized CTQ)</strong> trên toàn doanh nghiệp đạt <code>3.8&sigma;</code>!</li>
+        <li><strong>Cây Thiết Kế Sản Phẩm 5 Cấp (Product Design Hierarchy):</strong> Áp dụng chính kỹ thuật Scorecard lên cấu trúc kỹ thuật <strong><code>Sys (Hệ thống) &harr; Sub Sys (Hệ thống con) &harr; Assy. (Cụm lắp ráp) &harr; Part (Chi tiết) &harr; Feature (Đặc tính F1, F2, F3)</code></strong>. Ví dụ VTT 02: nếu một đặc tính lặp lại <code>4</code> lần/hệ thống và tạo ra <code>4</code> lỗi &rArr; <code>DPO = 4 / 4 = 1.0</code>!</li>
+        <li><strong>Cú Đảo Chiều Chiến Lược &mdash; Flow Down (Allocation) vs. Flow Up (Capabilities):</strong> <strong>Flow Up</strong> đi từ năng lực xưởng hiện có ở cấp <code>Feature</code> gộp dần lên dự báo năng lực <code>System</code>; ngược lại, <strong>Flow Down</strong> bắt đầu từ mục tiêu <code>System</code> (ví dụ <code>3.8&sigma;</code> &rarr; <code>10,724 DPMO</code>) rồi <strong>phân bổ ngân sách lỗi &amp; mục tiêu năng lực</strong> xuống từng cụm lắp ráp, chi tiết và đặc tính đơn lẻ!</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight &mdash; Cạm Bẫy &ldquo;Sản Phẩm 3.8 Sigma&rdquo; Trước Hội Đồng)</div>
+      <p class="pro-tip-desc"><strong>Đừng bao giờ nhầm lẫn Năng lực Cơ hội (<code>Z.Bench</code>) với Tỷ lệ Đạt Đơn vị Sản phẩm (<code>Y<sub>RT</sub></code>)!</strong> Giả sử một bo mạch điện tử có <code>100</code> đặc tính CTQ và doanh nghiệp tự hào có <code>Z.Bench = 3.8&sigma;</code> (<code>DPO = 0.010724</code>, tức <code>98.93%</code> cơ hội đạt chuẩn). Nhưng ở cấp độ <strong>đơn vị sản phẩm</strong>, <code>DPU = 100 &times; 0.010724 = 1.0724</code> &rArr; xác suất ra một bo mạch sạch 100% lỗi ngay lần đầu chỉ là <code>Y<sub>RT</sub> = e<sup>&minus;1.0724</sup> = <strong>34.2%</strong></code> &mdash; gần <code>66%</code> sản phẩm phải sửa lại (rework)! Chính vì vậy Dr. Harry nhấn mạnh 3 lần trong VTT 02: <em>&ldquo;I cannot emphasize that enough &mdash; <strong>per opportunity</strong>!&rdquo;</em></p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">Bốn Ứng Dụng Chẩn Đoán Của Thẻ Điểm Phân Cấp (Slide 2)</h3>
+    <div class="grid-4">
+      <div class="trait-card">
+        <span class="trait-badge">ỨNG DỤNG 1 &bull; POOLING UP</span>
+        <h4 class="trait-title">Dòng Grand Thành Line Item</h4>
+        <p class="trait-desc">Gộp không mất thông tin từ cấp xưởng qua nhà máy, khối kinh doanh lên toàn tập đoàn chỉ bằng phép cộng <code>&Sigma;D</code> và <code>&Sigma;TOP</code>.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">ỨNG DỤNG 2 &bull; Z.BENCH</span>
+        <h4 class="trait-title">Chuẩn So Sánh Ngang Hàng</h4>
+        <p class="trait-desc">Chuẩn hóa năng lực theo từng cơ hội (<em>per opportunity</em>) giúp so sánh công bằng sản phẩm <code>10</code> CTQ với hệ thống <code>10,000</code> CTQ!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">ỨNG DỤNG 3 &bull; FLOW UP</span>
+        <h4 class="trait-title">Dự Báo Năng Lực Thiết Kế</h4>
+        <p class="trait-desc">Bắt đầu từ dữ liệu năng lực gia công hiện có ở cấp <code>Feature</code>, gộp lên <code>Part &rarr; Assy &rarr; Sub Sys &rarr; Sys</code> trước khi sản xuất loạt!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">ỨNG DỤNG 4 &bull; FLOW DOWN</span>
+        <h4 class="trait-title">Phân Bổ Ngân Sách Lỗi (DFSS)</h4>
+        <p class="trait-desc">Ấn định mục tiêu Sigma cấp <code>System</code>, chuyển sang <code>DPMO</code> rồi cấp phát hạn mức lỗi cụ thể xuống từng nhóm R&amp;D và nhà cung cấp!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: PURE CSS MATH CARDS, EXACT SLIDE 2 SVG, DATA TABLE & TOOL RECIPE (ARCHETYPE A) -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; PHƯƠNG TRÌNH Z.BENCH, FLOW UP / FLOW DOWN &amp; TÁI HIỆN SLIDE 2</span>
+    <h2 class="section-heading">Toán Học Tích Hợp Phân Cấp Z.Bench, Liên Kết Đơn Vị (Y<sub>RT</sub>) &amp; Phân Bổ Thiết Kế 5 Cấp</h2>
+    <div class="section-subheading">Từ &ldquo;Hàng Tỷ Cơ Hội&rdquo; Cấp Quy Trình Lên 3.8&sigma; Cấp Doanh Nghiệp &amp; Quy Tắc Bảo Toàn Ngân Sách Lỗi Khi Flow Down</div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 1: Gộp Phân Cấp Nhiều Thẻ Điểm Thành Z.Bench &amp; Khác Biệt Giữa Cơ Hội Với Đơn Vị Sản Phẩm</div>
+      <div class="math-equation">
+        <span class="math-var">DPO<sub>Total</sub></span> =
+        <div class="math-frac">
+          <span class="math-num">&Sigma;<sub>k</sub> D<sub>k</sub></span>
+          <span class="math-den">&Sigma;<sub>k</sub> TOP<sub>k</sub></span>
+        </div>
+        <span style="margin:0 8px; color:var(--emerald-mint);">&rArr;</span>
+        <span class="math-var">Z.Bench</span> = &Phi;<sup>&minus;1</sup>(1 &minus; <span class="math-var">DPO<sub>Total</sub></span>) + 1.5
+        <span style="margin:0 8px; color:var(--emerald-mint);">|</span>
+        <span class="math-var">Y<sub>RT,Unit</sub></span> = <span class="math-var">e</span><sup>&minus;(<span class="math-var">m</span> &times; <span class="math-var">DPO</span>)</sup>
+      </div>
+      <div class="desc">
+        <strong>Chứng minh định lượng mốc <code>Z.Bench = 3.8&sigma;</code> trên Slide 2:</strong><br>
+        &bull; Ở cấp độ <strong>cơ hội đơn lẻ (1 CTQ)</strong>: <code>Z<sub>LT</sub> = 3.8 &minus; 1.5 = 2.30</code> &rArr; <code>DPO = 1 &minus; &Phi;(2.30) = <strong>0.010724</strong></code> (<code>10,724 DPMO</code>; tỷ lệ đạt 1 cơ hội là <code>98.93%</code>).<br>
+        &bull; Ở cấp độ <strong>1 sản phẩm có <code>m</code> cơ hội</strong>: Nếu sản phẩm có <code>m = 10</code> CTQ &rArr; <code>Y<sub>RT</sub> = e<sup>&minus;0.1072</sup> = <strong>89.8%</strong></code>; nếu có <code>m = 100</code> CTQ &rArr; <code>Y<sub>RT</sub> = e<sup>&minus;1.0724</sup> = <strong>34.2%</strong></code>! Độ phức tạp <code>m</code> càng cao, yêu cầu <code>Z.Bench</code> càng phải tiến sát <code>6&sigma;</code>!
+      </div>
+    </div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 2: Toán Học Đảo Chiều Flow Down (Capability &amp; Defect Budget Allocation &mdash; VTT 02)</div>
+      <div class="math-equation">
+        <span class="math-var">D<sub>Allowed,Sys</sub></span> = <span class="math-var">TOP<sub>Sys</sub></span> &times; [1 &minus; &Phi;(<span class="math-var">Z<sub>Target</sub></span> &minus; 1.5)]
+        <span style="margin:0 10px; color:var(--emerald-mint);">&rArr;</span>
+        &Sigma;<sub>j</sub> <span class="math-var">D<sub>Alloc,j</sub></span> &le; <span class="math-var">D<sub>Allowed,Sys</sub></span>
+      </div>
+      <div class="desc">
+        <strong>Ví dụ phân bổ ngược (Flow Down Allocation) từ mục tiêu <code>Sys = 3.8&sigma;</code>:</strong><br>
+        &bull; Hệ thống có tổng cộng <code>TOP<sub>Sys</sub> = 1,000</code> cơ hội/đơn vị (chia đều cho <code>4</code> cụm lắp ráp hoặc lệch theo độ khó kỹ thuật). Ngân sách lỗi tối đa cho cả hệ thống là <code>DPO<sub>Sys</sub> = 0.010724</code> &rArr; <code>DPU<sub>Allowed</sub> = 10.72</code> lỗi/hệ thống (hoặc <code>10,724 DPMO</code>).<br>
+        &bull; Kỹ sư thiết kế được phép phân bổ lệch (ví dụ cụm Cơ khí đơn giản chịu chuẩn khắt khe <code>4.5&sigma;</code> / <code>1,350 DPMO</code> để &ldquo;nhường&rdquo; ngân sách lỗi cho cụm Điện tử phức tạp đạt <code>3.5&sigma;</code>), miễn sao tổng lỗi quy đổi không vượt ngân sách <code>D<sub>Allowed,Sys</sub></code>!
+      </div>
+    </div>
+
+    <!-- CUSTOM INLINE SVG: EXACT RECREATION OF SCORE CARDS SLIDE 2 -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Tái Hiện Chính Xác Slide 2 SSMI: Pooling Up Thành Z.Bench (3.8&sigma;/Cơ Hội) &amp; Cây Thiết Kế Sản Phẩm 5 Cấp (Flow Down &harr; Flow Up)
+      </div>
+      <svg viewBox="0 0 980 485" width="100%" style="min-width:740px; display:block; margin:0 auto;" role="img" aria-label="Exact recreation of SSMI Score Cards Slide 2 showing Process Scorecard rollup into Z.Bench pyramid with 3.8 sigma typical normalized capability per opportunity over gazillion opportunities at process level, paired with 5-tier Product Design hierarchy (Sys, Sub Sys, Assy., Part, Feature) with Flow Down Allocation and Flow Up Capabilities arrows">
+        <!-- LEFT PANEL: POOLING UP & Z.BENCH PYRAMID -->
+        <rect x="14" y="14" width="464" height="402" rx="10" fill="#052e23" stroke="#6ee7b7" stroke-width="1.7"/>
+        <text x="246" y="38" fill="#fef08a" font-size="11.8" font-weight="900" text-anchor="middle">TỔNG HỢP PHÂN CẤP (POOLING UP) &rarr; Z.BENCH</text>
+
+        <!-- Mini Scorecard Box at Top Left -->
+        <rect x="30" y="50" width="432" height="92" rx="6" fill="#022c22" stroke="#10b981" stroke-width="1.3"/>
+        <text x="246" y="68" fill="#a7f3d0" font-size="9.8" font-weight="800" text-anchor="middle">Process Scorecard Grand &rarr; Trở Thành 1 Dòng Mục (Line Item) Ở Cấp Trên!</text>
+        <rect x="44" y="76" width="404" height="24" rx="4" fill="#082f49" stroke="#38bdf8"/>
+        <text x="246" y="92" fill="#ffffff" font-size="9.4" font-weight="800" text-anchor="middle">Process A (Grand): TOP = 4,500 | Defects = 220 | DPMO = 48,889 | Sigma = 3.16&sigma;</text>
+        <rect x="44" y="106" width="404" height="24" rx="4" fill="#064e3b" stroke="#6ee7b7"/>
+        <text x="246" y="122" fill="#d1fae5" font-size="9.2" font-weight="700" text-anchor="middle">+ Process B (2.0&sigma;..5.0&sigma;) + Process C (Product A, B, C) &rarr; Tiếp tục Pooling Up!</text>
+
+        <!-- Z.Bench Pyramid -->
+        <text x="86" y="182" fill="#fef08a" font-size="14" font-weight="900" text-anchor="middle">Z<tspan font-size="10" dy="3">Bench</tspan></text>
+        <polygon points="184,166 146,222 222,222" fill="#0e7490" stroke="#a5f3fc" stroke-width="1.6"/>
+        <text x="184" y="210" fill="#ffffff" font-size="12" font-weight="900" text-anchor="middle">Biz</text>
+
+        <polygon points="146,222 222,222 256,274 112,274" fill="#047857" stroke="#6ee7b7" stroke-width="1.6"/>
+        <text x="184" y="254" fill="#ffffff" font-size="12" font-weight="900" text-anchor="middle">Operations</text>
+
+        <polygon points="112,274 256,274 290,326 78,326" fill="#064e3b" stroke="#fef08a" stroke-width="1.7"/>
+        <text x="184" y="306" fill="#fef08a" font-size="12" font-weight="900" text-anchor="middle">Process</text>
+
+        <!-- Gazillion Opportunities Nodes underneath Process -->
+        <line x1="92" y1="326" x2="92" y2="342" stroke="#6ee7b7" stroke-width="1.4"/><circle cx="92" cy="347" r="4.5" fill="#10b981" stroke="#ecfdf5"/>
+        <line x1="112" y1="326" x2="112" y2="342" stroke="#6ee7b7" stroke-width="1.4"/><circle cx="112" cy="347" r="4.5" fill="#10b981" stroke="#ecfdf5"/>
+        <line x1="132" y1="326" x2="132" y2="342" stroke="#6ee7b7" stroke-width="1.4"/><circle cx="132" cy="347" r="4.5" fill="#10b981" stroke="#ecfdf5"/>
+        <line x1="152" y1="326" x2="152" y2="342" stroke="#6ee7b7" stroke-width="1.4"/><circle cx="152" cy="347" r="4.5" fill="#10b981" stroke="#ecfdf5"/>
+        <line x1="172" y1="326" x2="172" y2="342" stroke="#6ee7b7" stroke-width="1.4"/><circle cx="172" cy="347" r="4.5" fill="#10b981" stroke="#ecfdf5"/>
+        <line x1="192" y1="326" x2="192" y2="342" stroke="#6ee7b7" stroke-width="1.4"/><circle cx="192" cy="347" r="4.5" fill="#10b981" stroke="#ecfdf5"/>
+        <line x1="212" y1="326" x2="212" y2="342" stroke="#6ee7b7" stroke-width="1.4"/><circle cx="212" cy="347" r="4.5" fill="#10b981" stroke="#ecfdf5"/>
+        <line x1="232" y1="326" x2="232" y2="342" stroke="#6ee7b7" stroke-width="1.4"/><circle cx="232" cy="347" r="4.5" fill="#10b981" stroke="#ecfdf5"/>
+        <line x1="252" y1="326" x2="252" y2="342" stroke="#6ee7b7" stroke-width="1.4"/><circle cx="252" cy="347" r="4.5" fill="#10b981" stroke="#ecfdf5"/>
+        <line x1="272" y1="326" x2="272" y2="342" stroke="#6ee7b7" stroke-width="1.4"/><circle cx="272" cy="347" r="4.5" fill="#10b981" stroke="#ecfdf5"/>
+        <text x="184" y="368" fill="#a7f3d0" font-size="9.8" font-weight="800" text-anchor="middle">&ldquo;Gazillion Opportunities at this level&rdquo;</text>
+
+        <!-- Pooling Up Curved Arrows & 3.8 Sigma Callout -->
+        <path d="M 294 316 Q 318 282 266 254" fill="none" stroke="#fef08a" stroke-width="2.2"/>
+        <polygon points="260,250 272,249 267,259" fill="#fef08a"/>
+        <path d="M 262 246 Q 282 212 226 188" fill="none" stroke="#fef08a" stroke-width="2.2"/>
+        <polygon points="220,185 232,184 228,194" fill="#fef08a"/>
+        <text x="342" y="266" fill="#fef08a" font-size="10.2" font-weight="900" text-anchor="middle">Pooling Up</text>
+
+        <rect x="278" y="160" width="184" height="72" rx="8" fill="#082f49" stroke="#fef08a" stroke-width="1.5"/>
+        <text x="370" y="180" fill="#fef08a" font-size="12" font-weight="900" text-anchor="middle">3.8&sigma; Z.Bench</text>
+        <text x="370" y="197" fill="#ffffff" font-size="9.2" font-weight="700" text-anchor="middle">Typical (normalized)</text>
+        <text x="370" y="211" fill="#6ee7b7" font-size="9.4" font-weight="900" text-anchor="middle">Capability per Opportunity</text>
+        <text x="370" y="225" fill="#bae6fd" font-size="8.8" text-anchor="middle">(10,724 DPMO / CTQ)</text>
+
+        <rect x="30" y="378" width="432" height="28" rx="6" fill="#78350f" stroke="#fbbf24"/>
+        <text x="246" y="396" fill="#fef08a" font-size="9.2" font-weight="800" text-anchor="middle">CHÚ Ý: 3.8&sigma; là trên MỖI CƠ HỘI (CTQ), KHÔNG phải trên 1 đơn vị sản phẩm!</text>
+
+        <!-- RIGHT PANEL: 5-TIER PRODUCT DESIGN TREE (SLIDE 2 RIGHT) -->
+        <rect x="494" y="14" width="472" height="402" rx="10" fill="#052e23" stroke="#38bdf8" stroke-width="1.7"/>
+        <text x="730" y="38" fill="#fef08a" font-size="12.2" font-weight="900" text-anchor="middle">PRODUCT DESIGN HIERARCHY (5 TẦNG SLIDE 2)</text>
+
+        <!-- Left Flow Down (Allocation) Arrow -->
+        <line x1="538" y1="92" x2="538" y2="338" stroke="#f59e0b" stroke-width="3.4"/>
+        <polygon points="538,352 530,335 546,335" fill="#f59e0b"/>
+        <text x="538" y="72" fill="#fde047" font-size="9.8" font-weight="900" text-anchor="middle">Flow Down</text>
+        <text x="538" y="84" fill="#fde047" font-size="8.8" font-weight="700" text-anchor="middle">(Allocation)</text>
+        <text x="538" y="372" fill="#fde047" font-size="8.5" font-weight="700" text-anchor="middle">Phân bổ mục</text>
+        <text x="538" y="384" fill="#fde047" font-size="8.5" font-weight="700" text-anchor="middle">tiêu 3.8&sigma;</text>
+
+        <!-- Right Flow Up (Capabilities) Arrow -->
+        <line x1="922" y1="348" x2="922" y2="104" stroke="#10b981" stroke-width="3.4"/>
+        <polygon points="922,90 914,107 930,107" fill="#10b981"/>
+        <text x="922" y="72" fill="#6ee7b7" font-size="9.8" font-weight="900" text-anchor="middle">Flow Up</text>
+        <text x="922" y="84" fill="#6ee7b7" font-size="8.8" font-weight="700" text-anchor="middle">(Capabilities)</text>
+        <text x="922" y="372" fill="#6ee7b7" font-size="8.5" font-weight="700" text-anchor="middle">Gộp năng lực</text>
+        <text x="922" y="384" fill="#6ee7b7" font-size="8.5" font-weight="700" text-anchor="middle">thực tế xưởng</text>
+
+        <!-- Tier 1: Sys -->
+        <rect x="694" y="58" width="72" height="32" rx="6" fill="#0e7490" stroke="#fef08a" stroke-width="1.8"/>
+        <text x="730" y="79" fill="#ffffff" font-size="11.5" font-weight="900" text-anchor="middle">Sys</text>
+
+        <!-- Connectors Sys -> Sub Sys -->
+        <line x1="730" y1="90" x2="730" y2="108" stroke="#6ee7b7" stroke-width="1.8"/>
+        <line x1="636" y1="108" x2="824" y2="108" stroke="#6ee7b7" stroke-width="1.8"/>
+        <line x1="636" y1="108" x2="636" y2="122" stroke="#6ee7b7" stroke-width="1.8"/>
+        <line x1="730" y1="108" x2="730" y2="122" stroke="#6ee7b7" stroke-width="1.8"/>
+        <line x1="824" y1="108" x2="824" y2="122" stroke="#6ee7b7" stroke-width="1.8"/>
+
+        <!-- Tier 2: Sub Sys -->
+        <rect x="598" y="122" width="76" height="30" rx="5" fill="#082f49" stroke="#38bdf8" stroke-width="1.4"/>
+        <text x="636" y="141" fill="#bae6fd" font-size="10.2" font-weight="800" text-anchor="middle">Sub Sys</text>
+        <rect x="692" y="122" width="76" height="30" rx="5" fill="#082f49" stroke="#38bdf8" stroke-width="1.4"/>
+        <text x="730" y="141" fill="#bae6fd" font-size="10.2" font-weight="800" text-anchor="middle">Sub Sys</text>
+        <rect x="786" y="122" width="76" height="30" rx="5" fill="#082f49" stroke="#38bdf8" stroke-width="1.4"/>
+        <text x="824" y="141" fill="#bae6fd" font-size="10.2" font-weight="800" text-anchor="middle">Sub Sys</text>
+
+        <!-- Connectors Sub Sys -> Assy. -->
+        <line x1="730" y1="152" x2="730" y2="170" stroke="#6ee7b7" stroke-width="1.8"/>
+        <line x1="636" y1="170" x2="824" y2="170" stroke="#6ee7b7" stroke-width="1.8"/>
+        <line x1="636" y1="170" x2="636" y2="184" stroke="#6ee7b7" stroke-width="1.8"/>
+        <line x1="730" y1="170" x2="730" y2="184" stroke="#6ee7b7" stroke-width="1.8"/>
+        <line x1="824" y1="170" x2="824" y2="184" stroke="#6ee7b7" stroke-width="1.8"/>
+
+        <!-- Tier 3: Assy. -->
+        <rect x="598" y="184" width="76" height="30" rx="5" fill="#047857" stroke="#6ee7b7" stroke-width="1.4"/>
+        <text x="636" y="203" fill="#ffffff" font-size="10.2" font-weight="800" text-anchor="middle">Assy.</text>
+        <rect x="692" y="184" width="76" height="30" rx="5" fill="#047857" stroke="#6ee7b7" stroke-width="1.4"/>
+        <text x="730" y="203" fill="#ffffff" font-size="10.2" font-weight="800" text-anchor="middle">Assy.</text>
+        <rect x="786" y="184" width="76" height="30" rx="5" fill="#047857" stroke="#6ee7b7" stroke-width="1.4"/>
+        <text x="824" y="203" fill="#ffffff" font-size="10.2" font-weight="800" text-anchor="middle">Assy.</text>
+
+        <!-- Connectors Assy. -> Part -->
+        <line x1="730" y1="214" x2="730" y2="232" stroke="#6ee7b7" stroke-width="1.8"/>
+        <line x1="636" y1="232" x2="824" y2="232" stroke="#6ee7b7" stroke-width="1.8"/>
+        <line x1="636" y1="232" x2="636" y2="246" stroke="#6ee7b7" stroke-width="1.8"/>
+        <line x1="730" y1="232" x2="730" y2="246" stroke="#6ee7b7" stroke-width="1.8"/>
+        <line x1="824" y1="232" x2="824" y2="246" stroke="#6ee7b7" stroke-width="1.8"/>
+
+        <!-- Tier 4: Part -->
+        <rect x="598" y="246" width="76" height="30" rx="5" fill="#065f46" stroke="#a7f3d0" stroke-width="1.4"/>
+        <text x="636" y="265" fill="#ecfdf5" font-size="10.2" font-weight="800" text-anchor="middle">Part 1</text>
+        <rect x="692" y="246" width="76" height="30" rx="5" fill="#065f46" stroke="#a7f3d0" stroke-width="1.4"/>
+        <text x="730" y="265" fill="#ecfdf5" font-size="10.2" font-weight="800" text-anchor="middle">Part 2</text>
+        <rect x="786" y="246" width="76" height="30" rx="5" fill="#065f46" stroke="#a7f3d0" stroke-width="1.4"/>
+        <text x="824" y="265" fill="#ecfdf5" font-size="10.2" font-weight="800" text-anchor="middle">Part N</text>
+
+        <!-- Connectors Part -> Feature -->
+        <line x1="730" y1="276" x2="730" y2="294" stroke="#6ee7b7" stroke-width="1.8"/>
+        <line x1="636" y1="294" x2="824" y2="294" stroke="#6ee7b7" stroke-width="1.8"/>
+        <line x1="636" y1="294" x2="636" y2="308" stroke="#6ee7b7" stroke-width="1.8"/>
+        <line x1="730" y1="294" x2="730" y2="308" stroke="#6ee7b7" stroke-width="1.8"/>
+        <line x1="824" y1="294" x2="824" y2="308" stroke="#6ee7b7" stroke-width="1.8"/>
+
+        <!-- Tier 5: Feature -->
+        <rect x="598" y="308" width="76" height="30" rx="5" fill="#022c22" stroke="#fef08a" stroke-width="1.5"/>
+        <text x="636" y="327" fill="#fef08a" font-size="10" font-weight="800" text-anchor="middle">Feature F1</text>
+        <rect x="692" y="308" width="76" height="30" rx="5" fill="#022c22" stroke="#fef08a" stroke-width="1.5"/>
+        <text x="730" y="327" fill="#fef08a" font-size="10" font-weight="800" text-anchor="middle">Feature F2</text>
+        <rect x="786" y="308" width="76" height="30" rx="5" fill="#022c22" stroke="#fef08a" stroke-width="1.5"/>
+        <text x="824" y="327" fill="#fef08a" font-size="10" font-weight="800" text-anchor="middle">Feature F3</text>
+
+        <!-- Feature Example Footer Box -->
+        <rect x="592" y="352" width="276" height="48" rx="6" fill="#082f49" stroke="#38bdf8"/>
+        <text x="730" y="370" fill="#fef08a" font-size="9.4" font-weight="800" text-anchor="middle">Ví dụ VTT 02 (Feature &rarr; System):</text>
+        <text x="730" y="388" fill="#d1fae5" font-size="9.1" text-anchor="middle">Feature lặp 4 lần/Sys, có 4 lỗi &rArr; DPO = 4/4 = 1.0!</text>
+
+        <!-- BOTTOM MAXIM BAR -->
+        <rect x="14" y="430" width="952" height="40" rx="8" fill="#064e3b" stroke="#fef08a" stroke-width="1.6"/>
+        <text x="490" y="455" fill="#fef08a" font-size="12" font-weight="900" text-anchor="middle">Slide 2 SSMI: &ldquo;Z.Bench is the benchmark Sigma, which is the Benchmark capability per opportunity.&rdquo;</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng Đối Chiếu Hai Chiều Vận Hành Của Cây Thẻ Điểm Thiết Kế 5 Cấp (Slide 2)</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Tầng Thiết Kế<span class="th-vi">Design Hierarchy</span></th>
+            <th>Chiều Flow Up (Capabilities)<span class="th-vi">Bottom-Up Rollup</span></th>
+            <th>Chiều Flow Down (Allocation)<span class="th-vi">Top-Down Target Budgeting</span></th>
+            <th>Vai Trò Chẩn Đoán<span class="th-vi">Diagnostic Role</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. System (Sys)</strong></td>
+            <td>Nhận kết quả gộp tổng thể <code>Z.Bench</code> của toàn sản phẩm hoàn chỉnh</td>
+            <td>Xuất phát điểm: Khóa mục tiêu Sigma cấp hệ thống (ví dụ <code>3.8&sigma;</code> hay <code>6&sigma;</code>)</td>
+            <td>Đối chuẩn cạnh tranh thị trường &amp; bảo hành sản phẩm</td>
+          </tr>
+          <tr>
+            <td><strong>2. Subsystem (Sub Sys)</strong></td>
+            <td>Gộp <code>&Sigma;TOP</code> &amp; <code>&Sigma;Defects</code> từ các cụm lắp ráp trực thuộc</td>
+            <td>Chia ngân sách lỗi (DPMO budget) cho từng phân hệ (Cơ, Điện, Phần mềm)</td>
+            <td>Phát hiện phân hệ kéo tụt năng lực toàn hệ thống</td>
+          </tr>
+          <tr>
+            <td><strong>3. Assembly (Assy.)</strong></td>
+            <td>Tổng hợp các chi tiết cấu thành cụm (<code>Part 1..N</code>)</td>
+            <td>Gán ngưỡng DPMO mục tiêu cho từng dây chuyền lắp ráp &amp; module</td>
+            <td>Quản trị tỷ lệ đạt <em>Rolled Throughput Yield</em> từng chuyền</td>
+          </tr>
+          <tr>
+            <td><strong>4. Part (Component)</strong></td>
+            <td>Gộp dòng Grand của bảng các đặc tính <code>F1, F2, F3</code> thành <code>1</code> dòng Part</td>
+            <td>Ban hành tiêu chuẩn dung sai &amp; mức Sigma yêu cầu cho nhà cung cấp linh kiện</td>
+            <td>Chốt hợp đồng chất lượng nhà cung ứng (SQE)</td>
+          </tr>
+          <tr>
+            <td><strong>5. Feature (F1..Fn)</strong></td>
+            <td>Xuất phát điểm: Đo năng lực gia công thật (lỗ khoan, mối hàn, dung sai kích thước)</td>
+            <td>Đích đến cuối cùng: Chốt chỉ tiêu <code>C<sub>pk</sub></code> / DPMO cho từng nguyên công máy</td>
+            <td>Chẩn đoán tận gốc nguyên công gây lỗi lặp lại</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Black Belt Tool Recipe: Công Thức Excel Tính Z.Bench Phân Cấp Đa Tầng &amp; Chuyển Đổi Ngược Flow Down</div>
+      <p><strong>1. Gộp Phân Cấp (Flow Up) Nhiều Sheet Con Lên Sheet Tổng Trên Excel:</strong> Không bao giờ lấy <code>AVERAGE(Sheet1!I5, Sheet2!I5)</code>! Tại Sheet tổng (Operations/System), trỏ thẳng từng dòng mục lấy đúng 2 con số thô từ dòng Grand của sheet con: <code>TOP_k = SheetK!$D$5</code> và <code>Defects_k = SheetK!$E$5</code>. Sau đó cộng tổng: <code>DPO_Bench = SUM($E$2:$E$10)/SUM($D$2:$D$10)</code> và tính <strong><code>Z.Bench = NORM.S.INV(1-DPO_Bench)+1.5</code></strong>!</p>
+      <p><strong>2. Phân Bổ Ngược (Flow Down Allocation) Từ Mục Tiêu <code>Z<sub>Target</sub></code>:</strong> Nhập <code>Z<sub>Target</sub></code> (ví dụ <code>3.8</code>) vào ô <code>$B$1</code>, đổi ngược sang ngân sách DPO mục tiêu bằng công thức <code>=1-NORM.S.DIST($B$1-1.5,TRUE)</code> (cho <code>0.010724</code> = <code>10,724 DPMO</code>), rồi nhân với <code>TOP</code> từng phân hệ để ra hạn mức lỗi cho phép. Trên Minitab, kiểm tra nhanh bằng <strong><code>Stat &gt; Quality Tools &gt; Capability Sixpack</code></strong> cho từng Feature trước khi gộp!</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY GEMBA &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Phân Bổ Ngược (Flow Down Allocation) Cho Bộ Biến Tần Ô Tô Điện 500 CTQ &amp; Chặn Đứng 890.000 USD Phế Phẩm R&amp;D</h2>
+    <div class="section-subheading">Tại sao thiết kế sản phẩm mới không làm Flow Down Scorecard gần như chắc chắn vỡ kế hoạch tỷ lệ đạt (Y<sub>RT</sub>) khi lên chuyền sản xuất hàng loạt?</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Nhà máy điện tử ô tô chuẩn bị ra mắt bộ biến tần (Inverter) gồm 4 phân hệ, 500 đặc tính CTQ; ban lãnh đạo đặt mục tiêu &ldquo;toàn sản phẩm không quá 5% lỗi cuối chuyền&rdquo; (<code>Y<sub>RT</sub> &ge; 95%</code>)!</h4>
+      <p><strong>Sai lầm thiếu Flow Down Allocation (Design Blindness):</strong> Ban đầu nhóm R&amp;D chỉ yêu cầu chung chung tất cả <code>500</code> đặc tính Feature đạt <em>&ldquo;mức chuẩn công ty <code>3.8&sigma;</code>&rdquo;</em> vì nhầm tưởng <code>3.8&sigma;</code> nghĩa là sản phẩm đạt <code>98.9%</code>! Khi Master Black Belt bấm tính <strong>Flow Up</strong> thử trên cây 5 cấp <code>Sys &larr; Sub Sys &larr; Assy &larr; Part &larr; Feature</code>: với <code>500</code> cơ hội ở mức <code>3.8&sigma;</code> (<code>DPO = 0.010724</code>), tổng <code>DPU = 500 &times; 0.010724 = 5.362</code> lỗi/biến tần &rArr; tỷ lệ đạt thông lượng gộp rơi thảm hại xuống <strong><code>Y<sub>RT</sub> = e<sup>&minus;5.362</sup> = 0.47%</code></strong>! Gần như <code>99.5%</code> sản phẩm sẽ hỏng phải sửa tay, tiêu tốn ước tính <code>890.000 USD/năm</code> chi phí sửa chữa và trễ giao hàng!</p>
+      <p><strong>Đột phá bằng Flow Down Allocation chuẩn Slide 2:</strong> Đội MBB chạy ngược quy trình từ mục tiêu <code>Y<sub>RT,Sys</sub> &ge; 95%</code> &rArr; <code>DPU<sub>Sys</sub> &le; &minus;ln(0.95) = 0.0513</code> &rArr; với <code>500</code> cơ hội, yêu cầu <strong><code>DPO<sub>Target</sub> = 0.0513 / 500 = 0.0001026</code></strong> (<code>102.6 DPMO</code> &rArr; <strong><code>Z.Bench &ge; 5.21&sigma;</code></strong>!). Ngay trên bản vẽ, đội phân bổ mục tiêu <code>5.5&sigma;</code> cho mối hàn công suất tự động và <code>4.8&sigma;</code> cho cụm vỏ cơ khí, tái thiết kế đồ gá chống sai lỗi trước khi mở khuôn &mdash; chặn đứng hoàn toàn <strong><code>890.000 USD/năm</code> COPQ</strong> ngay từ pha Thiết kế!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Nhầm Z.Bench Với Sản Phẩm &amp; Bỏ Qua Flow Down</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Ngộ nhận công ty đạt <code>3.8&sigma;</code> nghĩa là <code>98.9%</code> sản phẩm hoàn chỉnh không lỗi, bất kể sản phẩm có <code>10</code> hay <code>500</code> CTQ.</li>
+          <li>Thiết kế sản phẩm xong rồi mới đẩy xuống xưởng sản xuất (<em>throw over the wall</em>) rồi mới phát hiện năng lực máy không gánh nổi.</li>
+          <li>Lấy trung bình Sigma giữa các phòng ban có quy mô cơ hội chênh lệch 100 lần để báo cáo <code>Z.Bench</code> cho Hội đồng quản trị.</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Chẩn Đoán Phân Cấp Z.Bench &amp; Flow Down (Slide 2)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Hiểu sắc nét <code>Z.Bench</code> luôn là <strong>năng lực chuẩn hóa trên mỗi cơ hội (per opportunity)</strong>; luôn quy đổi sang <code>Y<sub>RT</sub></code> cấp sản phẩm!</li>
+          <li>Kết hợp nhuần nhuyễn <strong>Flow Up</strong> (đo năng lực xưởng thật) và <strong>Flow Down</strong> (phân bổ ngân sách lỗi từ <code>Sys</code> xuống <code>Feature</code>).</li>
+          <li>Chuẩn hóa mọi thẻ điểm cấp dưới thành từng dòng mục (<code>TOP</code>, <code>Defects</code>) để gộp xuyên suốt không đứt gãy lên đỉnh doanh nghiệp!</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định định nghĩa Z.Bench (Slide 2), cơ chế Pooling Up, sự khác biệt Cơ hội vs Đơn vị và toán học Flow Down Allocation 5 cấp</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Định Nghĩa Chuẩn Của Z.Bench Trên Slide 2 &amp; VTT 02</span>
+      <div class="quiz-question">Câu 1: Khi một tập đoàn báo cáo đạt <strong><code>Z.Bench = 3.8&sigma;</code></strong> sau khi gộp thẻ điểm từ hàng triệu cơ hội ở tầng Quy trình lên tầng Kinh doanh (<strong>Slide 2 &amp; VTT 02</strong>), phát biểu nào diễn giải đúng nhất bản chất của con số <code>3.8&sigma;</code>?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1202-1', 'Trap: Dr. Harry explicitly emphasizes in VTT 02: We are NOT saying a UNIT of product is 3.8 Sigma! Z.Bench measures the typical normalized capability PER OPPORTUNITY (per CTQ)!', 'Bẫy nhầm cơ hội thành đơn vị sản phẩm: Dr. Harry nhấn mạnh rất rõ trong VTT 02 rằng 3.8&sigma; KHÔNG phải mức năng lực của 1 đơn vị sản phẩm mà là của MỖI CƠ HỘI (CTQ) điển hình!')">A. Mỗi đơn vị sản phẩm hoàn chỉnh giao cho khách hàng đều đạt xác suất không lỗi tương ứng mức 3.8 Sigma bất kể số linh kiện</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1202-1', 'Trap: Dr. Harry warns in VTT 02: Notice I used the word TYPICAL, not AVERAGE, because you do NOT average Sigmas! Z.Bench is pooled via total Defects / total TOP!', 'Bẫy dùng chữ trung bình số học: Dr. Harry dặn kỹ phải dùng từ ĐIỂN HÌNH ĐƯỢC CHUẨN HÓA (typical normalized), không phải trung bình cộng số học các giá trị Sigma!')">B. Đó là giá trị trung bình cộng số học của các mức Sigma riêng lẻ thu thập từ mọi phòng ban và đơn vị kinh doanh toàn công ty</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt1202-1', 'Correct! Exact Slide 2 definition: Z.Bench is the benchmark Sigma — the typical normalized capability PER OPPORTUNITY (per CTQ) pooled hierarchically across the organization!', 'Chính xác! Đúng nguyên văn Slide 2 & VTT 02: Z.Bench là năng lực Sigma chuẩn hóa điển hình TRÊN MỖI CƠ HỘI (CTQ) được tổng hợp phân cấp từ dưới lên toàn tổ chức!')">C. Đó là năng lực Sigma chuẩn hóa điển hình trên mỗi cơ hội (CTQ) được tổng hợp phân cấp từ toàn bộ quy trình lên cấp doanh nghiệp</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1202-1', 'Trap: Individual CTQs in a 3.8-Sigma business span widely (VTT 02 notes from 2 Sigma up to 5 Sigma)! Z.Bench is the pooled benchmark per opportunity, NOT the minimum floor of all CTQs!', 'Bẫy tưởng 3.8&sigma; là sàn tối thiểu: Trong VTT 02, Dr. Harry nói rõ dưới tầng quy trình các CTQ phân bố rộng từ 2&sigma; đến 5&sigma;; 3.8&sigma; là mức chuẩn hóa gộp trên mỗi cơ hội!')">D. Mọi đặc tính CTQ riêng lẻ ở mọi dây chuyền trong công ty đều đã đạt tối thiểu bằng hoặc cao hơn ngưỡng sàn 3.8 Sigma</button>
+      </div>
+      <div id="fb-qt1202-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Cây Thiết Kế Sản Phẩm 5 Cấp &amp; Phân Biệt Flow Down Với Flow Up (Slide 2)</span>
+      <div class="quiz-question">Câu 2: Trên sơ đồ <strong>Product Design</strong> bên phải <strong>Slide 2</strong>, trình tự đúng từ cao xuống thấp của <code>5</code> tầng thiết kế và vai trò tương ứng của mũi tên <strong>Flow Down</strong> so với <strong>Flow Up</strong> là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt1202-2', 'Correct! Exact Slide 2 Product Design tree: Sys -> Sub Sys -> Assy. -> Part -> Feature; Flow Down = Allocation (allocating target Sigma/DPMO down), Flow Up = Capabilities (pooling actual feature capabilities up)!', 'Chính xác! Đúng 100% Slide 2: Sys &rarr; Sub Sys &rarr; Assy. &rarr; Part &rarr; Feature; chiều đi xuống Flow Down là Phân bổ mục tiêu (Allocation), chiều đi lên Flow Up là Tổng hợp năng lực thực tế (Capabilities)!')">A. Sys &rarr; Sub Sys &rarr; Assy. &rarr; Part &rarr; Feature; trong đó Flow Down là Phân bổ mục tiêu (Allocation) còn Flow Up là Gộp năng lực (Capabilities)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1202-2', 'Trap: Inverted definitions! Flow DOWN is Allocation (starting from System target Sigma and allocating down to Features), while Flow UP pools existing Feature Capabilities up to System!', 'Bẫy đảo ngược hai chiều: Đi xuống (Flow Down) là Phân bổ mục tiêu (Allocation) từ Hệ thống xuống Đặc tính; đi lên (Flow Up) mới là gộp Năng lực hiện có (Capabilities)!')">B. Sys &rarr; Sub Sys &rarr; Assy. &rarr; Part &rarr; Feature; trong đó Flow Down là Gộp năng lực xưởng (Capabilities) còn Flow Up là Phân bổ mục tiêu (Allocation)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1202-2', 'Trap: Assy. (Assembly) sits ABOVE Part, and Part sits ABOVE Feature (every assembly has parts, and every part has features F1, F2, F3)! Do not swap Part and Assy.!', 'Bẫy đảo vị trí tầng Assy. và Part: Theo VTT 02, mỗi cụm lắp ráp (Assy.) chứa nhiều chi tiết (Part 1..N) và mỗi chi tiết có nhiều đặc tính (Feature F1, F2, F3)!')">C. Sys &rarr; Sub Sys &rarr; Part &rarr; Assy. &rarr; Feature; trong đó Flow Down là Phân bổ mục tiêu (Allocation) còn Flow Up là Gộp năng lực (Capabilities)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1202-2', 'Trap: Flow Down starts at the SYSTEM (Sys) level and moves DOWN to Feature — never starts at Feature! And Feature is the lowest micro-level, below Part!', 'Bẫy đảo ngược toàn bộ thứ tự cây: Hệ thống (Sys) ở đỉnh trên cùng còn Đặc tính (Feature) ở đáy dưới cùng; Flow Down truyền từ Sys xuống Feature!')">D. Feature &rarr; Part &rarr; Assy. &rarr; Sub Sys &rarr; Sys; trong đó Flow Down truyền chỉ tiêu từ Feature xuống Sys còn Flow Up truyền từ Sys lên Feature</button>
+      </div>
+      <div id="fb-qt1202-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính Z.Bench Khi Gộp Ba Thẻ Điểm Quy Trình Thành Thẻ Điểm Cấp Operations</span>
+      <div class="quiz-question">Câu 3: Áp dụng đúng cơ chế <strong>Pooling Up (Slide 2)</strong>, bạn lấy dòng Grand của <code>3</code> phân xưởng làm <code>3</code> dòng mục trong Scorecard cấp Operations: <strong>Xưởng 1</strong> (<code>TOP = 10,000</code>, <code>Defects = 200</code>), <strong>Xưởng 2</strong> (<code>TOP = 30,000</code>, <code>Defects = 150</code>), <strong>Xưởng 3</strong> (<code>TOP = 10,000</code>, <code>Defects = 150</code>). Biết <code>&Phi;<sup>&minus;1</sup>(0.99) = 2.326</code>, hãy tính chính xác <strong><code>DPMO<sub>Ops</sub></code></strong> và <strong><code>Z.Bench<sub>Ops</sub></code></strong>!</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1202-3', 'Trap: 13,333 DPMO mistakenly averaged the three factory DPMOs (20,000 + 5,000 + 15,000)/3! Factory 2 has 3x more opportunities (30,000), so pooled DPO = 500 / 50,000 = 0.01 = 10,000 DPMO!', 'Bẫy lấy trung bình ba DPMO (20,000, 5,000, 15,000): Xưởng 2 có trọng số cơ hội gấp 3 lần; cộng gộp đúng là (200+150+150) / (10,000+30,000+10,000) = 500 / 50,000 = 10,000 DPMO!')">A. Trung bình ba phân xưởng cho DPMO cấp Operations bằng 13,333 và chỉ số chuẩn hóa Z.Bench bằng 3.72&sigma;</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1202-3', 'Trap: 40,000 DPMO mistakenly ADDED the three DPMOs (20k + 5k + 15k)! Never add DPMOs across separate pools — sum Defects (500) and divide by summed TOP (50,000) = 10,000 DPMO!', 'Bẫy cộng thẳng cột DPMO của ba phân xưởng (20,000 + 5,000 + 15,000 = 40,000): Phải cộng tổng lỗi (500) chia tổng cơ hội (50,000) ra đúng 10,000 DPMO và Z.Bench = 3.83&sigma;!')">B. Cộng dồn cả ba phân xưởng cho DPMO cấp Operations bằng 40,000 và chỉ số chuẩn hóa Z.Bench bằng 3.25&sigma;</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1202-3', 'Trap: 2.33 Sigma forgot to add the +1.5 Sigma short-term shift! Z_LT = NORM.S.INV(1 - 0.01) = 2.326, so Z.Bench (short-term) = 2.326 + 1.50 = 3.83 Sigma!', 'Bẫy quên cộng độ dịch +1.5&sigma;: 2.33 là Z dài hạn (Z_LT) của 10,000 DPMO; chỉ số Z.Bench chuẩn ngắn hạn phải cộng thêm 1.5 thành 3.83&sigma;!')">C. Tổng hợp 500 lỗi trên 50,000 TOP cho DPMO cấp Operations bằng 10,000 và chỉ số Z.Bench bằng 2.33&sigma;</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt1202-3', 'Correct! Pooled Defects = 200 + 150 + 150 = 500; Pooled TOP = 10,000 + 30,000 + 10,000 = 50,000 -> DPO = 0.0100 -> DPMO = 10,000 -> Z.Bench = 2.326 + 1.5 = 3.83 Sigma!', 'Chính xác! Tổng lỗi = 500; Tổng TOP = 50,000 &rArr; DPO = 500 / 50,000 = 0.01 &rArr; DPMO = 10,000 &rArr; Z.Bench = 2.326 + 1.5 = 3.83&sigma;!')">D. Tổng hợp 500 lỗi trên 50,000 TOP cho DPMO cấp Operations bằng 10,000 và chỉ số Z.Bench bằng 3.83&sigma;</button>
+      </div>
+      <div id="fb-qt1202-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Chuyển Đổi Từ Z.Bench Cấp Cơ Hội (3.8&sigma;) Sang Tỷ Lệ Đạt Cấp Đơn Vị Sản Phẩm (Y<sub>RT</sub>)</span>
+      <div class="quiz-question">Câu 4: Một thiết bị y tế có đúng <strong><code>50</code> cơ hội CTQ</strong> trên mỗi sản phẩm hoàn chỉnh. Nhà máy đạt chuẩn <strong><code>Z.Bench = 3.8&sigma;</code></strong> (<code>DPO = 0.010724</code>, tức <code>10,724 DPMO</code>). Hãy ước lượng tỷ lệ sản phẩm hoàn chỉnh không có bất kỳ lỗi nào ngay lần đầu (<strong><code>Y<sub>RT</sub> = e<sup>&minus;DPU</sup></code></strong>, biết <code>e<sup>&minus;0.536</sup> &approx; 0.585</code>)!</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1202-4', 'Trap: 98.93% (1 - 0.010724) is the yield of ONE SINGLE OPPORTUNITY, NOT a 50-CTQ product! Across 50 CTQs, DPU = 50 x 0.010724 = 0.5362 -> Y_RT = e^(-0.5362) = 58.5%!', 'Bẫy lấy tỷ lệ đạt của 1 cơ hội đơn lẻ (98.93%) gán cho cả thiết bị 50 CTQ: Với 50 cơ hội, DPU = 50 x 0.010724 = 0.5362 &rArr; Y_RT = e^(-0.5362) = 58.5%!')">A. Khoảng 98.93% thiết bị sạch lỗi ngay lần đầu vì mức Z.Bench 3.8&sigma; tương đương tỷ lệ lỗi chỉ 1.07%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt1202-4', 'Correct! DPU = m x DPO = 50 x 0.010724 = 0.5362 defects per unit -> Rolled Throughput Yield Y_RT = e^(-0.5362) = 58.5% (41.5% of finished units still suffer at least one defect)!', 'Chính xác! DPU = 50 x 0.010724 = 0.5362 lỗi/thiết bị &rArr; Y_RT = e^(-0.5362) = 58.5% — chứng minh sống động vì sao 3.8&sigma; trên mỗi cơ hội vẫn gây tới 41.5% sản phẩm phải sửa lại!')">B. Chỉ khoảng 58.5% thiết bị sạch lỗi ngay lần đầu vì DPU bằng 0.5362 làm Y_RT sụt theo hàm mũ e^(&minus;0.5362)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1202-4', 'Trap: 46.4% comes from linear subtraction 1 - DPU (1 - 0.536 = 0.464), ignoring the Poisson possibility of multiple defects landing on the same unit! Use e^(-DPU) = 58.5%!', 'Bẫy dùng phép trừ tuyến tính 1 - DPU = 46.4% thay vì hàm mũ Poisson: Nhiều lỗi có thể rơi trùng vào cùng một thiết bị nên công thức chuẩn phải là e^(-0.5362) = 58.5%!')">C. Chỉ khoảng 46.4% thiết bị sạch lỗi ngay lần đầu do trừ tuyến tính trực tiếp 1 &minus; DPU (1 &minus; 0.5362)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1202-4', 'Trap: 89.8% corresponds to m = 10 opportunities (DPU = 0.1072), NOT m = 50 opportunities! Multiplying 50 x 0.010724 gives DPU = 0.5362 and Y_RT = 58.5%!', 'Bẫy tính nhầm với 10 cơ hội thay vì 50 cơ hội: Với 50 cơ hội, DPU tăng gấp 5 lần lên 0.5362 kéo tỷ lệ đạt thông lượng gộp Y_RT tụt xuống 58.5%!')">D. Khoảng 89.8% thiết bị sạch lỗi ngay lần đầu vì sai số lũy kế qua 50 đặc tính chỉ làm giảm 9% năng suất</button>
+      </div>
+      <div id="fb-qt1202-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Bài Toán Flow Down Allocation Từ Mục Tiêu Hệ Thống (Sys &rarr; Feature)</span>
+      <div class="quiz-question">Câu 5: Áp dụng <strong>Flow Down (Allocation)</strong> trên cây thiết kế Slide 2 cho một cụm máy bơm mới có đúng <strong><code>200</code> cơ hội CTQ/sản phẩm</strong>. Ban lãnh đạo yêu cầu tối thiểu <strong><code>90%</code> máy bơm sạch lỗi ngay lần đầu</strong> (<code>Y<sub>RT</sub> = 0.90</code>, biết <code>&minus;ln(0.90) = 0.10536</code> và <code>&Phi;<sup>&minus;1</sup>(1 &minus; 0.000527) = 3.28</code>). Hỏi ngân sách <code>DPMO</code> tối đa và mức <strong><code>Z.Bench</code></strong> mục tiêu phân bổ cho mỗi cơ hội là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt1202-5', 'Correct! Max DPU = -ln(0.90) = 0.10536 -> Max DPO = 0.10536 / 200 = 0.000527 -> Max DPMO = 527 -> Target Z.Bench = 3.28 + 1.50 = 4.78 Sigma per opportunity!', 'Chính xác! DPU tối đa = -ln(0.90) = 0.10536 &rArr; DPO tối đa = 0.10536 / 200 = 0.000527 &rArr; 527 DPMO &rArr; Z.Bench mục tiêu = 3.28 + 1.50 = 4.78&sigma; cho mỗi cơ hội!')">A. Ngân sách tối đa 527 DPMO trên mỗi cơ hội, tương ứng mức năng lực mục tiêu Z.Bench tối thiểu 4.78&sigma;</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1202-5', 'Trap: 3.28 Sigma is Z_LT (forgot to add the +1.5 Sigma shift)! Remember Scorecard Z.Bench is short-term: 3.28 + 1.5 = 4.78 Sigma at 527 DPMO!', 'Bẫy quên cộng độ dịch +1.5&sigma;: 3.28 là Z dài hạn ứng với 527 DPMO; đổi sang chuẩn Z.Bench ngắn hạn trên Scorecard phải cộng thêm 1.5 thành 4.78&sigma;!')">B. Ngân sách tối đa 527 DPMO trên mỗi cơ hội, tương ứng mức năng lực mục tiêu Z.Bench tối thiểu 3.28&sigma;</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1202-5', 'Trap: 100,000 DPMO (2.78 Sigma) forgets to divide by 200 opportunities! If each of 200 CTQs ran at 10% defect rate, DPU = 20 and Y_RT = e^(-20) = 0.0000002%!', 'Bẫy quên chia cho 200 cơ hội: Nếu mỗi CTQ trong 200 CTQ đều lỗi 10% (100,000 DPMO) thì bình quân mỗi máy dính 20 lỗi, tỷ lệ đạt gần như bằng 0%!')">C. Ngân sách tối đa 100,000 DPMO trên mỗi cơ hội, tương ứng mức năng lực mục tiêu Z.Bench tối thiểu 2.78&sigma;</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1202-5', 'Trap: 5,270 DPMO is off by a factor of 10 (divided 0.10536 by 20 instead of 200)! With 200 CTQs, 0.10536 / 200 = 0.000527 = 527 DPMO (4.78 Sigma)!', 'Bẫy chia nhầm cho 20 thay vì 200 cơ hội (lệch 10 lần): 0.10536 / 200 = 0.000527, tương đương 527 DPMO và Z.Bench = 4.78&sigma;!')">D. Ngân sách tối đa 5,270 DPMO trên mỗi cơ hội, tương ứng mức năng lực mục tiêu Z.Bench tối thiểu 4.06&sigma;</button>
+      </div>
+      <div id="fb-qt1202-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Đếm Số Cơ Hội Lặp Lại Trong Thiết Kế (VTT 02 Feature Count) &amp; Ngăn Chặn &ldquo;Lạm Phát Cơ Hội&rdquo;</span>
+      <div class="quiz-question">Câu 6: Trong buổi lập Scorecard cho thiết kế khung máy bay không người lái theo <strong>Slide 2</strong>, kỹ sư R&amp;D đề xuất đếm cả <code>1,200</code> vết đinh tán trang trí chưa từng gây hỏng hóc và không có yêu cầu CTQ của khách hàng vào cột <code>Oppt&rsquo;y</code> để <em>&ldquo;làm đẹp chỉ số Z.Bench của bộ phận từ 3.4&sigma; vọt lên 4.9&sigma;&rdquo;</em>. Bạn xử lý hành vi <strong>Opportunity Inflation</strong> này ra sao?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1202-6', 'Trap: Adding non-CTQ trivial features artificially inflates TOP (denominator) without changing real defects, fabricating a fake Z.Bench jump while customer pain stays unchanged!', 'Bẫy dung túng lạm phát cơ hội: Đưa các chi tiết không phải CTQ vào mẫu số TOP sẽ tạo ra mức Z.Bench ảo đẹp mắt nhưng chi phí lỗi và khiếu nại khách hàng vẫn nguyên vẹn!')">A. Chấp thuận đưa toàn bộ 1,200 đinh tán vào cột cơ hội vì mọi chi tiết vật lý có mặt trên bản vẽ đều phải tính vào mẫu số TOP</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1202-6', 'Trap: Negotiating a 50% compromise (600 non-CTQ rivets) STILL corrupts the Scorecard denominator and violates SSMI definition: an opportunity MUST be a genuine CTQ!', 'Bẫy thỏa hiệp 50% sai nguyên tắc: Dù chỉ thêm 600 chi tiết không phải CTQ vẫn làm sai lệch mẫu số TOP; theo VTT 02, cơ hội (opportunity) bắt buộc là đặc tính CTQ thực sự!')">B. Thỏa hiệp chỉ tính 50% số đinh tán trang trí (600 cơ hội) để vừa giữ quan hệ với R&amp;D vừa hạn chế sai số cho chỉ số Z.Bench</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1202-6', 'Trap: Abandoning Z.Bench completely destroys cross-product comparability! Fix the governance rule (Opportunity = verifiable CTQ) instead of discarding the Scorecard!', 'Bẫy vứt bỏ luôn công cụ Scorecard: Không bỏ Z.Bench vì một nhóm cố gian lận mẫu số; hãy khóa quy tắc định nghĩa cơ hội chuẩn (chỉ đếm CTQ có tiêu chuẩn kiểm định)!')">C. Loại bỏ hoàn toàn chỉ số Z.Bench khỏi doanh nghiệp và chuyển sang chỉ theo dõi tổng số lỗi thô mà không cần chuẩn hóa theo cơ hội</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt1202-6', 'Correct! VTT 02 rule: Recall now, an opportunity is a CTQ! Reject Opportunity Inflation immediately — lock a formal CTQ Opportunity Definition standard signed by Quality, Engineering, and Finance!', 'Chính xác! Đúng nguyên tắc VTT 02 (&ldquo;an opportunity is a CTQ&rdquo;): Kiên quyết loại bỏ 1,200 chi tiết không phải CTQ khỏi mẫu số TOP và ban hành quy chuẩn đếm cơ hội cố định được kiểm toán chéo!')">D. Kiên quyết bác bỏ hành vi lạm phát cơ hội vì chỉ đặc tính CTQ ảnh hưởng khách hàng mới được tính vào TOP, đồng thời khóa chuẩn đếm cơ hội</button>
+      </div>
+      <div id="fb-qt1202-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Tranh Luận Giữa Hai Giám Đốc Sản Phẩm Có Độ Phức Tạp Khác Biệt 50 Lần</span>
+      <div class="quiz-question">Câu 7: Trong cuộc họp điều hành quý, Giám đốc Sản phẩm A (bán ống nhựa đơn giản gồm <code>2</code> CTQ, <code>Y<sub>RT</sub> = 98%</code>, <code>DPU = 0.02</code>, <code>DPO = 0.010</code>, <code>Z.Bench = 3.83&sigma;</code>) chê bai Giám đốc Sản phẩm B (sản xuất bo mạch <code>100</code> CTQ, <code>Y<sub>RT</sub> = 82%</code>, <code>DPU = 0.20</code>, <code>DPO = 0.002</code>, <code>Z.Bench = 4.38&sigma;</code>) là &ldquo;yếu kém chất lượng hơn hẳn vì tỷ lệ đạt sản phẩm chỉ 82% so với 98%&rdquo;. Master Black Belt phân tích sự thật gì trước CEO?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1202-7', 'Trap: Comparing raw unit yield (98% vs 82%) ignores a 50x complexity difference! Per opportunity, Product B runs at 2,000 DPMO (4.38 Sigma) — 5x BETTER process capability than Product A (10,000 DPMO, 3.83 Sigma)!', 'Bẫy so sánh thô theo Y_RT bỏ qua độ phức tạp: Sản phẩm B phức tạp gấp 50 lần nhưng chỉ lỗi 2,000 DPMO (4.38&sigma;), nghĩa là năng lực quy trình trên mỗi cơ hội TỐT GẤP 5 LẦN Sản phẩm A (10,000 DPMO)!')">A. Đồng ý Sản phẩm A vượt trội hơn hẳn về năng lực quy trình vì tỷ lệ sản phẩm đạt lần đầu 98% cao hơn nhiều so với 82%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt1202-7', 'Correct! Exact power of Z.Bench normalization: Per opportunity, Product B (2,000 DPMO = 4.38 Sigma) is 5x MORE capable than Product A (10,000 DPMO = 3.83 Sigma), yet B still needs higher Sigma because 100 CTQs magnify unit rework!', 'Chính xác! Sức mạnh đối chuẩn của Z.Bench: Xét trên từng cơ hội, quy trình Sản phẩm B (2,000 DPMO = 4.38&sigma;) tinh xảo GẤP 5 LẦN Sản phẩm A (10,000 DPMO = 3.83&sigma;), nhưng do có tới 100 CTQ nên B vẫn cần cải tiến tiếp để kéo Y_RT lên!')">B. Nhờ Z.Bench chuẩn hóa theo cơ hội, quy trình B (4.38&sigma;) tinh xảo gấp 5 lần A (3.83&sigma;), song B vẫn cần mục tiêu cao hơn do có tới 100 CTQ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1202-7', 'Trap: You CAN compare different products precisely BECAUSE Z.Bench normalizes defects per opportunity! Saying comparison is impossible defeats the entire purpose of Slide 2!', 'Bẫy từ chối đối chuẩn: Toàn bộ mục đích ra đời của chỉ số Z.Bench trên Slide 2 là chuẩn hóa theo cơ hội để so sánh công bằng giữa các sản phẩm khác hẳn nhau về độ phức tạp!')">C. Hai sản phẩm hoàn toàn không thể so sánh với nhau bằng bất kỳ thước đo thống kê nào vì một bên là nhựa còn bên kia là điện tử</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1202-7', 'Trap: Telling Product B to stop improving because 4.38 > 3.83 ignores that 18% of B units (Y_RT = 82%) are failing rework! Both Z.Bench AND unit Y_RT matter for P&L!', 'Bẫy ngừng cải tiến Sản phẩm B: Dù năng lực cơ hội đạt 4.38&sigma;, 18% bo mạch vẫn phải sửa lại (Y_RT = 82%) gây tổn thất COPQ lớn — phải dùng Flow Down nâng Z.Bench của B lên trên 5&sigma;!')">D. Yêu cầu Sản phẩm B ngừng mọi dự án cải tiến vì 4.38&sigma; đã thắng 3.83&sigma;, và chuyển toàn bộ kỹ sư của B sang sửa dây chuyền ống nhựa A</button>
+      </div>
+      <div id="fb-qt1202-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Chiến Lược Phân Bổ Lệch (Asymmetric Flow Down) Cho 3 Phân Hệ Khác Nhau Về Chi Phí Công Nghệ</span>
+      <div class="quiz-question">Câu 8: Khi thực hiện <strong>Flow Down Allocation (Slide 2)</strong> cho một hệ thống mới yêu cầu tổng ngân sách lỗi <code>&le; 10,000 DPMO</code> (<code>3.83&sigma;</code>) gồm 3 phân hệ có số cơ hội bằng nhau: <strong>Phân hệ Cơ khí</strong> (rất dễ đạt <code>5.0&sigma;</code> / <code>233 DPMO</code> với chi phí thấp), <strong>Phân hệ Vỏ</strong> (dễ đạt <code>4.8&sigma;</code> / <code>480 DPMO</code>) và <strong>Phân hệ Quang học</strong> (đang ở giới hạn vật lý <code>3.55&sigma;</code> / <code>20,000 DPMO</code>, nâng lên <code>3.83&sigma;</code> tốn <code>2 triệu USD</code> mua máy mới). Quyết định Flow Down tối ưu nhất về P&amp;L là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1202-8', 'Trap: Rigid equal allocation (3.83 Sigma for all 3) forces an unnecessary $2M capex on Optics when Mechanics + Housing already leave huge defect budget headroom (pooled DPMO = (233+480+20,000)/3 = 6,904 < 10,000)!', 'Bẫy phân bổ cào bằng cứng nhắc: Ép cả 3 phân hệ đạt 3.83&sigma; sẽ tốn oan 2 triệu USD đầu tư quang học, trong khi chỉ cần gộp thực tế (233 + 480 + 20,000)/3 = 6,904 DPMO đã vượt chuẩn 10,000 DPMO!')">A. Bắt buộc cào bằng mọi phân hệ phải đạt tối thiểu 3.83&sigma; và chi ngay 2 triệu USD mua máy quang học mới để giữ đúng quy tắc đồng đều</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1202-8', 'Trap: Deliberately degrading Mechanics and Housing down to 3.83 Sigma wastes free capability margin and pushes total system DPMO ABOVE 10,000!', 'Bẫy cố tình hạ chất lượng phân hệ tốt: Kéo tụt Cơ khí và Vỏ xuống 3.83&sigma; vừa vô nghĩa vừa khiến tổng DPMO toàn hệ thống vọt quá ngưỡng 10,000 DPMO!')">B. Cho phép nới lỏng dung sai Phân hệ Cơ khí và Vỏ tụt xuống 3.83&sigma; để ngang bằng mục tiêu chung, đồng thời hạ chỉ tiêu hệ thống xuống 3.5&sigma;</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-qt1202-8', 'Correct! Asymmetric Flow Down Allocation optimizes total P&L: locking Mechanics (233 DPMO) and Housing (480 DPMO) lets Optics run at 20,000 DPMO while System pooled DPMO = (233+480+20,000)/3 = 6,904 DPMO (3.96 Sigma > 3.83 target), saving $2M capex!', 'Chính xác! Nghệ thuật Flow Down bất đối xứng tối ưu dòng tiền: Khóa Cơ khí (233 DPMO) và Vỏ (480 DPMO) để nhường ngân sách lỗi cho Quang học (20,000 DPMO) &rArr; tổng hệ thống đạt 6,904 DPMO (3.96&sigma; vượt chuẩn 3.83&sigma;) mà tiết kiệm trọn 2 triệu USD!')">C. Áp dụng phân bổ bất đối xứng: khóa Cơ khí (233) &amp; Vỏ (480) để gánh cho Quang học (20,000) &rArr; tổng hệ thống đạt 6,904 DPMO (3.96&sigma;), tiết kiệm 2 triệu USD</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-qt1202-8', 'Trap: Removing Optics from the System Scorecard hides the biggest real defect source and violates truthful Flow Up reporting to customers and leadership!', 'Bẫy gian lận loại bỏ phân hệ yếu khỏi Scorecard: Cắt Quang học khỏi thẻ điểm hệ thống là che giấu lỗi thực tế với khách hàng, hoàn toàn sai nguyên tắc Six Sigma!')">D. Tách riêng Phân hệ Quang học ra khỏi cây thẻ điểm sản phẩm để bảng Scorecard của hệ thống chỉ tính Cơ khí và Vỏ cho đẹp chỉ số</button>
+      </div>
+      <div id="fb-qt1202-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Chân Lý Cốt Lõi Về Chẩn Đoán Phân Cấp Z.Bench (Slide 2)</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem chuẩn định nghĩa Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Định nghĩa chính xác nguyên văn trên Slide 2 của <strong><code>Z.Bench</code></strong> là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><em>&ldquo;Z.Bench is the benchmark Sigma, which is the Benchmark capability <strong>per opportunity</strong>&rdquo;</em> &mdash; năng lực Sigma chuẩn hóa điển hình <strong>trên mỗi cơ hội (CTQ)</strong>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Cơ chế <strong>Pooling Up</strong> nối liền một Process Scorecard với Scorecard cấp Operations như thế nào?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Dòng <strong>Grand</strong> (<code>TOP</code>, <code>Defects</code>) của Process Scorecard trở thành <strong><code>1</code> dòng mục (line item)</strong> trong Scorecard cấp trên, cộng gộp dần qua <strong>Process &rarr; Operations &rarr; Biz</strong>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Kể tên đúng thứ tự <strong>5 cấp cây Thiết kế Sản phẩm (Product Design)</strong> trên Slide 2!</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong><code>Sys</code></strong> (Hệ thống) &harr; <strong><code>Sub Sys</code></strong> (Hệ thống con) &harr; <strong><code>Assy.</code></strong> (Cụm lắp ráp) &harr; <strong><code>Part</code></strong> (Chi tiết) &harr; <strong><code>Feature</code></strong> (Đặc tính F1, F2, F3)!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Phân biệt ngắn gọn giữa <strong>Flow Down (Allocation)</strong> và <strong>Flow Up (Capabilities)</strong> trên cây thiết kế!</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>Flow Down:</strong> Bắt đầu từ mục tiêu Sigma cấp <code>Sys</code> (<code>3.8&sigma;</code>), đổi sang DPMO và phân bổ ngân sách lỗi xuống từng <code>Feature</code>. <strong>Flow Up:</strong> Gộp năng lực hiện có từ <code>Feature</code> lên <code>Sys</code>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Tại sao <strong>Opportunity Inflation</strong> (đếm thêm chi tiết không phải CTQ vào <code>TOP</code>) cực kỳ nguy hiểm?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Vì thổi phồng mẫu số <code>TOP</code> làm <code>Z.Bench</code> nhảy vọt giả tạo mà không giảm lấy <code>1</code> lỗi thật hay <code>1</code> đồng COPQ! Quy tắc vàng VTT 02: <strong>An opportunity IS a CTQ!</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước triển khai kiến trúc Z.Bench và Flow Down / Flow Up Scorecard xuyên suốt giữa R&amp;D và Sản xuất</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1: Ban Hành Quy Chuẩn Đếm Cơ Hội CTQ (Opportunity Definition Governance):</strong> Thống nhất với Kỹ thuật, Chất lượng và Tài chính danh mục CTQ hợp lệ cho từng dòng sản phẩm để chặn đứng hoàn toàn hành vi &ldquo;lạm phát cơ hội&rdquo; (Opportunity Inflation)!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2: Thiết Lập Cây Rollup 3 Tầng (Process &rarr; Operations &rarr; Business) Trên Excel / BI:</strong> Liên kết tự động dòng Grand (<code>TOP</code>, <code>Defects</code>) của từng chuyền làm <code>1</code> dòng mục trong Scorecard cấp nhà máy để tính <code>Z.Bench</code> tức thời mà tuyệt đối không dùng <code>AVERAGE()</code>!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3: Áp Dụng Flow Down Allocation Cho 1 Dự Án Sản Phẩm Mới (NPI / DFSS):</strong> Khóa mục tiêu <code>Y<sub>RT</sub></code> cấp Hệ thống (<code>Sys</code>), quy ngược ra <code>Z.Bench</code> và phân bổ ngân sách lỗi bất đối xứng tối ưu chi phí xuống từng <code>Sub Sys &rarr; Assy &rarr; Part &rarr; Feature</code> trước khi duyệt khuôn mẫu!</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

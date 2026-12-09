@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 07: Định Nghĩa Ngắn Hạn Về Hiệu Suất Six Sigma — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 960px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .math-card {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 20px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.25);
+  }
+  .math-card .title {
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--emerald-mint);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .math-equation {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-family: 'Cambria Math', Georgia, serif;
+    font-size: 1.16rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 8px 0 14px;
+    line-height: 1.4;
+  }
+  .math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    padding: 0 8px;
+  }
+  .math-num {
+    border-bottom: 2px solid var(--emerald-mint);
+    padding-bottom: 4px;
+    color: #ffffff;
+    font-size: 1.02rem;
+  }
+  .math-den {
+    padding-top: 4px;
+    color: var(--emerald-mint);
+    font-size: 1.02rem;
+  }
+  .math-var { font-style: italic; color: #ffffff; }
+  .math-card .desc {
+    font-size: 0.92rem;
+    color: #d1fae5;
+    margin-top: 10px;
+    line-height: 1.6;
+    border-top: 1px dashed rgba(110,231,183,0.3);
+    padding-top: 10px;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+  .math-card .desc strong { color: #ffffff; }
+  .math-card .desc em { color: var(--emerald-mint); font-style: normal; font-weight: 600; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.93rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 14px 16px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.78rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table td .td-sub {
+    display: block;
+    color: var(--vi-green-2);
+    font-style: italic;
+    font-size: 0.84rem;
+    margin-top: 2px;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 18px 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+  }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.08rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.92rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) {
+    background: #f1f5f9;
+    border-color: var(--emerald);
+    color: var(--wood-dark);
+  }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard {
+    height: 225px;
+    perspective: 1000px;
+    cursor: pointer;
+  }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.06rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.92rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Advanced Process Management &bull; Process Models &bull; Lesson 07</div>
+    <h1 class="hero-title">BÀI 07: ĐỊNH NGHĨA NGẮN HẠN VỀ HIỆU SUẤT SIX SIGMA</h1>
+    <div class="hero-title-en">Short-Term Definition of Six Sigma Performance</div>
+    <p class="hero-desc">Giải mã định nghĩa thống kê chuẩn SSMI của Dr. Mikel J. Harry trên Slide 7 cho hiệu suất <strong>Six Sigma Ngắn Hạn (Short-Term)</strong>: đặt đặc tính <strong>CTQ</strong> định tâm tuyệt đối vào mục tiêu (<code>&mu; = T = 100</code>, <code>USL = 130</code>), chứng minh tương quan trực tiếp giữa băng thông năng lực thực tế <code>&plusmn;3,0&sigma;</code> với <strong>Biên Độ Thiết Kế 50% (50% Design / Safety Margin)</strong> trong vùng bán dung sai, và xác lập xác suất khuyết tật cực hạn ở vùng đuôi đỏ <strong>0,001 PPM (1 PPB) đơn phương</strong> hay <strong>0,002 PPM (2 PPB) song phương</strong>.</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 &bull; TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Định Nghĩa Thống Kê Six Sigma Ngắn Hạn</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Từ &ldquo;Cây Gậy Lý Tưởng&rdquo; Đến Băng Thông Năng Lực Thực Tế (<code>&plusmn;3&sigma;</code>):</strong> Mọi bài toán chất lượng đều bắt đầu bằng một đặc tính <strong>CTQ (Critical to Quality)</strong> có thang đo vật lý cụ thể và giá trị mục tiêu lý tưởng (ví dụ <code>T = 100 pound</code>). Lý tưởng nhất, biểu đồ tần suất là một <em>đường thẳng đứng (a stick)</em> nơi mọi đơn vị đều bằng đúng 100. Vì biến thiên luôn tồn tại trong thực tế, kỹ sư dùng phân phối chuẩn cắt tại <strong>Điểm Đơn Vị (Points of Unity, <code>&plusmn;3,0&sigma;</code>)</strong> để xác định băng thông năng lực quy trình (<code>6&sigma;</code> tổng bề rộng, bao phủ <code>99,73%</code> sản lượng).</li>
+        <li><strong>Định Nghĩa Six Sigma Ngắn Hạn = Biên Độ Thiết Kế 50% (Slide 7 SSMI):</strong> Khi quy trình định tâm tại <code>&mu; = T = 100</code>, giới hạn trên <code>USL = 130</code> và điểm <code>+3,0&sigma;</code> nằm tại <code>115,0</code> (suy ra <code>&sigma;<sub>ST</sub> = 5,0</code>), nửa phân phối thực tế chỉ chiếm đúng <strong>50% vùng bán dung sai</strong> (Vùng Xanh <code>100&ndash;115</code>). <strong>50% còn lại</strong> (Vùng Vàng <code>115&ndash;130</code>, thêm <code>+3,0&sigma;</code> nữa) chính là <strong>Biên Độ Thiết Kế / Biên Độ An Toàn (50% Design Margin)</strong> &rArr; tổng khoảng cách từ tâm đến đặc tả bằng <code>3,0&sigma; + 3,0&sigma; = 6,0&sigma;</code>!</li>
+        <li><strong>Sự Tương Quan Trực Tiếp Giữa Năng Lực Quy Trình &amp; Biên Độ An Toàn:</strong> Nói một quy trình đạt <strong>Six Sigma ngắn hạn định tâm</strong> (<code>&plusmn;6&sigma;</code> song phương, <code>C<sub>p</sub> = C<sub>pk</sub> = 2,00</code>) hoàn toàn tương đương với việc khẳng định đặc tính CTQ đó sở hữu <strong>50% biên độ thiết kế dự phòng</strong> ở mỗi phía &mdash; chuẩn bị sẵn lớp giáp chống chịu cho mọi biến động dài hạn sẽ xuất hiện khi sản xuất đại trà.</li>
+        <li><strong>Xác Suất Khuyết Tật Vùng Đỏ (<code>0,001 PPM</code> Đơn Phương vs. <code>0,002 PPM</code> Song Phương):</strong> Phần diện tích đuôi vượt quá điểm <code>+6,0&sigma;</code> (<code>&gt; 130</code> trên Slide 7) chỉ tương đương <strong>0,001 PPM/DPMO</strong> (chính xác <code>0,000987 PPM &approx; 1 phần tỷ &mdash; 1 PPB</code>) cho bài toán một phía (<em>unilateral</em>), và nhân đôi lên <strong>0,002 PPM (2 PPB)</strong> khi xét cả hai phía (<em>bilateral</em> <code>&plusmn;6&sigma;</code>).</li>
+        <li><strong>Đòn Bẩy Tài Chính P&amp;L Cho C-Suite:</strong> Tư duy cũ bằng lòng với năng lực <code>&plusmn;3&sigma;</code> (<code>C<sub>p</sub> = 1,00</code>, <strong>0% biên độ an toàn</strong>) luôn khiến nhà máy đốt <strong>15%&ndash;25% doanh thu vào COPQ</strong> ngay khi máy móc hơi mòn hay lô nguyên liệu thay đổi; xây dựng <code>50%</code> biên độ an toàn ngay từ giai đoạn thiết kế (<code>6&sigma;</code> ngắn hạn) là nền móng tài chính duy nhất triệt tiêu kiểm tra 100% và bảo hành hàng loạt.</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight)</div>
+      <p class="pro-tip-desc">Cẩn trọng trước &ldquo;Cái bẫy 3,4 DPMO&rdquo; trong các cuộc họp kiểm toán kỹ thuật! Rất nhiều kỹ sư nhầm lẫn rằng <code>&plusmn;6&sigma;</code> ngắn hạn định tâm sinh ra <code>3,4 DPMO</code>. <strong>Hoàn toàn sai!</strong> Ở trạng thái ngắn hạn định tâm chuẩn xác (<code>&mu; = T</code>, chưa dịch tâm), xác suất vượt quá <code>&plusmn;6&sigma;</code> chỉ là <strong>0,002 PPM (2 phần tỷ &mdash; 2 PPB)</strong>, nhỏ hơn <code>3,4 DPMO</code> tới <strong>1.700 lần</strong>! Con số <code>3,4 DPMO</code> chỉ xuất hiện ở góc nhìn <strong>dài hạn</strong> khi tâm quy trình đã trượt đi <code>1,5&sigma;</code> (bài học kế tiếp). Một Black Belt thực thụ không bao giờ đánh đồng năng lực kỹ thuật tức thời (<code>Within / C<sub>p</sub></code>) với trải nghiệm thực tế của khách hàng!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">Ba Khối Kiến Trúc Của Định Nghĩa Six Sigma Ngắn Hạn (Slide 7)</h3>
+    <div class="grid-3">
+      <div class="trait-card">
+        <span class="trait-badge">ZONE 1 &bull; GREEN (&plusmn;3&sigma;)</span>
+        <h4 class="trait-title">Băng Thông Năng Lực Quy Trình</h4>
+        <p class="trait-desc">Vùng vận hành thực tế từ <code>&mu; &minus; 3&sigma;</code> đến <code>&mu; + 3&sigma;</code> (<code>100 &rarr; 115</code> ở nửa phải), chứa 99,73% đầu ra và chỉ tiêu thụ đúng 50% dung sai.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">ZONE 2 &bull; YELLOW (50% MARGIN)</span>
+        <h4 class="trait-title">Lớp Giáp Biên Độ Thiết Kế</h4>
+        <p class="trait-desc">Khoảng đệm từ <code>+3&sigma;</code> đến <code>+6&sigma;</code> (<code>115 &rarr; 130</code>, chia đôi tại <code>122,5</code> = 25% + 25%), bảo vệ sản phẩm trước sự trôi dạt của thiết bị và vật tư.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">ZONE 3 &bull; RED (&gt; +6&sigma;)</span>
+        <h4 class="trait-title">Đuôi Khuyết Tật Cực Hạn (PPB)</h4>
+        <p class="trait-desc">Vùng không phù hợp đặc tả vượt <code>USL = 130</code>: chỉ <code>0,001 PPM</code> (1 PPB) đơn phương hoặc <code>0,002 PPM</code> (2 PPB) nếu tính cả hai đuôi.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: PURE CSS MATH, SLIDE 7 SVG, DATA TABLE & TOOL RECIPE -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; TOÁN HỌC NĂNG LỰC NGẮN HẠN, ĐỒ THỊ SLIDE 7 &amp; EXCEL/MINITAB</span>
+    <h2 class="section-heading">Định Lượng Năng Lực &plusmn;6&sigma; Ngắn Hạn, Biên Độ Thiết Kế 50% &amp; Xác Suất Đuôi PPB</h2>
+    <div class="section-subheading">Phương trình chuẩn SSMI, Tái Hiện Chính Xác Slide 7 (T = 100, +3&sigma; = 115, 122,5, USL = 130) &amp; Quy Chuẩn Bấm Hàm</div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 1: Số Độ Lệch Chuẩn Ngắn Hạn (Z<sub>ST</sub>), Chỉ Số C<sub>p</sub> &amp; Tỷ Lệ Biên Độ Thiết Kế (Design Margin %)</div>
+      <div class="math-equation">
+        <span class="math-var">Z<sub>USL,ST</sub></span> =
+        <div class="math-frac">
+          <span class="math-num">USL &minus; &mu;</span>
+          <span class="math-den">&sigma;<sub>ST</sub></span>
+        </div>
+        <span style="margin:0 10px; color:var(--emerald-mint);">|</span>
+        <span class="math-var">C<sub>p</sub></span> =
+        <div class="math-frac">
+          <span class="math-num">USL &minus; LSL</span>
+          <span class="math-den">6&sigma;<sub>ST</sub></span>
+        </div>
+        <span style="margin:0 10px; color:var(--emerald-mint);">|</span>
+        <span class="math-var">Margin %</span> =
+        <div class="math-frac">
+          <span class="math-num">USL &minus; (&mu; + 3&sigma;<sub>ST</sub>)</span>
+          <span class="math-den">USL &minus; T</span>
+        </div>
+        &times; 100%
+      </div>
+      <div class="desc">
+        <strong>Kiểm chứng bằng đúng bộ số Slide 7 của Dr. Mikel J. Harry (<code>T = &mu; = 100</code>, <code>+3&sigma; = 115,0</code>, <code>USL = 130,0</code>):</strong><br>
+        &bull; Độ lệch chuẩn ngắn hạn: <code>&sigma;<sub>ST</sub> = (115,0 &minus; 100,0) / 3 = <strong>5,0 pound</strong></code>. Vùng bán dung sai (<em>semi-tolerance</em>): <code>USL &minus; T = 130 &minus; 100 = <strong>30,0 pound</strong></code>.<br>
+        &bull; Năng lực ngắn hạn đơn phương: <code>Z<sub>USL,ST</sub> = (130 &minus; 100) / 5 = <strong>6,0&sigma;</strong></code>. Nếu song phương đối xứng (<code>LSL = 70</code>, <code>USL = 130</code>): <code>C<sub>p</sub> = (130 &minus; 70) / (6 &times; 5) = 60 / 30 = <strong>2,00</strong></code>.<br>
+        &bull; Biên độ thiết kế (vùng vàng): <code>Margin % = (130 &minus; 115) / (130 &minus; 100) &times; 100% = 15 / 30 = <strong>50%</strong></code> (chia đôi tại mốc <code>122,5</code> thành hai vùng <code>25%</code> bằng nhau!).
+      </div>
+    </div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 2: Xác Suất Khuyết Tật Vùng Đuôi Ngắn Hạn (Unilateral 0,001 PPM vs. Bilateral 0,002 PPM)</div>
+      <div class="math-equation">
+        <span class="math-var">PPM<sub>Uni,ST</sub></span> =
+        <span>[ 1 &minus; &Phi;(<span class="math-var">Z<sub>ST</sub></span>) ] &times; 10<sup>6</sup></span>
+        <span style="margin:0 12px; color:var(--emerald-mint);">|</span>
+        <span class="math-var">PPM<sub>Bi,ST</sub></span> =
+        <span>2 &times; [ 1 &minus; &Phi;(<span class="math-var">Z<sub>ST</sub></span>) ] &times; 10<sup>6</sup></span>
+      </div>
+      <div class="desc">
+        <strong>Kết quả tính chính xác tại <code>Z<sub>ST</sub> = 6,0</code> (định tâm tuyệt đối <code>&mu; = T</code>):</strong><br>
+        &bull; <strong>Đơn phương (1 đuôi &gt; USL):</strong> <code>1 &minus; &Phi;(6,0) = 9,8659 &times; 10<sup>&minus;10</sup></code> &rArr; <code>PPM<sub>Uni,ST</sub> = 0,000987 &approx; <strong>0,001 PPM (1 PPB &mdash; 1 lỗi / 1 tỷ cơ hội)</strong></code>.<br>
+        &bull; <strong>Song phương (2 đuôi &lt; LSL &amp; &gt; USL):</strong> <code>2 &times; 0,000987 = 0,001973 &approx; <strong>0,002 PPM (2 PPB &mdash; 2 lỗi / 1 tỷ cơ hội)</strong></code>.<br>
+        &bull; <em>Lưu ý kiểm toán slide PDF:</em> Bản in PDF chân trang Slide 7 có lỗi đánh máy ghi <code>0.01 PPM</code>, nhưng hình vẽ chính giữa Slide 7 (<code>ppm = .001</code>) và lời giảng trực tiếp của Dr. Harry đều xác nhận chuẩn toán học là <strong>0,001 PPM (1 đuôi)</strong> và <strong>0,002 PPM (2 đuôi)</strong>!
+      </div>
+    </div>
+
+    <!-- CUSTOM INLINE SVG: EXACT RECREATION OF SLIDE 7 SSMI -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Tái Hiện Chính Xác Slide 7 SSMI: Định Nghĩa Six Sigma Ngắn Hạn (&mu; = T = 100, +3,0&sigma; = 115,0, 122,5, USL = 130,0 &bull; 50% Design Margin)
+      </div>
+      <svg viewBox="0 0 960 410" width="100%" style="min-width:740px; display:block; margin:0 auto;" role="img" aria-label="Exact recreation of SSMI Slide 7 Short-Term Six Sigma Definition showing CTQ scale with mu equal to 100, plus 3 sigma at 115.0, midpoint 122.5, USL at 130.0, Green process capability zone, Yellow 50 percent design margin zone, and Red 0.001 PPM nonconformance zone">
+        <defs>
+          <marker id="arrW7" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#ffffff"/>
+          </marker>
+          <marker id="arrGold7" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#fef08a"/>
+          </marker>
+        </defs>
+
+        <!-- Coordinate Mapping: T=100 at x=360, 1 sigma = 50px => -3s(85)=210, +3s(115)=510, +4.5s(122.5)=585, +6s(130)=660, Red end=870 -->
+        <!-- Band Top y=74, Baseline y=244 (height=170) -->
+
+        <!-- 3 COLOR ZONES (SLIDE 7 EXACT) -->
+        <!-- Green Capability Zone (x=130..510) -->
+        <rect x="130" y="74" width="380" height="170" fill="#15803d" opacity="0.72"/>
+        <!-- Yellow 50% Design Margin Zone (x=510..660) -->
+        <rect x="510" y="74" width="150" height="170" fill="#eab308" opacity="0.88"/>
+        <!-- Red Defect Zone (x=660..880) -->
+        <rect x="660" y="74" width="220" height="170" fill="#dc2626" opacity="0.85"/>
+
+        <!-- Horizontal Border Bars (Top & Baseline) -->
+        <line x1="110" y1="74" x2="900" y2="74" stroke="#e2e8f0" stroke-width="2.4"/>
+        <line x1="110" y1="244" x2="900" y2="244" stroke="#e2e8f0" stroke-width="2.6"/>
+
+        <!-- Vertical Reference Lines -->
+        <!-- Target mu = 100 (x=360) -->
+        <line x1="360" y1="54" x2="360" y2="345" stroke="#38bdf8" stroke-width="3.2"/>
+        <!-- +3.0s = 115.0 (x=510) -->
+        <line x1="510" y1="54" x2="510" y2="306" stroke="#ffffff" stroke-width="1.6"/>
+        <!-- Midpoint 122.5 (x=585) -->
+        <line x1="585" y1="54" x2="585" y2="244" stroke="#1e293b" stroke-width="1.4" stroke-dasharray="4,3"/>
+        <!-- USL = 130.0 (x=660) -->
+        <line x1="660" y1="54" x2="660" y2="345" stroke="#38bdf8" stroke-width="3.2"/>
+
+        <!-- Top Numeric Scale Labels -->
+        <text x="360" y="42" fill="#7dd3fc" font-size="13" font-weight="900" text-anchor="middle">&mu; = 100</text>
+        <text x="510" y="42" fill="#ecfdf5" font-size="12.5" font-weight="800" text-anchor="middle">115.0</text>
+        <text x="585" y="42" fill="#fef08a" font-size="12" font-weight="800" text-anchor="middle">122.5</text>
+        <text x="660" y="42" fill="#7dd3fc" font-size="13" font-weight="900" text-anchor="middle">130.0</text>
+
+        <!-- Bell Curve Centered at mu=100 (x=360), sigma=50px, peak at y=88, baseline at y=244 (height=156) -->
+        <path d="M 190,243.5 C 215,243 235,240 260,223 C 285,204 305,150 325,112 C 340,88 350,86 360,86 C 370,86 380,88 395,112 C 415,150 435,204 460,223 C 485,240 505,243 530,243.5" fill="rgba(2,44,34,0.32)" stroke="#ffffff" stroke-width="3"/>
+
+        <!-- Ideal Stick Dashed Reference inside curve -->
+        <line x1="360" y1="86" x2="360" y2="244" stroke="#fef08a" stroke-width="1.6" stroke-dasharray="3,3"/>
+
+        <!-- Points of Unity ticks at -3.0s (210) and +3.0s (510) -->
+        <line x1="210" y1="234" x2="210" y2="250" stroke="#fef08a" stroke-width="2.5"/>
+        <text x="210" y="226" fill="#fef08a" font-size="10.5" font-weight="900" text-anchor="middle">-3.0&sigma;</text>
+        <line x1="510" y1="234" x2="510" y2="250" stroke="#fef08a" stroke-width="2.5"/>
+        <text x="510" y="226" fill="#022c22" font-size="10.5" font-weight="900" text-anchor="middle">+3.0&sigma;</text>
+
+        <!-- Yellow Zone 50% Double-Headed Banner -->
+        <polygon points="516,158 538,136 538,147 632,147 632,136 654,158 632,180 632,169 538,169 538,180" fill="#dbeafe" stroke="#082f49" stroke-width="1.5"/>
+        <text x="585" y="162" fill="#082f49" font-size="13" font-weight="900" text-anchor="middle">50% Margin</text>
+        <text x="548" y="205" fill="#422006" font-size="9.5" font-weight="800" text-anchor="middle">25%</text>
+        <text x="622" y="205" fill="#422006" font-size="9.5" font-weight="800" text-anchor="middle">25%</text>
+
+        <!-- Red Zone PPM Callout Box -->
+        <rect x="688" y="132" width="166" height="54" rx="8" fill="#7f1d1d" stroke="#fecaca" stroke-width="1.8"/>
+        <text x="771" y="155" fill="#ffffff" font-size="15.5" font-weight="900" text-anchor="middle">ppm = .001</text>
+        <text x="771" y="175" fill="#fecaca" font-size="9.5" font-weight="700" text-anchor="middle">(Unilateral 1 PPB | Bilateral .002)</text>
+
+        <!-- CTQ Left Axis Label -->
+        <text x="64" y="242" fill="#7dd3fc" font-size="13" font-weight="900" text-anchor="middle">CTQ &rarr;</text>
+        <text x="64" y="258" fill="#a7f3d0" font-size="9.5" font-weight="700" text-anchor="middle">Scale of</text>
+        <text x="64" y="271" fill="#a7f3d0" font-size="9.5" font-weight="700" text-anchor="middle">Measure</text>
+
+        <!-- Bottom Dimension Arrows: 3.0s + 3.0s = 6.0s -->
+        <line x1="364" y1="286" x2="506" y2="286" stroke="#ffffff" stroke-width="1.8" marker-start="url(#arrW7)" marker-end="url(#arrW7)"/>
+        <rect x="412" y="274" width="46" height="22" rx="4" fill="#064e3b"/>
+        <text x="435" y="290" fill="#a7f3d0" font-size="11.5" font-weight="800" text-anchor="middle">3.0&sigma;</text>
+
+        <line x1="514" y1="286" x2="656" y2="286" stroke="#ffffff" stroke-width="1.8" marker-start="url(#arrW7)" marker-end="url(#arrW7)"/>
+        <rect x="562" y="274" width="46" height="22" rx="4" fill="#064e3b"/>
+        <text x="585" y="290" fill="#fef08a" font-size="11.5" font-weight="800" text-anchor="middle">3.0&sigma;</text>
+
+        <line x1="364" y1="322" x2="656" y2="322" stroke="#fef08a" stroke-width="2.2" marker-start="url(#arrGold7)" marker-end="url(#arrGold7)"/>
+        <rect x="480" y="309" width="60" height="24" rx="5" fill="#022c22" stroke="#fef08a" stroke-width="1.2"/>
+        <text x="510" y="326" fill="#fef08a" font-size="13.5" font-weight="900" text-anchor="middle">6.0&sigma;</text>
+
+        <!-- Blue T and USL Badges -->
+        <rect x="336" y="348" width="48" height="24" rx="4" fill="#1d4ed8" stroke="#93c5fd" stroke-width="1.3"/>
+        <text x="360" y="365" fill="#ffffff" font-size="12" font-weight="900" text-anchor="middle">T</text>
+
+        <rect x="632" y="348" width="56" height="24" rx="4" fill="#1d4ed8" stroke="#93c5fd" stroke-width="1.3"/>
+        <text x="660" y="365" fill="#ffffff" font-size="12" font-weight="900" text-anchor="middle">USL</text>
+
+        <!-- Bottom Summary Caption -->
+        <text x="480" y="396" fill="#a7f3d0" font-size="10.2" font-weight="800" text-anchor="middle">Định Tâm Tuyệt Đối (&mu; = T): 3,0&sigma; Năng Lực Thực Tế (Vùng Xanh) + 3,0&sigma; Biên Độ An Toàn 50% (Vùng Vàng) = 6,0&sigma; Ngắn Hạn!</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng Đối Chiếu Phổ Năng Lực Ngắn Hạn Định Tâm (Short-Term Centered Capability Spectrum)</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Mức Sigma Ngắn Hạn<span class="th-vi">Centered Z<sub>ST</sub></span></th>
+            <th>Chỉ Số C<sub>p</sub> (= C<sub>pk</sub>)<span class="th-vi">Bilateral Centered</span></th>
+            <th>Biên Độ Thiết Kế<span class="th-vi">Safety Margin %</span></th>
+            <th>Lỗi 1 Đuôi (Unilateral)<span class="th-vi">Short-Term PPM</span></th>
+            <th>Lỗi 2 Đuôi (Bilateral)<span class="th-vi">Short-Term PPM</span></th>
+            <th>Đánh Giá Thực Chiến MBB<span class="th-vi">Process Posture</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>&plusmn;3,0&sigma;</strong><span class="td-sub">Điểm đơn vị chạm đặc tả</span></td>
+            <td>1,00</td>
+            <td><strong>0%</strong> (không có vùng đệm)</td>
+            <td>1.350 PPM</td>
+            <td>2.700 PPM</td>
+            <td>Rất mong manh: bất kỳ dịch tâm nhỏ nào cũng lập tức phun phế phẩm hàng loạt.</td>
+          </tr>
+          <tr>
+            <td><strong>&plusmn;4,0&sigma;</strong><span class="td-sub">Mức trung bình công nghiệp</span></td>
+            <td>1,33</td>
+            <td><strong>25,0%</strong> (<code>1,0&sigma;</code> vùng vàng)</td>
+            <td>31,7 PPM</td>
+            <td>63,3 PPM</td>
+            <td>Đạt chuẩn tối thiểu của nhiều ngành, nhưng chưa đủ giáp cho dịch tâm dài hạn 1,5&sigma;.</td>
+          </tr>
+          <tr>
+            <td><strong>&plusmn;5,0&sigma;</strong><span class="td-sub">Năng lực xuất sắc</span></td>
+            <td>1,67</td>
+            <td><strong>40,0%</strong> (<code>2,0&sigma;</code> vùng vàng)</td>
+            <td>0,287 PPM</td>
+            <td>0,573 PPM</td>
+            <td>Chịu được biến động khá tốt; phù hợp dây chuyền cơ khí chính xác cao.</td>
+          </tr>
+          <tr>
+            <td><strong>&plusmn;6,0&sigma; (Six Sigma)</strong><span class="td-sub">Chuẩn tối thượng Slide 7</span></td>
+            <td><strong>2,00</strong></td>
+            <td><strong>50,0%</strong> (<code>3,0&sigma;</code> vùng vàng)</td>
+            <td><strong>0,001 PPM (1 PPB)</strong></td>
+            <td><strong>0,002 PPM (2 PPB)</strong></td>
+            <td>Tương quan hoàn hảo: tiêu thụ đúng 50% dung sai, dự phòng trọn 50% biên độ an toàn!</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Black Belt Tool Recipe: Kiểm Định Năng Lực Ngắn Hạn &amp; Biên Độ An Toàn Trong Excel &amp; Minitab</div>
+      <p><strong>1. Kiểm toán trên Excel (Short-Term Centered):</strong> Giả sử <code>Target</code> ở ô <code>B2</code>, <code>USL</code> ở ô <code>B3</code>, <code>Sigma_ST</code> (tính từ phân nhóm ngắn hạn <code>R-bar / d2</code>) ở ô <code>B4</code>. Tính <code>Z_ST = (B3 - B2) / B4</code>; Biên độ an toàn <code>=(B3 - (B2 + 3*B4)) / (B3 - B2)</code>; Lỗi đơn phương <code>=(1 - NORM.S.DIST((B3 - B2)/B4, TRUE)) * 10^6</code> (nhân <code>2</code> nếu song phương đối xứng).</p>
+      <p><strong>2. Kiểm định trên Minitab:</strong> Vào <code>Stat &gt; Quality Tools &gt; Capability Analysis &gt; Normal...</code> &rarr; chọn cột CTQ, nhập <code>Subgroup size</code> (ví dụ <code>5</code>) để Minitab tách riêng độ lệch chuẩn ngắn hạn <strong>Within (<code>&sigma;<sub>ST</sub></code>)</strong>, nhập <code>Lower spec</code> &amp; <code>Upper spec</code> &rarr; đọc mục <strong>Potential (Within) Capability</strong>: yêu cầu <code>Cp &ge; 2.00</code>, <code>Cpk &ge; 2.00</code> và <code>PPM Total (Within) &approx; 0.00</code>!</p>
+      <p><strong>3. Kỷ luật phân nhóm (Rational Subgrouping):</strong> Tuyệt đối không dùng hàm <code>=STDEV.S()</code> trên toàn bộ dữ liệu gom nhiều tháng để ước lượng <code>&sigma;<sub>ST</sub></code>! Độ lệch chuẩn ngắn hạn phải được tính từ phương sai <em>bên trong từng phân nhóm ngắn</em> (<code>Within</code>) để tách biệt năng lực kỹ thuật cốt lõi khỏi độ dịch tâm theo thời gian.</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY GEMBA &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Đưa Dây Chuyền Bulông Hàng Không Từ &ldquo;0% Biên Độ An Toàn&rdquo; (3&sigma;) Lên Chuẩn Six Sigma Ngắn Hạn (50% Margin)</h2>
+    <div class="section-subheading">Cắt đôi độ lệch chuẩn ngắn hạn từ 10 lb xuống 5 lb, xóa 410.000 USD/năm chi phí kiểm định 100% và loại bỏ phế phẩm</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Nhà máy sản xuất chốt chịu lực cánh tua-bin &mdash; Đặc tính CTQ Lực kéo chuẩn (T = 100 lb, LSL = 70 lb, USL = 130 lb)</h4>
+      <p><strong>Hiện trạng &ldquo;Ảo tưởng đạt chuẩn 3&sigma;&rdquo;:</strong> Giám đốc Kỹ thuật tự hào báo cáo dây chuyền nhiệt luyện đạt định tâm tuyệt đối <code>&mu; = 100,0 lb</code> với độ lệch chuẩn ngắn hạn <code>&sigma;<sub>ST</sub> = 10,0 lb</code> (<code>&plusmn;3&sigma; = 70..130 lb</code>, <code>C<sub>p</sub> = C<sub>pk</sub> = 1,00</code>). Trên giấy, 99,73% sản phẩm nằm trong dung sai; nhưng thực tế vì <strong>biên độ thiết kế bằng 0%</strong>, mỗi khi điện áp lò nung dao động nhẹ hoặc đổi cuộn thép, đuôi phân phối lập tức tràn qua <code>USL = 130 lb</code>. Nhà máy buộc phải duy trì đội kiểm tra phá hủy mẫu dày đặc và sàng lọc 100% lô hàng, đốt sạch <strong>480.000 USD/năm COPQ</strong>!</p>
+      <p><strong>Giải pháp thu hẹp &sigma;<sub>ST</sub> chuẩn Slide 7 SSMI:</strong> Master Black Belt dẫn dắt dự án DMAIC thực hiện DOE trên nhiệt độ tôi, tốc độ làm nguội dầu và độ đồng nhất hợp kim đầu vào, cắt giảm <code>&sigma;<sub>ST</sub></code> từ <code>10,0 lb</code> xuống đúng <strong>5,0 lb</strong> trong khi giữ định tâm tại <code>100,0 lb</code>. Điểm đơn vị <code>+3,0&sigma;</code> co gọn về <code>115,0 lb</code>, mở ra trọn vẹn <strong>50% Biên Độ Thiết Kế (115&ndash;130 lb)</strong>, nâng <code>C<sub>p</sub> = C<sub>pk</sub></code> lên <strong>2,00</strong> (<code>&plusmn;6&sigma;</code> ngắn hạn, lỗi tức thời <code>0,002 PPM</code>). Kết quả kiểm toán cùng CFO: gỡ bỏ trạm sàng lọc 100%, giảm phế phẩm nhiệt luyện 96% và hạch toán <strong>410.000 USD/năm Hard Savings</strong> bền vững!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Tư Duy Kỹ Thuật Truyền Thống (&plusmn;3&sigma;, 0% Margin)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Thỏa mãn khi băng thông <code>&plusmn;3&sigma;</code> vừa khít hai đường <code>LSL/USL</code> (<code>C<sub>p</sub> = 1,00</code>), không chừa bất kỳ vùng đệm an toàn nào.</li>
+          <li>Lẫn lộn giữa <code>0,002 PPM</code> (ngắn hạn định tâm) với <code>3,4 DPMO</code> (dài hạn đã dịch tâm), gây sai lệch mục tiêu thiết kế.</li>
+          <li>Dùng độ lệch chuẩn tổng thể gộp nhiều tháng làm <code>&sigma;<sub>ST</sub></code>, làm mù khả năng nhận diện năng lực vốn có của máy móc.</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Chuẩn Six Sigma Ngắn Hạn SSMI (Slide 7)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Thiết kế quy trình sao cho <code>&plusmn;3&sigma;</code> chỉ chiếm <strong>50% dung sai</strong>, dành trọn <strong>50% còn lại</strong> làm lớp giáp biên độ an toàn.</li>
+          <li>Phân định rạch ròi <strong>0,001 PPM (1 PPB)</strong> đơn phương và <strong>0,002 PPM (2 PPB)</strong> song phương ở trạng thái định tâm <code>&plusmn;6&sigma;</code>.</li>
+          <li>Tách riêng <code>&sigma;<sub>ST</sub></code> (Within) bằng phân nhóm hợp lý để kiểm toán đúng năng lực kỹ thuật trước khi đối chiếu dữ liệu dài hạn.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định định nghĩa Slide 7 (50% Design Margin, Points of Unity &plusmn;3&sigma;), bài toán xác suất đơn phương/song phương và kiểm toán năng lực ngắn hạn</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Định Nghĩa Six Sigma Ngắn Hạn &amp; Biên Độ Thiết Kế (Slide 7)</span>
+      <div class="quiz-question">Câu 1: Theo bài giảng của Dr. Mikel J. Harry trên Slide 7, định nghĩa thống kê tương đương trực tiếp với một quy trình đạt <strong>Six Sigma ngắn hạn định tâm</strong> là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0107-1', 'Correct! Slide 7 establishes the exact equivalence: fitting 6 standard deviations from Target to USL means practical capability (+3 sigma) consumes 50% of the semi-tolerance, leaving a 50% design safety margin!', 'Chính xác! Slide 7 khẳng định sự tương đương tuyệt đối: xếp đủ 6 độ lệch chuẩn từ mục tiêu đến đặc tả đồng nghĩa năng lực thực tế (+3 sigma) chỉ chiếm một nửa bán dung sai, tạo ra 50% biên độ thiết kế an toàn!')">A. Năng lực thực tế 3 sigma chỉ chiếm một nửa vùng bán dung sai và chừa trọn vẹn 50% biên độ thiết kế an toàn từ điểm 3 sigma tới đặc tả</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0107-1', 'Trap: Confusing Short-Term centered Six Sigma (50% margin) with Long-Term shifted Six Sigma (25% remaining margin after a 1.5 sigma shift)! Short-term centered always provides 50% design margin.', 'Bẫy nhầm sang định nghĩa dài hạn: 25% biên độ thiết kế là phần còn lại SAU KHI tâm phân phối đã trượt 1,5 sigma trong dài hạn; còn định nghĩa ngắn hạn định tâm trên Slide 7 bắt buộc cung cấp đúng 50% biên độ thiết kế!')">B. Năng lực thực tế 3 sigma chiếm ba phần tư vùng bán dung sai và chỉ cần chừa lại đúng 25% biên độ thiết kế an toàn trước khi chạm đặc tả</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0107-1', 'Trap: Describing a 3-Sigma process (Cp = 1.0, 0% design margin), NOT Six Sigma! When points of unity (+/-3 sigma) sit directly on LSL and USL, zero safety margin exists and defects hit 2,700 PPM.', 'Bẫy mô tả quy trình 3 Sigma (Cp = 1,0): Khi hai điểm đơn vị (+/-3 sigma) chạm sát vào hai giới hạn đặc tả, biên độ an toàn bằng 0% và tỷ lệ lỗi tức thời lên tới 2.700 PPM, hoàn toàn không phải Six Sigma!')">C. Hai điểm đơn vị cộng trừ 3 sigma nằm khít hoàn toàn vào hai giới hạn đặc tả trên dưới để tận dụng tối đa 100% dải dung sai kỹ thuật</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0107-1', 'Trap: Confusing the ideal stick histogram (zero variation, impossible in practice) with the practical Six Sigma model! Dr. Harry explicitly notes variation always exists, so we engineer +/-6 sigma.', 'Bẫy đồng nhất mô hình Six Sigma với trạng thái lý tưởng không tưởng: Biểu đồ dạng cây gậy (biến thiên bằng 0) chỉ là mong muốn lý tưởng, còn Six Sigma công nhận biến thiên tồn tại và đòi hỏi biên độ an toàn 50%!')">D. Mọi sản phẩm tạo ra đều trùng khít tuyệt đối vào giá trị mục tiêu như một đường thẳng đứng mà không có bất kỳ độ lệch chuẩn nào tồn tại</button>
+      </div>
+      <div id="fb-ap0107-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Xác Suất Khuyết Tật Đơn Phương vs. Song Phương Ở Trạng Thái &plusmn;6&sigma; Ngắn Hạn</span>
+      <div class="quiz-question">Câu 2: Trên Slide 7 với quy trình định tâm hoàn hảo ở mức <strong>Six Sigma ngắn hạn</strong>, tỷ lệ khuyết tật ở vùng đuôi đỏ là bao nhiêu trong trường hợp đặc tả <strong>một phía (unilateral)</strong> và <strong>hai phía (bilateral)</strong>?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0107-2', 'Trap: Mixing up the Long-Term 3.4 DPMO figure (after a 1.5 sigma shift) with Short-Term centered Six Sigma! Centered at +/-6 sigma, defect probability is 1,700x smaller than 3.4 DPMO.', 'Bẫy nhầm số dài hạn 3,4 DPMO sang ngắn hạn: 3,4 DPMO chỉ xảy ra khi phân phối đã dịch tâm 1,5 sigma còn lại 4,5 sigma; ở trạng thái ngắn hạn định tâm 6 sigma, tỷ lệ lỗi nhỏ hơn tới 1.700 lần!')">A. Đạt đúng 3,4 lỗi trên một triệu cơ hội (3,4 DPMO) đối với đặc tả một phía và tăng gấp đôi lên 6,8 DPMO khi xét cả hai giới hạn đặc tả</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0107-2', 'Trap: Quoting the 3-Sigma short-term defect rates (1,350 PPM unilateral and 2,700 PPM bilateral) instead of 6-Sigma! At +/-6 sigma, tail area shrinks by over a million-fold.', 'Bẫy lấy nhầm tỷ lệ lỗi của quy trình 3 Sigma ngắn hạn: 1.350 PPM (một phía) và 2.700 PPM (hai phía) là xác suất vượt quá 3 độ lệch chuẩn, còn vượt quá 6 độ lệch chuẩn chỉ tính bằng phần tỷ (PPB)!')">B. Đạt mức 1.350 phần triệu (PPM) đối với bài toán đặc tả một phía và tăng gấp đôi lên 2.700 phần triệu khi xét đặc tả đối xứng hai phía</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0107-2', 'Correct! Dr. Harry states clearly: 1 - Phi(6) = 0.000987 ~ 0.001 PPM (1 PPB) for a unilateral upper spec, and doubling for both symmetrical tails gives 0.002 PPM (2 PPB) for a bilateral spec!', 'Chính xác! Dr. Mikel J. Harry khẳng định trên Slide 7: vượt quá +6 sigma đơn phương cho ra 0,001 PPM (1 PPB), và khi tính đủ cả hai đuôi đối xứng song phương (+/-6 sigma) là đúng 0,002 PPM (2 PPB)!')">C. Đạt mức 0,001 phần triệu (1 PPB) đối với đặc tả một phía và nhân đôi lên đúng 0,002 phần triệu (2 PPB) nếu áp dụng đặc tả hai phía</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0107-2', 'Trap: Misreading the PDF footer typo (0.01 PPM) and magnifying it tenfold! Exact normal tail area beyond +6 sigma is 9.87e-10 = 0.000987 PPM ~ 0.001 PPM unilateral (0.002 PPM bilateral).', 'Bẫy phóng đại sai lệch lên gấp 10 lần từ lỗi in chân trang PDF: Diện tích chuẩn tắc vượt quá +6 sigma là 0,000987 PPM (~0,001 PPM một phía và 0,002 PPM hai phía), không phải 0,01 hay 0,02 PPM!')">D. Đạt mức 0,01 phần triệu (10 PPB) đối với đặc tả một phía và nhân đôi lên 0,02 phần triệu (20 PPB) khi quy trình có đủ đặc tả hai phía</button>
+      </div>
+      <div id="fb-ap0107-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính Toán Độ Lệch Chuẩn Yêu Cầu &amp; Điểm Đơn Vị Cho Six Sigma Ngắn Hạn</span>
+      <div class="quiz-question">Câu 3: Một đặc tính CTQ đường kính trục có mục tiêu <code>T = 50,00 mm</code>, giới hạn trên <code>USL = 50,60 mm</code> và giới hạn dưới <code>LSL = 49,40 mm</code>. Để đạt chuẩn <strong>Six Sigma ngắn hạn định tâm</strong> theo Slide 7, độ lệch chuẩn <code>&sigma;<sub>ST</sub></code> tối đa cho phép và vị trí điểm đơn vị <code>+3,0&sigma;</code> phải bằng bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0107-3', 'Trap: Dividing the semi-tolerance (0.60 mm) by 3 instead of 6! Setting sigma = 0.20 mm places +3 sigma directly on USL (50.60 mm), yielding only a 3-Sigma process (Cp = 1.0, 0% design margin).', 'Bẫy chia nửa dung sai (0,60 mm) cho 3 thay vì 6: Nếu sigma = 0,20 mm thì điểm +3 sigma chạm thẳng vào USL (50,60 mm), tức chỉ đạt mức 3 Sigma (Cp = 1,00) với 0% biên độ thiết kế an toàn!')">A. Độ lệch chuẩn ngắn hạn tối đa bằng 0,20 mm và điểm đơn vị cộng 3 sigma nằm ngay tại mốc 50,60 mm trùng khít với giới hạn đặc tả trên</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0107-3', 'Correct! Semi-tolerance = 50.60 - 50.00 = 0.60 mm. For 6 sigma ST: sigma_ST = 0.60 / 6 = 0.10 mm, so the +3 sigma point of unity sits at 50.00 + 3(0.10) = 50.30 mm, leaving 50% design margin (50.30..50.60)!', 'Chính xác! Bán dung sai = 0,60 mm &rArr; sigma_ST tối đa = 0,60 / 6 = 0,10 mm; khi đó điểm +3,0 sigma nằm tại 50,00 + 0,30 = 50,30 mm, chừa trọn vẹn 50% biên độ thiết kế (0,30 mm) tới mốc USL 50,60 mm!')">B. Độ lệch chuẩn ngắn hạn tối đa bằng 0,10 mm và điểm đơn vị cộng 3 sigma nằm tại mốc 50,30 mm để bảo toàn trọn vẹn 50% biên độ thiết kế</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0107-3', 'Trap: Dividing full tolerance (1.20 mm) by 6 instead of 12! Full tolerance spans +/-6 sigma = 12 sigma, so 1.20 / 6 = 0.20 mm is 3-Sigma; dividing 0.60 by 12 gives 0.05 mm (12-Sigma!), overly tight by 2x.', 'Bẫy chia sai hệ số thành 12 cho bán dung sai (0,60 / 12 = 0,05 mm): Toàn bộ dung sai (USL - LSL = 1,20 mm) mới chứa 12 sigma, còn bán dung sai (0,60 mm) chứa 6 sigma &rArr; sigma = 0,10 mm, không phải 0,05 mm!')">C. Độ lệch chuẩn ngắn hạn tối đa bằng 0,05 mm và điểm đơn vị cộng 3 sigma nằm tại mốc 50,15 mm nhằm chừa ra tới 75% biên độ thiết kế dự phòng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0107-3', 'Trap: Dividing semi-tolerance (0.60 mm) by 4.5 (Long-Term shifted Z) instead of 6.0 (Short-Term centered Z)! Setting sigma = 0.133 mm puts +3 sigma at 50.40 mm (only 33.3% margin, Cp = 1.50).', 'Bẫy chia bán dung sai cho 4,5 thay vì 6,0: Lấy 0,60 / 4,5 = 0,133 mm chỉ cho biên độ thiết kế 33,3% (Cp = 1,50, tương đương 4,5 sigma ngắn hạn), chưa đạt chuẩn Six Sigma ngắn hạn 50% margin!')">D. Độ lệch chuẩn ngắn hạn tối đa bằng 0,133 mm và điểm đơn vị cộng 3 sigma nằm tại mốc 50,40 mm để đảm bảo đủ khoảng cách 4,5 sigma ban đầu</button>
+      </div>
+      <div id="fb-ap0107-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Chẩn Đoán Biên Độ Thiết Kế (%) &amp; Chỉ Số C<sub>p</sub> Từ Dữ Liệu Xưởng</span>
+      <div class="quiz-question">Câu 4: Một dây chuyền đóng gói định lượng định tâm chuẩn tại <code>&mu; = T = 500 g</code> với <code>LSL = 480 g</code>, <code>USL = 520 g</code>. Đo kiểm ngắn hạn (<em>Within</em>) thu được <code>&sigma;<sub>ST</sub> = 5,0 g</code>. Giá trị <strong>Biên Độ Thiết Kế (%)</strong> và <strong>chỉ số C<sub>p</sub></strong> hiện tại là bao nhiêu, và cần giảm <code>&sigma;<sub>ST</sub></code> bao nhiêu phần trăm để đạt chuẩn Six Sigma ngắn hạn?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0107-4', 'Trap: Computing Cp = (520 - 480) / (3 * 5) = 2.67 instead of dividing by 6*sigma! The denominator of Cp is ALWAYS 6*sigma (total process bandwidth), giving 40 / 30 = 1.33, not 2.67.', 'Bẫy quên nhân 6 ở mẫu số Cp (lấy 40 / 15 thay vì 40 / 30): Mẫu số chuẩn của Cp là 6 lần độ lệch chuẩn (30 g), nên Cp hiện tại chỉ bằng 40 / 30 = 1,33 chứ không phải đã vượt chuẩn 2,00!')">A. Biên độ thiết kế hiện tại đạt 50%, chỉ số Cp đạt 2,67 nên dây chuyền đã vượt chuẩn Six Sigma ngắn hạn và không cần giảm thêm độ lệch chuẩn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0107-4', 'Trap: Thinking Margin = (USL - (mu + sigma)) / (USL - T) = 15/20 = 75%! Design margin is measured from the +3 sigma point of unity (515 g) to USL (520 g): (520 - 515) / 20 = 25%, NOT 75%!', 'Bẫy đo biên độ an toàn từ mốc +1 sigma (505 g) thay vì mốc +3 sigma (515 g): Vùng xanh chiếm tới +3 sigma = 515 g, nên vùng vàng chỉ còn 520 - 515 = 5 g, tức 25% bán dung sai chứ không phải 75%!')">B. Biên độ thiết kế hiện tại đạt 75%, chỉ số Cp đạt 1,33 và chỉ cần giảm độ lệch chuẩn ngắn hạn xuống 25% để đạt mốc 4,0 g chuẩn Six Sigma</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0107-4', 'Trap: Miscomputing required sigma reduction as 50% (which would push sigma from 5.0 g down to 2.5 g, i.e., 8-Sigma!). To move from 4-Sigma (5.0 g) to 6-Sigma (3.33 g), sigma drops by 1.67 / 5.0 = 33.3%!', 'Bẫy tính nhầm mức giảm sigma cần thiết là 50% (xuống 2,5 g tương đương 8 Sigma): Từ 4 Sigma (5,0 g) lên 6 Sigma (20 / 6 = 3,33 g), mức cắt giảm độ lệch chuẩn chính xác là (5,0 - 3,33)/5,0 = 33,3%!')">C. Biên độ thiết kế hiện tại đạt 25%, chỉ số Cp đạt 1,33 và cần cắt giảm đúng 50% độ lệch chuẩn ngắn hạn (từ 5,0 g xuống 2,50 g) để đạt 6 sigma</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0107-4', 'Correct! +3 sigma = 515 g &rArr; Margin = (520 - 515) / 20 = 25%; Cp = 40 / 30 = 1.33 (4-Sigma ST). To reach 6-Sigma ST (sigma = 20 / 6 = 3.333 g), sigma must be cut by (5 - 3.333) / 5 = 33.3%!', 'Chính xác! Điểm +3 sigma = 515 g &rArr; Biên độ thiết kế = (520 - 515)/20 = 25%, Cp = 40/30 = 1,33 (mức 4 Sigma). Để đạt 6 Sigma (sigma = 20/6 = 3,33 g), cần giảm độ lệch chuẩn đi đúng 33,3%!')">D. Biên độ thiết kế hiện tại đạt 25%, chỉ số Cp đạt 1,33 và cần cắt giảm 33,3% độ lệch chuẩn ngắn hạn (từ 5,0 g xuống 3,33 g) để đạt 6 sigma</button>
+      </div>
+      <div id="fb-ap0107-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Bài Toán P&amp;L: So Sánh Chi Phí Phế Phẩm Ngắn Hạn Giữa 3&sigma; Và 6&sigma; (Bilateral)</span>
+      <div class="quiz-question">Câu 5: Một nhà máy ép nhựa sản xuất <strong>10.000.000 linh kiện/năm</strong> với chi phí phế phẩm <code>25 USD/linh kiện</code> và đặc tả đối xứng hai phía định tâm hoàn hảo. Khi cải tiến năng lực ngắn hạn từ <strong>3,0&sigma;</strong> (<code>2.700 PPM</code> song phương) lên <strong>6,0&sigma;</strong> (<code>0,002 PPM</code> song phương), số linh kiện lỗi kỳ vọng mỗi năm và chi phí phế phẩm cắt giảm (Hard Savings) ở điều kiện định tâm là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0107-5', 'Correct! At 3-Sigma centered bilateral: 10M * 2,700 / 1M = 27,000 defects * 25 USD = 675,000 USD/yr. At 6-Sigma centered bilateral: 10M * 0.002 / 1M = 0.02 defects (~0 USD) &rArr; 675,000 USD/yr saved!', 'Chính xác! Ở mức 3 Sigma định tâm hai phía: 10 triệu x 2.700 PPM = 27.000 lỗi x 25 USD = 675.000 USD/năm. Ở mức 6 Sigma định tâm hai phía: 10 triệu x 0,002 PPM = 0,02 lỗi (~0 USD) &rArr; giảm trọn 675.000 USD/năm!')">A. Số lỗi giảm từ 27.000 linh kiện xuống gần như bằng 0 (0,02 linh kiện/năm), tương ứng tiết kiệm gần như trọn vẹn 675.000 USD chi phí phế phẩm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0107-5', 'Trap: Using unilateral 1,350 PPM instead of bilateral 2,700 PPM! The question specifies a symmetrical two-sided (bilateral) specification, so both tails defect (2 * 1,350 = 2,700 PPM = 675,000 USD).', 'Bẫy chỉ tính 1 đuôi (1.350 PPM) thay vì cả hai đuôi đối xứng (2.700 PPM): Đề bài nêu rõ đặc tả đối xứng hai phía nên tổng phế phẩm ở 3 Sigma là 27.000 linh kiện (675.000 USD), gấp đôi con số 337.500 USD!')">B. Số lỗi giảm từ 13.500 linh kiện xuống còn 0,01 linh kiện/năm, tương ứng mức cắt giảm chi phí phế phẩm trực tiếp đạt đúng 337.500 USD mỗi năm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0107-5', 'Trap: Misapplying Long-Term 3.4 DPMO (34 defects * 25 = 850 USD) and 66,807 DPMO (668,070 defects = 16.7M USD) to a problem explicitly asking about Short-Term centered conditions!', 'Bẫy áp nhầm bảng dài hạn đã dịch tâm (66.807 DPMO và 3,4 DPMO) vào câu hỏi điều kiện ngắn hạn định tâm: Ở trạng thái ngắn hạn định tâm, 3 Sigma là 2.700 PPM (675.000 USD) chứ không phải 16,7 triệu USD!')">C. Số lỗi giảm từ 668.070 linh kiện xuống còn 34 linh kiện/năm, tương ứng mức cắt giảm chi phí phế phẩm trực tiếp lên tới 16.700.900 USD mỗi năm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0107-5', 'Trap: Off-by-10x scaling error when multiplying 10 million by 2,700 PPM (computing 2,700 defects instead of 27,000)! Since 10,000,000 = 10 * 1,000,000, defects = 10 * 2,700 = 27,000 units = 675,000 USD.', 'Bẫy lệch hệ số 10 lần khi quy đổi PPM: 10 triệu sản phẩm gấp 10 lần 1 triệu, nên ở mức 2.700 PPM số sản phẩm lỗi là 27.000 linh kiện (675.000 USD), không phải chỉ 2.700 linh kiện (67.500 USD)!')">D. Số lỗi giảm từ 2.700 linh kiện xuống còn 0,002 linh kiện/năm, tương ứng mức cắt giảm chi phí phế phẩm trực tiếp đạt đúng 67.500 USD mỗi năm</button>
+      </div>
+      <div id="fb-ap0107-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Kiểm Toán Dữ Liệu Ngắn Hạn (Within) vs. Dài Hạn (Overall) Tại Cổng Tollgate</span>
+      <div class="quiz-question">Câu 6: Tại buổi duyệt cổng Measure, kỹ sư dự án gộp 1.200 mẫu đo rải rác suốt 6 tháng (qua 4 lô vật tư và 3 ca máy) vào một cột Excel duy nhất, bấm <code>=STDEV.S()</code> để tính <code>&sigma;<sub>ST</sub></code> rồi kết luận máy móc cũ kỹ không thể đạt <code>C<sub>p</sub> = 2,0</code> và xin duyệt <strong>650.000 USD</strong> mua máy mới. Master Black Belt phản biện thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0107-6', 'Trap: Rubber-stamping a 650,000 USD CapEx request based on Overall standard deviation (sigma_LT)! Mixing 6 months of lots and shifts inflates sigma with shift-and-drift, masking true machine capability.', 'Bẫy phê duyệt đầu tư máy mới 650.000 USD dựa trên độ lệch chuẩn dài hạn (Overall): Gộp 6 tháng chứa cả dịch tâm lô vật tư và lệch ca làm thổi phồng sigma, che khuất năng lực thực của thiết bị hiện có!')">A. Đồng ý ngay đề xuất mua máy mới 650.000 USD vì cỡ mẫu 1.200 điểm đo trong 6 tháng đã đủ lớn để kết luận máy hiện tại không thể đạt 6 sigma</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0107-6', 'Trap: Arbitrarily deleting the highest and lowest 10% of measurements falsifies the true process variation and violates MSA/statistical integrity! Always separate Within vs. Between variation properly.', 'Bẫy cắt gọt dữ liệu bất hợp pháp: Loại bỏ cảm tính 10% giá trị ngoại lai sẽ làm đẹp giả tạo chỉ số Cp nhưng hoàn toàn không tách được phương sai nội tại máy móc khỏi độ trôi giữa các ca và lô hàng!')">B. Yêu cầu kỹ sư xóa bớt 10% điểm đo cao nhất và thấp nhất khỏi cột dữ liệu 6 tháng rồi bấm lại STDEV.S để xem Cp có vượt ngưỡng 2,0 hay không</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0107-6', 'Trap: Simply asking Engineering to widen customer specification limits (USL/LSL) without customer validation compromises product function and solves nothing about process variation.', 'Bẫy nới lỏng đặc tả để né bài toán biến thiên: Xin nới rộng dung sai khách hàng mà không hiểu năng lực thực của máy vừa đánh mất uy tín chất lượng vừa bỏ lỡ nguyên nhân gây lệch giữa các lô và ca máy!')">C. Đề nghị bộ phận thiết kế nới rộng gấp đôi giới hạn đặc tả USL và LSL cho khách hàng phê duyệt để giữ nguyên máy cũ mà vẫn đạt 50% biên độ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0107-6', 'Correct! STDEV.S over 6 months computes sigma_LT (Overall), NOT sigma_ST (Within)! Re-analyze with rational subgroups to isolate inherent short-term Cp first; if Cp &ge; 2.0, fix lot/shift drift instead of buying a 650k machine!', 'Chính xác! STDEV.S của 6 tháng là độ lệch chuẩn dài hạn (Overall), không phải sigma ngắn hạn (Within)! Phải phân nhóm hợp lý tách riêng Within để đo Cp thực: nếu máy vốn đạt Cp &ge; 2,0 thì chỉ cần trị trôi ca/lô, tiết kiệm 650.000 USD!')">D. Bác bỏ cách tính STDEV.S gộp 6 tháng; yêu cầu phân nhóm hợp lý để tách riêng sigma ngắn hạn (Within) kiểm định Cp thực trước khi bàn chuyện mua máy</button>
+      </div>
+      <div id="fb-ap0107-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Tranh Luận Giữa R&amp;D Và Sản Xuất Về &ldquo;Biên Độ Thiết Kế 50% Là Lãng Phí&rdquo;</span>
+      <div class="quiz-question">Câu 7: Khi xây dựng tiêu chuẩn cho dòng sản phẩm mới, Trưởng phòng Thiết kế R&amp;D phản đối yêu cầu <code>50%</code> biên độ an toàn (<code>&plusmn;6&sigma;</code> ngắn hạn): &ldquo;Kỹ sư xưa nay chỉ cần <code>C<sub>p</sub> = 1,0</code> (0% margin) hoặc cùng lắm <code>C<sub>p</sub> = 1,33</code> là chạy tốt, đòi 50% margin chỉ làm đội chi phí gia công!&rdquo; Master Black Belt lập luận thế nào để bảo vệ chuẩn SSMI?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0107-7', 'Trap: Accepting Cp = 1.0 and covering defects with 100% end-of-line inspection traps the company in eternal appraisal/scrap COPQ! Inspection never inspects quality into a zero-margin process.', 'Bẫy chấp nhận Cp = 1,0 và vá lỗi bằng kiểm tra 100% cuối chuyền: Kiểm tra không thể tạo ra chất lượng; thiết kế không có biên độ an toàn sẽ khóa chết doanh nghiệp trong chi phí kiểm soát và phế phẩm suốt vòng đời sản phẩm!')">A. Nhượng bộ phương án Cp = 1,0 để giảm giá thành gia công ban đầu, đồng thời bổ sung trạm kiểm tra 100% cuối chuyền nhằm chặn sạch phế phẩm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0107-7', 'Correct! On Slide 7&ndash;8, 50% short-term margin (+3s to +6s) is NOT over-engineering&mdash;it is the exact buffer required so that after inevitable 1.5 sigma long-term shift/drift, the process STILL preserves the conventional 25% margin and caps defects at 3.4 DPMO!', 'Chính xác! Biên độ 50% ngắn hạn không hề lãng phí: nó là lớp đệm toán học tối thiểu để sau khi sản xuất đại trà bị trượt 1,5 sigma dài hạn, sản phẩm VẪN giữ được biên độ an toàn 25% truyền thống và chặn lỗi ở 3,4 DPMO!')">B. Chứng minh biên độ 50% ngắn hạn là lớp giáp tối thiểu để sau khi sản xuất đại trà bị trôi 1,5 sigma dài hạn vẫn còn 25% biên độ và chặn COPQ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0107-7', 'Trap: Mandating +/-6 sigma short-term blindly on every non-critical aesthetic dimension wastes engineering capital! Six Sigma focuses 50% design margin strictly on true CTQs affecting function, safety, and cost.', 'Bẫy áp đặt Six Sigma cực đoan lên mọi kích thước không quan trọng: Giáo trình SSMI nhấn mạnh chỉ áp dụng biên độ thiết kế 50% lên các đặc tính CTQ trọng yếu với khách hàng, không dàn trải gây lãng phí nguồn lực!')">C. Ép buộc R&amp;D áp dụng chuẩn 6 sigma ngắn hạn lên mọi kích thước phụ trợ trên bản vẽ bất kể có ảnh hưởng tới khách hàng hay không để thống nhất</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0107-7', 'Trap: Claiming short-term +/-6 sigma completely eliminates long-term shift and drift is false! Shift and drift still occur in real operations; 50% design margin absorbs that drift safely without defects.', 'Bẫy tuyên bố sai bản chất thống kê: Biên độ 50% không làm biến mất hiện tượng dịch tâm và trôi dạt trong thực tế, mà đóng vai trò vùng hấp thụ an toàn để quá trình dịch tâm 1,5 sigma không tạo ra phế phẩm!')">D. Khẳng định rằng chỉ cần máy móc đạt đủ 6 sigma ngắn hạn ở giai đoạn thiết kế thì hiện tượng dịch tâm và trôi dạt dài hạn sẽ tự động bị triệt tiêu</button>
+      </div>
+      <div id="fb-ap0107-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Bẫy Báo Cáo &ldquo;C<sub>p</sub> = 2,10 Nên Đã Đạt Six Sigma&rdquo; Khi Quy Trình Lệch Tâm</span>
+      <div class="quiz-question">Câu 8: Một nhà cung cấp linh kiện gửi chứng nhận năng lực ngắn hạn khoe đã đạt chuẩn Six Sigma vì <code>C<sub>p</sub> = 2,10</code> (trên đặc tả <code>T = 100</code>, <code>LSL = 70</code>, <code>USL = 130</code>, <code>&sigma;<sub>ST</sub> = 4,76</code>). Tuy nhiên khi kiểm tra thực tế, giá trị trung bình ngắn hạn đang nằm lệch tại <code>&mu; = 115,7</code>. Master Black Belt đánh giá tình huống này thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0107-8', 'Trap: Accepting Cp = 2.10 as proof of Six Sigma performance ignores centering! With mu = 115.7 and USL = 130, distance is only 14.3 / 4.76 = 3.0 sigma (Cpk = 1.00, 1,350 PPM unilateral), NOT 0.001 PPM!', 'Bẫy chỉ nhìn Cp mà bỏ qua độ định tâm: Dù Cp = 2,10 rất đẹp, nhưng vì tâm đang lệch về 115,7 nên khoảng cách tới USL chỉ còn (130 - 115,7)/4,76 = 3,0 sigma (Cpk = 1,00, lỗi 1.350 PPM), hoàn toàn chưa đạt Six Sigma!')">A. Chấp nhận chứng nhận Six Sigma của nhà cung cấp vì chỉ số Cp bằng 2,10 đã vượt ngưỡng 2,00 chứng tỏ độ phân tán máy móc hoàn hảo ở mức 0,001 PPM</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0107-8', 'Trap: Canceling the supplier contract immediately wastes a golden opportunity! Cp = 2.10 proves their equipment has superb inherent precision; simply re-centering mu from 115.7 back to 100 unlocks true 6.3 sigma!', 'Bẫy hủy hợp đồng nóng vội: Cp = 2,10 chứng minh máy móc của nhà cung cấp có độ chính xác nội tại cực tốt! Chỉ cần hiệu chỉnh lại tâm (re-centering) từ 115,7 về 100 với chi phí gần như bằng 0 là đạt ngay 6,3 sigma!')">B. Lập tức hủy hợp đồng và chuyển sang nhà cung cấp mới vì mức lệch tâm về 115,7 chứng tỏ máy móc của họ đã xuống cấp nghiêm trọng không thể cứu vãn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-ap0107-8', 'Correct! Slide 7 defines short-term Six Sigma explicitly &ldquo;GIVEN the process is centered on target&rdquo;! Here Cpk = (130 - 115.7)/(3*4.76) = 1.00 (0% upper margin, 1,350 PPM). Demand immediate re-centering to T = 100 before approval!', 'Chính xác! Slide 7 định nghĩa Six Sigma ngắn hạn với điều kiện TIÊN QUYẾT là định tâm vào mục tiêu! Hiện Cpk chỉ bằng 1,00 (0% biên độ trên, lỗi 1.350 PPM); yêu cầu chỉnh tâm về T = 100 ngay để kích hoạt trọn 50% margin!')">C. Từ chối cấp chứng nhận vì chưa định tâm (Cpk thực tế chỉ bằng 1,00, biên độ trên bằng 0%), yêu cầu chỉnh tâm về T = 100 để mở khóa trọn năng lực 6,3 sigma</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-ap0107-8', 'Trap: Moving Target T from 100 to 115.7 to match a misadjusted machine violates engineering requirements and eliminates upper safety margin! The process must move to the customer target, never vice versa.', 'Bẫy dịch chuyển mục tiêu thiết kế để chiều theo máy chạy lệch: Phải chỉnh quy trình về đúng mục tiêu khách hàng T = 100, tuyệt đối không dời Target lên 115,7 làm mất toàn bộ biên độ an toàn sát USL!')">D. Giữ nguyên cài đặt máy của nhà cung cấp và đề nghị phòng kỹ thuật cập nhật lại giá trị mục tiêu trên bản vẽ từ 100 lên 115,7 để khớp với thực tế</button>
+      </div>
+      <div id="fb-ap0107-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Chân Lý Cốt Lõi Của Six Sigma Ngắn Hạn</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem chuẩn định nghĩa Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Điểm Đơn Vị (Points of Unity) trên Slide 7 là gì và đại diện cho điều gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Là hai mốc <strong>&minus;3,0&sigma; và +3,0&sigma;</strong> nơi đường cong phân phối chuẩn cắt thực tế trục hoành, định nghĩa <strong>băng thông năng lực quy trình (Process Capability Bandwidth = 6&sigma;)</strong> bao phủ 99,73% đầu ra.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Định nghĩa Six Sigma Ngắn Hạn theo ngôn ngữ Biên Độ Thiết Kế (Design Margin)?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Là quy trình định tâm vào mục tiêu mà băng thông năng lực thực tế (<code>+3&sigma;</code>) chỉ chiếm nửa vùng bán dung sai, tạo ra <strong>50% Biên Độ Thiết Kế (Safety Margin)</strong> từ <code>+3&sigma;</code> đến <code>USL (+6&sigma;)</code>, tương đương <strong>C<sub>p</sub> = C<sub>pk</sub> = 2,00</strong>.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Tỷ lệ khuyết tật ngắn hạn định tâm ở mức &plusmn;6&sigma; là bao nhiêu (Đơn phương vs. Song phương)?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>Đơn phương (1 đuôi):</strong> <code>0,001 PPM</code> (chính xác <code>0,000987 PPM &approx; 1 PPB</code>).<br><strong>Song phương (2 đuôi):</strong> <code>0,002 PPM</code> (<code>2 PPB</code> &mdash; 2 lỗi trên 1 tỷ cơ hội), nhỏ hơn 3,4 DPMO dài hạn tới 1.700 lần!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Ý nghĩa 3 vùng màu Xanh &ndash; Vàng &ndash; Đỏ trên biểu đồ Slide 7 của Dr. Mikel J. Harry?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>Xanh (0&ndash;3&sigma;):</strong> Vùng hoạt động mong muốn (100&ndash;115). <strong>Vàng (3&sigma;&ndash;6&sigma;):</strong> Vùng biên độ an toàn 50% (115&ndash;130, chia đôi tại 122,5). <strong>Đỏ (&gt;6&sigma;):</strong> Vùng khuyết tật vượt đặc tả (<code>0,001 PPM</code>).</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Điều kiện tiên quyết để tính đúng &sigma;<sub>ST</sub> (Within) trong phần mềm Minitab/Excel?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Phải thu thập theo <strong>phân nhóm hợp lý (Rational Subgroups)</strong> trong thời gian ngắn để đo biến thiên <em>nội tại trong từng nhóm (Within)</em>; tuyệt đối không dùng <code>STDEV.S</code> gộp nhiều tháng làm trộn lẫn dịch tâm dài hạn!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước triển khai tức thì để kiểm toán biên độ thiết kế và tách bạch năng lực ngắn hạn tại nhà máy</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1: Kiểm Toán Điểm Đơn Vị (<code>&plusmn;3&sigma;<sub>ST</sub></code>) Của Top 3 CTQ Chủ Lực:</strong> Trích xuất dữ liệu phân nhóm ngắn hạn (<em>Within</em>) cho 3 đặc tính CTQ tốn COPQ nhất, tính <code>C<sub>p</sub></code>, <code>C<sub>pk</sub></code> và vẽ ngay bản đồ 3 vùng Xanh &ndash; Vàng &ndash; Đỏ giống Slide 7 để đo chính xác tỷ lệ <strong>Biên Độ Thiết Kế (%)</strong> hiện có.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2: Tách Rạch Ròi Bài Toán Định Tâm (Centering) Với Bài Toán Thu Hẹp Biến Thiên (Spread):</strong> Liệt kê các công đoạn có <code>C<sub>p</sub> &ge; 1,8</code> nhưng <code>C<sub>pk</sub> &lt; 1,33</code> để kích hoạt hiệu chỉnh tâm ngay lập tức (chi phí gần bằng 0, lợi ích P&amp;L tức thì) trước khi xin ngân sách đầu tư máy mới.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3: Chốt Chuẩn Biên Độ An Toàn 50% Với R&amp;D Và CFO:</strong> Đưa yêu cầu <code>C<sub>p</sub> &ge; 2,00</code> (50% Design Margin ngắn hạn) vào tiêu chuẩn phê duyệt bản vẽ CTQ cho dự án mới, kèm bảng quy đổi chi phí loại bỏ kiểm tra 100% và bảo hành dài hạn.</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

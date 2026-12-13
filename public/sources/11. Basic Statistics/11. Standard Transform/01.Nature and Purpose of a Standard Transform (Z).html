@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 01: Bản Chất và Mục Đích Của Phép Biến Đổi Tiêu Chuẩn (Z) — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 960px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .math-card {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 20px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.25);
+  }
+  .math-card .title {
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--emerald-mint);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .math-equation {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-family: 'Cambria Math', Georgia, serif;
+    font-size: 1.14rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 8px 0 14px;
+    line-height: 1.4;
+  }
+  .math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    padding: 0 8px;
+  }
+  .math-num {
+    border-bottom: 2px solid var(--emerald-mint);
+    padding-bottom: 4px;
+    color: #ffffff;
+    font-size: 1.0rem;
+  }
+  .math-den {
+    padding-top: 4px;
+    color: var(--emerald-mint);
+    font-size: 1.0rem;
+  }
+  .math-var { font-style: italic; color: #ffffff; }
+  .math-card .desc {
+    font-size: 0.92rem;
+    color: #d1fae5;
+    margin-top: 10px;
+    line-height: 1.6;
+    border-top: 1px dashed rgba(110,231,183,0.3);
+    padding-top: 10px;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+  .math-card .desc strong { color: #ffffff; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 13px 14px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.77rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 16px 18px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.04rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.91rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) { background: #f1f5f9; border-color: var(--emerald); color: var(--wood-dark); }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard { height: 225px; perspective: 1000px; cursor: pointer; }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.05rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.91rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Basic Statistics &bull; Standard Transform &bull; Lesson 01</div>
+    <h1 class="hero-title">BÀI 01: BẢN CHẤT VÀ MỤC ĐÍCH CỦA PHÉP BIẾN ĐỔI TIÊU CHUẨN (Z)</h1>
+    <div class="hero-title-en">Nature and Purpose of a Standard Transform (Z)</div>
+    <p class="hero-desc">Khởi động chuyên đề Standard Transform theo đúng <strong>Official Summary Slide &amp; VTT 01</strong> của Dr. Mikel J. Harry: giải phóng Black Belt khỏi gánh nặng <strong>tích phân vi tích phân (Calculus Integration)</strong> mỗi khi tính xác suất đuôi lỗi bằng phép chuyển đổi vạn năng <strong><code>Z = (X &minus; &mu;) / &sigma;</code></strong> &mdash; biến mọi phân phối chuẩn có đơn vị thô về một <strong>Phân phối Chuẩn tắc duy nhất (<code>&mu;<sub>Z</sub> = 0, &sigma;<sub>Z</sub> = 1</code>)</strong> hoàn toàn không đơn vị đo!</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 • TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Ngôn Ngữ Vạn Năng Của Phép Biến Đổi Tiêu Chuẩn Z</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Tại Sao Phải Sinh Ra Phép Biến Đổi Z (Official Slide &amp; VTT 01)?</strong> Để tính xác suất sản phẩm vượt giới hạn <code>USL</code> (diện tích đuôi dưới đường cong chuẩn từ <code>&minus;&infin;</code> đến <code>USL</code>, ví dụ <code>90%</code> đạt &rArr; <code>10%</code> lỗi), nếu không có <code>Z</code> ta sẽ phải tính lại <strong>tích phân vi tích phân</strong> từ đầu cho từng cặp <code>(&mu;, &sigma;)</code> khác nhau!</li>
+        <li><strong>Điểm Neo Hình Học &mdash; Điểm Uốn (Point of Inflection):</strong> Trên mọi đường cong chuẩn, khoảng cách từ trung bình <code>&mu;</code> đến <strong>Điểm uốn (Point of Inflection)</strong> chính xác là <strong><code>1&sigma;</code></strong>. Nếu giới hạn <code>USL = 130 inch</code> cách trung bình <code>&mu; = 100 inch</code> đúng 3 bước <code>&sigma; = 10 inch</code>, thì <strong><code>Z = (130 &minus; 100) / 10 = 3</code></strong>!</li>
+        <li><strong>Số Không Đơn Vị Đo (Unitless Number):</strong> Vì tử số <code>(130 inch &minus; 100 inch = 30 inch)</code> chia cho mẫu số <code>10 inch</code>, đơn vị <code>inch / inch</code> <strong>tự triệt tiêu hoàn toàn</strong>! Do đó <strong><code>Z</code> là số độ lệch chuẩn</strong> tính từ Trung bình tới điểm <code>X</code> (hoặc <code>USL/LSL</code>) &mdash; hoàn toàn không mang đơn vị đo!</li>
+        <li><strong>Ép Mọi Phân Phối Về Một Đế Chế Duy Nhất <code>N(0, 1)</code>:</strong> Phép biến đổi <strong><code>Z = (X &minus; &mu;) / &sigma;</code></strong> luôn luôn ép mọi tập dữ liệu thô (<code>mm, kg, giây, USD, inch</code>) về phân phối chuẩn tắc có <strong>Trung bình <code>&mu;<sub>Z</sub> = 0</code></strong> (vì <code>(100 &minus; 100) / 10 = 0</code>) và <strong>Độ lệch chuẩn <code>&sigma;<sub>Z</sub> = 1</code></strong>! Toàn nhân loại chỉ cần đúng <strong>1 bảng tra Z duy nhất</strong> cho vô hạn quy trình!</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight &mdash; Z Là &ldquo;Đơn Vị Tiền Tệ Chung&rdquo; Của Cả Học Thuyết Six Sigma!)</div>
+      <p class="pro-tip-desc"><strong>Vì sao tập đoàn toàn cầu định chuẩn hiệu suất bằng Sigma (<code>Z</code>) chứ không bằng <code>mm</code> hay <code>giây</code>?</strong> Vì CEO không thể so sánh trực tiếp độ lệch <code>0.05 mm</code> của xưởng cơ khí với độ trễ <code>2.4 giờ</code> của phòng giải ngân tín dụng! Ngay khi chuyển hóa cả hai bằng <strong><code>Z = (USL &minus; &mu;) / &sigma;</code></strong>, đơn vị <code>mm</code> và <code>giờ</code> biến mất &mdash; cả hai lập tức cùng đứng trên một thước đo <strong><code>N(0, 1)</code></strong> duy nhất để quy thẳng ra <strong>Tỷ lệ phế phẩm (DPMO)</strong> và <strong>Tác động lợi nhuận P&amp;L</strong>!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">4 Trụ Cột Của Phép Biến Đổi Tiêu Chuẩn Z (Summary Slide &amp; VTT 01)</h3>
+    <div class="grid-4">
+      <div class="trait-card">
+        <span class="trait-badge">1 &bull; NO CALCULUS</span>
+        <h4 class="trait-title">Thay Thế Tích Phân Phức Tạp</h4>
+        <p class="trait-desc">Chỉ cần 1 bảng tra / 1 hàm chuẩn tắc duy nhất thay vì giải tích phân từ <code>&minus;&infin;</code> cho từng phân phối thô!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">2 &bull; UNITLESS RULER</span>
+        <h4 class="trait-title">Đếm Số Độ Lệch Chuẩn</h4>
+        <p class="trait-desc"><code>Z = +2</code> nghĩa là đứng tại <code>+2&sigma;</code> bên phải trung bình; <code>Z = &minus;2</code> là đứng tại <code>&minus;2&sigma;</code> bên trái trung bình!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">3 &bull; UNIVERSAL N(0, 1)</span>
+        <h4 class="trait-title">Luôn Có &mu; = 0 &amp; &sigma; = 1</h4>
+        <p class="trait-desc">Mọi giá trị <code>X = &mu;</code> luôn ánh xạ đúng về <code>Z = 0</code>, và mọi bước nhảy <code>1&sigma;</code> luôn ánh xạ về đúng <code>1</code>!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">4 &bull; DUAL INPUT X</span>
+        <h4 class="trait-title">Điểm Đo Thô Hoặc USL/LSL</h4>
+        <p class="trait-desc">Biến <code>X</code> trong công thức có thể là 1 phép đo thực tế hoặc 1 tiêu chuẩn đặc tả (<code>USL</code>, <code>LSL</code>, tiêu chí <code>&lambda;</code>)!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: PURE CSS MATH CARDS, OFFICIAL SUMMARY SLIDE SVG, MAPPING TABLE & TOOL RECIPE -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; PHƯƠNG TRÌNH CHUẨN HÓA Z, TÁI HIỆN OFFICIAL SUMMARY SLIDE &amp; ÁNH XẠ N(0, 1)</span>
+    <h2 class="section-heading">Phương Trình Phép Biến Đổi Tiêu Chuẩn Z = (X &minus; &mu;) / &sigma; &amp; Chứng Minh Triệt Tiêu Đơn Vị</h2>
+    <div class="section-subheading">Tái hiện chính xác 100% Official Summary Slide của Dr. Mikel J. Harry (Point of Inflection &rarr; N(0, 1))</div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 1: Phép Biến Đổi Tiêu Chuẩn Tổng Quát &amp; Ứng Dụng Cho Giới Hạn Đặc Tả (VTT 01 &amp; Slide)</div>
+      <div class="math-equation">
+        <span class="math-var">Z</span> =
+        <div class="math-frac">
+          <span class="math-num"><span class="math-var">X</span> &minus; &mu;</span>
+          <span class="math-den">&sigma;</span>
+        </div>
+        <span style="margin:0 12px; color:#fef08a;">&rArr;</span>
+        <span class="math-var">Z</span><sub>USL</sub> =
+        <div class="math-frac">
+          <span class="math-num">USL &minus; &mu;</span>
+          <span class="math-den">&sigma;</span>
+        </div>
+        =
+        <div class="math-frac">
+          <span class="math-num">130 inch &minus; 100 inch</span>
+          <span class="math-den">10 inch</span>
+        </div>
+        =
+        <div class="math-frac">
+          <span class="math-num">30 <del style="color:#fca5a5;">inch</del></span>
+          <span class="math-den">10 <del style="color:#fca5a5;">inch</del></span>
+        </div>
+        = 3 (Không đơn vị)
+      </div>
+      <div class="desc">
+        <strong>Ý nghĩa hai bước đại số:</strong> (1) Phép trừ <strong><code>X &minus; &mu;</code></strong> dịch chuyển tâm phân phối về đúng gốc <strong><code>0</code></strong> (Centering); (2) Phép chia cho <strong><code>&sigma;</code></strong> co giãn độ rộng sao cho độ lệch chuẩn mới bằng đúng <strong><code>1</code></strong> (Scaling) và xóa sạch đơn vị vật lý!
+      </div>
+    </div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 2: Kiểm Chứng Thông Số Phân Phối Chuẩn Tắc N(0, 1) &amp; Phép Giải Ngược X</div>
+      <div class="math-equation">
+        <span class="math-var">X</span> = &mu; &rArr; <span class="math-var">Z</span> =
+        <div class="math-frac">
+          <span class="math-num">100 &minus; 100</span>
+          <span class="math-den">10</span>
+        </div>
+        = 0
+        <span style="margin:0 12px; color:#fef08a;">&bull;</span>
+        &mu;<sub>Z</sub> = 0, &nbsp; &sigma;<sub>Z</sub> = 1
+        <span style="margin:0 12px; color:#fef08a;">&bull;</span>
+        <span class="math-var">X</span> = &mu; + <span class="math-var">Z</span> &middot; &sigma;
+      </div>
+      <div class="desc">
+        <strong>Đọc tọa độ Z tức thì (VTT 01):</strong> Nếu <code>Z = +1</code> &rArr; điểm đo nằm tại <code>+1&sigma;</code> (<code>110 inch</code>); <code>Z = +2</code> &rArr; <code>+2&sigma;</code> (<code>120 inch</code>); <strong><code>Z = &minus;2</code></strong> &rArr; nằm bên <strong>trái</strong> trung bình đúng <code>2&sigma;</code> (<code>100 &minus; 20 = 80 inch</code>)! Dấu <code>+ / &minus;</code> của <code>Z</code> lập tức cho biết vị trí nằm trên hay dưới trung bình!
+      </div>
+    </div>
+
+    <!-- CUSTOM INLINE SVG RECREATING OFFICIAL STANDARD TRANSFORM SUMMARY SLIDE -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Tái Hiện Trực Quan Official Summary Slide (VTT 01): Raw Normal Curve (&mu; = 100, &sigma; = 10, Point of Inflection, USL = 130) &rarr; Standard Z Curve (&mu; = 0, &sigma; = 1)
+      </div>
+      <svg viewBox="0 0 980 445" width="100%" style="min-width:740px; display:block; margin:0 auto;" role="img" aria-label="Exact visual recreation of the Official SSMI Standard Transform Summary Slide: Left panel displays raw normal curve with mean mu=100, sigma=10 marked to the red Point of Inflection, scale bar from -3 sigma to +3 sigma, USL=130 with red shaded upper tail defect area, and formula Z = (USL - mu)/sigma = (130 - 100)/10 = 3. Right panel explains Z transforms a distribution with units of measurements to a distribution with a mean of 0 and a standard deviation of 1, showing the Standard Normal Z Bell Curve centered at 0 with sigma = 1.">
+        <!-- LEFT PANEL: RAW DISTRIBUTION WITH POINT OF INFLECTION & USL=130 -->
+        <rect x="14" y="14" width="540" height="386" rx="10" fill="#082f49" stroke="#38bdf8" stroke-width="1.5"/>
+        <text x="30" y="36" fill="#cbd5e1" font-size="9.5" font-weight="800">&ldquo;We can use Calculus to calculate some probability,</text>
+        <text x="30" y="50" fill="#fca5a5" font-size="9.5" font-weight="900">but that is a lot of work!&rdquo;</text>
+
+        <!-- Point of Inflection callout -->
+        <text x="360" y="42" fill="#fef08a" font-size="11.2" font-weight="900">Point of Inflection (Điểm uốn)</text>
+        <polyline fill="none" stroke="#fef08a" stroke-width="1.8" points="354,39 332,39 298,123"/>
+        <polygon points="296,127 296,117 304,121" fill="#fef08a"/>
+
+        <!-- Raw Bell Curve: center x=258, baseline y=206, 1sigma=38px => -3s=144, +1s=296, +3s=372 -->
+        <line x1="48" y1="206" x2="508" y2="206" stroke="#94a3b8" stroke-width="2.2"/>
+        <!-- Red shaded defect tail beyond USL (+3sigma = 372) -->
+        <path d="M 372,206 L 372,193 C 386,199 404,204 434,206 Z" fill="#ef4444" opacity="0.9"/>
+        <!-- Main curve -->
+        <path d="M 74,205 C 122,204 152,190 182,158 C 206,130 232,76 258,76 C 284,76 310,130 334,158 C 364,190 394,204 442,205" fill="rgba(16,185,129,0.18)" stroke="#6ee7b7" stroke-width="3"/>
+
+        <!-- Mean line mu=100 -->
+        <line x1="258" y1="62" x2="258" y2="278" stroke="#fef08a" stroke-width="2"/>
+        <text x="258" y="298" fill="#fef08a" font-size="13.5" font-weight="900" text-anchor="middle">&mu; = 100</text>
+
+        <!-- +1sigma red line & red dot at Point of Inflection (296, 128) -->
+        <line x1="296" y1="128" x2="296" y2="278" stroke="#f87171" stroke-width="2"/>
+        <circle cx="296" cy="128" r="4.8" fill="#ef4444" stroke="#ffffff" stroke-width="1.4"/>
+
+        <!-- -3sigma and +3sigma (USL) markers -->
+        <line x1="144" y1="128" x2="144" y2="206" stroke="#cbd5e1" stroke-width="1.8"/>
+        <text x="144" y="118" fill="#cbd5e1" font-size="13" font-weight="900" text-anchor="middle">&minus;3&sigma;&#x0302;</text>
+
+        <line x1="372" y1="128" x2="372" y2="296" stroke="#f87171" stroke-width="2"/>
+        <text x="372" y="118" fill="#fca5a5" font-size="13" font-weight="900" text-anchor="middle">+3&sigma;&#x0302;</text>
+        <text x="372" y="314" fill="#fca5a5" font-size="12" font-weight="900" text-anchor="middle">USL</text>
+        <text x="372" y="334" fill="#ffffff" font-size="12.5" font-weight="900" text-anchor="middle">130</text>
+
+        <!-- Exact 6 sigma boxes (-3s..-1s, 1s..3s) just like official slide! -->
+        <g fill="#022c22" stroke="#6ee7b7" stroke-width="1.1">
+          <rect x="144" y="210" width="38" height="24"/>
+          <rect x="182" y="210" width="38" height="24"/>
+          <rect x="220" y="210" width="38" height="24"/>
+          <rect x="258" y="210" width="38" height="24"/>
+          <rect x="296" y="210" width="38" height="24"/>
+          <rect x="334" y="210" width="38" height="24"/>
+        </g>
+        <g fill="#d1fae5" font-size="10.2" font-weight="800" text-anchor="middle">
+          <text x="163" y="226">&minus;3&sigma;</text>
+          <text x="201" y="226">&minus;2&sigma;</text>
+          <text x="239" y="226">&minus;1&sigma;</text>
+          <text x="277" y="226">1&sigma;</text>
+          <text x="315" y="226">2&sigma;</text>
+          <text x="353" y="226">3&sigma;</text>
+        </g>
+
+        <!-- Sigma = 10 arrows -->
+        <line x1="224" y1="262" x2="253" y2="262" stroke="#38bdf8" stroke-width="1.8"/>
+        <polygon points="257,262 248,258 248,266" fill="#38bdf8"/>
+        <line x1="330" y1="262" x2="301" y2="262" stroke="#38bdf8" stroke-width="1.8"/>
+        <polygon points="297,262 306,258 306,266" fill="#38bdf8"/>
+        <text x="218" y="266" fill="#38bdf8" font-size="12.5" font-weight="900" text-anchor="end">&sigma; = 10</text>
+
+        <!-- Bottom-left official equation box -->
+        <rect x="30" y="346" width="508" height="42" rx="7" fill="#022c22" stroke="#fef08a" stroke-width="1.3"/>
+        <text x="284" y="372" fill="#ffffff" font-size="13.5" font-weight="900" text-anchor="middle" font-family="Cambria Math, Georgia, serif">Z = (USL &minus; &mu;) / &sigma; = (130 &minus; 100) / 10 = 3 &nbsp;(Đơn vị bị triệt tiêu!)</text>
+
+        <!-- TRANSFORMATION ARROW BETWEEN PANELS -->
+        <polygon points="560,210 584,210 584,200 604,220 584,240 584,230 560,230" fill="#fef08a"/>
+
+        <!-- RIGHT PANEL: STANDARD NORMAL Z DISTRIBUTION N(0, 1) -->
+        <rect x="610" y="14" width="356" height="386" rx="10" fill="#052e23" stroke="#10b981" stroke-width="1.5"/>
+        <text x="788" y="42" fill="#fef08a" font-size="11.5" font-weight="900" text-anchor="middle">PHÂN PHỐI CHUẨN TẮC Z &bull; N(0, 1)</text>
+
+        <!-- Official Slide Right Explanation Box -->
+        <rect x="628" y="56" width="320" height="82" rx="8" fill="#022c22" stroke="#6ee7b7" stroke-width="1.2"/>
+        <text x="788" y="79" fill="#ffffff" font-size="10.8" font-weight="900" text-anchor="middle">Z transforms a distribution with units</text>
+        <text x="788" y="96" fill="#ffffff" font-size="10.8" font-weight="900" text-anchor="middle">of measurements to a distribution with</text>
+        <text x="788" y="116" fill="#6ee7b7" font-size="11.4" font-weight="900" text-anchor="middle">Mean = 0 &nbsp;and&nbsp; Standard Deviation = 1</text>
+
+        <!-- Standard Z Bell Curve centered at x=772, baseline y=316 -->
+        <line x1="636" y1="316" x2="928" y2="316" stroke="#94a3b8" stroke-width="2.2"/>
+        <text x="944" y="320" fill="#fef08a" font-size="14" font-weight="900">Z</text>
+        <path d="M 648,315 C 682,314 704,296 726,262 C 742,236 756,204 772,204 C 788,204 802,236 818,262 C 840,296 862,314 896,315" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" stroke-width="3"/>
+
+        <!-- Center line Z=0 -->
+        <line x1="772" y1="180" x2="772" y2="342" stroke="#fef08a" stroke-width="2.2"/>
+        <text x="772" y="362" fill="#fef08a" font-size="15" font-weight="900" text-anchor="middle">0</text>
+
+        <!-- +1 sigma line on Z curve (x=804) -->
+        <line x1="804" y1="180" x2="804" y2="316" stroke="#6ee7b7" stroke-width="2"/>
+        <circle cx="804" cy="244" r="4.2" fill="#6ee7b7" stroke="#fff" stroke-width="1.2"/>
+        <line x1="744" y1="192" x2="768" y2="192" stroke="#6ee7b7" stroke-width="2"/>
+        <polygon points="772,192 763,187 763,197" fill="#6ee7b7"/>
+        <line x1="834" y1="192" x2="808" y2="192" stroke="#6ee7b7" stroke-width="2"/>
+        <polygon points="804,192 813,187 813,197" fill="#6ee7b7"/>
+        <text x="844" y="197" fill="#6ee7b7" font-size="14" font-weight="900">&sigma; = 1</text>
+
+        <!-- Z ticks -->
+        <g fill="#a7f3d0" font-size="10" font-weight="800" text-anchor="middle">
+          <text x="676" y="334">&minus;3</text>
+          <text x="708" y="334">&minus;2</text>
+          <text x="740" y="334">&minus;1</text>
+          <text x="804" y="334">+1</text>
+          <text x="836" y="334">+2</text>
+          <text x="868" y="334" fill="#fca5a5">+3</text>
+        </g>
+        <text x="788" y="386" fill="#d1fae5" font-size="9.4" font-weight="800" text-anchor="middle">Chạy từ &minus;&infin; đến +&infin; &bull; 1 Bảng Tra Z Duy Nhất!</text>
+
+        <!-- BOTTOM OFFICIAL QUOTE BAR -->
+        <rect x="14" y="410" width="952" height="24" rx="6" fill="#064e3b" stroke="#fef08a" stroke-width="1.2"/>
+        <text x="490" y="426" fill="#fef08a" font-size="10.4" font-weight="900" text-anchor="middle">Official Summary Slide: &ldquo;Z is the number of Standard Deviations it is from the Mean to the USL &mdash; it has NO units!&rdquo;</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng Ánh Xạ Phép Biến Đổi Tiêu Chuẩn: Từ Giá Trị Thô (X) Sang Tọa Độ Chuẩn Tắc (Z)</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Vị Trí Trên Phân Phối Thô<span class="th-vi">Ví dụ &mu; = 100 in, &sigma; = 10 in</span></th>
+            <th>Tính Z = (X &minus; &mu;) / &sigma;<span class="th-vi">Standard Transform Formula</span></th>
+            <th>Giá Trị Z (Không Đơn Vị)<span class="th-vi">Standard Normal Deviate</span></th>
+            <th>Diễn Giải Thực Chiến Black Belt<span class="th-vi">Operational Meaning</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong><code>X = 70 inch</code></strong> (LSL)</td>
+            <td><code>(70 &minus; 100) / 10</code></td>
+            <td><strong style="color:var(--red);"><code>Z = &minus;3.0</code></strong></td>
+            <td>Nằm bên <strong>trái</strong> trung bình đúng <code>3</code> độ lệch chuẩn (đuôi dưới)</td>
+          </tr>
+          <tr>
+            <td><strong><code>X = 80 inch</code></strong></td>
+            <td><code>(80 &minus; 100) / 10</code></td>
+            <td><strong><code>Z = &minus;2.0</code></strong></td>
+            <td>Nằm bên <strong>trái</strong> trung bình đúng <code>2</code> độ lệch chuẩn</td>
+          </tr>
+          <tr>
+            <td><strong><code>X = 100 inch</code></strong> (<code>&mu;</code>)</td>
+            <td><code>(100 &minus; 100) / 10</code></td>
+            <td><strong style="color:var(--green);"><code>Z = 0.0</code></strong></td>
+            <td>Nằm ngay đúng <strong>tâm trung bình</strong> (<code>50%</code> diện tích mỗi bên!)</td>
+          </tr>
+          <tr>
+            <td><strong><code>X = 110 inch</code></strong> (Điểm uốn)</td>
+            <td><code>(110 &minus; 100) / 10</code></td>
+            <td><strong><code>Z = +1.0</code></strong></td>
+            <td>Nằm tại <strong>Điểm uốn (Point of Inflection)</strong> bên phải (<code>+1&sigma;</code>)</td>
+          </tr>
+          <tr>
+            <td><strong><code>X = 130 inch</code></strong> (USL)</td>
+            <td><code>(130 &minus; 100) / 10</code></td>
+            <td><strong style="color:var(--red);"><code>Z = +3.0</code></strong></td>
+            <td>Nằm bên <strong>phải</strong> trung bình đúng <code>3</code> độ lệch chuẩn (<code>0.135%</code> đuôi vượt USL!)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Black Belt Tool Recipe: Chuẩn Hóa Dữ Liệu Sang Z Trên Excel &amp; Minitab Không Cần Tích Phân</div>
+      <p><strong>1. Trên Microsoft Excel:</strong> Dùng trực tiếp hàm tích hợp <strong><code>=STANDARDIZE(x, mean, standard_dev)</code></strong> &mdash; ví dụ <code>=STANDARDIZE(130, 100, 10)</code> trả về <strong><code>3</code></strong> (tương đương <code>=(130-100)/10</code>). Để biết ngay tỷ lệ diện tích đuôi vượt <code>USL</code> mà không cần làm tích phân, gõ <strong><code>=1-NORM.S.DIST(3, TRUE)</code></strong> (trả về <code>0.00135 = 0.135%</code>)!</p>
+      <p><strong>2. Trên Minitab:</strong> Để chuyển cả một cột dữ liệu thô <code>C1</code> sang cột <code>Z</code> chuẩn tắc có trung bình <code>0</code> và độ lệch chuẩn <code>1</code>, vào <code>Calc &gt; Standardize...</code> &rarr; chọn <code>C1</code> &rarr; tích <strong><code>Subtract mean and divide by standard deviation</code></strong>. Để trực quan hóa diện tích đuôi chuẩn tắc <code>N(0, 1)</code>, vào <code>Graph &gt; Probability Distribution Plot &gt; View Probability</code> (Normal, <code>Mean = 0, SD = 1</code>)!</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY GEMBA &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Dùng Phép Biến Đổi Z Xếp Hạng Rủi Ro 3 Công Đoạn Khác Đơn Vị (mm, Giây, Volt) &amp; Ngăn Chặn 210.000 USD Lỗi</h2>
+    <div class="section-subheading">Tại sao nhìn khoảng cách thô (USL &minus; &mu;) lại đánh lừa kỹ sư và làm chọn sai nút cổ chai ưu tiên?</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Một nhà máy lắp ráp bo mạch điện tử phải chọn <strong>1 trong 3 trạm sản xuất</strong> để ưu tiên triển khai dự án Black Belt tháng tới: <strong>Trạm 1 (Khoan lỗ PCB)</strong> có <code>USL &minus; &mu; = 0.06 mm</code> với <code>&sigma; = 0.015 mm</code>; <strong>Trạm 2 (Hàn sóng)</strong> có <code>USL &minus; &mu; = 12 giây</code> với <code>&sigma; = 6 giây</code>; <strong>Trạm 3 (Kiểm tra điện áp)</strong> có <code>USL &minus; &mu; = 3.0 V</code> với <code>&sigma; = 1.0 V</code>. Quản đốc xưởng nhìn con số <code>0.06 mm</code> bé nhất nên định dồn toàn lực vào Trạm 1!</h4>
+      <p><strong>Can thiệp chuẩn Master Black Belt (VTT 01 &amp; Summary Slide):</strong> Black Belt loại bỏ hoàn toàn sự khác biệt về đơn vị (<code>mm</code>, <code>giây</code>, <code>V</code>) bằng <strong>Phép biến đổi tiêu chuẩn <code>Z<sub>USL</sub> = (USL &minus; &mu;) / &sigma;</code></strong>: Trạm 1 đạt <strong><code>Z<sub>1</sub> = 0.06 / 0.015 = 4.00&sigma;</code></strong> (tỷ lệ lỗi đuôi chỉ <code>32 PPM</code> &mdash; quá an toàn!); Trạm 3 đạt <strong><code>Z<sub>3</sub> = 3.0 / 1.0 = 3.00&sigma;</code></strong> (<code>1.350 PPM</code>); còn <strong>Trạm 2 (Hàn sóng)</strong> dù biên độ thô tới <code>12 giây</code> nhưng <strong><code>Z<sub>2</sub> = 12 / 6 = 2.00&sigma;</code></strong> (đuôi lỗi lên tới <strong><code>2.28% = 22.750 PPM</code></strong> &mdash; tệ gấp <code>710 lần</code> Trạm 1!). Tập trung giải quyết đúng Trạm 2 giúp cắt giảm ngay <strong><code>210.000 USD/năm</code></strong> chi phí phế phẩm bo mạch!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ So Sánh Khoảng Cách Thô &amp; Sợ Tích Phân Xác Suất</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Nhìn khoảng cách tuyệt đối <code>USL &minus; &mu;</code> (<code>0.06 mm</code> vs <code>12 giây</code>) để đoán cảm tính xem trạm nào dễ lỗi hơn!</li>
+          <li>Lúng túng không biết quy đổi dữ liệu thực tế sang tỷ lệ phế phẩm vì mỗi quy trình có một cặp <code>(&mu;, &sigma;)</code> khác nhau!</li>
+          <li>Gán nhầm đơn vị gốc (như <code>Z = 3 inch</code>) cho tọa độ chuẩn tắc <code>Z</code>!</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Chuẩn Phép Biến Đổi Z SSMI (VTT 01)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Biến đổi mọi quy trình về chung thước đo không đơn vị <strong><code>Z = (X &minus; &mu;) / &sigma;</code></strong> để xếp hạng rủi ro tuyệt đối chính xác!</li>
+          <li>Ánh xạ mọi đường cong thô về <strong><code>N(0, 1)</code></strong> duy nhất để đọc xác suất đuôi trong 3 giây không cần vi tích phân!</li>
+          <li>Hiểu tường minh <code>Z</code> là <strong>số lần khoảng cách điểm uốn (<code>&sigma;</code>)</strong> tính từ <code>&mu;</code> tới điểm quan tâm!</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định mục đích thay thế tích phân, điểm uốn, triệt tiêu đơn vị, N(0, 1) và kỹ thuật xếp hạng rủi ro bằng Z</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Mục Đích Cốt Lõi &amp; Thông Số Phân Phối Chuẩn Tắc Z (VTT 01)</span>
+      <div class="quiz-question">Câu 1: Theo <strong>Official Summary Slide &amp; VTT 01</strong> của Dr. Mikel J. Harry, phép biến đổi tiêu chuẩn <strong><code>Z = (X &minus; &mu;) / &sigma;</code></strong> chuyển đổi bất kỳ phân phối chuẩn có đơn vị đo nào thành một phân phối mới có đặc điểm bất biến nào sau đây?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs1101-1', 'Correct! Directly from the Official Summary Slide: Z transforms any distribution with measurement units into a unitless Standard Normal distribution that ALWAYS has mean = 0 and standard deviation = 1!', 'Chính xác! Đúng nguyên văn Official Summary Slide: Phép biến đổi Z chuyển mọi phân phối có đơn vị đo thành phân phối không đơn vị luôn có trung bình bằng 0 và độ lệch chuẩn bằng 1!')">A. Một phân phối không đơn vị đo luôn luôn có giá trị trung bình bằng 0 và độ lệch chuẩn bằng đúng 1</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1101-1', 'Trap: The standard normal Z distribution does NOT have mean 1 and standard deviation 0 (SD = 0 would mean zero variation at all)! It ALWAYS has mean = 0 and SD = 1!', 'Bẫy đảo ngược 0 và 1: Nếu độ lệch chuẩn bằng 0 thì mọi điểm đều trùng nhau hoàn toàn! Phân phối Z luôn luôn có trung bình bằng 0 và độ lệch chuẩn bằng 1!')">B. Một phân phối không đơn vị đo luôn luôn có giá trị trung bình bằng 1 và độ lệch chuẩn bằng đúng 0</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1101-1', 'Trap: Z NEVER keeps the original measurement unit (inches/mm cancel out in the division!), and its mean is shifted to 0 rather than staying at 100!', 'Bẫy giữ lại đơn vị đo gốc: Trong phép chia (X - mu) / sigma, đơn vị đo tự triệt tiêu hoàn toàn thành số không đơn vị, và tâm luôn dời về 0 thay vì giữ ở 100!')">C. Một phân phối giữ nguyên đơn vị đo gốc ban đầu nhưng ép giá trị trung bình về 100 và độ lệch chuẩn về 10</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1101-1', 'Trap: Z runs continuously from minus infinity to plus infinity (taking negative values below the mean and positive values above!), NOT bounded strictly between 0 and 1!', 'Bẫy nhầm Z với xác suất (0 đến 1): Giá trị Z chạy liên tục từ âm vô cực đến dương vô cực (mang dấu âm bên trái trung bình, dương bên phải), KHÔNG bị giới hạn trong [0, 1]!')">D. Một phân phối xác suất bị chặn chặt trong đoạn từ 0 đến 1 và không bao giờ nhận giá trị số âm</button>
+      </div>
+      <div id="fb-bs1101-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Điểm Neo Hình Học Trên Đường Cong Hình Chuông (VTT 01 &amp; Slide)</span>
+      <div class="quiz-question">Câu 2: Trên <strong>Official Summary Slide</strong> của chuyên đề Standard Transform, mũi tên màu đỏ chỉ vào điểm chấm đỏ trên sườn đường cong chuẩn ở khoảng cách <code>1&sigma;</code> tính từ trung bình <code>&mu;</code> được gọi là điểm gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1101-2', 'Trap: The Peak (Mode/Mean) sits at Z = 0 right in the center of the Bell Curve, NOT at 1 sigma! At 1 sigma from the mean lies the Point of Inflection!', 'Bẫy nhầm sang Đỉnh đường cong (Mode/Mean): Đỉnh nằm ngay tại tâm Z = 0; còn điểm nằm cách trung bình đúng 1 sigma trên sườn dốc là Điểm uốn (Point of Inflection)!')">A. Điểm Cực đại (Peak / Mode) nơi mật độ xác suất đạt giá trị cao nhất trên toàn bộ đường cong chuẩn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1101-2', 'Trap: The Specification Limit (USL/LSL) is set externally by the customer (Voice of Customer) and can lie anywhere; the geometric curve feature at exactly 1 sigma is the Point of Inflection!', 'Bẫy nhầm sang Giới hạn đặc tả (USL): USL do khách hàng quy định độc lập (VOC); còn đặc trưng hình học tự nhiên nằm tại đúng 1 sigma trên đường cong là Điểm uốn!')">B. Điểm Giới hạn Đặc tả Trên (USL) do khách hàng quy định cố định tại mọi quy trình sản xuất công nghiệp</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs1101-2', 'Correct! Directly on the Official Summary Slide and in VTT 01: the distance from the mean mu to the Point of Inflection (where concavity reverses) equals exactly one standard deviation (1 sigma)!', 'Chính xác! Trực tiếp trên Slide SSMI và VTT 01: khoảng cách từ trung bình mu đến Điểm uốn (Point of Inflection &mdash; nơi độ cong đổi chiều từ lồi sang lõm) bằng đúng 1 độ lệch chuẩn!')">C. Điểm Uốn (Point of Inflection) nơi đường cong đổi chiều độ cong, cách trung bình đúng bằng 1 độ lệch chuẩn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1101-2', 'Trap: The Asymptote Point is where the tails approach zero toward +/- infinity, NOT at 1 sigma! Exactly 1 sigma from mu marks the Point of Inflection!', 'Bẫy nhầm sang Điểm Tiệm cận ở hai đuôi xa: Hai đuôi tiệm cận trục ngang tại vô cực; còn vị trí cách trung bình đúng 1 sigma là Điểm uốn (Point of Inflection)!')">D. Điểm Tiệm cận Ngang (Asymptote) nơi hai đuôi đường cong chạm sát trục hoành tại dương và âm vô cực</button>
+      </div>
+      <div id="fb-bs1101-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính Toán Tọa Độ Z Âm/Dương &amp; Kiểm Chứng Triệt Tiêu Đơn Vị</span>
+      <div class="quiz-question">Câu 3: Một dây chuyền ép đùn ống nhựa có đường kính phân phối chuẩn với <code>&mu; = 45.0 mm</code> và <code>&sigma; = 2.5 mm</code>. Hãy tính giá trị chuẩn hóa <code>Z</code> cho hai ống nhựa đo được lần lượt là <strong><code>X<sub>1</sub> = 51.0 mm</code></strong> và <strong><code>X<sub>2</sub> = 41.0 mm</code></strong> (kèm đơn vị chuẩn xác)!</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1101-3', 'Trap: Z NEVER retains units like mm! Because (51.0 mm - 45.0 mm) / 2.5 mm divides mm by mm, the units cancel completely, leaving pure dimensionless numbers +2.40 and -1.60!', 'Bẫy gắn nhầm đơn vị mm vào Z: Phép chia mm / mm triệt tiêu hoàn toàn đơn vị đo! Z luôn là con số không đơn vị (+2.40 và -1.60), tuyệt đối không ghi +2.40 mm!')">A. Z<sub>1</sub> = +2.40 mm và Z<sub>2</sub> = &minus;1.60 mm (vì đơn vị đo milimét của ống nhựa được bảo toàn sau khi chia)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs1101-3', 'Correct! Z1 = (51.0 - 45.0) / 2.5 = +6.0 / 2.5 = +2.40 and Z2 = (41.0 - 45.0) / 2.5 = -4.0 / 2.5 = -1.60, both completely unitless!', 'Chính xác! Z1 = (51.0 - 45.0) / 2.5 = +2.40 và Z2 = (41.0 - 45.0) / 2.5 = -1.60, cả hai đều là số không đơn vị (đơn vị mm ở tử và mẫu đã tự triệt tiêu)!')">B. Z<sub>1</sub> = +2.40 và Z<sub>2</sub> = &minus;1.60 (hoàn toàn không đơn vị đo do đơn vị mm ở tử và mẫu tự triệt tiêu)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1101-3', 'Trap: You flipped the subtraction to (mu - X) / sigma, inverting both signs! Standard Transform is ALWAYS (X - mu) / sigma so values above the mean are positive (+2.40) and below are negative (-1.60)!', 'Bẫy trừ ngược thành (mu - X) / sigma làm đảo ngược cả hai dấu: Công thức chuẩn luôn là (X - mu) / sigma, nên X > mu phải cho Z dương (+2.40) và X < mu cho Z âm (-1.60)!')">C. Z<sub>1</sub> = &minus;2.40 và Z<sub>2</sub> = +1.60 (không đơn vị đo, theo phép trừ ngược lấy trung bình trừ giá trị đo)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1101-3', 'Trap: +6.00 and -4.00 are RAW deviations (X - mu) before dividing by sigma = 2.5 mm! You MUST divide by 2.5 to obtain Z1 = +2.40 and Z2 = -1.60!', 'Bẫy quên chia cho độ lệch chuẩn sigma = 2.5 mm: +6.00 và -4.00 mới chỉ là độ lệch thô (X - mu); phải chia tiếp cho 2.5 mới ra Z1 = +2.40 và Z2 = -1.60!')">D. Z<sub>1</sub> = +6.00 và Z<sub>2</sub> = &minus;4.00 (không đơn vị đo, bằng đúng khoảng cách chênh lệch tính từ tâm 45.0 mm)</button>
+      </div>
+      <div id="fb-bs1101-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Giải Ngược Giá Trị Thô X Từ Tọa Độ Chuẩn Tắc Z</span>
+      <div class="quiz-question">Câu 4: Một quy trình đóng chai nước giải khát có dung tích chuẩn với <code>&mu; = 500 ml</code> và <code>&sigma; = 4.0 ml</code>. Bộ phận QA cài ngưỡng cảnh báo dưới tại <strong><code>Z = &minus;2.50</code></strong> và ngưỡng giới hạn trên tại <strong><code>Z = +3.25</code></strong>. Quy đổi ngược ra thể tích thực tế tính bằng <code>ml</code> của hai ngưỡng này!</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1101-4', 'Trap: 497.5 ml and 503.25 ml forgot to multiply Z by sigma = 4.0 ml! Use X = mu + Z * sigma: 500 + (-2.50)(4) = 490.0 ml and 500 + (3.25)(4) = 513.0 ml!', 'Bẫy cộng thẳng Z vào trung bình mà quên nhân sigma = 4.0 ml: Áp dụng X = mu + Z x sigma &rArr; 500 - 2.50 x 4 = 490.0 ml và 500 + 3.25 x 4 = 513.0 ml!')">A. Ngưỡng dưới bằng 497.5 ml và ngưỡng trên bằng 503.25 ml (cộng trừ trực tiếp Z vào trung bình 500 ml)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1101-4', 'Trap: 499.38 ml and 500.81 ml DIVIDED Z by sigma instead of MULTIPLYING Z by sigma! Multiply: (-2.50)*4 = -10 ml (490 ml) and (+3.25)*4 = +13 ml (513 ml)!', 'Bẫy chia Z cho sigma thay vì nhân Z với sigma: Phải nhân (-2.50 x 4 = -10 ml &rArr; 490.0 ml) và (+3.25 x 4 = +13 ml &rArr; 513.0 ml)!')">B. Ngưỡng dưới bằng 499.38 ml và ngưỡng trên bằng 500.81 ml (chia giá trị Z cho 4.0 ml rồi cộng với 500 ml)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1101-4', 'Trap: 510.0 ml and 487.0 ml inverted the signs of Z! Negative Z (-2.50) MUST be BELOW the mean (490.0 ml), and positive Z (+3.25) MUST be ABOVE the mean (513.0 ml)!', 'Bẫy đảo ngược dấu âm dương của Z: Z âm (-2.50) chắc chắn nằm dưới trung bình (490.0 ml) còn Z dương (+3.25) nằm trên trung bình (513.0 ml)!')">C. Ngưỡng dưới bằng 510.0 ml và ngưỡng trên bằng 487.0 ml (đổi dấu khi chuyển vế từ phương trình gốc Z)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs1101-4', 'Correct! From X = mu + Z * sigma: X_low = 500 + (-2.50 * 4.0) = 490.0 ml and X_high = 500 + (3.25 * 4.0) = 513.0 ml!', 'Chính xác! Áp dụng công thức giải ngược X = mu + Z x sigma: Ngưỡng dưới = 500 + (-2.50 x 4.0) = 490.0 ml và Ngưỡng trên = 500 + (3.25 x 4.0) = 513.0 ml!')">D. Ngưỡng dưới bằng 490.0 ml và ngưỡng trên bằng 513.0 ml (theo đúng công thức giải ngược X = &mu; + Z &middot; &sigma;)</button>
+      </div>
+      <div id="fb-bs1101-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Giải Ngược Độ Lệch Chuẩn &amp; Diện Tích Đuôi Bổ Sung (VTT 01)</span>
+      <div class="quiz-question">Câu 5: Trong ví dụ mở đầu <strong>VTT 01</strong>, nếu tổng diện tích tích lũy dưới đường cong chuẩn từ <code>&minus;&infin;</code> đến giới hạn <code>USL = 124 cm</code> (với <code>&mu; = 100 cm</code>) là <strong><code>90%</code></strong> (ứng với <code>Z &approx; +1.28</code>), hãy xác định <strong>tỷ lệ phế phẩm vượt <code>USL</code></strong> và <strong>độ lệch chuẩn <code>&sigma;</code></strong> của quy trình này!</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1101-5', 'Trap: 90% is the area BELOW USL (conforming product), NOT the defect rate! Because total area under the normal curve equals 100%, the upper defect tail above USL is 100% - 90% = 10%!', 'Bẫy nhầm 90% là tỷ lệ lỗi: Tổng diện tích dưới đường cong là 100%, trong đó 90% nằm dưới USL (đạt chuẩn), nên phần đuôi lỗi vượt quá USL là 100% - 90% = 10%!')">A. Tỷ lệ phế phẩm vượt USL bằng 90% và độ lệch chuẩn của quy trình xấp xỉ 30.72 cm (lấy 24 nhân 1.28)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1101-5', 'Trap: 10% tail defect is right, but sigma = 30.72 cm multiplied 24 by 1.28 instead of DIVIDING! From Z = (USL - mu) / sigma => sigma = (124 - 100) / 1.28 = 18.75 cm!', 'Bẫy nhân 24 với 1.28 thành 30.72 cm: Từ Z = (USL - mu) / sigma suy ra sigma = (124 - 100) / 1.28 = 24 / 1.28 = 18.75 cm!')">B. Tỷ lệ phế phẩm vượt USL bằng 10% và độ lệch chuẩn của quy trình xấp xỉ 30.72 cm (lấy 24 nhân 1.28)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs1101-5', 'Correct! Upper defect tail = 100% - 90% = 10% (exactly as Dr. Harry notes in VTT 01), and solving sigma = (124 - 100) / 1.28 yields 24 / 1.28 = 18.75 cm!', 'Chính xác! Đuôi lỗi vượt USL bằng 100% - 90% = 10% (đúng bài giảng VTT 01), và giải ngược sigma = (124 - 100) / 1.28 = 24 / 1.28 = 18.75 cm!')">C. Tỷ lệ phế phẩm vượt USL bằng 10% và độ lệch chuẩn của quy trình xấp xỉ 18.75 cm (bằng 24 chia 1.28)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1101-5', 'Trap: 5% divided the 10% right-tail area in half by mistake! The 90% cumulative area runs from minus infinity all the way to USL, so the ENTIRE remaining 10% sits above USL!', 'Bẫy chia đôi 10% thành 5%: Diện tích 90% đã tính dồn từ âm vô cực lên đến USL, nên toàn bộ phần bù 10% đều tập trung trọn vẹn ở đuôi phải vượt USL!')">D. Tỷ lệ phế phẩm vượt USL bằng 5% (do chia đôi phần bù 10%) và độ lệch chuẩn quy trình xấp xỉ 18.75 cm</button>
+      </div>
+      <div id="fb-bs1101-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Ưu Tiên Nguồn Lực Toàn Nhà Máy Bằng Z Không Đơn Vị</span>
+      <div class="quiz-question">Câu 6: Giám đốc Sản xuất chỉ duyệt ngân sách cải tiến cho <strong>1 trong 2 dây chuyền</strong> có giới hạn trên đơn phương <code>USL</code>: <strong>Chuyền A (Độ dày màng)</strong> có <code>&mu; = 50 &mu;m, &sigma; = 2 &mu;m, USL = 57 &mu;m</code>; <strong>Chuyền B (Thời gian phê duyệt)</strong> có <code>&mu; = 24 giờ, &sigma; = 4 giờ, USL = 32 giờ</code>. Master Black Belt ưu tiên chuyền nào để chặn rủi ro phế phẩm lớn hơn?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs1101-6', 'Correct! Converting both to unitless Z: Line A has Z_A = (57 - 50) / 2 = +3.50 (only ~233 PPM defects), while Line B has Z_B = (32 - 24) / 4 = +2.00 (~22,750 PPM — nearly 100x worse)!', 'Chính xác! Quy về tọa độ Z không đơn vị: Chuyền A đạt Z = (57 - 50)/2 = +3.50 (chỉ ~233 PPM), còn Chuyền B chỉ đạt Z = (32 - 24)/4 = +2.00 (~22.750 PPM &mdash; lỗi cao gấp gần 100 lần)!')">A. Ưu tiên Chuyền B vì Z<sub>B</sub> = +2.00 thấp hơn nhiều so với Z<sub>A</sub> = +3.50, tạo tỷ lệ lỗi cao gấp gần 100 lần</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1101-6', 'Trap: Comparing raw 7 micrometers against 8 hours mixes apples and oranges! Once standardized by sigma, Line A fits 3.50 sigma inside USL while Line B fits only 2.00 sigma!', 'Bẫy so sánh khoảng cách thô 7 micromét nhỏ hơn 8 giờ: Hai đơn vị khác hẳn nhau! Sau khi chia cho sigma, Chuyền A đạt tới 3.50 sigma trong khi Chuyền B chỉ đạt 2.00 sigma!')">B. Ưu tiên Chuyền A vì khoảng cách an toàn thô chỉ là 7 micromét, nhỏ hơn rất nhiều so với 8 giờ của Chuyền B</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1101-6', 'Trap: Lower Z (+2.00) means USL sits CLOSER to the mean in standard deviation units, creating MORE defects, NOT fewer! Higher Z (+3.50) means better capability!', 'Bẫy hiểu ngược chiều chỉ số Z: Z càng NHỎ (+2.00) nghĩa là biên lỗi USL càng sát trung bình nên tỷ lệ phế phẩm càng LỚN; Z càng cao (+3.50) quy trình càng an toàn!')">C. Ưu tiên Chuyền A vì có Z<sub>A</sub> = +3.50 lớn hơn Z<sub>B</sub> = +2.00, chứng tỏ độ biến thiên của Chuyền A đang cao hơn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1101-6', 'Trap: Eliminating measurement units (micrometers vs hours) so cross-functional processes can be benchmarked fairly is the EXACT purpose of the Standard Transform Z!', 'Bẫy cho rằng không so được vì khác đơn vị: Triệt tiêu hoàn toàn đơn vị đo (micromét và giờ) để xếp hạng rủi ro công bằng toàn doanh nghiệp chính là mục đích sống còn của phép biến đổi Z!')">D. Không thể so sánh rủi ro hai dây chuyền bằng Z vì một bên đo bằng micromét còn một bên đo bằng đơn vị giờ</button>
+      </div>
+      <div id="fb-bs1101-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Bắt Bẫy Chuyển Đổi Đơn Vị Của Điểm Z Khi Đổi Từ Hệ Inch Sang Hệ Mét</span>
+      <div class="quiz-question">Câu 7: Một đối tác Nhật Bản yêu cầu chuyển toàn bộ bảng dữ liệu kích thước từ <code>inch</code> (ví dụ <code>&mu; = 100 in, &sigma; = 10 in, USL = 130 in</code> &rArr; <code>Z = +3.0</code>) sang <code>milimét</code> (nhân toàn bộ dữ liệu với <code>25.4</code>). Kỹ sư QA lo ngại rằng việc đổi đơn vị sẽ làm thay đổi điểm <code>Z</code> và tỷ lệ lỗi dự báo. Master Black Belt giải thích ra sao?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1101-7', 'Trap: Multiplying every measurement by 25.4 scales both the numerator (USL - mu) AND the denominator (sigma) by 25.4, so 25.4 cancels out completely — Z remains IDENTICAL at +3.0!', 'Bẫy tưởng Z tăng theo 25.4 lần: Khi đổi sang mm, cả tử số (USL - mu) lẫn mẫu số (sigma) đều nhân 25.4 nên hằng số 25.4 tự triệt tiêu hoàn toàn, giữ Z nguyên vẹn ở +3.0!')">A. Điểm Z sẽ tăng gấp 25.4 lần thành +76.2 nên đội QA bắt buộc phải lập lại toàn bộ bảng tra xác suất chuẩn tắc</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1101-7', 'Trap: Z NEVER drops by 25.4x either! Both numerator and denominator scale linearly by 25.4, leaving Z completely invariant at +3.0!', 'Bẫy tưởng Z giảm 25.4 lần: Phép biến đổi tuyến tính đồng nhất trên cả tử và mẫu giữ nguyên tuyệt đối tỷ số Z = +3.0 và tỷ lệ phế phẩm!')">B. Điểm Z sẽ giảm đi 25.4 lần xuống còn +0.12 vì độ lệch chuẩn mới tính bằng mm tăng lên tới 254 mm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1101-7', 'Trap: Z is invariant even under affine shifts like Celsius to Fahrenheit (because subtracting mu removes the +32 offset too)! Unit conversion NEVER alters Z!', 'Bẫy lo ngại sai số thang đo: Khác với CV bị hỏng trên thang Interval, phép biến đổi Z trừ đi trung bình nên bất biến tuyệt đối với MỌI phép đổi đơn vị tuyến tính!')">C. Điểm Z sẽ bị lệch nhẹ khoảng 2% do sai số chuyển đổi giữa hệ đo lường Anh (inch) và hệ đo lường quốc tế (mm)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs1101-7', 'Correct! Z = (25.4*130 - 25.4*100) / (25.4*10) = 25.4*(30) / (25.4*10) = +3.0! Because Z is dimensionless, linear unit conversions leave Z and defect probability 100% invariant!', 'Chính xác! Hằng số 25.4 ở cả tử và mẫu tự triệt tiêu hoàn toàn: Z vẫn giữ nguyên tuyệt đối ở +3.0 và xác suất đuôi lỗi không đổi một phần triệu nào!')">D. Điểm Z và tỷ lệ lỗi giữ nguyên 100% ở mức +3.0 vì hằng số 25.4 ở tử và mẫu tự triệt tiêu hoàn toàn</button>
+      </div>
+      <div id="fb-bs1101-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Kiểm Định Lỗi Giả Định Khi Áp Dụng Z Cho Dữ Liệu Nhiệt Độ (&deg;C vs &deg;F) So Với CV</span>
+      <div class="quiz-question">Câu 8: Một kỹ sư nhiệt luyện tranh luận: <em>&ldquo;Ở bài trước ta bị cấm tính <code>CV</code> trên nhiệt độ <code>&deg;C</code> vì điểm 0 quy ước, vậy chắc ta cũng bị cấm tính điểm chuẩn hóa <code>Z = (USL &minus; &mu;) / &sigma;</code> trên nhiệt độ <code>&deg;C</code>!&rdquo;</em> Nhận định chuẩn xác của Master Black Belt về điểm khác biệt toán học giữa <code>Z</code> và <code>CV</code> là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1101-8', 'Trap: Unlike CV (which divides sigma by raw mu), Z subtracts mu in the numerator (X - mu), which AUTOMATICALLY cancels any additive zero-point offset like +32 in Fahrenheit!', 'Bẫy đánh đồng điều kiện của Z với CV: CV chia trực tiếp cho mu nên chết trên thang &deg;C/&deg;F; ngược lại, tử số (X - mu) của Z tự động triệt tiêu mọi hằng số dịch điểm 0 (như +32)!')">A. Kỹ sư đó nói hoàn toàn đúng: điểm Z cũng bắt buộc dữ liệu phải thuộc thang đo Ratio nên cấm tính trên độ &deg;C</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs1101-8', 'Correct! In Z = (X - mu) / sigma, converting C to F gives ((1.8X + 32) - (1.8mu + 32)) / (1.8sigma) = (X - mu) / sigma! Both +32 and 1.8 cancel out — Z works 100% validly on Interval scales like C and F!', 'Chính xác! Trong Z = (X - mu)/sigma, khi đổi &deg;C sang &deg;F, cả hằng số cộng +32 (bị triệt tiêu ở phép trừ tử số) lẫn hệ số 1.8 (triệt tiêu ở phép chia) đều biến mất &rArr; Z hoàn toàn hợp lệ trên thang Interval (&deg;C, &deg;F)!')">B. Hoàn toàn hợp lệ khi tính Z trên &deg;C hay &deg;F vì phép trừ (X &minus; &mu;) tự triệt tiêu điểm 0 quy ước (+32) và hệ số 1.8</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1101-8', 'Trap: Z works identically on C, F, and Kelvin without requiring positive means at all! Even for a freezer at -20 C, Z = (USL - (-20)) / sigma is 100% mathematically exact!', 'Bẫy đặt điều kiện nhiệt độ phải dương: Ngay cả với kho lạnh ở -20 &deg;C, phép trừ (USL - (-20)) vẫn tính đúng khoảng cách thực tế nên Z hoạt động chính xác 100% ở mọi dải nhiệt độ!')">C. Chỉ được phép tính điểm Z trên độ &deg;C khi nhiệt độ trung bình của lò nung lớn hơn 0 &deg;C để tránh mẫu số âm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1101-8', 'Trap: Subtracting 32 from Z is totally nonsensical! Z on Celsius and Z on Fahrenheit already equal each other identically to infinite decimal places without any correction factor!', 'Bẫy tự chế hệ số hiệu chỉnh trừ 32: Giá trị Z tính bằng &deg;C và bằng &deg;F vốn đã bằng nhau tuyệt đối tới vô hạn chữ số thập phân, hoàn toàn không cần hiệu chỉnh!')">D. Có thể tính Z trên độ &deg;C nhưng nếu đối tác dùng độ &deg;F thì phải trừ thêm 32 đơn vị vào kết quả Z thu được</button>
+      </div>
+      <div id="fb-bs1101-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Chân Lý Cốt Lõi Của Bài 01 (Standard Transform Z)</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem chuẩn định nghĩa Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Tại sao Six Sigma cần <strong>Phép Biến Đổi Tiêu Chuẩn <code>Z</code></strong> thay vì tính trực tiếp trên phân phối thô?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Để tránh phải giải <strong>tích phân vi tích phân</strong> từ <code>&minus;&infin;</code> cho vô hạn cặp <code>(&mu;, &sigma;)</code> khác nhau! Chỉ cần quy về 1 phân phối chuẩn tắc duy nhất <strong><code>N(0, 1)</code></strong>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Định nghĩa chuẩn <strong>Official Summary Slide</strong> của <code>Z</code> khi áp dụng cho <code>USL</code>?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong><code>Z = (USL &minus; &mu;) / &sigma;</code></strong> &mdash; là <strong>số độ lệch chuẩn</strong> tính từ Trung bình tới <code>USL</code>, và <strong>hoàn toàn không có đơn vị đo (Unitless)</strong>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Điểm nằm cách trung bình <code>&mu;</code> đúng <code>1&sigma;</code> trên sườn đường cong chuẩn gọi là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>Điểm Uốn (Point of Inflection)</strong> &mdash; nơi độ cong của đường hình chuông đổi chiều, tạo thước đo hình học trực quan của đúng <code>1&sigma;</code>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Phân phối chuẩn tắc của các giá trị <code>Z</code> luôn luôn có <code>&mu;<sub>Z</sub></code> và <code>&sigma;<sub>Z</sub></code> bằng bao nhiêu?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Luôn luôn có <strong>Trung bình <code>&mu;<sub>Z</sub> = 0</code></strong> và <strong>Độ lệch chuẩn <code>&sigma;<sub>Z</sub> = 1</code></strong>, bất kể đơn vị hay độ lớn ban đầu của tập dữ liệu thô <code>X</code>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Vì sao <code>Z</code> hoàn toàn hợp lệ trên thang đo Khoảng (<code>&deg;C, &deg;F</code>) trong khi <code>CV</code> thì bị cấm?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Vì tử số <code>(X &minus; &mu;)</code> của <code>Z</code> tự động <strong>triệt tiêu điểm 0 quy ước</strong> (như <code>+32</code>) và phép chia cho <code>&sigma;</code> triệt tiêu hệ số tỷ lệ (như <code>1.8</code>)!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước triển khai ngôn ngữ chung Z không đơn vị để xếp hạng rủi ro toàn doanh nghiệp</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1 (Chuẩn Hóa Bảng Xếp Hạng Rủi Ro Liên Phòng Ban Bằng Z):</strong> Lấy 5 chỉ tiêu CTQ khác đơn vị (<code>mm</code>, <code>giây</code>, <code>kg</code>, <code>&deg;C</code>, <code>giờ</code>) đang theo dõi trong nhà máy, tính <code>=STANDARDIZE(USL, mean, stdev)</code> để nhìn rõ trạm nào có <code>Z</code> thấp nhất đang tạo nhiều lỗi nhất!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2 (Kiểm Tra Mọi Slide Báo Cáo Loại Bỏ Đơn Vị Gắn Nhầm Vào Z):</strong> Rà soát hồ sơ DMAIC để đảm bảo mọi giá trị <code>Z</code> đều được trình bày là <em>số không đơn vị</em> kèm dấu <code>+ / &minus;</code> rõ ràng cho vị trí bên phải hay bên trái trung bình!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3 (Gắn Quy Đổi Ngược <code>X = &mu; + Z &middot; &sigma;</code> Thành Ngưỡng Cảnh Báo Hiện Trường):</strong> Quy đổi các mốc chuẩn <code>Z = &plusmn;2</code> và <code>Z = &plusmn;3</code> sang đơn vị đo thực tế (<code>mm, ml, &deg;C</code>) dán ngay tại bảng vận hành máy để công nhân dễ dàng hành động!</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

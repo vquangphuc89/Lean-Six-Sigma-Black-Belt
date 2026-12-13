@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 03: Tác Động Của Bậc Tự Do Lên Giá Trị t Và Xác Suất — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 960px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .math-card {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 20px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.25);
+  }
+  .math-card .title {
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--emerald-mint);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .math-equation {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-family: 'Cambria Math', Georgia, serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 8px 0 14px;
+    line-height: 1.4;
+  }
+  .math-var { font-style: italic; color: #ffffff; }
+  .math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    margin: 0 4px;
+    font-size: 1.05rem;
+  }
+  .math-num { border-bottom: 2px solid var(--emerald-mint); padding: 0 8px 2px; }
+  .math-den { padding: 2px 8px 0; }
+  .math-card .desc {
+    font-size: 0.92rem;
+    color: #d1fae5;
+    margin-top: 10px;
+    line-height: 1.6;
+    border-top: 1px dashed rgba(110,231,183,0.3);
+    padding-top: 10px;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+  .math-card .desc strong { color: #ffffff; }
+  .math-card code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.88rem;
+  }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 13px 14px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.77rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 16px 18px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.04rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.91rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) { background: #f1f5f9; border-color: var(--emerald); color: var(--wood-dark); }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard { height: 225px; perspective: 1000px; cursor: pointer; }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.05rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.91rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Basic Statistics &bull; Standard T-Probability &bull; Lesson 03</div>
+    <h1 class="hero-title">BÀI 03: TÁC ĐỘNG CỦA BẬC TỰ DO LÊN GIÁ TRỊ t VÀ XÁC SUẤT</h1>
+    <div class="hero-title-en">Impact of Degrees-of-Freedom on T-Values and Probability</div>
+    <p class="hero-desc">Khám phá đường cong <strong>&ldquo;Khuỷu Tay Lợi Nhuận Giảm Dần&rdquo; (Point of Diminishing Returns)</strong> của Dr. Mikel J. Harry trong <strong>VTT 03</strong>: khi giữ cố định xác suất đuôi <code>0.02275</code> (<code>Z = 2</code>), giá trị <code>t</code> lao dốc thần tốc từ <strong><code>13.97</code> (<code>df = 1</code>) &rarr; <code>4.53</code> (<code>df = 2</code>) &rarr; <code>2.87</code> (<code>df = 4, n = 5</code>) &rarr; <code>2.65</code> (<code>df = 5</code>, sai biệt tương đối <code>24.5%</code>) &rarr; <code>2.087</code> (<code>df = 30</code>, chỉ còn <code>4.2%</code>)</strong> &mdash; giải mã bí mật đằng sau <strong>Nhóm Con Hợp Lý <code>n = 5</code> trong SPC</strong> và <strong>Lặp Lại Ô Thí Nghiệm (Replication) trong DOE</strong>!</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 • TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Điểm Lợi Nhuận Giảm Dần Của Bậc Tự Do Trong SPC &amp; DOE</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Cú lao dốc phi tuyến của giá trị <code>t</code> theo <code>df</code> (VTT 03):</strong> Với xác suất đuôi đơn cố định <code>0.02275</code> (<code>Z = 2</code>), chỉ cần tăng bậc tự do từ <code>df = 1</code> lên <code>df = 2</code>, giá trị <code>t</code> đã rơi tự do từ <strong><code>13.96</code> xuống <code>4.53</code></strong>; đến <strong><code>df = 4</code> (cỡ mẫu <code>n = 5</code>)</strong> chỉ còn <strong><code>2.87</code></strong>, và đến <strong><code>df = 30</code></strong> tụt xuống <strong><code>2.086</code></strong> tiến rất sát tiệm cận <code>Z = 2.00</code>!</li>
+        <li><strong>Điểm Khuỷu Tay Lợi Nhuận Giảm Dần (Point of Diminishing Returns tại <code>df = 4&ndash;5</code>):</strong> Phần lớn lợi ích thu hẹp độ bất định xảy ra ngay trong <code>4&ndash;5</code> bậc tự do đầu tiên. Sau mốc <code>df = 5</code> và đặc biệt sau <code>df = 30</code>, việc tốn thêm tiền lấy thêm mẫu chỉ giúp <code>t</code> tiến sát <code>Z</code> thêm vài phần trăm rất nhỏ!</li>
+        <li><strong>Hàm ý thiết kế kỹ thuật sống còn cho SPC &amp; DOE (VTT 03):</strong> Chính nhờ điểm khuỷu tay tại <code>df = 4</code> (<strong><code>n = 5</code></strong>) mà biểu đồ kiểm soát SPC dùng <strong>Nhóm con hợp lý (Rational Subgroups) cỡ <code>n = 5</code></strong> để tách bạch <em>sai số ngẫu nhiên ngắn hạn (random error)</em> khỏi <em>biến động phi ngẫu nhiên theo thời gian (longitudinal variation)</em>; đồng thời giúp kỹ sư DOE chọn số lần lặp ô thí nghiệm (cell/run replication) tối ưu chi phí!</li>
+        <li><strong>Thước đo Độ Sai Biệt Tương Đối <code>1 &minus; (Z / t<sub>df</sub>)</code>:</strong> Dùng công thức khóa ô <code>=1-($B$2/B9)</code> trong VTT 03, độ sai biệt so với <code>Z</code> giảm mạnh từ <strong><code>85.7%</code> (<code>df = 1</code>)</strong> xuống <strong><code>24.5%</code> (<code>df = 5</code>)</strong>, xuống chỉ còn <strong><code>4.2%</code> (<code>df = 30</code>)</strong> và về đúng <strong><code>0%</code></strong> khi <code>df = &infin;</code>.</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight &mdash; Không Gọi Chênh Lệch t vs. Z Là &ldquo;Lỗi Tính Toán&rdquo;)</div>
+      <p class="pro-tip-desc">Cuối <strong>VTT 03</strong>, Dr. Harry tinh tế chỉnh lại cách dùng từ cho đội ngũ Black Belt: <em>&ldquo;And it&apos;s not really error. It&apos;s a differentiation due to degrees of freedom.&rdquo;</em> Con số <code>24.5%</code> ở <code>df = 5</code> hay <code>4.2%</code> ở <code>df = 30</code> KHÔNG phải lỗi sai của phân phối <code>t</code> &mdash; ngược lại, đó là <strong>mức hiệu chỉnh trung thực</strong> phản ánh thông tin bị thiếu do mẫu hữu hạn! Việc biết rõ đường cong này giúp bạn trả lời CFO bằng số liệu đanh thép: <em>&ldquo;Tại sao lấy nhóm con <code>n = 5</code> trong SPC hoặc lấy <code>n = 31</code> (<code>df = 30</code>) cho khảo sát baseline lại là điểm tối ưu chi phí nhất?&rdquo;</em></p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">4 Cột Mốc Vàng Trên Đường Cong Hội Tụ Bậc Tự Do (VTT 03)</h3>
+    <div class="grid-4">
+      <div class="trait-card">
+        <span class="trait-badge">df = 1 (n = 2)</span>
+        <h4 class="trait-title"><code>t = 13.97</code> (<code>85.7%</code>)</h4>
+        <p class="trait-desc">Vùng nguy hiểm cực độ: chỉ có <code>1</code> bậc tự do nên hệ số <code>t</code> phình gấp gần <code>7</code> lần <code>Z = 2</code>!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">df = 2 (n = 3)</span>
+        <h4 class="trait-title"><code>t = 4.53</code> (<code>55.8%</code>)</h4>
+        <p class="trait-desc">Chỉ thêm đúng <code>1</code> phép đo mà <code>t</code> rơi tự do hơn <code>9.4</code> đơn vị &mdash; ROI thống kê cao nhất lịch sử!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">df = 4&ndash;5 (SPC n = 5)</span>
+        <h4 class="trait-title"><code>t = 2.87 &rarr; 2.65</code></h4>
+        <p class="trait-desc"><strong>Điểm Khuỷu Tay Vàng:</strong> Sai biệt còn ~<code>24.5%</code> ở <code>df = 5</code> &mdash; cơ sở toán học của nhóm con <code>n = 5</code>!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">df = 30 (n = 31)</span>
+        <h4 class="trait-title"><code>t = 2.087</code> (<code>4.2%</code>)</h4>
+        <p class="trait-desc">Vùng phẳng hội tụ: chỉ còn cách <code>Z = 2.00</code> vỏn vẹn <code>4.2%</code> &mdash; vượt quá mốc này lợi ích tăng thêm rất chậm.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: PURE CSS MATH CARDS, INLINE SVG, DATA TABLE & TOOL RECIPE -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; ĐƯỜNG CONG HỘI TỤ df &rarr; t, CÔNG THỨC SAI BIỆT TƯƠNG ĐỐI &amp; ỨNG DỤNG SPC/DOE</span>
+    <h2 class="section-heading">Định Lượng Sự Hội Tụ Của t Về Z Khi Tăng Bậc Tự Do Từ df = 1 Đến df = &infin;</h2>
+    <div class="section-subheading">Từ phương trình khóa ô Excel của Dr. Harry sang cơ sở thiết kế nhóm con hợp lý SPC và số lần lặp thí nghiệm DOE</div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 1: Độ Sai Biệt Tương Đối Do Bậc Tự Do (Relative Differentiation Formula &mdash; VTT 03)</div>
+      <div class="math-equation">
+        <span class="math-var">Diff</span><sub>rel</sub>(<span class="math-var">df</span>) = 1 &minus;
+        <div class="math-frac">
+          <span class="math-num"><span class="math-var">Z</span></span>
+          <span class="math-den"><span class="math-var">t</span><sub><span class="math-var">df</span></sub></span>
+        </div>
+        <span style="margin:0 10px; color:#fef08a;">&rArr;</span>
+        <span style="font-size:1rem; color:#6ee7b7;">Excel: <code>=1 - ($B$2 / B9)</code></span>
+      </div>
+      <div class="desc">
+        <strong>Kiểm chứng trực tiếp số liệu VTT 03 (giữ cố định <code>Z = 2.00</code> tại ô <code>$B$2</code>, đuôi phải <code>0.02275</code>):</strong><br>
+        &bull; Tại <code>df = 1</code> (<code>t = 13.968</code>): <code>1 &minus; (2 / 13.968) = 85.68%</code>.<br>
+        &bull; Tại <code>df = 5</code> (<code>t = 2.649</code>): <code>1 &minus; (2 / 2.649) = 24.49%</code> (khớp đúng lời giảng Dr. Harry: <em>&ldquo;about 24%&rdquo;</em>!).<br>
+        &bull; Tại <code>df = 30</code> (<code>t = 2.087</code>): <code>1 &minus; (2 / 2.087) = 4.16%</code> &rarr; tiến về đúng <strong><code>0.00%</code></strong> khi <code>df &rarr; &infin;</code>!
+      </div>
+    </div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 2: Bậc Tự Do Trong Nhóm Con Hợp Lý SPC &amp; Lặp Lại Ô Thí Nghiệm DOE</div>
+      <div class="math-equation">
+        <span class="math-var">df</span><sub>1-sample</sub> = <span class="math-var">n</span> &minus; 1
+        <span style="margin:0 12px; color:#fef08a;">|</span>
+        <span class="math-var">df</span><sub>SPC</sub> = <span class="math-var">k</span>(<span class="math-var">n</span> &minus; 1)
+        <span style="margin:0 12px; color:#fef08a;">|</span>
+        <span class="math-var">df</span><sub>DOE Pure Error</sub> = <span class="math-var">c</span>(<span class="math-var">r</span> &minus; 1)
+      </div>
+      <div class="desc">
+        <strong>Giải mã hàm ý kỹ thuật của VTT 03:</strong> Trong SPC, mỗi nhóm con hợp lý cỡ <code>n = 5</code> mang lại <code>df = 4</code> ngay tại điểm khuỷu tay; gom qua <code>k = 25</code> nhóm con cho <code>df = 100</code> để ước lượng cực chính xác <strong>sai số ngẫu nhiên trong nhóm (short-term random error)</strong> tách biệt hoàn toàn khỏi <strong>biến động dịch chuyển theo thời gian (longitudinal variation)</strong>! Tương tự trong DOE, nhân bản mỗi ô thí nghiệm (<code>c</code> điều kiện &times; <code>r</code> lần lặp) trực tiếp mua thêm bậc tự do cho sai số thuần <code>Pure Error</code>!
+      </div>
+    </div>
+
+    <!-- CUSTOM INLINE SVG: VTT 03 CONVERGENCE CURVE (DF vs T-VALUE) WITH ELBOW AT DF=4..5 AND DF=30 -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Đồ Thị Hội Tụ VTT 03: Tác Động Của Bậc Tự Do (df) Lên Giá Trị t Tới Hạn (Cố Định Đuôi Phải = 0.02275)
+      </div>
+      <svg viewBox="0 0 980 420" width="100%" style="min-width:740px; display:block; margin:0 auto;" role="img" aria-label="Convergence plot from VTT 03 showing critical t-value for constant one-tail probability 0.02275 dropping sharply from t=13.97 at df=1 to t=4.53 at df=2, reaching the diminishing returns elbow at df=4 (n=5, t=2.87) and df=5 (t=2.65, 24.5% diff), then flattening near the Z=2.00 asymptote at df=30 (t=2.087, 4.2% diff).">
+        <!-- Main Plot Area -->
+        <rect x="14" y="12" width="952" height="358" rx="10" fill="#052e23" stroke="#10b981" stroke-width="1.5"/>
+
+        <!-- Diminishing Returns Shaded Zone (df=4..5 elbow) -->
+        <rect x="218" y="42" width="94" height="278" fill="rgba(250,204,21,0.12)" stroke="#facc15" stroke-dasharray="4,4" stroke-width="1.2"/>
+        <text x="265" y="59" fill="#fef08a" font-size="9.2" font-weight="900" text-anchor="middle">KHUỶU TAY</text>
+        <text x="265" y="72" fill="#fde68a" font-size="8.4" font-weight="700" text-anchor="middle">(df = 4&ndash;5)</text>
+
+        <!-- Axes -->
+        <line x1="88" y1="320" x2="926" y2="320" stroke="#e2e8f0" stroke-width="2"/>
+        <line x1="88" y1="42" x2="88" y2="320" stroke="#e2e8f0" stroke-width="2"/>
+
+        <!-- Y-Axis Gridlines & Labels (t = 0 to 15; y = 320 - t * 18) -->
+        <g font-size="9.5" fill="#cbd5e1" text-anchor="end">
+          <line x1="88" y1="284" x2="926" y2="284" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="6,4"/>
+          <text x="80" y="288" fill="#38bdf8" font-weight="900">Z = 2.0</text>
+          <line x1="88" y1="230" x2="926" y2="230" stroke="rgba(255,255,255,0.12)"/>
+          <text x="80" y="234">5.0</text>
+          <line x1="88" y1="140" x2="926" y2="140" stroke="rgba(255,255,255,0.12)"/>
+          <text x="80" y="144">10.0</text>
+          <line x1="88" y1="68" x2="926" y2="68" stroke="rgba(255,255,255,0.12)"/>
+          <text x="80" y="72">14.0</text>
+          <text x="76" y="48" fill="#6ee7b7" font-weight="800">Giá trị t</text>
+        </g>
+
+        <!-- Asymptote Label -->
+        <text x="920" y="276" fill="#38bdf8" font-size="9.5" font-weight="900" text-anchor="end">Tiệm cận chuẩn Z = 2.000 (df = &infin;, sai biệt = 0%)</text>
+
+        <!-- X-Axis Labels (Non-linear display for visual clarity of elbow + tail) -->
+        <!-- Points: df=1 (x=114, y=68.6), df=2 (x=166, y=238.5), df=3 (x=206, y=260.5), df=4 (x=244, y=268.4), df=5 (x=284, y=272.3), df=10 (x=420, y=278.9), df=20 (x=590, y=281.6), df=30 (x=760, y=282.4), df=100 (x=898, y=283.5) -->
+        <g font-size="9.5" fill="#e2e8f0" text-anchor="middle" font-weight="700">
+          <text x="114" y="338">df = 1</text><text x="114" y="352" fill="#94a3b8" font-size="8">(n=2)</text>
+          <text x="166" y="338">df = 2</text><text x="166" y="352" fill="#94a3b8" font-size="8">(n=3)</text>
+          <text x="244" y="338" fill="#fef08a">df = 4</text><text x="244" y="352" fill="#fef08a" font-size="8">(n=5 SPC)</text>
+          <text x="284" y="338" fill="#fef08a">df = 5</text><text x="284" y="352" fill="#fef08a" font-size="8">(n=6)</text>
+          <text x="420" y="338">df = 10</text>
+          <text x="590" y="338">df = 20</text>
+          <text x="760" y="338" fill="#6ee7b7">df = 30</text><text x="760" y="352" fill="#6ee7b7" font-size="8">(n=31)</text>
+          <text x="898" y="338">df = 100</text>
+        </g>
+
+        <!-- Convergence Curve Path -->
+        <path d="M 114 68.6 C 128 168, 145 224, 166 238.5 C 184 251, 218 263, 244 268.4 C 264 271, 274 272, 284 272.3 C 340 276, 385 278, 420 278.9 C 495 280.5, 550 281.2, 590 281.6 C 675 282.1, 725 282.3, 760 282.4 L 898 283.5" fill="none" stroke="#10b981" stroke-width="3.2"/>
+
+        <!-- Highlighted Data Points & Callouts -->
+        <!-- df = 1 -->
+        <circle cx="114" cy="68.6" r="5.5" fill="#ef4444" stroke="#ffffff" stroke-width="1.5"/>
+        <rect x="130" y="54" width="166" height="36" rx="6" fill="#450a0a" stroke="#f87171"/>
+        <text x="213" y="69" fill="#fef08a" font-size="9.5" font-weight="900" text-anchor="middle">df = 1: t = 13.97</text>
+        <text x="213" y="83" fill="#fecaca" font-size="8.4" text-anchor="middle">Sai biệt = 85.7% (Cực rủi ro!)</text>
+
+        <!-- df = 2 -->
+        <circle cx="166" cy="238.5" r="5" fill="#f97316" stroke="#ffffff" stroke-width="1.4"/>
+        <text x="176" y="218" fill="#fed7aa" font-size="9.2" font-weight="800">df = 2: t = 4.53</text>
+        <text x="176" y="230" fill="#fdba74" font-size="8.2">(Rơi mạnh &minus;9.4 đơn vị!)</text>
+
+        <!-- df = 4 & df = 5 Elbow -->
+        <circle cx="244" cy="268.4" r="5.5" fill="#facc15" stroke="#022c22" stroke-width="1.4"/>
+        <circle cx="284" cy="272.3" r="5.5" fill="#facc15" stroke="#022c22" stroke-width="1.4"/>
+        <rect x="330" y="106" width="276" height="92" rx="8" fill="#082f49" stroke="#facc15" stroke-width="1.5"/>
+        <text x="344" y="126" fill="#fef08a" font-size="10" font-weight="900">ĐIỂM LỢI NHUẬN GIẢM DẦN (df = 4&ndash;5)</text>
+        <text x="344" y="145" fill="#ffffff" font-size="9">&bull; df = 4 (n = 5): t = 2.869 (Nhóm con chuẩn SPC!)</text>
+        <text x="344" y="163" fill="#6ee7b7" font-size="9">&bull; df = 5 (n = 6): t = 2.649 &rArr; Sai biệt = 24.5%</text>
+        <text x="344" y="182" fill="#bae6fd" font-size="8.8">&bull; Cơ sở tách sai số ngẫu nhiên khỏi biến động thời gian!</text>
+        <line x1="284" y1="266" x2="352" y2="198" stroke="#facc15" stroke-width="1.5" stroke-dasharray="3,3"/>
+
+        <!-- df = 30 -->
+        <circle cx="760" cy="282.4" r="5.5" fill="#6ee7b7" stroke="#022c22" stroke-width="1.4"/>
+        <rect x="646" y="152" width="256" height="72" rx="8" fill="#022c22" stroke="#6ee7b7" stroke-width="1.4"/>
+        <text x="774" y="172" fill="#6ee7b7" font-size="10" font-weight="900" text-anchor="middle">MỐC HỘI TỤ THỰC CHIẾN: df = 30</text>
+        <text x="774" y="191" fill="#ffffff" font-size="9.2" font-weight="800" text-anchor="middle">t = 2.087 (VTT 03 đọc 2.086)</text>
+        <text x="774" y="210" fill="#fef08a" font-size="9" text-anchor="middle">Sai biệt 1 &minus; (2 / 2.087) chỉ còn 4.2%!</text>
+        <line x1="760" y1="276" x2="760" y2="224" stroke="#6ee7b7" stroke-width="1.5" stroke-dasharray="3,3"/>
+
+        <!-- df = 10, 20, 100 -->
+        <circle cx="420" cy="278.9" r="4" fill="#34d399"/>
+        <circle cx="590" cy="281.6" r="4" fill="#34d399"/>
+        <circle cx="898" cy="283.5" r="4.5" fill="#38bdf8"/>
+
+        <!-- Bottom Maxim Bar -->
+        <rect x="14" y="382" width="952" height="26" rx="7" fill="#064e3b" stroke="#fef08a" stroke-width="1.4"/>
+        <text x="490" y="399" fill="#fef08a" font-size="10.2" font-weight="900" text-anchor="middle">Dr. Mikel J. Harry (VTT 03): &ldquo;Ở df = 4 (n = 5), ta tiến rất gần Z với ít mẫu nhất &mdash; chìa khóa vàng của Rational Subgroups trong SPC và lặp ô trong DOE!&rdquo;</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng Dữ Liệu Hội Tụ Theo Bậc Tự Do (Cố Định Đuôi Phải <code>p = 0.02275</code>, <code>Z = 2.000</code>)</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Bậc Tự Do (<code>df</code>)<span class="th-vi">Degrees of Freedom</span></th>
+            <th>Cỡ Mẫu (<code>n = df + 1</code>)<span class="th-vi">Sample Size</span></th>
+            <th>Giá Trị <code>t</code> Tương Đương<span class="th-vi">Equivalent t-Value</span></th>
+            <th>Sai Biệt <code>1 &minus; (2/t)</code><span class="th-vi">Relative Differentiation</span></th>
+            <th>Ý Nghĩa Kỹ Thuật &amp; Kinh Tế (VTT 03)<span class="th-vi">Engineering &amp; P&amp;L Implication</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong><code>df = 1</code></strong></td>
+            <td><code>n = 2</code></td>
+            <td><strong><code>13.968</code></strong> (VTT: <code>13.96</code>)</td>
+            <td><code>85.68%</code></td>
+            <td>Cực kỳ bất định &mdash; tuyệt đối không dùng để kết luận năng lực quy trình!</td>
+          </tr>
+          <tr>
+            <td><strong><code>df = 2</code></strong></td>
+            <td><code>n = 3</code></td>
+            <td><strong><code>4.527</code></strong> (VTT: <code>4.5</code>)</td>
+            <td><code>55.82%</code></td>
+            <td>Giảm mạnh nhất (rơi hơn <code>9.4</code> đơn vị) nhưng vẫn còn quá rộng.</td>
+          </tr>
+          <tr>
+            <td><strong><code>df = 4</code></strong></td>
+            <td><code>n = 5</code></td>
+            <td><strong><code>2.869</code></strong> (VTT: <code>2.86</code>)</td>
+            <td><code>30.30%</code></td>
+            <td><strong>Chuẩn Rational Subgroup SPC:</strong> tách sai số ngẫu nhiên khỏi biến động thời gian!</td>
+          </tr>
+          <tr>
+            <td><strong><code>df = 5</code></strong></td>
+            <td><code>n = 6</code></td>
+            <td><strong><code>2.649</code></strong> (VTT: <code>2.64</code>)</td>
+            <td><strong><code>24.49%</code></strong> (~<code>24%</code>)</td>
+            <td><strong>Điểm Khuỷu Tay Lợi Nhuận Giảm Dần</strong> &mdash; tối ưu cho cell replication trong DOE!</td>
+          </tr>
+          <tr>
+            <td><strong><code>df = 10</code></strong></td>
+            <td><code>n = 11</code></td>
+            <td><strong><code>2.284</code></strong></td>
+            <td><code>12.42%</code></td>
+            <td>Sai biệt giảm một nửa so với <code>df = 5</code> dù phải tăng gần gấp đôi cỡ mẫu.</td>
+          </tr>
+          <tr>
+            <td><strong><code>df = 30</code></strong></td>
+            <td><code>n = 31</code></td>
+            <td><strong><code>2.087</code></strong> (VTT: <code>2.086</code>)</td>
+            <td><strong><code>4.16%</code></strong></td>
+            <td>Mốc tiệm cận thực chiến: chỉ còn cách <code>Z = 2</code> hơn <code>4%</code>.</td>
+          </tr>
+          <tr>
+            <td><strong><code>df = &infin;</code></strong></td>
+            <td><code>n = &infin;</code></td>
+            <td><strong><code>2.000</code></strong> (<code>= Z</code>)</td>
+            <td><strong><code>0.00%</code></strong></td>
+            <td>Hội tụ tuyệt đối về phân phối chuẩn tắc <code>Z</code> &mdash; không còn sai biệt bậc tự do.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Black Belt Tool Recipe: Dựng Bảng Quét df &amp; Đồ Thị Khuỷu Tay VTT 03 Trên Excel</div>
+      <p><strong>1. Trên Microsoft Excel (Tái hiện 100% VTT 03):</strong> Đặt <code>B2 = 2</code>, <code>C2 = 1-NORM.S.DIST(B2,TRUE)</code>. Cột <code>A5:A34</code> gõ <code>df</code> từ <code>1</code> đến <code>30</code>. Ô <code>B5</code> nhập <strong><code>=T.INV.2T($C$2*2, A5)</code></strong> rồi kéo xuống <code>B34</code>. Ô <code>C5</code> tính độ sai biệt tương đối <strong><code>=1-($B$2/B5)</code></strong> (nhớ khóa <code>$B$2</code> như Dr. Harry làm trong VTT 03!) rồi bôi đen <code>A5:B34</code> &rarr; <code>Insert &gt; Scatter with Smooth Lines</code> để thấy ngay khuỷu tay vàng tại <code>df = 4&ndash;5</code>!</p>
+      <p><strong>2. Ứng dụng ngay trên Minitab:</strong> Khi chạy <code>Stat &gt; Control Charts &gt; Variables Charts for Subgroups &gt; Xbar-R</code>, dùng cỡ nhóm con mặc định <code>Subgroup size = 5</code> (<code>df = 4</code> mỗi nhóm) để tối ưu hóa độ nhạy tách biến động trong-nhóm (random) và giữa-nhóm (time-related) mà không lãng phí công đo!</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY GEMBA &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Cắt Giảm 60% Chi Phí Chạy Thử DOE Nhờ Áp Dụng Điểm Khuỷu Tay Bậc Tự Do (df = 4&ndash;5)</h2>
+    <div class="section-subheading">Tại sao chạy 15 lần lặp mỗi ô thí nghiệm đốt tiền vô ích, trong khi chạy 2 lần lặp lại khiến thí nghiệm mù lòa trước nhiễu?</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Một nhà máy ép phun nhựa y tế triển khai Thiết kế Thí nghiệm (DOE) tối ưu nhiệt độ khuôn và áp suất giữ, mỗi lần chạy thử tiêu tốn <code>1.200 USD</code> nhựa y tế vô trùng. Kỹ sư A đề xuất chỉ lặp <code>2</code> lần/ô (<code>df = 1</code> mỗi ô) để tiết kiệm tối đa; ngược lại Kỹ sư B đòi lặp tới <code>15</code> lần/ô để &ldquo;chắc ăn như Z&rdquo; với tổng ngân sách dự kiến lên tới <code>144.000 USD</code>!</h4>
+      <p><strong>Can thiệp chuẩn Master Black Belt (VTT 03):</strong> Master Black Belt chiếu ngay đường cong hội tụ <code>df &rarr; t</code> của Dr. Harry trước mặt Giám đốc R&amp;D và CFO: (1) Nếu chỉ lấy <code>df = 1</code> mỗi ô, hệ số tới hạn <code>t</code> vọt lên <strong><code>13.97</code></strong> (sai biệt <code>85.7%</code>), khiến thử nghiệm không thể phát hiện ra yếu tố thật; (2) Nhưng tăng từ <code>df = 5</code> lên <code>df = 14</code> hay <code>30</code> rơi vào <strong>vùng lợi nhuận giảm dần</strong> &mdash; tốn gấp <code>3</code> lần tiền nhựa mà hệ số <code>t</code> chỉ giảm thêm rất ít! Thiết kế lại DOE với <strong><code>5&ndash;6</code> lần lặp (hoặc gộp <code>df<sub>Pure Error</sub> &ge; 5&ndash;8</code>)</strong> ngay sau điểm khuỷu tay giúp cắt thẳng <strong><code>86.400 USD</code> (<code>60%</code> ngân sách thử nghiệm)</strong> mà vẫn đủ lực thống kê phát hiện chính xác yếu tố gốc rễ!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Hai Thái Cực Lãng Phí Khi Thiết Kế Cỡ Mẫu</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li><strong>Thái cực 1 (Tiết kiệm mù quáng <code>n = 2</code>, <code>df = 1</code>):</strong> Hệ số <code>t = 13.97</code> quá khổng lồ làm độ rộng khoảng tin cậy phình gấp <code>7</code> lần, bỏ lọt lỗi nghiêm trọng.</li>
+          <li><strong>Thái cực 2 (Lấy mẫu tràn lan <code>n = 200</code> cho mỗi lô SPC):</strong> Vượt quá sâu vào vùng phẳng sau <code>df = 30</code> &mdash; đốt chi phí nhân công và phá hủy sản phẩm chỉ để đổi lấy <code>&lt; 2%</code> thu hẹp <code>t</code>.</li>
+          <li>Đánh đồng chênh lệch <code>24.5%</code> ở <code>df = 5</code> là &ldquo;sai số hỏng của phân phối t&rdquo; thay vì hiểu đúng bản chất hiệu chỉnh bậc tự do.</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Chuẩn Tối Ưu Kinh Tế &ndash; Thống Kê SSMI (VTT 03)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Ứng dụng điểm khuỷu tay <strong><code>df = 4&ndash;5</code> (<code>n = 5&ndash;6</code>)</strong> cho Rational Subgroups trong SPC nhằm tách rành mạch sai số ngẫu nhiên ngắn hạn khỏi biến động thời gian.</li>
+          <li>Với đánh giá baseline một lần (<code>1-sample</code>), nhắm vùng <strong><code>df = 30</code> (<code>n = 31</code>)</strong> nơi sai biệt chỉ còn <strong><code>4.2%</code></strong> để cân bằng hoàn hảo giữa chi phí và độ chính xác.</li>
+          <li>Khóa tuyệt đối tham chiếu ô chuẩn <code>$B$2</code> và <code>$C$2</code> khi kéo bảng phân tích độ nhạy <code>df</code> trên Excel để bảo toàn tính kiểm toán.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định tư duy tối ưu bậc tự do, điểm lợi nhuận giảm dần, SPC Rational Subgroups và DOE Replication</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Điểm Lợi Nhuận Giảm Dần (Point of Diminishing Returns) Trong VTT 03</span>
+      <div class="quiz-question">Câu 1: Khi Dr. Mikel J. Harry vẽ đồ thị giá trị <code>t</code> (cố định đuôi phải <code>0.02275</code>) theo trục hoành bậc tự do <code>df</code> trong <strong>VTT 03</strong>, vùng <strong>điểm lợi nhuận giảm dần (khuỷu tay)</strong> bắt đầu rõ nét quanh mốc nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1603-1', 'Trap: At df = 1, t is at its extreme peak (13.97) and drops massively to 4.53 at df = 2! Diminishing returns do NOT begin at df = 1 — that is the steepest gain region!', 'Bẫy chọn ngay đỉnh df = 1: Từ df = 1 sang df = 2 là vùng lợi ích tăng mạnh nhất (t rơi từ 13.97 xuống 4.53), chưa phải vùng lợi nhuận giảm dần!')">A. Ngay từ mốc df = 1 (n = 2) vì việc tăng lên df = 2 chỉ giúp giá trị t giảm đi một lượng không đáng kể trên đồ thị</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1603-1', 'Trap: Waiting until df = 100 to see diminishing returns is far too late! By df = 30, t is already 2.087 (only 4.2% away from Z), and the major elbow already occurred around df = 4 to 5!', 'Bẫy đẩy mốc quá xa tới df = 100: Thực tế ngay tại df = 30 sai biệt chỉ còn 4.2%, còn khuỷu tay lợi nhuận giảm dần đã xuất hiện sớm quanh df = 4 đến 5!')">B. Chỉ bắt đầu xuất hiện từ mốc df = 100 trở đi vì trước 100 bậc tự do giá trị t vẫn biến động rất mạnh và chưa ổn định</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs1603-1', 'Correct! Exact VTT 03 teaching: after dropping dramatically from 13.97 (df=1) to 4.53 (df=2) to 2.87 (df=4, n=5) and 2.65 (df=5), the curve hits a clear point of diminishing returns around df = 4-5, and flattens strongly by df = 30 (2.087)!', 'Chính xác! Đúng đồ thị VTT 03: sau cú rơi dốc từ 13.97 (df=1) xuống 4.53 (df=2), đường cong tạo khuỷu tay lợi nhuận giảm dần rõ rệt quanh df = 4&ndash;5 (t = 2.87&ndash;2.65) và phẳng sát Z tại df = 30!')">C. Quanh mốc df = 4 đến 5 (n = 5&ndash;6, t &approx; 2.87&ndash;2.65) và đặc biệt phẳng rất sát đường tiệm cận Z = 2 khi tiến đến mốc df = 30</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1603-1', 'Trap: The t-vs-df curve is strictly nonlinear (steep L-shaped elbow), NEVER a straight line! Adding the 2nd degree of freedom cuts t by 9.44, whereas going from df = 20 to df = 30 cuts t by only 0.046!', 'Bẫy tưởng quan hệ tuyến tính: Đường cong t theo df cong hình chữ L cực mạnh chứ không hề tuyến tính; 4&ndash;5 bậc tự do đầu mang lại phần lớn lợi ích hội tụ!')">D. Không tồn tại điểm lợi nhuận giảm dần vì mỗi bậc tự do cộng thêm đều làm giá trị t giảm đi một lượng tuyến tính bằng nhau</button>
+      </div>
+      <div id="fb-bs1603-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Hàm Ý Của Điểm Khuỷu Tay <code>df = 4</code> (<code>n = 5</code>) Đối Với Biểu Đồ Kiểm Soát SPC (VTT 03)</span>
+      <div class="quiz-question">Câu 2: Trong <strong>VTT 03</strong>, Dr. Harry liên kết hiện tượng hội tụ nhanh tại <strong><code>df = 4</code> (cỡ mẫu <code>n = 5</code>)</strong> với hai công cụ Six Sigma lớn nào và lợi ích bản chất trong SPC là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs1603-2', 'Correct! Exact VTT 03 linkage: rational subgroup size (n = 5, df = 4) in SPC Control Charts separates pure short-term random error from nonrandom/time-related longitudinal variation, and guides cell/run replication in DOE!', 'Chính xác! Đúng hai ứng dụng Dr. Harry nhấn mạnh trong VTT 03: Nhóm con hợp lý (Rational Subgroups n = 5) trong SPC để tách sai số ngẫu nhiên khỏi biến động theo thời gian, và lặp ô thí nghiệm trong DOE!')">A. Nhóm con hợp lý (Rational Subgroups) trong SPC giúp tách sai số ngẫu nhiên khỏi biến động theo thời gian, và lặp ô trong DOE</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1603-2', 'Trap: Pareto Charts and SIPOC are qualitative/count prioritization and process mapping tools — VTT 03 specifically connects the df = 4..5 elbow to SPC Rational Subgroups and DOE Replication!', 'Bẫy chọn sai cặp công cụ: Pareto và SIPOC không dùng bậc tự do của phân phối t; VTT 03 gắn trực tiếp điểm khuỷu tay df = 4&ndash;5 với Rational Subgroups (SPC) và Replication (DOE)!')">B. Biểu đồ Pareto phân tích 80/20 lỗi ngoại quan và lưu đồ SIPOC giúp rút ngắn thời gian lập Project Charter trong giai đoạn Define</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1603-2', 'Trap: Rational subgroups do NOT eliminate random variation — random (common-cause) variation always exists! Rational subgroups PARTITION random error from nonrandom time-related variation!', 'Bẫy tưởng nhóm con xóa sạch sai số ngẫu nhiên: Nhóm con hợp lý không xóa bỏ biến động ngẫu nhiên mà PHÂN TÁCH (partition) nó ra khỏi biến động phi ngẫu nhiên theo thời gian!')">C. Biểu đồ kiểm soát SPC dùng nhóm con n = 5 để xóa bỏ hoàn toàn sai số ngẫu nhiên và loại bỏ nhu cầu hiệu chuẩn thiết bị đo</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1603-2', 'Trap: 5S and SMED are Lean workplace and changeover tools — they do NOT rely on Student-t degrees-of-freedom convergence to partition variance!', 'Bẫy nhầm sang công cụ Lean hiện trường: 5S và SMED tối ưu dòng chảy/chuyển đổi mã hàng, không phải hai công cụ thống kê SPC &amp; DOE mà Dr. Harry phân tích trong VTT 03!')">D. Chương trình 5S sắp xếp hiện trường và kỹ thuật chuyển đổi khuôn nhanh SMED giúp giảm thời gian dừng máy giữa các ca sản xuất</button>
+      </div>
+      <div id="fb-bs1603-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính Toán Độ Sai Biệt Tương Đối <code>1 &minus; (Z / t<sub>df</sub>)</code> Theo Công Thức VTT 03</span>
+      <div class="quiz-question">Câu 3: Áp dụng đúng công thức của Dr. Harry trong <strong>VTT 03</strong> là <code>Diff<sub>rel</sub> = 1 &minus; (Z / t<sub>df</sub>)</code> với <code>Z = 2.00</code>, biết tại <strong><code>df = 5</code></strong> có <code>t = 2.649</code> và tại <strong><code>df = 30</code></strong> có <code>t = 2.087</code>. Cặp tỷ lệ sai biệt tương đối chính xác là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1603-3', 'Trap: You computed (t - Z) / Z = (2.649 - 2)/2 = 32.45% and (2.087 - 2)/2 = 4.35%, instead of Dr. Harrys exact formula 1 - (Z / t) = 24.5% and 4.2%!', 'Bẫy đảo mẫu số sang Z thay vì t: Công thức Dr. Harry dùng trong VTT 03 là 1 - (Z / t) chia cho giá trị t, cho ra 24.5% (tại df = 5) và 4.2% (tại df = 30) chứ không phải 32.5%!')">A. Lần lượt là 32.5% (tại df = 5) và 8.7% (tại df = 30) bằng cách lấy hiệu (t trừ Z) rồi chia trực tiếp cho số bậc tự do tương ứng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1603-3', 'Trap: 75.5% and 95.8% are the ratios Z / t (BEFORE subtracting from 1)! Remember Dr. Harrys step: take ONE MINUS that quantity => 1 - 0.755 = 24.5% and 1 - 0.958 = 4.2%!', 'Bẫy quên bước lấy 1 trừ đi: 75.5% và 95.8% chỉ mới là tỷ số Z / t; phải lấy 1 trừ đi tỷ số đó mới ra độ sai biệt tương đối 24.5% (ở df = 5) và 4.2% (ở df = 30)!')">B. Lần lượt là 75.5% (tại df = 5) và 95.8% (tại df = 30) bằng cách lấy trực tiếp tỷ số Z chia cho t mà không cần trừ khỏi 1</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1603-3', 'Trap: Relative differentiation drops MUCH faster than linear (not 50% at df = 5 and 20% at df = 30)! Using 1 - (2/2.649) gives 24.5% and 1 - (2/2.087) gives 4.2%!', 'Bẫy ước lượng cảm tính quá cao: Ở df = 5 sai biệt đã giảm xuống 24.5% (không phải 50%) và ở df = 30 chỉ còn vỏn vẹn 4.2% (không phải 20%)!')">C. Lần lượt là 50.0% (tại df = 5) và 20.0% (tại df = 30) vì bậc tự do tăng gấp 6 lần chỉ giúp giảm sai biệt khoảng 2.5 lần</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs1603-3', 'Correct! Exact VTT 03 math: at df = 5, 1 - (2 / 2.649) = 24.49% (Dr. Harry says about 24%); at df = 30, 1 - (2 / 2.087) = 4.16% (~4.2%)!', 'Chính xác! Khớp tuyệt đối phép tính VTT 03: ở df = 5 là 1 - (2 / 2.649) = 24.5% (Dr. Harry nói khoảng 24%), và ở df = 30 giảm sâu chỉ còn 1 - (2 / 2.087) = 4.2%!')">D. Lần lượt là 24.5% (tại df = 5: 1 &minus; 2/2.649) và 4.2% (tại df = 30: 1 &minus; 2/2.087), khớp chính xác con số của Dr. Harry</button>
+      </div>
+      <div id="fb-bs1603-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; So Sánh Mức Giảm Tuyệt Đối Của Giá Trị <code>t</code> Qua Các Bước Tăng <code>df</code> (VTT 03)</span>
+      <div class="quiz-question">Câu 4: Dựa trên bảng hội tụ VTT 03 (đuôi phải <code>0.02275</code>): <code>t(df=1) = 13.97</code>, <code>t(df=2) = 4.53</code>, <code>t(df=5) = 2.65</code>, <code>t(df=30) = 2.09</code>. Việc bổ sung <strong>1 mẫu đo đầu tiên</strong> (<code>df: 1 &rarr; 2</code>) thu hẹp <code>t</code> gấp bao nhiêu lần so với việc bổ sung tới <strong>25 mẫu đo</strong> ở đoạn sau (<code>df: 5 &rarr; 30</code>)?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1603-4', 'Trap: Check the numbers! From df=1 to df=2, t drops by 13.97 - 4.53 = 9.44 units; from df=5 to df=30, t drops by only 2.65 - 2.09 = 0.56 units! Ratio = 9.44 / 0.56 = 16.9x (NOT smaller)!', 'Bẫy ngược trực giác cỡ mẫu: Đoạn df 1 -> 2 giảm tới 9.44 đơn vị, còn 25 mẫu đoạn df 5 -> 30 chỉ giảm 0.56 đơn vị; tức 1 mẫu đầu hiệu quả gấp gần 17 lần 25 mẫu sau!')">A. Nhỏ hơn rất nhiều (chỉ bằng khoảng 1/5 lần) vì thêm 25 mẫu đo ở đoạn sau luôn tạo ra mức giảm giá trị t lớn hơn gấp nhiều lần</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs1603-4', 'Correct! (13.97 - 4.53) = 9.44 units gained from +1 sample vs. (2.65 - 2.09) = 0.56 units gained from +25 samples => 9.44 / 0.56 = ~16.9x more reduction in critical t! Textbook diminishing returns!', 'Chính xác! Thêm đúng 1 mẫu (df 1 -> 2) giảm t tới 9.44 đơn vị, trong khi thêm 25 mẫu (df 5 -> 30) chỉ giảm thêm 0.56 đơn vị &mdash; tức gấp gần 17 lần, minh chứng hoàn hảo cho quy luật lợi nhuận giảm dần!')">B. Lớn gấp gần 17 lần (giảm 9.44 đơn vị khi thêm 1 mẫu đầu so với chỉ giảm 0.56 đơn vị dù phải thêm tới 25 mẫu từ df = 5 lên 30)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1603-4', 'Trap: 9.44 vs. 0.56 is a ratio of 16.9x, NOT 2x! That massive 17-to-1 contrast is exactly why going from n = 2 to n = 5..6 is mandatory while going past n = 30 yields diminishing returns.', 'Bẫy đánh giá thấp độ dốc ban đầu: Tỷ lệ giữa 9.44 và 0.56 lên tới gần 17 lần chứ không chỉ gấp 2 lần &mdash; đó là lý do tuyệt đối cấm chốt số liệu ở df = 1!')">C. Lớn hơn khoảng 2 lần vì mức độ cải thiện của phân phối Student t giảm nhẹ theo tỷ lệ thuận với căn bậc hai của số mẫu tăng thêm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1603-4', 'Trap: The two reductions are NOT equal at all! 13.97 - 4.53 = 9.44 whereas 2.65 - 2.09 = 0.56 — demonstrating extreme nonlinearity in Student-t convergence!', 'Bẫy tưởng mức giảm bằng nhau: 13.97 - 4.53 = 9.44 còn 2.65 - 2.09 = 0.56, chênh lệch gần 17 lần chứng tỏ tính phi tuyến cực mạnh của bậc tự do!')">D. Gần như tương đương nhau (đều giảm khoảng 2.5 đơn vị) vì phân phối t hội tụ đều đặn trên toàn bộ dải bậc tự do từ 1 đến 30</button>
+      </div>
+      <div id="fb-bs1603-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Khóa Tham Chiếu Tuyệt Đối (<code>$</code>) Khi Kéo Bảng Độ Nhạy Bậc Tự Do Trong Excel (VTT 03)</span>
+      <div class="quiz-question">Câu 5: Trong bảng tính <strong>VTT 03</strong>, ô <code>B2</code> chứa <code>Z = 2</code>, ô <code>C2</code> chứa <code>0.02275</code>, cột <code>A5:A34</code> chứa <code>df = 1..30</code> và cột <code>B5:B34</code> chứa giá trị <code>t</code>. Để kéo công thức tính <code>t</code> ở <code>B5</code> và độ sai biệt ở <code>C5</code> xuống dòng <code>34</code> không lỗi, cặp công thức chuẩn là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs1603-5', 'Correct! Lock fixed header cells C2 (Z-prob) and B2 (Z=2) with absolute references while leaving row references A5 and B5 relative so dragging down rows 5..34 evaluates every df cleanly!', 'Chính xác! Phải khóa tuyệt đối hai ô tham số gốc C2 và B2 trong khi thả lỏng A5 và B5 để khi kéo xuống dòng 34, mỗi dòng tự lấy đúng df và giá trị t tương ứng của dòng đó!')">A. Ô B5 dùng <code>=T.INV.2T($C$2*2, A5)</code> và ô C5 dùng <code>=1-($B$2/B5)</code> để khóa cố định ô gốc B2, C2 trong khi thả lỏng dòng A5, B5</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1603-5', 'Trap: Locking A5 and B5 freezes every row to df = 1! You must leave A5 and B5 RELATIVE and lock header cells C2 and B2 instead!', 'Bẫy khóa ngược ô động thành ô cố định: Nếu khóa tuyệt đối A5 và B5 thì toàn bộ 30 dòng đều lặp lại kết quả của df = 1; phải khóa cố định B2, C2 và để mở A5, B5!')">B. Ô B5 dùng <code>=T.INV.2T(C2*2, $A$5)</code> và ô C5 dùng <code>=1-(B2/$B$5)</code> để khóa cố định bậc tự do đầu tiên khi kéo bảng độ nhạy</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1603-5', 'Trap: Leaving BOTH B2 and C2 unlocked causes row 6 to read C3 and B3 (blank cells!) as soon as you drag down, breaking the entire sensitivity table!', 'Bẫy quên dấu đô-la hoàn toàn: Khi kéo từ dòng 5 xuống dòng 6, C2 và B2 sẽ trượt xuống C3, B3 bị trống gây hỏng toàn bộ cột t và cột sai biệt!')">C. Ô B5 dùng <code>=T.INV.2T(C2*2, A5)</code> và ô C5 dùng <code>=1-(B2/B5)</code> mà không cần khóa đô-la vì Excel tự giữ cố định các ô nằm ở dòng tiêu đề</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1603-5', 'Trap: Dividing B5 by locked B2 instead of locked B2 by B5 produces negative percentages (e.g. 1 - 2.65/2 = -32.5%)! Remember Dr. Harrys formula: 1 minus (locked B2 / B5) => +24.5%!', 'Bẫy đảo ngược phân số thành B5 chia B2: Công thức lấy 1 trừ (B5/B2) cho kết quả âm (-32.5% ở df = 5); đúng chuẩn VTT 03 là lấy 1 trừ (B2 khóa / B5) để cho ra +24.5%!')">D. Ô B5 dùng <code>=T.INV.2T($C$2*2, A5)</code> và ô C5 dùng <code>=1-(B5/$B$2)</code> để tính phần trăm sai biệt dương giữa giá trị t và giá trị Z chuẩn</button>
+      </div>
+      <div id="fb-bs1603-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Thiết Kế Kế Hoạch Lấy Mẫu SPC Khi Ban Quản Lý Muốn Giảm Cỡ Nhóm Con Xuống <code>n = 2</code></span>
+      <div class="quiz-question">Câu 6: Để tiết kiệm nhân công đo lường cuối chuyền, Quản đốc đề xuất giảm cỡ nhóm con biểu đồ <code>Xbar-R</code> từ <strong><code>n = 5</code> (<code>df = 4</code>)</strong> xuống chỉ còn <strong><code>n = 2</code> (<code>df = 1</code>)</strong> mỗi giờ. Master Black Belt phản biện bằng lập luận thống kê và tài chính nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1603-6', 'Trap: Dropping from n = 5 (df = 4, t = 2.87) down to n = 2 (df = 1, t = 13.97) destroys within-subgroup precision — it does NOT maintain equivalent process visibility!', 'Bẫy đồng ý cắt xuống n = 2: Giảm từ df = 4 xuống df = 1 đẩy hệ số bất định t vọt từ 2.87 lên 13.97, làm biểu đồ kiểm soát mất sạch độ nhạy phát hiện trôi quy trình!')">A. Đồng ý giảm ngay xuống n = 2 để tiết kiệm 60% chi phí nhân công đo vì biểu đồ kiểm soát hoạt động tốt như nhau với mọi cỡ nhóm con</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1603-6', 'Trap: Demanding n = 50 per hour violates the diminishing-returns principle AND risks mixing longitudinal time-related drift inside a single subgroup! Standard SPC uses n = 5 right at the elbow!', 'Bẫy đòi tăng vọt lên n = 50/nhóm: Nhóm con quá lớn vừa lãng phí nặng ở vùng phẳng sau df = 30, vừa trộn lẫn biến động theo thời gian vào trong cùng một nhóm con hợp lý!')">B. Phản đối bằng cách yêu cầu tăng vọt cỡ nhóm con lên n = 50 sản phẩm mỗi giờ để mỗi nhóm con tự hội tụ tuyệt đối về phân phối Z</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1603-6', 'Trap: SPC control charts CAN technically be plotted with n = 2, so saying software forbids it is factually false! The true MBB argument is the massive df = 1 statistical penalty (t = 13.97 vs 2.87)!', 'Bẫy viện cớ phần mềm không vẽ được: Minitab vẫn vẽ được Xbar-R với n = 2; lý do thuyết phục Quản đốc phải là sự phình đại bất định bậc tự do (t = 13.97 ở df = 1 so với 2.87 ở df = 4)!')">C. Từ chối vì phần mềm Minitab không hỗ trợ tính toán biểu đồ Xbar-R khi cỡ nhóm con nhỏ hơn 5 sản phẩm trong mỗi lần lấy mẫu</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs1603-6', 'Correct! At n = 2 (df = 1), each subgroup sits on the vertical cliff (t = 13.97, 85.7% diff) with poor power to partition random error from time-drift; keeping n = 5 (df = 4, elbow) protects against costly undetected scrap!', 'Chính xác! Ở n = 2 (df = 1), mỗi nhóm con rơi vào vách đá bất định (t = 13.97, sai biệt 85.7%), làm mất khả năng tách sai số ngẫu nhiên khỏi trôi tâm theo thời gian; giữ n = 5 (khuỷu tay df = 4) bảo vệ nhà máy khỏi lọt phế phẩm!')">D. Giữ cỡ nhóm con n = 5 (điểm khuỷu tay df = 4, t = 2.87) vì hạ về n = 2 (df = 1, t = 13.97) làm mất lực tách biến động và dễ lọt lô lỗi</button>
+      </div>
+      <div id="fb-bs1603-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Giải Đáp Chất Vấn Của CFO Về Con Số &ldquo;24% Sai Số&rdquo; Trong Báo Cáo Thử Nghiệm <code>n = 6</code></span>
+      <div class="quiz-question">Câu 7: Trong buổi báo cáo kết quả thử nghiệm nguyên liệu mới (<code>n = 6, df = 5</code>), chuyên viên ghi vào slide <em>&ldquo;Độ sai số của phân phối t ở df = 5 là 24.5%&rdquo;</em>. CFO lập tức nổi giận: <em>&ldquo;Nghĩa là phòng kỹ thuật làm phép tính sai tới 24.5% à? Đuổi việc ngay!&rdquo;</em> Master Black Belt giải thích chuẩn VTT 03 thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1603-7', 'Trap: Apologizing and switching to Z-scores to make the 24.5% disappear hides real small-sample uncertainty from the CFO and creates massive downstream defect risk!', 'Bẫy sợ CFO nên chuyển sang tính bằng Z cho đẹp slide: Xóa 24.5% bằng cách dùng bảng Z là che giấu độ bất định thật của cỡ mẫu n = 6, cực kỳ nguy hiểm cho quyết định tài chính!')">A. Xin lỗi CFO vì nhóm kỹ thuật đã dùng sai phân phối t và hứa chuyển ngay sang bảng Z để giảm tỷ lệ sai số báo cáo về 0%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs1603-7', 'Correct! Exact VTT 03 nuance: Dr. Harry explicitly warns it is NOT a calculation error — it is the honest statistical differentiation due to finite df = 5 (24.5% adjustment relative to infinite-df Z) protecting against premature decisions!', 'Chính xác! Đúng tinh thần VTT 03: đây KHÔNG phải lỗi tính toán của kỹ sư mà là độ sai biệt hiệu chỉnh trung thực do chỉ có 5 bậc tự do (so với Z vô hạn), giúp CFO thấy rõ chi phí thông tin của mẫu nhỏ!')">B. Làm rõ đây không phải lỗi tính toán mà là độ sai biệt hiệu chỉnh trung thực do mất bậc tự do (df = 5) so với mẫu vô hạn Z</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1603-7', 'Trap: 24.5% is NOT the physical scrap rate or defect rate of the new raw material! It is the relative difference 1 - (Z / t_5) between critical t and Z at df = 5!', 'Bẫy đánh đồng sang tỷ lệ phế phẩm 24.5%: Con số 1 - (2 / 2.649) = 24.5% là độ sai biệt giữa mốc tới hạn t và Z do bậc tự do, hoàn toàn không phải tỷ lệ phế phẩm thực tế của nguyên liệu!')">C. Giải thích với CFO rằng 24.5% chính là tỷ lệ phế phẩm thực tế dự báo của lô nguyên liệu mới nếu đưa vào sản xuất đại trà</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1603-7', 'Trap: 24.5% is NOT Gage R&R measurement system error! Measurement error must be assessed via MSA, whereas 1 - (Z/t_5) is purely a mathematical function of sample degrees of freedom!', 'Bẫy đổ lỗi cho thiết bị đo (Gage R&amp;R): Độ sai biệt 24.5% là hệ quả toán học thuần túy của df = 5 so với df = vô cực, không liên quan đến sai số của dụng cụ đo!')">D. Báo cáo với CFO rằng 24.5% là tỷ lệ sai số do dụng cụ đo hiện trường bị lệch chuẩn và xin ngân sách mua máy đo mới</button>
+      </div>
+      <div id="fb-bs1603-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Tối Ưu Hóa Ngân Sách Lấy Mẫu Baseline Giữa <code>n = 31</code> (<code>df = 30</code>) Và <code>n = 300</code></span>
+      <div class="quiz-question">Câu 8: Trước khi bước vào giai đoạn Analyze của dự án cắt giảm thời gian bảo trì thiết bị (mỗi lần thu thập dữ liệu kiểm chứng tốn <code>400 USD</code>), nhóm dự án phân vân giữa lấy <strong><code>n = 31</code> (<code>df = 30</code>)</strong> tốn <code>12.400 USD</code> hay <strong><code>n = 300</code> (<code>df = 299</code>)</strong> tốn <code>120.000 USD</code> chỉ để tiến gần hơn tới phân phối <code>Z</code>. Quyết sách nào chuẩn Master Black Belt?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1603-8', 'Trap: Spending an extra 107,600 USD to shrink critical t from 2.087 (4.2% diff) to 2.008 (0.4% diff) is textbook over-sampling deep inside the flat diminishing-returns zone!', 'Bẫy chi thêm 107.600 USD chỉ để thu hẹp 3.8% sai biệt: Sau mốc df = 30 (t = 2.087), đường cong đã rất phẳng; lấy tới n = 300 là lãng phí khổng lồ vào vùng lợi nhuận giảm dần!')">A. Bắt buộc chi 120.000 USD lấy đủ 300 mẫu vì chỉ khi sai biệt dưới 0.5% thì mới được phép trình số liệu baseline lên Ban Giám đốc</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1603-8', 'Trap: Cutting all the way down to n = 2 (df = 1, 800 USD) drops you onto the t = 13.97 cliff with 85.7% differentiation — rendering the entire baseline statistically useless!', 'Bẫy cắt tụt xuống n = 2: Chỉ tốn 800 USD nhưng df = 1 có sai biệt lên tới 85.7% (t = 13.97), biến toàn bộ báo cáo baseline thành vô nghĩa trước khi ra quyết định!')">B. Cắt giảm tối đa xuống chỉ lấy đúng n = 2 mẫu (tốn 800 USD) để bảo vệ ngân sách rồi dùng hàm T.INV.2T để hiệu chỉnh là đủ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs1603-8', 'Correct! At n = 31 (df = 30), critical t is already 2.087 (only 4.2% differentiation from Z = 2.00)! Spending 10x more for n = 300 gains barely 3.8% tightening — n = 31 wins on P&L ROI unless ultra-small effect detection requires power calculation!', 'Chính xác! Tại n = 31 (df = 30), t đã đạt 2.087 (sai biệt chỉ còn 4.2% so với Z); chi gấp 10 lần tiền lên n = 300 chỉ giảm thêm vỏn vẹn ~3.8% &mdash; chọn n = 31 tiết kiệm ngay 107.600 USD mà vẫn vững chắc thống kê!')">C. Chọn n = 31 (df = 30, sai biệt chỉ còn 4.2%) giúp tiết kiệm 107.600 USD thay vì đốt tiền vào vùng phẳng lợi nhuận giảm dần ở n = 300</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1603-8', 'Trap: Mixing data across 5 unrelated machine types to hit n = 300 cheaply creates a bimodal/multimodal non-normal mess that violates homogeneity! Stick to a clean n = 31 sample of the target process!', 'Bẫy gộp tạp 5 dòng máy khác nhau để đủ 300 mẫu giá rẻ: Trộn nhiều tổng thể khác nhau tạo ra phân phối đa đỉnh phi chuẩn, phá hỏng hoàn toàn tính đại diện của baseline!')">D. Gộp chung dữ liệu bảo trì của 5 dòng máy hoàn toàn khác nhau trong nhà máy để đạt đủ n = 300 mẫu miễn phí mà không tốn chi phí đo</button>
+      </div>
+      <div id="fb-bs1603-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Chân Lý Cốt Lõi Của Bài 03 (Impact of Degrees of Freedom)</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem chuẩn định nghĩa Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Với đuôi phải cố định <code>0.02275</code> (<code>Z = 2</code>), giá trị <code>t</code> tại <code>df = 1, 2, 4, 5, 30</code> lần lượt là bao nhiêu?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><code>df=1</code>: <strong><code>13.97</code></strong> &rarr; <code>df=2</code>: <strong><code>4.53</code></strong> &rarr; <code>df=4</code>: <strong><code>2.87</code></strong> &rarr; <code>df=5</code>: <strong><code>2.65</code></strong> &rarr; <code>df=30</code>: <strong><code>2.087</code></strong> &rarr; <code>df=&infin;</code>: <strong><code>2.000</code></strong>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Công thức Excel tính <strong>Độ sai biệt tương đối</strong> giữa <code>t</code> và <code>Z</code> của Dr. Harry trong VTT 03 là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong><code>=1 &minus; ($B$2 / B9)</code></strong> (tức <code>1 &minus; Z / t<sub>df</sub></code>). Tại <code>df = 5</code> ra <strong><code>24.5%</code></strong>; tại <code>df = 30</code> ra <strong><code>4.2%</code></strong>; tại <code>df = &infin;</code> bằng <strong><code>0%</code></strong>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Tại sao biểu đồ kiểm soát SPC kinh điển chọn cỡ nhóm con hợp lý <strong><code>n = 5</code> (<code>df = 4</code>)</strong>?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Vì <code>df = 4</code> nằm ngay <strong>điểm khuỷu tay lợi nhuận giảm dần</strong> (<code>t = 2.87</code>), tối ưu chi phí đo trong khi tách rành mạch <strong>sai số ngẫu nhiên ngắn hạn</strong> khỏi <strong>biến động theo thời gian</strong>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Hiện tượng hội tụ bậc tự do trong VTT 03 định hướng điều gì khi thiết kế thí nghiệm <strong>DOE</strong>?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Định hướng số lần <strong>lặp lại ô / lần chạy thí nghiệm (Cell / Run Replication)</strong> để mua đủ bậc tự do cho Sai số Thuần (<code>Pure Error</code>) vượt qua vùng dốc đứng mà không đốt tiền ở vùng phẳng!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Độ sai biệt <code>24.5%</code> tại <code>df = 5</code> có phải là &ldquo;lỗi tính toán&rdquo; của phân phối <code>t</code> không?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>KHÔNG!</strong> Dr. Harry nhấn mạnh đây là <strong>sự sai biệt hiệu chỉnh do bậc tự do hữu hạn</strong> (<em>differentiation due to degrees of freedom</em>), phản ánh trung thực độ bất định của cỡ mẫu nhỏ!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước áp dụng đường cong khuỷu tay bậc tự do để tối ưu chi phí lấy mẫu SPC &amp; DOE</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1 (Rà Soát Cỡ Nhóm Con Toàn Bộ Biểu Đồ SPC Đang Chạy):</strong> Kiểm tra xem dây chuyền nào đang đặt cỡ nhóm con quá nhỏ (<code>n = 2</code>, rơi vào vách đá <code>df = 1</code>) hoặc quá lớn (<code>n &gt; 10</code>, lãng phí đo lường), từ đó chuẩn hóa về điểm khuỷu tay vàng <strong><code>n = 5</code> (<code>df = 4</code>)</strong>.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2 (Cài Bảng Độ Nhạy <code>df &rarr; t &rarr; 1 &minus; Z/t</code> Vào Mẫu Đề Xuất Ngân Sách DOE):</strong> Khi xin phê duyệt chi phí chạy thử nghiệm, đính kèm đồ thị khuỷu tay VTT 03 để chứng minh với CFO tại sao kế hoạch lặp thí nghiệm đạt tổng <code>df</code> vừa qua khuỷu tay mang lại ROI thống kê cao nhất.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3 (Chuẩn Hóa Cỡ Mẫu Khảo Sát Baseline Ban Đầu Ở Ngưỡng <code>n &ge; 30&ndash;31</code>):</strong> Với các biến liên tục CTQ cần đo năng lực nền trước khi cải tiến, ấn định mức sàn <code>n = 30&ndash;31</code> (<code>df = 29&ndash;30</code>, sai biệt chỉ <code>~4.2%</code>) làm chuẩn mặc định cho giai đoạn Measure trước khi tiến sang phần <em>Statistics Simulation</em>!</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

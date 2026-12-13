@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 04: Trực Quan Hóa Đồ Thị Độ Lệch Bậc Hai (Phần B: Mô Phỏng Monte Carlo 1.000 Mẫu Phân Phối Chuẩn) — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 960px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .math-card {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 20px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.25);
+  }
+  .math-card .title {
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--emerald-mint);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .math-equation {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-family: 'Cambria Math', Georgia, serif;
+    font-size: 1.14rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 8px 0 14px;
+    line-height: 1.4;
+  }
+  .math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    padding: 0 8px;
+  }
+  .math-num {
+    border-bottom: 2px solid var(--emerald-mint);
+    padding-bottom: 4px;
+    color: #ffffff;
+    font-size: 1.0rem;
+  }
+  .math-den {
+    padding-top: 4px;
+    color: var(--emerald-mint);
+    font-size: 1.0rem;
+  }
+  .math-var { font-style: italic; color: #ffffff; }
+  .math-card .desc {
+    font-size: 0.92rem;
+    color: #d1fae5;
+    margin-top: 10px;
+    line-height: 1.6;
+    border-top: 1px dashed rgba(110,231,183,0.3);
+    padding-top: 10px;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+  .math-card .desc strong { color: #ffffff; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 13px 14px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.77rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 16px 18px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.04rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.91rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) { background: #f1f5f9; border-color: var(--emerald); color: var(--wood-dark); }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard { height: 225px; perspective: 1000px; cursor: pointer; }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.05rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.91rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Basic Statistics &bull; Quadratic Deviations &bull; Lesson 04</div>
+    <h1 class="hero-title">BÀI 04: TRỰC QUAN HÓA ĐỒ THỊ ĐỘ LỆCH BẬC HAI &mdash; PHẦN B (MÔ PHỎNG MONTE CARLO 1.000 MẪU)</h1>
+    <div class="hero-title-en">Graphical Visualization of Quadratic Deviations - Part B</div>
+    <p class="hero-desc">Khép lại chuyên đề Quadratic Deviations bằng thí nghiệm quy mô lớn <strong>VTT 04</strong> của Dr. Mikel J. Harry: mô phỏng <strong><code>1.000</code> phép đo chuẩn <code>N(&mu; = 100, &sigma; = 10)</code></strong>, thực hành kỹ thuật <strong>Paste Special (Values Only)</strong> cố định dữ liệu, chứng minh tương quan tuyến tính tuyệt đối <code>r = +1.0</code> giữa <code>X</code> và <code>X &minus; X&#772;</code>, sắp xếp giảm dần cắt tâm <code>0</code> quanh <strong>hàng 500</strong>, và chiêm ngưỡng <strong>Cái Bát Đáy Phẳng Đuôi Vút Đứng (Stochastic Quadratic Bowl)</strong> &mdash; nơi <code>~5%</code> đuôi cực đoan chi phối phần lớn tổng phương sai quy trình!</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 • TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Bát Bậc Hai Trên 1.000 Mẫu Thực (N(100, 10)) &mdash; Quy Luật Thống Trị Của 5% Đuôi Xa</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Quy Trình 5 Bước Mô Phỏng 1.000 Mẫu Của Dr. Harry (VTT 04):</strong> (1) Sinh <code>1.000</code> số ngẫu nhiên chuẩn <code>N(100, 10)</code> rồi <strong>Copy &rarr; Paste Special (Values Only)</strong> để đóng băng mẫu tĩnh; (2) Tính độ lệch <code>d = X &minus; AVERAGE($A$1:$A$1000)</code> (2 số lẻ) và Paste Values; (3) Kiểm chứng Scatter Diagram có <strong>tương quan tuyến tính hoàn hảo <code>r = +1.0</code></strong> cắt <code>0</code> tại <code>X&#772;</code>; (4) <strong>Sắp xếp giảm dần (Sort Descending)</strong> đi qua điểm <code>0</code> quanh <strong>hàng 500</strong>; (5) Bình phương <code>=A1^2</code> và vẽ đồ thị theo thứ hạng <code>1..1000</code>!</li>
+        <li><strong>Sự Khác Biệt Kinh Ngạc Giữa Bát Thực (Phần B) &amp; Bát Lý Tưởng (Phần A):</strong> Trên 1.000 mẫu phân phối chuẩn sắp xếp theo thứ hạng, <strong>đáy bát cực kỳ phẳng và rộng suốt ~680 điểm ở giữa</strong> (vùng <code>&plusmn;1&sigma;</code>, <code>d<sup>2</sup> &le; 100</code>), nhưng ở <strong>~25 điểm đầu (hàng 1..25) và ~25 điểm cuối (hàng 976..1000)</strong>, đồ thị <strong>vút thẳng đứng như hai ngọn tháp đôi (<code>d<sup>2</sup> = 400..1.000+</code>)</strong>!</li>
+        <li><strong>Bản Chất Không Tỷ Lệ &amp; Mất Dấu Khi Bình Phương (Disproportional Weighting):</strong> Dù bên trái (<code>X &gt; X&#772;</code>, độ lệch dương) hay bên phải (<code>X &lt; X&#772;</code>, độ lệch âm), khi bình phương đều mất dấu <code>+/&minus;</code> và quét vút lên đối xứng, chứng minh tác động <strong>không tỷ lệ (Disproportional)</strong> của độ lệch lớn!</li>
+        <li><strong>Tầm Nhìn P&amp;L Của Master Black Belt:</strong> Trên một phân phối chuẩn 1.000 sản phẩm, nhóm <strong><code>~68%</code> sản phẩm nằm trong <code>&plusmn;1&sigma;</code> chỉ đóng góp khoảng <code>~20%</code> tổng <code>SS</code></strong>, trong khi nhóm <strong><code>~5%</code> sản phẩm ngoài <code>&plusmn;2&sigma;</code> đóng góp tới <code>~26%</code> tổng <code>SS</code></strong> (và nếu có thêm vài điểm ngoại lai <code>&plusmn;4&sigma;</code>, chỉ <code>1%</code> mẫu đã nuốt gọn trên <code>40%</code> phương sai và chi phí COPQ)!</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight &mdash; Tại Sao Bắt Buộc Phải &ldquo;Paste Special &rarr; Values Only&rdquo; Trước Khi Sort &amp; Phân Tích Trong Excel?)</div>
+      <p class="pro-tip-desc"><strong>Kỷ luật dữ liệu số 1 trong VTT 04:</strong> Hàm <code>RAND()</code> trong Excel là hàm <em>biến động (Volatile)</em> &mdash; mỗi lần bạn gõ phím, chèn dòng hay bấm Sort, Excel sẽ tính lại toàn bộ <code>1.000</code> số ngẫu nhiên mới khiến công thức tham chiếu trung bình và đồ thị nhảy loạn xạ không thể kiểm toán! Luôn thực hiện <strong>Copy &rarr; Paste Special &rarr; Values</strong> ngay sau khi sinh mẫu mô phỏng (hoặc sau khi trích xuất công thức) trước khi xóa cột gốc, sắp xếp thứ hạng hoặc gửi file cho Champion &amp; CFO!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">4 Phát Hiện Đắt Giá Từ Thí Nghiệm 1.000 Mẫu (VTT 04)</h3>
+    <div class="grid-4">
+      <div class="trait-card">
+        <span class="trait-badge">1 &bull; FREEZE VALUES</span>
+        <h4 class="trait-title">Paste Special (Values)</h4>
+        <p class="trait-desc">Đóng băng 1.000 số mô phỏng động thành dữ liệu tĩnh trước khi tính độ lệch, xóa cột gốc và sắp xếp giảm dần!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">2 &bull; r = +1.0</span>
+        <h4 class="trait-title">X &amp; (X &minus; X&#772;) Tuyến Tính 100%</h4>
+        <p class="trait-desc">Phép trừ <code>X&#772;</code> chỉ tịnh tiến trục tọa độ về gốc <code>0</code> mà giữ nguyên 100% cấu trúc phân tán và tương quan <code>r = +1.0</code>!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">3 &bull; ROW 500</span>
+        <h4 class="trait-title">Đường Chữ S Cắt 0 Ở Hàng 500</h4>
+        <p class="trait-desc">Sắp xếp giảm dần 1.000 độ lệch chuẩn tạo hình chữ S ngược phẳng ở giữa (dày đặc) và dốc vút ở hai đầu cực trị!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">4 &bull; FLAT BOWL</span>
+        <h4 class="trait-title">Đáy Rộng Phẳng &amp; Hai Cánh Vút</h4>
+        <p class="trait-desc">Bình phương 1.000 độ lệch xếp hạng tạo cái bát đáy rộng suốt ~680 hàng giữa nhưng hai mép đuôi dựng đứng cực mạnh!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: PURE CSS MATH CARDS, 2-STAGE STOCHASTIC BOWL SVG, EMPIRICAL %SS TABLE & TOOL RECIPE -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; PIPELINE 1.000 MẪU, ĐỒ THỊ CHỮ S &rarr; BÁT ĐÁY PHẲNG VTT 04 &amp; PHÂN RÃ %SS PHÂN PHỐI CHUẨN</span>
+    <h2 class="section-heading">Hành Trình Biến Đổi 1.000 Mẫu N(100, 10): Từ Tương Quan Tuyến Tính &rarr; Đường Xếp Hạng Chữ S &rarr; Bát Bậc Hai Đáy Phẳng</h2>
+    <div class="section-subheading">Hiểu sâu cơ chế &ldquo;Đáy rộng ~680 điểm &bull; Hai cánh đuôi dựng đứng&rdquo; và định lượng đóng góp %SS của từng vùng Sigma</div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 1: Phép Tịnh Tiến Bảo Toàn Cấu Trúc &amp; Mật Độ Xếp Hạng Phân Phối Chuẩn (VTT 04)</div>
+      <div class="math-equation">
+        <span class="math-var">d</span><sub>i</sub> = <span class="math-var">X</span><sub>i</sub> &minus; <span class="math-var">X&#772;</span>
+        <span style="margin:0 10px; color:#fef08a;">&rArr;</span>
+        Corr(<span class="math-var">X</span>, <span class="math-var">d</span>) = <strong style="color:#6ee7b7;">+1.000</strong>
+        <span style="margin:0 10px; color:#fef08a;">&bull;</span>
+        E[SS<sub>1000</sub>] = (<span class="math-var">n</span> &minus; 1)&sigma;<sup>2</sup> = 999 &times; 10<sup>2</sup> &approx; <strong style="color:#38bdf8;">100.000</strong>
+      </div>
+      <div class="desc">
+        <strong>Giải mã 2 mốc toán học trong VTT 04:</strong> Thứ nhất, vì <code>d<sub>i</sub> = X<sub>i</sub> &minus; X&#772;</code> chỉ dịch gốc tọa độ nên đồ thị Scatter giữa <code>X</code> và <code>d</code> nằm tăm tắp trên một đường thẳng góc <code>45&deg;</code> cắt trục ngang tại <code>X = X&#772; &approx; 100</code>! Thứ hai, vì phân phối chuẩn đối xứng (<code>Mean &approx; Median</code>), khi sắp xếp 1.000 độ lệch giảm dần thì điểm chuyển dấu từ dương sang âm luôn rơi sát <strong>hàng <code>500</code></strong>!
+      </div>
+    </div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 2: Phân Rã Đóng Góp Vào Tổng Bình Phương (%SS) Trên Phân Phối Chuẩn N(100, 10)</div>
+      <div class="math-equation">
+        |d| &le; 1&sigma; (<strong>68.3%</strong> số mẫu) &rArr; chỉ chiếm <strong style="color:#6ee7b7;">19.9% SS</strong>
+        <span style="margin:0 10px; color:#fef08a;">&bull;</span>
+        |d| &gt; 2&sigma; (<strong>4.6%</strong> số mẫu) &rArr; chiếm tới <strong style="color:#fca5a5;">26.0% SS!</strong>
+      </div>
+      <div class="desc">
+        <strong>Nghịch lý Pareto gây chấn động của đường cong chuẩn:</strong> Mỗi một điểm đo ở vùng đuôi ngoài <code>&plusmn;2&sigma;</code> có sức công phá lên Phương sai lớn gấp <strong><code>20 lần</code></strong> mức đóng góp trung bình của một điểm nằm trong vùng lõi <code>&plusmn;1&sigma;</code>! Khi bước sang thực tế sản xuất (nơi đuôi còn dày hơn phân phối chuẩn do các sự cố đặc biệt), vài phần trăm đuôi xa dễ dàng chi phối trên <code>50%</code> tổng phương sai!
+      </div>
+    </div>
+
+    <!-- CUSTOM INLINE SVG RECREATING VTT 04: RANK-SORTED S-CURVE (LEFT) -> FLAT-BOTTOMED STOCHASTIC QUADRATIC BOWL (RIGHT) -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Tái Hiện Trực Quan VTT 04 (Part B &mdash; 1.000 Mẫu N(100, 10)): Độ Lệch Xếp Hạng Giảm Dần (Chữ S) &rarr; Bát Bậc Hai Đáy Phẳng Đuôi Vút
+      </div>
+      <svg viewBox="0 0 980 450" width="100%" style="min-width:740px; display:block; margin:0 auto;" role="img" aria-label="VTT 04 Monte Carlo 1,000 normal observations visualization: Left panel shows the 1,000 linear deviations sorted in descending order from +32 (row 1) crossing 0 near row 500 down to -32 (row 1000), forming a smooth inverse-S normal quantile curve that is flat in the dense middle and steep at both ends. Right panel shows the exact squared deviations (d^2) across ranks 1..1000 forming the dramatic flat-bottomed Stochastic Quadratic Bowl: ~680 middle rows stay below Y=100 while the extreme ~23 rows on each tail shoot vertically upward to 900-1000+.">
+        <!-- LEFT PANEL: 1,000 SORTED LINEAR DEVIATIONS (INVERSE-S RANK CURVE) -->
+        <rect x="14" y="14" width="466" height="390" rx="10" fill="#082f49" stroke="#38bdf8" stroke-width="1.5"/>
+        <text x="247" y="38" fill="#fef08a" font-size="11.2" font-weight="900" text-anchor="middle">1. ĐỘ LỆCH TUYẾN TÍNH (X &minus; X&#x0304;) XẾP HẠNG GIẢM DẦN (1..1000)</text>
+
+        <!-- Plot area Left: x=68..452 (width 384, row 500 at x=260), y=62..322 (zero at y=192, +35 at 62, -35 at 322) -->
+        <rect x="68" y="62" width="384" height="260" fill="#022c22" stroke="#334155" stroke-width="1.2"/>
+        <!-- Middle +/-1sigma band (rows 159..841 => x=129..391) -->
+        <rect x="129" y="62" width="262" height="260" fill="rgba(16,185,129,0.12)"/>
+
+        <!-- Grid lines -->
+        <g stroke="#1e293b" stroke-width="1" stroke-dasharray="3,3">
+          <line x1="68" y1="99" x2="452" y2="99"/>
+          <line x1="68" y1="155" x2="452" y2="155"/>
+          <line x1="68" y1="229" x2="452" y2="229"/>
+          <line x1="68" y1="285" x2="452" y2="285"/>
+        </g>
+        <!-- Zero horizontal & Row 500 vertical -->
+        <line x1="68" y1="192" x2="452" y2="192" stroke="#fef08a" stroke-width="1.8"/>
+        <line x1="260" y1="62" x2="260" y2="322" stroke="#fef08a" stroke-width="1.5" stroke-dasharray="4,3"/>
+
+        <!-- Y labels Left -->
+        <g fill="#a7f3d0" font-size="9" font-weight="700" text-anchor="end">
+          <text x="62" y="68">+35</text>
+          <text x="62" y="103">+25</text>
+          <text x="62" y="159">+10</text>
+          <text x="62" y="196" fill="#fef08a">0</text>
+          <text x="62" y="233">&minus;10</text>
+          <text x="62" y="289">&minus;25</text>
+          <text x="62" y="325">&minus;35</text>
+        </g>
+
+        <!-- Inverse-S Normal Quantile Curve descending from (+32 at row 1) through (0 at row 500) to (-32 at row 1000) -->
+        <path d="M 70,73 C 76,108 92,138 129,155 C 180,174 220,183 260,192 C 300,201 340,210 391,229 C 428,246 444,276 450,311" fill="none" stroke="#6ee7b7" stroke-width="3.2"/>
+
+        <!-- Key points -->
+        <circle cx="70" cy="73" r="4.5" fill="#f87171"/>
+        <circle cx="260" cy="192" r="5" fill="#fef08a" stroke="#022c22" stroke-width="1.4"/>
+        <circle cx="450" cy="311" r="4.5" fill="#f87171"/>
+
+        <!-- Annotations Left -->
+        <text x="82" y="84" fill="#fca5a5" font-size="9" font-weight="900">Hàng 1: +32 (Đuôi dương)</text>
+        <text x="270" y="182" fill="#fef08a" font-size="9.2" font-weight="900">Cắt 0 ~ Hàng 500</text>
+        <text x="440" y="302" fill="#fca5a5" font-size="9" font-weight="900" text-anchor="end">Hàng 1000: &minus;32 (Đuôi âm)</text>
+        <text x="260" y="79" fill="#6ee7b7" font-size="8.8" font-weight="800" text-anchor="middle">~683 điểm dày đặc trong &plusmn;1&sigma; (&plusmn;10)</text>
+
+        <!-- X labels Left -->
+        <g fill="#cbd5e1" font-size="9.2" font-weight="700" text-anchor="middle">
+          <text x="70" y="338">1</text>
+          <text x="164" y="338">250</text>
+          <text x="260" y="338" fill="#fef08a">500</text>
+          <text x="356" y="338">750</text>
+          <text x="450" y="338">1000</text>
+        </g>
+
+        <rect x="34" y="352" width="428" height="40" rx="6" fill="#064e3b" stroke="#6ee7b7" stroke-width="1.1"/>
+        <text x="248" y="369" fill="#fef08a" font-size="9.2" font-weight="900" text-anchor="middle">X &gt; X&#x0304; (Hàng 1..500): Độ lệch dương | X &lt; X&#x0304; (Hàng 501..1000): Độ lệch âm</text>
+        <text x="248" y="384" fill="#d1fae5" font-size="8.8" text-anchor="middle">Phép trừ X&#x0304; bảo toàn tương quan r = +1.0 với dữ liệu thô ban đầu!</text>
+
+        <!-- RIGHT PANEL: TRUE STOCHASTIC FLAT-BOTTOMED QUADRATIC BOWL (d^2 ACROSS RANKS 1..1000) -->
+        <rect x="496" y="14" width="470" height="390" rx="10" fill="#052e23" stroke="#10b981" stroke-width="1.5"/>
+        <text x="731" y="38" fill="#fef08a" font-size="11.2" font-weight="900" text-anchor="middle">2. BÁT BẬC HAI ĐÁY PHẲNG THỰC TẾ: (X &minus; X&#x0304;)&sup2; TRÊN 1.000 MẪU</text>
+
+        <!-- Plot area Right: x=552..940 (width 388, center 500 at x=746), y=62..322 (0 at 322, 1000 at 62 => 0.26px/unit) -->
+        <rect x="552" y="62" width="388" height="260" fill="#022c22" stroke="#334155" stroke-width="1.2"/>
+        <!-- Tail red strips (~2.3% each side => ~9px each side, let's highlight 5% tails = ~18px visually) -->
+        <rect x="552" y="62" width="22" height="260" fill="rgba(239,68,68,0.18)"/>
+        <rect x="918" y="62" width="22" height="260" fill="rgba(239,68,68,0.18)"/>
+        <!-- Flat middle green band (rows 159..841 => x=614..878) -->
+        <rect x="614" y="62" width="264" height="260" fill="rgba(16,185,129,0.12)"/>
+
+        <!-- Grid lines Right: Y = 1000(62), 750(127), 500(192), 250(257), 100(296), 0(322) -->
+        <g stroke="#1e293b" stroke-width="1" stroke-dasharray="3,3">
+          <line x1="552" y1="127" x2="940" y2="127"/>
+          <line x1="552" y1="192" x2="940" y2="192"/>
+          <line x1="552" y1="257" x2="940" y2="257"/>
+          <line x1="552" y1="296" x2="940" y2="296" stroke="#10b981"/>
+        </g>
+        <line x1="746" y1="62" x2="746" y2="322" stroke="#fef08a" stroke-width="1.4" stroke-dasharray="4,3"/>
+        <line x1="552" y1="322" x2="940" y2="322" stroke="#fef08a" stroke-width="1.8"/>
+
+        <!-- Y labels Right -->
+        <g fill="#a7f3d0" font-size="9" font-weight="700" text-anchor="end">
+          <text x="546" y="68">1000</text>
+          <text x="546" y="131">750</text>
+          <text x="546" y="196">500</text>
+          <text x="546" y="261">250</text>
+          <text x="546" y="299" fill="#6ee7b7">100</text>
+          <text x="546" y="325">0</text>
+        </g>
+
+        <!-- True Normal Rank-Ordered Squared Deviation Curve:
+             Row 1: d=32 -> d2=1024 (x=553, y=63)
+             Row 10 (z=2.33): d2=543 (x=556, y=181)
+             Row 23 (z=2.0): d2=400 (x=561, y=218)
+             Row 67 (z=1.5): d2=225 (x=578, y=263)
+             Row 159 (z=1.0): d2=100 (x=614, y=296)
+             Row 309 (z=0.5): d2=25 (x=672, y=315)
+             Row 500 (z=0): d2=0 (x=746, y=322)
+             Symmetric right half! -->
+        <path d="M 553,64 L 556,181 L 561,218 Q 578,272 614,296 Q 672,320 746,322 Q 820,320 878,296 Q 914,272 931,218 L 936,181 L 939,64" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="3.4"/>
+
+        <!-- Highlight tail spikes & flat floor -->
+        <circle cx="553" cy="64" r="5" fill="#f87171" stroke="#fff" stroke-width="1.2"/>
+        <circle cx="614" cy="296" r="4" fill="#6ee7b7"/>
+        <circle cx="746" cy="322" r="4.5" fill="#fef08a"/>
+        <circle cx="878" cy="296" r="4" fill="#6ee7b7"/>
+        <circle cx="939" cy="64" r="5" fill="#f87171" stroke="#fff" stroke-width="1.2"/>
+
+        <!-- Callouts inside Right Panel -->
+        <text x="580" y="92" fill="#fca5a5" font-size="9" font-weight="900">Đuôi dương vút lên!</text>
+        <text x="580" y="106" fill="#fed7aa" font-size="8.4">~23 điểm &gt; +2&sigma; (d&sup2; &ge; 400)</text>
+        <text x="912" y="92" fill="#fca5a5" font-size="9" font-weight="900" text-anchor="end">Đuôi âm mất dấu &minus;!</text>
+        <text x="912" y="106" fill="#fed7aa" font-size="8.4" text-anchor="end">Cùng vút lên đối xứng!</text>
+
+        <rect x="626" y="218" width="240" height="58" rx="6" fill="#082f49" stroke="#6ee7b7" stroke-width="1.2"/>
+        <text x="746" y="238" fill="#6ee7b7" font-size="9.4" font-weight="900" text-anchor="middle">ĐÁY BÁT PHẲNG RỘNG (~683 ĐIỂM)</text>
+        <text x="746" y="254" fill="#d1fae5" font-size="8.6" text-anchor="middle">68.3% số mẫu nằm sát đáy (d&sup2; &le; 100)</text>
+        <text x="746" y="268" fill="#fef08a" font-size="8.8" font-weight="800" text-anchor="middle">Nhưng chỉ đóng góp 19.9% tổng SS!</text>
+
+        <!-- X labels Right -->
+        <g fill="#cbd5e1" font-size="9.2" font-weight="700" text-anchor="middle">
+          <text x="554" y="338">1</text>
+          <text x="650" y="338">250</text>
+          <text x="746" y="338" fill="#fef08a">500</text>
+          <text x="842" y="338">750</text>
+          <text x="938" y="338">1000</text>
+        </g>
+
+        <rect x="514" y="352" width="434" height="40" rx="6" fill="#064e3b" stroke="#fef08a" stroke-width="1.1"/>
+        <text x="731" y="369" fill="#fef08a" font-size="9.2" font-weight="900" text-anchor="middle">Hiệu Ứng Không Tỷ Lệ (Disproportional): 4.6% đuôi ngoài &plusmn;2&sigma; chiếm 26% SS!</text>
+        <text x="731" y="384" fill="#d1fae5" font-size="8.8" text-anchor="middle">Bình phương xóa sạch dấu +/&minus; &mdash; chỉ còn lại thuần độ lớn bậc hai!</text>
+
+        <!-- BOTTOM MAXIM BAR -->
+        <rect x="14" y="414" width="952" height="26" rx="7" fill="#064e3b" stroke="#fef08a" stroke-width="1.4"/>
+        <text x="490" y="431" fill="#fef08a" font-size="10.6" font-weight="900" text-anchor="middle">Dr. Mikel J. Harry (VTT 04): &ldquo;For every incremental change in deviation, the corresponding quadratic deviation is disproportional &mdash; sweeping upward on both sides!&rdquo;</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng Giải Phẫu 1.000 Mẫu Phân Phối Chuẩn N(100, 10): Tỷ Lệ Số Lượng vs. Tỷ Trọng Đóng Góp %SS</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Vùng Khoảng Cách Từ X&#772;<span class="th-vi">Distance Band (in &sigma;)</span></th>
+            <th>Số Mẫu Kỳ Vọng / 1.000<span class="th-vi">Expected Count (n = 1,000)</span></th>
+            <th>Khoảng Giá Trị d&sup2;<span class="th-vi">Squared Deviation Range</span></th>
+            <th>% Tổng Bình Phương SS<span class="th-vi">% Share of Total Variance</span></th>
+            <th>Hệ Số Đòn Bẩy / 1 Mẫu<span class="th-vi">Relative Impact per Point</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="background:#f0fdf4;">
+            <td><strong>Lõi Đáy Bát: <code>0 &ndash; 1&sigma;</code></strong></td>
+            <td><strong><code>~683 mẫu</code></strong> (<code>68.3%</code>)</td>
+            <td><code>0 &ndash; 100</code></td>
+            <td><strong><code>19.9%</code></strong></td>
+            <td><code>0.29&times;</code> (Rất nhẹ &mdash; đáy phẳng)</td>
+          </tr>
+          <tr style="background:#fefce8;">
+            <td><strong>Sườn Giữa: <code>1&sigma; &ndash; 2&sigma;</code></strong></td>
+            <td><code>~272 mẫu</code> (<code>27.2%</code>)</td>
+            <td><code>100 &ndash; 400</code></td>
+            <td><code>54.1%</code></td>
+            <td><code>1.99&times;</code> (Gấp ~7 lần vùng lõi)</td>
+          </tr>
+          <tr style="background:#fff7ed;">
+            <td><strong>Đuôi Xa: <code>2&sigma; &ndash; 3&sigma;</code></strong></td>
+            <td><code>~43 mẫu</code> (<code>4.3%</code>)</td>
+            <td><code>400 &ndash; 900</code></td>
+            <td><strong><code>23.0%</code></strong></td>
+            <td><strong><code>5.35&times;</code></strong> (Gấp ~18 lần vùng lõi!)</td>
+          </tr>
+          <tr style="background:#fef2f2;">
+            <td><strong>Cực Đuôi: <code>&gt; 3&sigma;</code></strong></td>
+            <td><strong><code>~2&ndash;3 mẫu</code></strong> (<code>0.27%</code>)</td>
+            <td><strong><code>&gt; 900</code></strong></td>
+            <td><strong><code>3.0%+</code></strong></td>
+            <td><strong><code>&gt; 11.1&times;</code></strong> (Gấp &gt; 38 lần vùng lõi!)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Black Belt Tool Recipe: Tái Tạo Toàn Bộ Quy Trình Mô Phỏng 1.000 Mẫu VTT 04 Trên Excel &amp; Minitab</div>
+      <p><strong>1. Trên Microsoft Excel (Đúng 5 bước VTT 04):</strong> Ô <code>A1:A1000</code> gõ <strong><code>=100+10*NORM.S.INV(RAND())</code></strong> &rArr; <strong><code>Ctrl+C &rarr; Paste Special &rarr; Values</code></strong> để đóng băng số liệu. Cột B tính <strong><code>=A1-AVERAGE($A$1:$A$1000)</code></strong> (2 chữ số thập phân) &rArr; <strong><code>Paste Special &rarr; Values</code></strong>. (Tùy chọn vẽ nhanh <code>Scatter(A, B)</code> kiểm tra <code>r = +1.0</code>). Xóa cột A, bấm <code>Data &gt; Sort Z to A</code> (giảm dần) cho cột độ lệch &rArr; kiểm tra hàng ~500 đổi dấu qua <code>0</code>! Cột kế bên nhập <strong><code>=A1^2</code></strong> kéo đủ 1.000 dòng và vẽ <code>Line Chart</code> để chiêm ngưỡng chiếc bát đáy phẳng đuôi dựng đứng!</p>
+      <p><strong>2. Trên Minitab:</strong> Vào <code>Calc &gt; Random Data &gt; Normal</code>, điền <code>Number of rows: 1000</code>, <code>Mean: 100</code>, <code>Standard deviation: 10</code>, lưu vào <code>C1</code>. Tính <code>C2 = C1 - MEAN(C1)</code>, vào <code>Data &gt; Sort</code> sắp xếp <code>C2</code> giảm dần sang <code>C3</code>, tính <code>C4 = C3**2</code> rồi vẽ <code>Graph &gt; Time Series Plot</code> cho <code>C3</code> (đường chữ S) và <code>C4</code> (bát bậc hai đáy phẳng 1.000 điểm)!</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY GEMBA &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Áp Dụng Đồ Thị Bát Bậc Hai 1.000 Đơn Hàng Săn 3% Đuôi Giao Chậm &mdash; Thu Về 285.000 USD Hard Savings</h2>
+    <div class="section-subheading">Tại sao 1.000 giao dịch thực tế luôn mang dáng bát đáy phẳng hai cánh vút và cách biến hình ảnh đó thành chiến thắng DMAIC?</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Một trung tâm hoàn tất đơn hàng thương mại điện tử xử lý <code>1.000</code> đơn/ngày có thời gian đóng gói trung bình <code>X&#772; = 100 phút</code> và độ lệch chuẩn <code>s = 14.2 phút</code> (mục tiêu SLA yêu cầu <code>s &le; 9.5 phút</code>). Quản lý vận hành định chi <code>220.000 USD</code> mở thêm 4 bàn đóng gói mới vì nghĩ cả 1.000 đơn đều bị chậm đồng đều!</h4>
+      <p><strong>Can thiệp chuẩn Master Black Belt (VTT 04 Rank-Sorted Quadratic Bowl):</strong> Black Belt xuất <code>1.000</code> thời gian thực tế, trừ <code>X&#772;</code>, sắp xếp giảm dần và vẽ <strong>đồ thị bát bậc hai <code>d<sup>2</sup></code></strong> theo đúng VTT 04. Hình ảnh lập tức gây chấn động phòng họp: <strong>hơn <code>950</code> đơn nằm phẳng lì sát đáy bát</strong>, nhưng riêng <strong><code>28</code> đơn ở cánh trái cực đoan (<code>d = +35..+65 phút</code>)</strong> vút thẳng đứng như tháp nhọn và chiếm tới <strong><code>58%</code> tổng <code>SS</code></strong>! Điều tra Gemba 28 đơn đó phát hiện 100% đều là đơn hàng có từ 5 mã SKU trở lên bị kẹt chờ lấy hàng tầng lửng. Công ty chỉ tốn <strong><code>15.000 USD</code></strong> bố trí lại kệ hàng bán chạy (Slotting) cho đơn đa SKU, cắt phăng cánh đuôi nhọn, kéo <code>s</code> giảm từ <code>14.2</code> xuống <strong><code>8.8 phút</code></strong> và tiết kiệm ngay <strong><code>285.000 USD</code></strong> (tránh CapEx <code>205.000 USD</code> + cắt <code>80.000 USD/năm</code> phí phạt giao trễ SLA)!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Quên Đóng Băng Dữ Liệu &amp; Bỏ Qua Cấu Trúc Đuôi</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Bấm Sort trực tiếp trên cột chứa công thức <code>RAND()</code> mà không Paste Values &rArr; 1.000 số tự nhảy mới phá hỏng phân tích!</li>
+          <li>Nhìn con số <code>s = 14.2</code> rồi mặc định toàn bộ 1.000 đơn đều có vấn đề và đổ CapEx mở rộng toàn hệ thống!</li>
+          <li>Xóa cột dữ liệu thô khi cột độ lệch vẫn đang dùng công thức <code>=A1-AVERAGE(...)</code> gây lỗi <code>#REF!</code> dây chuyền!</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Chuẩn Thực Chiến 1.000 Mẫu SSMI (VTT 04)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Luôn thực hiện <strong>Paste Special &rarr; Values Only</strong> sau bước mô phỏng và sau bước tính độ lệch trước khi xóa cột gốc hay Sort!</li>
+          <li>Sắp xếp giảm dần độ lệch (cắt <code>0</code> quanh hàng <code>n/2</code>) rồi vẽ <code>d<sup>2</sup></code> để lập tức nhận diện phần trăm đuôi dựng đứng!</li>
+          <li>Bám đúng quy luật <code>68%</code> đáy phẳng vs. <code>5%</code> cánh vút để khoanh vùng đúng nguyên nhân đặc biệt tạo ra phần lớn <code>SS</code>!</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định quy trình Paste Values, tương quan r = +1.0, đường chữ S hàng 500 và bát đáy phẳng 1.000 mẫu</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Lý Do Bắt Buộc Thực Hiện &ldquo;Paste Special &rarr; Values Only&rdquo; Trong VTT 04</span>
+      <div class="quiz-question">Câu 1: Trong quy trình mô phỏng <code>1.000</code> mẫu chuẩn trên Excel ở <strong>VTT 04</strong>, tại sao Dr. Mikel J. Harry lặp lại thao tác <strong>Copy &rarr; Paste Special (Values Only)</strong> cả sau khi sinh dữ liệu <code>X</code> lẫn sau khi tính cột độ lệch <code>X &minus; X&#772;</code>?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0804-1', 'Trap: Excel charts easily plot formula cells! Paste Values is performed to freeze volatile RAND() outputs into a static dataset AND break cell dependencies before deleting Column A and sorting!', 'Bẫy tưởng Excel không vẽ được ô có công thức: Excel vẽ đồ thị trên ô công thức bình thường; lý do phải Paste Values là để đóng băng hàm RAND() biến động và tránh lỗi #REF! khi xóa cột gốc!')">A. Vì tính năng vẽ đồ thị của Microsoft Excel không thể đọc dữ liệu từ các ô chứa công thức mà chỉ nhận số gõ tay</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0804-1', 'Trap: Paste Special Values preserves FULL floating-point precision (15 significant digits)! Formatting to 2 decimal places is visual display only; Paste Values is strictly to freeze static values safely!', 'Bẫy nhầm Paste Values với làm tròn số: Paste Values giữ nguyên độ chính xác 15 chữ số của Excel; mục đích thật là khóa tĩnh các số ngẫu nhiên và cắt phụ thuộc trước khi xóa cột và Sort!')">B. Vì thao tác Paste Values tự động làm tròn 1.000 số về đúng 2 chữ số thập phân để tính tổng bình phương dễ dàng hơn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0804-1', 'Correct! Freezing formulas into static values stops volatile RAND() recalculation on every action AND prevents #REF! formula breakage when deleting the raw-data column and sorting descending!', 'Chính xác! Đóng băng thành giá trị tĩnh giúp ngăn hàm RAND() tự đổi số mỗi khi thao tác, đồng thời cắt liên kết công thức để xóa cột gốc và sắp xếp giảm dần mà không bị lỗi #REF!!')">C. Để đóng băng dữ liệu tĩnh khỏi bị hàm RAND() tính lại liên tục và tránh lỗi #REF! khi xóa cột thô và sắp xếp giảm dần</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0804-1', 'Trap: Paste Special Values NEVER sorts data automatically! You still must explicitly invoke Sort Descending after freezing values so the sorted order stays locked in place!', 'Bẫy tưởng Paste Values tự động sắp xếp dữ liệu: Paste Values chỉ biến công thức thành giá trị tĩnh; kỹ sư vẫn phải thực hiện lệnh Sort Descending ngay sau đó để xếp hạng giảm dần!')">D. Vì lệnh Paste Special Values tự động sắp xếp 1.000 độ lệch theo thứ tự giảm dần mà không cần mở công cụ Sort</button>
+      </div>
+      <div id="fb-bs0804-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Hình Dạng Đặc Trưng Của Bát Bậc Hai 1.000 Mẫu Thực So Với Parabol Đều Phần A</span>
+      <div class="quiz-question">Câu 2: So với đường parabol đều <code>61</code> bước của Phần A, khi bình phương <strong><code>1.000</code> độ lệch chuẩn <code>N(100, 10)</code> đã sắp xếp giảm dần</strong> theo thứ hạng <code>1..1000</code> (<strong>VTT 04</strong>), hình dáng đồ thị <code>d<sup>2</sup></code> có đặc điểm nổi bật nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0804-2', 'Trap: Ranking 1,000 normal deviations compresses the tails into few ranks and stretches the dense middle across ~680 ranks, creating a WIDE FLAT bottom with sharp vertical wings — NOT a narrow V!', 'Bẫy tưởng đáy hẹp nhọn chữ V: Vì 68% dữ liệu chuẩn dồn dày quanh tâm 0 (~683 hàng!), đồ thị xếp hạng có đáy cực kỳ RỘNG PHẲNG ở giữa và dựng vút đột ngột ở hai mép cực trị!')">A. Đáy bát rất hẹp và nhọn hoắt hình chữ V ở giữa, còn hai bên sườn trải rộng thoai thoải xuống thấp ở hai đầu mép</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0804-2', 'Trap: Squaring eliminates the negative sign! Both positive deviations (ranks 1..500) AND negative deviations (ranks 501..1000) sweep symmetrically UPWARD into positive values, never going below zero!', 'Bẫy quên phép bình phương xóa dấu âm: Cả nhánh trái (dương) lẫn nhánh phải (âm) sau khi bình phương đều dương và quét vút lên đối xứng trên trục ngang, không bao giờ đi xuống vùng âm!')">B. Nửa bên trái (hàng 1..500) cong vút lên vùng dương, còn nửa bên phải (hàng 501..1000) cắm xuống sâu vùng âm đối nghịch</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0804-2', 'Trap: The bell curve peaks at the center (row 500) and drops at the ends; the squared-deviation bowl does the EXACT OPPOSITE — hitting 0 at row 500 and spiking highest at rows 1 and 1000!', 'Bẫy nhầm ngược sang đường cong hình chuông: Hình chuông cao ở hàng 500 và thấp ở hai đầu; còn bát độ lệch bậc hai bằng 0 ngay hàng 500 và vút cao nhất tại hàng 1 và hàng 1000!')">C. Đồ thị tạo đỉnh nhọn cao nhất ngay tại hàng 500 (tâm trung bình) rồi giảm dốc dần về bằng không ở hàng 1 và hàng 1000</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0804-2', 'Correct! Because ~683 normal observations cluster tightly near 0, ranks ~160..840 form a wide flat bottom (d^2 <= 100), while the rare extreme tails on BOTH ends shoot steeply upward symmetrically!', 'Chính xác! Vì ~683 điểm chuẩn tập trung dày đặc quanh tâm 0 nên đáy bát phẳng và rộng suốt khoảng giữa (d^2 <= 100), còn hai đuôi cực trị hiếm hoi ở hai đầu vút thẳng đứng đối xứng!')">D. Đáy bát phẳng và rất rộng suốt gần 680 điểm ở giữa quanh hàng 500, trong khi hai cánh đuôi ngoài cùng vút thẳng đứng đối xứng</button>
+      </div>
+      <div id="fb-bs0804-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Kiểm Chứng Tương Quan Tuyến Tính Giữa Phép Đo Thô (X) &amp; Độ Lệch (d = X &minus; X&#772;)</span>
+      <div class="quiz-question">Câu 3: Trong bước kiểm tra tư duy ở <strong>VTT 04</strong>, Dr. Harry vẽ biểu đồ phân tán (Scatter Diagram) giữa cột dữ liệu thô <code>X</code> (<code>1.000</code> mẫu từ <code>N(100, 10)</code> có <code>X&#772; = 100.4</code>) và cột độ lệch <code>d = X &minus; X&#772;</code>. Hệ số tương quan <strong><code>r</code></strong>, hệ số góc đường thẳng và giao điểm với trục hoành (<code>d = 0</code>) chính xác bằng bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0804-3', 'Correct! Since d = 1*X - X-bar is an exact linear shift with slope +1, correlation is identically r = +1.000, slope = +1.0, and the line crosses d = 0 right at X = X-bar = 100.4!', 'Chính xác! Vì d = X - 100.4 là phép tịnh tiến tuyến tính tuyệt đối nên hệ số tương quan r = +1.000, độ dốc bằng +1.0 và đường thẳng cắt trục d = 0 ngay tại X = X-bar = 100.4!')">A. Hệ số tương quan r = +1.000 tuyệt đối, hệ số góc bằng +1.0 và đường thẳng cắt mức d = 0 ngay tại X = 100.4</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0804-3', 'Trap: r = 0 would mean X and (X - X-bar) are unrelated, which is impossible! Adding/subtracting a constant X-bar shifts every point identically, leaving exact correlation r = +1.000 (slope = +1)!', 'Bẫy tưởng tổng độ lệch bằng 0 làm tương quan r = 0: Mọi điểm X tăng 1 đơn vị thì d cũng tăng đúng 1 đơn vị, nên tương quan tuyệt đối là r = +1.000 (độ dốc +1) cắt 0 tại X = 100.4!')">B. Hệ số tương quan r = 0.000 vì tổng toàn bộ 1.000 độ lệch so với trung bình luôn tự triệt tiêu về đúng bằng không</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0804-3', 'Trap: Slope is NOT 10 (that is sigma) and crossing is at the actual SAMPLE mean X-bar = 100.4 (NOT 0)! Subtracting X-bar = 100.4 yields exact slope = +1.0, r = +1.000, crossing at X = 100.4!', 'Bẫy nhầm hệ số góc bằng sigma = 10: Phương trình d = 1*X - 100.4 có hệ số góc đúng bằng +1.0, r = +1.000 và cắt trục d = 0 tại đúng trung bình mẫu X-bar = 100.4!')">C. Hệ số tương quan r = +0.950, hệ số góc bằng +10.0 (bằng độ lệch chuẩn &sigma;) và cắt trục d = 0 tại gốc X = 0.0</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0804-3', 'Trap: Correlation is POSITIVE (+1.000), NEVER negative (-1.000), because d = X - X-bar increases whenever X increases! Negative -1.000 would only occur if you reversed it to X-bar - X!', 'Bẫy nhầm dấu tương quan thành -1.000: Vì d = X - X-bar (X tăng thì d tăng cùng chiều), tương quan phải là +1.000 dương tuyệt đối và cắt d = 0 tại X = 100.4!')">D. Hệ số tương quan r = &minus;1.000 tuyệt đối vì lấy X trừ đi trung bình 100.4 làm đảo ngược hoàn toàn chiều biến thiên</button>
+      </div>
+      <div id="fb-bs0804-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Ước Lượng Tổng Bình Phương Kỳ Vọng &amp; Tỷ Trọng Của 4.6% Điểm Đuôi Trên 1.000 Mẫu N(100, 10)</span>
+      <div class="quiz-question">Câu 4: Với tập <strong><code>1.000</code> mẫu chuẩn <code>N(&mu; = 100, &sigma; = 10)</code></strong> trong <strong>VTT 04</strong>, hãy tính <strong>Tổng bình phương kỳ vọng <code>E[SS]</code></strong> của toàn bộ <code>1.000</code> mẫu, và cho biết nếu <code>46</code> điểm đuôi ngoài <code>&plusmn;2&sigma;</code> đóng góp <code>26.0%</code> tổng <code>SS</code> thì trung bình mỗi điểm đuôi đó mang giá trị <code>d<sup>2</sup></code> xấp xỉ bao nhiêu (so với trung bình <code>100</code> của cả tập)?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0804-4', 'Trap: E[SS] = 10,000 forgot to square sigma = 10! Expected Variance is sigma^2 = 100, so E[SS] = 999 * 100 ~ 100,000! And 26% of 100,000 / 46 = 26,000 / 46 ~ 565 per tail point!', 'Bẫy quên bình phương sigma = 10 (ra 10.000): Phương sai kỳ vọng là 10^2 = 100 nên E[SS] = 999 x 100 xấp xỉ 100.000; chia 26.000 cho 46 điểm đuôi ra trung bình ~565/điểm (gấp 5.65 lần bình quân)!')">A. E[SS] xấp xỉ 10.000 và trung bình mỗi điểm trong 46 điểm đuôi mang độ lệch bậc hai d&sup2; xấp xỉ 56.5 đơn vị</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0804-4', 'Correct! Expected SS = (n - 1)*sigma^2 = 999 * 100 ~ 100,000! Twenty-six percent equals ~26,000 across 46 tail points => average d^2 ~ 565 per tail point (5.65x the overall average of 100)!', 'Chính xác! E[SS] = 999 x 10^2 xấp xỉ 100.000! 26% tương ứng 26.000 chia cho 46 điểm đuôi cho giá trị trung bình d^2 xấp xỉ 565/điểm (gấp 5.65 lần bình quân 100 của toàn bộ 1.000 mẫu)!')">B. E[SS] xấp xỉ 100.000 và trung bình mỗi điểm trong 46 điểm đuôi mang d&sup2; xấp xỉ 565 (gấp 5.65 lần mức bình quân 100)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0804-4', 'Trap: 260 divided 26,000 by 100 instead of 46 tail points! Each tail point outside +/-2sigma has |d| > 20, so d^2 MUST exceed 400 (impossible to average 260)! Exact average is 26,000 / 46 ~ 565!', 'Bẫy chia 26.000 cho 100 thay vì 46 (ra 260): Điểm đã nằm ngoài +-2 sigma (|d| > 20) thì d^2 bắt buộc lớn hơn 400, không thể trung bình 260 được! Chính xác là 26.000 / 46 xấp xỉ 565!')">C. E[SS] xấp xỉ 100.000 và trung bình mỗi điểm trong 46 điểm đuôi mang d&sup2; xấp xỉ 260 (gấp 2.60 lần mức bình quân 100)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0804-4', 'Trap: 1,000,000 multiplied 1,000 by mean^2 (or 10^3) instead of sigma^2 = 100! Remember E[SS] = (n - 1)*sigma^2 = 999 * 100 ~ 100,000, giving ~565 per tail point!', 'Bẫy nhân nhầm thành 1.000.000: Tổng bình phương kỳ vọng phụ thuộc vào sigma^2 = 100 chứ không phải trung bình 100^2 &rArr; E[SS] = 999 x 100 xấp xỉ 100.000 và bình quân điểm đuôi là ~565!')">D. E[SS] xấp xỉ 1.000.000 và trung bình mỗi điểm trong 46 điểm đuôi mang độ lệch bậc hai d&sup2; xấp xỉ 5.650 đơn vị</button>
+      </div>
+      <div id="fb-bs0804-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Định Vị Hàng Cắt Điểm 0 Khi Sắp Xếp Giảm Dần Trên Phân Phối Chuẩn vs. Phân Phối Lệch Phải</span>
+      <div class="quiz-question">Câu 5: Khi sắp xếp giảm dần <code>1.000</code> độ lệch <code>d = X &minus; X&#772;</code>: trên <strong>tập phân phối chuẩn VTT 04</strong>, điểm chuyển dấu qua <code>0</code> nằm sát <strong>hàng 500</strong>. Nếu đổi sang một <strong>tập dữ liệu thời gian giao hàng lệch phải rất mạnh (Right-Skewed)</strong> có <code>Mean = 12 giờ</code> nhưng <code>Median = 8 giờ</code>, điểm <code>d = 0</code> khi sắp xếp giảm dần sẽ nằm ở đâu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0804-5', 'Trap: Row 500 is the MEDIAN (8 hours), NOT the Mean (12 hours)! In a right-skewed dataset, Mean (12) > Median (8), so far FEWER than 500 observations exceed 12 — zero crossing shifts UP above row 500!', 'Bẫy nhầm hàng 500 là Trung bình: Hàng 500 luôn là Trung vị (Median = 8 giờ); khi lệch phải Mean = 12 > Median = 8 nên số điểm lớn hơn 12 ít hơn 500 rất nhiều &rArr; cắt 0 dịch lên TRÊN hàng 500!')">A. Vẫn nằm cố định sát hàng 500 vì tổng các độ lệch dương và âm quanh trung bình luôn cân bằng nhau 50% mỗi bên</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0804-5', 'Trap: Below row 500 (e.g., row 700) means >700 points exceed Mean (12 hours), which happens on LEFT-skewed data (Mean < Median), NOT right-skewed data! Right skew pushes zero crossing ABOVE row 500!', 'Bẫy ngược chiều độ lệch: Cắt 0 ở dưới hàng 500 (VD hàng 700) chỉ xảy ra khi lệch TRÁI (Mean < Median); còn lệch phải (Mean = 12 > Median = 8) khiến số điểm dương ít hơn 500 nên cắt 0 ở TRÊN hàng 500!')">B. Dịch xuống sâu bên dưới hàng 500 (khoảng hàng 650&ndash;750) vì đuôi phải dài tạo ra rất nhiều giá trị lớn hơn 12 giờ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0804-5', 'Trap: Zero crossing ALWAYS exists as long as data has values above and below X-bar (which is true for every non-constant dataset)! In right-skewed data, it simply shifts above row 500 (e.g., row 300-400)!', 'Bẫy tưởng không có điểm cắt 0: Mọi tập dữ liệu không hằng số đều có các giá trị lớn hơn và nhỏ hơn X-bar nên chắc chắn đi qua 0; với dữ liệu lệch phải, điểm cắt dịch lên phía trên hàng 500!')">C. Không tồn tại điểm chuyển dấu qua 0 vì phân phối lệch phải chỉ tạo ra toàn bộ các độ lệch dương lớn hơn trung bình</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0804-5', 'Correct! In right-skewed data (Mean 12 > Median 8), a small number of huge right-tail values pull Mean up above row 500, so fewer than 500 points have d > 0 => zero crossing shifts ABOVE row 500!', 'Chính xác! Khi lệch phải (Mean 12 > Median 8), một nhóm nhỏ các đơn trễ cực lớn kéo Mean tăng cao hơn trung vị ở hàng 500, khiến ít hơn 500 điểm có d > 0 &rArr; điểm cắt 0 dịch lên TRÊN hàng 500!')">D. Dịch lên phía trên hàng 500 (ít hơn 500 điểm dương) vì Mean = 12 lớn hơn Median = 8 ở hàng 500 do đuôi phải kéo lên</button>
+      </div>
+      <div id="fb-bs0804-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Giải Mã Hình Dạng Bát Bậc Hai Bất Đối Xứng Để Chẩn Đoán Nhanh Dữ Liệu Thực Tại Nhà Máy</span>
+      <div class="quiz-question">Câu 6: Khi chạy quy trình <strong>VTT 04</strong> trên <code>1.000</code> thời gian xử lý yêu cầu bảo hiểm thực tế, biểu đồ bát bậc hai <code>d<sup>2</sup></code> hiện ra <strong>một cánh bên trái (nhánh <code>X &gt; X&#772;</code>) vút cao gấp <code>15 lần</code> cánh bên phải (nhánh <code>X &lt; X&#772;</code>)</strong> và điểm cắt <code>0</code> nằm ở hàng <code>320</code>. Chẩn đoán chuẩn Master Black Belt là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0804-6', 'Correct! A towering left wing (X > X-bar) with zero crossing at row 320 is the unmistakable signature of heavy right skewness & severe delay outliers — target those top ~30-50 slow claims immediately!', 'Chính xác! Cánh trái (X > X-bar) vút cao gấp 15 lần cánh phải kèm điểm cắt 0 ở hàng 320 là dấu vân tay kinh điển của phân phối lệch phải nặng với các hồ sơ treo cực chậm &mdash; phải khoanh vùng xử lý ngay!')">A. Dữ liệu lệch phải rất nặng với nhóm nhỏ hồ sơ xử lý cực chậm đang chi phối tổng phương sai; tập trung giải phẫu cánh trái</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0804-6', 'Trap: A towering left wing (positive deviations X > X-bar) with zero at row 320 is RIGHT-skewed, NOT symmetric normal! Standard +/-3sigma normal SPC limits would be invalid without transformation!', 'Bẫy tưởng quy trình vẫn chuẩn đối xứng: Phân phối chuẩn phải cắt 0 quanh hàng 500 và có hai cánh cân xứng nhau; cánh trái cao gấp 15 lần cánh phải chứng tỏ dữ liệu bị lệch phải cực mạnh!')">B. Quy trình vẫn tuân theo phân phối chuẩn đối xứng tốt, chỉ cần áp dụng ngay giới hạn kiểm soát &plusmn;3&sigma; tiêu chuẩn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0804-6', 'Trap: Zero at row 320 and a huge left wing means the Excel formula worked PERFECTLY on right-skewed service times! Real-world lead times have a natural floor at 0 (short right wing) and a long delay tail!', 'Bẫy đổ lỗi cho công thức Excel: Thời gian dịch vụ bị chặn dưới bởi 0 (nên không thể lệch âm quá sâu) nhưng có thể trễ rất lâu (cánh trái vút cao) &mdash; đồ thị đã phản ánh hoàn hảo thực tế!')">C. Công thức tính =A1^2 chắc chắn bị lỗi vì đồ thị độ lệch bậc hai của 1.000 mẫu luôn phải có hai cánh cao bằng nhau</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0804-6', 'Trap: The right wing (X < X-bar) represents FAST claims completed faster than average! Focusing improvement on the tiny right wing wastes effort while ignoring the catastrophic slow-claim delays on the left!', 'Bẫy tập trung nhầm vào cánh phải (hồ sơ làm nhanh hơn trung bình!): Cánh phải rất thấp và là nhóm giao nhanh tốt; thủ phạm gây phàn nàn khách hàng và đội phương sai nằm 100% ở cánh trái vút cao!')">D. Cần tập trung điều tra cánh bên phải (hàng 321..1000) vì số lượng hồ sơ nằm bên cánh phải đông hơn gấp đôi cánh trái</button>
+      </div>
+      <div id="fb-bs0804-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Xử Lý Sự Cố Thực Hành Khi Kỹ Sư Xóa Cột Thô Mà Quên Paste Special Values</span>
+      <div class="quiz-question">Câu 7: Một Green Belt tái tạo bài tập <strong>VTT 04</strong> cho <code>1.000</code> mẫu dữ liệu sản xuất: tính cột B <code>=A1-AVERAGE($A$1:$A$1000)</code> rồi lập tức <strong>xóa cột A</strong> mà quên thao tác <code>Paste Special &rarr; Values Only</code> trước đó. Hậu quả ngay lập tức trên bảng tính và bài học quy trình chuẩn dữ liệu MBB là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0804-7', 'Trap: Excel does NOT automatically convert dependent formulas into static values when you delete the referenced column! Every single cell in Column B instantly explodes into #REF! errors!', 'Bẫy tưởng Excel tự lưu giá trị khi xóa cột nguồn: Ngay lập tức toàn bộ 1.000 ô cột B và đồ thị đều vỡ nát thành lỗi #REF!; phải luôn giữ bản sao dữ liệu gốc ở tab riêng và Paste Values trước!')">A. Excel tự động giữ nguyên giá trị số của cột B sau khi xóa cột A nên kỹ sư vẫn sắp xếp giảm dần và vẽ đồ thị bình thường</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0804-7', 'Correct! Deleting Column A breaks all 1,000 formulas into #REF! errors! MBB data discipline: NEVER delete raw source data (keep a locked Raw_Data tab) and Paste Special Values into a separate Analysis tab!', 'Chính xác! Toàn bộ 1.000 ô cột B lập tức báo lỗi #REF!; kỷ luật MBB là KHÔNG BAO GIỜ xóa dữ liệu gốc (khóa riêng ở sheet Raw_Data) và chỉ Paste Special Values sang sheet Analysis để sắp xếp!')">B. Toàn bộ 1.000 ô cột B báo lỗi #REF!; kỷ luật MBB là luôn giữ nguyên tab Raw_Data và chỉ Paste Values sang tab phân tích</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0804-7', 'Trap: Deleting Column A breaks cell references into #REF! (it does NOT silently compute zeros!). Moreover, deleting raw data in a real Six Sigma project violates audit traceability — keep Raw_Data intact!', 'Bẫy tưởng cột B chuyển thành số 0: Xóa cột được tham chiếu tạo lỗi #REF! toàn cột; quan trọng hơn trong dự án thật tuyệt đối không xóa dữ liệu thô để đảm bảo khả năng truy xuất kiểm toán!')">C. Toàn bộ cột B tự động chuyển thành giá trị 0 nhưng có thể khôi phục lại bằng cách nhấn phím F9 để tính lại công thức</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0804-7', 'Trap: Absolute cell references lock rows during copy-down, they NEVER protect against deleting Column A itself! Only keeping Raw_Data intact and pasting values onto an analysis sheet works!', 'Bẫy tưởng tham chiếu tuyệt đối chống được xóa cột: Khóa cố định ô chỉ có tác dụng khi kéo công thức chứ không chống được lệnh xóa cột A; vẫn vỡ toàn bộ thành #REF!!')">D. Chỉ các ô không khóa cố định mới bị lỗi, còn hàm <code>AVERAGE($A$1:$A$1000)</code> đã khóa tuyệt đối nên vẫn hoạt động đúng</button>
+      </div>
+      <div id="fb-bs0804-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Lựa Chọn Chiến Lược Tác Chiến P&amp;L Từ Đồ Thị Bát Bậc Hai 1.000 Đơn Hàng</span>
+      <div class="quiz-question">Câu 8: Trình bày trước CFO bức tranh <strong>bát bậc hai 1.000 đơn hàng (VTT 04)</strong> cho thấy: <code>950</code> đơn nằm phẳng lì sát đáy bát, còn <code>28</code> đơn đa SKU ở cánh trái vút cao chiếm tới <strong><code>58%</code> tổng <code>SS</code></strong>. Giám đốc Vận hành vẫn khăng khăng xin <code>220.000 USD</code> mở rộng thêm 4 dây chuyền mới cho toàn bộ 1.000 đơn. MBB đề xuất phương án nào để tối ưu ROI?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0804-8', 'Trap: Spending 220,000 USD to add capacity across all 1,000 orders ignores that 950 orders ALREADY run tightly at the flat bottom! Without fixing mezzanine multi-SKU picking, those 28 outliers persist!', 'Bẫy đốt 220.000 USD mở rộng dàn trải khi 950 đơn đã chạy rất ổn ở đáy bát: Mở thêm bàn đóng gói không chữa được điểm nghẽn lấy hàng tầng lửng của 28 đơn đa SKU!')">A. Duyệt chi 220.000 USD mở thêm 4 dây chuyền mới để tăng công suất dự phòng đồng đều cho toàn bộ 1.000 đơn mỗi ngày</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0804-8', 'Trap: Refusing multi-SKU customer orders destroys high-margin revenue! The MBB answer is fixing the root cause (slotting/staging for 15,000 USD) to eliminate the 58% SS wing while growing sales!', 'Bẫy từ chối nhận đơn đa SKU (vốn là nhóm đơn giá trị cao nhất!): Đuổi khách để đẹp chỉ số s sẽ giết chết doanh thu; phải sửa quy trình sắp xếp kệ (15.000 USD) để vừa giữ doanh thu vừa xóa 58% SS!')">B. Ngừng nhận toàn bộ các đơn hàng có từ 5 mã SKU trở lên để tự động cắt bỏ cánh trái trên biểu đồ độ lệch bậc hai</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0804-8', 'Correct! Pure MBB surgical precision: hold the 220k CapEx, spend 15k optimizing multi-SKU slotting to chop off the 58% SS wing, pull s from 14.2 down to 8.8 min, and capture 285k USD Hard Savings!', 'Chính xác! Tạm dừng khoản CapEx 220.000 USD, đầu tư phẫu thuật 15.000 USD sắp xếp lại kệ cho nhóm 28 đơn đa SKU để xóa gọn 58% tổng SS, kéo s đạt SLA và thu về 285.000 USD Hard Savings!')">C. Dừng khoản 220.000 USD, chỉ chi 15.000 USD tối ưu kệ lấy hàng cho 28 đơn đa SKU để xóa gọn 58% SS và đạt chuẩn SLA</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0804-8', 'Trap: Reporting Median instead of StDev hides the 28 SLA-breaking orders without stopping a single dollar of late-delivery penalties! Cure the physical process bottleneck causing the tall wing!', 'Bẫy đổi báo cáo sang Trung vị để giấu 28 đơn trễ: Khách hàng vẫn bị giao trễ và công ty vẫn phải trả tiền phạt SLA mỗi tháng; phải giải quyết tận gốc nút thắt vật lý ở cánh trái!')">D. Chuyển KPI đánh giá kho từ độ lệch chuẩn s sang Trung vị (Median) để 28 đơn đa SKU không còn làm xấu báo cáo tháng</button>
+      </div>
+      <div id="fb-bs0804-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Chân Lý Cốt Lõi Của Bài 04 (Visualization Part B)</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem chuẩn định nghĩa Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">5 bước xây dựng đồ thị bát bậc hai <strong>1.000 mẫu chuẩn</strong> trong <strong>VTT 04</strong>?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">(1) Sinh <code>1.000</code> mẫu <code>N(100, 10)</code> &rarr; <strong>Paste Values</strong>; (2) Tính <code>d = X &minus; X&#772;</code> &rarr; <strong>Paste Values</strong>; (3) Kiểm tra Scatter <code>r = +1.0</code>; (4) <strong>Sort Descending</strong> (cắt <code>0</code> ~ hàng 500); (5) Tính <code>=A1^2</code> &amp; vẽ bát!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Tại sao đáy bát <strong>1.000 mẫu chuẩn (Phần B)</strong> lại phẳng rộng hơn rất nhiều so với parabol <strong>Phần A</strong>?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Vì <strong><code>~683 / 1.000</code> mẫu chuẩn dồn dày đặc quanh tâm <code>0</code></strong> (<code>&plusmn;1&sigma;</code>, <code>d<sup>2</sup> &le; 100</code>), còn các điểm cực đoan rất thưa nhưng có <code>d<sup>2</sup></code> vọt tới <code>400&ndash;1.000+</code> làm hai cánh dựng đứng!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Trên phân phối chuẩn <code>1.000</code> mẫu, vùng <strong><code>&plusmn;1&sigma;</code> (68.3%)</strong> và vùng ngoài <strong><code>&plusmn;2&sigma;</code> (4.6%)</strong> đóng góp bao nhiêu <strong><code>%SS</code></strong>?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><code>68.3%</code> số mẫu vùng lõi chỉ đóng góp <strong><code>19.9%</code> tổng <code>SS</code></strong>, trong khi chỉ <code>4.6%</code> số mẫu ở hai đuôi ngoài <code>&plusmn;2&sigma;</code> đã đóng góp tới <strong><code>26.0%</code> tổng <code>SS</code></strong>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Hệ số tương quan giữa dữ liệu thô <code>X</code> và độ lệch <code>d = X &minus; X&#772;</code> (kiểm chứng Scatter trong VTT 04)?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Luôn bằng chính xác <strong><code>r = +1.000</code></strong> (độ dốc <code>+1</code>), cắt trục hoành <code>d = 0</code> ngay tại <strong><code>X = X&#772;</code></strong> &mdash; chứng tỏ trừ trung bình không làm méo cấu trúc biến động!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Dấu hiệu trên đồ thị bát bậc hai 1.000 mẫu giúp phát hiện ngay <strong>dữ liệu bị lệch phải nặng</strong>?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>Điểm cắt <code>0</code> dịch lên trên hàng <code>500</code></strong> (ít hơn 50% điểm dương) và <strong>cánh trái (<code>X &gt; X&#772;</code>) vút cao hơn gấp nhiều lần cánh phải</strong> &mdash; chỉ thẳng nhóm đuôi trễ cần xử lý!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước triển khai đồ thị Bát Bậc Hai Xếp Hạng (VTT 04) vào dự án DMAIC thực tế tại doanh nghiệp</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1 (Chạy Bát Bậc Hai Xếp Hạng Trên 500&ndash;1.000 Bản Ghi Thực Tế):</strong> Trích xuất dữ liệu CTQ gần nhất vào tab khóa <code>Raw_Data</code>, sang tab <code>Analysis</code> tính <code>d = X &minus; X&#772;</code>, <strong>Paste Special Values</strong>, sắp xếp giảm dần và vẽ biểu đồ <code>d<sup>2</sup></code> để soi độ đối xứng của hai cánh đuôi!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2 (Khoanh Vùng Top 5% Điểm Dựng Đứng Hai Mép Cánh):</strong> Lọc riêng các quan sát nằm trên 2 cánh vút đứng (<code>|d| &gt; 2s</code>), gắn mã ca/máy/SKU/nhân viên để truy tìm nguyên nhân đặc biệt đang chiếm <code>30&ndash;60%</code> tổng <code>SS</code> của cả hệ thống!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3 (Chuẩn Hóa Kỷ Luật &ldquo;Lock Raw Data + Paste Values&rdquo; Cho Toàn Nhóm Dự Án):</strong> Đưa quy tắc không bao giờ xóa cột gốc hay Sort trực tiếp trên công thức volatile vào SOP phân tích dữ liệu của đội Black Belt / Green Belt để đảm bảo 100% file kiểm toán được bởi Finance!</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

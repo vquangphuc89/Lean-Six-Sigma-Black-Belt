@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 02: Thiết Lập Bảng Tính Và Tính Toán Xác Suất t Trên Excel — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 960px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .math-card {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 20px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.25);
+  }
+  .math-card .title {
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--emerald-mint);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .math-equation {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-family: 'Cambria Math', Georgia, serif;
+    font-size: 1.14rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 8px 0 14px;
+    line-height: 1.4;
+  }
+  .math-var { font-style: italic; color: #ffffff; }
+  .math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    margin: 0 4px;
+    font-size: 1.05rem;
+  }
+  .math-num { border-bottom: 2px solid var(--emerald-mint); padding: 0 8px 2px; }
+  .math-den { padding: 2px 8px 0; }
+  .math-card .desc {
+    font-size: 0.92rem;
+    color: #d1fae5;
+    margin-top: 10px;
+    line-height: 1.6;
+    border-top: 1px dashed rgba(110,231,183,0.3);
+    padding-top: 10px;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+  .math-card .desc strong { color: #ffffff; }
+  .math-card code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.88rem;
+  }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 13px 14px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.77rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 16px 18px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.04rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.91rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) { background: #f1f5f9; border-color: var(--emerald); color: var(--wood-dark); }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard { height: 225px; perspective: 1000px; cursor: pointer; }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.05rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.91rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Basic Statistics &bull; Standard T-Probability &bull; Lesson 02</div>
+    <h1 class="hero-title">BÀI 02: THIẾT LẬP BẢNG TÍNH VÀ TÍNH TOÁN XÁC SUẤT t TRÊN EXCEL</h1>
+    <div class="hero-title-en">Spreadsheet Setup and Calculation of T-Probabilities</div>
+    <p class="hero-desc">Tái dựng hoàn chỉnh mô hình bảng tính Excel tương tác hai chiều của Dr. Mikel J. Harry trong <strong>VTT 02</strong>: quy đổi xác suất đuôi đơn <strong><code>P(Z &ge; 2) = 0.022750</code></strong> tại ô <code>B3</code> sang giá trị tới hạn <code>t</code> tương đương qua <strong><code>=T.INV.2T(B3*2, D2)</code></strong> (hàm cổ điển <code>=TINV(B3*2, D2)</code>), khám phá hiệu ứng bùng nổ của <code>t</code> khi giảm <code>df</code> từ <code>1.000.000</code> xuống <code>5</code> (<code>t = 2.65</code>), và kiểm chứng ngược xác suất một đuôi bằng <strong><code>=T.DIST.RT(C2, D2)</code></strong> (cổ điển <code>=TDIST(C2, D2, 1)</code>)!</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 • TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Vòng Kiểm Chứng Hai Chiều T.INV.2T &harr; T.DIST.RT Trên Excel</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Quy tắc nhân đôi <code>B3*2</code> sống còn khi dùng <code>TINV</code> / <code>T.INV.2T</code> (VTT 02):</strong> Xác suất tại ô <code>B3</code> (<code>0.022750</code>) là <strong>một đuôi</strong> của <code>Z = 2</code>, nhưng hàm nghịch đảo <code>TINV</code> / <code>T.INV.2T</code> mặc định nhận <strong>xác suất hai đuôi</strong>! Vì vậy Dr. Harry nhấn mạnh bắt buộc phải gõ <strong><code>=TINV(B3*2, D2)</code></strong> (hiện đại: <strong><code>=T.INV.2T(B3*2, D2)</code></strong>) &mdash; hoặc dùng hàm một đuôi hiện đại <code>=T.INV(1-B3, D2)</code>.</li>
+        <li><strong>Quét bậc tự do trực tiếp từ <code>1.000.000</code> xuống <code>1</code>:</strong> Tại <code>df = 1.000.000</code>, <code>t &approx; 2.0000</code> (gần như trùng khít <code>Z = 2</code>). Khi kéo <code>df</code> giảm dần qua <code>10.000 &rarr; 1.000 &rarr; 100 &rarr; 10 &rarr; 5 &rarr; 1</code>, giá trị <code>t</code> tăng vọt mạnh mẽ &mdash; tại <strong><code>df = 5</code></strong> đạt <strong><code>t = 2.649</code></strong> (Dr. Harry đọc <code>2.64</code>/<code>2.65</code>) để giữ nguyên cùng mức xác suất đuôi <code>0.022750</code>!</li>
+        <li><strong>Kiểm chứng ngược (Round-trip Verification) bằng <code>TDIST</code> / <code>T.DIST.RT</code>:</strong> Đưa ngược giá trị <code>t</code> ở ô <code>C2</code> (<code>2.649</code>) và bậc tự do ở ô <code>D2</code> (<code>5</code>) vào <strong><code>=TDIST(C2, D2, 1)</code></strong> (chọn tham số <code>tails = 1</code> cho một đuôi; bản hiện đại là <strong><code>=T.DIST.RT(C2, D2)</code></strong>), Excel trả về chính xác <strong><code>0.022750</code></strong> &mdash; khớp 100% với xác suất của <code>Z = 2</code>!</li>
+        <li><strong>Đòn bẩy kiểm toán dòng tiền &amp; giảm lỗi bảng tính:</strong> Quên nhân đôi <code>*2</code> trong <code>T.INV.2T</code> hoặc gõ nhầm <code>tails = 2</code> thay vì <code>1</code> trong <code>TDIST</code> sẽ làm sai lệch gấp đôi xác suất phế phẩm (<code>0.0455</code> thay vì <code>0.02275</code>) hoặc đẩy ngưỡng kiểm định sai hướng &mdash; gây quyết định đầu tư CapEx sai lệch hàng trăm nghìn USD.</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight &mdash; Phân Biệt 3 Hàm T.DIST &amp; 2 Hàm T.INV Trong Excel Hiện Đại)</div>
+      <p class="pro-tip-desc">Trong <strong>VTT 02</strong>, Dr. Harry thao tác trên phiên bản Excel cổ điển với 2 hàm <code>TINV</code> (luôn 2 đuôi) và <code>TDIST(x, df, tails)</code> (phải tự gõ <code>tails = 1</code> hoặc <code>2</code>, và chỉ nhận <code>x &ge; 0</code>). Từ Excel 2010 trở đi, Microsoft tách rạch ròi thành <strong>5 hàm chuẩn xác tuyệt đối</strong>: <code>T.DIST(x, df, TRUE)</code> (tích lũy đuôi trái, nhận cả <code>t</code> âm), <code>T.DIST.RT(x, df)</code> (đuôi phải), <code>T.DIST.2T(x, df)</code> (hai đuôi), <code>T.INV(p_left, df)</code> (nghịch đảo đuôi trái) và <code>T.INV.2T(p_2tail, df)</code> (nghịch đảo hai đuôi). Kiểm toán bảng tính thành công bắt đầu từ việc kiểm tra đúng tên hàm và số đuôi!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">4 Trụ Cột Thiết Lập Bảng Tính Xác Suất t Chuẩn SSMI (VTT 02)</h3>
+    <div class="grid-4">
+      <div class="trait-card">
+        <span class="trait-badge">Ô B3 &bull; CHUẨN Z</span>
+        <h4 class="trait-title"><code>P(Z &ge; 2) = 0.02275</code></h4>
+        <p class="trait-desc">Điểm neo một đuôi của <code>Z = 2.00</code> làm thước đo chuẩn để đối chiếu với mọi bậc tự do hữu hạn.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">Ô C2 &bull; NGHỊCH ĐẢO t</span>
+        <h4 class="trait-title"><code>=T.INV.2T(B3*2, D2)</code></h4>
+        <p class="trait-desc">Nhân đôi <code>B3*2</code> để chuyển đuôi đơn <code>0.02275</code> thành 2 đuôi <code>0.04550</code> đúng chuẩn cú pháp hai phía.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">Ô D2 &bull; BẬC TỰ DO</span>
+        <h4 class="trait-title"><code>df: 10<sup>6</sup> &rarr; 5 &rarr; 1</code></h4>
+        <p class="trait-desc">Thay đổi trực tiếp <code>D2</code> để thấy <code>t</code> nhảy từ <code>2.0000</code> lên <code>2.649</code> (ở <code>df = 5</code>) và <code>13.97</code> (ở <code>df = 1</code>).</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">Ô E2 &bull; KIỂM CHỨNG</span>
+        <h4 class="trait-title"><code>=T.DIST.RT(C2, D2)</code></h4>
+        <p class="trait-desc">Chiều thuận 1 đuôi (<code>TDIST(C2,D2,1)</code>) xác nhận <code>t = 2.649</code> (<code>df = 5</code>) trả về y hệt <code>0.022750</code>!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: PURE CSS MATH CARDS, INLINE SVG, DATA TABLE & TOOL RECIPE -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; CÔNG THỨC BẢNG TÍNH, SƠ ĐỒ MÔ PHỎNG VTT 02 &amp; TỪ ĐIỂN HÀM EXCEL</span>
+    <h2 class="section-heading">Quy Trình Hai Chiều: Đảo Ngược Xác Suất Sang Giá Trị t &amp; Xác Nhận Ngược Xác Suất Một Đuôi</h2>
+    <div class="section-subheading">Kiểm chứng sự tương đương xác suất tuyệt đối giữa t(df = 5) = 2.649 và Z = 2.000 trên một màn hình Excel duy nhất</div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 1: Chuyển Đổi Một Đuôi Sang Hai Đuôi Trong Hàm Nghịch Đảo Student&apos;s t (VTT 02)</div>
+      <div class="math-equation">
+        <span class="math-var">p</span><sub>1-tail</sub> = 1 &minus; &Phi;(2) = 0.022750
+        <span style="margin:0 10px; color:#fef08a;">&rArr;</span>
+        <span class="math-var">t</span><sub>df</sub> = T.INV.2T(2 &middot; <span class="math-var">p</span><sub>1-tail</sub>, <span class="math-var">df</span>) = T.INV(1 &minus; <span class="math-var">p</span><sub>1-tail</sub>, <span class="math-var">df</span>)
+      </div>
+      <div class="desc">
+        <strong>Tại sao phải nhân 2 trong <code>T.INV.2T(B3*2, D2)</code>?</strong> Vì <code>T.INV.2T</code> (và hàm cổ điển <code>TINV</code>) chia đôi xác suất đầu vào cho hai đuôi đối xứng (mỗi đuôi nhận <code>p<sub>2-tail</sub> / 2</code>). Khi truyền <code>2 &times; 0.022750 = 0.045500</code> cùng <code>df = 5</code>, Excel đặt đúng <code>0.022750</code> ở đuôi phải và <code>0.022750</code> ở đuôi trái, trả về chính xác <strong><code>t = 2.6486</code></strong> (làm tròn <code>2.65</code>)!
+      </div>
+    </div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 2: Kiểm Chứng Vòng Khép Kín (Round-Trip Confirmation) Bằng Hàm Xác Suất Thuận</div>
+      <div class="math-equation">
+        <span style="color:#6ee7b7;">P(t<sub>5</sub> &ge; 2.6486) = T.DIST.RT(2.6486, 5) = TDIST(2.6486, 5, 1) = 0.022750 = P(Z &ge; 2.00)</span>
+      </div>
+      <div class="desc">
+        <strong>Ý nghĩa quản trị cốt lõi (VTT 02):</strong> Dù bạn thay đổi ô bậc tự do <code>D2</code> sang <code>10</code> (<code>t = 2.284</code>), <code>20</code> (<code>t = 2.133</code>) hay <code>100</code> (<code>t = 2.025</code>), giá trị tới hạn <code>t</code> tại ô <code>C2</code> tự động co sát dần về <code>Z = 2.000</code>, trong khi xác suất kiểm chứng một đuôi tại ô <code>E2</code> luôn đứng im tuyệt đối tại <strong><code>0.022750</code></strong>!
+      </div>
+    </div>
+
+    <!-- CUSTOM INLINE SVG: VTT 02 EXCEL SIMULATOR + ROUND-TRIP PIPELINE -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Mô Phỏng Bảng Tính Excel VTT 02: Vòng Khép Kín B3 (P<sub>Z</sub>) &rarr; C2 (T.INV.2T) &rarr; E2 (T.DIST.RT) Theo Bậc Tự Do D2
+      </div>
+      <svg viewBox="0 0 980 410" width="100%" style="min-width:740px; display:block; margin:0 auto;" role="img" aria-label="Excel VTT 02 Interactive Simulator layout showing cells B2 (Z=2), B3 (one-tail Z probability 0.022750), D2 (Degrees of Freedom = 5), C2 (Inverse t formula T.INV.2T(B3*2, D2) = 2.6486), and E2 (Forward verification T.DIST.RT(C2, D2) = 0.022750), paired with a live df sweep table from 1,000,000 down to 1.">
+        <!-- TOP PANEL: EXCEL CELL ARCHITECTURE -->
+        <rect x="14" y="14" width="952" height="170" rx="10" fill="#082f49" stroke="#38bdf8" stroke-width="1.6"/>
+        <text x="490" y="36" fill="#fef08a" font-size="11.4" font-weight="900" text-anchor="middle">1. SƠ ĐỒ Ô CÔNG THỨC EXCEL MÔ PHỎNG VTT 02 (DR. MIKEL J. HARRY)</text>
+
+        <!-- Excel Headers -->
+        <g font-size="9.5" font-weight="900" text-anchor="middle">
+          <rect x="28" y="48" width="176" height="24" fill="#064e3b" stroke="#10b981"/><text x="116" y="64" fill="#6ee7b7">Cột B: Chuẩn Z (1 đuôi)</text>
+          <rect x="218" y="48" width="176" height="24" fill="#7c2d12" stroke="#f59e0b"/><text x="306" y="64" fill="#fef08a">Ô D2: Bậc tự do (df)</text>
+          <rect x="408" y="48" width="268" height="24" fill="#7f1d1d" stroke="#f87171"/><text x="542" y="64" fill="#fecaca">Ô C2: Nghịch đảo t (Nhân 2 đuôi!)</text>
+          <rect x="690" y="48" width="262" height="24" fill="#0c4a6e" stroke="#38bdf8"/><text x="821" y="64" fill="#bae6fd">Ô E2: Kiểm chứng thuận (1 đuôi)</text>
+        </g>
+
+        <!-- Cell Row Boxes -->
+        <!-- B2/B3 -->
+        <rect x="28" y="76" width="176" height="92" rx="6" fill="#022c22" stroke="#10b981" stroke-width="1.4"/>
+        <text x="116" y="96" fill="#a7f3d0" font-size="9.2" font-weight="800" text-anchor="middle">B2: Z = 2.000</text>
+        <text x="116" y="118" fill="#ffffff" font-size="11" font-weight="900" text-anchor="middle">B3 = 0.022750</text>
+        <text x="116" y="138" fill="#fef08a" font-size="8.4" text-anchor="middle">=1 &minus; NORM.S.DIST(B2,1)</text>
+        <text x="116" y="156" fill="#6ee7b7" font-size="8.2" text-anchor="middle">(Xác suất đuôi phải 1 phía)</text>
+
+        <!-- D2 -->
+        <rect x="218" y="76" width="176" height="92" rx="6" fill="#451a03" stroke="#f59e0b" stroke-width="1.6"/>
+        <text x="306" y="96" fill="#fde68a" font-size="9.2" font-weight="800" text-anchor="middle">Ô NHẬP ĐỘNG (df)</text>
+        <text x="306" y="126" fill="#fef08a" font-size="18" font-weight="900" text-anchor="middle">D2 = 5</text>
+        <text x="306" y="154" fill="#fed7aa" font-size="8.4" text-anchor="middle">Thử 10&#8310; &rarr; 100 &rarr; 10 &rarr; 5 &rarr; 1</text>
+
+        <!-- C2 -->
+        <rect x="408" y="76" width="268" height="92" rx="6" fill="#450a0a" stroke="#f87171" stroke-width="1.6"/>
+        <text x="542" y="95" fill="#fecaca" font-size="9" font-weight="800" text-anchor="middle">TÌM GIÁ TRỊ t TƯƠNG ĐƯƠNG Z = 2</text>
+        <text x="542" y="118" fill="#fef08a" font-size="13.5" font-weight="900" text-anchor="middle">C2 = 2.6486 (&approx; 2.65)</text>
+        <text x="542" y="138" fill="#ffffff" font-size="8.7" font-weight="800" text-anchor="middle">=T.INV.2T(B3*2, D2)  |  =TINV(B3*2, D2)</text>
+        <text x="542" y="156" fill="#fca5a5" font-size="8.2" text-anchor="middle">BẮT BUỘC nhân B3*2 vì hàm đọc 2 đuôi!</text>
+
+        <!-- E2 -->
+        <rect x="690" y="76" width="262" height="92" rx="6" fill="#064e3b" stroke="#38bdf8" stroke-width="1.6"/>
+        <text x="821" y="95" fill="#bae6fd" font-size="9" font-weight="800" text-anchor="middle">KIỂM CHỨNG NGƯỢC VỀ XÁC SUẤT 1 ĐUÔI</text>
+        <text x="821" y="118" fill="#6ee7b7" font-size="13.5" font-weight="900" text-anchor="middle">E2 = 0.022750 (KHỚP B3!)</text>
+        <text x="821" y="138" fill="#fef08a" font-size="8.7" font-weight="800" text-anchor="middle">=T.DIST.RT(C2, D2)  |  =TDIST(C2, D2, 1)</text>
+        <text x="821" y="156" fill="#a7f3d0" font-size="8.2" text-anchor="middle">Tham số tails = 1 (khớp 1 đuôi của Z)!</text>
+
+        <!-- Arrows connecting boxes -->
+        <path d="M 204 122 L 216 122" stroke="#fef08a" stroke-width="2.2"/>
+        <path d="M 394 122 L 406 122" stroke="#fef08a" stroke-width="2.2"/>
+        <path d="M 676 122 L 688 122" stroke="#6ee7b7" stroke-width="2.2"/>
+
+        <!-- BOTTOM PANEL: LIVE DF SWEEP TABLE FROM VTT 02 -->
+        <rect x="14" y="196" width="952" height="164" rx="10" fill="#052e23" stroke="#10b981" stroke-width="1.5"/>
+        <text x="490" y="218" fill="#fef08a" font-size="11" font-weight="900" text-anchor="middle">2. KẾT QUẢ QUÉT BẬC TỰ DO TRỰC TIẾP TRONG VTT 02 (GIỮ NGUYÊN ĐUÔI PHẢI = 0.022750)</text>
+
+        <!-- Sweep Cards -->
+        <g font-size="9" text-anchor="middle">
+          <rect x="28" y="230" width="124" height="114" rx="7" fill="#022c22" stroke="#38bdf8"/>
+          <text x="90" y="250" fill="#bae6fd" font-weight="900">df = 1,000,000</text>
+          <text x="90" y="276" fill="#ffffff" font-size="12.5" font-weight="900">t = 2.0000</text>
+          <text x="90" y="298" fill="#6ee7b7">P(1-tail) = 0.02275</text>
+          <text x="90" y="324" fill="#94a3b8" font-size="8">Gần như bằng Z = 2</text>
+
+          <rect x="162" y="230" width="124" height="114" rx="7" fill="#022c22" stroke="#10b981"/>
+          <text x="224" y="250" fill="#6ee7b7" font-weight="900">df = 100</text>
+          <text x="224" y="276" fill="#ffffff" font-size="12.5" font-weight="900">t = 2.0253</text>
+          <text x="224" y="298" fill="#6ee7b7">P(1-tail) = 0.02275</text>
+          <text x="224" y="324" fill="#a7f3d0" font-size="8">Lệch nhẹ +1.3%</text>
+
+          <rect x="296" y="230" width="124" height="114" rx="7" fill="#022c22" stroke="#10b981"/>
+          <text x="358" y="250" fill="#6ee7b7" font-weight="900">df = 20</text>
+          <text x="358" y="276" fill="#ffffff" font-size="12.5" font-weight="900">t = 2.1330</text>
+          <text x="358" y="298" fill="#6ee7b7">P(1-tail) = 0.02275</text>
+          <text x="358" y="324" fill="#a7f3d0" font-size="8">Lệch +6.6% so với Z</text>
+
+          <rect x="430" y="230" width="124" height="114" rx="7" fill="#022c22" stroke="#f59e0b"/>
+          <text x="492" y="250" fill="#fde68a" font-weight="900">df = 10</text>
+          <text x="492" y="276" fill="#fef08a" font-size="12.5" font-weight="900">t = 2.2837</text>
+          <text x="492" y="298" fill="#6ee7b7">P(1-tail) = 0.02275</text>
+          <text x="492" y="324" fill="#fde68a" font-size="8">Tăng rõ (+14.2%)</text>
+
+          <rect x="564" y="230" width="176" height="114" rx="7" fill="#7c2d12" stroke="#fef08a" stroke-width="2"/>
+          <text x="652" y="250" fill="#fef08a" font-size="9.6" font-weight="900">TIÊU ĐIỂM VTT 02: df = 5</text>
+          <text x="652" y="278" fill="#ffffff" font-size="14" font-weight="900">t = 2.6486 (&approx; 2.65)</text>
+          <text x="652" y="300" fill="#6ee7b7" font-weight="800">P(1-tail) = 0.022750</text>
+          <text x="652" y="324" fill="#fef08a" font-size="8.2">Tương đương xác suất Z = 2!</text>
+
+          <rect x="750" y="230" width="202" height="114" rx="7" fill="#450a0a" stroke="#ef4444" stroke-width="1.6"/>
+          <text x="851" y="250" fill="#fca5a5" font-size="9.4" font-weight="900">CỰC ĐOAN: df = 1 (n = 2)</text>
+          <text x="851" y="278" fill="#ffffff" font-size="14" font-weight="900">t = 13.9677</text>
+          <text x="851" y="300" fill="#6ee7b7" font-weight="800">P(1-tail) = 0.022750</text>
+          <text x="851" y="324" fill="#fca5a5" font-size="8.2">Gấp gần 7 lần giá trị Z = 2!</text>
+        </g>
+
+        <!-- Bottom Maxim Bar -->
+        <rect x="14" y="372" width="952" height="26" rx="7" fill="#064e3b" stroke="#fef08a" stroke-width="1.4"/>
+        <text x="490" y="389" fill="#fef08a" font-size="10.2" font-weight="900" text-anchor="middle">Dr. Mikel J. Harry (VTT 02): &ldquo;Ở df = 5, t = 2.64/2.65 về mặt xác suất hoàn toàn tương đương với Z = 2.00 (cùng đuôi 0.02275)!&rdquo;</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Từ Điển Tra Cứu Nhanh 5 Hàm Phân Phối t Trong Microsoft Excel (Hiện Đại vs. Cổ Điển)</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Mục Tiêu Tính Toán<span class="th-vi">Analytical Goal</span></th>
+            <th>Hàm Excel Hiện Đại (2010+)<span class="th-vi">Modern Excel Syntax</span></th>
+            <th>Hàm Cổ Điển (VTT 02)<span class="th-vi">Legacy Syntax</span></th>
+            <th>Ý Nghĩa &amp; Bẫy Cần Tránh<span class="th-vi">MBB Trap Warning</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Xác suất tích lũy đuôi trái <code>P(T &le; t)</code></strong></td>
+            <td><code>=T.DIST(t, df, TRUE)</code></td>
+            <td><em>Không có hàm trực tiếp cho t âm</em></td>
+            <td>Tham số thứ 3 PHẢI là <code>TRUE</code> (CDF); nhận cả <code>t</code> âm lẫn <code>t</code> dương!</td>
+          </tr>
+          <tr>
+            <td><strong>Xác suất đuôi phải <code>P(T &ge; t)</code></strong></td>
+            <td><code>=T.DIST.RT(t, df)</code></td>
+            <td><code>=TDIST(t, df, 1)</code></td>
+            <td>Chỉ nhận <code>t &ge; 0</code>; dùng kiểm chứng 1 đuôi trong VTT 02 (<code>t = 2.6486, df = 5 &rArr; 0.02275</code>).</td>
+          </tr>
+          <tr>
+            <td><strong>Xác suất hai đuôi <code>P(|T| &ge; t)</code></strong></td>
+            <td><code>=T.DIST.2T(t, df)</code></td>
+            <td><code>=TDIST(t, df, 2)</code></td>
+            <td>Bằng đúng <code>2 &times; T.DIST.RT(t, df)</code> (ví dụ <code>0.04550</code>); hay dùng cho p-value kiểm định 2 phía.</td>
+          </tr>
+          <tr>
+            <td><strong>Nghịch đảo 2 đuôi &rarr; giá trị <code>t &gt; 0</code></strong></td>
+            <td><code>=T.INV.2T(p_2tail, df)</code></td>
+            <td><code>=TINV(p_2tail, df)</code></td>
+            <td>Nếu đầu vào là xác suất 1 đuôi (<code>B3</code>), <strong>BẮT BUỘC nhân 2</strong> thành <code>B3*2</code>!</td>
+          </tr>
+          <tr>
+            <td><strong>Nghịch đảo 1 đuôi trái &rarr; giá trị <code>t</code></strong></td>
+            <td><code>=T.INV(p_left, df)</code></td>
+            <td><em>Phải tự quy đổi dấu qua TINV</em></td>
+            <td>Nhập <code>p_left = 1 &minus; 0.02275 = 0.97725</code>, <code>df = 5</code> trả thẳng <code>+2.6486</code> mà không cần <code>*2</code>!</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Black Belt Tool Recipe: Dựng Trọn Bộ Mô Phỏng T-Probability VTT 02 Trong 60 Giây</div>
+      <p><strong>1. Trên Microsoft Excel:</strong> Ô <code>B2</code> nhập <code>2</code>; ô <code>B3</code> nhập <code>=1-NORM.S.DIST(B2,TRUE)</code> (ra <code>0.022750</code>); ô <code>D2</code> nhập <code>5</code>. Ô <code>C2</code> nhập <strong><code>=T.INV.2T(B3*2, D2)</code></strong> (ra <code>2.6486</code>); ô <code>E2</code> kiểm chứng ngược bằng <strong><code>=T.DIST.RT(C2, D2)</code></strong> (ra đúng <code>0.022750</code>). Thử đổi <code>D2</code> lần lượt sang <code>1000000</code>, <code>100</code>, <code>20</code>, <code>10</code>, <code>5</code>, <code>1</code> để quan sát <code>C2</code> thay đổi trong khi <code>E2</code> giữ nguyên bất biến!</p>
+      <p><strong>2. Trên Minitab:</strong> Vào <code>Calc &gt; Probability Distributions &gt; t...</code> &rarr; chọn <em>Inverse cumulative probability</em>, nhập <code>Degrees of freedom = 5</code> và <em>Input constant</em> = <code>0.97725</code> (tức <code>1 &minus; 0.02275</code>) để thu đúng <code>t = 2.6486</code>, rồi chọn lại <em>Cumulative probability</em> với <code>2.6486</code> để kiểm chứng ngược <code>1 &minus; 0.97725 = 0.02275</code>!</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY GEMBA &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Lỗi Quên Nhân Đôi &ldquo;*2&rdquo; Trong T.INV.2T Làm Phình Sai Ngưỡng Kiểm Định Dây Chuyền Dược Phẩm</h2>
+    <div class="section-subheading">Khi một công thức thiếu đúng hai ký tự &ldquo;*2&rdquo; đẩy ngưỡng t từ 2.65 lên 3.21 và chặn nhầm lô sản phẩm đạt chuẩn</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Phòng QA một nhà máy đóng gói dược phẩm cần dựng ngưỡng kiểm định một phía (<code>&alpha; = 0.02275</code> tương đương <code>Z = 2</code>) cho cỡ mẫu kiểm tra <code>n = 6</code> lọ/lô (<code>df = 5</code>). Chuyên viên gõ thẳng <strong><code>=T.INV.2T(0.02275, 5)</code></strong> (quên nhân <code>*2</code> như Dr. Harry dặn trong VTT 02), thu được ngưỡng tới hạn <strong><code>t = 3.23</code></strong> (ứng với đuôi đơn thực tế chỉ có <code>1.14%</code> thay vì <code>2.275%</code>!). Hậu quả là bộ lọc quá khắt khe (hoặc khi tính sai khoảng tin cậy một phía làm dải chấp nhận rộng quá mức) khiến quyết định duyệt lô bị méo mó hoàn toàn!</h4>
+      <p><strong>Can thiệp chuẩn Master Black Belt (VTT 02):</strong> Master Black Belt yêu cầu chạy ngay bước <strong>kiểm chứng vòng khép kín bằng <code>=T.DIST.RT(C2, D2)</code></strong>! Khi nhập <code>3.23</code> vào <code>=T.DIST.RT(3.23, 5)</code>, kết quả trả về chỉ có <strong><code>0.0114</code></strong> (bằng đúng một nửa <code>0.02275</code>) &mdash; vạch trần ngay lỗi quên <code>*2</code>! Sửa lại thành <strong><code>=T.INV.2T(B3*2, D2) = 2.6486</code></strong> (hoặc <code>=T.INV(1-B3, D2)</code>) và xác nhận <code>=T.DIST.RT(2.6486, 5) = 0.022750</code> giúp chuẩn hóa toàn bộ bảng tính kiểm định, tiết kiệm <strong><code>95.000 USD/năm</code></strong> chi phí tái kiểm không cần thiết.</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Bẫy Cú Pháp Excel Phổ Biến Với Phân Phối t</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Truyền trực tiếp xác suất 1 đuôi <code>B3</code> vào <code>=T.INV.2T(B3, D2)</code> mà quên nhân <code>*2</code>, khiến xác suất mỗi đuôi bị chia đôi thành <code>B3/2</code>.</li>
+          <li>Nhầm tham số <code>tails = 2</code> thay vì <code>tails = 1</code> trong <code>TDIST</code> (hoặc dùng <code>T.DIST.2T</code> thay cho <code>T.DIST.RT</code>) làm xác suất tăng gấp đôi.</li>
+          <li>Nhập số <code>t</code> âm vào <code>TDIST</code> / <code>T.DIST.RT</code> gây lỗi <code>#NUM!</code> hoặc gõ <code>FALSE</code> trong <code>T.DIST</code> ra hàm mật độ PDF thay vì xác suất.</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Chuẩn Bảng Tính Khép Kín SSMI (VTT 02)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Luôn ghi rõ nhãn <strong>1-Tail</strong> hay <strong>2-Tail</strong> ngay đầu cột; dùng <code>=T.INV.2T(B3*2, D2)</code> hoặc <code>=T.INV(1-B3, D2)</code> thống nhất.</li>
+          <li>Bắt buộc thêm 1 ô <strong>Kiểm chứng ngược (<code>=T.DIST.RT(C2, D2)</code>)</strong> để chứng minh giá trị trả về khớp 100% với ô xác suất gốc <code>B3</code>.</li>
+          <li>Ưu tiên nhóm hàm Excel hiện đại (<code>T.DIST</code>, <code>T.DIST.RT</code>, <code>T.DIST.2T</code>, <code>T.INV</code>, <code>T.INV.2T</code>) giúp tự đọc tên hàm là biết ngay số đuôi!</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định năng lực thiết lập công thức T.INV.2T / T.DIST.RT, tránh bẫy nhân đôi số đuôi và kiểm toán bảng tính</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Lý Do Phải Nhân Đôi Xác Suất (<code>B3*2</code>) Trong Hàm <code>TINV</code> / <code>T.INV.2T</code> (VTT 02)</span>
+      <div class="quiz-question">Câu 1: Trong <strong>VTT 02</strong>, ô <code>B3</code> chứa xác suất một đuôi của <code>Z = 2</code> là <code>0.022750</code> và ô <code>D2</code> chứa bậc tự do. Tại sao Dr. Mikel J. Harry bắt buộc phải nhập <strong><code>B3*2</code></strong> vào hàm nghịch đảo <code>TINV</code> / <code>T.INV.2T</code>?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1602-1', 'Trap: Multiplying by 2 has NOTHING to do with Z being equal to 2! Even if Z were 1.5 or 3.0, you STILL multiply the one-tail probability by 2 because TINV/T.INV.2T expects a two-tailed probability!', 'Bẫy nhầm số 2 của Z với số 2 đuôi: Phép nhân 2 hoàn toàn không liên quan đến việc Z = 2; dù Z bằng 1.5 hay 3.0 vẫn phải nhân 2 vì TINV/T.INV.2T luôn đòi xác suất hai đuôi!')">A. Vì giá trị Z chuẩn ban đầu đang được đặt bằng 2 nên phải nhân đôi xác suất B3 cho khớp với hệ số 2 độ lệch chuẩn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs1602-1', 'Correct! Exact VTT 02 rule: B3 holds a ONE-tailed Z probability (0.022750), whereas TINV and T.INV.2T expect a TWO-tailed probability, so multiplying by 2 aligns the one-tail risk accurately!', 'Chính xác! Đúng quy tắc VTT 02: ô B3 đang là xác suất một đuôi (0.022750), còn hàm TINV / T.INV.2T nhận đầu vào hai đuôi nên bắt buộc nhân 2 thành 0.04550 để mỗi đuôi giữ đúng 0.022750!')">B. Vì B3 đang là xác suất một đuôi của Z, còn hàm TINV / T.INV.2T đọc xác suất hai phía nên cần nhân đôi để quy đổi tương đương</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1602-1', 'Trap: Multiplying probability by 2 does NOT compensate for degrees of freedom! Degrees of freedom are passed explicitly in the second argument D2 of T.INV.2T(probability, df)!', 'Bẫy nhầm với hiệu chỉnh bậc tự do: Bậc tự do đã được truyền riêng vào tham số thứ hai D2 của hàm rồi; phép nhân B3*2 chỉ dùng để chuyển đổi từ một đuôi sang hai đuôi!')">C. Vì cần nhân đôi xác suất để bù trừ cho sự sụt giảm bậc tự do khi chuyển đổi từ phân phối Z sang phân phối Student t</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1602-1', 'Trap: Excel handles probabilities like 0.022750 cleanly without rounding issues! Multiplying by 2 is strictly a mathematical alignment between one-tail and two-tail definitions.', 'Bẫy tưởng Excel không đọc được số nhỏ: Excel tính chính xác tới 15 chữ số thập phân; lý do nhân 2 thuần túy là quy đổi chuẩn giữa xác suất một đuôi và hai đuôi!')">D. Vì Excel không thể tính toán chính xác các xác suất nhỏ hơn 0.03 nếu không nhân đôi giá trị đầu vào trước khi chạy hàm</button>
+      </div>
+      <div id="fb-bs1602-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Phân Biệt Tham Số <code>tails = 1</code> vs. <code>tails = 2</code> &amp; Hàm Excel Hiện Đại</span>
+      <div class="quiz-question">Câu 2: Để kiểm chứng ngược giá trị <code>t = 2.6486</code> (ô <code>C2</code>) ở <code>df = 5</code> (ô <code>D2</code>) có đúng tạo ra <strong>xác suất một đuôi phải <code>0.022750</code></strong> hay không, cặp công thức Excel cổ điển và hiện đại nào khớp chính xác?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1602-2', 'Trap: Passing tails = 2 in TDIST or calling T.DIST.2T returns the TWO-tailed probability 0.04550 (double 0.022750), NOT the one-tailed right-tail probability!', 'Bẫy chọn nhầm hai đuôi: Tham số tails = 2 trong TDIST và hàm T.DIST.2T đều trả về tổng hai đuôi là 0.04550 (gấp đôi 0.022750), sai với yêu cầu kiểm chứng một đuôi!')">A. Cổ điển =TDIST(C2, D2, 2) và hiện đại =T.DIST.2T(C2, D2) để trả thẳng về xác suất một đuôi phải 0.022750 trên đường cong t</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1602-2', 'Trap: T.DIST(C2, D2, TRUE) returns the LEFT cumulative probability P(T <= 2.6486) = 0.977250, NOT the right tail 0.022750! For right tail use =1-T.DIST(C2,D2,TRUE) or =T.DIST.RT(C2,D2)!', 'Bẫy quên lấy phần bù cho đuôi trái: =T.DIST(C2, D2, TRUE) trả về tích lũy đuôi trái 0.977250 chứ không phải đuôi phải 0.022750; muốn lấy đuôi phải cần T.DIST.RT hoặc 1 trừ T.DIST!')">B. Cổ điển =TDIST(C2, D2, 1) và hiện đại =T.DIST(C2, D2, TRUE) vì cả hai hàm đều mặc định đo diện tích đuôi phải phía trên t</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1602-2', 'Trap: Setting cumulative = FALSE in T.DIST computes the PDF curve height (density), NOT a probability area! Never use FALSE when calculating tail probabilities!', 'Bẫy dùng tham số FALSE (mật độ PDF): Tham số FALSE trong T.DIST chỉ tính chiều cao đồ thị mật độ tại điểm C2 chứ không phải diện tích xác suất đuôi!')">C. Cổ điển =TDIST(C2, D2, 0) và hiện đại =T.DIST(C2, D2, FALSE) để trích xuất đúng diện tích phần đuôi bên phải giá trị t dương</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs1602-2', 'Correct! Exact VTT 02 verification: legacy =TDIST(C2, D2, 1) (tails = 1) and modern =T.DIST.RT(C2, D2) both return the exact right-tail probability 0.022750!', 'Chính xác! Cả công thức cổ điển =TDIST(C2, D2, 1) (tails = 1) lẫn công thức hiện đại =T.DIST.RT(C2, D2) đều trả về đúng xác suất đuôi phải 0.022750 khớp 100% với Z = 2!')">D. Cổ điển =TDIST(C2, D2, 1) và hiện đại =T.DIST.RT(C2, D2) (hoặc =1 - T.DIST(C2, D2, TRUE)) đều trả về đúng đuôi phải 0.022750</button>
+      </div>
+      <div id="fb-bs1602-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính Toán Xác Suất Hai Đuôi &amp; Tích Lũy Đuôi Trái Từ Kết Quả VTT 02</span>
+      <div class="quiz-question">Câu 3: Biết tại <code>df = 5</code>, hàm <code>=T.DIST.RT(2.6486, 5)</code> trả về <strong><code>0.02275</code></strong>. Vậy hai hàm <strong><code>=T.DIST.2T(2.6486, 5)</code></strong> và <strong><code>=T.DIST(2.6486, 5, TRUE)</code></strong> sẽ lần lượt trả về hai con số chính xác nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs1602-3', 'Correct! By symmetry of Student-t: two-tail T.DIST.2T = 2 * 0.02275 = 0.04550, and left cumulative T.DIST(..., TRUE) = 1 - 0.02275 = 0.97725!', 'Chính xác! Do phân phối t đối xứng quanh 0: xác suất hai đuôi = 2 x 0.02275 = 0.04550, còn tích lũy đuôi trái từ âm vô cực đến +2.6486 bằng 1 - 0.02275 = 0.97725!')">A. Lần lượt là 0.04550 (tổng hai đuôi bằng 2 lần 0.02275) và 0.97725 (tích lũy đuôi trái bằng 1 trừ đi đuôi phải 0.02275)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1602-3', 'Trap: You confused the two-tail complement (1 - 0.04550 = 0.95450, which is the CENTRAL area between -t and +t) with the LEFT cumulative area P(T <= +t) = 1 - 0.02275 = 0.97725!', 'Bẫy nhầm vùng giữa 95.45% với tích lũy đuôi trái: 0.95450 là diện tích nằm GIỮA -2.6486 và +2.6486, còn T.DIST(2.6486, 5, TRUE) tính từ âm vô cực đến +2.6486 nên phải là 0.97725!')">B. Lần lượt là 0.04550 (tổng hai đuôi đối xứng) và 0.95450 (phần bù của cả hai đuôi nằm ở giữa khoảng từ -t đến +t)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1602-3', 'Trap: T.DIST.2T DOUBLES the single tail (0.04550), it does NOT halve it (0.01138)! Always check: two tails combined must be TWICE as large as one tail!', 'Bẫy chia đôi thay vì nhân đôi: Tổng diện tích HAI đuôi phải lớn gấp đôi một đuôi (0.04550), không bao giờ nhỏ bằng một nửa (0.01138)!')">C. Lần lượt là 0.01138 (chia đôi đuôi phải cho hai phía) và 0.98862 (lấy 1 trừ đi phần đuôi đơn đã chia đôi thành 0.01138)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1602-3', 'Trap: T.DIST(..., TRUE) includes the entire left half (0.50) PLUS the area from 0 to +2.6486 (0.47725) = 0.97725, NOT just 0.47725!', 'Bẫy quên cộng nửa bên trái 0.50: Hàm tích lũy T.DIST đo từ âm vô cực chứ không phải từ tâm 0, nên kết quả là 0.50 + 0.47725 = 0.97725 chứ không phải 0.47725!')">D. Lần lượt là 0.04550 (tổng hai đuôi đối xứng) và 0.47725 (diện tích tính từ trung tâm t = 0 kéo sang mốc t = +2.6486)</button>
+      </div>
+      <div id="fb-bs1602-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Chọn Đúng Công Thức Nghịch Đảo Một Đuôi Hiện Đại <code>T.INV</code> Không Cần Nhân Đôi</span>
+      <div class="quiz-question">Câu 4: Thay vì dùng <code>=T.INV.2T(B3*2, D2)</code> với <code>B3 = 0.02275</code> và <code>D2 = 5</code>, một Black Belt muốn dùng hàm một đuôi hiện đại <strong><code>=T.INV(probability, df)</code></strong> để thu được đúng giá trị dương <strong><code>+2.6486</code></strong>. Công thức nào chính xác?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1602-4', 'Trap: T.INV(0.02275, 5) computes the LEFT-tail quantile at 2.275%, returning NEGATIVE -2.6486 instead of positive +2.6486! To get +2.6486, pass 1 - B3 = 0.97725!', 'Bẫy ra dấu âm của T.INV: Hàm T.INV luôn tính tích lũy từ đuôi trái, nên =T.INV(B3, D2) với B3 = 0.02275 sẽ trả về -2.6486 (số âm) thay vì +2.6486!')">A. Nhập trực tiếp =T.INV(B3, D2) vì hàm T.INV mặc định đo xác suất từ phía đuôi phải nên trả thẳng kết quả dương +2.6486</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1602-4', 'Trap: Passing B3*2 = 0.04550 into one-tail T.INV returns the 4.55th percentile (-2.09), which is completely wrong in BOTH sign and magnitude!', 'Bẫy trộn lẫn hai cú pháp: Truyền B3*2 vào hàm một đuôi T.INV sẽ tính phân vị 4.55% bên trái (-2.09), sai cả về dấu âm dương lẫn độ lớn!')">B. Nhập =T.INV(B3*2, D2) để đồng nhất quy tắc nhân đôi của VTT 02 rồi chuyển sang hàm một đuôi hiện đại cho gọn công thức</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs1602-4', 'Correct! T.INV takes LEFT cumulative probability: passing 1 - B3 (= 0.97725) with df = 5 returns the exact upper-tail cutoff +2.6486 — identical to T.INV.2T(B3*2, D2)!', 'Chính xác! Vì T.INV nhận xác suất tích lũy từ đuôi trái nên truyền phần bù 1 - B3 (= 0.97725) cùng D2 = 5 sẽ trả về chính xác +2.6486 mà không cần nhân đôi!')">C. Nhập =T.INV(1 - B3, D2) vì hàm T.INV nhận xác suất tích lũy đuôi trái (0.97725) nên trả về đúng mốc dương +2.6486</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1602-4', 'Trap: Passing 1 - B3*2 (= 0.95450) into one-tail T.INV puts 4.55% in the RIGHT tail alone (giving +2.09 instead of +2.6486), doubling your one-tail risk!', 'Bẫy trừ thừa hai đuôi: Truyền 1 - B3*2 = 0.95450 vào T.INV sẽ chừa tới 4.55% ở riêng đuôi phải (ra +2.09), làm rủi ro một phía tăng gấp đôi!')">D. Nhập =T.INV(1 - B3*2, D2) để trừ đi cả hai đuôi của phân phối chuẩn tắc trước khi tra ngược sang mốc dương +2.6486</button>
+      </div>
+      <div id="fb-bs1602-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Đọc Động Thái Hội Tụ Khi Thay Đổi Ô <code>D2</code> Trong Bảng Tính VTT 02</span>
+      <div class="quiz-question">Câu 5: Khi Dr. Harry giữ nguyên ô <code>B3 = 0.022750</code> và tăng dần bậc tự do tại ô <code>D2</code> lần lượt qua <strong><code>5 &rarr; 10 &rarr; 20 &rarr; 100 &rarr; 1.000.000</code></strong>, hai ô kết quả <code>C2</code> (giá trị <code>t</code>) và <code>E2</code> (xác suất kiểm chứng <code>T.DIST.RT</code>) biến thiên ra sao?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs1602-5', 'Correct! Exact VTT 02 climax: as df climbs from 5 to 1,000,000, C2 shrinks monotonically from 2.649 toward Z = 2.0000, while the verified tail probability E2 stays locked identically at 0.022750!', 'Chính xác! Đúng phần kết VTT 02: khi tăng D2 từ 5 lên 1.000.000, giá trị t tại C2 giảm dần từ 2.649 về sát Z = 2.0000, còn xác suất đuôi tại E2 luôn đứng im chính xác ở 0.022750!')">A. Ô C2 giảm dần từ 2.649 tiến sát về đúng Z = 2.0000, trong khi ô xác suất kiểm chứng E2 luôn giữ nguyên bất biến tại 0.022750</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1602-5', 'Trap: E2 does NOT drop toward 0! Because C2 automatically adjusts downward as df rises, the tail area beyond C2 stays strictly equal to B3 = 0.022750 at every df!', 'Bẫy tưởng xác suất E2 giảm về 0: Vì C2 là hàm nghịch đảo của chính B3 nên khi df tăng, C2 co lại vừa khít để diện tích đuôi E2 luôn giữ đúng bằng 0.022750!')">B. Cả ô C2 lẫn ô E2 đều giảm dần cùng lúc, khiến xác suất đuôi E2 tiến về 0.0000 khi bậc tự do đạt mốc 1.000.000</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1602-5', 'Trap: Reversed direction! Increasing df makes the t-curve narrower (closer to Z), so C2 DECREASES from 2.649 down toward 2.0000, NOT upward!', 'Bẫy ngược chiều biến thiên: Tăng bậc tự do làm phân phối t gọn lại gần Z nên C2 giảm dần từ 2.649 xuống 2.0000, không bao giờ tăng lên trên 2.649!')">C. Ô C2 tăng dần từ 2.649 lên trên 3.000 vì mẫu càng lớn thì ngưỡng bác bỏ giả thuyết H0 càng phải mở rộng ra xa tâm hơn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1602-5', 'Trap: E2 is computed from C2 which solves for fixed tail probability 0.022750 — it NEVER jumps to 0.04550 unless you accidentally switch tails from 1 to 2!', 'Bẫy tưởng E2 nhảy lên 0.04550: E2 chỉ nhảy lên 0.04550 nếu bạn gõ sai thành hai đuôi; với =T.DIST.RT(C2, D2), E2 luôn giữ chặt tại 0.022750 bất kể df là bao nhiêu!')">D. Ô C2 giữ nguyên cố định tại 2.649 còn ô E2 nhảy từ 0.022750 lên 0.04550 ngay khi bậc tự do vượt quá ngưỡng 30 mẫu</button>
+      </div>
+      <div id="fb-bs1602-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Kiểm Toán Lỗi <code>#NUM!</code> Khi Áp Dụng <code>TDIST</code> / <code>T.DIST.RT</code> Cho Thống Kê <code>t</code> Âm</span>
+      <div class="quiz-question">Câu 6: Trong một báo cáo kiểm định hiệu suất tiết kiệm năng lượng (<code>n = 12, df = 11</code>), trung bình mới thấp hơn mục tiêu nên thống kê tính ra <strong><code>t = &minus;2.35</code></strong>. Chuyên viên nhập <code>=T.DIST.RT(-2.35, 11)</code> và <code>=TDIST(-2.35, 11, 1)</code> thì bảng tính báo lỗi <code>#NUM!</code> (hoặc ra <code>0.9808</code>). Giải pháp chuẩn Master Black Belt là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1602-6', 'Trap: Negative t-values are 100% valid and simply mean the sample mean lies BELOW the target mean! Never drop data or reverse the study goal just because t is negative!', 'Bẫy tưởng t âm là lỗi dữ liệu: t = -2.35 hoàn toàn hợp lệ, chỉ biểu thị trung bình mẫu nằm bên trái mục tiêu; không bao giờ được loại bỏ mẫu đo chỉ vì t mang dấu âm!')">A. Loại bỏ các ca đo có giá trị thấp làm cho t bị âm rồi chạy lại bảng tính để thu được giá trị t dương hợp lệ cho hàm TDIST</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs1602-6', 'Correct! Use =T.DIST(-2.35, 11, TRUE) directly for left-tail probability (0.0192), or exploit symmetry via =T.DIST.RT(ABS(-2.35), 11) / =TDIST(ABS(-2.35), 11, 1) = 0.0192!', 'Chính xác! Nhờ tính đối xứng của phân phối t, dùng thẳng hàm đuôi trái =T.DIST(-2.35, 11, TRUE) hoặc lấy trị tuyệt đối =T.DIST.RT(ABS(-2.35), 11) đều cho xác suất đuôi trái chính xác 0.0192!')">B. Dùng thẳng hàm đuôi trái =T.DIST(-2.35, 11, TRUE) hoặc khai thác tính đối xứng bằng =T.DIST.RT(ABS(-2.35), 11) để ra đúng 0.0192</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1602-6', 'Trap: Taking 0.9808 as the p-value for a left-tailed improvement is completely backwards — 0.9808 is P(T >= -2.35), whereas the extreme left-tail p-value is 1 - 0.9808 = 0.0192!', 'Bẫy đọc ngược kết quả 0.9808: Hàm T.DIST.RT(-2.35, 11) = 0.9808 đo phần bên phải của -2.35; còn xác suất đuôi trái cực trị của mức giảm thực tế là 1 - 0.9808 = 0.0192!')">C. Giữ nguyên kết quả 0.9808 từ hàm T.DIST.RT(-2.35, 11) và báo cáo với Ban Giám đốc rằng dự án tiết kiệm điện hoàn toàn không có ý nghĩa</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1602-6', 'Trap: Switching from t-distribution to NORM.S.DIST(-2.35, TRUE) ignores the finite df = 11 penalty, understating the true p-value (0.0094 vs 0.0192 — off by more than 2x)!', 'Bẫy chạy trốn sang hàm chuẩn Z: Ở df = 11, dùng NORM.S.DIST(-2.35, TRUE) ra 0.0094 (nhỏ hơn một nửa so với p-value đúng 0.0192 của phân phối t), gây sai lệch nghiêm trọng!')">D. Chuyển ngay sang hàm =NORM.S.DIST(-2.35, TRUE) để thoát lỗi hàm cổ điển vì ở cỡ mẫu n = 12 phân phối Z và t gần như giống nhau</button>
+      </div>
+      <div id="fb-bs1602-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Kiểm Toán Sai Lệch Cấp Đôi Khi Dùng Nhầm <code>T.DIST.2T</code> Cho Yêu Cầu Một Phía</span>
+      <div class="quiz-question">Câu 7: Một dự án giảm thời gian chờ khám bệnh muốn chứng minh thời gian chờ mới <strong>thấp hơn hẳn</strong> mức cũ (kiểm định <strong>1 đuôi</strong>, <code>&alpha; = 0.05</code>). Với <code>t = &minus;1.95</code> ở <code>df = 15</code>, chuyên viên bấm <code>=T.DIST.2T(1.95, 15) = 0.070</code> rồi kết luận <em>&ldquo;Chưa có ý nghĩa thống kê, hủy dự án!&rdquo;</em>. Master Black Belt đánh giá sao?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1602-7', 'Trap: Canceling a valid improvement because you read a TWO-tailed p-value (0.070) for a ONE-tailed hypothesis (p = 0.035 < 0.05) commits a costly Type II error!', 'Bẫy chấp nhận p-value hai đuôi cho bài toán một phía: Với giả thuyết có hướng (thấp hơn), p-value một đuôi là 0.035 (< 0.05), hủy dự án là mắc sai lầm loại II cực kỳ lãng phí!')">A. Đồng ý hủy dự án ngay vì p-value = 0.070 lớn hơn 0.05 chứng tỏ giải pháp cải tiến thời gian chờ chưa mang lại hiệu quả thực tế</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1602-7', 'Trap: Doubling 0.070 to 0.140 goes in the WRONG direction! One-tail p-value is HALF of the two-tail p-value (0.070 / 2 = 0.035), NOT double!', 'Bẫy nhân đôi thay vì chia đôi: Đã dùng nhầm hàm hai đuôi ra 0.070 thì phải CHIA ĐÔI còn 0.035 (hoặc dùng T.DIST.RT), tuyệt đối không nhân đôi lên 0.140!')">B. Yêu cầu nhân đôi kết quả 0.070 thành 0.140 để đảm bảo tính thận trọng tối đa trước khi ra quyết định đóng dự án cải tiến</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1602-7', 'Trap: You NEVER change alpha arbitrarily to 0.10 after seeing the data (p-hacking)! Here the formula itself was wrong: using T.DIST.RT(1.95, 15) gives p = 0.035, which already beats alpha = 0.05!', 'Bẫy nâng mức alpha lên 0.10 (p-hacking): Không cần nới lỏng tiêu chuẩn alpha; lỗi nằm ở chính công thức hai đuôi — tính đúng một đuôi cho p = 0.035 đã đạt chuẩn alpha = 0.05!')">C. Giữ nguyên công thức T.DIST.2T nhưng đề nghị Ban Giám đốc nới lỏng mức ý nghĩa alpha từ 0.05 lên 0.10 để dự án được thông qua</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs1602-7', 'Correct! For a pre-specified one-sided hypothesis, T.DIST.2T doubled the p-value! Recomputing with =T.DIST.RT(1.95, 15) (or =T.DIST(-1.95, 15, TRUE)) yields p = 0.035 < 0.05 — statistically significant!', 'Chính xác! Chuyên viên đã dùng nhầm hàm hai đuôi làm p-value bị nhân đôi; tính đúng một đuôi bằng =T.DIST(-1.95, 15, TRUE) cho p = 0.035 < 0.05, chứng minh cải tiến đạt ý nghĩa thống kê!')">D. Chỉnh lại sang hàm một đuôi =T.DIST(-1.95, 15, TRUE) cho kết quả p = 0.035 (&lt; 0.05), cứu dự án khỏi bị hủy oan do đọc nhầm 2 đuôi</button>
+      </div>
+      <div id="fb-bs1602-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Chuẩn Hóa Governance Cho Template Tính Xác Suất t Toàn Doanh Nghiệp</span>
+      <div class="quiz-question">Câu 8: Sau khi kiểm toán thấy 4 nhà máy cùng dùng bộ file Excel cũ chứa lẫn lộn <code>TINV</code>, <code>TDIST</code> (có file quên <code>*2</code>, có file gõ nhầm <code>tails</code>), Master Black Belt nên thiết kế cơ chế chống lỗi (<em>Poka-Yoke</em>) nào cho bộ Template chuẩn toàn tập đoàn?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1602-8', 'Trap: Banning Excel and forcing everyone to look up printed paper t-tables slows analysis, causes interpolation errors, and directly contradicts Dr. Harrys VTT 02 automation lesson!', 'Bẫy quay lại tra bảng giấy thủ công: Cấm Excel để quay về bảng t in sẵn vừa chậm, vừa dễ nội suy sai và đi ngược hoàn toàn tinh thần tự động hóa trong VTT 02!')">A. Cấm toàn bộ kỹ sư tính xác suất t trên Excel và bắt buộc tra cứu bằng tay từ bảng giấy phụ lục thống kê in sẵn cuối giáo trình</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1602-8', 'Trap: Hardcoding a single fixed t = 2.00 across all plants reintroduces the exact small-sample Z-trap whenever a plant runs n = 5 or n = 10 trials!', 'Bẫy cố định cứng một giá trị t = 2.00: Khóa cứng t = 2.00 đồng nghĩa xóa bỏ hiệu chỉnh bậc tự do, làm sai lệch hoàn toàn rủi ro ở mọi nhà máy có cỡ mẫu nhỏ!')">B. Xóa hết hàm phân phối t và cố định cứng một hằng số an toàn chung bằng 2.00 cho tất cả các nhà máy để không ai gõ nhầm công thức</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs1602-8', 'Correct! True Poka-Yoke: standardize on explicit modern functions (T.INV, T.INV.2T, T.DIST.RT, T.DIST.2T) AND build an automatic round-trip check cell verifying |P_out - P_in| = 0!', 'Chính xác! Đúng tinh thần Poka-Yoke: chuẩn hóa sang nhóm hàm Excel hiện đại ghi rõ số đuôi (T.DIST.RT / T.INV.2T) và cài sẵn ô kiểm chứng vòng khép kín tự cảnh báo nếu đầu ra không khớp đầu vào!')">C. Chuẩn hóa sang hàm hiện đại ghi rõ số đuôi (T.DIST.RT, T.INV.2T) kèm ô kiểm chứng vòng khép kín tự báo lỗi nếu xác suất lệch nhau</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1602-8', 'Trap: Hiding formula cells without fixing the underlying *2 and tails logic only conceals existing bugs from peer review and violates MBB audit transparency!', 'Bẫy giấu công thức bằng mật khẩu: Ẩn công thức mà không cài cơ chế kiểm chứng vòng khép kín chỉ làm lỗi ngầm khó bị phát hiện hơn trong các kỳ kiểm toán Tollgate!')">D. Giữ nguyên tất cả các file cũ nhưng khóa ẩn thanh công thức trên toàn bộ trang tính để người dùng cuối không tự ý chỉnh sửa lại nữa</button>
+      </div>
+      <div id="fb-bs1602-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Chân Lý Cốt Lõi Của Bài 02 (Excel T-Probability Setup)</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem chuẩn định nghĩa Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Công thức Excel tìm giá trị <code>t</code> tương đương xác suất <strong>một đuôi</strong> tại ô <code>B3</code> với bậc tự do <code>D2</code> (VTT 02)?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong><code>=T.INV.2T(B3*2, D2)</code></strong> (cổ điển: <code>=TINV(B3*2, D2)</code>) hoặc hàm 1 đuôi hiện đại <strong><code>=T.INV(1-B3, D2)</code></strong>.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Ở <strong><code>df = 5</code></strong>, giá trị <code>t</code> nào cho <strong>cùng xác suất đuôi phải <code>0.022750</code></strong> như <code>Z = 2.00</code>?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong><code>t = 2.6486</code></strong> (Dr. Harry trích dẫn <code>2.64</code> / <code>2.65</code>). Kiểm chứng ngược: <code>=T.DIST.RT(2.6486, 5) = 0.022750</code>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Ba hàm tính xác suất thuận của phân phối <code>t</code> trong Excel hiện đại khác nhau thế nào?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><code>T.DIST(t, df, TRUE)</code>: tích lũy <strong>đuôi trái</strong> (nhận cả <code>t</code> âm); <code>T.DIST.RT(t, df)</code>: <strong>đuôi phải</strong>; <code>T.DIST.2T(t, df)</code>: <strong>hai đuôi</strong>.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Điều gì xảy ra trong VTT 02 nếu bạn quên nhân <code>*2</code> và gõ thẳng <code>=T.INV.2T(0.02275, 5)</code>?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Excel chia đôi <code>0.02275</code> thành <code>0.011375</code> mỗi đuôi, đẩy <code>t</code> vọt sai từ <strong><code>2.65</code> lên <code>3.23</code></strong>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Cách nhanh nhất phát hiện lỗi nhầm 1 đuôi / 2 đuôi khi kiểm toán bảng tính xác suất <code>t</code>?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Chạy <strong>Kiểm chứng vòng khép kín (Round-trip Check)</strong>: lấy <code>t</code> từ <code>T.INV.2T</code> đưa ngược vào <code>T.DIST.RT(C2, D2)</code> &mdash; nếu lệch đúng gấp 2 hoặc 1/2 lần ô gốc là lộ ngay lỗi số đuôi!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước triển khai bảng tính tính toán &amp; kiểm chứng xác suất t tự động không lỗi số đuôi</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1 (Tái Dựng Máy Tính T-Probability Chuẩn VTT 02):</strong> Mở Excel và dựng đúng 5 ô <code>B2</code> (<code>Z</code>), <code>B3</code> (<code>1-NORM.S.DIST</code>), <code>D2</code> (<code>df</code>), <code>C2</code> (<code>=T.INV.2T(B3*2, D2)</code>) và <code>E2</code> (<code>=T.DIST.RT(C2, D2)</code>) kèm cảnh báo điều kiện nếu <code>ABS(E2-B3) &gt; 0.0001</code>.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2 (Nâng Cấp Hàm Cổ Điển Sang Hàm Hiện Đại Cho Toàn Đội):</strong> Chuyển đổi các template cũ đang dùng <code>TINV</code> / <code>TDIST</code> sang <code>T.INV</code>, <code>T.INV.2T</code>, <code>T.DIST</code>, <code>T.DIST.RT</code> và <code>T.DIST.2T</code> để xử lý mượt cả <code>t</code> âm mà không gặp lỗi <code>#NUM!</code>.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3 (Bổ Sung Mục Kiểm Tra &ldquo;1-Tail vs. 2-Tail&rdquo; Vào Checklist Tollgate):</strong> Trước khi trình bất kỳ kết quả <code>t-test</code> hay khoảng tin cậy nào cho Champion/CFO, xác nhận công thức Excel đã khớp đúng loại giả thuyết một phía hay hai phía đã chốt trong Project Charter.</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

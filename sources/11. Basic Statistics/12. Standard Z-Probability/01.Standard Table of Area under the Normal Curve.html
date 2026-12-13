@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 01: Bảng Tiêu Chuẩn Diện Tích Dưới Đường Cong Phân Phối Chuẩn (Quy Tắc 68-95-99.7 &amp; Tra Bảng Z) — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 960px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .math-card {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 20px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.25);
+  }
+  .math-card .title {
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--emerald-mint);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .math-equation {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-family: 'Cambria Math', Georgia, serif;
+    font-size: 1.14rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 8px 0 14px;
+    line-height: 1.4;
+  }
+  .math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    padding: 0 8px;
+  }
+  .math-num {
+    border-bottom: 2px solid var(--emerald-mint);
+    padding-bottom: 4px;
+    color: #ffffff;
+    font-size: 1.0rem;
+  }
+  .math-den {
+    padding-top: 4px;
+    color: var(--emerald-mint);
+    font-size: 1.0rem;
+  }
+  .math-var { font-style: italic; color: #ffffff; }
+  .math-card .desc {
+    font-size: 0.92rem;
+    color: #d1fae5;
+    margin-top: 10px;
+    line-height: 1.6;
+    border-top: 1px dashed rgba(110,231,183,0.3);
+    padding-top: 10px;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+  .math-card .desc strong { color: #ffffff; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 13px 14px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.77rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 16px 18px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.04rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.91rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) { background: #f1f5f9; border-color: var(--emerald); color: var(--wood-dark); }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard { height: 225px; perspective: 1000px; cursor: pointer; }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.05rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.91rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Basic Statistics &bull; Standard Z-Probability &bull; Lesson 01</div>
+    <h1 class="hero-title">BÀI 01: BẢNG TIÊU CHUẨN DIỆN TÍCH DƯỚI ĐƯỜNG CONG PHÂN PHỐI CHUẨN</h1>
+    <div class="hero-title-en">Standard Table of Area under the Normal Curve</div>
+    <p class="hero-desc">Khởi đầu chuyên đề <strong>Standard Z-Probability</strong> theo <strong>VTT 01</strong> và <strong>Slide chuẩn SSMI</strong> của Dr. Mikel J. Harry: khắc cốt ghi tâm <strong>Quy tắc Thực nghiệm <code>68.27% / 95.45% / 99.73%</code></strong> (đuôi <code>&plusmn;3&sigma;</code> chia đôi đúng <code>0.00135</code> mỗi phía), làm chủ cách tra ma trận <strong>Hàng (thập phân thứ nhất) &times; Cột (thập phân thứ hai)</strong> đọc diện tích tích lũy trái (<code>Z = 1.00 &rarr; 0.841345</code>; <code>Z = 2.00 &rarr; 0.977250</code>), và liên thông tức thì giữa <strong>ví dụ IQ 120</strong> với <strong>năng lực Hai Sigma (<code>22,750 DPMO</code>)</strong> mà không cần giải tích!</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 • TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Giải Mã Bảng Tra Diện Tích Đường Cong Chuẩn Tắc Z</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Quy Tắc Diện Tích 3 Mốc Vàng Của Đường Cong Z(0, 1) (VTT 01 &amp; Slide 1):</strong> Trên phân phối chuẩn tắc trải từ <code>&minus;&infin;</code> đến <code>+&infin;</code>, vùng <strong><code>&plusmn;1&sigma;</code></strong> chứa <strong><code>68.27%</code></strong>, vùng <strong><code>&plusmn;2&sigma;</code></strong> chứa <strong><code>95.45%</code></strong>, và vùng <strong><code>&plusmn;3&sigma;</code></strong> chứa <strong><code>99.73%</code></strong> tổng diện tích! Phần ngoài <code>&plusmn;3&sigma;</code> còn lại <code>0.0027</code> chia đều cho hai đuôi là <strong><code>0.00135</code></strong> mỗi bên!</li>
+        <li><strong>Cơ Chế Tra Ma Trận Hai Chữ Số Thập Phân (Row &times; Column Intersection):</strong> Bảng Z tiêu chuẩn đặt phần nguyên + thập phân thứ nhất ở <strong>cột dọc bên trái</strong> (<code>0.0, 0.1 ... 3.0</code>) và chữ số thập phân thứ hai ở <strong>hàng ngang trên cùng</strong> (<code>0.00, 0.01 ... 0.09</code>) &mdash; ví dụ <code>Z = 0.31</code> nằm tại giao điểm hàng <code>0.3</code> và cột <code>0.01</code> (<code>0.621720</code>)!</li>
+        <li><strong>Quy Ước Tích Lũy Trái (<code>&minus;&infin;</code> đến <code>Z</code>) &amp; Phép Trừ Bổ Sung Đuôi Phải:</strong> Mọi con số trong bảng SSMI là diện tích <strong>bên trái điểm <code>Z</code></strong>: tại <code>Z = 1.00</code> đọc <strong><code>0.841345</code></strong> (<code>84.1345%</code> bên trái &rArr; đuôi phải <code>1 &minus; 0.841345 =</code> <strong><code>0.158655 &approx; 16%</code></strong>); tại <code>Z = 2.00</code> đọc <strong><code>0.977250</code></strong> (<code>97.725%</code> bên trái &rArr; đuôi phải <strong><code>0.02275 = 2.275%</code></strong>)!</li>
+        <li><strong>Cầu Nối 2 Chiều Giữa Bảng Z Và Năng Lực Quy Trình (<code>Z = 2 &hArr; 22,750 DPMO</code>):</strong> Dù là bài toán dân số (IQ trung bình <code>100</code>, SD <code>10</code>, xác suất <code>IQ &gt; 120</code> là <code>2.275%</code>) hay bài toán sản xuất (<code>USL = 120, &mu; = 100, &sigma; = 10</code>), ta đều quy về <strong><code>Z = +2.00</code> (Two Sigma Capable) &hArr; <code>22,750 DPMO</code></strong> nhờ một bảng tra chuẩn duy nhất thay cho giải tích!</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight &mdash; Luôn Kiểm Tra &ldquo;Hình Minh Họa Bóng Đổ&rdquo; Ở Góc Bảng Z Trước Khi Tra!)</div>
+      <p class="pro-tip-desc"><strong>Bẫy chết người trong các kỳ thi ASQ CSSBB và thẩm định tài liệu quốc tế:</strong> Trên thế giới tồn tại <strong>3 loại bảng Z khác nhau</strong>: (1) Bảng <strong>Tích lũy Trái</strong> (<code>&minus;&infin; &rarr; Z</code>, chuẩn SSMI Slide 1 &amp; Excel <code>NORM.S.DIST</code>, tại <code>Z = 1.00</code> ghi <code>0.841345</code>), (2) Bảng <strong>Từ Tâm đến Z</strong> (<code>0 &rarr; Z</code>, tại <code>Z = 1.00</code> ghi <code>0.3413</code>), và (3) Bảng <strong>Đuôi Phải</strong> (<code>Z &rarr; +&infin;</code>, tại <code>Z = 1.00</code> ghi <code>0.1587</code>)! Trước khi bấm số ở bất kỳ sách giáo khoa nào, hãy nhìn ngay <strong>giá trị tại <code>Z = 0.00</code></strong> (nếu ghi <code>0.5000</code> là Tích lũy hoặc Đuôi; nếu ghi <code>0.0000</code> là từ Tâm <code>0</code>) để không bao giờ đọc ngược kết quả!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">4 Mốc Xác Suất Bất Di Bất Dịch Phải Thuộc Lòng Từ Slide Chuẩn SSMI (VTT 01)</h3>
+    <div class="grid-4">
+      <div class="trait-card">
+        <span class="trait-badge">1 &bull; Z = 0.00</span>
+        <h4 class="trait-title">Tâm Đối Xứng 50.00%</h4>
+        <p class="trait-desc">Chia đôi hoàn hảo đường cong chuẩn: <code>50%</code> diện tích bên trái và <code>50%</code> diện tích bên phải gốc <code>0</code>!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">2 &bull; Z = +1.00</span>
+        <h4 class="trait-title">Trái 84.13% &bull; Phải 15.87%</h4>
+        <p class="trait-desc"><code>0.5000 + 0.341345 = 0.841345</code> bên trái; đuôi vượt ngưỡng phải đúng <code>0.158655</code> (điểm uốn tại <code>+1&sigma;</code>)!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">3 &bull; Z = +2.00</span>
+        <h4 class="trait-title">Trái 97.73% &bull; Phải 2.275%</h4>
+        <p class="trait-desc">Tra bảng đọc <code>0.977250</code>; đuôi phải <code>0.02275</code> tương ứng chính xác quy trình <strong>2-Sigma = 22,750 DPMO</strong>!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">4 &bull; Z = &plusmn;3.00</span>
+        <h4 class="trait-title">Giữa 99.73% &bull; Đuôi 0.00135</h4>
+        <p class="trait-desc">Vùng <code>[&minus;3, +3]</code> gom <code>99.73%</code>; phần dư <code>0.0027</code> chia đôi thành <code>0.00135</code> mỗi đuôi (<code>1,350 PPM</code>/đuôi)!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: PURE CSS MATH CARDS, OFFICIAL SLIDE 1 SVG RECREATION, MINI Z-TABLE & TOOL RECIPE -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; PHƯƠNG TRÌNH BẢNG TRA Z, TÁI HIỆN SLIDE 1 SSMI &amp; TRÍCH ĐOẠN BẢNG CHUẨN</span>
+    <h2 class="section-heading">Phương Trình Bù Trừ Diện Tích, Sơ Đồ Slide 1 SSMI &amp; Kỹ Thuật Tra Ma Trận Hàng &times; Cột</h2>
+    <div class="section-subheading">Tái hiện chính xác 100% Slide 1 (00.Summary Slides Standard Z-Probability.pdf) &amp; VTT 01 của Dr. Mikel J. Harry</div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 1: Quan Hệ Giữa Diện Tích Bảng Tra Tích Lũy Trái &Phi;(Z), Nửa Trung Tâm &amp; Đuôi Phải</div>
+      <div class="math-equation">
+        &Phi;(<span class="math-var">z</span>) = <span class="math-var">P</span>(<span class="math-var">Z</span> &le; <span class="math-var">z</span>) = 0.5 + <span class="math-var">P</span>(0 &le; <span class="math-var">Z</span> &le; <span class="math-var">z</span>)
+        <span style="margin:0 10px; color:#fef08a;">&bull;</span>
+        <span class="math-var">P</span>(<span class="math-var">Z</span> &gt; <span class="math-var">z</span>) = 1 &minus; &Phi;(<span class="math-var">z</span>)
+      </div>
+      <div class="desc">
+        <strong>Kiểm chứng hai mốc phóng to trên Slide 1 SSMI:</strong><br>
+        &bull; Tại <strong><code>Z = +1.00</code></strong>: <code>&Phi;(1.00) = 0.500000 + 0.341345 =</code> <strong><code>0.841345</code></strong> (<code>84.1345%</code>) &rArr; Đuôi phải <code>= 1 &minus; 0.841345 =</code> <strong><code>0.158655</code></strong> (<code>&approx; 16%</code>).<br>
+        &bull; Tại <strong><code>Z = +2.00</code></strong>: <code>&Phi;(2.00) =</code> <strong><code>0.977250</code></strong> (<code>97.7250%</code>) &rArr; Đuôi phải <code>= 1 &minus; 0.977250 =</code> <strong><code>0.022750</code></strong> (<code>2.275% = 22,750 DPMO</code>)!
+      </div>
+    </div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 2: Quy Đổi Dữ Liệu Thực Tế Sang Z Để Tra Bảng Không Cần Giải Tích (Ví Dụ IQ &amp; USL = 120)</div>
+      <div class="math-equation">
+        <span class="math-var">Z</span> =
+        <div class="math-frac">
+          <span class="math-num">USL &minus; <span class="math-var">X&#772;</span></span>
+          <span class="math-den"><span class="math-var">s</span></span>
+        </div>
+        =
+        <div class="math-frac">
+          <span class="math-num">120 &minus; 100</span>
+          <span class="math-den">10</span>
+        </div>
+        = +2.00
+        <span style="margin:0 10px; color:#fef08a;">&rArr;</span>
+        Tail = 0.02275 &hArr; 22,750 DPMO
+      </div>
+      <div class="desc">
+        <strong>Ý nghĩa hai chiều (VTT 01):</strong> Từ mẫu đo ước tính được <code>X&#772; = 100</code> và <code>s = 10</code> với <code>USL = 120</code>, ta biết quy trình đạt <strong>Two Sigma Capable (<code>Z = 2.00</code>)</strong> &rArr; tỷ lệ lỗi <code>22,750 DPMO</code> (độ tin cậy <code>97.725%</code> sẽ nhận giá trị <code>&le; 120</code>). Ngược lại, thấy <strong><code>22,750 DPMO</code></strong> lập tức suy ngược ra quy trình tương đương <strong><code>Z = 2.00&sigma;</code></strong>!
+      </div>
+    </div>
+
+    <!-- CUSTOM INLINE SVG: EXACT RECREATION OF OFFICIAL SSMI SLIDE 1 (STANDARD Z-PROBABILITY) -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Tái Hiện Slide 1 Chuẩn SSMI: Đường Cong Chuẩn Tắc Z (&plusmn;1, &plusmn;2, &plusmn;3&sigma;), Vùng Đuôi &amp; Zoom Bảng Tra Z = 1.00 / 2.00
+      </div>
+      <svg viewBox="0 0 980 455" width="100%" style="min-width:740px; display:block; margin:0 auto;" role="img" aria-label="Exact visual recreation of SSMI Standard Z-Probability Slide 1: Left panel shows Standard Normal curve from -4 to +4 with red inflection point at +1, lower brackets for 0.6827 (+/-1), 0.9545 (+/-2), and 0.9973 (+/-3), and upper cumulative arrows showing 84.1345% (tail = 1 - 0.841345 = 0.158655) at Z=+1 and 97.7250% (tail = 1 - 0.977250 = 0.02275) at Z=+2. Right panel shows the Table of Area under the Normal Curve highlighting zoomed callouts 1.00 -> 0.841345 and 2.00 -> 0.977250.">
+        <!-- LEFT PANEL: OFFICIAL BELL CURVE & ANNOTATIONS -->
+        <rect x="14" y="14" width="548" height="398" rx="10" fill="#082f49" stroke="#38bdf8" stroke-width="1.5"/>
+        <text x="288" y="36" fill="#fef08a" font-size="11" font-weight="900" text-anchor="middle">ĐƯỜNG CONG PHÂN PHỐI CHUẨN TẮC Z (&mu; = 0, &sigma; = 1)</text>
+
+        <!-- Upper cumulative arrows: Z=+2 (x=378) and Z=+1 (x=328); Center Z=0 at x=278; 50px per 1 sigma -->
+        <!-- Top arrow for 97.7250% up to Z=+2 (x=378) -->
+        <line x1="56" y1="68" x2="374" y2="68" stroke="#fef08a" stroke-width="2"/>
+        <polygon points="378,68 369,63 369,73" fill="#fef08a"/>
+        <rect x="148" y="54" width="106" height="24" rx="4" fill="#022c22" stroke="#fef08a" stroke-width="1.1"/>
+        <text x="201" y="70" fill="#fef08a" font-size="10.2" font-weight="900" text-anchor="middle">97.7250%</text>
+        <line x1="378" y1="54" x2="378" y2="292" stroke="#f87171" stroke-width="1.6" stroke-dasharray="4,2"/>
+        <rect x="386" y="50" width="164" height="40" rx="5" fill="#450a0a" stroke="#f87171" stroke-width="1.2"/>
+        <text x="468" y="66" fill="#fca5a5" font-size="9.2" font-weight="900" text-anchor="middle">Tail Area (Z &gt; +2):</text>
+        <text x="468" y="81" fill="#fef08a" font-size="9.4" font-weight="900" text-anchor="middle">1 &minus; .977250 = .02275</text>
+
+        <!-- Second arrow for 84.1345% up to Z=+1 (x=328) -->
+        <line x1="56" y1="112" x2="324" y2="112" stroke="#6ee7b7" stroke-width="2"/>
+        <polygon points="328,112 319,107 319,117" fill="#6ee7b7"/>
+        <rect x="122" y="98" width="106" height="24" rx="4" fill="#022c22" stroke="#6ee7b7" stroke-width="1.1"/>
+        <text x="175" y="114" fill="#6ee7b7" font-size="10.2" font-weight="900" text-anchor="middle">84.1345%</text>
+        <line x1="328" y1="100" x2="328" y2="292" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="4,2"/>
+        <rect x="386" y="98" width="164" height="40" rx="5" fill="#052e23" stroke="#fbbf24" stroke-width="1.2"/>
+        <text x="468" y="114" fill="#fbbf24" font-size="9.2" font-weight="900" text-anchor="middle">Tail Area (Z &gt; +1):</text>
+        <text x="468" y="129" fill="#ffffff" font-size="9.4" font-weight="900" text-anchor="middle">1 &minus; .841345 = .158655</text>
+
+        <!-- Bell curve baseline y=282, center x=278, peak y=156 -->
+        <path d="M 68,282 C 128,282 178,274 214,226 C 242,188 258,156 278,156 C 298,156 314,188 342,226 C 378,274 428,282 488,282 Z" fill="rgba(16,185,129,0.24)" stroke="#6ee7b7" stroke-width="2.6"/>
+        <!-- Shaded tail > +2 (x >= 378) -->
+        <path d="M 378,266 C 410,278 446,282 488,282 L 378,282 Z" fill="#ef4444" fill-opacity="0.88"/>
+        <!-- Red Inflection Point at Z=+1 (x=328, y=206) -->
+        <circle cx="328" cy="206" r="4.5" fill="#ef4444" stroke="#ffffff" stroke-width="1.3"/>
+        <!-- Center line Z=0 -->
+        <line x1="278" y1="146" x2="278" y2="288" stroke="#fef08a" stroke-width="1.6" stroke-dasharray="3,2"/>
+        <!-- Z axis line -->
+        <line x1="48" y1="282" x2="512" y2="282" stroke="#ffffff" stroke-width="2"/>
+        <text x="46" y="274" fill="#a7f3d0" font-size="11" font-weight="900">&minus;&infin;</text>
+        <text x="498" y="274" fill="#a7f3d0" font-size="11" font-weight="900">+&infin;</text>
+        <text x="524" y="286" fill="#fef08a" font-size="12" font-weight="900">Z</text>
+
+        <!-- Ticks -4 to +4 -->
+        <g fill="#ffffff" font-size="9.6" font-weight="900" text-anchor="middle">
+          <text x="78" y="299">&minus;4</text>
+          <text x="128" y="299">&minus;3</text>
+          <text x="178" y="299">&minus;2</text>
+          <text x="228" y="299">&minus;1</text>
+          <text x="278" y="299" fill="#fef08a">0</text>
+          <text x="328" y="299" fill="#fbbf24">+1</text>
+          <text x="378" y="299" fill="#fca5a5">+2</text>
+          <text x="428" y="299">+3</text>
+          <text x="478" y="299">+4</text>
+        </g>
+
+        <!-- Empirical Rule Brackets: +/-1 (0.6827), +/-2 (0.9545), +/-3 (0.9973) -->
+        <!-- +/-1 -->
+        <line x1="228" y1="306" x2="228" y2="332" stroke="#6ee7b7" stroke-width="1.5"/>
+        <line x1="328" y1="306" x2="328" y2="332" stroke="#6ee7b7" stroke-width="1.5"/>
+        <line x1="228" y1="326" x2="328" y2="326" stroke="#6ee7b7" stroke-width="1.8"/>
+        <rect x="252" y="316" width="52" height="18" rx="4" fill="#022c22"/>
+        <text x="278" y="329" fill="#6ee7b7" font-size="9.5" font-weight="900" text-anchor="middle">.6827</text>
+
+        <!-- +/-2 -->
+        <line x1="178" y1="306" x2="178" y2="362" stroke="#38bdf8" stroke-width="1.5"/>
+        <line x1="378" y1="306" x2="378" y2="362" stroke="#38bdf8" stroke-width="1.5"/>
+        <line x1="178" y1="356" x2="378" y2="356" stroke="#38bdf8" stroke-width="1.8"/>
+        <rect x="252" y="346" width="52" height="18" rx="4" fill="#022c22"/>
+        <text x="278" y="359" fill="#38bdf8" font-size="9.5" font-weight="900" text-anchor="middle">.9545</text>
+
+        <!-- +/-3 -->
+        <line x1="128" y1="306" x2="128" y2="392" stroke="#fef08a" stroke-width="1.5"/>
+        <line x1="428" y1="306" x2="428" y2="392" stroke="#fef08a" stroke-width="1.5"/>
+        <line x1="128" y1="386" x2="428" y2="386" stroke="#fef08a" stroke-width="1.8"/>
+        <rect x="252" y="376" width="52" height="18" rx="4" fill="#022c22"/>
+        <text x="278" y="389" fill="#fef08a" font-size="9.5" font-weight="900" text-anchor="middle">.9973</text>
+
+        <!-- RIGHT PANEL: ZOOMED TABLE OF AREA UNDER THE NORMAL CURVE (MATCHING SLIDE 1) -->
+        <rect x="578" y="14" width="388" height="398" rx="10" fill="#052e23" stroke="#10b981" stroke-width="1.6"/>
+        <text x="772" y="36" fill="#6ee7b7" font-size="11" font-weight="900" text-anchor="middle">BẢNG TRA DIỆN TÍCH CHUẨN (ROW &times; COL)</text>
+
+        <!-- Table Header -->
+        <rect x="594" y="48" width="356" height="26" rx="4" fill="#064e3b" stroke="#6ee7b7" stroke-width="1"/>
+        <g fill="#fef08a" font-size="9.8" font-weight="900" text-anchor="middle">
+          <text x="626" y="65">Z</text>
+          <text x="698" y="65">0.00</text>
+          <text x="774" y="65">0.01</text>
+          <text x="850" y="65">0.02</text>
+          <text x="918" y="65">0.03</text>
+        </g>
+
+        <!-- Standard rows -->
+        <g fill="#d1fae5" font-size="9.2" font-family="Consolas, monospace" text-anchor="middle">
+          <text x="626" y="92" font-weight="800" fill="#6ee7b7">0.00</text><text x="698" y="92">0.500000</text><text x="774" y="92">0.503989</text><text x="850" y="92">0.507978</text><text x="918" y="92">0.511966</text>
+          <text x="626" y="114" font-weight="800" fill="#6ee7b7">0.10</text><text x="698" y="114">0.539828</text><text x="774" y="114">0.543795</text><text x="850" y="114">0.547758</text><text x="918" y="114">0.551717</text>
+          <text x="626" y="136" font-weight="800" fill="#6ee7b7">0.30</text><text x="698" y="136">0.617911</text><text x="774" y="136" fill="#fef08a" font-weight="900">0.621720</text><text x="850" y="136">0.625516</text><text x="918" y="136">0.629300</text>
+          <text x="626" y="158" font-weight="800" fill="#6ee7b7">0.80</text><text x="698" y="158">0.788145</text><text x="774" y="158">0.791030</text><text x="850" y="158">0.793892</text><text x="918" y="158">0.796731</text>
+        </g>
+
+        <!-- Zoomed Callout 1: Z = 1.00 -> 0.841345 -->
+        <rect x="590" y="172" width="364" height="44" rx="7" fill="#082f49" stroke="#fbbf24" stroke-width="2"/>
+        <text x="634" y="200" fill="#fef08a" font-size="16" font-weight="900" text-anchor="middle">1.00</text>
+        <text x="748" y="200" fill="#ffffff" font-size="16" font-weight="900" font-family="Consolas, monospace" text-anchor="middle">0.841345</text>
+        <text x="884" y="191" fill="#fbbf24" font-size="8.6" font-weight="800" text-anchor="middle">Hàng 1.0 &times; Cột .00</text>
+        <text x="884" y="205" fill="#a7f3d0" font-size="8.6" font-weight="800" text-anchor="middle">(&approx; 84.13% trái)</text>
+
+        <!-- Middle rows -->
+        <g fill="#d1fae5" font-size="9.2" font-family="Consolas, monospace" text-anchor="middle">
+          <text x="626" y="238" font-weight="800" fill="#6ee7b7">1.50</text><text x="698" y="238">0.933193</text><text x="774" y="238">0.934478</text><text x="850" y="238">0.935745</text><text x="918" y="238">0.936992</text>
+          <text x="626" y="260" font-weight="800" fill="#6ee7b7">1.80</text><text x="698" y="260">0.964070</text><text x="774" y="260">0.964852</text><text x="850" y="260">0.965620</text><text x="918" y="260">0.966375</text>
+        </g>
+
+        <!-- Zoomed Callout 2: Z = 2.00 -> 0.977250 -->
+        <rect x="590" y="274" width="364" height="44" rx="7" fill="#450a0a" stroke="#f87171" stroke-width="2"/>
+        <text x="634" y="302" fill="#fca5a5" font-size="16" font-weight="900" text-anchor="middle">2.00</text>
+        <text x="748" y="302" fill="#fef08a" font-size="16" font-weight="900" font-family="Consolas, monospace" text-anchor="middle">0.977250</text>
+        <text x="884" y="293" fill="#fca5a5" font-size="8.6" font-weight="800" text-anchor="middle">Hàng 2.0 &times; Cột .00</text>
+        <text x="884" y="307" fill="#ffffff" font-size="8.6" font-weight="800" text-anchor="middle">(2&sigma; = 22,750 DPMO!)</text>
+
+        <!-- Final rows -->
+        <g fill="#d1fae5" font-size="9.2" font-family="Consolas, monospace" text-anchor="middle">
+          <text x="626" y="340" font-weight="800" fill="#6ee7b7">2.50</text><text x="698" y="340">0.993790</text><text x="774" y="340">0.993963</text><text x="850" y="340">0.994132</text><text x="918" y="340">0.994297</text>
+          <text x="626" y="362" font-weight="800" fill="#6ee7b7">2.90</text><text x="698" y="362">0.998134</text><text x="774" y="362">0.998193</text><text x="850" y="362">0.998250</text><text x="918" y="362">0.998305</text>
+          <text x="626" y="384" font-weight="800" fill="#fef08a">3.00</text><text x="698" y="384" fill="#fef08a" font-weight="900">0.998650</text><text x="774" y="384">0.998694</text><text x="850" y="384">0.998736</text><text x="918" y="384">0.998777</text>
+        </g>
+
+        <!-- BOTTOM MAXIM BAR -->
+        <rect x="14" y="422" width="952" height="24" rx="6" fill="#064e3b" stroke="#fef08a" stroke-width="1.2"/>
+        <text x="490" y="438" fill="#fef08a" font-size="10.2" font-weight="900" text-anchor="middle">Tâm Pháp VTT 01: Chỉ cần 1 bảng tra Z tiêu chuẩn (Mean = 0, SD = 1), mọi bài toán xác suất Chuẩn đều giải gọn trong 5 giây mà không cần giải tích!</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng Tổng Hợp Các Mốc Diện Tích Chuẩn Tắc Kinh Điển Trong VTT 01</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Mốc Z<span class="th-vi">Z-Score</span></th>
+            <th>Tích Lũy Trái &Phi;(Z)<span class="th-vi">Area (&minus;&infin; to Z)</span></th>
+            <th>Đuôi Phải 1 &minus; &Phi;(Z)<span class="th-vi">Upper Tail (Z to +&infin;)</span></th>
+            <th>Diện Tích Giữa [&minus;Z, +Z]<span class="th-vi">Central Area</span></th>
+            <th>DPMO Một Phía<span class="th-vi">One-Sided PPM</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong><code>Z = 0.00</code></strong></td>
+            <td><code>0.500000</code> (50.00%)</td>
+            <td><code>0.500000</code> (50.00%)</td>
+            <td><code>0.00%</code></td>
+            <td><code>500,000 PPM</code></td>
+          </tr>
+          <tr>
+            <td><strong><code>Z = 0.31</code></strong></td>
+            <td><code>0.621720</code> (62.17%)</td>
+            <td><code>0.378280</code> (37.83%)</td>
+            <td><code>24.34%</code></td>
+            <td><code>378,280 PPM</code></td>
+          </tr>
+          <tr>
+            <td><strong><code>Z = 1.00</code></strong></td>
+            <td><strong><code>0.841345</code></strong> (84.13%)</td>
+            <td><strong><code>0.158655</code></strong> (15.87%)</td>
+            <td><strong><code>68.27%</code></strong></td>
+            <td><code>158,655 PPM</code></td>
+          </tr>
+          <tr style="background:#fefce8;">
+            <td><strong><code>Z = 2.00</code></strong></td>
+            <td><strong><code>0.977250</code></strong> (97.73%)</td>
+            <td><strong><code>0.022750</code></strong> (2.275%)</td>
+            <td><strong><code>95.45%</code></strong></td>
+            <td><strong style="color:var(--wood-dark);"><code>22,750 PPM</code> (2&sigma;)</strong></td>
+          </tr>
+          <tr>
+            <td><strong><code>Z = 3.00</code></strong></td>
+            <td><strong><code>0.998650</code></strong> (99.865%)</td>
+            <td><strong><code>0.001350</code></strong> (0.135%)</td>
+            <td><strong><code>99.73%</code></strong></td>
+            <td><strong><code>1,350 PPM</code></strong> (2 đuôi = <code>2,700</code>)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Black Belt Tool Recipe: Tra Nhanh Bảng Diện Tích Z Bằng Tay, Excel &amp; Minitab</div>
+      <p><strong>1. Tra tay bằng Bảng Z Chuẩn SSMI (khi thi chứng chỉ đóng sổ / tại hiện trường):</strong> Tách <code>Z = 1.32</code> thành <strong>Hàng <code>1.3</code></strong> + <strong>Cột <code>0.02</code></strong> &rarr; giao điểm đọc <code>0.906582</code> (<code>&minus;&infin;</code> đến <code>+1.32</code>). Nếu cần đuôi phải <code>P(Z &gt; 1.32)</code>, lấy <code>1 &minus; 0.906582 = 0.093418</code>. Nếu gặp <strong><code>Z</code> âm</strong> (ví dụ <code>Z = &minus;2.00</code>), dùng tính đối xứng gương: <code>P(Z &le; &minus;2.00) = P(Z &ge; +2.00) = 1 &minus; 0.977250 = 0.022750</code>!</p>
+      <p><strong>2. Trên Excel &amp; Minitab:</strong> Trong Excel dùng <strong><code>=NORM.S.DIST(Z, TRUE)</code></strong> cho diện tích trái và <strong><code>=1-NORM.S.DIST(Z, TRUE)</code></strong> cho đuôi phải. Trong Minitab vào <code>Graph &gt; Probability Distribution Plot &gt; View Probability &rarr; Normal (Mean=0, SD=1)</code> để tô màu trực quan diện tích trái/phải ngay trên đường cong!</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY GEMBA &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Bóc Trần Nhầm Lẫn Giữa Bảng Tích Lũy Trái (0.8413) Và Bảng Từ Tâm (0.3413) Tại Nhà Máy Linh Kiện</h2>
+    <div class="section-subheading">Một sai sót đọc nhầm cấu trúc bảng Z làm ước tính phế phẩm sai lệch gần 3 lần ngay trên sàn sản xuất!</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Tại cuộc kiểm toán hiện trường không có mạng Internet, một kỹ sư QA tính được thông số lực kéo đứt mối hàn có <code>X&#772; = 100 N, s = 10 N</code> và giới hạn dưới <code>LSL = 90 N</code> (tức <code>Z = &minus;1.00</code>). Anh tra một cuốn sổ tay kỹ thuật có bảng Z dạng <strong>&ldquo;Từ tâm <code>0</code> đến <code>Z</code>&rdquo;</strong> thấy tại <code>1.00</code> ghi <strong><code>0.3413</code></strong>, rồi liền lấy <code>1 &minus; 0.3413 = 0.6587</code> và báo cáo hoảng loạn dây chuyền bị <strong><code>65.87%</code> mối hàn lỗi</strong>! Trong khi thực tế chỉ có <code>15.87%</code> lỗi!</h4>
+      <p><strong>Can thiệp chuẩn Master Black Belt (VTT 01):</strong> MBB lập tức chỉ thẳng vào sơ đồ bóng đổ ở đầu bảng sổ tay: bảng đó chỉ tính <strong>diện tích từ tâm <code>0</code> đến <code>1.00</code> (<code>0.3413</code>)</strong>, KHÔNG phải tích lũy từ <code>&minus;&infin;</code> đến <code>1.00</code> (<code>0.5000 + 0.3413 = 0.8413</code>)! Vì vậy, xác suất đuôi dưới <code>LSL</code> tại <code>Z = &minus;1.00</code> phải là <strong><code>0.5000 &minus; 0.3413 = 0.1587</code></strong> (hoặc dùng chuẩn bảng SSMI tích lũy trái: <code>1 &minus; 0.841345 =</code> <strong><code>0.158655 = 15.87%</code></strong>)! Sau đó MBB huấn luyện toàn đội kỹ thuật quy tắc kiểm tra <code>Z = 0.00</code> và thuộc lòng 3 mốc <code>68.27 / 95.45 / 99.73</code> để ước lượng nhẩm độ hợp lý trong 3 giây trước khi gửi báo cáo lên cấp trên!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Tra Bảng Máy Móc Không Vẽ Hình Đường Cong Chuẩn</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Tra thẳng số trong bảng Z mà không kiểm tra xem bảng đó tính diện tích từ <code>&minus;&infin;</code>, từ tâm <code>0</code>, hay phần đuôi phải!</li>
+          <li>Lấy con số <code>0.977250</code> của <code>Z = +2.00</code> làm tỷ lệ lỗi thay vì nhận ra đó là độ tin cậy đạt chuẩn bên trái!</li>
+          <li>Cộng nhầm đuôi hai phía của <code>&plusmn;3&sigma;</code> thành <code>0.0027</code> cho MỖI bên thay vì chia đôi ra <code>0.00135</code> mỗi đuôi!</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Chuẩn Phác Thảo Hình Chuông &amp; Quy Tắc 68-95-99.7 SSMI</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Luôn phác nhanh hình chuông, đánh dấu tâm <code>0</code> và tô đậm vùng xác suất cần tìm TRƯỚC khi nhìn vào bảng Z!</li>
+          <li>Kiểm tra ô <code>Z = 0.00</code> trong bảng để xác nhận bảng tích lũy trái (<code>0.5000</code>) và đối chiếu nhẩm với mốc <code>68.27 / 95.45 / 99.73</code>!</li>
+          <li>Thuộc lòng hai mốc chuẩn Slide 1: <code>Z = 1.00 &rarr; 0.841345</code> (đuôi <code>15.87%</code>) và <code>Z = 2.00 &rarr; 0.977250</code> (đuôi <code>2.275% = 22,750 DPMO</code>)!</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định Quy tắc 68.27-95.45-99.73, kỹ thuật tra ma trận hàng &times; cột, mốc Z = 1.00 / 2.00 và bẫy loại bảng Z</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Ý Nghĩa Trực Tiếp Của Các Con Số Trong Bảng Z Tiêu Chuẩn SSMI (VTT 01)</span>
+      <div class="quiz-question">Câu 1: Trong Bảng Diện tích dưới Đường cong Chuẩn của <strong>VTT 01 &amp; Slide 1 SSMI</strong>, khi tra tại giao điểm hàng <code>1.00</code> và cột <code>0.00</code> ta đọc được con số <strong><code>0.841345</code></strong>. Giá trị này biểu thị diện tích của vùng nào trên đường cong <code>Z(0, 1)</code>?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1201-1', 'Trap: The area between 0 and +1.00 is ONLY 0.341345 (~34%)! Because 0.841345 = 0.500000 + 0.341345, it represents the ENTIRE cumulative area from minus infinity up to Z = +1.00!', 'Bẫy nhầm với diện tích từ tâm 0 đến +1.00: Vùng từ 0 đến +1 chỉ là 0.341345 (34.13%); con số 0.841345 đã cộng thêm 0.50 bên trái nên là diện tích tích lũy từ âm vô cực đến +1.00!')">A. Diện tích giới hạn giữa tâm trung bình Z = 0.00 và mốc độ lệch chuẩn Z = +1.00 (tức khoảng 84.13%)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1201-1', 'Trap: The area to the RIGHT of Z = +1.00 is the small upper tail 1 - 0.841345 = 0.158655 (~15.87%)! The table entry 0.841345 is always the cumulative area to the LEFT of Z!', 'Bẫy đọc ngược chiều đuôi phải: Diện tích bên phải Z = +1.00 chỉ còn 1 - 0.841345 = 0.158655 (15.87%), còn con số 0.841345 trong bảng SSMI là diện tích nằm bên TRÁI Z = +1.00!')">B. Diện tích phần đuôi nằm bên phải mốc Z = +1.00 kéo dài ra tới dương vô cực (vùng vượt ngưỡng trên)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1201-1', 'Trap: The symmetric central area from -1.00 to +1.00 is 68.27% (0.6827), NOT 84.1345%! The value 0.841345 includes the entire left tail below -1.00 as well (from minus infinity to +1.00)!', 'Bẫy nhầm với khoảng đối xứng [-1, +1]: Vùng giữa -1 và +1 là 68.27%, còn 0.841345 bao gồm luôn cả đuôi trái dưới -1 (tích lũy trọn vẹn từ âm vô cực đến Z = +1.00)!')">C. Diện tích đối xứng nằm chính giữa hai mốc Z = &minus;1.00 và Z = +1.00 quanh tâm phân phối chuẩn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs1201-1', 'Correct! Directly from VTT 01 & Slide 1: Standard SSMI Z-table values represent cumulative area to the LEFT of Z (from minus infinity to +1.00 = 0.500000 + 0.341345 = 0.841345)!', 'Chính xác! Trực tiếp từ VTT 01 & Slide 1: Giá trị 0.841345 biểu thị toàn bộ diện tích tích lũy nằm bên trái điểm Z = +1.00 (từ âm vô cực đến +1.00, bằng 0.50 + 0.341345)!')">D. Toàn bộ diện tích tích lũy nằm bên trái mốc Z = +1.00, kéo dài từ âm vô cực đến đúng điểm Z = +1.00</button>
+      </div>
+      <div id="fb-bs1201-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Cấu Trúc Tọa Độ Hàng &times; Cột Của Bảng Tra Z (VTT 01)</span>
+      <div class="quiz-question">Câu 2: Để tra diện tích tích lũy ứng với <strong><code>Z = 1.63</code></strong> trên Bảng Z tiêu chuẩn hai chữ số thập phân (như Dr. Mikel J. Harry hướng dẫn cho <code>Z = 0.31</code> trong <strong>VTT 01</strong>), bạn phải tìm giao điểm của hàng nào và cột nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1201-2', 'Trap: Row 1.00 + Column 0.63 does NOT exist! Columns in a standard Z-table ONLY hold the second decimal digit from 0.00 through 0.09, while rows hold integer + first decimal (1.6)!', 'Bẫy tách sai vị trí thập phân: Các cột ngang của bảng Z chỉ chạy từ 0.00 đến 0.09 (chữ số thập phân thứ hai), không có cột 0.63; phải tách 1.63 = Hàng 1.6 + Cột 0.03!')">A. Hàng 1.00 ở cột dọc bên trái giao với Cột 0.63 ở hàng tiêu đề ngang trên cùng của bảng tra</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs1201-2', 'Correct! Directly matching VTT 01: Rows provide Z to the first decimal place (1.6) and columns pick up the second decimal digit (0.03), so their intersection gives Z = 1.6 + 0.03 = 1.63!', 'Chính xác! Khớp hoàn hảo VTT 01: Cột dọc bên trái lấy phần nguyên và chữ số thập phân thứ nhất (Hàng 1.6), hàng ngang trên cùng lấy chữ số thập phân thứ hai (Cột 0.03) tạo ra 1.63!')">B. Hàng 1.60 ở cột dọc bên trái giao với Cột 0.03 ở hàng tiêu đề ngang trên cùng của bảng tra</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1201-2', 'Trap: Row 1.60 + Column 0.30 equals 1.90, NOT 1.63! Remember the second decimal digit of 1.63 is 0.03 (three hundredths), NOT 0.30 (three tenths)!', 'Bẫy nhầm hàng phần trăm (0.03) với hàng phần mười (0.30): Hàng 1.60 cộng 0.30 sẽ thành 1.90! Chữ số thập phân thứ hai của 1.63 là cột 0.03!')">C. Hàng 1.60 ở cột dọc bên trái giao với Cột 0.30 ở hàng tiêu đề ngang trên cùng của bảng tra</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1201-2', 'Trap: Row 0.60 + Column 0.03 gives Z = 0.63 (missing the integer 1.00)! To look up Z = 1.63, move down to Row 1.60 and across to Column 0.03!', 'Bẫy bỏ quên phần nguyên 1: Giao điểm hàng 0.60 và cột 0.03 là Z = 0.63, thiếu hẳn 1 độ lệch chuẩn; muốn tra 1.63 phải xuống đúng Hàng 1.60 và sang Cột 0.03!')">D. Hàng 0.60 ở cột dọc bên trái giao với Cột 0.03 ở hàng tiêu đề ngang trên cùng của bảng tra</button>
+      </div>
+      <div id="fb-bs1201-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính Toán Diện Tích Hai Đuôi Ngoài &plusmn;3&sigma; Bằng Phép Trừ Thực Nghiệm (VTT 01)</span>
+      <div class="quiz-question">Câu 3: Dựa trên Quy tắc Thực nghiệm trong <strong>VTT 01</strong> (<code>&plusmn;3&sigma;</code> bao phủ <strong><code>99.73%</code></strong> tổng diện tích dưới đường cong chuẩn), hãy tính chính xác xác suất rơi vào <strong>MỘT đuôi duy nhất</strong> (ví dụ chỉ vượt quá <code>+3&sigma;</code>) và quy đổi sang PPM!</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1201-3', 'Trap: 0.0027 (2,700 PPM) is the COMBINED area of BOTH tails (< -3 and > +3)! Because the curve is symmetric, a SINGLE tail above +3 sigma is HALF of 0.0027, which is 0.00135 (1,350 PPM)!', 'Bẫy quên chia đôi hai đuôi: 1 - 0.9973 = 0.0027 (2,700 PPM) là tổng cả HAI đuôi trái và phải; diện tích của RIÊNG một đuôi vượt +3 sigma phải chia đôi còn 0.00135 (1,350 PPM)!')">A. Xác suất một đuôi là 0.00270 (0.270%), tương đương chính xác 2,700 PPM (lấy 1 &minus; 0.9973)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1201-3', 'Trap: 0.02275 (22,750 PPM) is the single-tail area beyond +2 sigma (from 95.45% rule), NOT +3 sigma! Beyond +3 sigma, single-tail area shrinks sharply to 0.00135 (1,350 PPM)!', 'Bẫy nhầm mốc +2 sigma với +3 sigma: Con số 0.02275 (22,750 PPM) là diện tích một đuôi vượt +2 sigma; còn vượt +3 sigma chỉ còn đúng 0.00135 (1,350 PPM)!')">B. Xác suất một đuôi là 0.02275 (2.275%), tương đương chính xác 22,750 PPM (chia đôi 4.55%)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs1201-3', 'Correct! Directly from VTT 01: 1 - 0.9973 = 0.0027 across BOTH tails; splitting 0.0027 symmetrically into two tails gives 0.00135 (0.135% = 1,350 PPM) for each single tail!', 'Chính xác! Trực tiếp từ VTT 01: Tổng hai đuôi ngoài +/-3 sigma là 1 - 0.9973 = 0.0027; chia đều đối xứng cho hai đuôi thu được đúng 0.00135 (0.135% = 1,350 PPM) cho mỗi đuôi!')">C. Xác suất một đuôi là 0.00135 (0.135%), tương đương chính xác 1,350 PPM (chia đôi 0.0027)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1201-3', 'Trap: 0.000135 (135 PPM) shifted the decimal point one place too far! Check carefully: 0.0027 / 2 = 0.00135, which multiplied by 1,000,000 equals 1,350 PPM (NOT 135 PPM)!', 'Bẫy lệch dấu phẩy thập phân 10 lần: Lấy 0.0027 chia 2 bằng 0.00135 (ba số 0 kể cả số trước dấu phẩy), nhân 1 triệu ra đúng 1,350 PPM chứ không phải 135 PPM!')">D. Xác suất một đuôi là 0.000135 (0.0135%), tương đương chính xác 135 PPM (lệch một bậc 10)</button>
+      </div>
+      <div id="fb-bs1201-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Bài Toán Ứng Dụng Hai Chiều Từ Ví Dụ IQ &amp; USL = 120 (VTT 01)</span>
+      <div class="quiz-question">Câu 4: Một dây chuyền đóng chai có thể tích phân phối Chuẩn với <code>X&#772; = 500 ml</code> và <code>s = 5 ml</code>. Giới hạn trên khách hàng là <code>USL = 510 ml</code> (biết <code>&Phi;(2.00) = 0.977250</code>). Áp dụng phương pháp <strong>VTT 01</strong>, hãy xác định <strong>Bậc năng lực Z</strong>, <strong>Độ tin cậy đạt chuẩn</strong> và <strong>DPMO vượt ngưỡng trên</strong>!</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs1201-4', 'Correct! Z = (510 - 500) / 5 = +2.00 (Two Sigma capable). Confidence of <= 510 ml is 97.725%, and upper-tail defect probability is 1 - 0.977250 = 0.02275 -> 22,750 DPMO!', 'Chính xác! Z = (510 - 500)/5 = +2.00 (năng lực Hai Sigma); độ tin cậy chai đạt <= 510 ml là 97.725%, và xác suất vượt quá 510 ml là 0.02275 = 22,750 DPMO!')">A. Z = +2.00 (năng lực 2-Sigma), độ tin cậy đạt chuẩn 97.725%, và tỷ lệ vượt ngưỡng là 22,750 DPMO</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1201-4', 'Trap: 45,500 DPMO (95.45% confidence) treated this as a TWO-SIDED spec [490, 510]! The problem specifies ONLY an upper limit USL = 510 ml, so only the right tail (0.02275 = 22,750 DPMO) counts!', 'Bẫy tính nhầm thành hai phía 95.45% / 45,500 DPMO: Đề bài chỉ có MỘT giới hạn trên USL = 510 ml (không có LSL), nên độ tin cậy là 97.725% và tỷ lệ lỗi một đuôi là 22,750 DPMO!')">B. Z = +2.00 (năng lực 2-Sigma), độ tin cậy đạt chuẩn 95.450%, và tỷ lệ vượt ngưỡng là 45,500 DPMO</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1201-4', 'Trap: 977,250 DPMO mistook the LEFT cumulative yield (0.977250) for the defect rate! You must subtract from 1 to get the upper defect tail: 1 - 0.977250 = 0.02275 -> 22,750 DPMO!', 'Bẫy nhầm diện tích đạt chuẩn 97.725% thành tỷ lệ lỗi: 0.977250 là phần nằm BÊN TRÁI USL (đạt yêu cầu); phần vượt ngưỡng là 1 - 0.977250 = 0.02275 = 22,750 DPMO!')">C. Z = +2.00 (năng lực 2-Sigma), độ tin cậy đạt chuẩn 2.275%, và tỷ lệ vượt ngưỡng là 977,250 DPMO</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1201-4', 'Trap: Z = (510 - 500) / 5 = +2.00, NOT +1.00! Dividing 10 ml by s = 5 ml equals 2.00 standard deviations (22,750 DPMO), NOT 1.00 standard deviation (158,655 DPMO)!', 'Bẫy chia nhầm 10/5 thành 1.00: Chênh lệch 510 - 500 = 10 ml chia cho độ lệch chuẩn s = 5 ml bằng đúng +2.00 sigma (22,750 DPMO), không phải +1.00 sigma (158,655 DPMO)!')">D. Z = +1.00 (năng lực 1-Sigma), độ tin cậy đạt chuẩn 84.135%, và tỷ lệ vượt ngưỡng là 158,655 DPMO</button>
+      </div>
+      <div id="fb-bs1201-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính Diện Tích Giữa Hai Mốc Z Dương Không Đối Xứng (Z = +1.00 đến Z = +2.00)</span>
+      <div class="quiz-question">Câu 5: Sử dụng hai con số phóng to trực tiếp trên <strong>Slide 1 SSMI</strong> (<code>&Phi;(1.00) = 0.841345</code> và <code>&Phi;(2.00) = 0.977250</code>), hãy tính chính xác tỷ lệ phần trăm diện tích dưới đường cong chuẩn nằm kẹp giữa <strong><code>Z = +1.00</code> và <code>Z = +2.00</code></strong>!</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1201-5', 'Trap: 27.18% (0.9545 - 0.6827) is the COMBINED area of BOTH bands [-2, -1] AND [+1, +2]! Because the question asks ONLY for the right-side band [+1, +2], divide 27.18% by 2 to get 13.59%!', 'Bẫy lấy 95.45% - 68.27% = 27.18% mà quên chia đôi: 27.18% là tổng cả HAI dải [-2, -1] và [+1, +2]; riêng dải dương [+1, +2] chỉ bằng một nửa là 13.5905%!')">A. Diện tích kẹp giữa Z = +1.00 và Z = +2.00 bằng 27.1810% (lấy 95.45% trừ 68.27% hai phía)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs1201-5', 'Correct! P(1.00 <= Z <= 2.00) = Phi(2.00) - Phi(1.00) = 0.977250 - 0.841345 = 0.135905 (13.5905%) — also verified by half of (95.45% - 68.27%) = 13.59%!', 'Chính xác! Lấy hai diện tích tích lũy trái trừ nhau: Phi(2.00) - Phi(1.00) = 0.977250 - 0.841345 = 0.135905 (13.5905%), khớp tuyệt đối với một nửa của (95.45% - 68.27%)!')">B. Diện tích kẹp giữa Z = +1.00 và Z = +2.00 bằng 13.5905% (lấy 0.977250 trừ 0.841345)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1201-5', 'Trap: 15.8655% is the ENTIRE right tail above +1.00 (from +1.00 to +infinity), which still includes the 2.275% tail beyond +2.00! Subtracting 0.02275 leaves 13.5905%!', 'Bẫy lấy trọn đuôi trên +1.00: 15.8655% kéo dài tới dương vô cực nên vẫn dính cả 2.275% nằm ngoài +2.00; trừ đi 2.275% mới còn đúng dải [+1, +2] là 13.5905%!')">C. Diện tích kẹp giữa Z = +1.00 và Z = +2.00 bằng 15.8655% (lấy 1 trừ diện tích trái tại +1.00)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1201-5', 'Trap: 34.1345% is the band from Z = 0.00 to Z = +1.00 (near the tall peak)! Because the curve drops steeply past +1.00, the next 1-sigma band [+1, +2] holds much less area: only 13.5905%!', 'Bẫy tưởng mọi khoảng rộng 1 sigma đều có cùng diện tích 34.13%: Vùng [0, +1] nằm ngay đỉnh chuông nên chứa 34.13%, còn vùng [+1, +2] dốc xuống mạnh nên chỉ chứa 13.5905%!')">D. Diện tích kẹp giữa Z = +1.00 và Z = +2.00 bằng 34.1345% (bằng đúng diện tích khoảng [0, +1])</button>
+      </div>
+      <div id="fb-bs1201-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Bắt Bẫy Sử Dụng Nhầm Bảng Z &ldquo;Từ Tâm 0 Đến Z&rdquo; Trên Sàn Sản Xuất</span>
+      <div class="quiz-question">Câu 6: Khi thẩm định báo cáo của một nhà cung cấp mới, bạn thấy họ tính <code>Z<sub>USL</sub> = +1.00</code> rồi tra một bảng Z cũ (dạng <em>0 to Z</em>) ra <code>0.3413</code>, sau đó tính tỷ lệ lỗi <code>= 1 &minus; 0.3413 = 65.87%</code>! Là Master Black Belt, bạn chỉnh sửa lại công thức cho đúng chuẩn bảng đó thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1201-6', 'Trap: Doubling 0.3413 gives 0.6827 (area inside [-1, +1]), and 1 - 0.6827 = 31.73% is BOTH tails combined! For a single upper spec USL at Z = +1.00, the right tail is 0.5000 - 0.3413 = 15.87%!', 'Bẫy nhân đôi thành hai đuôi 31.73%: Đề chỉ có giới hạn trên USL tại Z = +1.00; phần nửa phải của đường cong có tổng diện tích 0.5000, nên đuôi lỗi trên USL chỉ là 0.5000 - 0.3413 = 15.87%!')">A. Lấy 1 trừ đi hai lần số tra bảng (1 &minus; 2 &times; 0.3413) để tính đúng tỷ lệ lỗi vượt USL là 31.73%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1201-6', 'Trap: Adding 0.50 + 0.3413 = 0.8413 gives the YIELD (probability <= USL), NOT the defect rate above USL! To get the upper defect tail from a 0-to-Z table, subtract 0.3413 from 0.5000 -> 15.87%!', 'Bẫy cộng 0.50 ra 84.13% rồi báo làm tỷ lệ lỗi: 0.50 + 0.3413 = 84.13% là NĂNG SUẤT ĐẠT (<= USL), còn tỷ lệ lỗi vượt USL phải lấy 0.50 - 0.3413 = 15.87%!')">B. Cộng thêm 0.50 vào số tra bảng (0.50 + 0.3413) để thu được tỷ lệ lỗi vượt ngưỡng USL là 84.13%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1201-6', 'Trap: Using 0.3413 directly as the defect rate confuses the central slice [0, +1] with the upper tail [+1, +infinity)! The upper tail is strictly 0.5000 - 0.3413 = 0.1587 (15.87%)!', 'Bẫy lấy thẳng 34.13% làm tỷ lệ lỗi: Con số 0.3413 là vùng sản phẩm ĐẠT nằm giữa trung bình và +1 sigma; phần hỏng nằm ngoài +1 sigma là 0.5000 - 0.3413 = 15.87%!')">C. Giữ nguyên số tra bảng 0.3413 làm tỷ lệ lỗi vượt USL vì bảng 0-to-Z hiển thị trực tiếp xác suất đuôi</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs1201-6', 'Correct! In a 0-to-Z table, the entire right half from 0 to +infinity equals 0.5000, so the upper defect tail beyond Z = +1.00 is 0.5000 - 0.3413 = 0.1587 (15.87%), identical to 1 - 0.8413 in the SSMI cumulative table!', 'Chính xác! Vì bảng 0-to-Z chỉ đo từ tâm 0 đến +1.00 (0.3413) trên nửa phải có diện tích 0.5000, nên đuôi lỗi vượt USL bằng 0.5000 - 0.3413 = 0.1587 (15.87%), khớp hệt bảng SSMI!')">D. Lấy nửa phải trừ số tra bảng (0.5000 &minus; 0.3413) để tính đúng tỷ lệ lỗi vượt ngưỡng USL là 15.87%</button>
+      </div>
+      <div id="fb-bs1201-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Tra Bảng Cho Giá Trị Z Âm Khi Chỉ Có Bảng Z Dương (0.00 &rarr; 3.09)</span>
+      <div class="quiz-question">Câu 7: Bạn đang kiểm toán trên hiện trường với tờ <strong>Slide 1 SSMI</strong> (chỉ in các giá trị <code>Z &ge; 0</code> từ <code>0.00</code> đến <code>3.03</code>). Một quy trình có <code>LSL</code> nằm tại <strong><code>Z<sub>LSL</sub> = &minus;2.00</code></strong>. Không có bảng Z âm trong tay, làm cách nào bạn xác định chính xác tuyệt đối tỷ lệ lỗi <code>P(Z &lt; &minus;2.00)</code>?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1201-7', 'Trap: Flipping the sign of the table probability to -0.977250 is mathematically impossible — probabilities NEVER take negative values! By mirror symmetry, P(Z < -2.00) = P(Z > +2.00) = 1 - 0.977250 = 0.02275!', 'Bẫy đổi dấu xác suất thành số âm -0.977250: Xác suất luôn nằm trong [0, 1]! Nhờ tính đối xứng gương, đuôi trái dưới -2.00 bằng hệt đuôi phải trên +2.00 = 1 - 0.977250 = 0.02275!')">A. Tra tại Z = +2.00 được 0.977250 rồi gắn thêm dấu trừ phía trước thành xác suất âm &minus;0.977250</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1201-7', 'Trap: Taking 0.977250 directly gives P(Z > -2.00) (the 97.725% YIELD above LSL!), NOT the defect rate below LSL! You must subtract from 1 to get the symmetric left tail 0.02275!', 'Bẫy lấy thẳng 0.977250 làm tỷ lệ lỗi dưới LSL: Nhờ đối xứng, 0.977250 là diện tích ĐẠT nằm bên phải -2.00; còn đuôi lỗi dưới -2.00 phải lấy 1 - 0.977250 = 0.02275!')">B. Bỏ dấu âm rồi lấy thẳng giá trị tra bảng tại Z = +2.00 là 0.977250 làm tỷ lệ lỗi dưới LSL</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs1201-7', 'Correct! Because the Standard Normal curve is 100% symmetric around Z = 0, the left tail below -2.00 equals the exact mirror right tail above +2.00: P(Z < -2.00) = 1 - Phi(+2.00) = 1 - 0.977250 = 0.02275!', 'Chính xác! Do đường cong chuẩn đối xứng gương tuyệt đối qua trục Z = 0, diện tích đuôi trái dưới -2.00 bằng hệt đuôi phải trên +2.00: P(Z < -2.00) = 1 - 0.977250 = 0.02275 (2.275%)!')">C. Dùng tính đối xứng gương qua Z = 0: tra Phi(+2.00) = 0.977250 rồi lấy 1 &minus; 0.977250 = 0.02275</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1201-7', 'Trap: You do NOT need calculus or a separate negative table! Symmetry around Z = 0 guarantees Phi(-z) = 1 - Phi(+z) for EVERY z, so the positive Z-table solves all negative Z queries effortlessly!', 'Bẫy tưởng bảng dương không giải được Z âm: Nhờ đồng nhất thức đối xứng Phi(-z) = 1 - Phi(+z), chỉ cần một nửa bảng dương (0.00 đến 3.09) là giải trọn 100% mọi bài toán Z âm!')">D. Không thể giải bằng bảng dương của Slide 1; bắt buộc phải tìm bảng Z âm riêng hoặc dùng tích phân</button>
+      </div>
+      <div id="fb-bs1201-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Kiểm Chứng Tức Thì Độ Hợp Lý Của Báo Cáo Bằng Quy Tắc 68.27 / 95.45 / 99.73</span>
+      <div class="quiz-question">Câu 8: Trong buổi họp giao ban nhanh không mang máy tính, Trưởng bộ phận Chất lượng báo cáo một dây chuyền phân phối Chuẩn căn giữa có <code>Z<sub>LSL</sub> = &minus;2.00</code>, <code>Z<sub>USL</sub> = +2.00</code> và khẳng định tỷ lệ hàng đạt chuẩn nằm trong dung sai là <strong><code>97.73%</code></strong>. Dựa vào <strong>VTT 01</strong>, Master Black Belt bắt lỗi ngay tại chỗ thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs1201-8', 'Correct! 97.725% is the ONE-SIDED cumulative area (-infinity to +2.00), leaving out the lower tail below -2.00 (2.275%)! Between -2.00 and +2.00, the true two-sided yield is strictly 95.45% (4.55% total defects)!', 'Chính xác! Con số 97.725% là diện tích MỘT PHÍA (từ âm vô cực đến +2.00) nên bỏ sót mất đuôi dưới -2.00 (2.275%)! Hàng nằm gọn trong khoảng [-2, +2] chỉ đạt đúng 95.45% (tổng lỗi 4.55%)!')">A. Bắt lỗi ngay: 97.73% là diện tích một phía (&le; +2&sigma;); nằm gọn giữa &plusmn;2&sigma; chỉ đạt đúng 95.45% (tổng lỗi 4.55%)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1201-8', 'Trap: Approving 97.73% for a centered +/-2 sigma bilateral process understates scrap by HALF (2.275% reported vs 4.55% actual)! Both tails beyond -2 and +2 must be deducted!', 'Bẫy duyệt nhầm báo cáo thiếu một đuôi lỗi: Phê duyệt 97.73% nghĩa là đã che giấu mất một nửa số phế phẩm thực tế (chỉ tính 2.275% thay vì 4.55% của cả hai phía)!')">B. Chấp thuận báo cáo vì tra bảng Z tại 2.00 trên Slide 1 SSMI cho ra chính xác con số 0.977250 (97.73%)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1201-8', 'Trap: 99.73% corresponds to +/-3 sigma, NOT +/-2 sigma! At +/-2 sigma, the exact Empirical Rule yield is 95.45%, NOT higher than 97.73%!', 'Bẫy nhầm sang mốc +/-3 sigma: Con số 99.73% là của khoảng +/-3 sigma; còn khoảng +/-2 sigma chặt hơn nên tỷ lệ đạt chỉ là 95.45% chứ không thể lên tới 99.73%!')">C. Phản biện rằng hai phía phải đạt cao hơn là 99.73% vì đã cộng gộp cả hai nửa dương và âm của đường cong</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1201-8', 'Trap: 68.27% corresponds to +/-1 sigma, NOT +/-2 sigma! For +/-2 sigma centered specs, the Empirical Rule immediately gives 95.45% inside specs and 4.55% outside specs!', 'Bẫy nhầm sang mốc +/-1 sigma: 68.27% là vùng nằm giữa -1 và +1 sigma; còn với giới hạn +/-2 sigma thì tỷ lệ hàng đạt chuẩn là 95.45% (phần lỗi 4.55%)!')">D. Bắt lỗi ngay rằng khoảng &plusmn;2&sigma; chỉ chứa 68.27% sản phẩm đạt chuẩn nên tỷ lệ lỗi thực tế tới 31.73%</button>
+      </div>
+      <div id="fb-bs1201-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Chân Lý Cốt Lõi Của Bài 01 (Standard Z-Table)</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem chuẩn định nghĩa Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q"><strong>Quy tắc Thực nghiệm <code>&plusmn;1&sigma; / &plusmn;2&sigma; / &plusmn;3&sigma;</code></strong> trong <strong>VTT 01</strong> có 3 con số chính xác là bao nhiêu?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong><code>68.27%</code></strong> trong <code>&plusmn;1&sigma;</code> &bull; <strong><code>95.45%</code></strong> trong <code>&plusmn;2&sigma;</code> &bull; <strong><code>99.73%</code></strong> trong <code>&plusmn;3&sigma;</code> (còn lại <code>0.0027</code> chia đôi thành <code>0.00135</code> mỗi đuôi)!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Trên <strong>Slide 1 SSMI</strong>, tra tại <strong><code>Z = 1.00</code></strong> đọc được số nào và đuôi phải lớn hơn <code>+1.00</code> là bao nhiêu?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Tích lũy trái <strong><code>0.841345</code></strong> (<code>84.1345%</code> = <code>0.50 + 0.341345</code>); đuôi phải <strong><code>1 &minus; 0.841345 = 0.158655</code></strong> (<code>&approx; 16%</code>)!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Trên <strong>Slide 1 SSMI</strong>, tra tại <strong><code>Z = 2.00</code></strong> đọc được số nào và quy đổi ra <strong>DPMO một phía</strong> bằng bao nhiêu?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Tích lũy trái <strong><code>0.977250</code></strong> (<code>97.725%</code>); đuôi phải <strong><code>0.02275</code></strong> (<code>2.275%</code>), tương đương chính xác <strong><code>22,750 DPMO</code></strong> (quy trình 2-Sigma)!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Cách tách một giá trị <code>Z</code> hai chữ số thập phân (ví dụ <code>Z = 0.31</code>) để tra trên Bảng Z?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Tách thành <strong>Hàng (phần nguyên + thập phân 1: <code>0.3</code>)</strong> giao với <strong>Cột (thập phân 2: <code>0.01</code>)</strong> &rarr; giao điểm đọc trực tiếp <strong><code>0.621720</code></strong>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Làm sao tính <code>P(Z &lt; &minus;z)</code> cho <code>Z</code> âm khi trong tay chỉ có Bảng Z dương của SSMI?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Áp dụng <strong>tính đối xứng gương</strong> qua tâm <code>0</code>: <strong><code>P(Z &lt; &minus;z) = P(Z &gt; +z) = 1 &minus; &Phi;(+z)</code></strong>! Một bảng dương giải trọn cả hai phía!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước rèn phản xạ tra bảng Z chuẩn xác và kiểm toán nhanh báo cáo năng lực tại hiện trường</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1 (Dán Thẻ Tham Chiếu Nhanh 68.27 / 95.45 / 99.73 &amp; Bảng Z Chuẩn SSMI Tại Phòng Họp Chất Lượng):</strong> In gọn sơ đồ đường cong chuẩn tắc cùng các mốc <code>Z = 1.00 (84.13% / 15.87%)</code>, <code>Z = 2.00 (97.73% / 22,750 PPM)</code>, <code>Z = 3.00 (99.865% / 1,350 PPM)</code> để kiểm tra nhẩm tức thì mọi báo cáo KPI!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2 (Thực Hành Quy Tắc &ldquo;Vẽ Hình Trước &mdash; Tra Bảng Sau&rdquo; Cho Đội QA/Kỹ Sư):</strong> Bắt buộc mọi kỹ sư khi tính xác suất bằng tay hoặc Excel phải phác nhanh hình chuông và gạch chéo vùng cần tìm (trái / phải / giữa) để chấm dứt 100% lỗi nhầm giữa <code>0.97725</code> và <code>0.02275</code>!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3 (Kiểm Tra Chuẩn Hóa Loại Bảng Z Trong Toàn Bộ Tài Liệu Đào Tạo Nội Bộ):</strong> Rà soát các sổ tay kỹ thuật của nhà máy để thống nhất dùng duy nhất chuẩn <strong>Bảng Tích Lũy Trái (<code>&minus;&infin; &rarr; Z</code>, ô <code>0.00 = 0.5000</code>)</strong> đồng bộ 100% với hàm <code>NORM.S.DIST</code> của Excel và Slide SSMI!</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

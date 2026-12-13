@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 02: Biến Thiên và Phép Loại Suy Tín Hiệu Trên Nhiễu (Signal-to-Noise) — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 960px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .math-card {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 20px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.25);
+  }
+  .math-card .title {
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--emerald-mint);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .math-equation {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-family: 'Cambria Math', Georgia, serif;
+    font-size: 1.14rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 8px 0 14px;
+    line-height: 1.4;
+  }
+  .math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    padding: 0 8px;
+  }
+  .math-num {
+    border-bottom: 2px solid var(--emerald-mint);
+    padding-bottom: 4px;
+    color: #ffffff;
+    font-size: 1.0rem;
+  }
+  .math-den {
+    padding-top: 4px;
+    color: var(--emerald-mint);
+    font-size: 1.0rem;
+  }
+  .math-var { font-style: italic; color: #ffffff; }
+  .math-card .desc {
+    font-size: 0.92rem;
+    color: #d1fae5;
+    margin-top: 10px;
+    line-height: 1.6;
+    border-top: 1px dashed rgba(110,231,183,0.3);
+    padding-top: 10px;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+  .math-card .desc strong { color: #ffffff; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 13px 14px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.77rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 16px 18px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.04rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.91rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) { background: #f1f5f9; border-color: var(--emerald); color: var(--wood-dark); }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard { height: 225px; perspective: 1000px; cursor: pointer; }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.05rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.91rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Basic Statistics &bull; Variation Coefficient &bull; Lesson 02</div>
+    <h1 class="hero-title">BÀI 02: BIẾN THIÊN VÀ PHÉP LOẠI SUY TÍN HIỆU TRÊN NHIỄU (SIGNAL-TO-NOISE)</h1>
+    <div class="hero-title-en">Variation and the Signal-to-Noise Analogy</div>
+    <p class="hero-desc">Đi thẳng vào bảng tính Excel thực chiến của Dr. Mikel J. Harry (<strong>VTT 02 &amp; Summary Slide</strong>): tính chuẩn <strong><code>CV = E11 / C10 = 11.4%</code></strong> từ chuỗi đo độc lập <code>C4:C8</code>, chẩn đoán xu hướng biến thiên theo thời gian (<code>X&#772;</code> không đổi, <code>CV &uarr; &rArr; s &uarr;</code>), và làm chủ phép lật nghịch đảo thành <strong>Tỷ số Tín hiệu trên Nhiễu <code>SNR = C10 / E11</code></strong> cùng cầu nối <strong>Decibel Taguchi (<code>S/N dB</code>)</strong> trong Kỹ thuật Vững chắc (Robust Engineering)!</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 • TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Tính Tỷ Lệ Động, Chẩn Đoán Xu Hướng &amp; Tín Hiệu Trên Nhiễu (SNR)</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Thực Hành Bảng Tính Excel Gốc (VTT 02):</strong> Với chuỗi phép đo độc lập ở các ô <code>C4:C8</code>, bảng tính của Dr. Harry cho Trung bình <code>C10 = 101.5</code> và Độ lệch chuẩn <code>E11 = 11.5</code> (giá trị chưa làm tròn trong ô Excel cho <strong><code>CV = E11 / C10 = 0.114</code></strong> hay <strong><code>11.4%</code></strong>) &mdash; nghĩa là độ lệch chuẩn chiếm <code>11.4%</code> giá trị trung bình!</li>
+        <li><strong>Bản Chất Tỷ Lệ (Proportionality Law):</strong> Dù quy mô tăng gấp đôi từ <code>(X&#772; = 100, s = 10)</code> lên <code>(X&#772; = 200, s = 20)</code>, Hệ số Biến thiên vẫn giữ nguyên <strong><code>10%</code></strong>! <code>CV</code> chỉ phản ánh tỷ lệ tương đối giữa độ phân tán và trung bình.</li>
+        <li><strong>Chẩn Đoán Xu Hướng Theo Thời Gian (Dynamic Stability Signal):</strong> Nếu theo dõi dữ liệu qua nhiều ca/tháng và thấy <strong><code>CV</code> tăng dần trong khi Trung bình <code>X&#772;</code> giữ nguyên không đổi</strong>, Black Belt lập tức khẳng định <strong>Độ lệch chuẩn <code>s</code> (Nhiễu quy trình) đang phình to theo thời gian</strong> (mòn dao cụ, rơ cơ khí, suy thoái kiểm soát)!</li>
+        <li><strong>Phép Loại Suy Tín Hiệu Trên Nhiễu &amp; Thang Taguchi dB:</strong> Đảo ngược ô tính thành <strong><code>SNR = C10 / E11 = X&#772; / s</code></strong> (Tín hiệu trên Nhiễu &approx; <code>8.8</code>). Trong Thiết kế Vững chắc Taguchi (Robust Design, loại <em>Nominal-the-Best</em>), tỷ số này được logarit hóa sang đơn vị <strong>Decibel: <code>S/N (dB) = 10 &times; log<sub>10</sub>(X&#772;<sup>2</sup> / s<sup>2</sup>) = 20 &times; log<sub>10</sub>(SNR) = &minus;20 &times; log<sub>10</sub>(CV)</code></strong> &mdash; tối ưu hóa <code>S/N</code> nghĩa là <strong>tăng cường độ ổn định quy trình mà không cần mua linh kiện đắt tiền!</strong></li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight &mdash; Chiến Lược 2 Bước Của Taguchi: Tối Đa Hóa S/N Trước, Chỉnh Tâm Sau!)</div>
+      <p class="pro-tip-desc"><strong>Bí quyết cắt giảm 60% chi phí đầu tư thiết bị:</strong> Trong các dự án DOE / DFSS, đừng bao giờ vội chỉnh trung bình <code>X&#772;</code> về mục tiêu trước! Hãy dùng các tham số kiểm soát rẻ tiền để <strong>đẩy Tỷ số Tín hiệu trên Nhiễu <code>SNR = X&#772; / s</code> (và <code>S/N dB</code>) lên cực đại</strong> (thu nhỏ <code>CV</code> tối đa để miễn nhiễm với nhiễu môi trường), sau đó mới dùng một <em>yếu tố điều chỉnh tuyến tính (Adjustment Factor)</em> để kéo nhẹ trung bình <code>X&#772;</code> về đúng tâm mục tiêu <code>T</code>! Mỗi khi giảm một nửa <code>CV</code> (nhân đôi <code>SNR</code>), bạn ghi thêm đúng <strong><code>+6.02 dB</code></strong> độ vững chắc!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">4 Ứng Dụng Cốt Lõi Của Phép Loại Suy Signal-to-Noise (VTT 02)</h3>
+    <div class="grid-4">
+      <div class="trait-card">
+        <span class="trait-badge">1 &bull; EXCEL AUDIT</span>
+        <h4 class="trait-title">E11 / C10 = 11.4%</h4>
+        <p class="trait-desc">Từ <code>C4:C8</code>, chia <code>s</code> (<code>11.5</code>) cho <code>X&#772;</code> (<code>101.5</code>) cho biết ngay tỷ lệ nhiễu tương đối trên bảng tính!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">2 &bull; PROPORTIONALITY</span>
+        <h4 class="trait-title">10/100 = 20/200 = 10%</h4>
+        <p class="trait-desc">Hai quy trình khác quy mô gấp đôi nhưng cùng tỷ lệ <code>s / X&#772;</code> sẽ có cùng <code>CV = 10%</code> và cùng <code>SNR = 10</code>!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">3 &bull; TIME-SERIES DRIFT</span>
+        <h4 class="trait-title">X&#772; Cố Định, CV &uarr; &rArr; s &uarr;</h4>
+        <p class="trait-desc">Biến động tăng dần của <code>CV</code> khi tâm quy trình đứng yên là còi báo động sớm về suy giảm ổn định (<code>s</code> tăng)!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">4 &bull; TAGUCHI ROBUST dB</span>
+        <h4 class="trait-title">20 &middot; log<sub>10</sub>(X&#772; / s)</h4>
+        <p class="trait-desc">Quy đổi <code>SNR = 1 / CV</code> sang thang Decibel chuẩn Taguchi: giảm <code>CV</code> một nửa = cộng thêm <strong><code>+6.02 dB</code></strong>!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: PURE CSS MATH CARDS, VISUAL SVG DIAGRAM, CONVERSION TABLE & TOOL RECIPE -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; PHƯƠNG TRÌNH EXCEL CV &harr; SNR, THANG TAGUCHI dB &amp; PHÉP LOẠI SUY TÍN HIỆU/NHIỄU</span>
+    <h2 class="section-heading">Từ Bảng Tính Excel (C10 / E11) Đến Hệ Thống Đo Lường Độ Vững Chắc Taguchi (S/N Decibel)</h2>
+    <div class="section-subheading">Chuẩn hóa tính toán tỷ lệ tín hiệu trên nhiễu và quy đổi nhanh giữa CV, SNR tuyến tính và Taguchi S/N (dB)</div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 1: Bảng Tính Excel VTT 02 &mdash; CV (E11 / C10) &amp; Tỷ Số Tín Hiệu Trên Nhiễu (C10 / E11)</div>
+      <div class="math-equation">
+        <span class="math-var">CV</span> =
+        <div class="math-frac">
+          <span class="math-num"><span class="math-var">E11</span> (s = 11.5)</span>
+          <span class="math-den"><span class="math-var">C10</span> (X&#772; = 101.5)</span>
+        </div>
+        &approx; 0.114 (11.4%)
+        <span style="margin:0 12px; color:#fef08a;">&hArr;</span>
+        <span class="math-var">SNR</span> =
+        <div class="math-frac">
+          <span class="math-num"><span class="math-var">C10</span> (Signal)</span>
+          <span class="math-den"><span class="math-var">E11</span> (Noise)</span>
+        </div>
+        =
+        <div class="math-frac">
+          <span class="math-num">1</span>
+          <span class="math-den"><span class="math-var">CV</span></span>
+        </div>
+        &approx; 8.8
+      </div>
+      <div class="desc">
+        <strong>Lưu ý làm tròn hiển thị trên Excel (VTT 02):</strong> Trong video, Excel giữ đầy đủ chữ số thập phân nội bộ cho <code>s</code> và <code>X&#772;</code> (nên <code>E11 / C10</code> hiển thị <code>0.114 = 11.4%</code>; còn lấy số làm tròn <code>11.5 / 101.5</code> ra <code>0.1133 = 11.33%</code>). Luôn để Excel tham chiếu trực tiếp địa chỉ ô <code>=E11/C10</code> và <code>=C10/E11</code> thay vì gõ tay số làm tròn!
+      </div>
+    </div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 2: Cầu Nối Thang Decibel Taguchi (Nominal-the-Best Robust S/N Ratio)</div>
+      <div class="math-equation">
+        <span class="math-var">S/N</span><sub>dB</sub> = 10 &middot; log<sub>10</sub>
+        <span style="font-size:1.35rem;">(</span>
+        <div class="math-frac">
+          <span class="math-num"><span class="math-var">X&#772;</span><sup>2</sup></span>
+          <span class="math-den"><span class="math-var">s</span><sup>2</sup></span>
+        </div>
+        <span style="font-size:1.35rem;">)</span>
+        = 20 &middot; log<sub>10</sub>
+        <span style="font-size:1.35rem;">(</span>
+        <div class="math-frac">
+          <span class="math-num"><span class="math-var">X&#772;</span></span>
+          <span class="math-den"><span class="math-var">s</span></span>
+        </div>
+        <span style="font-size:1.35rem;">)</span>
+        = &minus;20 &middot; log<sub>10</sub>(<span class="math-var">CV</span>)
+      </div>
+      <div class="desc">
+        <strong>Quy tắc vàng Decibel trong Six Sigma:</strong> Vì dùng logarit cơ số 10, khi <code>CV = 10%</code> (<code>SNR = 10</code>) &rArr; <strong><code>S/N = 20 &times; log<sub>10</sub>(10) = 20.00 dB</code></strong>; khi cắt giảm một nửa nhiễu xuống <code>CV = 5%</code> (<code>SNR = 20</code>) &rArr; <strong><code>S/N = 26.02 dB</code></strong> (tăng <code>+6.02 dB</code>); khi đạt <code>CV = 1%</code> (<code>SNR = 100</code>) &rArr; <strong><code>S/N = 40.00 dB</code></strong>! Với mọi loại hàm Taguchi, <strong><code>S/N (dB)</code> càng LỚN càng TỐT!</strong>
+      </div>
+    </div>
+
+    <!-- CUSTOM INLINE SVG: EXCEL BRIDGE + SIGNAL-TO-NOISE ANALOGY + TIME-SERIES DRIFT -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Sơ Đồ Thực Chiến (VTT 02): Bảng Tính Excel (C4:C8 &rarr; CV &amp; SNR), Phép Loại Suy Sóng Tín Hiệu/Nhiễu &amp; Chẩn Đoán Trôi Theo Thời Gian
+      </div>
+      <svg viewBox="0 0 980 440" width="100%" style="min-width:740px; display:block; margin:0 auto;" role="img" aria-label="Two-panel visual of VTT 02: Left panel shows the Excel calculation flow from cells C4:C8 to Mean C10 = 101.5 and SD E11 = 11.5, computing CV = E11/C10 = 11.4% and SNR = C10/E11 = 8.8 (Taguchi 18.9 dB), plus proportionality comparison 100/10 vs 200/20. Right panel shows the Signal-to-Noise wave analogy (clean strong signal vs noisy static) and a time-series drift chart where mean is constant while CV rises over time, proving SD is increasing.">
+        <!-- LEFT PANEL: VTT 02 EXCEL WORKSHEET ENGINE & PROPORTIONALITY -->
+        <rect x="14" y="14" width="460" height="382" rx="10" fill="#082f49" stroke="#38bdf8" stroke-width="1.5"/>
+        <text x="244" y="38" fill="#fef08a" font-size="11.5" font-weight="900" text-anchor="middle">1. BẢNG TÍNH EXCEL CHUẨN VTT 02 (C4:C8 &rarr; CV &amp; SNR)</text>
+
+        <!-- Simulated Excel Grid -->
+        <rect x="32" y="52" width="424" height="176" rx="8" fill="#022c22" stroke="#10b981" stroke-width="1.3"/>
+        <rect x="32" y="52" width="424" height="26" rx="8" fill="#064e3b"/>
+        <text x="82" y="69" fill="#6ee7b7" font-size="10" font-weight="900" text-anchor="middle">Ô EXCEL</text>
+        <text x="220" y="69" fill="#6ee7b7" font-size="10" font-weight="900" text-anchor="middle">ĐẠI LƯỢNG &amp; CÔNG THỨC</text>
+        <text x="394" y="69" fill="#fef08a" font-size="10" font-weight="900" text-anchor="middle">KẾT QUẢ</text>
+
+        <line x1="32" y1="78" x2="456" y2="78" stroke="#10b981" stroke-width="1"/>
+        <text x="82" y="98" fill="#cbd5e1" font-size="10" font-weight="800" text-anchor="middle">C4 : C8</text>
+        <text x="220" y="98" fill="#ecfdf5" font-size="9.8" font-weight="700" text-anchor="middle">Chuỗi 5 phép đo độc lập (Raw Data)</text>
+        <text x="394" y="98" fill="#a7f3d0" font-size="10" font-weight="800" text-anchor="middle">n = 5</text>
+
+        <line x1="32" y1="108" x2="456" y2="108" stroke="#1e293b" stroke-width="1"/>
+        <text x="82" y="128" fill="#fef08a" font-size="10.5" font-weight="900" text-anchor="middle">C10</text>
+        <text x="220" y="128" fill="#fef08a" font-size="10" font-weight="800" text-anchor="middle">Mean X&#x0304; &mdash; TÍN HIỆU (Signal)</text>
+        <text x="394" y="128" fill="#fef08a" font-size="11" font-weight="900" text-anchor="middle">101.5</text>
+
+        <line x1="32" y1="138" x2="456" y2="138" stroke="#1e293b" stroke-width="1"/>
+        <text x="82" y="158" fill="#fca5a5" font-size="10.5" font-weight="900" text-anchor="middle">E11</text>
+        <text x="220" y="158" fill="#fca5a5" font-size="10" font-weight="800" text-anchor="middle">Stdev s &mdash; NHIỄU (Noise)</text>
+        <text x="394" y="158" fill="#fca5a5" font-size="11" font-weight="900" text-anchor="middle">11.5</text>
+
+        <line x1="32" y1="168" x2="456" y2="168" stroke="#10b981" stroke-width="1"/>
+        <text x="82" y="188" fill="#38bdf8" font-size="10.2" font-weight="900" text-anchor="middle">CV</text>
+        <text x="220" y="188" fill="#ffffff" font-size="10.2" font-weight="900" text-anchor="middle">= E11 / C10 (Noise / Signal)</text>
+        <text x="394" y="188" fill="#38bdf8" font-size="11.2" font-weight="900" text-anchor="middle">11.4%</text>
+
+        <line x1="32" y1="198" x2="456" y2="198" stroke="#1e293b" stroke-width="1"/>
+        <text x="82" y="218" fill="#6ee7b7" font-size="10.2" font-weight="900" text-anchor="middle">SNR</text>
+        <text x="220" y="218" fill="#ffffff" font-size="10.2" font-weight="900" text-anchor="middle">= C10 / E11 (Signal / Noise)</text>
+        <text x="394" y="218" fill="#6ee7b7" font-size="11.2" font-weight="900" text-anchor="middle">8.8 (18.9 dB)</text>
+
+        <!-- Proportionality Visual Box (VTT 02: 100/10 vs 200/20) -->
+        <rect x="32" y="242" width="424" height="140" rx="8" fill="#064e3b" stroke="#6ee7b7" stroke-width="1.3"/>
+        <text x="244" y="264" fill="#fef08a" font-size="10.5" font-weight="900" text-anchor="middle">TÍNH TỶ LỆ (PROPORTIONALITY &mdash; VTT 02)</text>
+
+        <!-- Bar 1: Mean 100, SD 10 -->
+        <text x="48" y="294" fill="#d1fae5" font-size="9.8" font-weight="800">Lô A: X&#x0304; = 100, s = 10</text>
+        <rect x="48" y="302" width="160" height="18" rx="4" fill="#022c22" stroke="#6ee7b7" stroke-width="1"/>
+        <rect x="48" y="302" width="16" height="18" rx="4" fill="#f87171"/>
+        <text x="220" y="315" fill="#6ee7b7" font-size="10.2" font-weight="900">CV = 10% &bull; SNR = 10 (20.0 dB)</text>
+
+        <!-- Bar 2: Mean 200, SD 20 -->
+        <text x="48" y="344" fill="#d1fae5" font-size="9.8" font-weight="800">Lô B: X&#x0304; = 200, s = 20</text>
+        <rect x="48" y="352" width="320" height="18" rx="4" fill="#022c22" stroke="#6ee7b7" stroke-width="1"/>
+        <rect x="48" y="352" width="32" height="18" rx="4" fill="#f87171"/>
+        <text x="378" y="365" fill="#fef08a" font-size="10.2" font-weight="900">CV = 10%!</text>
+
+        <!-- RIGHT PANEL: SIGNAL-TO-NOISE ANALOGY + TIME-SERIES DRIFT DIAGNOSTIC -->
+        <rect x="492" y="14" width="474" height="382" rx="10" fill="#052e23" stroke="#10b981" stroke-width="1.5"/>
+        <text x="729" y="38" fill="#fef08a" font-size="11.5" font-weight="900" text-anchor="middle">2. PHÉP LOẠI SUY SÓNG TÍN HIỆU/NHIỄU &amp; CHẨN ĐOÁN TRÔI</text>
+
+        <!-- Top right sub-box: High SNR vs Low SNR waveform -->
+        <rect x="510" y="52" width="438" height="154" rx="8" fill="#022c22" stroke="#38bdf8" stroke-width="1.2"/>
+        <text x="615" y="72" fill="#6ee7b7" font-size="10" font-weight="900" text-anchor="middle">SNR CAO (20:1 &bull; CV = 5% &bull; 26.0 dB)</text>
+        <!-- Clean wave -->
+        <line x1="528" y1="126" x2="706" y2="126" stroke="#334155" stroke-width="1" stroke-dasharray="3,3"/>
+        <path d="M 528,126 C 546,84 568,84 586,126 C 604,168 626,168 644,126 C 662,84 684,84 702,126" fill="none" stroke="#10b981" stroke-width="3"/>
+        <text x="615" y="192" fill="#a7f3d0" font-size="9.2" font-weight="800" text-anchor="middle">Tín hiệu rõ nét &bull; Nhiễu cực nhỏ &rArr; Vững chắc!</text>
+
+        <line x1="726" y1="62" x2="726" y2="196" stroke="#334155" stroke-width="1.2"/>
+
+        <text x="836" y="72" fill="#fca5a5" font-size="10" font-weight="900" text-anchor="middle">SNR THẤP (3:1 &bull; CV = 33% &bull; 9.5 dB)</text>
+        <!-- Noisy jagged wave -->
+        <line x1="744" y1="126" x2="932" y2="126" stroke="#334155" stroke-width="1" stroke-dasharray="3,3"/>
+        <polyline fill="none" stroke="#f87171" stroke-width="2.2" points="744,128 754,96 764,142 774,80 784,132 794,104 804,164 814,118 824,174 834,122 844,158 854,92 864,148 874,84 884,136 894,96 904,154 914,114 926,144"/>
+        <text x="836" y="192" fill="#fecaca" font-size="9.2" font-weight="800" text-anchor="middle">Nhiễu đè Tín hiệu &rArr; Phế phẩm &amp; Khiếu nại!</text>
+
+        <!-- Bottom right sub-box: Time-series monitoring (VTT 02) -->
+        <rect x="510" y="218" width="438" height="164" rx="8" fill="#022c22" stroke="#f59e0b" stroke-width="1.3"/>
+        <text x="729" y="238" fill="#fef08a" font-size="10.2" font-weight="900" text-anchor="middle">CHẨN ĐOÁN XU HƯỚNG THEO THỜI GIAN (VTT 02)</text>
+
+        <!-- Chart axes -->
+        <line x1="556" y1="342" x2="926" y2="342" stroke="#94a3b8" stroke-width="1.6"/>
+        <line x1="556" y1="252" x2="556" y2="342" stroke="#94a3b8" stroke-width="1.6"/>
+        <text x="548" y="274" fill="#fef08a" font-size="8.8" font-weight="800" text-anchor="end">X&#x0304;</text>
+        <text x="548" y="330" fill="#f87171" font-size="8.8" font-weight="800" text-anchor="end">CV</text>
+
+        <!-- Constant Mean horizontal line -->
+        <line x1="566" y1="274" x2="914" y2="274" stroke="#fef08a" stroke-width="2.4" stroke-dasharray="6,3"/>
+        <text x="740" y="266" fill="#fef08a" font-size="9.2" font-weight="900" text-anchor="middle">Trung bình X&#x0304; = Hằng số (Không đổi)</text>
+
+        <!-- Rising CV trend line -->
+        <polyline fill="none" stroke="#f87171" stroke-width="3" points="566,332 636,324 706,314 776,300 846,284 914,264"/>
+        <circle cx="566" cy="332" r="3.5" fill="#f87171"/>
+        <circle cx="706" cy="314" r="3.5" fill="#f87171"/>
+        <circle cx="846" cy="284" r="4" fill="#f87171"/>
+        <circle cx="914" cy="264" r="4.5" fill="#f87171" stroke="#fff" stroke-width="1.2"/>
+        <text x="810" y="328" fill="#fca5a5" font-size="9.4" font-weight="900" text-anchor="middle">CV tăng dần (5% &rarr; 18%)</text>
+
+        <text x="729" y="360" fill="#6ee7b7" font-size="9.2" font-weight="800" text-anchor="middle">T1 &rarr; T2 &rarr; T3 &rarr; T4 &rarr; T5 (Thời gian)</text>
+        <text x="729" y="375" fill="#fef08a" font-size="9.4" font-weight="900" text-anchor="middle">&rArr; Kết luận tức thì: Độ lệch chuẩn s (Nhiễu) đang PHÌNH TO theo thời gian!</text>
+
+        <!-- BOTTOM MAXIM BAR -->
+        <rect x="14" y="406" width="952" height="24" rx="6" fill="#064e3b" stroke="#fef08a" stroke-width="1.2"/>
+        <text x="490" y="422" fill="#fef08a" font-size="10.4" font-weight="900" text-anchor="middle">Quy Luật Taguchi Robust Design: Giảm một nửa CV (&darr;50%) &hArr; Tăng gấp đôi SNR (&times;2) &hArr; Cộng thêm đúng +6.02 dB độ vững chắc!</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng Quy Đổi Nhanh Master Black Belt: CV (%) &harr; SNR Tuyến Tính (X&#772;/s) &harr; Taguchi S/N (dB)</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Hệ Số Biến Thiên (CV)<span class="th-vi">s / X&#772; (%)</span></th>
+            <th>Tỷ Số SNR Tuyến Tính<span class="th-vi">X&#772; / s = 1 / CV</span></th>
+            <th>Taguchi S/N (dB)<span class="th-vi">20 &times; log<sub>10</sub>(SNR)</span></th>
+            <th>Đánh Giá Độ Vững Chắc Quy Trình<span class="th-vi">Process Robustness Benchmark</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong><code>25.0%</code></strong> (<code>0.25</code>)</td>
+            <td><code>4.0 : 1</code></td>
+            <td><strong><code>12.04 dB</code></strong></td>
+            <td>Nhiễu rất lớn &mdash; Quy trình bất ổn, cần kiểm tra ngay nguồn biến thiên đặc biệt</td>
+          </tr>
+          <tr>
+            <td><strong><code>11.4%</code></strong> (<code>0.114</code> &mdash; VTT 02)</td>
+            <td><code>8.77 : 1</code></td>
+            <td><strong><code>18.86 dB</code></strong></td>
+            <td>Ví dụ gốc bảng tính Excel VTT 02 (<code>C10 = 101.5</code>, <code>E11 = 11.5</code>)</td>
+          </tr>
+          <tr>
+            <td><strong><code>10.0%</code></strong> (<code>0.10</code> &mdash; Slide)</td>
+            <td><code>10.0 : 1</code></td>
+            <td><strong><code>20.00 dB</code></strong></td>
+            <td>Mốc chuẩn tham chiếu (<code>100 / 10</code> hoặc <code>200 / 20</code>): Tín hiệu gấp 10 lần Nhiễu</td>
+          </tr>
+          <tr>
+            <td><strong><code>5.0%</code></strong> (<code>0.05</code>)</td>
+            <td><code>20.0 : 1</code></td>
+            <td><strong><code>26.02 dB</code></strong></td>
+            <td>Cắt một nửa <code>CV</code> &rArr; Tăng đúng <strong><code>+6.02 dB</code></strong> độ vững chắc chống nhiễu!</td>
+          </tr>
+          <tr>
+            <td><strong><code>1.0%</code></strong> (<code>0.01</code>)</td>
+            <td><code>100.0 : 1</code></td>
+            <td><strong><code>40.00 dB</code></strong></td>
+            <td>Đẳng cấp chính xác cao (High-Precision Engineering &mdash; Nhiễu chỉ bằng 1% Tín hiệu)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Black Belt Tool Recipe: Thiết Lập Dashboard CV, SNR &amp; Taguchi dB Trên Excel &amp; Minitab</div>
+      <p><strong>1. Trên Microsoft Excel (Khớp 100% VTT 02):</strong> Với dữ liệu đo trong <code>C4:C8</code>, đặt <code>C10</code> là <code>=AVERAGE($C$4:$C$8)</code>, đặt <code>E11</code> là <code>=STDEV.S($C$4:$C$8)</code>. Tính <strong><code>CV</code></strong> bằng <strong><code>=E11/C10</code></strong>, tính <strong><code>SNR</code></strong> bằng <strong><code>=C10/E11</code></strong>, và tính thẳng <strong>Taguchi <code>S/N (dB)</code></strong> cho bài toán <em>Nominal-the-Best</em> bằng <strong><code>=10*LOG10((C10^2)/(E11^2))</code></strong> (hoặc gọn hơn <code>=20*LOG10(C10/E11)</code>)!</p>
+      <p><strong>2. Trên Minitab:</strong> Với các thí nghiệm tối ưu hóa độ vững chắc (Robust Parameter Design), vào <code>Stat &gt; DOE &gt; Taguchi &gt; Analyze Taguchi Design</code> &rarr; nhấn <code>Options...</code> &rarr; chọn mục tiêu <strong><code>Nominal is best: 10*log10(Ybar^2 / s^2)</code></strong>. Minitab sẽ xuất thẳng bảng xếp hạng <code>Delta</code> các yếu tố giúp tối đa hóa <code>S/N (dB)</code> trước khi tinh chỉnh trung bình!</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY GEMBA &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Phát Hiện Sớm Dao Cắt Bị Mòn Qua Chuỗi CV Theo Thời Gian &amp; Đẩy S/N Tăng +6.02 dB Tiết Kiệm 145.000 USD</h2>
+    <div class="section-subheading">Tại sao nhìn đường Trung bình X&#772; đứng yên lại giấu kín thảm họa rơ trục chính CNC?</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Tại phân xưởng gia công vỏ hộp số ô tô, kỹ sư vận hành chỉ theo dõi đường <strong>Trung bình <code>X&#772; = 80.00 mm</code></strong> mỗi tuần. Trong suốt 6 tuần liên tiếp, <code>X&#772;</code> giữ phẳng hoàn hảo ở <code>80.00 mm</code> nên phân xưởng cho rằng máy hoàn toàn khỏe mạnh. Tuy nhiên, đến tuần thứ 7, hàng loạt vỏ hộp số bị trả về vì rò dầu khiến chi phí sửa chữa và phạt giao hàng tăng vọt!</h4>
+      <p><strong>Can thiệp chuẩn Master Black Belt (VTT 02 &amp; Taguchi Robust Engineering):</strong> Black Belt trích xuất lại bảng theo dõi <code>CV</code> và <code>SNR</code> hàng tuần: dù <code>X&#772;</code> đứng yên tại <code>80.00 mm</code>, chỉ số <strong><code>CV</code> đã leo thang âm thầm từ <code>0.25%</code> (<code>s = 0.20 mm</code>, <code>SNR = 400</code>, <code>52.04 dB</code>) ở tuần 1 lên <code>0.50%</code> (<code>s = 0.40 mm</code>, <code>SNR = 200</code>, <code>46.02 dB</code> &mdash; mất đúng <code>6.02 dB</code>!) ở tuần 6</strong> do bạc đạn trục chính mòn dần! Đội dự án thiết lập cảnh báo sớm theo dõi <code>CV</code> / <code>s</code> kết hợp tối ưu chế độ cắt bằng Taguchi DOE giúp giảm một nửa <code>CV</code> trở lại <code>0.20%</code>, phục hồi hơn <code>+7.9 dB</code> độ vững chắc và thu về <strong><code>145.000 USD/năm</code></strong> Hard Savings!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Quản Trị Chỉ Nhìn Trung Bình &amp; Chạy Đuổi Chỉnh Máy</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Thấy <code>X&#772;</code> đứng yên liền chủ quan bỏ qua độ phân tán <code>s</code> đang âm thầm phình to!</li>
+          <li>Vội chỉnh bù dao liên tục để kéo <code>X&#772;</code> về tâm trong khi chưa khóa nguồn nhiễu làm <code>SNR</code> lao dốc!</li>
+          <li>Chi ngân sách lớn mua vật tư đắt tiền thay vì dùng thiết kế vững chắc Taguchi nâng <code>S/N (dB)</code>!</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Chuẩn Signal-to-Noise SSMI &amp; Taguchi (VTT 02)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Theo dõi song song <code>X&#772;</code> và <code>CV</code> (hoặc <code>s</code>): hễ <code>X&#772;</code> cố định mà <code>CV &uarr;</code> là chặn ngay suy thoái <code>s &uarr;</code>!</li>
+          <li>Áp dụng kỷ luật 2 bước Taguchi: <strong>Tối đa hóa <code>S/N (dB)</code> (giảm <code>CV</code>) trước</strong>, chỉnh tâm <code>X&#772;</code> sau!</li>
+          <li>Chuyển hóa thành ngôn ngữ Decibel chuẩn hóa (<code>+6.02 dB</code> mỗi lần giảm nửa nhiễu) để lượng hóa độ vững chắc!</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định công thức Excel VTT 02, chẩn đoán xu hướng CV theo thời gian, tính tỷ lệ và thang Decibel Taguchi</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Quy Luật Chẩn Đoán Xu Hướng CV Theo Thời Gian (VTT 02)</span>
+      <div class="quiz-question">Câu 1: Trong <strong>VTT 02</strong>, Dr. Mikel J. Harry nêu kịch bản theo dõi một tập dữ liệu sản xuất theo thời gian: nếu thấy <strong>Hệ số Biến thiên <code>CV</code> tăng dần liên tục trong khi giá trị trung bình <code>X&#772;</code> không đổi</strong>, ta rút ra kết luận chắc chắn nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0902-1', 'Trap: If s were decreasing while X-bar stayed constant, CV = s / X-bar would DECREASE, not increase! Rising CV with constant mean proves standard deviation s is rising!', 'Bẫy ngược chiều toán học: Nếu s giảm dần còn X-bar không đổi thì CV = s / X-bar phải giảm dần! CV tăng lên khi mẫu số X-bar đứng yên chứng tỏ tử số s đang tăng lên!')">A. Độ lệch chuẩn s của quy trình đang thu hẹp dần theo thời gian, chứng tỏ quá trình ngày càng ổn định hơn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0902-1', 'Trap: Changing sample size n alone does NOT cause a systematic upward trend in CV! A steady rise in CV under a constant mean signals rising process noise (s increasing)!', 'Bẫy đổ lỗi cho cỡ mẫu n: Thay đổi cỡ mẫu không làm CV tăng đơn điệu; khi mẫu số X-bar cố định mà CV tăng đều theo thời gian, nguyên nhân trực tiếp là s đang phình to!')">B. Cỡ mẫu n thu thập mỗi ca đang tăng lên theo thời gian trong khi độ phân tán thực tế s hoàn toàn giữ nguyên</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0902-1', 'Correct! Directly from VTT 02: Since CV = s / X-bar and denominator X-bar is constant, an increasing CV over time mathematically proves that standard deviation s (noise) is increasing!', 'Chính xác! Trực tiếp từ VTT 02: Vì CV = s / X-bar và mẫu số X-bar không đổi, việc CV tăng theo thời gian chứng minh chắc chắn Độ lệch chuẩn s (nhiễu quy trình) đang tăng lên!')">C. Độ lệch chuẩn s (nhiễu quy trình) đang tăng dần theo thời gian, cảnh báo độ ổn định của hệ thống suy giảm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0902-1', 'Trap: SNR = 1 / CV moves in the OPPOSITE direction of CV! When CV increases over time, SNR is FALLING, meaning the signal is getting drowned out by growing noise!', 'Bẫy ngược chiều với SNR: Vì SNR = 1 / CV nên khi CV tăng lên theo thời gian, tỷ số Tín hiệu trên Nhiễu SNR đang giảm sút nghiêm trọng chứ không hề mạnh lên!')">D. Tỷ số Tín hiệu trên Nhiễu SNR đang tăng trưởng mạnh theo thời gian, giúp tín hiệu quy trình vượt trội nhiễu</button>
+      </div>
+      <div id="fb-bs0902-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Bản Chất Tỷ Lệ (Proportionality) &amp; Phép Lật Ô Excel (VTT 02)</span>
+      <div class="quiz-question">Câu 2: Trong bảng tính mẫu của <strong>VTT 02</strong>, giá trị trung bình nằm tại ô <code>C10</code> và độ lệch chuẩn nằm tại ô <code>E11</code>. Để hình thành <strong>Tỷ số Tín hiệu trên Nhiễu (SNR)</strong> theo đúng phép loại suy của Dr. Harry, ta phải đặt công thức Excel như thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0902-2', 'Correct! VTT 02 explicitly places C10 (the mean = Signal) in the numerator and E11 (the standard deviation = Noise) in the denominator: =C10/E11!', 'Chính xác! VTT 02 chỉ rõ: đặt C10 (trung bình = Tín hiệu) ở tử số và chia cho E11 (độ lệch chuẩn = Nhiễu) ở mẫu số bằng công thức =C10/E11!')">A. Gõ =C10/E11 để đặt trung bình (Tín hiệu) ở tử số và chia cho độ lệch chuẩn (Nhiễu) nằm ở mẫu số</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0902-2', 'Trap: =E11/C10 calculates the Coefficient of Variation (CV = Noise / Signal), NOT the Signal-to-Noise Ratio! You must flip numerator and denominator to get SNR = C10 / E11!', 'Bẫy gõ nhầm công thức CV (=E11/C10): Đặt độ lệch chuẩn trên trung bình là Hệ số Biến thiên CV; muốn tạo Tỷ số Tín hiệu trên Nhiễu SNR phải lật ngược thành =C10/E11!')">B. Gõ =E11/C10 để đặt độ lệch chuẩn (Nhiễu) ở tử số và chia cho giá trị trung bình (Tín hiệu) ở mẫu số</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0902-2', 'Trap: =C10-E11 subtracts noise from signal in raw units, which is NOT a dimensionless ratio! Signal-to-Noise Ratio is a quotient =C10/E11!', 'Bẫy dùng phép trừ thay vì phép chia: Lấy trung bình trừ độ lệch chuẩn vẫn mang đơn vị đo thô chứ không phải Tỷ số Tín hiệu trên Nhiễu không đơn vị =C10/E11!')">C. Gõ =C10-E11 để lấy tín hiệu trừ đi nhiễu nhằm tính phần biên an toàn còn lại của phân phối quy trình</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0902-2', 'Trap: =C10*E11 multiplies signal by noise — making the index LARGER when noise grows worse! SNR must DIVIDE Signal by Noise (=C10/E11) so higher noise lowers SNR!', 'Bẫy nhân Tín hiệu với Nhiễu: Nếu nhân C10*E11 thì nhiễu càng lớn chỉ số lại càng cao (ngược hoàn toàn mục tiêu)! SNR phải lấy Tín hiệu chia cho Nhiễu (=C10/E11)!')">D. Gõ =C10*E11 để nhân trung bình với độ lệch chuẩn nhằm khuếch đại đồng thời công suất tín hiệu của lô</button>
+      </div>
+      <div id="fb-bs0902-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính Toán Tỷ Số SNR &amp; Thang Taguchi Decibel (S/N dB) Cho Nominal-the-Best</span>
+      <div class="quiz-question">Câu 3: Một mạch khuếch đại công nghiệp có điện áp ra trung bình <strong><code>X&#772; = 50 V</code></strong> và độ lệch chuẩn <strong><code>s = 2.5 V</code></strong>. Hãy tính đồng thời <strong>Hệ số Biến thiên <code>CV</code></strong>, <strong><code>SNR</code> tuyến tính</strong> và <strong><code>S/N</code> theo thang Decibel Taguchi</strong> (<code>20 &times; log<sub>10</sub>(X&#772;/s)</code>, biết <code>log<sub>10</sub>(2) &approx; 0.301</code>)!</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0902-3', 'Trap: 13.01 dB multiplied log10(20) = 1.301 by 10 instead of 20! Because Taguchi uses 10*log10(X-bar^2 / s^2) = 20*log10(X-bar / s), the correct result is 20 * 1.301 = 26.02 dB!', 'Bẫy quên bình phương trong logarit (lấy 10 x 1.301 = 13.01 dB): Công thức Taguchi là 10 x log10(X-bar^2 / s^2) = 20 x log10(20) = 20 x 1.301 = 26.02 dB!')">A. CV = 5.0%, SNR tuyến tính = 20.0 và Taguchi S/N = 13.01 dB (do bấm 10 &times; log<sub>10</sub>(20))</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0902-3', 'Trap: -26.02 dB forgot the minus sign in -20*log10(CV) or computed +20*log10(0.05)! Since SNR = 20 > 1, Taguchi S/N is POSITIVE +26.02 dB!', 'Bẫy ngược dấu thành -26.02 dB do bấm +20 x log10(CV) thay vì -20 x log10(CV): Vì SNR = 20 > 1 nên Taguchi S/N phải dương bằng +26.02 dB!')">B. CV = 5.0%, SNR tuyến tính = 20.0 và Taguchi S/N = &minus;26.02 dB (do bấm 20 &times; log<sub>10</sub>(0.05))</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0902-3', 'Trap: CV = 20% swapped numerator and denominator or misread 2.5/50! Compute carefully: 2.5 / 50 = 0.05 = 5.0%, SNR = 50 / 2.5 = 20.0, and S/N = 20 * 1.301 = 26.02 dB!', 'Bẫy tính nhầm 2.5 / 50 thành 20%: Tính đúng 2.5 / 50 = 0.05 = 5.0%, SNR = 50 / 2.5 = 20.0, và Taguchi S/N = 20 x log10(20) = 26.02 dB!')">C. CV = 20.0%, SNR tuyến tính = 5.0 và Taguchi S/N = 13.98 dB (do lấy 2.5 chia cho 50 bằng 0.20)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0902-3', 'Correct! CV = 2.5 / 50 = 0.05 (5.0%), SNR = 50 / 2.5 = 20.0, and Taguchi S/N = 20 * log10(20) = 20 * (1 + 0.301) = 26.02 dB!', 'Chính xác! CV = 2.5 / 50 = 5.0%, SNR tuyến tính = 50 / 2.5 = 20.0, và Taguchi S/N = 20 x log10(20) = 20 x 1.301 = 26.02 dB!')">D. CV = 5.0%, SNR tuyến tính = 20.0 và Taguchi S/N = 26.02 dB (tính theo 20 &times; log<sub>10</sub>(20))</button>
+      </div>
+      <div id="fb-bs0902-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính Bước Nhảy Decibel Khi Cắt Giảm Một Nửa Hệ Số Biến Thiên</span>
+      <div class="quiz-question">Câu 4: Sau một dự án cải tiến Kaizen, dây chuyền cắt laser kéo giảm <strong><code>CV</code> từ <code>10.0%</code> xuống còn <code>2.5%</code></strong> (giảm <code>4 lần</code> nhiễu tương đối, tức <code>SNR</code> tăng từ <code>10</code> lên <code>40</code>). Mức tăng độ vững chắc theo thang <strong>Taguchi <code>&Delta;(S/N)</code></strong> đạt bao nhiêu Decibel (biết <code>log<sub>10</sub>(2) &approx; 0.301</code>)?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0902-4', 'Trap: +6.02 dB is the gain for cutting CV in HALF (2x SNR)! Cutting CV by a factor of 4 (4x SNR) doubles the log gain: 20 * log10(4) = 20 * 0.602 = +12.04 dB!', 'Bẫy dùng nhầm mức tăng cho 2 lần (+6.02 dB): Ở đây CV giảm tới 4 lần (SNR tăng gấp 4 từ 10 lên 40), nên độ tăng Taguchi là 20 x log10(4) = +12.04 dB!')">A. Tăng đúng +6.02 dB (từ 20.00 dB lên 26.02 dB) vì độ lệch chuẩn được cải thiện vượt ngưỡng mục tiêu</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0902-4', 'Correct! Initial S/N = 20*log10(10) = 20.00 dB; new S/N = 20*log10(40) = 32.04 dB! Gain = 20*log10(4) = 2 * 6.02 = +12.04 dB!', 'Chính xác! Mức ban đầu là 20 x log10(10) = 20.00 dB; mức mới là 20 x log10(40) = 32.04 dB &rArr; Tăng đúng 20 x log10(4) = +12.04 dB!')">B. Tăng đúng +12.04 dB (từ 20.00 dB lên 32.04 dB) do 20 &times; log<sub>10</sub>(4) tương đương 2 lần bước nhảy 6.02 dB</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0902-4', 'Trap: +80.00 dB multiplied 20 dB linearly by 4! Decibels are logarithmic, NOT linear: multiplying SNR by 4 ADDS 20*log10(4) = +12.04 dB, yielding 32.04 dB!', 'Bẫy nhân tuyến tính 20 dB x 4 = 80 dB: Thang Decibel là thang logarit, tăng SNR gấp 4 lần chỉ CỘNG thêm 20 x log10(4) = +12.04 dB (từ 20.00 lên 32.04 dB)!')">C. Tăng gấp 4 lần lên mức 80.00 dB (tăng thêm +60.00 dB) vì tỷ số tín hiệu trên nhiễu SNR tăng gấp 4 lần</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0902-4', 'Trap: +7.50 dB simply subtracted percentages (10.0 - 2.5 = 7.5)! Decibel gain requires 20 * log10(SNR_new / SNR_old) = 20 * log10(40 / 10) = +12.04 dB!', 'Bẫy lấy thẳng hiệu phần trăm 10.0 - 2.5 = 7.5 để gán đơn vị dB: Phải dùng công thức logarit 20 x log10(40/10) = +12.04 dB!')">D. Tăng đúng +7.50 dB (từ 20.00 dB lên 27.50 dB) bằng đúng hiệu số phần trăm CV cắt giảm được (10% &minus; 2.5%)</button>
+      </div>
+      <div id="fb-bs0902-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Giải Mã Chẩn Đoán Trôi Hỗn Hợp Khi Cả X&#772; Và CV Cùng Thay Đổi</span>
+      <div class="quiz-question">Câu 5: So sánh tháng 1 và tháng 2 của một dây chuyền chiết rót: <strong>Tháng 1</strong> có <code>X&#772;<sub>1</sub> = 500 ml</code> và <code>CV<sub>1</sub> = 2.0%</code>; <strong>Tháng 2</strong> có <code>X&#772;<sub>2</sub> = 400 ml</code> (giảm 20%) và <code>CV<sub>2</sub> = 2.5%</code> (tăng từ 2.0% lên 2.5%). Hãy tính <strong>Độ lệch chuẩn <code>s</code></strong> của hai tháng và chẩn đoán đúng chuyện gì đã xảy ra!</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0902-5', 'Correct! Month 1: s1 = 0.02 * 500 = 10.0 ml. Month 2: s2 = 0.025 * 400 = 10.0 ml! Noise s stayed IDENTICAL; CV rose SOLELY because the mean X-bar dropped from 500 to 400 ml!', 'Chính xác! Tháng 1 có s1 = 2.0% x 500 = 10.0 ml và Tháng 2 có s2 = 2.5% x 400 = 10.0 ml! Độ lệch chuẩn s không hề tăng; CV tăng chỉ vì mẫu số X-bar giảm từ 500 xuống 400 ml!')">A. Độ lệch chuẩn s giữ nguyên 10.0 ml ở cả hai tháng; CV tăng hoàn toàn do trung bình X&#772; giảm từ 500 xuống 400 ml</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0902-5', 'Trap: Never assume rising CV automatically means rising s unless X-bar is CONSTANT! Here s1 = 10 ml and s2 = 10 ml — only the denominator X-bar shrank!', 'Bẫy áp dụng máy móc quy tắc CV tăng là s tăng mà quên kiểm tra điều kiện X-bar không đổi: Tính cụ thể ra cả s1 và s2 đều bằng đúng 10.0 ml!')">B. Độ lệch chuẩn s đã tăng vọt 25% từ 10.0 ml lên 12.5 ml, chứng tỏ van chiết rót bị rơ cơ khí rất nặng ở tháng 2</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0902-5', 'Trap: s2 = 0.025 * 400 = 10.0 ml, NOT 8.0 ml! 8.0 ml wrongly multiplied 400 ml by the OLD CV of 2.0% instead of the Month 2 CV of 2.5%!', 'Bẫy lấy nhầm CV cũ 2.0% nhân với 400 ml ra 8.0 ml: Phải dùng CV tháng 2 là 2.5% x 400 = 10.0 ml, bằng hệt độ lệch chuẩn 10.0 ml của tháng 1!')">C. Độ lệch chuẩn s đã giảm mạnh 20% từ 10.0 ml xuống 8.0 ml nhờ hạ lưu lượng chiết rót xuống mức 400 ml</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0902-5', 'Trap: SNR = 1 / CV DROPPED from 50 (1/0.02) down to 40 (1/0.025) because Signal fell while Noise stayed at 10 ml! SNR did NOT remain unchanged!', 'Bẫy tưởng s không đổi thì SNR cũng không đổi: Vì Tín hiệu X-bar tụt từ 500 xuống 400 ml trong khi Nhiễu giữ ở 10 ml, SNR đã giảm từ 50 xuống 40!')">D. Độ lệch chuẩn s giữ nguyên 10.0 ml và Tỷ số Tín hiệu trên Nhiễu SNR cũng giữ nguyên ở mức 50 cho cả hai tháng</button>
+      </div>
+      <div id="fb-bs0902-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Chiến Lược 2 Bước Taguchi Khi Lựa Chọn Giữa 2 Cấu Hình Máy Ép Nhựa</span>
+      <div class="quiz-question">Câu 6: Trong thí nghiệm tối ưu hóa máy ép nhựa (mục tiêu độ bền kéo <code>T = 100 MPa</code>), <strong>Cấu hình 1</strong> cho <code>X&#772; = 100 MPa, s = 10 MPa</code> (<code>CV = 10%, S/N = 20.0 dB</code>); <strong>Cấu hình 2</strong> cho <code>X&#772; = 80 MPa, s = 2 MPa</code> (<code>CV = 2.5%, S/N = 32.04 dB</code>) và có thể tăng áp suất giữ rất rẻ tiền để dịch <code>X&#772;</code> lên <code>100 MPa</code> giữ nguyên <code>CV = 2.5%</code>. Master Black Belt chọn cấu hình nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0902-6', 'Trap: Picking Config 1 just because its mean already hits 100 MPa traps you with massive s = 10 MPa noise! Shifting the mean is easy; shrinking inherent noise by 4x (+12 dB) is the real breakthrough!', 'Bẫy chọn Cấu hình 1 chỉ vì trung bình đã trúng 100 MPa: Cấu hình 1 có nhiễu quá lớn (s = 10 MPa); dịch tâm rất dễ còn cắt giảm nhiễu gấp 4 lần (+12 dB) mới là giá trị cốt lõi!')">A. Chọn ngay Cấu hình 1 vì giá trị trung bình đã chạm chuẩn mục tiêu 100 MPa mà không cần mất công chỉnh lại tâm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0902-6', 'Correct! Taguchi 2-step optimization: lock in Config 2 for its massive +12.04 dB S/N advantage (CV = 2.5%), then use the cheap pressure adjustment factor to shift X-bar to 100 MPa (resulting in s = 2.5 MPa vs 10 MPa)!', 'Chính xác! Đúng chiến lược 2 bước Taguchi: chốt Cấu hình 2 có độ vững chắc vượt trội +12.04 dB (CV = 2.5%), sau đó dùng yếu tố điều chỉnh áp suất đưa X-bar về 100 MPa (chỉ còn s = 2.5 MPa)!')">B. Chọn Cấu hình 2 để khóa lợi thế +12.04 dB (CV = 2.5%), rồi dùng yếu tố điều chỉnh kéo trung bình về đúng 100 MPa</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0902-6', 'Trap: Averaging parameters between Config 1 and Config 2 destroys the optimal robust noise-cancellation point! Always exploit the highest S/N setting first!', 'Bẫy thỏa hiệp chia đôi thông số giữa hai cấu hình: Pha trộn hai cấu hình sẽ phá vỡ điểm vận hành tối ưu triệt nhiễu; phải chọn điểm có S/N cực đại trước rồi mới chỉnh tâm!')">C. Lấy trung bình cộng thông số của Cấu hình 1 và Cấu hình 2 để có trung bình 90 MPa và độ lệch chuẩn khoảng 6 MPa</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0902-6', 'Trap: Config 2 is NOT defective just because its raw mean is 80 MPa before adjustment! Once adjusted to 100 MPa at CV = 2.5%, s = 2.5 MPa — 4x tighter than Config 1!', 'Bẫy loại bỏ Cấu hình 2 vì tưởng lệch tâm 20 MPa là hỏng: Khi kéo tâm lên 100 MPa với CV = 2.5%, độ lệch chuẩn chỉ là 2.5 MPa — chính xác gấp 4 lần Cấu hình 1!')">D. Loại bỏ hoàn toàn Cấu hình 2 vì độ bền trung bình 80 MPa đang lệch tới 20 MPa so với yêu cầu kỹ thuật của khách</button>
+      </div>
+      <div id="fb-bs0902-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Ngăn Chặn Lỗi Làm Tròn Thủ Công Trong Bảng Tính Báo Cáo Tài Chính</span>
+      <div class="quiz-question">Câu 7: Một chuyên viên phân tích sao chép kết quả làm tròn từ bảng tổng hợp (<code>X&#772; = 102</code>, <code>s = 12</code>) rồi tự bấm <code>=12/102 = 11.76%</code> thay vì tham chiếu trực tiếp vào ô công thức gốc như <code>=E11/C10</code> trong <strong>VTT 02</strong> (cho <code>11.4%</code>). Rủi ro kiểm toán nào xảy ra khi làm tròn sớm?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0902-7', 'Trap: A 0.36 percentage point discrepancy (11.76% vs 11.40%) is a 3.2% relative error in CV — which cascades into wrong SNR, wrong dB, and audit mistrust from Finance!', 'Bẫy coi nhẹ sai số làm tròn sớm: Lệch từ 11.40% lên 11.76% tương đương sai lệch tương đối hơn 3% và sẽ nhân rộng khi tính tiếp SNR, dB hay dự báo ngân sách!')">A. Không gây rủi ro gì vì sai lệch 0.36% giữa hai cách tính là quá nhỏ và hoàn toàn nằm trong giới hạn cho phép</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0902-7', 'Trap: Excel ALWAYS keeps 15 significant digits internally regardless of cell display format! You never need to type rounded numbers manually to speed up calculation!', 'Bẫy hiểu sai cách vận hành Excel: Excel tự động lưu 15 chữ số có nghĩa nội bộ dù bạn định dạng hiển thị ít chữ số; gõ tay số làm tròn chỉ làm mất độ chính xác và gãy liên kết động!')">B. Gõ tay số làm tròn giúp bảng tính Excel chạy nhanh hơn và tránh bị lỗi chia cho không khi dữ liệu thay đổi</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0902-7', 'Correct! Premature manual rounding injects cascading truncation error AND breaks dynamic cell links (=E11/C10), causing audit mismatches whenever upstream data C4:C8 updates!', 'Chính xác! Làm tròn sớm bằng tay vừa tạo sai số tích lũy lan truyền sang SNR/dB, vừa cắt đứt liên kết ô động (=E11/C10) khiến báo cáo bị lệch khi dữ liệu nguồn C4:C8 cập nhật!')">C. Tạo sai số làm tròn lan truyền sang SNR/dB và cắt đứt liên kết động với ô gốc E11/C10 khi dữ liệu C4:C8 cập nhật</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0902-7', 'Trap: Rounding up both numerator and denominator does NOT systematically cancel out! Here 11.5 rounded to 12 (+4.3%) while 101.5 rounded to 102 (+0.5%), inflating CV artificially!', 'Bẫy tưởng làm tròn cả tử lẫn mẫu sẽ tự triệt tiêu: 11.5 làm tròn lên 12 tăng tới +4.3%, trong khi 101.5 lên 102 chỉ tăng +0.5%, làm thổi phồng giả tạo CV từ 11.4% lên 11.76%!')">D. Làm tròn lên đồng thời cả tử số lẫn mẫu số sẽ tự triệt tiêu sai số nên hai kết quả thực chất giống hệt nhau</button>
+      </div>
+      <div id="fb-bs0902-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Đánh Giá Vị Thế Thực Tế Của CV Trong Bộ Công Cụ Six Sigma (VTT 01 &amp; VTT 02)</span>
+      <div class="quiz-question">Câu 8: Cả trong <strong>VTT 01</strong> lẫn <strong>VTT 02</strong>, Dr. Mikel J. Harry lặp lại nhận định thực chiến: <em>&ldquo;Hệ số Biến thiên không được dùng thường xuyên trong thống kê ứng dụng, nhưng ta vẫn phải biết bản chất và cách dùng của nó&rdquo;</em>. Đâu là bối cảnh thực sự phát huy đúng sức mạnh của <code>CV</code> &amp; <code>SNR</code> trong dự án Black Belt?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0902-8', 'Trap: CV NEVER replaces Gage R&R for Measurement System Analysis! MSA requires ANOVA decomposition of Repeatability and Reproducibility against Tolerance or Study Variation!', 'Bẫy lạm dụng CV thay thế MSA (Gage R&amp;R): Đánh giá hệ thống đo bắt buộc phải phân rã Độ lặp lại và Độ tái lập bằng ANOVA, hoàn toàn không thể thay bằng một con số CV đơn lẻ!')">A. Dùng CV để thay thế hoàn toàn nghiên cứu MSA (Gage R&amp;R) nhằm tiết kiệm thời gian đánh giá thiết bị đo lường</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0902-8', 'Trap: CV cannot replace statistical process control (Xbar-R/S charts) or p-values in hypothesis testing because it merges mean shifts and spread shifts into a single ratio!', 'Bẫy dùng CV thay biểu đồ kiểm soát SPC và kiểm định giả thuyết: Gộp chung X-bar và s vào một tỷ số sẽ che lấp việc tâm dịch chuyển hay độ phân tán thay đổi độc lập!')">B. Dùng CV thay thế hoàn toàn biểu đồ kiểm soát X&#772;-R và kiểm định giả thuyết ANOVA trong mọi giai đoạn DMAIC</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0902-8', 'Trap: CV is strictly invalid for comparing binary pass/fail attribute defects or negative P&L variance! It requires continuous positive Ratio-scale measurements!', 'Bẫy áp dụng CV cho dữ liệu thuộc tính Đạt/Lỗi hoặc sai lệch tài chính âm/dương: CV chỉ hợp lệ cho biến liên tục dương trên thang Ratio Scale!')">C. Dùng CV làm thước đo chính cho dữ liệu thuộc tính Đạt/Lỗi (Pass/Fail) và các chỉ số lợi nhuận ròng âm dương</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0902-8', 'Correct! CV and its reciprocal SNR shine when benchmarking relative dispersion across Ratio-scale processes of different scales/units, tracking noise drift under constant mean, and driving Taguchi Robust S/N optimization!', 'Chính xác! CV và nghịch đảo SNR phát huy sức mạnh tối đa khi so sánh độ phân tán tương đối giữa các biến Ratio khác quy mô/đơn vị, theo dõi nhiễu khi X-bar ổn định và tối ưu hóa Taguchi Robust Design!')">D. Dùng để đối chiếu biến thiên tương đối liên quy mô/đơn vị (Ratio), theo dõi nhiễu và tối ưu Taguchi Robust S/N</button>
+      </div>
+      <div id="fb-bs0902-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Chân Lý Cốt Lõi Của Bài 02 (Signal-to-Noise Analogy)</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem chuẩn định nghĩa Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Trong bảng tính Excel của <strong>VTT 02</strong> (<code>C10 = 101.5</code>, <code>E11 = 11.5</code>), công thức <code>CV</code> và <code>SNR</code> là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong><code>CV = E11 / C10 &approx; 0.114 (11.4%)</code></strong> và <strong><code>SNR = C10 / E11 &approx; 8.8</code></strong> (Tín hiệu <code>C10</code> chia cho Nhiễu <code>E11</code>)!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Nếu theo dõi theo thời gian thấy <strong><code>CV</code> tăng lên trong khi <code>X&#772;</code> giữ nguyên không đổi</strong>, điều gì đang xảy ra?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>Độ lệch chuẩn <code>s</code> (Nhiễu) đang tăng dần theo thời gian!</strong> (Nhưng nhớ luôn kiểm tra lại <code>X&#772;</code>: nếu <code>s</code> giữ nguyên mà <code>X&#772;</code> giảm thì <code>CV</code> cũng tăng!).</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Công thức quy đổi từ <code>SNR = X&#772; / s</code> sang thang <strong>Taguchi Decibel (<code>S/N dB</code>)</strong> loại Nominal-the-Best?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong><code>S/N (dB) = 10 &times; log<sub>10</sub>(X&#772;<sup>2</sup> / s<sup>2</sup>) = 20 &times; log<sub>10</sub>(X&#772; / s) = &minus;20 &times; log<sub>10</sub>(CV)</code></strong>. Giá trị dB càng lớn quy trình càng vững chắc!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Khi cắt giảm một nửa <code>CV</code> (nhân đôi <code>SNR</code>), chỉ số <strong>Taguchi <code>S/N (dB)</code></strong> tăng thêm chính xác bao nhiêu?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Tăng thêm chính xác <strong><code>+6.02 dB</code></strong> (vì <code>20 &times; log<sub>10</sub>(2) &approx; 6.02 dB</code>)! Giảm <code>CV</code> 4 lần sẽ cộng thêm <strong><code>+12.04 dB</code></strong>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q"><strong>Chiến lược 2 bước của Taguchi</strong> ứng dụng <code>S/N</code> trong tối ưu hóa quy trình là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>Bước 1:</strong> Tối đa hóa <code>S/N (dB)</code> (thu nhỏ <code>CV</code> cực đại để triệt tiêu ảnh hưởng nhiễu). <strong>Bước 2:</strong> Dùng yếu tố điều chỉnh rẻ tiền để dịch <code>X&#772;</code> về đúng mục tiêu <code>T</code>!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước triển khai giám sát Signal-to-Noise &amp; khóa trôi nhiễu ngay trên bảng tính vận hành</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1 (Thiết Lập Cặp Cột Động <code>CV</code> &amp; <code>SNR</code> Trên File Theo Dõi Tuần):</strong> Trong báo cáo Excel của dây chuyền chủ lực, thêm hai cột liên kết ô trực tiếp <code>=s/X&#772;</code> và <code>=20*LOG10(X&#772;/s)</code> (không gõ tay số làm tròn!) để đo sức khỏe tín hiệu mỗi tuần!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2 (Cài Cảnh Báo Sớm &ldquo;X&#772; Đứng Yên, CV Leo Thang&rdquo;):</strong> Đối chiếu biểu đồ xu hướng 8 tuần gần nhất của <code>X&#772;</code> song song với <code>CV</code>; nếu phát hiện <code>CV</code> tăng liên tiếp 3 tuần dù <code>X&#772;</code> không đổi, lập tức kích hoạt bảo trì phòng ngừa kiểm tra độ rơ cơ khí/dao cụ!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3 (Áp Dụng Tư Duy 2 Bước Taguchi Trước Khi Đề Xuất CAPEX):</strong> Trước khi ký mua thiết bị mới đắt tiền để giảm lỗi, chạy một thử nghiệm so sánh <code>S/N (dB)</code> giữa các chế độ cài đặt hiện có để xem có thể ăn thêm <code>+6 dB</code> miễn phí trước khi chỉnh tâm hay không!</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

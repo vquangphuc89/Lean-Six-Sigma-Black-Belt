@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 04: Tính Toán Xác Suất Z Chuẩn Trên Bảng Tính Excel — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 960px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .math-card {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 20px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.25);
+  }
+  .math-card .title {
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--emerald-mint);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .math-equation {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-family: 'Cambria Math', Georgia, serif;
+    font-size: 1.16rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 8px 0 14px;
+    line-height: 1.4;
+  }
+  .math-var { font-style: italic; color: #ffffff; }
+  .math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    margin: 0 4px;
+    font-size: 1.05rem;
+  }
+  .math-num { border-bottom: 2px solid var(--emerald-mint); padding: 0 8px 2px; }
+  .math-den { padding: 2px 8px 0; }
+  .math-card .desc {
+    font-size: 0.92rem;
+    color: #d1fae5;
+    margin-top: 10px;
+    line-height: 1.6;
+    border-top: 1px dashed rgba(110,231,183,0.3);
+    padding-top: 10px;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+  .math-card .desc strong { color: #ffffff; }
+  .math-card code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.88rem;
+  }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 13px 14px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.77rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 16px 18px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.04rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.91rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) { background: #f1f5f9; border-color: var(--emerald); color: var(--wood-dark); }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard { height: 225px; perspective: 1000px; cursor: pointer; }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.05rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.91rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Basic Statistics &bull; Standard Z-Probability &bull; Lesson 04</div>
+    <h1 class="hero-title">BÀI 04: TÍNH TOÁN XÁC SUẤT Z CHUẨN TRÊN BẢNG TÍNH EXCEL</h1>
+    <div class="hero-title-en">Spreadsheet Calculation of Standard Z Probabilities</div>
+    <p class="hero-desc">Biến Microsoft Excel thành cỗ máy tính xác suất thống kê tự động theo đúng chuẩn thực hành của Dr. Mikel J. Harry trong <strong>VTT 04</strong>: tạo dữ liệu chuẩn ngẫu nhiên <strong><code>N(&mu; = 100, &sigma; = 10)</code></strong> bằng hàm nghịch đảo chuẩn, khóa tham chiếu tuyệt đối <code>$</code> để chuẩn hóa mọi phép đo thô <strong><code>X &rarr; Z</code></strong> (tương quan tuyến tính hoàn hảo <code>r = +1.00</code>), và chuyển đổi tức thì sang xác suất đuôi trái <strong><code>=NORM.S.DIST(Z, TRUE)</code></strong> lẫn đuôi phải <strong><code>=1 &minus; NORM.S.DIST(Z, TRUE)</code></strong> không còn cần tra bảng giấy!</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 • TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Chuỗi Chuyển Hóa Ba Bước X &rarr; Z &rarr; P(Z) Trên Excel</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Cơ chế sinh dữ liệu chuẩn Monte Carlo trong Excel (VTT 04):</strong> Bắt đầu từ phân phối đều <code>RAND()</code> trên đoạn <code>[0, 1]</code>, dùng hàm nghịch đảo chuẩn <strong><code>NORM.S.INV(RAND())</code></strong> để chuyển thành phân phối chuẩn tắc <code>N(0, 1)</code>, sau đó nhân với <code>&sigma; = 10</code> và cộng <code>&mu; = 100</code> để tạo <code>10</code> phép đo ngẫu nhiên <code>N(100, 10)</code> (nhấn <code>F9</code> để tái lập mô phỏng vô hạn lần).</li>
+        <li><strong>Kỷ luật khóa tham chiếu tuyệt đối (<code>C$11</code>, <code>C$12</code>) khi chuẩn hóa <code>X &rarr; Z</code>:</strong> Tính trung bình mẫu <code>C11 = AVERAGE(...)</code> và độ lệch chuẩn <code>C12 = STDEV.S(...)</code>, rồi viết công thức <strong><code>=(C1 - C$11)/C$12</code></strong>. Khóa hàng <code>11</code> và <code>12</code> bằng dấu đô-la đảm bảo kéo công thức xuống toàn bộ bảng mà không làm trôi tham số chuẩn hóa.</li>
+        <li><strong>Tương quan hoàn hảo <code>r = +1.00</code> giữa <code>X</code> và <code>Z</code>:</strong> Biểu đồ phân tán <code>X</code> theo <code>Z</code> luôn nằm trọn trên một đường thẳng tuyệt đối vì <code>Z</code> chỉ là một <strong>phép biến đổi tuyến tính</strong> (dịch tâm về <code>0</code>, co giãn về <code>&sigma; = 1</code>) &mdash; không hề làm biến dạng phân phối gốc.</li>
+        <li><strong>Hai công thức xác suất sống còn trên Excel:</strong> Hàm <strong><code>=NORM.S.DIST(D2, TRUE)</code></strong> (phiên bản cũ <code>=NORMSDIST(D2)</code>) luôn trả về <strong>xác suất tích lũy đuôi trái</strong> <code>P(Z &le; z)</code> từ <code>&minus;&infin;</code> đến <code>z</code>. Muốn tính <strong>xác suất vượt ngưỡng / đuôi phải</strong> <code>P(X &ge; x)</code> (như <code>X &ge; 111</code> ứng với <code>Z = +0.71 &rArr; 23.90%</code>), bắt buộc lấy phần bù <strong><code>=1 &minus; NORM.S.DIST(D2, TRUE)</code></strong>!</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight &mdash; Đọc Đúng Dấu Của Z &amp; Chiều Tích Lũy)</div>
+      <p class="pro-tip-desc">Trong <strong>VTT 04</strong>, Dr. Harry nhắc hai cột mốc cực dễ sập bẫy khi báo cáo C-Suite: (1) Với <code>X = 111</code> (<code>Z = +0.71</code>), xác suất <em>lớn hơn hoặc bằng 111</em> là <code>1 &minus; NORM.S.DIST(0.71, TRUE) = 0.2390</code> (<code>23.9%</code>), còn muốn hỏi xác suất <em>nhỏ hơn hoặc bằng 106</em> thì <strong>bỏ phần <code>1 &minus;</code></strong> để lấy thẳng tích lũy <code>0.778</code>; (2) Với giá trị nằm <em>dưới trung bình</em> như <code>X = 81</code>, dấu đại số của <code>Z</code> luôn là <strong>số âm (<code>Z = &minus;1.59</code>)</strong> &mdash; nếu quên dấu trừ, xác suất tích lũy sẽ bị đảo lộn từ ~<code>5.6%</code> vọt lên ~<code>94.4%</code> làm sai lệch hoàn toàn dự báo phế phẩm và dòng tiền P&amp;L!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">4 Trụ Cột Thực Chiến Của Bảng Tính Z-Probability (VTT 04)</h3>
+    <div class="grid-4">
+      <div class="trait-card">
+        <span class="trait-badge">BƯỚC 1 &bull; MONTE CARLO</span>
+        <h4 class="trait-title">100 + 10 &times; &Phi;<sup>&minus;1</sup>(U)</h4>
+        <p class="trait-desc">Biến đổi số ngẫu nhiên đều <code>RAND()</code> thành biến chuẩn <code>N(100, 10)</code> chỉ bằng một dòng công thức Excel.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">BƯỚC 2 &bull; CHUẨN HÓA</span>
+        <h4 class="trait-title"><code>=(C1 &minus; C$11) / C$12</code></h4>
+        <p class="trait-desc">Khóa hàng chứa <code>x&#772;</code> và <code>s</code> bằng ký hiệu <code>$</code> để kéo công thức không lỗi <code>#DIV/0!</code>.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">BƯỚC 3 &bull; ĐUÔI TRÁI</span>
+        <h4 class="trait-title">P(X &le; x) = &Phi;(Z)</h4>
+        <p class="trait-desc">Hàm <code>=NORM.S.DIST(Z, TRUE)</code> đo diện tích tích lũy từ <code>&minus;&infin;</code> đến đúng điểm <code>Z</code>.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">BƯỚC 4 &bull; ĐUÔI PHẢI</span>
+        <h4 class="trait-title">P(X &ge; x) = 1 &minus; &Phi;(Z)</h4>
+        <p class="trait-desc">Lấy <code>1</code> trừ tích lũy để tính rủi ro vượt giới hạn trên (ví dụ <code>Z = +0.71 &rArr; 23.90%</code>).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: PURE CSS MATH CARDS, INLINE SVG, DATA TABLE & TOOL RECIPE -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; PHƯƠNG TRÌNH CHUẨN HÓA, SƠ ĐỒ BẢNG TÍNH &amp; CÔNG THỨC EXCEL</span>
+    <h2 class="section-heading">Phép Biến Đổi Tuyến Tính X &rarr; Z &amp; Hàm Phân Phối Tích Lũy Chuẩn Tắc Trong Excel</h2>
+    <div class="section-subheading">Từ dữ liệu thô có đơn vị đo sang xác suất không thứ nguyên chính xác tới 15 chữ số thập phân</div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 1: Tạo Mẫu Ngẫu Nhiên Phân Phối Chuẩn &amp; Biến Đổi Z Tuyến Tính (VTT 04)</div>
+      <div class="math-equation">
+        <span class="math-var">X<sub>i</sub></span> = <span class="math-var">&mu;</span> + <span class="math-var">&sigma;</span> &middot; <span class="math-var">&Phi;</span><sup>&minus;1</sup>(<span class="math-var">U<sub>i</sub></span>)
+        <span style="margin:0 12px; color:#fef08a;">&rArr;</span>
+        <span class="math-var">Z<sub>i</sub></span> =
+        <div class="math-frac">
+          <span class="math-num"><span class="math-var">X<sub>i</sub></span> &minus; <span class="math-var">x&#772;</span></span>
+          <span class="math-den"><span class="math-var">s</span></span>
+        </div>
+      </div>
+      <div class="desc">
+        <strong>Diễn giải chuẩn SSMI:</strong> <code>U<sub>i</sub> ~ Uniform(0, 1)</code> do hàm <code>RAND()</code> sinh ra; <code>&Phi;<sup>&minus;1</sup>(U<sub>i</sub>)</code> là hàm nghịch đảo chuẩn tắc <code>NORM.S.INV(RAND())</code> đưa về <code>N(0, 1)</code>; nhân <code>&sigma; = 10</code> cộng <code>&mu; = 100</code> tạo ra <code>N(100, 10)</code>. Sau khi tính trung bình mẫu <code>x&#772;</code> (ô <code>C11</code>) và độ lệch chuẩn <code>s</code> (ô <code>C12</code>), phép chuẩn hóa <code>Z<sub>i</sub> = (X<sub>i</sub> &minus; x&#772;)/s</code> bảo toàn tương quan tuyến tính tuyệt đối <strong><code>r(X, Z) = +1.00</code></strong>!
+      </div>
+    </div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 2: Hai Chiều Xác Suất Đuôi Trái &amp; Đuôi Phải Trên Phân Phối Chuẩn Tắc N(0, 1)</div>
+      <div class="math-equation">
+        <span style="color:#6ee7b7;">P(X &le; x) = &Phi;(Z) = NORM.S.DIST(Z, TRUE)</span>
+        <span style="margin:0 10px; color:#fef08a;">|</span>
+        <span style="color:#fde68a;">P(X &ge; x) = 1 &minus; &Phi;(Z) = 1 &minus; NORM.S.DIST(Z, TRUE)</span>
+      </div>
+      <div class="desc">
+        <strong>Kiểm chứng số liệu thực tế trong VTT 04:</strong><br>
+        &bull; <strong>Đuôi phải (<code>X &ge; 111</code>):</strong> <code>Z = +0.71</code> &rArr; <code>P(X &ge; 111) = 1 &minus; NORM.S.DIST(0.71, TRUE) = 0.2390</code> (<code>23.9%</code>).<br>
+        &bull; <strong>Đuôi phải (<code>X &ge; 114</code>):</strong> <code>Z = +1.18</code> &rArr; <code>P(X &ge; 114) = 1 &minus; NORM.S.DIST(1.18, TRUE) &approx; 0.1199</code> (theo giá trị Z chưa làm tròn trong bảng tính <code>1.1755</code>).<br>
+        &bull; <strong>Đuôi trái (<code>X &le; 106</code>):</strong> Bỏ <code>1 &minus;</code> &rArr; <code>P(X &le; 106) = NORM.S.DIST(Z, TRUE) = 0.778</code> (tích lũy từ <code>&minus;&infin;</code> đến <code>106</code>).
+      </div>
+    </div>
+
+    <!-- CUSTOM INLINE SVG: EXCEL SPREADSHEET WORKFLOW + LINEAR X-Z CORRELATION + NORMAL TAIL AREA -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Mô Phỏng Bảng Tính Excel VTT 04: Pipeline X &rarr; Z &rarr; P(Z) &amp; Đọc Diện Tích Hai Đuôi Chuẩn Tắc
+      </div>
+      <svg viewBox="0 0 980 430" width="100%" style="min-width:740px; display:block; margin:0 auto;" role="img" aria-label="SSMI VTT 04 Excel Z-Probability Pipeline: Left panel shows the Excel spreadsheet layout with Column C (raw X measurements from N(100, 10) plus C11 mean and C12 SD), Column D (Z formula with locked row references C&#36;11 and C&#36;12), and Column E (Right-tail probability 1 - NORM.S.DIST(D2, TRUE) highlighting X=111 Z=0.71 P=0.2390 and X=114 Z=1.18 P=0.1199). Right panel shows the perfect linear correlation r=+1.00 between X and Z above, and the Standard Normal curve illustrating Left-Tail cumulative area Phi(Z) versus Right-Tail complement 1-Phi(Z) below.">
+        <!-- LEFT PANEL: EXCEL SPREADSHEET MOCKUP -->
+        <rect x="14" y="14" width="535" height="368" rx="10" fill="#082f49" stroke="#38bdf8" stroke-width="1.6"/>
+        <text x="281" y="36" fill="#fef08a" font-size="11.2" font-weight="900" text-anchor="middle">1. CẤU TRÚC BẢNG TÍNH EXCEL CHUẨN DR. MIKEL J. HARRY (VTT 04)</text>
+        <text x="281" y="53" fill="#bae6fd" font-size="9" text-anchor="middle">Dữ liệu thô màu đen (Cột C) &bull; Tham số &amp; Z tính toán màu đỏ (Cột D) &bull; Xác suất (Cột E)</text>
+
+        <!-- Excel Column Headers -->
+        <g font-size="9.2" font-weight="900" text-anchor="middle">
+          <rect x="26" y="64" width="40" height="24" fill="#1e293b" stroke="#64748b"/><text x="46" y="80" fill="#94a3b8">Row</text>
+          <rect x="66" y="64" width="104" height="24" fill="#064e3b" stroke="#10b981"/><text x="118" y="80" fill="#6ee7b7">C: Raw X</text>
+          <rect x="170" y="64" width="150" height="24" fill="#7f1d1d" stroke="#f87171"/><text x="245" y="80" fill="#fecaca">D: Z = (C - C&#36;11)/C&#36;12</text>
+          <rect x="320" y="64" width="216" height="24" fill="#0c4a6e" stroke="#38bdf8"/><text x="428" y="80" fill="#fef08a">E: P(Z &ge; z) = 1 &minus; NORM.S.DIST(D,1)</text>
+        </g>
+
+        <!-- Spreadsheet Rows -->
+        <g font-size="9.2" text-anchor="middle">
+          <!-- Row 2 -->
+          <rect x="26" y="88" width="40" height="26" fill="#1e293b" stroke="#475569"/><text x="46" y="105" fill="#cbd5e1">2</text>
+          <rect x="66" y="88" width="104" height="26" fill="#022c22" stroke="#334155"/><text x="118" y="105" fill="#ffffff" font-weight="700">81.0</text>
+          <rect x="170" y="88" width="150" height="26" fill="#450a0a" stroke="#7f1d1d"/><text x="245" y="105" fill="#fca5a5" font-weight="800">&minus;1.59 (dưới tâm)</text>
+          <rect x="320" y="88" width="216" height="26" fill="#0f172a" stroke="#334155"/><text x="428" y="105" fill="#93c5fd">0.9441 (94.41% vượt 81)</text>
+
+          <!-- Row 3 -->
+          <rect x="26" y="114" width="40" height="26" fill="#1e293b" stroke="#475569"/><text x="46" y="131" fill="#cbd5e1">3</text>
+          <rect x="66" y="114" width="104" height="26" fill="#022c22" stroke="#334155"/><text x="118" y="131" fill="#ffffff" font-weight="700">106.0</text>
+          <rect x="170" y="114" width="150" height="26" fill="#450a0a" stroke="#7f1d1d"/><text x="245" y="131" fill="#fca5a5" font-weight="800">+0.77</text>
+          <rect x="320" y="114" width="216" height="26" fill="#047857" stroke="#6ee7b7"/><text x="428" y="131" fill="#fef08a" font-weight="800">Đuôi trái P(&le;106) = 0.7780</text>
+
+          <!-- Row 4 (Highlighted VTT 04 example X=111) -->
+          <rect x="26" y="140" width="40" height="28" fill="#1e293b" stroke="#f59e0b"/><text x="46" y="158" fill="#fef08a" font-weight="900">4</text>
+          <rect x="66" y="140" width="104" height="28" fill="#065f46" stroke="#fef08a" stroke-width="1.5"/><text x="118" y="158" fill="#fef08a" font-weight="900">111.0</text>
+          <rect x="170" y="140" width="150" height="28" fill="#7f1d1d" stroke="#fef08a" stroke-width="1.5"/><text x="245" y="158" fill="#fef08a" font-weight="900">+0.71</text>
+          <rect x="320" y="140" width="216" height="28" fill="#0369a1" stroke="#fef08a" stroke-width="1.5"/><text x="428" y="158" fill="#ffffff" font-weight="900">0.2390 (23.9% lớn hơn 111!)</text>
+
+          <!-- Row 5 (Highlighted VTT 04 example X=114) -->
+          <rect x="26" y="168" width="40" height="28" fill="#1e293b" stroke="#f59e0b"/><text x="46" y="186" fill="#fef08a" font-weight="900">5</text>
+          <rect x="66" y="168" width="104" height="28" fill="#065f46" stroke="#6ee7b7"/><text x="118" y="186" fill="#ffffff" font-weight="900">114.0</text>
+          <rect x="170" y="168" width="150" height="28" fill="#7f1d1d" stroke="#f87171"/><text x="245" y="186" fill="#fef08a" font-weight="900">+1.18</text>
+          <rect x="320" y="168" width="216" height="28" fill="#0369a1" stroke="#38bdf8"/><text x="428" y="186" fill="#ffffff" font-weight="900">0.1199 (11.99% lớn hơn 114!)</text>
+
+          <!-- Row 6..10 summary -->
+          <rect x="26" y="196" width="40" height="24" fill="#1e293b" stroke="#475569"/><text x="46" y="212" fill="#94a3b8">6..10</text>
+          <rect x="66" y="196" width="470" height="24" fill="#0f172a" stroke="#334155"/><text x="301" y="212" fill="#94a3b8" font-style="italic">... Các quan sát còn lại trong 10 mẫu ngẫu nhiên N(100, 10) (Nhấn F9 để tái lập) ...</text>
+
+          <!-- Row 11: Mean (LOCKED) -->
+          <rect x="26" y="226" width="40" height="28" fill="#7c2d12" stroke="#f59e0b"/><text x="46" y="244" fill="#fef08a" font-weight="900">11</text>
+          <rect x="66" y="226" width="104" height="28" fill="#451a03" stroke="#f59e0b" stroke-width="1.5"/><text x="118" y="244" fill="#fef08a" font-weight="900">x&#772; (C&#36;11)</text>
+          <rect x="170" y="226" width="366" height="28" fill="#022c22" stroke="#f59e0b"/><text x="353" y="244" fill="#6ee7b7" font-weight="800">=AVERAGE(C2:C10) &larr; Khóa hàng &#36;11 bằng dấu đô-la!</text>
+
+          <!-- Row 12: SD (LOCKED) -->
+          <rect x="26" y="254" width="40" height="28" fill="#7c2d12" stroke="#f59e0b"/><text x="46" y="272" fill="#fef08a" font-weight="900">12</text>
+          <rect x="66" y="254" width="104" height="28" fill="#451a03" stroke="#f59e0b" stroke-width="1.5"/><text x="118" y="272" fill="#fef08a" font-weight="900">s (C&#36;12)</text>
+          <rect x="170" y="254" width="366" height="28" fill="#022c22" stroke="#f59e0b"/><text x="353" y="272" fill="#6ee7b7" font-weight="800">=STDEV.S(C2:C10) &larr; Khóa hàng &#36;12 để kéo công thức!</text>
+        </g>
+
+        <!-- Formula Highlight Box inside Left Panel -->
+        <rect x="26" y="294" width="510" height="76" rx="8" fill="#022c22" stroke="#10b981" stroke-width="1.4"/>
+        <text x="40" y="314" fill="#fef08a" font-size="9.6" font-weight="900">QUY TẮC KHÓA Ô (&#36;) &amp; CHUYỂN ĐỔI ĐUÔI XÁC SUẤT:</text>
+        <text x="40" y="334" fill="#6ee7b7" font-size="9">&bull; Quên dấu &#36; ở C11/C12 &rArr; khi kéo xuống dòng 3 sẽ nhảy sang C12/C13 trống &rArr; lỗi #DIV/0!</text>
+        <text x="40" y="352" fill="#bae6fd" font-size="9">&bull; Đuôi trái P(X &le; x): =NORM.S.DIST(D2, TRUE) | Đuôi phải P(X &ge; x): =1 &minus; NORM.S.DIST(D2, TRUE)</text>
+
+        <!-- RIGHT PANEL TOP: PERFECT LINEAR CORRELATION X vs Z -->
+        <rect x="562" y="14" width="404" height="172" rx="10" fill="#052e23" stroke="#10b981" stroke-width="1.6"/>
+        <text x="764" y="34" fill="#fef08a" font-size="10.6" font-weight="900" text-anchor="middle">2. TƯƠNG QUAN TUYẾN TÍNH HOÀN HẢO (X vs. Z: r = +1.00)</text>
+        <!-- Axes -->
+        <line x1="610" y1="158" x2="938" y2="158" stroke="#6ee7b7" stroke-width="1.5"/>
+        <line x1="610" y1="158" x2="610" y2="48" stroke="#6ee7b7" stroke-width="1.5"/>
+        <text x="938" y="173" fill="#a7f3d0" font-size="9" text-anchor="end">Raw X (N(100, 10))</text>
+        <text x="598" y="54" fill="#a7f3d0" font-size="9" text-anchor="end">Z</text>
+        <!-- Perfect Diagonal Line & Dots -->
+        <line x1="635" y1="146" x2="915" y2="58" stroke="#38bdf8" stroke-width="2.5"/>
+        <circle cx="655" cy="140" r="4.5" fill="#fef08a" stroke="#022c22"/>
+        <circle cx="705" cy="124" r="4.5" fill="#fef08a" stroke="#022c22"/>
+        <circle cx="755" cy="108" r="4.5" fill="#fef08a" stroke="#022c22"/>
+        <circle cx="795" cy="96" r="4.5" fill="#fef08a" stroke="#022c22"/>
+        <circle cx="845" cy="80" r="5.5" fill="#f97316" stroke="#ffffff" stroke-width="1.2"/>
+        <circle cx="890" cy="66" r="5.5" fill="#ef4444" stroke="#ffffff" stroke-width="1.2"/>
+        <text x="852" y="102" fill="#fef08a" font-size="8.6" font-weight="800">(111, +0.71)</text>
+        <text x="860" y="56" fill="#fca5a5" font-size="8.6" font-weight="800">(114, +1.18)</text>
+        <rect x="626" y="54" width="166" height="36" rx="5" fill="#022c22" stroke="#38bdf8"/>
+        <text x="709" y="69" fill="#38bdf8" font-size="8.8" font-weight="900" text-anchor="middle">r = +1.00 | R&sup2; = 100%</text>
+        <text x="709" y="83" fill="#d1fae5" font-size="8" text-anchor="middle">Z là phép biến đổi tuyến tính thuần túy</text>
+
+        <!-- RIGHT PANEL BOTTOM: STANDARD NORMAL BELL CURVE TAIL AREAS -->
+        <rect x="562" y="198" width="404" height="184" rx="10" fill="#052e23" stroke="#10b981" stroke-width="1.6"/>
+        <text x="764" y="218" fill="#fef08a" font-size="10.6" font-weight="900" text-anchor="middle">3. ĐỌC DIỆN TÍCH TRÊN ĐƯỜNG CONG CHUẨN N(0, 1)</text>
+        <!-- Left Shaded Area (cumulative up to Z=+0.71) -->
+        <path d="M 604 338 C 652 338, 686 310, 718 272 C 736 250, 750 242, 764 242 C 778 242, 792 250, 804 265 L 804 338 Z" fill="rgba(16,185,129,0.38)"/>
+        <!-- Right Shaded Tail (above Z=+0.71 -> 23.90%) -->
+        <path d="M 804 265 C 824 290, 854 335, 924 338 L 804 338 Z" fill="rgba(239,68,68,0.58)"/>
+        <!-- Bell Curve Outline -->
+        <path d="M 604 338 C 652 338, 686 310, 718 272 C 736 250, 750 242, 764 242 C 778 242, 792 250, 810 272 C 842 310, 876 338, 924 338" fill="none" stroke="#6ee7b7" stroke-width="2.4"/>
+        <!-- Baseline & Vertical Z Lines -->
+        <line x1="590" y1="338" x2="940" y2="338" stroke="#e2e8f0" stroke-width="1.5"/>
+        <line x1="764" y1="240" x2="764" y2="344" stroke="#94a3b8" stroke-dasharray="3,3" stroke-width="1.2"/>
+        <line x1="804" y1="234" x2="804" y2="344" stroke="#fef08a" stroke-width="2"/>
+        <!-- Labels -->
+        <text x="764" y="357" fill="#cbd5e1" font-size="9" text-anchor="middle">Z = 0</text>
+        <text x="804" y="357" fill="#fef08a" font-size="9.5" font-weight="900" text-anchor="middle">+0.71</text>
+        <text x="716" y="316" fill="#6ee7b7" font-size="9.2" font-weight="900" text-anchor="middle">&Phi;(+0.71) = 76.10%</text>
+        <text x="716" y="329" fill="#d1fae5" font-size="8" text-anchor="middle">NORM.S.DIST(0.71, TRUE)</text>
+        <text x="874" y="280" fill="#fca5a5" font-size="9.4" font-weight="900" text-anchor="middle">Đuôi phải: 23.90%</text>
+        <text x="874" y="293" fill="#fef08a" font-size="8.2" text-anchor="middle">1 &minus; &Phi;(+0.71) = 0.2390</text>
+        <text x="874" y="306" fill="#bae6fd" font-size="8" text-anchor="middle">P(X &ge; 111)</text>
+        <text x="764" y="373" fill="#a7f3d0" font-size="8.6" text-anchor="middle">Tổng hai vùng luôn bằng 100%: 0.7610 + 0.2390 = 1.0000</text>
+
+        <!-- BOTTOM MAXIM BAR -->
+        <rect x="14" y="394" width="952" height="26" rx="7" fill="#064e3b" stroke="#fef08a" stroke-width="1.4"/>
+        <text x="490" y="411" fill="#fef08a" font-size="10.2" font-weight="900" text-anchor="middle">Dr. Mikel J. Harry (VTT 04): &ldquo;Chuyển đổi phép đo thô X sang Z, rồi biến đổi Z thành xác suất tích lũy bằng NORM.S.DIST &mdash; chính xác tuyệt đối!&rdquo;</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng Tra Cứu Nhanh 5 Hàm Excel Thống Kê Chuẩn Tắc (Phiên Bản Hiện Đại vs. Cổ Điển)</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Mục Tiêu Tính Toán<span class="th-vi">Analytical Goal</span></th>
+            <th>Hàm Excel Hiện Đại (2010+)<span class="th-vi">Modern Excel Syntax</span></th>
+            <th>Hàm Cổ Điển (VTT 04)<span class="th-vi">Legacy Syntax</span></th>
+            <th>Ý Nghĩa &amp; Lưu Ý Chống Bẫy MBB<span class="th-vi">MBB Trap Warning</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Sinh số ngẫu nhiên <code>N(&mu;, &sigma;)</code></strong></td>
+            <td><code>=100+10*NORM.S.INV(RAND())</code></td>
+            <td><code>=100+10*NORMSINV(RAND())</code></td>
+            <td>Hoặc viết gọn <code>=NORM.INV(RAND(), 100, 10)</code>; nhấn <code>F9</code> để chạy vòng lặp Monte Carlo mới.</td>
+          </tr>
+          <tr>
+            <td><strong>Chuẩn hóa <code>X &rarr; Z</code></strong></td>
+            <td><code>=(C2-C$11)/C$12</code></td>
+            <td><code>=STANDARDIZE(C2, C$11, C$12)</code></td>
+            <td>Bắt buộc khóa hàng <code>$11</code>, <code>$12</code>; giữ nguyên dấu âm khi <code>X &lt; x&#772;</code>!</td>
+          </tr>
+          <tr>
+            <td><strong>Xác suất đuôi trái <code>P(X &le; x)</code></strong></td>
+            <td><code>=NORM.S.DIST(D2, TRUE)</code></td>
+            <td><code>=NORMSDIST(D2)</code></td>
+            <td>Tham số thứ hai PHẢI là <code>TRUE</code> (tích lũy CDF); nếu gõ <code>FALSE</code> sẽ trả về chiều cao mật độ PDF!</td>
+          </tr>
+          <tr>
+            <td><strong>Xác suất đuôi phải <code>P(X &ge; x)</code></strong></td>
+            <td><code>=1-NORM.S.DIST(D2, TRUE)</code></td>
+            <td><code>=1-NORMSDIST(D2)</code></td>
+            <td>Dùng tính xác suất vượt ngưỡng trên (<code>USL</code>, thời gian trễ SLA, chi phí vượt ngân sách).</td>
+          </tr>
+          <tr>
+            <td><strong>Xác suất nằm trong khoảng <code>[a, b]</code></strong></td>
+            <td><code>=NORM.S.DIST(Zb,1)-NORM.S.DIST(Za,1)</code></td>
+            <td><code>=NORMSDIST(Zb)-NORMSDIST(Za)</code></td>
+            <td>Lấy tích lũy cận trên trừ tích lũy cận dưới &mdash; nền tảng tính tỷ lệ đạt chuẩn Yield hai phía!</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Black Belt Tool Recipe: Thực Hành Tính Z-Probability Chuẩn Trên Excel &amp; Minitab</div>
+      <p><strong>1. Trên Microsoft Excel (Tái hiện 100% VTT 04):</strong> Tại <code>C2:C11</code> nhập <strong><code>=100+10*NORM.S.INV(RAND())</code></strong>; tại <code>C12</code> tính <strong><code>=AVERAGE(C2:C11)</code></strong>; tại <code>C13</code> tính <strong><code>=STDEV.S(C2:C11)</code></strong>. Tại cột <code>D2</code> nhập <strong><code>=(C2-C$12)/C$13</code></strong> rồi kéo xuống <code>D11</code>. Tại cột <code>E2</code> tính xác suất vượt ngưỡng <strong><code>=1-NORM.S.DIST(D2, TRUE)</code></strong> (hoặc bỏ <code>1-</code> nếu cần tích lũy đuôi trái <code>P(X &le; x)</code>).</p>
+      <p><strong>2. Trên Minitab:</strong> Để tính nhanh xác suất tích lũy hoặc vẽ vùng đuôi trực quan cho báo cáo Ban Giám đốc, vào <code>Graph &gt; Probability Distribution Plot &gt; View Probability</code> &rarr; chọn <em>Normal</em> (<code>Mean = 0, SD = 1</code> hoặc nhập trực tiếp <code>Mean = 100, SD = 10</code>) &rarr; thẻ <em>Shaded Area</em> chọn <em>X Value</em> và chọn <em>Right Tail</em> hoặc <em>Left Tail</em> để xuất biểu đồ tô màu tức thì!</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY GEMBA &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Lỗi Quên Phần Bù 1 &minus; NORM.S.DIST Khiến Phòng Logistics Báo Cáo Ngược Rủi Ro Trễ Đơn Hàng SLA</h2>
+    <div class="section-subheading">Khi một công thức thiếu đúng hai ký tự &ldquo;1&minus;&rdquo; biến tỷ lệ rủi ro trễ hạn 11.9% thành báo cáo giả tạo 88.1%</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Một trung tâm phân phối thương mại điện tử cam kết thời gian đóng gói giao vận tối đa <code>114 phút</code> (quá <code>114 phút</code> bị phạt hợp đồng <code>15 USD/đơn</code>). Mẫu đo thực tế có trung bình <code>x&#772; = 100 phút</code>, độ lệch chuẩn <code>s = 11.9 phút</code> (tương ứng <code>Z = +1.18</code>). Chuyên viên phân tích gõ <code>=NORM.S.DIST(1.18, TRUE)</code> rồi hốt hoảng báo cáo CFO: <em>&ldquo;88.1% đơn hàng sẽ vượt quá 114 phút, ta phải thuê gấp thêm 2 ca nhân sự tốn 420.000 USD/năm!&rdquo;</em></h4>
+      <p><strong>Can thiệp chuẩn Master Black Belt (VTT 04):</strong> Master Black Belt mở bảng tính kiểm tra công thức chỉ trong 30 giây và phát hiện lỗi kinh điển: <code>=NORM.S.DIST(1.18, TRUE) = 0.8810</code> là xác suất <strong>tích lũy đuôi trái <code>P(X &le; 114)</code></strong> &mdash; tức <strong><code>88.1%</code> đơn hàng ĐẠT chuẩn đúng hạn</strong>! Rủi ro trễ hạn thực sự (<strong>đuôi phải <code>P(X &gt; 114)</code></strong>) phải dùng công thức phần bù <strong><code>=1 &minus; NORM.S.DIST(1.18, TRUE) = 0.1190</code> (<code>11.9%</code>)</strong>! Nhờ chỉnh lại đúng công thức Excel và phát hiện thêm ô <code>$</code> bị trôi ở các dòng phía dưới, doanh nghiệp chặn ngay khoản chi tuyển dụng thừa <code>420.000 USD/năm</code>, đồng thời tập trung cải tiến đúng <code>11.9%</code> nút thắt đóng gói để giảm <code>&sigma;</code> xuống <code>5 phút</code>!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Bẫy Bảng Tính Phổ Biến &amp; Tra Bảng Thủ Công</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Dùng <code>=(C2-C11)/C12</code> không khóa dấu <code>$</code> nên kéo công thức xuống dưới gây sai lệch âm thầm hoặc lỗi <code>#DIV/0!</code>.</li>
+          <li>Nhầm <code>=NORM.S.DIST(Z, TRUE)</code> (đuôi trái <code>&minus;&infin; &rarr; Z</code>) thành xác suất vượt ngưỡng trên <code>P(X &ge; x)</code>.</li>
+          <li>Gõ sai tham số thứ hai là <code>FALSE</code> (hàm mật độ PDF) thay vì <code>TRUE</code> (xác suất tích lũy CDF) khiến số liệu vô nghĩa.</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Chuẩn Bảng Tính Tự Động SSMI (VTT 04)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Tách màu dữ liệu thô và ô công thức; khóa tuyệt đối tham số <code>C$11</code>, <code>C$12</code> trước khi sao chép hàng loạt.</li>
+          <li>Phân định rành mạch: <strong>Đuôi trái <code>P(X &le; x) = NORM.S.DIST(Z, TRUE)</code></strong>; <strong>Đuôi phải <code>P(X &ge; x) = 1 &minus; NORM.S.DIST(Z, TRUE)</code></strong>.</li>
+          <li>Kiểm chứng nhanh bằng trực giác: với <code>Z &gt; 0</code>, đuôi trái luôn <code>&gt; 50%</code> và đuôi phải luôn <code>&lt; 50%</code>!</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định năng lực thiết kế bảng tính Z-Probability, khóa tham chiếu tuyệt đối và đọc đúng hai chiều đuôi phân phối chuẩn</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Cơ Chế Hàm Nghịch Đảo Tạo Dữ Liệu Chuẩn Ngẫu Nhiên (VTT 04)</span>
+      <div class="quiz-question">Câu 1: Trong phần mở đầu <strong>VTT 04</strong>, Dr. Mikel J. Harry tạo 10 số ngẫu nhiên tuân theo phân phối chuẩn <strong><code>N(&mu; = 100, &sigma; = 10)</code></strong> trên Excel bằng cách nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1204-1', 'Trap: Scaling RAND() linearly only produces a Uniform distribution between 100 and 110, NOT a Normal distribution! You must pass RAND() through the inverse normal function NORM.S.INV first.', 'Bẫy nhân tuyến tính RAND(): Hàm 100 + 10 * RAND() chỉ tạo ra phân phối đều phẳng trên đoạn [100, 110], hoàn toàn không tạo ra đường cong chuông chuẩn N(100, 10)!')">A. Nhân trực tiếp hàm số ngẫu nhiên đều RAND() với độ lệch chuẩn 10 rồi cộng thêm giá trị trung bình 100 thành công thức 100 + 10*RAND()</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs1204-1', 'Correct! Exact VTT 04 technique: NORM.S.INV(RAND()) transforms Uniform [0,1] into Standard Normal N(0,1), then multiplying by 10 and adding 100 scales it cleanly to N(100, 10)!', 'Chính xác! Đúng cơ chế VTT 04: lấy nghịch đảo chuẩn NORM.S.INV(RAND()) để biến Uniform [0,1] thành N(0,1), sau đó nhân độ lệch chuẩn 10 và cộng trung bình 100 để ra N(100, 10)!')">B. Lấy nghịch đảo chuẩn tắc của số đều NORM.S.INV(RAND()) để ra N(0, 1), sau đó nhân độ lệch chuẩn 10 rồi cộng giá trị trung bình 100</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1204-1', 'Trap: NORM.S.DIST(RAND(), TRUE) outputs cumulative probabilities bounded between 0.50 and 0.8413, NOT normal variates with mean 0 and SD 1! You need the INVERSE function NORM.S.INV.', 'Bẫy nhầm NORM.S.DIST với NORM.S.INV: NORM.S.DIST(RAND(), TRUE) chỉ trả về xác suất tích lũy từ 0.50 đến 0.8413 chứ không sinh biến chuẩn; bắt buộc dùng hàm nghịch đảo NORM.S.INV!')">C. Dùng hàm tích lũy chuẩn NORM.S.DIST(RAND(), TRUE) để biến số đều thành biến chuẩn tắc, sau đó nhân 10 và cộng trung bình 100</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1204-1', 'Trap: RANDBETWEEN(90, 110) only generates discrete uniform integers between 90 and 110 — completely truncating all tails beyond +/-1 sigma and violating normality!', 'Bẫy dùng RANDBETWEEN(90, 110): Hàm này chỉ sinh số nguyên phân phối đều nằm gọn trong +/-1 sigma và cắt cụt toàn bộ hai đuôi ngoài [90, 110], sai hẳn bản chất phân phối chuẩn!')">D. Dùng hàm RANDBETWEEN(90, 110) để rút ngẫu nhiên các số nguyên nằm xung quanh trung bình 100 trong phạm vi cộng trừ một độ lệch chuẩn</button>
+      </div>
+      <div id="fb-bs1204-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Bản Chất Toán Học Của Tương Quan Giữa Biến Thô X &amp; Biến Chuẩn Hóa Z</span>
+      <div class="quiz-question">Câu 2: Khi Dr. Harry vẽ biểu đồ phân tán giữa cột dữ liệu thô <strong><code>X</code></strong> và cột chuẩn hóa <strong><code>Z = (X &minus; x&#772;)/s</code></strong> trong <strong>VTT 04</strong>, hệ số tương quan <code>r</code> và hình dạng phân phối thay đổi ra sao?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1204-2', 'Trap: Z-transformation NEVER forces a non-normal distribution into a Normal distribution! It only shifts the mean to 0 and rescales SD to 1 while preserving the exact original shape and r = +1.00.', 'Bẫy hiểu sai phép chuẩn hóa Z: Biến đổi Z không bao giờ biến phân phối lệch thành phân phối chuẩn; nó giữ nguyên 100% hình dáng phân phối gốc và tạo tương quan thẳng tuyệt đối r = +1.00!')">A. Hệ số tương quan r xấp xỉ 0.85 vì phép chuẩn hóa Z đã nắn lại toàn bộ dữ liệu bị lệch về đúng dạng đường cong hình chuông chuẩn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1204-2', 'Trap: Since standard deviation s is always strictly positive (s > 0), Z increases linearly with X, making the correlation r = +1.00 (positive), NOT -1.00 and NOT zero!', 'Bẫy nhầm dấu tương quan: Vì độ lệch chuẩn s luôn dương nên X tăng thì Z tăng tuyến tính thuận chiều với r = +1.00 (dương tuyệt đối), không bao giờ ra r = 0 hay r = -1.00!')">B. Hệ số tương quan r luôn bằng 0 vì việc trừ đi trung bình x-bar đã triệt tiêu hoàn toàn mối liên hệ tuyến tính giữa dữ liệu thô X và Z</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1204-2', 'Trap: The correlation between X and Z is ALWAYS +1.00 regardless of sample size n (as long as s > 0), because Z = (1/s)*X - (xbar/s) is an exact deterministic linear equation!', 'Bẫy tưởng r phụ thuộc cỡ mẫu n: Vì Z = (1/s)*X - (xbar/s) là phương trình bậc nhất tất định nên dù chỉ có 10 mẫu hay 10.000 mẫu, mọi điểm (X, Z) đều nằm thẳng tắp với r = +1.00!')">C. Hệ số tương quan r chỉ tiến gần về 1.00 khi cỡ mẫu n vượt quá 30, còn với 10 mẫu ngẫu nhiên thì các điểm vẫn phân tán quanh đường chéo</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs1204-2', 'Correct! Z = (X - xbar)/s is a pure positive linear transformation: every (X, Z) pair sits on a single straight line (r = +1.00), changing location/scale to (0, 1) without altering shape!', 'Chính xác! Chuẩn hóa Z là phép biến đổi tuyến tính thuần túy: X và Z tương quan dương tuyệt đối r = +1.00 (mọi điểm nằm trên một đường thẳng), chỉ dịch tâm và đổi thang đo chứ không đổi hình dáng!')">D. Hai cột X và Z tương quan dương tuyệt đối r = +1.00 vì Z là phép biến đổi tuyến tính thuần túy, chỉ dịch tâm về 0 và giữ nguyên hình dáng</button>
+      </div>
+      <div id="fb-bs1204-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính Xác Suất Đuôi Phải P(X &ge; x) Chuẩn Theo Ví Dụ VTT 04</span>
+      <div class="quiz-question">Câu 3: Một quy trình sản xuất có phân phối chuẩn với <strong><code>x&#772; = 100</code></strong> và <strong><code>s = 15.5</code></strong>. Để tính xác suất nhận được phép đo <strong><code>X &ge; 111</code></strong> (ứng với <strong><code>Z = +0.71</code></strong>, biết <code>&Phi;(+0.71) = 0.7611</code>), công thức Excel và kết quả đúng là phương án nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs1204-3', 'Correct! Right-tail probability P(X >= 111) = 1 - NORM.S.DIST(0.71, TRUE) = 1 - 0.7611 = 0.2389 (approx 23.9%), matching Dr. Harrys exact VTT 04 calculation!', 'Chính xác! Xác suất đuôi phải P(X >= 111) phải lấy phần bù =1 - NORM.S.DIST(0.71, TRUE) = 1 - 0.7611 = 0.2389 (23.9%), khớp đúng ví dụ kinh điển của Dr. Harry trong VTT 04!')">A. Dùng công thức phần bù =1 - NORM.S.DIST(0.71, TRUE) cho kết quả xấp xỉ 0.2389 (tức 23.89% khả năng nhận được X từ 111 trở lên)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1204-3', 'Trap: =NORM.S.DIST(0.71, TRUE) returns 0.7611, which is the LEFT-tail area P(X <= 111), NOT P(X >= 111)! For values ABOVE a positive Z, the probability must be strictly less than 50%!', 'Bẫy quên lấy 1 trừ đi: =NORM.S.DIST(0.71, TRUE) trả về 0.7611 là diện tích ĐUÔI TRÁI P(X <= 111)! Vì 111 nằm trên trung bình 100 nên xác suất vượt 111 chắc chắn phải nhỏ hơn 50%!')">B. Dùng thẳng hàm tích lũy =NORM.S.DIST(0.71, TRUE) cho kết quả xấp xỉ 0.7611 (tức 76.11% khả năng nhận được X từ 111 trở lên)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1204-3', 'Trap: Setting the second argument to FALSE computes the PDF density height (0.3101), NOT a cumulative probability area! Always use TRUE for cumulative probability areas in Excel!', 'Bẫy gõ tham số FALSE thay vì TRUE: =NORM.S.DIST(0.71, FALSE) chỉ tính chiều cao hàm mật độ PDF (0.3101) chứ không phải diện tích xác suất; luôn phải dùng TRUE để tính xác suất!')">C. Dùng hàm mật độ =NORM.S.DIST(0.71, FALSE) cho kết quả xấp xỉ 0.3101 (tức 31.01% khả năng nhận được X từ 111 trở lên)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1204-3', 'Trap: Multiplying 0.2389 by 2 computes the TWO-tailed probability P(|Z| >= 0.71) = 47.78%, whereas the question asks strictly for the ONE-sided upper tail P(X >= 111) = 23.89%!', 'Bẫy nhân đôi sai cho bài toán một phía: Nhân 2 chỉ dùng cho xác suất hai đuôi P(|Z| >= 0.71) = 47.78%, còn câu hỏi chỉ yêu cầu một phía đuôi phải X >= 111 nên kết quả đúng là 23.89%!')">D. Dùng công thức nhân đôi =2*(1 - NORM.S.DIST(0.71, TRUE)) cho kết quả 0.4778 (tức 47.78% khả năng nhận được X từ 111 trở lên)</button>
+      </div>
+      <div id="fb-bs1204-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính Xác Suất Đuôi Trái Cho Giá Trị Dưới Trung Bình (Z Âm)</span>
+      <div class="quiz-question">Câu 4: Trong bộ mẫu <strong>VTT 04</strong>, phép đo thấp nhất là <strong><code>X = 81</code></strong> nằm dưới trung bình mẫu <strong><code>x&#772; = 96.9</code></strong> với <strong><code>s = 10.0</code></strong>, tương ứng <strong><code>Z = &minus;1.59</code></strong> (biết <code>&Phi;(+1.59) = 0.9441</code>). Xác suất quan sát được giá trị <strong>nhỏ hơn hoặc bằng <code>81</code></strong> là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1204-4', 'Trap: 0.9441 is P(Z <= +1.59) or P(Z >= -1.59), NOT P(Z <= -1.59)! Because 81 is far below the mean (Z = -1.59), the left-tail probability below 81 must be tiny (5.59%), not 94.41%!', 'Bẫy quên dấu trừ của Z (lấy +1.59 thay vì -1.59): Vì 81 thấp hơn trung bình tới 1.59 sigma nên diện tích bên trái 81 phải rất nhỏ (5.59%), không thể là 94.41%!')">A. Xác suất bằng 0.9441 (94.41%) vì hàm =NORM.S.DIST(1.59, TRUE) trả về diện tích tích lũy cho độ lớn Z bằng 1.59 độ lệch chuẩn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1204-4', 'Trap: 1 - NORM.S.DIST(-1.59, TRUE) = 1 - 0.0559 = 0.9441 computes the RIGHT tail P(X >= 81), NOT P(X <= 81)! For a left-tail query P(X <= 81), use =NORM.S.DIST(-1.59, TRUE) directly without 1 minus!', 'Bẫy dùng thừa phần bù 1 trừ cho đuôi trái: =1 - NORM.S.DIST(-1.59, TRUE) ra 94.41% là xác suất LỚN HƠN 81; muốn tính NHỎ HƠN HOẶC BẰNG 81 phải bỏ 1 trừ đi để ra 5.59%!')">B. Xác suất bằng 0.9441 (94.41%) vì phải lấy phần bù =1 - NORM.S.DIST(-1.59, TRUE) để chuyển đổi mọi giá trị Z âm sang số dương</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs1204-4', 'Correct! By symmetry of N(0,1), P(Z <= -1.59) = 1 - Phi(+1.59) = 1 - 0.9441 = 0.0559 (5.59%), directly returned by =NORM.S.DIST(-1.59, TRUE) in Excel!', 'Chính xác! Nhờ tính đối xứng của N(0, 1), hàm =NORM.S.DIST(-1.59, TRUE) trả về trực tiếp 1 - 0.9441 = 0.0559 (tức 5.59% khả năng nhận được phép đo từ 81 trở xuống)!')">C. Xác suất bằng 0.0559 (5.59%) vì hàm =NORM.S.DIST(-1.59, TRUE) trả thẳng diện tích đuôi trái từ âm vô cực đến Z = -1.59</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1204-4', 'Trap: 0.1118 = 2 * 0.0559 doubles the tail probability into a two-sided extreme area P(|Z| >= 1.59)! The question specifically asks for the single left tail P(X <= 81) = 5.59%!', 'Bẫy nhân đôi thành 11.18%: Con số 0.1118 là tổng diện tích cả hai đuôi vượt quá +/-1.59 sigma, còn yêu cầu chỉ tính một đuôi trái nhỏ hơn hoặc bằng 81 nên đúng là 0.0559!')">D. Xác suất bằng 0.1118 (11.18%) vì phải nhân đôi diện tích đuôi trái 0.0559 do giá trị 81 nằm lệch về phía âm của đường cong chuẩn</button>
+      </div>
+      <div id="fb-bs1204-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính Xác Suất Nằm Trong Khoảng Hai Đầu [a, b] Trên Excel</span>
+      <div class="quiz-question">Câu 5: Với quy trình chuẩn <code>N(&mu; = 100, &sigma; = 10)</code>, biết <code>&Phi;(+1.18) = 0.8810</code> và <code>&Phi;(+0.71) = 0.7611</code>, xác suất để một phép đo ngẫu nhiên rơi vào <strong>khoảng giữa <code>107.1</code> và <code>111.8</code></strong> (tức <code>+0.71 &le; Z &le; +1.18</code>) là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1204-5', 'Trap: You CANNOT compute Phi(1.18 - 0.71) = Phi(0.47) = 0.6808 because Phi(Z) is nonlinear! You MUST subtract the two cumulative areas: Phi(1.18) - Phi(0.71) = 0.8810 - 0.7611 = 0.1199!', 'Bẫy trừ hai giá trị Z trước rồi mới bấm NORM.S.DIST: Hàm chuẩn tích lũy là phi tuyến nên Phi(1.18 - 0.71) = 0.6808 sai hoàn toàn; bắt buộc lấy Phi(1.18) - Phi(0.71) = 0.1199!')">A. Lấy =NORM.S.DIST(1.18 - 0.71, TRUE) = NORM.S.DIST(0.47, TRUE) cho kết quả xấp xỉ 0.6808 (tức 68.08% nằm giữa hai mốc)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs1204-5', 'Correct! Interval probability P(0.71 <= Z <= 1.18) = NORM.S.DIST(1.18, TRUE) - NORM.S.DIST(0.71, TRUE) = 0.8810 - 0.7611 = 0.1199 (11.99%)!', 'Chính xác! Diện tích nằm giữa hai cận bằng tích lũy cận trên trừ tích lũy cận dưới: =NORM.S.DIST(1.18, TRUE) - NORM.S.DIST(0.71, TRUE) = 0.8810 - 0.7611 = 0.1199 (11.99%)!')">B. Lấy =NORM.S.DIST(1.18, TRUE) - NORM.S.DIST(0.71, TRUE) = 0.8810 - 0.7611 cho kết quả chính xác 0.1199 (tức 11.99% nằm giữa hai mốc)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1204-5', 'Trap: Adding 0.8810 + 0.7611 gives 1.6421 (> 100%, mathematically impossible for a probability!) or subtracting 1 yields 0.6421 which is the wrong region! Always use Phi(Z_high) - Phi(Z_low)!', 'Bẫy cộng hai xác suất tích lũy: Cộng 0.8810 + 0.7611 vượt quá 100% (trừ 1 ra 64.21% cũng sai hoàn toàn vì hai vùng chồng lấp nhau từ âm vô cực đến +0.71)!')">C. Lấy =NORM.S.DIST(1.18, TRUE) + NORM.S.DIST(0.71, TRUE) - 1 cho kết quả 0.6421 (tức 64.21% tổng xác suất tích lũy giữa hai mốc)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1204-5', 'Trap: Multiplying two cumulative probabilities 0.8810 * 0.7611 = 0.6705 treats them as two independent events rather than a single interval on one curve! Subtract them: 0.8810 - 0.7611 = 0.1199!', 'Bẫy nhân hai xác suất tích lũy: Nhân 0.8810 x 0.7611 = 0.6705 là quy tắc hai biến cố độc lập, hoàn toàn sai cho khoảng trên cùng một biến ngẫu nhiên; phải lấy hiệu 0.8810 - 0.7611!')">D. Lấy tích =NORM.S.DIST(1.18, TRUE) * NORM.S.DIST(0.71, TRUE) cho kết quả 0.6705 (tức 67.05% xác suất đồng thời đạt cả hai mốc)</button>
+      </div>
+      <div id="fb-bs1204-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Kiểm Toán Lỗi Kéo Công Thức Không Khóa Tham Chiếu Đô-La (<code>$</code>) Trong File Báo Cáo</span>
+      <div class="quiz-question">Câu 6: Một Green Belt lập bảng tính 10 phép đo tại <code>C1:C10</code>, đặt <code>AVERAGE</code> ở <code>C11</code> và <code>STDEV.S</code> ở <code>C12</code>. Tại ô <code>D1</code> anh ấy gõ <strong><code>=(C1-C11)/C12</code></strong> (quên dấu <code>$</code>) rồi kéo xuống <code>D2:D10</code>. Khi kiểm toán file trước buổi họp Tollgate, Master Black Belt thấy ngay hậu quả kỹ thuật nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1204-6', 'Trap: Excel NEVER auto-locks references when dragging formulas down! Row 2 immediately shifts to =(C2-C12)/C13, dividing by an empty cell C13 (= 0) and triggering #DIV/0! errors across D2:D10!', 'Bẫy tưởng Excel tự khóa ô tổng kết: Khi kéo xuống mà thiếu khóa tuyệt đối, dòng 2 lập tức trượt thành =(C2-C12)/C13 (chia cho ô trống C13 = 0) gây hàng loạt lỗi #DIV/0! từ D2 đến D10!')">A. Excel tự động nhận diện dòng thống kê C11 và C12 nên kết quả ở D2:D10 vẫn hoàn toàn chính xác, chỉ mất thời gian tính toán lâu hơn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1204-6', 'Trap: The sign of Z does NOT merely flip; the formula actually references WRONG cells (C12 as mean and empty C13 as SD), producing #DIV/0! errors instead of valid flipped Z-scores!', 'Bẫy tưởng chỉ bị đảo dấu âm/dương: Tham chiếu trượt thẳng xuống ô trống C13, C14 làm mẫu số bằng 0 nên sinh lỗi #DIV/0! ở toàn bộ cột D2:D10 chứ không chỉ đảo dấu Z!')">B. Toàn bộ các ô từ D2 đến D10 vẫn ra số Z hợp lệ nhưng bị đảo ngược dấu âm dương so với kết quả chuẩn khi có khóa tham chiếu tuyệt đối</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1204-6', 'Trap: Relative references do NOT cause Circular Reference errors here because C11 and C12 only reference C1:C10, not column D! The actual error is sliding into empty cells below C12 => #DIV/0!.', 'Bẫy nhầm sang lỗi tham chiếu vòng (Circular Reference): C11 và C12 chỉ đọc C1:C10 nên không tạo vòng lặp với cột D; lỗi thật là trượt tham chiếu xuống các ô trống dưới C12 gây #DIV/0!!')">C. Bảng tính báo lỗi Circular Reference (tham chiếu vòng) làm đóng băng toàn bộ hàm NORM.S.DIST ở cột E và xóa sạch giá trị tại ô C11</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs1204-6', 'Correct! Without locking row references (row 11 and row 12), dragging down shifts D2 to =(C2-C12)/C13 (dividing by blank cell C13 = 0), triggering #DIV/0! across D2:D10 and crashing column E probabilities!', 'Chính xác! Vì không khóa cố định hàng 11 và hàng 12, kéo xuống D2 lập tức biến công thức thành =(C2-C12)/C13 (chia cho ô trống C13 = 0), gây dây chuyền lỗi #DIV/0! và làm sập cả cột xác suất!')">D. Từ ô D2 trở xuống tham chiếu trượt khỏi C11 và C12 sang các ô trống phía dưới, gây lỗi #DIV/0! hàng loạt và làm hỏng cả cột xác suất</button>
+      </div>
+      <div id="fb-bs1204-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Kiểm Định Giả Định Phân Phối Chuẩn Trước Khi Bấm NORM.S.DIST Cho Dữ Liệu Thực Tế</span>
+      <div class="quiz-question">Câu 7: Một trưởng phòng dịch vụ khách hàng lấy thời gian giải quyết khiếu nại bị <strong>lệch phải rất nặng</strong> (đa số 2 giờ, nhưng 15% ca kéo dài 24&ndash;72 giờ), chuẩn hóa bằng <code>Z = (X &minus; x&#772;)/s</code> rồi dùng <code>=1 &minus; NORM.S.DIST(Z, TRUE)</code> để dự báo tỷ lệ vi phạm SLA 48 giờ. Master Black Belt phản biện thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs1204-7', 'Correct! Crucial MBB rule: Z-standardization is strictly linear and NEVER normalizes skewed raw data! Applying NORM.S.DIST to non-normal individual X produces severely biased tail/SLA probabilities!', 'Chính xác! Phép đổi Z chỉ là co giãn tuyến tính nên KHÔNG BAO GIỜ biến dữ liệu lệch phải thành phân phối chuẩn; bấm NORM.S.DIST lên dữ liệu phi chuẩn sẽ cho dự báo vi phạm SLA sai nghiêm trọng!')">A. Bác bỏ kết quả ngay vì phép đổi Z không làm chuẩn hóa dữ liệu lệch; phải kiểm định chuẩn (AD test) và dùng mô hình phi chuẩn phù hợp</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1204-7', 'Trap: Converting raw X into Z does NOT make X follow a Normal distribution! A skewed X simply becomes a skewed Z with mean 0 and SD 1, making NORM.S.DIST tail predictions invalid!', 'Bẫy tin rằng cứ đổi sang Z là thành phân phối chuẩn: Nếu X gốc bị lệch nặng thì Z cũng lệch y hệt (chỉ đổi trung bình về 0 và SD về 1), bấm NORM.S.DIST vẫn sai bét ở vùng đuôi SLA!')">B. Chấp nhận ngay kết quả vì sau khi chuẩn hóa bằng công thức (X - xbar)/s thì mọi dữ liệu lệch đều đã chuyển thành phân phối chuẩn tắc</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1204-7', 'Trap: Deleting the 15% longest customer complaints (24-72h) to fake normality is catastrophic data tampering — those extreme delays ARE the exact SLA failures destroying customer loyalty!', 'Bẫy xóa 15% ca chậm nhất (24-72 giờ) để ép dữ liệu đẹp: Đó chính là hành vi thao túng dữ liệu (Data Tampering), xóa sạch đúng nhóm khách hàng đang phẫn nộ nhất để làm đẹp báo cáo!')">C. Đề nghị xóa bỏ toàn bộ 15% khiếu nại kéo dài từ 24 đến 72 giờ coi như nhiễu ngoại lai để phần dữ liệu còn lại đạt phân phối chuẩn đẹp</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1204-7', 'Trap: Switching from STDEV.S to STDEV.P changes the denominator slightly (n vs n-1) and does NOTHING to fix severe right skewness! You must fit the true distribution (Weibull/Lognormal/Box-Cox)!', 'Bẫy tưởng đổi sang STDEV.P là hết lệch: Đổi n-1 thành n không hề thay đổi hình dáng lệch phải của phân phối; phải kiểm định Anderson-Darling và khớp phân phối Weibull/Lognormal chuẩn!')">D. Giữ nguyên công thức NORM.S.DIST nhưng đổi hàm tính độ lệch chuẩn từ STDEV.S sang STDEV.P để tự động hiệu chỉnh độ lệch phải của mẫu</button>
+      </div>
+      <div id="fb-bs1204-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Quản Trị Biến Động Mô Phỏng (Phím F9) Khi Trình Bày File Excel Cho Ban Giám Đốc</span>
+      <div class="quiz-question">Câu 8: Sau khi xây xong mô hình Monte Carlo 10 mẫu dùng hàm <code>RAND()</code> giống <strong>VTT 04</strong>, chuyên viên gửi file sống cho CFO. Mỗi lần CFO lọc bảng hay nhấn <code>Enter</code>, các số <code>x&#772;</code>, <code>s</code> và xác suất <code>P(Z)</code> lại <strong>nhảy lung tung khác hẳn con số trong slide thuyết trình</strong> khiến CFO mất niềm tin. Giải pháp chuẩn Master Black Belt là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1204-8', 'Trap: Using RAND() on a tiny n = 10 sample ALWAYS fluctuates visibly on every recalculation (F9) — that is NOT an Excel software bug, it is normal volatile-function behavior plus small-sample variability!', 'Bẫy đổ lỗi phần mềm Excel lỗi: RAND() là hàm động (volatile) tự tính lại mỗi lần mở file hoặc bấm Enter; với n = 10 mẫu, trung bình mẫu nhảy mạnh là hiện tượng lấy mẫu hoàn toàn bình thường!')">A. Giải thích với CFO rằng Excel đang gặp lỗi tính toán nội bộ và yêu cầu chuyển sang dùng máy tính cầm tay để không bị nhảy số lại nữa</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1204-8', 'Trap: Replacing live formulas for Z and NORM.S.DIST with hardcoded text destroys auditability! You should freeze ONLY the simulated raw X inputs (Paste Values) while keeping Z and NORM.S.DIST formulas live!', 'Bẫy biến toàn bộ cột Z và NORM.S.DIST thành số chết: Xóa sạch công thức kiểm toán khiến CFO không thể kiểm chứng logic; chuẩn là chỉ dán giá trị cố định cho dữ liệu thô đầu vào và giữ sống công thức!')">B. Xóa hết toàn bộ công thức ở cả cột Z lẫn cột NORM.S.DIST rồi gõ tay các con số cố định giống hệt trên slide vào bảng tính để không đổi</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs1204-8', 'Correct! Freeze the raw random dataset via Paste Special > Values (or use real audited process data / fixed seed), while keeping live dynamic formulas for mean, SD, Z, and NORM.S.DIST for full auditability!', 'Chính xác! Tách bạch rõ: dán giá trị cố định (Paste Values) cho tập dữ liệu đầu vào (hoặc nạp dữ liệu thật đã kiểm toán), nhưng giữ nguyên công thức sống cho x-bar, s, Z và NORM.S.DIST để CFO tự kiểm chứng!')">C. Cố định tập mẫu đầu vào (Paste Values hoặc nạp dữ liệu thực đã kiểm toán) nhưng giữ sống hoàn toàn công thức Z và NORM.S.DIST để kiểm toán</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1204-8', 'Trap: Locking the worksheet with a password does NOT stop RAND() from recalculating whenever the workbook opens or any unlocked cell changes! You must freeze the raw random column with Paste Values!', 'Bẫy khóa sheet bằng mật khẩu: Khóa bảo vệ trang tính không ngăn được hàm động RAND() tự đổi số mỗi khi mở file lại; cách xử lý đúng là Paste Values cho cột dữ liệu thô hoặc dùng dữ liệu thật!')">D. Đặt mật khẩu khóa bảo vệ toàn bộ trang tính (Protect Sheet) để ngăn hàm RAND() tự động chạy lại khi CFO mở file trên máy tính khác</button>
+      </div>
+      <div id="fb-bs1204-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Chân Lý Cốt Lõi Của Bài 04 (Excel Z-Probability)</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem chuẩn định nghĩa Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Công thức Excel tạo số ngẫu nhiên phân phối chuẩn <strong><code>N(&mu; = 100, &sigma; = 10)</code></strong> trong VTT 04?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong><code>=100 + 10*NORM.S.INV(RAND())</code></strong> (hoặc <code>=NORM.INV(RAND(), 100, 10)</code>). Biến đổi phân phối đều <code>[0, 1]</code> sang chuẩn tắc <code>N(0, 1)</code> rồi nhân <code>10</code> cộng <code>100</code>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Tại sao Dr. Harry bắt buộc gõ dấu <code>$</code> trong <strong><code>=(C1 &minus; C$11)/C$12</code></strong>?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Để <strong>khóa cố định hàng chứa Trung bình (<code>C$11</code>) và Độ lệch chuẩn (<code>C$12</code>)</strong> khi sao chép công thức xuống các dòng phía dưới, tránh trượt tham chiếu gây lỗi <code>#DIV/0!</code>.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Hàm <strong><code>=NORM.S.DIST(Z, TRUE)</code></strong> trả về vùng diện tích nào trên đường cong chuẩn?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Luôn trả về <strong>xác suất tích lũy đuôi trái <code>P(Z &le; z)</code></strong> từ <code>&minus;&infin;</code> đến đúng điểm <code>z</code> (bắt buộc tham số thứ 2 là <code>TRUE</code>).</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Làm sao tính <strong>xác suất vượt ngưỡng <code>P(X &ge; 111)</code></strong> khi biết <code>Z = +0.71</code> trên Excel?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Dùng công thức phần bù đuôi phải: <strong><code>=1 &minus; NORM.S.DIST(0.71, TRUE)</code></strong> &rArr; <strong><code>0.2390</code> (<code>23.9%</code>)</strong>! Bỏ <code>1 &minus;</code> nếu muốn tính đuôi trái <code>P(X &le; x)</code>.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Phép biến đổi <code>Z = (X &minus; x&#772;)/s</code> có làm thay đổi hình dạng phân phối hay hệ số tương quan không?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>KHÔNG đổi hình dạng!</strong> <code>X</code> và <code>Z</code> tương quan tuyến tính tuyệt đối <strong><code>r = +1.00</code></strong> &mdash; dữ liệu gốc lệch thì <code>Z</code> vẫn lệch, bắt buộc kiểm tra tính chuẩn trước khi bấm <code>NORM.S.DIST</code>!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước triển khai bảng tính Z-Probability tự động, chống lỗi công thức ngay tại doanh nghiệp</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1 (Dựng Template Excel Chuẩn Hóa Tự Động 3 Cột <code>X &rarr; Z &rarr; P(Z)</code>):</strong> Tạo mẫu bảng tính chuẩn cho đội ngũ với quy ước màu rõ ràng (dữ liệu thô màu đen, công thức <code>AVERAGE</code>/<code>STDEV.S</code>/<code>Z</code> màu đỏ khóa <code>$</code>, cột xác suất hai chiều <code>P(X &le; x)</code> và <code>P(X &ge; x)</code> màu xanh) để loại bỏ 100% thao tác tra bảng giấy thủ công.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2 (Kiểm Toán Lại Các Bảng Tính Dự Báo SLA / Phế Phẩm Hiện Hành):</strong> Rà soát nhanh 3 file Excel báo cáo KPI quan trọng nhất của phòng QA/Vận hành để kiểm tra 3 bẫy chí tử: thiếu dấu <code>$</code> khóa ô, quên phần bù <code>1 &minus;</code> cho đuôi phải, hoặc nhập nhầm <code>FALSE</code> thay vì <code>TRUE</code> trong <code>NORM.S.DIST</code>.</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3 (Gắn Cổng Kiểm Định Tính Chuẩn Trước Khi Bấm Xác Suất Z):</strong> Bổ sung quy tắc bắt buộc trên mọi báo cáo Black Belt: trước khi quy đổi <code>X &rarr; Z &rarr; NORM.S.DIST</code>, phải xác nhận phân phối của dữ liệu thô <code>X</code> đạt chuẩn (Anderson-Darling <code>p &gt; 0.05</code>) để không báo cáo sai rủi ro đuôi cho CFO.</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

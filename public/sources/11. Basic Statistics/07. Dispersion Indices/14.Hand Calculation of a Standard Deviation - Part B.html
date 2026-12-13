@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 11: Tính Toán Thủ Công Độ Lệch Chuẩn (Phần B &mdash; Phương Sai, Độ Lệch Chuẩn &amp; Hệ Số Biến Thiên CV) — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 960px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .math-card {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 20px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.25);
+  }
+  .math-card .title {
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--emerald-mint);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .math-equation {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-family: 'Cambria Math', Georgia, serif;
+    font-size: 1.14rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 8px 0 14px;
+    line-height: 1.4;
+  }
+  .math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    padding: 0 8px;
+  }
+  .math-num {
+    border-bottom: 2px solid var(--emerald-mint);
+    padding-bottom: 4px;
+    color: #ffffff;
+    font-size: 1.0rem;
+  }
+  .math-den {
+    padding-top: 4px;
+    color: var(--emerald-mint);
+    font-size: 1.0rem;
+  }
+  .math-sqrt {
+    display: inline-flex;
+    align-items: center;
+    border-top: 2px solid #fef08a;
+    padding: 4px 8px 2px 6px;
+    margin-left: 2px;
+  }
+  .math-var { font-style: italic; color: #ffffff; }
+  .math-card .desc {
+    font-size: 0.92rem;
+    color: #d1fae5;
+    margin-top: 10px;
+    line-height: 1.6;
+    border-top: 1px dashed rgba(110,231,183,0.3);
+    padding-top: 10px;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+  .math-card .desc strong { color: #ffffff; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 13px 14px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.77rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 16px 18px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.04rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.91rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) { background: #f1f5f9; border-color: var(--emerald); color: var(--wood-dark); }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard { height: 225px; perspective: 1000px; cursor: pointer; }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.05rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.91rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Basic Statistics &bull; Dispersion Indices &bull; Lesson 11</div>
+    <h1 class="hero-title">BÀI 11: TÍNH TOÁN THỦ CÔNG ĐỘ LỆCH CHUẨN (PHẦN B &mdash; PHƯƠNG SAI, ĐỘ LỆCH CHUẨN &amp; HỆ SỐ BIẾN THIÊN CV)</h1>
+    <div class="hero-title-en">Hand Calculation of a Standard Deviation - Part B</div>
+    <p class="hero-desc">Hoàn thiện trọn vẹn máy tính Độ lệch chuẩn trên <strong>Slide 10 (Phần B), VTT 14 &amp; Template Excel SSMI</strong> của Dr. Mikel J. Harry: từ <strong><code>SS = 531.8</code></strong> (ô <code>E9</code>) chia bậc tự do <code>n &minus; 1 = 4</code> để ra <strong>Phương sai <code>E10 = 132.9</code></strong>, lấy căn bậc hai nhận về <strong>Độ lệch chuẩn <code>E11 = 11.5</code></strong> (<em>Measure of Dispersion</em> sóng đôi với <em>Balance Point</em> <code>Mean = 101.5</code>), và chinh phục thước đo chuẩn hóa không đơn vị <strong>Hệ số Biến thiên <code>CV = StDev / Mean = 0.11362</code> (<code>11.36%</code>)</strong>!</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 • TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Hoàn Thiện Chuỗi SS &rarr; Variance &rarr; StDev &rarr; Coefficient of Variation (CV)</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Bước 4 &mdash; Phương Sai Mẫu (<code>E10 = E9 / (B8 - 1) = SS / df</code>):</strong> Lấy Tổng bình phương <code>SS = 531.788</code> (ô <code>E9</code>) chia cho bậc tự do <code>df = n &minus; 1 = 5 &minus; 1 = 4</code> thu được <strong>Phương sai <code>s<sup>2</sup> = 132.947</code> (hiển thị <code>132.9</code>)</strong> &mdash; diện tích hình vuông trung bình của tập mẫu!</li>
+        <li><strong>Bước 5 &mdash; Độ Lệch Chuẩn Mẫu (<code>E11 = SQRT(E10)</code>):</strong> Khai căn bậc hai của Phương sai <code>&radic;132.947 = 11.5303</code> (làm tròn hiển thị 1 chữ số thập phân là <strong><code>11.5</code></strong>)! Như vậy toàn bộ bức tranh 5 điểm dữ liệu được gói gọn bởi đúng một cặp số quyền lực: <strong>Điểm Cân Bằng (<code>Mean = 101.5</code>)</strong> và <strong>Thước Đo Phân Tán (<code>StDev = 11.5</code>)</strong>!</li>
+        <li><strong>Bước 6 &mdash; Hệ Số Biến Thiên <code>CV = StDev / Mean</code> (<code>E13 = E11 / C10</code>):</strong> Lấy Độ lệch chuẩn chia cho Trung bình: <code>11.5303 / 101.48 = 0.11362</code> (tức <strong><code>11.36%</code></strong>, VTT 14 đọc <code>.1136</code>)! Vì triệt tiêu hoàn toàn đơn vị đo, <strong><code>CV</code> cho phép so sánh sòng phẳng độ ổn định tương đối</strong> giữa hai quy trình khác hẳn quy mô hay đơn vị đo (mm vs. mét, USD vs. VND)!</li>
+        <li><strong>Kiểm Toán Chéo &amp; Cảnh Báo Phẩm Chất Cỡ Mẫu <code>n = 5</code>:</strong> So sánh <strong>Slide 10</strong> (<code>s = 11.5</code>, <code>CV = 11.36%</code>) với ảnh chụp gốc của file <strong><code>01.Excel Template</code></strong> (cùng nguồn <code>N(100, 10)</code> nhưng 5 số ngẫu nhiên khác cho <code>s = 4.18</code>, <code>CV = 4.20%</code>!) phơi bày chân lý P&amp;L sống còn: ở cỡ mẫu nhỏ <code>n = 5</code>, ước lượng <code>&sigma;&#770;</code> nhảy múa cực mạnh quanh <code>&sigma; = 10.0</code> &mdash; tuyệt đối không khóa KPI nhà máy chỉ dựa trên 5 mẫu!</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight &mdash; Hai Giới Hạn Sống Còn Khi Dùng Hệ Số Biến Thiên CV!)</div>
+      <p class="pro-tip-desc"><strong><code>CV = StDev / Mean</code></strong> là vũ khí so sánh cực bén của Black Belt (so sánh độ ổn định dòng tiền của nhà máy 10 triệu USD với xưởng 500 nghìn USD, hay trục 100 mm với chốt 5 mm), <strong>NHƯNG CHỈ HỢP LỆ TRÊN THANG ĐO TỶ LỆ (RATIO SCALE) CÓ SỐ 0 TUYỆT ĐỐI VÀ <code>Mean &gt; 0</code>!</strong> Nếu mang <code>CV</code> đi tính cho nhiệt độ độ C (không có 0 tuyệt đối, ví dụ <code>Mean = 0.2&deg;C</code>) hoặc sai lệch định vị <code>X &minus; Target</code> (có <code>Mean &approx; 0</code>), mẫu số tiến về 0 sẽ làm <code>CV</code> nổ tung lên vô cực hoặc đổi dấu âm vô nghĩa!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">4 Chỉ Số Đích Trên Máy Tính Excel Slide 10 (Phần B &amp; Template SSMI)</h3>
+    <div class="grid-4">
+      <div class="trait-card">
+        <span class="trait-badge">PHƯƠNG SAI &bull; E10</span>
+        <h4 class="trait-title">132.9 (= SS / df)</h4>
+        <p class="trait-desc">Công thức <code>=E9/(B8-1)</code> chia <code>531.788 / 4 = 132.947</code>; khớp tuyệt đối <code>=VAR.S(C4:C8)</code>!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">ĐỘ LỆCH CHUẨN &bull; E11</span>
+        <h4 class="trait-title">11.5 (= &radic;Variance)</h4>
+        <p class="trait-desc">Công thức <code>=SQRT(E10)</code> cho <code>11.5303</code>; khớp tuyệt đối <code>=STDEV.S(C4:C8)</code>, cùng đơn vị với <code>X</code>!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">HỆ SỐ CV &bull; E13</span>
+        <h4 class="trait-title">0.11362 (11.36%)</h4>
+        <p class="trait-desc">Công thức <code>=E11/C10</code> chuẩn hóa độ phân tán theo quy mô trung bình &mdash; hoàn toàn không đơn vị đo!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">BIẾN ĐỘNG F9 (n = 5)</span>
+        <h4 class="trait-title">4.18 vs. 11.53 Quanh 10</h4>
+        <p class="trait-desc">Cùng nguồn <code>&sigma; = 10</code>: Slide 10 ra <code>11.53</code> còn Template ra <code>4.18</code> &mdash; cảnh báo độ nhiễu lớn ở <code>n = 5</code>!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: PURE CSS MATH CARDS, SLIDE 10 PART B COMPLETE SVG, COMPARISON TABLE & TOOL RECIPE (ARCHETYPE A) -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; CHUỖI CÔNG THỨC PHẦN B, BẢNG EXCEL HOÀN CHỈNH SLIDE 10 &amp; ĐỐI CHIẾU TEMPLATE GỐC</span>
+    <h2 class="section-heading">Chuỗi Tính Toán Hoàn Chỉnh (SS &rarr; s&sup2; &rarr; s &rarr; CV) &amp; So Sánh Hai Lần Mô Phỏng N(100, 10) Ở n = 5</h2>
+    <div class="section-subheading">Nối liền hoàn hảo Phần A (SS = 531.8) với Phần B (Variance = 132.9, StDev = 11.5, CV = 0.11362)</div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 1: Từ Tổng Bình Phương (E9) Tới Phương Sai (E10) &amp; Độ Lệch Chuẩn (E11) Trên Slide 10</div>
+      <div class="math-equation">
+        <span class="math-var" style="color:#fef08a;">s<sup>2</sup></span> =
+        <div class="math-frac"><span class="math-num">SS</span><span class="math-den">df</span></div> =
+        <div class="math-frac"><span class="math-num">531.788</span><span class="math-den">5 &minus; 1</span></div> = <strong style="color:#6ee7b7;">132.947 &approx; 132.9</strong>
+        <span style="margin:0 10px; color:#fef08a;">&rArr;</span>
+        <span class="math-var" style="color:#38bdf8;">s</span> = <span style="color:#fef08a;">&radic;</span><span class="math-sqrt">132.947</span> = <strong style="color:#38bdf8;">11.5303 &approx; 11.5</strong>
+      </div>
+      <div class="desc">
+        <strong>Kiểm chứng chống sai số làm tròn:</strong> Lưu ý <code>11.5303 / 101.48 = 0.113621</code> (trùng khớp tuyệt đối 5 chữ số thập phân <strong><code>0.11362</code></strong> trên Slide 10!). Nếu lấy hai số đã làm tròn hiển thị chia nhau (<code>11.5 / 101.5 = 0.11330</code>), bạn sẽ lệch ngay ở chữ số thứ 4!
+      </div>
+    </div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 2: Hệ Số Biến Thiên (Coefficient of Variation &mdash; Thước Đo Phân Tán Tương Đối Không Đơn Vị)</div>
+      <div class="math-equation">
+        <span class="math-var" style="color:#fef08a;">CV</span> =
+        <div class="math-frac"><span class="math-num">StDev (&sigma;&#770;)</span><span class="math-den">Mean (X&#772;)</span></div> =
+        <div class="math-frac"><span class="math-num">11.5303</span><span class="math-den">101.48</span></div> = <strong style="color:#6ee7b7;">0.11362</strong>
+        <span style="margin:0 10px; color:#fef08a;">(tức <strong>11.36%</strong>)</span>
+      </div>
+      <div class="desc">
+        <strong>Nguyên tắc diễn giải CV cho Black Belt:</strong> <code>CV = 11.36%</code> nghĩa là <strong>độ lệch điển hình (<code>1&sigma;&#770;</code>) đang bằng <code>11.36%</code> giá trị trung bình của quy trình</strong> (so với <code>CV</code> lý thuyết của tổng thể nguồn <code>N(100, 10)</code> là <code>10 / 100 = 0.1000 = 10.0%</code>!). <code>CV</code> càng nhỏ &rArr; quy trình càng đồng đều tương đối theo quy mô!
+      </div>
+    </div>
+
+    <!-- CUSTOM INLINE SVG: RECREATING COMPLETE SLIDE 10 (PART B) EXCEL CALCULATOR + LIVE TEMPLATE COMPARISON -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Tái Hiện Slide 10 Hoàn Chỉnh (Phần B &mdash; VTT 14): Từ SS = 531.8 &rarr; Variance = 132.9 &rarr; StDev = 11.5 &rarr; CV = 0.11362 &amp; So Sánh F9
+      </div>
+      <svg viewBox="0 0 980 465" width="100%" style="min-width:740px; display:block; margin:0 auto;" role="img" aria-label="SSMI Slide 10 Part B Complete Standard Deviation Calculator: Left panel completes the exact Excel worksheet from E9 (SS = 531.8) to E10 (Variance = E9/(B8-1) = 132.9), E11 (Standard Deviation = SQRT(E10) = 11.5, Measure of Dispersion), and E13 (Coefficient of Variation = E11/C10 = 0.11362). Right panel contrasts the Slide 10 sample (s=11.53, CV=11.36%) with the saved Excel Template snapshot (s=4.18, CV=4.20%) around true population sigma=10 (CV=10.0%) to demonstrate sampling volatility at n=5.">
+        <!-- LEFT PANEL: COMPLETE EXCEL CALCULATOR (ROWS 7-13 FOCUS + FULL FORMULA CHAIN) -->
+        <rect x="16" y="14" width="584" height="404" rx="10" fill="#082f49" stroke="#38bdf8" stroke-width="1.6"/>
+        <text x="308" y="36" fill="#fef08a" font-size="11.2" font-weight="900" text-anchor="middle">1. HOÀN THIỆN MÁY TÍNH EXCEL SLIDE 10 (PHẦN B: E9 &rarr; E10 &rarr; E11 &rarr; E13)</text>
+
+        <!-- Compact Top Summary of Rows 4-8 -->
+        <rect x="28" y="48" width="560" height="44" rx="6" fill="#022c22" stroke="#475569"/>
+        <text x="308" y="66" fill="#bae6fd" font-size="9.5" font-weight="800" text-anchor="middle">Dữ liệu đầu vào C4:C8 (n = 5):  { 105.9 ,  101.5 ,  105.0 ,  112.8 ,  82.2 }</text>
+        <text x="308" y="83" fill="#a7f3d0" font-size="9" text-anchor="middle">Cột D (=C4-C&#36;10): {4.4, 0.0, 3.5, 11.3, &minus;19.3}  |  Cột E (=D4^2): {19.5, 0.0, 12.4, 128.1, 371.7}</text>
+
+        <!-- Excel Column Headers for Lower Audit Block -->
+        <g font-size="9.8" font-weight="900" text-anchor="middle">
+          <rect x="28" y="102" width="32" height="22" fill="#1e293b" stroke="#64748b"/>
+          <rect x="60" y="102" width="84" height="22" fill="#1e293b" stroke="#64748b"/><text x="102" y="117" fill="#e2e8f0">B</text>
+          <rect x="144" y="102" width="74" height="22" fill="#1e293b" stroke="#64748b"/><text x="181" y="117" fill="#e2e8f0">C</text>
+          <rect x="218" y="102" width="82" height="22" fill="#1e293b" stroke="#64748b"/><text x="259" y="117" fill="#e2e8f0">D</text>
+          <rect x="300" y="102" width="86" height="22" fill="#7c2d12" stroke="#f59e0b"/><text x="343" y="117" fill="#fef08a">E</text>
+          <rect x="386" y="102" width="202" height="22" fill="#064e3b" stroke="#10b981"/><text x="487" y="117" fill="#6ee7b7">F (Công Thức Excel Chuẩn)</text>
+        </g>
+
+        <!-- Row 9: Sum = | 507.4 | 0.0 | 531.8 | =SS -->
+        <g font-size="10" text-anchor="middle">
+          <rect x="28" y="124" width="32" height="32" fill="#1e293b" stroke="#475569"/><text x="44" y="144" fill="#94a3b8">9</text>
+          <rect x="60" y="124" width="84" height="32" fill="#064e3b" stroke="#10b981"/><text x="102" y="144" fill="#fca5a5" font-weight="900">Sum =</text>
+          <rect x="144" y="124" width="74" height="32" fill="#064e3b" stroke="#10b981"/><text x="181" y="144" fill="#ffffff" font-weight="900">507.4</text>
+          <rect x="218" y="124" width="82" height="32" fill="#047857" stroke="#10b981"/><text x="259" y="144" fill="#6ee7b7" font-weight="900">0.0</text>
+          <rect x="300" y="124" width="86" height="32" fill="#7c2d12" stroke="#f59e0b"/><text x="343" y="144" fill="#fef08a" font-weight="900">531.8</text>
+          <rect x="386" y="124" width="202" height="32" fill="#451a03" stroke="#f59e0b"/><text x="394" y="144" fill="#fde68a" font-family="Consolas,monospace" font-size="9" font-weight="800" text-anchor="start">=SUM(E4:E8) &rarr; SS</text>
+
+          <!-- Row 10: Mean = | 101.5 | [empty] | 132.9 | =Variance = SS/df -->
+          <rect x="28" y="156" width="32" height="36" fill="#1e293b" stroke="#475569"/><text x="44" y="178" fill="#94a3b8">10</text>
+          <rect x="60" y="156" width="84" height="36" fill="#064e3b" stroke="#38bdf8"/><text x="102" y="172" fill="#fca5a5" font-weight="900">Mean =</text><text x="102" y="186" fill="#6ee7b7" font-size="8.2" font-weight="800">(Balance Pt)</text>
+          <rect x="144" y="156" width="74" height="36" fill="#047857" stroke="#38bdf8" stroke-width="1.6"/><text x="181" y="178" fill="#fef08a" font-weight="900">101.5</text>
+          <rect x="218" y="156" width="82" height="36" fill="#022c22" stroke="#334155"/>
+          <rect x="300" y="156" width="86" height="36" fill="#7c2d12" stroke="#fef08a" stroke-width="1.6"/><text x="343" y="178" fill="#fef08a" font-weight="900">132.9</text>
+          <rect x="386" y="156" width="202" height="36" fill="#451a03" stroke="#fef08a"/><text x="394" y="172" fill="#fef08a" font-family="Consolas,monospace" font-size="9" font-weight="900" text-anchor="start">=E9/(B8-1)  [SS / df]</text><text x="394" y="186" fill="#fde68a" font-size="8.4" text-anchor="start">Variance = 531.788 / 4</text>
+
+          <!-- Row 11: Standard Deviation = 11.5 -->
+          <rect x="28" y="192" width="32" height="38" fill="#1e293b" stroke="#475569"/><text x="44" y="215" fill="#94a3b8">11</text>
+          <rect x="60" y="192" width="158" height="38" fill="#022c22" stroke="#334155"/><text x="139" y="215" fill="#94a3b8" font-size="8.8">Khớp =STDEV.S(C4:C8)</text>
+          <rect x="218" y="192" width="82" height="38" fill="#064e3b" stroke="#38bdf8"/><text x="259" y="209" fill="#38bdf8" font-size="8.4" font-weight="900">Measure of</text><text x="259" y="222" fill="#38bdf8" font-size="8.4" font-weight="900">Dispersion</text>
+          <rect x="300" y="192" width="86" height="38" fill="#047857" stroke="#38bdf8" stroke-width="2"/><text x="343" y="216" fill="#ffffff" font-size="12.5" font-weight="900">11.5</text>
+          <rect x="386" y="192" width="202" height="38" fill="#052e23" stroke="#38bdf8"/><text x="394" y="209" fill="#6ee7b7" font-family="Consolas,monospace" font-size="9.2" font-weight="900" text-anchor="start">=SQRT(E10)</text><text x="394" y="223" fill="#bae6fd" font-size="8.4" text-anchor="start">Standard Deviation (11.5303)</text>
+
+          <!-- Row 12 spacer -->
+          <rect x="28" y="230" width="560" height="16" fill="#022c22" stroke="#334155"/>
+
+          <!-- Row 13: Coefficient of Variation = 0.11362 -->
+          <rect x="28" y="246" width="32" height="40" fill="#1e293b" stroke="#475569"/><text x="44" y="270" fill="#94a3b8">13</text>
+          <rect x="60" y="246" width="240" height="40" fill="#022c22" stroke="#334155"/><text x="180" y="264" fill="#fef08a" font-size="9.5" font-weight="900">Không đơn vị (Dimensionless)!</text><text x="180" y="279" fill="#d1fae5" font-size="8.4">11.5303 / 101.48 = 11.36%</text>
+          <rect x="300" y="246" width="86" height="40" fill="#7c2d12" stroke="#fef08a" stroke-width="2"/><text x="343" y="271" fill="#fef08a" font-size="11.5" font-weight="900">0.11362</text>
+          <rect x="386" y="246" width="202" height="40" fill="#451a03" stroke="#fef08a"/><text x="394" y="263" fill="#fef08a" font-family="Consolas,monospace" font-size="9.2" font-weight="900" text-anchor="start">=E11/C10  [StDev/Mean]</text><text x="394" y="278" fill="#fde68a" font-size="8.5" font-weight="800" text-anchor="start">Coefficient of Variation (CV)</text>
+        </g>
+
+        <!-- Dual Pillar Summary Box inside Left Panel -->
+        <rect x="28" y="300" width="560" height="104" rx="8" fill="#052e23" stroke="#10b981" stroke-width="1.4"/>
+        <text x="308" y="321" fill="#fef08a" font-size="10.4" font-weight="900" text-anchor="middle">BỘ BA CHẨN ĐOÁN HOÀN CHỈNH TỪ 5 SỐ ĐO (VTT 14)</text>
+        <rect x="42" y="332" width="166" height="58" rx="6" fill="#022c22" stroke="#6ee7b7"/>
+        <text x="125" y="352" fill="#6ee7b7" font-size="9.4" font-weight="900" text-anchor="middle">1. VỊ TRÍ (LOCATION)</text>
+        <text x="125" y="370" fill="#ffffff" font-size="12" font-weight="900" text-anchor="middle">Mean = 101.5</text>
+        <text x="125" y="384" fill="#a7f3d0" font-size="8.2" text-anchor="middle">Điểm cân bằng tâm</text>
+
+        <rect x="225" y="332" width="166" height="58" rx="6" fill="#022c22" stroke="#38bdf8"/>
+        <text x="308" y="352" fill="#38bdf8" font-size="9.4" font-weight="900" text-anchor="middle">2. PHÂN TÁN (SPREAD)</text>
+        <text x="308" y="370" fill="#ffffff" font-size="12" font-weight="900" text-anchor="middle">StDev = 11.5</text>
+        <text x="308" y="384" fill="#bae6fd" font-size="8.2" text-anchor="middle">Độ lệch điển hình (1D)</text>
+
+        <rect x="408" y="332" width="166" height="58" rx="6" fill="#022c22" stroke="#f59e0b"/>
+        <text x="491" y="352" fill="#fef08a" font-size="9.4" font-weight="900" text-anchor="middle">3. TƯƠNG ĐỐI (CV)</text>
+        <text x="491" y="370" fill="#fef08a" font-size="12" font-weight="900" text-anchor="middle">CV = 11.36%</text>
+        <text x="491" y="384" fill="#fde68a" font-size="8.2" text-anchor="middle">So chéo mọi thang đo!</text>
+
+        <!-- RIGHT PANEL: F9 SAMPLING VOLATILITY AT n=5 (SLIDE 10 vs TEMPLATE vs TRUE POPULATION) -->
+        <rect x="616" y="14" width="348" height="404" rx="10" fill="#052e23" stroke="#10b981" stroke-width="1.6"/>
+        <text x="790" y="36" fill="#fef08a" font-size="10.8" font-weight="900" text-anchor="middle">2. ĐỐI CHIẾU SLIDE 10 VS. TEMPLATE GỐC (n = 5)</text>
+
+        <!-- Comparison Bar Chart of StDev around True sigma = 10.0 -->
+        <rect x="632" y="50" width="316" height="194" rx="8" fill="#022c22" stroke="#6ee7b7" stroke-width="1.2"/>
+        <text x="790" y="70" fill="#bae6fd" font-size="9.6" font-weight="900" text-anchor="middle">Cùng nguồn N(&mu; = 100, &sigma; = 10, CV = 10.0%):</text>
+
+        <!-- True Population sigma = 10 line (x = 650 + 10*17 = 820) -->
+        <line x1="820" y1="80" x2="820" y2="216" stroke="#fef08a" stroke-width="2" stroke-dasharray="4,3"/>
+        <text x="820" y="232" fill="#fef08a" font-size="9" font-weight="900" text-anchor="middle">&sigma; thực = 10.0</text>
+
+        <!-- Bar 1: Slide 10 (s = 11.53 => 196px) -->
+        <text x="646" y="100" fill="#fca5a5" font-size="9.4" font-weight="800">Slide 10 (VTT 14):</text>
+        <rect x="650" y="106" width="196" height="24" rx="4" fill="#ef4444" stroke="#fef08a"/>
+        <text x="852" y="122" fill="#fef08a" font-size="9.5" font-weight="900">s = 11.53 (CV 11.4%)</text>
+
+        <!-- Bar 2: Population True (sigma = 10.0 => 170px) -->
+        <text x="646" y="148" fill="#6ee7b7" font-size="9.4" font-weight="800">Tổng Thể Nguồn:</text>
+        <rect x="650" y="154" width="170" height="22" rx="4" fill="#10b981"/>
+        <text x="826" y="169" fill="#6ee7b7" font-size="9.5" font-weight="900">&sigma; = 10.0 (CV 10.0%)</text>
+
+        <!-- Bar 3: Saved Excel Template (s = 4.18 => 71px) -->
+        <text x="646" y="194" fill="#38bdf8" font-size="9.4" font-weight="800">File 01.Excel Template:</text>
+        <rect x="650" y="200" width="71" height="22" rx="4" fill="#38bdf8"/>
+        <text x="728" y="215" fill="#bae6fd" font-size="9.5" font-weight="900">s = 4.18 (CV 4.2%)</text>
+
+        <!-- CV Guardrail Card -->
+        <rect x="632" y="256" width="316" height="148" rx="8" fill="#082f49" stroke="#f59e0b" stroke-width="1.4"/>
+        <text x="790" y="278" fill="#fef08a" font-size="10.2" font-weight="900" text-anchor="middle">QUY TẮC VÀNG KHI DÙNG CV = StDev / Mean</text>
+        <text x="646" y="301" fill="#6ee7b7" font-size="9.2" font-weight="800">&bull; DÙNG KHI: Thang đo Tỷ lệ (Ratio: mm, kg, USD, giây)</text>
+        <text x="646" y="321" fill="#6ee7b7" font-size="9.2" font-weight="800">  với Mean dương rõ rệt &rarr; so chéo khác quy mô!</text>
+        <text x="646" y="345" fill="#fca5a5" font-size="9.2" font-weight="800">&bull; CẤM DÙNG KHI: Thang Khoảng (&deg;C, &deg;F) hoặc</text>
+        <text x="646" y="365" fill="#fca5a5" font-size="9.2" font-weight="800">  Mean &approx; 0 (lệch tâm &plusmn;) &rarr; CV nổ về &infin; vô nghĩa!</text>
+        <text x="646" y="390" fill="#fef3c7" font-size="9.2" font-weight="800">&bull; LƯU Ý n = 5: s nhảy từ 4.18 tới 11.53 (gấp 2.8x)!</text>
+
+        <!-- BOTTOM MAXIM BAR -->
+        <rect x="16" y="428" width="948" height="26" rx="7" fill="#064e3b" stroke="#fef08a" stroke-width="1.4"/>
+        <text x="490" y="445" fill="#fef08a" font-size="10.4" font-weight="900" text-anchor="middle">Dr. Mikel J. Harry (Slide 10 &amp; VTT 14): &ldquo;Balance Point = Mean (101.5); Measure of Dispersion = StDev (11.5); CV = StDev / Mean (0.1136).&rdquo;</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng Đối Chiếu Hai Lần Rút Mẫu n = 5 Từ Cùng Tổng Thể N(100, 10) Trong Học Liệu Gốc SSMI</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Chỉ Số Thống Kê<span class="th-vi">Statistic</span></th>
+            <th>Tổng Thể Nguồn<span class="th-vi">True N(100, 10)</span></th>
+            <th>Mẫu Slide 10 / VTT 14<span class="th-vi">{105.9, 101.5, 105, 112.8, 82.2}</span></th>
+            <th>Mẫu File 01.Excel Template<span class="th-vi">{94.4, 103.4, 102.4, 96.0, 102.4}</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Tổng <code>&Sigma;X</code></strong></td>
+            <td>&mdash;</td>
+            <td><code>507.4</code></td>
+            <td><code>498.6</code></td>
+          </tr>
+          <tr>
+            <td><strong>Trung bình <code>Mean</code> (Balance Point)</strong></td>
+            <td><code>&mu; = 100.0</code></td>
+            <td><code>101.48</code> (Slide: <code>101.5</code>)</td>
+            <td><code>99.72</code></td>
+          </tr>
+          <tr>
+            <td><strong>Tổng bình phương <code>SS</code></strong></td>
+            <td>&mdash;</td>
+            <td><code>531.788</code> (Slide: <code>531.8</code>)</td>
+            <td><code>70.048</code></td>
+          </tr>
+          <tr>
+            <td><strong>Phương sai <code>s<sup>2</sup> = SS / 4</code></strong></td>
+            <td><code>&sigma;<sup>2</sup> = 100.0</code></td>
+            <td><code>132.947</code> (Slide: <code>132.9</code>)</td>
+            <td><code>17.512</code></td>
+          </tr>
+          <tr>
+            <td><strong>Độ lệch chuẩn <code>s = &radic;s<sup>2</sup></code></strong></td>
+            <td><strong><code>&sigma; = 10.0</code></strong></td>
+            <td><strong><code>11.53</code></strong> (Slide: <strong><code>11.5</code></strong>)</td>
+            <td><strong><code>4.18</code></strong> (nhỏ hơn <code>2.4x</code> so với 10!)</td>
+          </tr>
+          <tr>
+            <td><strong>Hệ số biến thiên <code>CV = s / X&#772;</code></strong></td>
+            <td><strong><code>0.1000</code> (10.0%)</strong></td>
+            <td><strong><code>0.11362</code> (11.36%)</strong></td>
+            <td><strong><code>0.04196</code> (4.20%)</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Black Belt Tool Recipe: Hoàn Thiện Máy Tính Chuẩn &amp; Đối Chứng Tự Động Trên Excel &amp; Minitab</div>
+      <p><strong>1. Trên Microsoft Excel (Đúng chuẩn Template 01.Excel):</strong> Nối tiếp từ <code>E9 = SUM(E4:E8)</code>: Ô <code>E10</code> (Variance): <strong><code>=E9/(B8-1)</code></strong> (hoặc tổng quát <code>=E9/(COUNT($C$4:$C$8)-1)</code>, đối chứng với <code>=VAR.S($C$4:$C$8)</code>!). Ô <code>E11</code> (StDev): <strong><code>=SQRT(E10)</code></strong> (đối chứng với <code>=STDEV.S($C$4:$C$8)</code>!). Ô <code>E13</code> (CV): <strong><code>=E11/C10</code></strong> (định dạng <code>0.00000</code> ra <code>0.11362</code> hoặc <code>0.00%</code> ra <code>11.36%</code>)!</p>
+      <p><strong>2. Trên Minitab:</strong> Vào <code>Stat &gt; Basic Statistics &gt; Display Descriptive Statistics</code> &rarr; nhấn <code>Statistics...</code> tích chọn <code>Mean</code>, <code>Standard deviation</code>, <code>Variance</code> và <strong><code>Coefficient of variation</code> (<code>CoefVar</code>)</strong> &mdash; lưu ý Minitab mặc định xuất <code>CoefVar</code> ở dạng phần trăm (ví dụ <code>11.36</code> nghĩa là <code>11.36% = 0.1136</code>)!</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY GEMBA &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Dùng Hệ Số Biến Thiên CV Đảo Ngược Quyết Định Chọn Nhà Cung Cấp Lò Xo Trị Giá 310.000 USD/Năm</h2>
+    <div class="section-subheading">Khi Độ lệch chuẩn tuyệt đối đánh lừa quy mô và chỉ có CV mới phơi bày ai thực sự kiểm soát quy trình chặt hơn!</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Một tập đoàn cơ khí cần đánh giá độ ổn định đồng đều của hai dây chuyền sản xuất trục khác kích cỡ để trao thưởng và nhân rộng chuẩn mực vận hành trị giá <code>310.000 USD</code>: Dây chuyền A tiện trục lớn (<code>Mean = 200.0 mm</code>, <code>StDev = 4.0 mm</code>) và Dây chuyền B tiện chốt nhỏ (<code>Mean = 10.0 mm</code>, <code>StDev = 1.0 mm</code>). Trưởng phòng QC chỉ nhìn vào độ lệch chuẩn tuyệt đối (<code>1.0 mm &lt; 4.0 mm</code>) rồi tuyên bố Dây chuyền B ổn định gấp 4 lần Dây chuyền A và đề xuất nhân rộng quy trình B cho toàn nhà máy!</h4>
+      <p><strong>Can thiệp chuẩn Master Black Belt (Slide 10 &mdash; VTT 14):</strong> Black Belt tính ngay <strong>Hệ số Biến thiên <code>CV = StDev / Mean</code></strong> cho cả hai dây chuyền: Dây chuyền A đạt <strong><code>CV<sub>A</sub> = 4.0 / 200.0 = 0.020 (2.0%)</code></strong>, trong khi Dây chuyền B có tới <strong><code>CV<sub>B</sub> = 1.0 / 10.0 = 0.100 (10.0%)</code></strong> &mdash; nghĩa là xét tương đối theo quy mô sản phẩm, Dây chuyền B đang phân tán <strong>tệ gấp 5 lần</strong> Dây chuyền A! Nhờ chỉ số <code>CV</code> không đơn vị của Bài 11, Ban Giám đốc chặn đứng kế hoạch nhân rộng sai mô hình, tập trung dự án DMAIC khắc phục độ rơ dao trên Dây chuyền B và thu về <code>310.000 USD/năm</code> từ việc loại bỏ phế phẩm lắp lỏng!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ So Sánh Mù Quáng StDev Khác Quy Mô &amp; Lạm Dụng CV</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>So sánh trực tiếp <code>StDev = 4.0 mm</code> (trục 200 mm) với <code>StDev = 1.0 mm</code> (chốt 10 mm) mà không chuẩn hóa qua <code>CV = StDev / Mean</code>!</li>
+          <li>Tính <code>CV</code> cho dữ liệu nhiệt độ <code>&deg;C</code> hoặc độ lệch tâm có <code>Mean &approx; 0</code> khiến mẫu số tiệm cận 0 làm <code>CV</code> bùng nổ vô nghĩa.</li>
+          <li>Thấy mẫu nhỏ <code>n = 5</code> trên file Template ra <code>s = 4.18</code> (dù tổng thể <code>&sigma; = 10</code>) liền ăn mừng tưởng quy trình siêu ổn định!</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Chuẩn Thực Chiến StDev &amp; CV Slide 10 (Phần B)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Dùng <strong><code>CV = StDev / Mean</code></strong> khi so sánh mức độ đồng đều tương đối giữa các sản phẩm/đơn vị khác hẳn quy mô hoặc tiền tệ!</li>
+          <li>Khóa chặt điều kiện áp dụng <code>CV</code>: chỉ dùng cho dữ liệu <strong>thang Tỷ lệ (Ratio Scale) có <code>Mean &gt; 0</code></strong>; dữ liệu nhiệt độ hoặc lệch tâm dùng <code>StDev</code> trực tiếp!</li>
+          <li>Luôn đối chứng <code>SQRT(SS / (n &minus; 1))</code> với <code>=STDEV.S()</code> và nâng cỡ mẫu <code>n &ge; 30</code> trước khi chốt quyết định tài chính!</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định chuỗi công thức E10 &rarr; E11 &rarr; E13, chuẩn ứng dụng Hệ số Biến thiên CV và kiểm soát rủi ro cỡ mẫu n = 5</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Định Nghĩa &amp; Lợi Ích Độc Nhất Của Hệ Số Biến Thiên (Coefficient of Variation &mdash; VTT 14)</span>
+      <div class="quiz-question">Câu 1: Ở đoạn kết của <strong>Slide 10 &amp; VTT 14</strong>, Dr. Mikel J. Harry giới thiệu chỉ số <strong>Hệ số Biến thiên (<code>CV = StDev / Mean = 0.11362</code>)</strong>. Lợi ích độc nhất khiến Black Belt phải dùng <code>CV</code> thay vì chỉ dùng <code>StDev</code> là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0711-1', 'Trap: CV is NOT immune to outliers! Because its numerator is StDev (which squares deviations), outliers inflate CV heavily; the true superpower of CV is being dimensionless so you can compare dispersion across different scales or units!', 'Bẫy tưởng CV miễn nhiễm với ngoại lai: Tử số của CV là Độ lệch chuẩn nên ngoại lai vẫn kéo CV tăng vọt; sức mạnh thật sự của CV là không có đơn vị đo giúp so sánh độ phân tán giữa các quy mô và đơn vị khác nhau!')">A. Vì hệ số CV hoàn toàn miễn nhiễm với các giá trị ngoại lai lớn nên luôn ổn định hơn so với độ lệch chuẩn mẫu</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0711-1', 'Trap: CV does NOT replace Cpk or measure distance to customer specification limits (USL/LSL do not even appear in CV = StDev / Mean)! CV measures relative dispersion as a fraction/percentage of the process Mean!', 'Bẫy nhầm CV với chỉ số năng lực Cpk: Công thức CV = StDev / Mean hoàn toàn không chứa dung sai USL/LSL; công dụng thật của CV là chuẩn hóa độ phân tán theo quy mô trung bình để so sánh chéo khác đơn vị!')">B. Vì hệ số CV thay thế trực tiếp cho chỉ số năng lực Cpk mà không cần biết giới hạn dung sai USL và LSL của khách</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0711-1', 'Trap: CV does NOT prove Normality! Both Normal and heavily skewed data can yield the exact same CV = 11.36%; CV purely converts absolute spread into a unit-free relative percentage of the Mean!', 'Bẫy tưởng CV chứng minh phân phối Chuẩn: Dữ liệu lệch hay chuẩn đều có thể cho cùng một giá trị CV; giá trị cốt lõi của CV là triệt tiêu đơn vị đo để so sánh công bằng độ biến thiên tương đối!')">C. Vì hệ số CV nhỏ hơn 0.15 tự động chứng minh bộ dữ liệu tuân theo phân phối Chuẩn mà không cần vẽ biểu đồ kiểm định</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0711-1', 'Correct! Because both StDev and Mean share the exact same physical unit, dividing StDev / Mean cancels all units completely — making CV a dimensionless ratio for apples-to-apples dispersion comparisons across different scales or currencies!', 'Chính xác! Chia StDev cho Mean triệt tiêu hoàn toàn đơn vị đo, tạo ra tỷ số không đơn vị giúp Black Belt so sánh công bằng độ ổn định tương đối giữa các quy trình khác hẳn quy mô hoặc đơn vị đo!')">D. Vì phép chia StDev / Mean triệt tiêu đơn vị đo, cho phép so sánh công bằng độ phân tán tương đối ở các quy mô khác nhau</button>
+      </div>
+      <div id="fb-bs0711-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Kiến Trúc Công Thức 3 Ô Đích (E10, E11, E13) Trong File 01.Excel Template SSMI</span>
+      <div class="quiz-question">Câu 2: Trong file gốc <strong><code>01.Excel Template_Hand Calculation of Standard Deviation.xlsx</code></strong> (<code>B8 = 5</code> là số quan sát <code>n</code>, <code>C10</code> là <code>Mean</code>, <code>E9</code> là <code>SS</code>), bộ 3 công thức chính xác cho <strong>Phương sai (<code>E10</code>)</strong>, <strong>Độ lệch chuẩn (<code>E11</code>)</strong> và <strong>Hệ số biến thiên (<code>E13</code>)</strong> là bộ nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0711-2', 'Correct! Exact cells from 01.Excel Template: E10 = E9/(B8-1) (SS / df = Variance), E11 = SQRT(E10) (Standard Deviation), and E13 = E11/C10 (StDev / Mean = Coefficient of Variation)!', 'Chính xác! Đúng từng tọa độ của file 01.Excel Template SSMI: E10 = E9/(B8-1) (Phương sai = SS/df), E11 = SQRT(E10) (Độ lệch chuẩn) và E13 = E11/C10 (Hệ số biến thiên CV = StDev/Mean)!')">A. Ô E10 gõ =E9/(B8-1), ô E11 gõ =SQRT(E10) và ô E13 gõ =E11/C10 để tính trọn bộ Phương sai, Độ lệch chuẩn và CV</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0711-2', 'Trap: Dividing by B8 (instead of B8 - 1) computes the biased population variance, and C10 / E11 flips CV upside down (that is the Signal-to-Noise reciprocal Mean/StDev, NOT CV = StDev/Mean)!', 'Bẫy sai hai chỗ liên tiếp: Phải chia cho bậc tự do (B8 - 1) thay vì B8, đồng thời CV là StDev / Mean (=E11/C10) chứ không phải đảo ngược Mean / StDev (=C10/E11)!')">B. Ô E10 gõ =E9/B8, ô E11 gõ =SQRT(E10) và ô E13 gõ =C10/E11 để tính trọn bộ Phương sai, Độ lệch chuẩn và CV</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0711-2', 'Trap: E10/C10 divides VARIANCE (mm^2) by MEAN (mm), which does NOT cancel units (leaves mm — that is the Dispersion Index/Fano Factor, NOT Coefficient of Variation)! CV MUST use StDev in the numerator: =E11/C10!', 'Bẫy lấy Phương sai (E10) chia Mean (C10) để tính CV: Phương sai mang đơn vị bình phương nên chia cho Mean vẫn còn dư đơn vị đo; bắt buộc phải lấy Độ lệch chuẩn (=E11/C10) mới triệt tiêu đơn vị!')">C. Ô E10 gõ =E9/(B8-1), ô E11 gõ =SQRT(E10) và ô E13 gõ =E10/C10 để tính trọn bộ Phương sai, Độ lệch chuẩn và CV</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0711-2', 'Trap: Taking SQRT(E9) at E10 skips dividing by degrees of freedom (B8 - 1 = 4) and swaps Variance with Standard Deviation! Always divide SS by (n - 1) FIRST (E10), take SQRT SECOND (E11), then divide by Mean (E13)!', 'Bẫy đảo lộn thứ tự khai căn trước khi chia bậc tự do: Phải chia SS cho (B8 - 1) trước để ra Phương sai ở E10, sau đó mới khai căn =SQRT(E10) ra Độ lệch chuẩn ở E11 rồi chia Mean ở E13!')">D. Ô E10 gõ =SQRT(E9), ô E11 gõ =E10/(B8-1) và ô E13 gõ =E11/C10 để tính trọn bộ Phương sai, Độ lệch chuẩn và CV</button>
+      </div>
+      <div id="fb-bs0711-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính Toán Trọn Bộ Variance, StDev &amp; CV Trên Dữ Liệu Thực Tế Từ Tổng Bình Phương SS</span>
+      <div class="quiz-question">Câu 3: Một lô thử nghiệm gồm <strong><code>n = 5</code></strong> chi tiết có <strong><code>Mean = 50.0 g</code></strong> và Tổng bình phương <strong><code>SS = 36.0 g<sup>2</sup></code></strong>. Bộ ba giá trị <strong>Phương sai mẫu (<code>s<sup>2</sup></code>)</strong>, <strong>Độ lệch chuẩn mẫu (<code>s</code>)</strong> và <strong>Hệ số Biến thiên (<code>CV</code>)</strong> chính xác là bộ nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0711-3', 'Trap: 36 / 5 = 7.20 g^2 divides by N = 5 instead of df = n - 1 = 4! Using df = 4 gives Variance = 36 / 4 = 9.00 g^2, StDev = sqrt(9.00) = 3.00 g, and CV = 3.00 / 50.0 = 0.060 (6.0%)!', 'Bẫy chia cho n = 5 (ra 7.20 g^2 và s = 2.68 g): Với mẫu n = 5 phải chia bậc tự do df = 4 &rArr; Phương sai = 36 / 4 = 9.00 g bình phương, Độ lệch chuẩn = 3.00 g và CV = 3.00 / 50.0 = 0.060 (6.0%)!')">A. Phương sai mẫu s<sup>2</sup> = 7.20 g<sup>2</sup>, độ lệch chuẩn s = 2.68 g và hệ số biến thiên CV = 0.0537 (5.37%)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0711-3', 'Trap: CV = 9.00 / 50.0 = 0.180 (18.0%) mistakenly plugged Variance (9.00 g^2) into the numerator instead of Standard Deviation (3.00 g)! Exact CV = 3.00 / 50.0 = 0.060 (6.0%)!', 'Bẫy thay nhầm Phương sai 9.00 vào tử số của CV (9 / 50 = 18.0%): Tử số của CV bắt buộc là Độ lệch chuẩn s = 3.00 g &rArr; CV = 3.00 / 50.0 = 0.060 (tức 6.0%)!')">B. Phương sai mẫu s<sup>2</sup> = 9.00 g<sup>2</sup>, độ lệch chuẩn s = 3.00 g và hệ số biến thiên CV = 0.1800 (18.0%)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0711-3', 'Correct! Step by step: df = 5 - 1 = 4 => Variance s^2 = 36.0 / 4 = 9.00 g^2 => StDev s = sqrt(9.00) = 3.00 g => CV = 3.00 / 50.0 = 0.0600 (6.00%, dimensionless)!', 'Chính xác! Từng bước chuẩn Slide 10: df = 4 &rArr; Phương sai s bình phương = 36.0 / 4 = 9.00 g bình phương &rArr; Độ lệch chuẩn s = căn 9.00 = 3.00 g &rArr; CV = 3.00 / 50.0 = 0.0600 (6.00%)!')">C. Phương sai mẫu s<sup>2</sup> = 9.00 g<sup>2</sup>, độ lệch chuẩn s = 3.00 g và hệ số biến thiên CV = 0.0600 (6.00%)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0711-3', 'Trap: 50.0 / 3.00 = 16.67 inverted the CV fraction (Mean / StDev instead of StDev / Mean)! Coefficient of Variation is ALWAYS StDev divided by Mean: 3.00 / 50.0 = 0.0600 (6.00%)!', 'Bẫy đảo ngược tử số và mẫu số của CV (50 / 3 = 16.67): Hệ số biến thiên luôn là Độ lệch chuẩn chia cho Trung bình: 3.00 / 50.0 = 0.0600 (6.00%)!')">D. Phương sai mẫu s<sup>2</sup> = 9.00 g<sup>2</sup>, độ lệch chuẩn s = 3.00 g và hệ số biến thiên CV = 16.67 (1,667%)</button>
+      </div>
+      <div id="fb-bs0711-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; So Sánh Chéo Độ Ổn Định Giữa Hai Quy Trình Khác Hẳn Quy Mô &amp; Đơn Vị Tiền Tệ Bằng CV</span>
+      <div class="quiz-question">Câu 4: CFO cần so sánh độ ổn định chi phí vận hành hàng tháng của 2 nhà máy: Nhà máy Việt Nam có <code>Mean = 500 triệu VND</code>, <code>StDev = 25 triệu VND</code>; Nhà máy Mỹ có <code>Mean = 200,000 USD</code>, <code>StDev = 16,000 USD</code>. Dùng <strong>Hệ số Biến thiên (<code>CV</code>)</strong>, nhà máy nào kiểm soát chi phí ổn định hơn?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0711-4', 'Trap: Comparing raw StDev across VND and USD (25,000,000 VND vs. 16,000 USD) is apples-to-oranges! Compute dimensionless CV: Vietnam = 25/500 = 5.0%, US = 16,000/200,000 = 8.0% — Vietnam is MORE stable (lower CV)!', 'Bẫy so sánh thô con số StDev giữa VND và USD: Phải quy về CV không đơn vị mới so sánh được — Việt Nam có CV = 25/500 = 5.0% thấp hơn hẳn nhà máy Mỹ có CV = 16,000/200,000 = 8.0%!')">A. Nhà máy Mỹ ổn định hơn vì độ lệch chuẩn 16,000 USD nhỏ hơn rất nhiều so với con số 25,000,000 VND của Việt Nam</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0711-4', 'Correct! CV_Vietnam = 25 / 500 = 0.050 (5.0%) vs. CV_US = 16,000 / 200,000 = 0.080 (8.0%)! Regardless of exchange rate, Vietnam controls monthly cost variability 37.5% tighter relative to its scale!', 'Chính xác! CV Việt Nam = 25 / 500 = 5.0% so với CV Mỹ = 16,000 / 200,000 = 8.0% — hoàn toàn không cần quy đổi tỷ giá, nhà máy Việt Nam kiểm soát biến động chi phí tương đối chặt hơn hẳn!')">B. Nhà máy Việt Nam ổn định hơn vì CV = 25 / 500 = 5.0 phần trăm thấp hơn hẳn CV = 16,000 / 200,000 = 8.0 phần trăm của Mỹ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0711-4', 'Trap: You do NOT need the VND/USD exchange rate to compute CV! Multiplying BOTH StDev and Mean by the exchange rate cancels out identically in the numerator and denominator (CV stays 5.0% vs. 8.0%)!', 'Bẫy tưởng phải chờ tỷ giá hối đoái mới tính được: Vì cả tử số StDev và mẫu số Mean đều cùng nhân với tỷ giá nên tỷ giá tự triệt tiêu hoàn toàn, CV vẫn luôn là 5.0% so với 8.0%!')">C. Không thể kết luận được nhà máy nào ổn định hơn cho tới khi quy đổi toàn bộ chi phí VND sang USD theo tỷ giá hiện hành</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0711-4', 'Trap: Higher CV means MORE relative dispersion (worse stability), NOT better! Vietnam (5.0%) has tighter relative control than the US plant (8.0%), which fluctuates 60% wider relative to its budget!', 'Bẫy hiểu ngược chiều CV càng cao càng tốt: CV đo tỷ lệ biến thiên tương đối nên CV càng THẤP quy trình càng ổn định — nhà máy Việt Nam (5.0%) ổn định vượt trội nhà máy Mỹ (8.0%)!')">D. Nhà máy Mỹ ổn định hơn vì hệ số biến thiên CV = 8.0 phần trăm lớn hơn mức 5.0 phần trăm nên có dư địa linh hoạt hơn</button>
+      </div>
+      <div id="fb-bs0711-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Phản Ứng Của Hệ Số Biến Thiên CV Khi Dịch Tâm (+C) Vs. Nhân Tỷ Lệ (&times;k)</span>
+      <div class="quiz-question">Câu 5: Một quy trình đo khối lượng (thang Tỷ lệ) có <code>Mean = 100.0 g</code>, <code>StDev = 10.0 g</code> (<code>CV = 10.0%</code>). Điều gì xảy ra với <strong><code>CV</code></strong> trong hai trường hợp: <strong>(1) Đổi đơn vị sang kg (chia cả bộ dữ liệu cho <code>1,000</code>)</strong>; và <strong>(2) Cộng thêm cố định khối lượng vỏ hộp <code>+100.0 g</code> vào mỗi phép đo</strong>?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0711-5', 'Correct! (1) Dividing by 1,000 scales both StDev (0.01 kg) and Mean (0.10 kg) equally => CV stays invariant at 10.0%! (2) Adding +100 g leaves StDev unchanged (10 g) while doubling Mean to 200 g => CV drops to 10/200 = 5.0%!', 'Chính xác! (1) Đổi đơn vị (chia 1,000) làm tử và mẫu cùng giảm 1,000 lần nên CV bất biến 10.0%; (2) Cộng cố định +100 g giữ nguyên StDev = 10 g nhưng tăng Mean lên 200 g nên CV giảm còn 10 / 200 = 5.0%!')">A. Trường hợp (1) CV giữ nguyên 10.0 phần trăm (bất biến đơn vị); trường hợp (2) CV tụt xuống 5.0 phần trăm (10 / 200)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0711-5', 'Trap: Adding a constant (+100 g) does NOT keep CV unchanged! Adding a constant shifts the Mean upward (100 -> 200 g) without changing StDev (10 g), which artificially halves CV from 10.0% down to 5.0%!', 'Bẫy tưởng CV bất biến cả khi cộng thêm hằng số (+100 g): Cộng thêm vỏ hộp làm Mean tăng gấp đôi lên 200 g trong khi StDev giữ nguyên 10 g nên CV giảm một nửa còn 5.0% (lý do CV cấm dùng cho độ C)!')">B. Cả hai trường hợp (1) và (2) hệ số biến thiên CV đều giữ nguyên tuyệt đối tại mốc 10.0 phần trăm không hề thay đổi</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0711-5', 'Trap: Converting grams to kilograms does NOT divide CV by 1,000! Both numerator (0.01 kg) and denominator (0.10 kg) divide by 1,000, so CV stays 0.01 / 0.10 = 10.0%!', 'Bẫy tưởng đổi sang kg làm CV giảm 1,000 lần còn 0.01%: Cả tử số StDev và mẫu số Mean đều chia 1,000 nên tỷ số CV vẫn bất biến 10.0%; còn cộng +100 g làm CV tụt còn 5.0%!')">C. Trường hợp (1) CV giảm 1,000 lần xuống 0.01 phần trăm; trường hợp (2) CV giữ nguyên 10.0 phần trăm vì độ lệch không đổi</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0711-5', 'Trap: Adding +100 g does NOT double StDev! Adding a fixed tare weight shifts every box identically so StDev stays 10.0 g while Mean becomes 200.0 g => CV = 10 / 200 = 5.0% (NOT 20.0%)!', 'Bẫy tưởng cộng thêm +100 g làm CV tăng gấp đôi lên 20.0%: Hằng số +100 g chỉ làm tăng mẫu số Mean (lên 200 g) chứ không làm tăng tử số StDev (vẫn 10 g), nên CV giảm xuống còn 5.0%!')">D. Trường hợp (1) CV giữ nguyên 10.0 phần trăm; trường hợp (2) CV tăng gấp đôi lên 20.0 phần trăm do tổng khối lượng gấp đôi</button>
+      </div>
+      <div id="fb-bs0711-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Chặn Đứng Lạm Dụng CV Trên Dữ Liệu Thang Khoảng (&deg;C) &amp; Dữ Liệu Lệch Tâm (Mean &approx; 0)</span>
+      <div class="quiz-question">Câu 6: Kỹ sư kho lạnh báo cáo nhiệt độ tủ vắc-xin (<code>Mean = 2.0&deg;C</code>, <code>StDev = 0.5&deg;C</code>) có <strong><code>CV = 0.5 / 2.0 = 25.0%</code></strong> rồi hoảng hốt xin đầu tư <code>120.000 USD</code> thay tủ vì <em>&ldquo;CV cao gấp đôi tủ sấy 100&deg;C có StDev = 10&deg;C (CV = 10%)!&rdquo;</em> Lỗi thống kê chết người Master Black Belt chỉ ra là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0711-6', 'Trap: Approving 120,000 USD because CV = 25% on Celsius temperatures falls straight into the Interval-Scale trap! Celsius has an arbitrary zero (0 C is NOT absence of thermal energy) — converting to Kelvin (275.15 K) drops CV to 0.18%!', 'Bẫy tin vào CV = 25% trên thang độ C: Độ C là thang đo Khoảng (Interval) có điểm 0 quy ước chứ không phải 0 tuyệt đối — đổi sang Kelvin (275.15 K) thì CV chỉ là 0.18%! Phải đánh giá bằng StDev = 0.5 độ C so với Spec!')">A. Duyệt chi ngay 120.000 USD thay tủ lạnh vì CV = 25.0 phần trăm chứng tỏ độ ổn định nhiệt tủ vắc-xin kém gấp 2.5 lần tủ sấy</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0711-6', 'Trap: Switching from Celsius to Fahrenheit STILL fails because Fahrenheit is ALSO an Interval scale (2 C = 35.6 F, 0.5 C = 0.9 F => arbitrary CV = 2.5%)! Never use CV on Interval temperature scales — evaluate StDev against Spec limits!', 'Bẫy đổi sang độ F để tính lại CV: Độ F cũng là thang Khoảng không có số 0 tuyệt đối (cho ra CV giả tạo 2.5% hoàn toàn tùy tiện); tuyệt đối không dùng CV cho độ C/F mà so trực tiếp StDev với dung sai!')">B. Yêu cầu kỹ sư quy đổi toàn bộ nhiệt độ từ độ C sang độ F rồi tính lại hệ số CV để so sánh công bằng với tủ sấy</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0711-6', 'Correct! CV is strictly INVALID on Interval scales like Celsius/Fahrenheit (arbitrary zero distorts the denominator)! A 0.5 C StDev around 2.0 C is actually very tight — evaluate StDev directly against the vaccine spec limits (e.g., 2 to 8 C)!', 'Chính xác! Cấm dùng CV trên thang đo Khoảng (độ C/F không có số 0 tuyệt đối nên mẫu số 2.0 C bóp méo CV thành 25% giả tạo)! Phải đánh giá trực tiếp StDev = 0.5 độ C so với dung sai bảo quản vắc-xin!')">C. Cấm dùng CV cho độ C vì thang Khoảng không có số 0 tuyệt đối làm méo mẫu số; phải đối chiếu trực tiếp StDev 0.5&deg;C với Spec</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0711-6', 'Trap: Replacing StDev with Variance (0.25 / 2.0 = 12.5%) STILL divides by the arbitrary Celsius mean 2.0 and breaks unit cancellation! Evaluate linear StDev = 0.5 C directly against specification limits!', 'Bẫy thay StDev bằng Phương sai (0.25 / 2.0 = 12.5%): Vẫn chia cho mẫu số độ C tùy tiện lại vừa sai thứ nguyên đơn vị; bắt buộc bỏ CV cho thang nhiệt độ và so trực tiếp StDev với Spec!')">D. Thay tử số StDev bằng Phương sai (0.5<sup>2</sup> / 2.0 = 12.5%) để hạ tỷ lệ phần trăm xuống sát mức chuẩn của tủ sấy</button>
+      </div>
+      <div id="fb-bs0711-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Kiểm Soát Bẫy Cỡ Mẫu Nhỏ n = 5 Khi Template Cho s = 4.18 Vs. Slide 10 Cho s = 11.53</span>
+      <div class="quiz-question">Câu 7: Một dự án cải tiến đóng gói có tổng thể cũ <code>&sigma; = 10.0</code>. Sau khi chỉnh sơ 1 thông số, nhóm dự án chỉ lấy đúng <strong><code>n = 5</code></strong> mẫu mới (giống file <code>01.Excel Template</code>), ra kết quả <strong><code>s = 4.18</code></strong> (<code>CV = 4.2%</code>) rồi tổ chức ăn mừng tuyên bố đã <em>&ldquo;giảm gần 60% biến thiên&rdquo;</em> và xin chốt <strong>Tollgate Improve</strong>! Master Black Belt phản ứng ra sao?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0711-7', 'Trap: Approving Improve Tollgate on n = 5 is a classic Type I error! As our own SSMI Excel Template proves, a random sample of n = 5 from UNCHANGED N(100, 10) easily produces s = 4.18 by sheer chance!', 'Bẫy duyệt cổng Improve chỉ từ n = 5: Chính file 01.Excel Template gốc của Dr. Harry chứng minh rằng rút 5 số từ tổng thể N(100, 10) CHƯA HỀ CẢI TIẾN vẫn dễ dàng ra s = 4.18 hoàn toàn do ăn may ngẫu nhiên!')">A. Ký duyệt ngay cổng Improve vì độ lệch chuẩn mẫu đã tụt sâu từ 10.0 xuống 4.18 và hệ số CV giảm còn 4.2 phần trăm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0711-7', 'Trap: Switching from STDEV.S (4.18) to STDEV.P (3.74) makes the sample look EVEN MORE artificially tight and does NOTHING to fix the tiny sample size n = 5! Require n >= 30 and a formal variance test!', 'Bẫy kiểm tra bằng STDEV.P (tụt tiếp xuống 3.74): Đổi hàm không hề giải quyết độ bất định khổng lồ của n = 5 (chỉ có 4 bậc tự do); bắt buộc giữ cổng, thu mẫu n >= 30 và chạy kiểm định phương sai!')">B. Kiểm tra lại bằng hàm STDEV.P; nếu kết quả thấp hơn 4.0 thì xác nhận cải tiến thành công và lập tức đóng dự án</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0711-7', 'Trap: Averaging one lucky n = 5 draw (4.18) with one unlucky n = 5 draw (11.53) is NOT a valid statistical hypothesis test! Collect a statistically powered sample (n >= 30) and run a formal 1-Variance or 2-Variance test!', 'Bẫy lấy trung bình hai lần đo n = 5 (4.18 và 11.53): Cách cộng chia thủ công không thay thế được kiểm định giả thuyết; phải lấy mẫu đủ công suất (n >= 30) và chạy kiểm định phương sai F / Bonett!')">C. Lấy thêm đúng 1 mẫu n = 5 khác rồi tính trung bình cộng hai độ lệch chuẩn để chốt mức tiết kiệm Hard Savings với CFO</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0711-7', 'Correct! Hold Tollgate Improve! At n = 5 (df = 4), s fluctuates wildly from ~4.18 to ~11.53 even when true sigma is STILL 10.0! Require a confirmation run (n >= 30) and a formal Variance Hypothesis Test (p < 0.05) before claiming Hard Savings!', 'Chính xác! Chặn cổng Improve: Ở n = 5 (df = 4), chính Template SSMI chứng minh s nhảy từ 4.18 lên 11.53 ngay cả khi tổng thể vẫn là 10.0! Bắt buộc chạy xác nhận cỡ mẫu lớn (n >= 30) và kiểm định phương sai có p < 0.05!')">D. Chặn cổng Improve vì ở n = 5, s dễ rơi xuống 4.18 do ăn may ngay cả khi &sigma; vẫn là 10; yêu cầu mẫu xác nhận n &ge; 30 &amp; p &lt; 0.05</button>
+      </div>
+      <div id="fb-bs0711-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Đọc Vị &amp; Xử Lý Bẫy Trộn Lẫn Đơn Vị Khi Đọc Cột CoefVar Của Minitab So Với Excel Slide 10</span>
+      <div class="quiz-question">Câu 8: Sau khi nhập đúng 5 số của <strong>Slide 10</strong> vào hai phần mềm: Excel (<code>=E11/C10</code>) trả về <strong><code>0.11362</code></strong>, còn Minitab (<code>CoefVar</code>) in ra <strong><code>11.36</code></strong>. Một thực tập sinh hoảng hốt báo cáo hai phần mềm lệch nhau <strong>gấp 100 lần</strong> và định nhân số Minitab thêm 100%! Master Black Belt giải thích chuẩn xác thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0711-8', 'Trap: Minitab did NOT use Variance instead of StDev! Notice 11.36 is EXACTLY 100 times 0.11362 — Minitab simply expresses CoefVar in PERCENT (%) by default (11.36%), while Excel =E11/C10 outputs the decimal ratio (0.11362)!', 'Bẫy tưởng Minitab dùng Phương sai làm số to gấp 100 lần: 11.36 chính xác bằng 0.11362 x 100 — hai kết quả hoàn toàn TRÙNG KHỚP 100%, chỉ khác quy ước hiển thị thập phân (0.11362) và phần trăm (11.36%)!')">A. Do Minitab tính CoefVar bằng Phương sai chia Trung bình thay vì Độ lệch chuẩn nên kết quả bị phóng đại gấp 100 lần</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0711-8', 'Correct! Exact parity: 0.11362 (decimal ratio in Excel) = 11.36% (percentage format in Minitab CoefVar)! Both platforms agree to full precision — simply format Excel as % or label Minitab output clearly with the % sign!', 'Chính xác! Hai phần mềm khớp tuyệt đối 100%: Excel xuất tỷ số thập phân 0.11362, còn Minitab mặc định xuất CoefVar theo đơn vị phần trăm là 11.36% — chỉ cần thống nhất ghi rõ ký hiệu % trên báo cáo!')">B. Hai phần mềm khớp tuyệt đối 100 phần trăm: Excel xuất tỷ số thập phân 0.11362 còn Minitab mặc định xuất phần trăm 11.36%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0711-8', 'Trap: Minitab does NOT divide by N = 5! Both Minitab CoefVar and Excel =E11/C10 use sample StDev (df = n - 1 = 4 => 11.5303 / 101.48 = 0.11362 = 11.36%) — the sole difference is decimal vs. percent display!', 'Bẫy đổ lỗi Minitab chia mẫu số N = 5: Cả Minitab và Excel Slide 10 đều chia bậc tự do n - 1 = 4 ra đúng cùng một con số (0.11362 = 11.36%), khác biệt duy nhất là định dạng số thập phân vs phần trăm!')">C. Do Minitab chia bậc tự do sai lệch so với Excel nên cần tắt hàm CoefVar của Minitab và chỉ dùng duy nhất bảng tính Excel</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0711-8', 'Trap: Multiplying 11.36 by 100 gives 1,136% (100x wrong!)! 11.36 in Minitab ALREADY means 11.36% (= 0.1136), so you divide by 100 (never multiply) to match Excel decimal 0.11362!', 'Bẫy nhân thêm 100 thành 1,136%: Con số 11.36 của Minitab ĐÃ ở dạng phần trăm (11.36% = 0.11362) rồi — nếu cần về dạng thập phân như Excel phải chia cho 100 chứ tuyệt đối không nhân thêm!')">D. Cần nhân kết quả 11.36 của Minitab với 100 để ra 1,136 phần trăm rồi mới đối chiếu chuẩn xác với ô E13 của Excel</button>
+      </div>
+      <div id="fb-bs0711-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Chân Lý Cốt Lõi Của Bài 11 (Tính Thủ Công &mdash; Phần B &amp; CV)</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem chuẩn định nghĩa Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Chuỗi 3 phép tính cuối trên <strong>Slide 10 (Phần B)</strong> từ <code>SS = 531.8</code> (<code>n = 5</code>, <code>Mean = 101.5</code>)?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">1) <strong>Variance:</strong> <code>531.788 / 4 = 132.9</code>.<br>2) <strong>StDev:</strong> <code>&radic;132.947 = 11.5</code>.<br>3) <strong>CV:</strong> <code>11.5303 / 101.48 = 0.11362</code> (<code>11.36%</code>)!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Cặp đôi mô tả trọn vẹn bộ dữ liệu trong <strong>VTT 14</strong> gồm hai khái niệm cốt lõi nào?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">1) <strong>Balance Point (Điểm Cân Bằng):</strong> <code>Mean = 101.5</code> (vị trí trung tâm).<br>2) <strong>Measure of Dispersion (Thước Đo Phân Tán):</strong> <code>Standard Deviation = 11.5</code> (độ rộng phân tán)!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Công thức &amp; ý nghĩa quản trị của <strong>Hệ số Biến thiên (Coefficient of Variation &mdash; CV)</strong>?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong><code>CV = StDev / Mean</code></strong> (không đơn vị đo)! Dùng để so sánh công bằng độ ổn định tương đối giữa các quy trình, sản phẩm hay dòng tiền khác hẳn quy mô hoặc đơn vị đo!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Khi nào <strong>TUYỆT ĐỐI CẤM</strong> dùng Hệ số Biến thiên <code>CV</code>?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Cấm dùng trên <strong>thang đo Khoảng (Interval)</strong> không có số 0 tuyệt đối (như <code>&deg;C, &deg;F</code>) hoặc dữ liệu có <strong><code>Mean &approx; 0</code> hay âm</strong> (như độ lệch <code>X &minus; Target</code>) vì mẫu số làm <code>CV</code> nổ vô cực!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Bài học từ việc so sánh <strong>Slide 10 (<code>s = 11.53</code>)</strong> và <strong>Template gốc (<code>s = 4.18</code>)</strong> trên cùng nguồn <code>N(100, 10)</code>?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Ở cỡ mẫu nhỏ <strong><code>n = 5</code> (<code>df = 4</code>)</strong>, độ lệch chuẩn mẫu biến động rất mạnh quanh <code>&sigma; = 10</code> &mdash; luôn nâng cỡ mẫu (<code>n &ge; 30</code>) và chạy kiểm định phương sai trước khi chốt Hard Savings!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước hoàn thiện bộ công cụ đo phân tán và triển khai chuẩn hóa CV cho báo cáo điều hành</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1 (Hoàn Thiện &amp; Lưu Template Máy Tính Độ Lệch Chuẩn Chuẩn SSMI):</strong> Hoàn tất 3 ô cuối <code>E10: =E9/(B8-1)</code>, <code>E11: =SQRT(E10)</code>, <code>E13: =E11/C10</code> trên file Excel của bạn và kiểm chứng khớp 100% với <code>=VAR.S()</code> và <code>=STDEV.S()</code> tới 10 chữ số thập phân!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2 (Chấm Điểm Đồng Đều Tương Đối Bằng <code>CV</code> Cho Top 5 Dây Chuyền / SKU Khác Quy Mô):</strong> Tính cột <code>CV (%) = STDEV.S / AVERAGE</code> cho các sản phẩm có thang Tỷ lệ (<code>Mean &gt; 0</code>) để xếp hạng Pareto xem dây chuyền nào thực sự đang phân tán tương đối tệ nhất!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3 (Gắn Cảnh Báo Cỡ Mẫu Tối Thiểu <code>n &ge; 30</code> Trên Mọi Bảng Báo Cáo Tollgate Improve):</strong> Ban hành quy định nội bộ không bao giờ xác nhận giảm biến thiên chỉ từ mẫu thử <code>n = 5</code> như hiện tượng <code>4.18 vs. 11.53</code> &mdash; mọi tuyên bố tiết kiệm COPQ đều phải qua kiểm định phương sai có <code>p &lt; 0.05</code>!</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

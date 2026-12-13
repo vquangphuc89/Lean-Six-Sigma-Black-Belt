@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 06: Sử Dụng Phương Sai (Variance) Để Đánh Giá Độ Phân Tán Quy Trình — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 960px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .math-card {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 20px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.25);
+  }
+  .math-card .title {
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--emerald-mint);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .math-equation {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-family: 'Cambria Math', Georgia, serif;
+    font-size: 1.14rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 8px 0 14px;
+    line-height: 1.4;
+  }
+  .math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    padding: 0 8px;
+  }
+  .math-num {
+    border-bottom: 2px solid var(--emerald-mint);
+    padding-bottom: 4px;
+    color: #ffffff;
+    font-size: 1.0rem;
+  }
+  .math-den {
+    padding-top: 4px;
+    color: var(--emerald-mint);
+    font-size: 1.0rem;
+  }
+  .math-var { font-style: italic; color: #ffffff; }
+  .math-card .desc {
+    font-size: 0.92rem;
+    color: #d1fae5;
+    margin-top: 10px;
+    line-height: 1.6;
+    border-top: 1px dashed rgba(110,231,183,0.3);
+    padding-top: 10px;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+  .math-card .desc strong { color: #ffffff; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 13px 14px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.77rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 16px 18px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.04rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.91rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) { background: #f1f5f9; border-color: var(--emerald); color: var(--wood-dark); }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard { height: 225px; perspective: 1000px; cursor: pointer; }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.05rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.91rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Basic Statistics &bull; Dispersion Indices &bull; Lesson 06</div>
+    <h1 class="hero-title">BÀI 06: SỬ DỤNG PHƯƠNG SAI (VARIANCE) ĐỂ ĐÁNH GIÁ ĐỘ PHÂN TÁN QUY TRÌNH</h1>
+    <div class="hero-title-en">Using the Variance to Assess Dispersion</div>
+    <p class="hero-desc">Khép lại chuỗi nền tảng từ độ lệch thô đến phương sai theo đúng <strong>Slide 6 &amp; VTT 09</strong> của Dr. Mikel J. Harry: biến <strong><code>SS = 10</code></strong> của tập <code>{1, 2, 3, 4, 5}</code> thành <strong>Phương sai mẫu <code>s<sup>2</sup> = SS / (n &minus; 1) = 10 / 4 = 2.5</code></strong> (đối chiếu với Phương sai tổng thể <code>&sigma;<sup>2</sup> = SS / N = 2.0</code>), lấy căn bậc hai <strong><code>s = &radic;2.5 = 1.58</code></strong>, và khai thác siêu năng lực <strong>Cộng tuyến tính Phương sai (<code>&sigma;<sup>2</sup><sub>Total</sub> = &sigma;<sup>2</sup><sub>Process</sub> + &sigma;<sup>2</sup><sub>Gauge</sub></code>)</strong> trong MSA &amp; Dung sai lắp ráp!</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 • TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Phương Sai (s&sup2; = SS / (n &minus; 1)) &mdash; Động Cơ Cộng Biến Động Của Six Sigma</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Từ Tổng Bình Phương <code>SS = 10</code> Đến Phương Sai Mẫu <code>s<sup>2</sup> = 2.5</code> (Slide 6 &amp; VTT 09):</strong> Tiếp nối chính xác tập <code>{1, 2, 3, 4, 5}</code> (<code>n = 5, X&#772; = 3, SS = 4 + 1 + 0 + 1 + 4 = 10</code>), ta chia <code>SS</code> cho <strong><code>n &minus; 1 = 4</code></strong> để thu được <strong>Phương sai mẫu <code>s<sup>2</sup> = 10 / 4 = 2.5</code></strong> &mdash; hiểu trực giác là <em>&ldquo;độ lệch bình phương trung bình&rdquo;</em> đã khử sạch ảnh hưởng của cỡ mẫu <code>n</code>!</li>
+        <li><strong>Tại Sao Chia <code>n &minus; 1</code> (Mẫu) Chứ Không Chia <code>N</code> (Tổng Thể)?</strong> Khi tính <strong>Phương sai tổng thể <code>&sigma;<sup>2</sup> = SS / N</code></strong> (biết 100% tổng thể &amp; trung bình thật <code>&mu;</code>), ta chia cho <code>N</code> (ra <code>10 / 5 = 2.0</code>). Nhưng với <strong>mẫu thực tế (<code>n &lt; N</code>)</strong>, dùng <code>X&#772;</code> ước lượng <code>&mu;</code> đã khóa mất <code>1</code> bậc tự do (<code>&Sigma;(X &minus; X&#772;) = 0</code>); chia <code>n &minus; 1</code> (Hiệu chỉnh Bessel) giúp <code>s<sup>2</sup></code> trở thành <strong>ước lượng không chệch (Unbiased Estimator)</strong> của <code>&sigma;<sup>2</sup></code>!</li>
+        <li><strong>Cầu Nối Lên Độ Lệch Chuẩn (<code>s = &radic;s<sup>2</sup> = &radic;2.5 = 1.58</code> &mdash; Slide 6):</strong> Vì phương sai mang <strong>đơn vị bình phương</strong> (<code>mm<sup>2</sup>, phút<sup>2</sup>, feet<sup>2</sup></code>), kỹ sư không thể đặt trực tiếp lên bản vẽ kỹ thuật &mdash; lấy căn bậc hai <code>s = &radic;2.5 = 1.58</code> lập tức khôi phục đơn vị tuyến tính ban đầu!</li>
+        <li><strong>Siêu Năng Lực Độc Tôn Của Phương Sai (Additive Property &mdash; Đòn Bẩy P&amp;L):</strong> <strong>Độ lệch chuẩn KHÔNG thể cộng trực tiếp</strong> (<code>&sigma;<sub>Total</sub> &ne; &sigma;<sub>1</sub> + &sigma;<sub>2</sub></code>), nhưng <strong>Phương sai của các nguồn độc lập LUÔN CỘNG TUYẾN TÍNH (<code>&sigma;<sup>2</sup><sub>Total</sub> = &sigma;<sup>2</sup><sub>Process</sub> + &sigma;<sup>2</sup><sub>Gauge</sub></code>)</strong>! Đây là nền móng giúp Black Belt tính đúng % Gage R&amp;R (MSA), tính cộng dồn dung sai lắp ráp và chặn đứng sai lầm siết dung sai tốn hàng trăm nghìn USD!</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight &mdash; Đừng Bao Giờ Nhầm VAR.P Với VAR.S Trên Excel Khi Cỡ Mẫu Nhỏ!)</div>
+      <p class="pro-tip-desc"><strong>Một lỗi bấm hàm Excel cực kỳ phổ biến:</strong> Trên <code>n = 5</code> mẫu <code>{1, 2, 3, 4, 5}</code>, <code>=VAR.P()</code> (chia 5) cho <code>2.0</code> còn <code>=VAR.S()</code> (chia 4) cho <code>2.5</code> &mdash; sai lệch tới <strong><code>25%</code></strong>! Trong <code>99%</code> dự án sản xuất &amp; dịch vụ thực tế, bạn luôn làm việc trên <strong>mẫu (Sample)</strong> trích ra từ dòng chảy quy trình liên tục &rArr; <strong>LUÔN DÙNG <code>=VAR.S()</code> (chia <code>n &minus; 1</code>)</strong>! Chỉ dùng <code>=VAR.P()</code> khi dữ liệu của bạn chứa trọn vẹn 100% đối tượng của một quần thể đóng (VD toàn bộ 50 nhân viên trong công ty) và không suy diễn ra ngoài!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">4 Chân Lý Cốt Lõi Về Phương Sai (Slide 6 &amp; VTT 09)</h3>
+    <div class="grid-4">
+      <div class="trait-card">
+        <span class="trait-badge">1 &bull; SAMPLE VAR</span>
+        <h4 class="trait-title">s&sup2; = SS / (n &minus; 1) = 2.5</h4>
+        <p class="trait-desc">Chuẩn hóa <code>SS = 10</code> theo bậc tự do <code>df = 5 &minus; 1 = 4</code> để so sánh công bằng mọi cỡ mẫu <code>n</code> khác nhau!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">2 &bull; BESSEL (n &minus; 1)</span>
+        <h4 class="trait-title">Ước Lượng Không Chệch</h4>
+        <p class="trait-desc">Chia cho <code>n</code> trên mẫu luôn đánh giá thấp <code>&sigma;<sup>2</sup></code> thật; chia <code>n &minus; 1</code> bù chính xác 1 bậc tự do đã tiêu tốn cho <code>X&#772;</code>!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">3 &bull; ADDITIVITY</span>
+        <h4 class="trait-title">&sigma;&sup2;<sub>Tổng</sub> = &sigma;&sup2;<sub>1</sub> + &sigma;&sup2;<sub>2</sub></h4>
+        <p class="trait-desc">Chỉ Phương sai mới cộng tuyến tính cho các nguồn biến động độc lập (MSA, Tolerance Stack-Up, ANOVA)!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">4 &bull; LINEAR ROOT</span>
+        <h4 class="trait-title">s = &radic;s&sup2; = &radic;2.5 = 1.58</h4>
+        <p class="trait-desc">Phương sai mang đơn vị bình phương (<code>ft<sup>2</sup></code>); lấy căn bậc hai đưa về đúng đơn vị đo thực (<code>ft</code>) cho hiện trường!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: PURE CSS MATH CARDS, SLIDE 6 SVG, SAMPLE vs POP TABLE & TOOL RECIPE -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; CÔNG THỨC PHƯƠNG SAI MẪU (s&sup2;) vs TỔNG THỂ (&sigma;&sup2;), ĐỊNH LUẬT CỘNG &amp; SLIDE 6</span>
+    <h2 class="section-heading">Phương Trình Sample Variance (s&sup2;), Population Variance (&sigma;&sup2;) &amp; Định Luật Cộng Phương Sai</h2>
+    <div class="section-subheading">Từ phép chia 10 / 4 = 2.5 và &radic;2.5 = 1.58 đến giải bài toán phân rã MSA &amp; Tolerance Stack-Up</div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 1: Phương Sai Mẫu (s&sup2;) vs. Phương Sai Tổng Thể (&sigma;&sup2;) &amp; Độ Lệch Chuẩn (Slide 6 &amp; VTT 09)</div>
+      <div class="math-equation">
+        <span class="math-var">s</span><sup>2</sup> =
+        <div class="math-frac">
+          <span class="math-num">&Sigma;(<span class="math-var">X</span> &minus; <span class="math-var">X&#772;</span>)<sup>2</sup></span>
+          <span class="math-den"><span class="math-var">n</span> &minus; 1</span>
+        </div>
+        =
+        <div class="math-frac">
+          <span class="math-num">SS</span>
+          <span class="math-den"><span class="math-var">n</span> &minus; 1</span>
+        </div>
+        =
+        <div class="math-frac">
+          <span class="math-num">10</span>
+          <span class="math-den">4</span>
+        </div>
+        = <strong style="color:#6ee7b7;">2.5</strong>
+        <span style="margin:0 12px; color:#fef08a;">&bull;</span>
+        &sigma;<sup>2</sup> =
+        <div class="math-frac">
+          <span class="math-num">&Sigma;(<span class="math-var">X</span> &minus; &mu;)<sup>2</sup></span>
+          <span class="math-den"><span class="math-var">N</span></span>
+        </div>
+        =
+        <div class="math-frac">
+          <span class="math-num">10</span>
+          <span class="math-den">5</span>
+        </div>
+        = <strong style="color:#38bdf8;">2.0</strong>
+        <span style="margin:0 12px; color:#fef08a;">&rArr;</span>
+        <span class="math-var">s</span> = &radic;<span class="math-var">s</span><sup>2</sup> = &radic;2.5 = <strong style="color:#fef08a;">1.58</strong>
+      </div>
+      <div class="desc">
+        <strong>Chú ý ký hiệu chuẩn ASQ &amp; SSMI:</strong> Phương sai mẫu ký hiệu <strong><code>s<sup>2</sup></code></strong> (hoặc <code>S<sup>2</sup></code> trên Slide 6), chia cho <code>df = n &minus; 1</code>; Phương sai tổng thể ký hiệu <strong><code>&sigma;<sup>2</sup></code></strong>, chia cho <code>N</code>. Khi cỡ mẫu <code>n</code> rất lớn (VD <code>n = 1.000</code>), chênh lệch giữa chia <code>999</code> và chia <code>1.000</code> chỉ còn <code>0.1%</code> &mdash; nhưng với cỡ mẫu nhỏ (<code>n = 5&ndash;20</code>) ở nhà máy, chia nhầm cho <code>n</code> gây sai lệch nghiêm trọng!
+      </div>
+    </div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 2: Định Luật Cộng Phương Sai Cho Các Nguồn Độc Lập (The Additive Variance Law)</div>
+      <div class="math-equation">
+        &sigma;<sup>2</sup><sub>Observed (Total)</sub> = &sigma;<sup>2</sup><sub>Process (Part)</sub> + &sigma;<sup>2</sup><sub>Gauge (MSA)</sub>
+        <span style="margin:0 12px; color:#fef08a;">&rArr;</span>
+        &sigma;<sub>Total</sub> = &radic;( &sigma;<sup>2</sup><sub>Process</sub> + &sigma;<sup>2</sup><sub>Gauge</sub> )
+        <span style="margin:0 8px; color:#fca5a5;">(&ne; &sigma;<sub>Process</sub> + &sigma;<sub>Gauge</sub>!)</span>
+      </div>
+      <div class="desc">
+        <strong>Ví dụ bấm số kinh điển trong MSA (Gage R&amp;R):</strong> Nếu quy trình thật có <code>&sigma;<sub>Process</sub> = 4.0 mm</code> (<code>&sigma;<sup>2</sup> = 16</code>) và thước đo có sai số <code>&sigma;<sub>Gauge</sub> = 3.0 mm</code> (<code>&sigma;<sup>2</sup> = 9</code>), thì độ lệch chuẩn quan sát tổng trên báo cáo <strong>KHÔNG PHẢI <code>4 + 3 = 7.0 mm</code></strong> mà là <strong><code>&radic;(16 + 9) = &radic;25 = 5.0 mm</code></strong>! Trong đó thước đo đóng góp <code>9 / 25 = 36%</code> tổng phương sai (<code>%Contribution</code>)!
+      </div>
+    </div>
+
+    <!-- CUSTOM INLINE SVG RECREATING SLIDE 6 (EXACT TABLE + BLUE SS BOX + S^2 = 2.5 -> S = 1.58 + ADDITIVE ENGINE) -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Tái Hiện Trực Quan Slide 6 (VTT 09): Từ Cột (X &minus; X&#772;)&sup2; = 10 &rarr; Phương Sai s&sup2; = 2.5 &rarr; s = 1.58 &amp; Luật Cộng Phương Sai
+      </div>
+      <svg viewBox="0 0 980 445" width="100%" style="min-width:740px; display:block; margin:0 auto;" role="img" aria-label="Slide 6 visual recreation: Left panel shows the {1,2,3,4,5} computation table with a highlighted blue box enclosing the (X - X-bar)^2 column summing to 10 = SS. Right panel displays the step-by-step Variance pipeline: S^2 = SS/(n-1) = 10/4 = 2.5 (contrasted with Population sigma^2 = 10/5 = 2.0), Standard Deviation S = sqrt(2.5) = 1.58, and the Additive Variance Engine showing 4^2 + 3^2 = 25 -> sqrt(25) = 5 rather than 4 + 3 = 7.">
+        <!-- LEFT PANEL: EXACT SLIDE 6 TABLE WITH BLUE BOX ON (X - XBAR)^2 -->
+        <rect x="16" y="14" width="448" height="384" rx="10" fill="#082f49" stroke="#38bdf8" stroke-width="1.5"/>
+        <text x="240" y="38" fill="#fef08a" font-size="11.5" font-weight="900" text-anchor="middle">1. BẢNG TÍNH TỬ SỐ SS = 10 (SLIDE 6 &mdash; VTT 09)</text>
+
+        <!-- Header -->
+        <rect x="32" y="54" width="416" height="38" rx="4" fill="#064e3b" stroke="#6ee7b7" stroke-width="1.1"/>
+        <g fill="#fef08a" font-size="12.5" font-weight="900" text-anchor="middle">
+          <text x="76" y="78">X</text>
+          <text x="168" y="78">X &minus; X&#x0304;</text>
+          <text x="258" y="78">&delta;</text>
+          <text x="372" y="78">(X &minus; X&#x0304;)&sup2;</text>
+        </g>
+
+        <!-- Rows -->
+        <rect x="32" y="94" width="416" height="38" fill="#022c22" stroke="#1e293b"/>
+        <g font-size="13.5" font-weight="800" text-anchor="middle">
+          <text x="76" y="118" fill="#ffffff">1</text>
+          <text x="168" y="118" fill="#d1fae5">1 &minus; 3</text>
+          <text x="258" y="118" fill="#fca5a5">= &minus;2</text>
+          <text x="372" y="118" fill="#fef08a">4</text>
+        </g>
+        <rect x="32" y="132" width="416" height="38" fill="#052e23" stroke="#1e293b"/>
+        <g font-size="13.5" font-weight="800" text-anchor="middle">
+          <text x="76" y="156" fill="#ffffff">2</text>
+          <text x="168" y="156" fill="#d1fae5">2 &minus; 3</text>
+          <text x="258" y="156" fill="#fca5a5">= &minus;1</text>
+          <text x="372" y="156" fill="#6ee7b7">1</text>
+        </g>
+        <rect x="32" y="170" width="416" height="38" fill="#022c22" stroke="#1e293b"/>
+        <g font-size="13.5" font-weight="800" text-anchor="middle">
+          <text x="76" y="194" fill="#fef08a">3</text>
+          <text x="168" y="194" fill="#d1fae5">3 &minus; 3</text>
+          <text x="258" y="194" fill="#94a3b8">= 0</text>
+          <text x="372" y="194" fill="#94a3b8">0</text>
+        </g>
+        <rect x="32" y="208" width="416" height="38" fill="#052e23" stroke="#1e293b"/>
+        <g font-size="13.5" font-weight="800" text-anchor="middle">
+          <text x="76" y="232" fill="#ffffff">4</text>
+          <text x="168" y="232" fill="#d1fae5">4 &minus; 3</text>
+          <text x="258" y="232" fill="#6ee7b7">= +1</text>
+          <text x="372" y="232" fill="#6ee7b7">1</text>
+        </g>
+        <rect x="32" y="246" width="416" height="38" fill="#022c22" stroke="#1e293b"/>
+        <g font-size="13.5" font-weight="800" text-anchor="middle">
+          <text x="76" y="270" fill="#ffffff">5</text>
+          <text x="168" y="270" fill="#d1fae5">5 &minus; 3</text>
+          <text x="258" y="270" fill="#6ee7b7">= +2</text>
+          <text x="372" y="270" fill="#fef08a">4</text>
+        </g>
+
+        <!-- Totals Row -->
+        <line x1="32" y1="286" x2="448" y2="286" stroke="#fef08a" stroke-width="2.4"/>
+        <rect x="32" y="288" width="416" height="40" fill="#064e3b"/>
+        <text x="76" y="313" fill="#ffffff" font-size="13" font-weight="900" text-anchor="middle">&Sigma;X = 15</text>
+        <text x="258" y="313" fill="#fca5a5" font-size="13" font-weight="900" text-anchor="middle">&Sigma; = 0</text>
+        <text x="372" y="313" fill="#fef08a" font-size="14" font-weight="900" text-anchor="middle">10 = SS</text>
+
+        <!-- Slide 6 Signature Blue Highlight Box around (X - X-bar)^2 column -->
+        <rect x="304" y="52" width="144" height="278" rx="4" fill="none" stroke="#38bdf8" stroke-width="3"/>
+        <line x1="376" y1="332" x2="376" y2="354" stroke="#38bdf8" stroke-width="2.6"/>
+        <polygon points="376,360 369,348 383,348" fill="#38bdf8"/>
+        <text x="376" y="382" fill="#38bdf8" font-size="13.5" font-weight="900" text-anchor="middle">&Sigma;(X &minus; X&#x0304;)&sup2; = 10</text>
+        <text x="162" y="366" fill="#d1fae5" font-size="9.6" font-weight="700" text-anchor="middle">n = 5 phép đo &rArr; df = n &minus; 1 = 4</text>
+        <text x="162" y="383" fill="#6ee7b7" font-size="9.4" font-weight="800" text-anchor="middle">Tử số SS đi thẳng vào công thức s&sup2;!</text>
+
+        <!-- RIGHT PANEL: VARIANCE PIPELINE + ADDITIVE LAW -->
+        <rect x="478" y="14" width="486" height="384" rx="10" fill="#052e23" stroke="#10b981" stroke-width="1.5"/>
+        <text x="721" y="38" fill="#fef08a" font-size="11.5" font-weight="900" text-anchor="middle">2. PIPELINE PHƯƠNG SAI (s&sup2; = 2.5) &amp; ĐỊNH LUẬT CỘNG</text>
+
+        <!-- Sample Variance Card (Slide 6 main equation) -->
+        <rect x="496" y="52" width="290" height="106" rx="8" fill="#022c22" stroke="#10b981" stroke-width="2"/>
+        <text x="641" y="72" fill="#6ee7b7" font-size="10" font-weight="900" text-anchor="middle">PHƯƠNG SAI MẪU (SAMPLE VARIANCE)</text>
+        <text x="641" y="102" fill="#ffffff" font-size="16" font-weight="900" text-anchor="middle">s&sup2; = SS / (n &minus; 1) = 10 / 4 = <tspan fill="#fef08a">2.5</tspan></text>
+        <text x="641" y="126" fill="#a7f3d0" font-size="9.5" font-weight="700" text-anchor="middle">Đơn vị bình phương (VD: ft&sup2; hoặc mm&sup2;)</text>
+        <text x="641" y="144" fill="#38bdf8" font-size="9.2" font-weight="800" text-anchor="middle">Excel: =VAR.S(A2:A6) &bull; Không chệch (Bessel)</text>
+
+        <!-- Population Variance Contrast Card -->
+        <rect x="796" y="52" width="152" height="106" rx="8" fill="#082f49" stroke="#38bdf8" stroke-width="1.4"/>
+        <text x="872" y="72" fill="#38bdf8" font-size="9.2" font-weight="900" text-anchor="middle">TỔNG THỂ (POP)</text>
+        <text x="872" y="98" fill="#ffffff" font-size="13.5" font-weight="900" text-anchor="middle">&sigma;&sup2; = SS / N</text>
+        <text x="872" y="120" fill="#fef08a" font-size="14" font-weight="900" text-anchor="middle">10 / 5 = 2.0</text>
+        <text x="872" y="144" fill="#d1fae5" font-size="8.6" text-anchor="middle">Excel: =VAR.P()</text>
+
+        <!-- Arrow down to Standard Deviation -->
+        <line x1="641" y1="158" x2="641" y2="180" stroke="#fef08a" stroke-width="2.4"/>
+        <polygon points="641,186 635,175 647,175" fill="#fef08a"/>
+
+        <!-- Standard Deviation Box (Slide 6 bottom box) -->
+        <rect x="496" y="186" width="452" height="62" rx="8" fill="#064e3b" stroke="#fef08a" stroke-width="1.8"/>
+        <text x="722" y="211" fill="#fef08a" font-size="11" font-weight="900" text-anchor="middle">ĐỘ LỆCH CHUẨN (STANDARD DEVIATION &mdash; KHÔI PHỤC ĐƠN VỊ GỐC)</text>
+        <text x="722" y="236" fill="#ffffff" font-size="16" font-weight="900" text-anchor="middle">s = &radic;s&sup2; = &radic;2.5 = <tspan fill="#6ee7b7">1.58</tspan> <tspan fill="#d1fae5" font-size="11">(cùng đơn vị feet với X!)</tspan></text>
+
+        <!-- Additive Variance Superpower Card -->
+        <rect x="496" y="262" width="452" height="122" rx="8" fill="#082f49" stroke="#38bdf8" stroke-width="1.4"/>
+        <text x="722" y="284" fill="#fef08a" font-size="10.4" font-weight="900" text-anchor="middle">SIÊU NĂNG LỰC CỦA PHƯƠNG SAI: ĐỊNH LUẬT CỘNG TUYẾN TÍNH (MSA)</text>
+
+        <rect x="514" y="296" width="122" height="44" rx="6" fill="#022c22" stroke="#10b981" stroke-width="1.4"/>
+        <text x="575" y="314" fill="#6ee7b7" font-size="9.5" font-weight="800" text-anchor="middle">&sigma;&sup2; Quy trình</text>
+        <text x="575" y="332" fill="#ffffff" font-size="12.5" font-weight="900" text-anchor="middle">4&sup2; = 16 (64%)</text>
+
+        <text x="649" y="324" fill="#fef08a" font-size="18" font-weight="900" text-anchor="middle">+</text>
+
+        <rect x="662" y="296" width="114" height="44" rx="6" fill="#022c22" stroke="#f97316" stroke-width="1.4"/>
+        <text x="719" y="314" fill="#fdba74" font-size="9.5" font-weight="800" text-anchor="middle">&sigma;&sup2; Thước đo</text>
+        <text x="719" y="332" fill="#ffffff" font-size="12.5" font-weight="900" text-anchor="middle">3&sup2; = 9 (36%)</text>
+
+        <text x="789" y="324" fill="#fef08a" font-size="18" font-weight="900" text-anchor="middle">=</text>
+
+        <rect x="802" y="296" width="130" height="44" rx="6" fill="#064e3b" stroke="#fef08a" stroke-width="1.6"/>
+        <text x="867" y="314" fill="#fef08a" font-size="9.5" font-weight="800" text-anchor="middle">&sigma;&sup2; Tổng quan sát</text>
+        <text x="867" y="332" fill="#ffffff" font-size="12.5" font-weight="900" text-anchor="middle">25 &rArr; &sigma; = 5.0!</text>
+
+        <text x="722" y="362" fill="#fca5a5" font-size="9.4" font-weight="800" text-anchor="middle">Sai lầm phổ biến: cộng thẳng &sigma; (4 + 3 = 7.0) là SAI HOÀN TOÀN!</text>
+        <text x="722" y="377" fill="#6ee7b7" font-size="9.0" font-weight="700" text-anchor="middle">Chỉ Phương sai cộng tuyến tính &rArr; 64% do quy trình + 36% do thước đo = 100%!</text>
+
+        <!-- BOTTOM MAXIM BAR -->
+        <rect x="16" y="408" width="948" height="26" rx="7" fill="#064e3b" stroke="#fef08a" stroke-width="1.4"/>
+        <text x="490" y="425" fill="#fef08a" font-size="10.8" font-weight="900" text-anchor="middle">Dr. Mikel J. Harry (Slide 6 &amp; VTT 09): &ldquo;Variance = SS / (n &minus; 1) = 10 / 4 = 2.5 &rArr; Standard Deviation S = &radic;S&sup2; = &radic;2.5 = 1.58!&rdquo;</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng Phân Biệt Chuẩn Xác Giữa Phương Sai Mẫu (s&sup2;) &amp; Phương Sai Tổng Thể (&sigma;&sup2;)</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Tiêu Chí So Sánh<span class="th-vi">Comparison Criterion</span></th>
+            <th>Phương Sai Mẫu (Sample Variance)<span class="th-vi">s&sup2; &mdash; Dùng 99% trong Six Sigma</span></th>
+            <th>Phương Sai Tổng Thể (Population Variance)<span class="th-vi">&sigma;&sup2; &mdash; Chỉ dùng khi biết 100% N</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Công thức toán học</strong></td>
+            <td><code>s<sup>2</sup> = &Sigma;(X &minus; X&#772;)<sup>2</sup> / (n &minus; 1)</code></td>
+            <td><code>&sigma;<sup>2</sup> = &Sigma;(X &minus; &mu;)<sup>2</sup> / N</code></td>
+          </tr>
+          <tr>
+            <td><strong>Mẫu số (Denominator)</strong></td>
+            <td><strong><code>df = n &minus; 1</code></strong> (Hiệu chỉnh Bessel không chệch)</td>
+            <td><strong><code>N</code></strong> (Toàn bộ kích thước quần thể đóng)</td>
+          </tr>
+          <tr>
+            <td><strong>Kết quả trên <code>{1, 2, 3, 4, 5}</code></strong></td>
+            <td><strong><code>10 / 4 = 2.50</code></strong> (<code>s = 1.58</code>)</td>
+            <td><strong><code>10 / 5 = 2.00</code></strong> (<code>&sigma; = 1.41</code>)</td>
+          </tr>
+          <tr>
+            <td><strong>Hàm Microsoft Excel</strong></td>
+            <td><code>=VAR.S($A$2:$A$6)</code> (mặc định <code>=VAR()</code>)</td>
+            <td><code>=VAR.P($A$2:$A$6)</code> (cũ <code>=VARP()</code>)</td>
+          </tr>
+          <tr>
+            <td><strong>Minitab Mặc Định</strong></td>
+            <td><code>Stat &gt; Basic Statistics</code> <strong>LUÔN tính <code>s<sup>2</sup></code></strong>!</td>
+            <td>Chỉ dùng trong lý thuyết hoặc tính bằng <code>SS / N</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Black Belt Tool Recipe: Tính Phương Sai Mẫu &amp; Chạy Kiểm Định Phương Sai Trên Excel &amp; Minitab</div>
+      <p><strong>1. Trên Microsoft Excel:</strong> Luôn dùng <strong><code>=VAR.S($A$2:$A$101)</code></strong> cho mẫu quy trình (tránh dùng <code>=VAR.P()</code> trừ khi sở hữu 100% quần thể đóng!). Kiểm chứng tính cộng phương sai trong dự án Tolerance Stack-Up bằng <code>=SQRT(VAR.S(Part1)+VAR.S(Part2)+VAR.S(Part3))</code> &mdash; nhanh hơn, chính xác hơn và tiết kiệm hơn nhiều so với cộng tuyến tính <code>StDev</code> cực đoan!</p>
+      <p><strong>2. Trên Minitab:</strong> Vào <code>Stat &gt; Basic Statistics &gt; Display Descriptive Statistics...</code>, bấm <code>Statistics...</code> và tích chọn <strong><code>Variance</code></strong> (Minitab luôn tính chuẩn mẫu <code>SS / (n &minus; 1)</code>). Để so sánh phương sai giữa 2 hay nhiều dây chuyền xem có khác biệt có ý nghĩa thống kê hay không, chạy <code>Stat &gt; Basic Statistics &gt; 2 Variances</code> hoặc <code>Stat &gt; ANOVA &gt; Test for Equal Variances</code>!</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY GEMBA &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Khai Thác Định Luật Cộng Phương Sai Trong MSA &amp; Dung Sai Lắp Ráp Tiết Kiệm 310.000 USD</h2>
+    <div class="section-subheading">Tại sao hiểu đúng &sigma;&sup2;<sub>Total</sub> = &sigma;&sup2;<sub>Part</sub> + &sigma;&sup2;<sub>Gauge</sub> giúp dừng ngay khoản đầu tư thay máy CNC sai lầm?</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Một dây chuyền tiện CNC trục cam báo cáo độ lệch chuẩn quan sát trên bảng kiểm QC là <strong><code>s<sub>Observed</sub> = 5.0 &mu;m</code></strong> (phương sai <code>s<sup>2</sup><sub>Observed</sub> = 25.0 &mu;m<sup>2</sup></code>), vượt quá ngưỡng năng lực yêu cầu (<code>&le; 4.2 &mu;m</code>). Kỹ sư cơ khí đề xuất chi <strong><code>340.000 USD</code></strong> mua máy CNC Đức mới vì nghĩ độ rung máy tiện quá lớn!</h4>
+      <p><strong>Can thiệp chuẩn Master Black Belt (Slide 6 &amp; VTT 09):</strong> Trước khi duyệt mua máy, Black Belt chạy nghiên cứu đo lường MSA (Gage R&amp;R) và phát hiện hệ thống thước đo hiện tại có độ lệch chuẩn sai số đo <strong><code>s<sub>Gauge</sub> = 3.0 &mu;m</code></strong> (<code>s<sup>2</sup><sub>Gauge</sub> = 9.0 &mu;m<sup>2</sup></code>). Áp dụng đúng <strong>Định luật cộng phương sai</strong>: <strong><code>s<sup>2</sup><sub>Process</sub> = s<sup>2</sup><sub>Observed</sub> &minus; s<sup>2</sup><sub>Gauge</sub> = 25.0 &minus; 9.0 = 16.0 &mu;m<sup>2</sup></code></strong> &rArr; Độ lệch chuẩn thật của máy CNC chỉ là <strong><code>&radic;16.0 = 4.0 &mu;m</code></strong> (đạt chuẩn hoàn toàn!) còn chiếc thước đo lỗi đang đóng góp tới <strong><code>9 / 25 = 36%</code> tổng phương sai</strong>! Thay vì đốt <code>340.000 USD</code> mua máy CNC mới, công ty chỉ tốn <strong><code>30.000 USD</code></strong> nâng cấp cảm biến đo quang học (kéo <code>s<sub>Gauge</sub></code> về <code>0.8 &mu;m</code> &rArr; <code>s<sub>Observed</sub> = &radic;(16 + 0.64) = 4.08 &mu;m</code> đạt chuẩn!), thu về ngay <strong><code>310.000 USD</code> Hard Savings</strong>!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Cộng Thẳng StDev &amp; Nhầm VAR.P Trên Mẫu Nhỏ</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Cộng trừ trực tiếp độ lệch chuẩn (<code>5.0 &minus; 3.0 = 2.0 &mu;m</code> thay vì <code>&radic;(25 &minus; 9) = 4.0 &mu;m</code>) &rArr; sai lệch 100% bản chất kỹ thuật!</li>
+          <li>Dùng <code>=VAR.P()</code> chia cho <code>n</code> trên mẫu nhỏ <code>n = 5&ndash;10</code> làm đánh giá thấp phương sai thật tới <code>10&ndash;25%</code> và thổi phồng <code>C<sub>pk</sub></code>!</li>
+          <li>Đem thẳng con số Phương sai (<code>mm<sup>2</sup></code>) so với dung sai khách hàng (<code>mm</code>) mà quên lấy căn bậc hai!</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Chuẩn Khai Thác Phương Sai VTT 09 SSMI</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Dùng <strong><code>s<sup>2</sup> = SS / (n &minus; 1)</code> (<code>=VAR.S()</code>)</strong> cho mọi mẫu quy trình để đảm bảo ước lượng không chệch (Bessel).</li>
+          <li>Luôn cộng hoặc tách các nguồn biến động độc lập ở <strong>tầng Phương sai (<code>&sigma;<sup>2</sup></code>)</strong> trước rồi mới lấy căn bậc hai về <code>&sigma;</code>!</li>
+          <li>Chuyển đổi mượt mà giữa <code>s<sup>2</sup></code> (để phân rã <code>%Contribution</code> trong MSA/ANOVA) và <code>s = &radic;s<sup>2</sup></code> (để so dung sai bản vẽ)!</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định công thức s&sup2; = SS/(n &minus; 1), Hiệu chỉnh Bessel, đơn vị bình phương và Định luật cộng Phương sai</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Lý Do Chia Cho (n &minus; 1) Trong Phương Sai Mẫu (Hiệu Chỉnh Bessel)</span>
+      <div class="quiz-question">Câu 1: Tại sao khi tính <strong>Phương sai mẫu <code>s<sup>2</sup> = SS / (n &minus; 1)</code></strong> trên <strong>Slide 6 &amp; VTT 09</strong>, ta lại chia <code>SS</code> cho <strong><code>n &minus; 1</code></strong> thay vì chia cho <strong><code>n</code></strong> như công thức trung bình cộng thông thường?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0706-1', 'Trap: Dividing by (n - 1) does NOT delete any outlier! All n observations remain inside SS = Sum((X - X-bar)^2); dividing by df = n - 1 adjusts for the 1 degree of freedom consumed by estimating X-bar!', 'Bẫy tưởng trừ 1 là bỏ đi 1 điểm ngoại lai: Cả n điểm đo đều được giữ nguyên trong tử số SS; chia cho bậc tự do (n - 1) là Hiệu chỉnh Bessel để s^2 không đánh giá thấp phương sai thật của tổng thể!')">A. Vì ta phải chủ động loại bỏ một điểm dữ liệu ngoại lai lớn nhất trong mẫu trước khi chia trung bình</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0706-1', 'Correct! Estimating the unknown mu using sample mean X-bar consumes 1 degree of freedom (since Sum(X - X-bar) = 0 locks the nth deviation)! Dividing by n - 1 (Bessel Correction) makes s^2 an unbiased estimator of sigma^2!', 'Chính xác! Vì ước lượng mu bằng X-bar đã khóa mất 1 bậc tự do (tổng độ lệch luôn bằng 0); chia cho (n - 1) là Hiệu chỉnh Bessel giúp s^2 không bị đánh giá thấp (ước lượng không chệch của sigma^2)!')">B. Vì dùng X&#772; thay &mu; đã tiêu tốn 1 bậc tự do; chia cho (n &minus; 1) giúp s&sup2; ước lượng không chệch cho &sigma;&sup2; tổng thể</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0706-1', 'Trap: Dividing by a smaller denominator (n - 1) actually makes s^2 LARGER than SS / n, NEVER smaller! And units remain squared (e.g., mm^2) regardless of dividing by n or n - 1!', 'Bẫy ngược chiều toán học: Chia cho mẫu số nhỏ hơn (n - 1) làm s^2 LỚN HƠN (bù lại xu hướng đánh giá thấp của mẫu), và đơn vị của s^2 vẫn là bình phương chứ không đổi về tuyến tính!')">C. Vì chia cho (n &minus; 1) giúp giá trị phương sai nhỏ lại và chuyển đổi ngay đơn vị bình phương về tuyến tính</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0706-1', 'Trap: Dividing by n is mathematically defined and easy (that is =VAR.P())! The reason sample variance uses (n - 1) is statistical unbiasedness (Bessel correction for 1 lost degree of freedom)!', 'Bẫy nhầm sang hạn chế tính toán: Chia cho n hoàn toàn dễ tính (hàm =VAR.P()), nhưng trên mẫu sẽ luôn đánh giá thấp phương sai thật; chia (n - 1) là yêu cầu toán học để đảm bảo ước lượng không chệch!')">D. Vì các hàm Excel và Minitab chỉ hỗ trợ phép chia cho số chẵn nên bắt buộc phải lấy n trừ đi một đơn vị</button>
+      </div>
+      <div id="fb-bs0706-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Đơn Vị Đo Của Phương Sai (s&sup2;) &amp; Vai Trò Của Phép Lấy Căn Bậc Hai (s = &radic;s&sup2;)</span>
+      <div class="quiz-question">Câu 2: Nếu biến đo lường <code>X</code> là <strong>chiều dài trục thép tính bằng <code>mm</code></strong>, thì đơn vị của <strong>Phương sai <code>s<sup>2</sup></code></strong> là gì và tại sao Slide 6 đặt tiếp ô <strong><code>S = &radic;(S<sup>2</sup>)</code></strong> ngay bên dưới công thức Phương sai?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0706-2', 'Trap: Variance is NOT dimensionless (unlike Cpk or CV)! Because every deviation (mm) is squared inside SS, Variance carries SQUARED units (mm^2), so taking sqrt restores linear mm!', 'Bẫy tưởng Phương sai không có đơn vị: Vì mỗi độ lệch (mm) đều bị bình phương lên nên Phương sai có đơn vị là mm^2; lấy căn bậc hai sang Độ lệch chuẩn giúp khôi phục đúng đơn vị tuyến tính mm!')">A. Phương sai không có đơn vị đo giống hệ số C<sub>pk</sub>, nên lấy căn bậc hai chỉ để thu gọn con số cho đẹp</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0706-2', 'Trap: Variance does NOT have linear mm units — squaring (X - X-bar) squares the unit to mm^2! Taking the square root S = sqrt(S^2) is specifically what converts mm^2 back into linear mm!', 'Bẫy tưởng Phương sai vẫn có đơn vị mm: Phép bình phương biến mm thành mm^2; chính phép lấy căn bậc hai S = căn(S^2) mới chuyển ngược đơn vị từ mm^2 về mm để so sánh với dung sai!')">B. Phương sai vẫn giữ nguyên đơn vị tuyến tính mm, còn lấy căn bậc hai sẽ biến đơn vị thành phần trăm (%)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0706-2', 'Trap: Variance is ALWAYS >= 0 (never negative) because it sums squared numbers! We take the square root NOT to remove negative signs, but to restore the original linear measurement unit (mm)!', 'Bẫy nhầm mục đích lấy căn bậc hai: Phương sai đã luôn không âm rồi (nhờ bình phương); lấy căn bậc hai là để đưa đơn vị bình phương mm^2 quay trở lại đơn vị gốc tuyến tính mm!')">C. Phương sai có đơn vị mm&sup2; và thường mang dấu âm nên phải lấy căn bậc hai để khử hoàn toàn dấu âm đó</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0706-2', 'Correct! Squaring deviations produces squared units (mm^2) for Variance! Taking the square root S = sqrt(S^2) restores the exact original linear unit (mm) so engineers can compare directly to tolerances!', 'Chính xác! Phương sai mang đơn vị bình phương là mm^2 (khó đọc trực tiếp trên bản vẽ); lấy căn bậc hai S = căn(S^2) giúp khôi phục nguyên vẹn đơn vị tuyến tính mm để đối chiếu với dung sai!')">D. Phương sai có đơn vị bình phương là mm&sup2;, nên lấy căn bậc hai S = &radic;S&sup2; để khôi phục đơn vị tuyến tính mm</button>
+      </div>
+      <div id="fb-bs0706-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính Toán Phương Sai Mẫu (s&sup2;), Phương Sai Tổng Thể (&sigma;&sup2;) &amp; s (Slide 6)</span>
+      <div class="quiz-question">Câu 3: Cho một mẫu gồm <strong><code>n = 6</code></strong> phép đo thời gian chu kỳ (giây) có tổng bình phương sai lệch đã tính sẵn là <strong><code>SS = 45.0 giây<sup>2</sup></code></strong>. Hãy tính chính xác <strong>Phương sai mẫu (<code>s<sup>2</sup></code>)</strong>, <strong>Độ lệch chuẩn mẫu (<code>s</code>)</strong> và so sánh với <strong>Phương sai tổng thể (<code>&sigma;<sup>2</sup></code>)</strong> nếu 6 số này là cả quần thể!</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0706-3', 'Correct! Sample Variance s^2 = SS / (n - 1) = 45.0 / 5 = 9.0 s^2 => Sample StDev s = sqrt(9.0) = 3.0 s! Meanwhile Population Variance sigma^2 = 45.0 / 6 = 7.5 s^2 (smaller because N > n - 1)!', 'Chính xác! Phương sai mẫu s^2 = 45.0 / (6 - 1) = 45.0 / 5 = 9.0 giây^2 &rArr; Độ lệch chuẩn mẫu s = căn(9.0) = 3.0 giây; còn nếu là toàn bộ tổng thể N = 6 thì sigma^2 = 45.0 / 6 = 7.5 giây^2!')">A. Phương sai mẫu s&sup2; = 9.0 giây&sup2;, độ lệch chuẩn s = 3.0 giây, còn phương sai tổng thể &sigma;&sup2; = 7.5 giây&sup2;</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0706-3', 'Trap: 7.5 and 9.0 SWAPPED sample and population formulas! Sample variance divides by (n - 1) = 5 giving 9.0 (s = 3.0), whereas population variance divides by N = 6 giving 7.5!', 'Bẫy đảo ngược công thức mẫu và tổng thể: Mẫu phải chia (n - 1) = 5 nên s^2 = 9.0 (lớn hơn) và s = 3.0 giây; còn tổng thể mới chia N = 6 ra sigma^2 = 7.5 giây^2!')">B. Phương sai mẫu s&sup2; = 7.5 giây&sup2;, độ lệch chuẩn s = 2.74 giây, còn phương sai tổng thể &sigma;&sup2; = 9.0 giây&sup2;</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0706-3', 'Trap: s = 4.5 divided s^2 = 9.0 by 2 instead of taking the SQUARE ROOT! Standard Deviation is sqrt(9.0) = 3.0 seconds, NOT 9.0 / 2 = 4.5!', 'Bẫy chia đôi s^2 (9.0 / 2 = 4.5) thay vì lấy căn bậc hai: Độ lệch chuẩn luôn bằng căn bậc hai của Phương sai, nên s = căn(9.0) = 3.0 giây (còn sigma^2 = 7.5 giây^2)!')">C. Phương sai mẫu s&sup2; = 9.0 giây&sup2;, độ lệch chuẩn s = 4.5 giây, còn phương sai tổng thể &sigma;&sup2; = 7.5 giây&sup2;</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0706-3', 'Trap: 11.25 divided SS = 45.0 by (n - 2) = 4 instead of (n - 1) = 5! One-sample variance uses df = n - 1 = 5, yielding s^2 = 9.0, s = 3.0 s, and sigma^2 = 7.5!', 'Bẫy chia nhầm cho (n - 2) = 4 (ra 11.25): Phương sai một mẫu chỉ mất 1 bậc tự do cho X-bar nên chia cho n - 1 = 5 &rArr; s^2 = 9.0, s = 3.0 giây và sigma^2 = 7.5 giây^2!')">D. Phương sai mẫu s&sup2; = 11.25 giây&sup2;, độ lệch chuẩn s = 3.35 giây, còn phương sai tổng thể &sigma;&sup2; = 9.0 giây&sup2;</button>
+      </div>
+      <div id="fb-bs0706-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính Cộng Dồn Dung Sai Lắp Ráp Bằng Định Luật Cộng Phương Sai</span>
+      <div class="quiz-question">Câu 4: Một cụm lắp ráp gồm <strong>2 chi tiết độc lập</strong> nối tiếp nhau có độ lệch chuẩn lần lượt là <strong><code>&sigma;<sub>1</sub> = 6.0 mm</code></strong> và <strong><code>&sigma;<sub>2</sub> = 8.0 mm</code></strong>. Áp dụng Định luật cộng Phương sai, hãy tính chính xác <strong>Phương sai tổng (<code>&sigma;<sup>2</sup><sub>Total</sub></code>)</strong> và <strong>Độ lệch chuẩn tổng (<code>&sigma;<sub>Total</sub></code>)</strong> của cụm lắp ráp!</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0706-4', 'Trap: 14.0 mm linearly added 6.0 + 8.0 (and squared 14^2 = 196)! Standard deviations of independent parts NEVER add linearly! Add VARIANCES first: 6^2 + 8^2 = 36 + 64 = 100 => sigma_Total = sqrt(100) = 10.0 mm!', 'Bẫy cộng thẳng độ lệch chuẩn 6 + 8 = 14.0 mm: Độ lệch chuẩn độc lập KHÔNG được cộng tuyến tính! Phải cộng Phương sai: 6^2 + 8^2 = 36 + 64 = 100 mm^2 &rArr; sigma_Tổng = căn(100) = 10.0 mm!')">A. Phương sai tổng bằng 196.0 mm&sup2; và độ lệch chuẩn tổng bằng 14.0 mm do cộng trực tiếp 6.0 + 8.0</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0706-4', 'Trap: 7.0 mm averaged 6.0 and 8.0 as if stacking two parts reduced total spread! Stacking independent parts INCREASES total variance: 36 + 64 = 100 mm^2 => sigma_Total = sqrt(100) = 10.0 mm!', 'Bẫy lấy trung bình (6 + 8)/2 = 7.0 mm: Lắp nối tiếp hai chi tiết luôn làm tổng phương sai CỘNG DỒN (36 + 64 = 100 mm^2), nên độ lệch chuẩn tổng là căn(100) = 10.0 mm!')">B. Phương sai tổng bằng 49.0 mm&sup2; và độ lệch chuẩn tổng bằng 7.0 mm do lấy trung bình cộng hai chi tiết</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0706-4', 'Correct! Additive Variance Law: sigma^2_Total = 6^2 + 8^2 = 36 + 64 = 100.0 mm^2 => sigma_Total = sqrt(100.0) = 10.0 mm (classic 6-8-10 Pythagorean tolerance stack-up, far tighter than linear 14.0 mm)!', 'Chính xác! Định luật cộng Phương sai: sigma^2_Tổng = 6^2 + 8^2 = 36 + 64 = 100.0 mm^2 &rArr; sigma_Tổng = căn(100) = 10.0 mm (nhỏ hơn hẳn mức cộng tuyến tính cực đoan 14.0 mm)!')">C. Phương sai tổng bằng 100.0 mm&sup2; (6&sup2; + 8&sup2;) và độ lệch chuẩn tổng bằng chính xác 10.0 mm (&radic;100)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0706-4', 'Trap: 48.0 multiplied 6 x 8 instead of summing their squares! Independent variance addition is sigma_1^2 + sigma_2^2 = 36 + 64 = 100.0 mm^2, giving exact sigma_Total = 10.0 mm!', 'Bẫy nhân chéo 6 x 8 = 48.0: Phương sai độc lập tuân theo phép CỘNG bình phương 6^2 + 8^2 = 36 + 64 = 100.0 mm^2, từ đó suy ra độ lệch chuẩn tổng bằng đúng 10.0 mm!')">D. Phương sai tổng bằng 48.0 mm&sup2; (6 &times; 8) và độ lệch chuẩn tổng xấp xỉ 6.93 mm (&radic;48)</button>
+      </div>
+      <div id="fb-bs0706-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tách Ngược Phương Sai Quy Trình Thật Khỏi Sai Số Đo Lường (MSA Variance Decomposition)</span>
+      <div class="quiz-question">Câu 5: Trong nghiên cứu MSA, tổng độ lệch chuẩn quan sát trên báo cáo là <strong><code>&sigma;<sub>Observed</sub> = 13.0 &mu;m</code></strong> và sai số hệ thống thước đo là <strong><code>&sigma;<sub>Gauge</sub> = 5.0 &mu;m</code></strong>. Hãy tính chính xác <strong>độ lệch chuẩn thật của quy trình (<code>&sigma;<sub>Process</sub></code>)</strong> và <strong><code>% Đóng góp phương sai</code></strong> của thước đo!</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0706-5', 'Trap: 8.0 um subtracted standard deviations linearly (13 - 5 = 8) and divided 5/13 = 38.5%! Always subtract VARIANCES: 13^2 - 5^2 = 169 - 25 = 144 => sigma_Process = sqrt(144) = 12.0 um, Gauge %Var = 25/169 = 14.8%!', 'Bẫy trừ tuyến tính 13 - 5 = 8.0 và chia 5 / 13 = 38.5%: Phải trừ ở tầng Phương sai: 13^2 - 5^2 = 169 - 25 = 144 &rArr; sigma_Process = 12.0 um, và % đóng góp phương sai thước đo là 25 / 169 = 14.8%!')">A. Độ lệch chuẩn thật của quy trình là 8.0 &mu;m (13 &minus; 5) và thước đo đóng góp 38.5% tổng biến động</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0706-5', 'Trap: 13.93 um ADDED 169 + 25 = 194 instead of subtracting! Observed variation ALREADY includes Gauge variation, so true Process variance MUST be SMALLER: 169 - 25 = 144 => 12.0 um (Gauge %Var = 25/169 = 14.8%)!', 'Bẫy cộng ngược 169 + 25 = 194 (ra 13.93 um): Biến động quan sát (169) ĐÃ chứa sẵn biến động thước đo (25), nên phương sai quy trình thật bằng 169 - 25 = 144 (sigma = 12.0 um) và thước đo chiếm 14.8%!')">B. Độ lệch chuẩn thật của quy trình là 13.93 &mu;m (&radic;194) và thước đo đóng góp 12.9% tổng biến động</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0706-5', 'Trap: 38.5% computed the ratio of standard deviations (5 / 13) instead of the ratio of VARIANCES (25 / 169 = 14.8%)! True Process StDev is 12.0 um and Gauge %Contribution to Variance is 25 / 169 = 14.8%!', 'Bẫy lấy đúng sigma_Process = 12.0 um nhưng chia sai % bằng 5 / 13 = 38.5%: Tỷ lệ đóng góp phương sai (%Contribution) luôn tính trên bình phương = 5^2 / 13^2 = 25 / 169 = 14.8%!')">C. Độ lệch chuẩn thật của quy trình là 12.0 &mu;m (&radic;144) nhưng thước đo đóng góp tới 38.5% tổng phương sai</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0706-5', 'Correct! sigma^2_Process = 13^2 - 5^2 = 169 - 25 = 144 => sigma_Process = sqrt(144) = 12.0 um! And Gauge %Contribution to Total Variance = 25 / 169 = 14.8% (classic 5-12-13 Pythagorean MSA decomposition)!', 'Chính xác! Trừ ở tầng Phương sai: 13^2 - 5^2 = 169 - 25 = 144 &rArr; sigma_Process = căn(144) = 12.0 um! Phần trăm đóng góp phương sai của thước đo = 25 / 169 = 14.8%!')">D. Độ lệch chuẩn thật của quy trình là 12.0 &mu;m (&radic;144) và thước đo đóng góp 25 / 169 = 14.8% tổng phương sai</button>
+      </div>
+      <div id="fb-bs0706-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Chặn Lỗi Dùng =VAR.P() Để Thổi Phồng Năng Lực Quy Trình Trên Mẫu Nhỏ</span>
+      <div class="quiz-question">Câu 6: Một nhà cung cấp chỉ lấy <strong><code>n = 5</code></strong> mẫu thử đầu lô rồi cố tình dùng hàm <strong><code>=VAR.P()</code></strong> (và <code>=STDEV.P()</code>) trên Excel thay vì <code>=VAR.S()</code> để làm phương sai giảm xuống <code>20%</code> và báo cáo năng lực máy trông &ldquo;đạt chuẩn&rdquo;. Master Black Belt thẩm định nhà cung cấp phản ứng thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0706-6', 'Trap: NEVER accept =VAR.P() on a 5-piece sample pulled from ongoing production! Dividing by n = 5 instead of n - 1 = 4 systematically underestimates true variance by 20% and fakes higher capability!', 'Bẫy dễ dãi chấp nhận =VAR.P() trên mẫu n = 5: 5 chi tiết chỉ là mẫu nhỏ của dây chuyền đang chạy; dùng VAR.P làm thấp giả tạo phương sai đi 20% và thổi phồng sai chỉ số năng lực máy!')">A. Chấp nhận báo cáo vì trên tập 5 mẫu này hàm =VAR.P() hay =VAR.S() đều là hàm thống kê hợp lệ của Excel</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0706-6', 'Correct! 5 parts from an ongoing production lot is a SAMPLE (never a closed population)! Reject =VAR.P(), require unbiased =VAR.S() (df = n - 1), AND demand a statistically valid sample size (n >= 30) for capability!', 'Chính xác! 5 chi tiết rút từ lô sản xuất là MẪU chứ không phải quần thể đóng; bác bỏ ngay =VAR.P(), yêu cầu dùng chuẩn =VAR.S() (chia n - 1) và tăng cỡ mẫu đủ tin cậy (n >= 30) trước khi phê duyệt!')">B. Bác bỏ ngay vì 5 chi tiết là mẫu chứ không phải tổng thể; yêu cầu tính lại bằng =VAR.S() và lấy đủ cỡ mẫu chuẩn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0706-6', 'Trap: Averaging =VAR.P() and =VAR.S() has zero statistical validity — it STILL produces a biased underestimate! Sample variance MUST use exact df = n - 1 (=VAR.S()) on an adequate sample size!', 'Bẫy thỏa hiệp lấy trung bình giữa VAR.P và VAR.S: Phép lấy trung bình đó vẫn là ước lượng chệch sai nguyên tắc; với mẫu quy trình bắt buộc dùng 100% chuẩn =VAR.S() và đủ cỡ mẫu!')">C. Đề nghị nhà cung cấp lấy trung bình cộng giữa kết quả của =VAR.P() và =VAR.S() để cân bằng lợi ích hai bên</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0706-6', 'Trap: Switching from Variance to raw Range on n = 5 does NOT solve the inadequate sample size or replace unbiased variance estimation! Require proper =VAR.S() / =STDEV.S() on n >= 30 samples!', 'Bẫy đổi sang chỉ nhìn Range trên 5 mẫu: 5 mẫu là quá ít để khẳng định năng lực lô hàng; kỷ luật thẩm định nhà cung cấp là yêu cầu đúng =VAR.S() / =STDEV.S() trên cỡ mẫu đủ lớn!')">D. Bỏ qua phương sai hoàn toàn và yêu cầu nhà cung cấp chỉ cần nộp duy nhất chỉ số Range của 5 mẫu đó là đủ</button>
+      </div>
+      <div id="fb-bs0706-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Ra Quyết Định Đầu Tư CapEx Dựa Trên Phân Tích Thành Phần Phương Sai (MSA)</span>
+      <div class="quiz-question">Câu 7: Một dây chuyền tiện CNC có tổng phương sai quan sát <code>s<sup>2</sup><sub>Observed</sub> = 25 &mu;m<sup>2</sup></code> (<code>s = 5.0 &mu;m</code>). Nghiên cứu MSA phát hiện phương sai thước đo chiếm <code>s<sup>2</sup><sub>Gauge</sub> = 9 &mu;m<sup>2</sup></code> (<code>36%</code>) còn máy CNC thật chỉ chiếm <code>16 &mu;m<sup>2</sup></code> (<code>s = 4.0 &mu;m</code>, đã đạt yêu cầu <code>&le; 4.2 &mu;m</code>). Quyết sách CapEx tối ưu nhất cho CFO là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0706-7', 'Trap: Buying a 340,000 USD new CNC lathe when the current lathe ALREADY meets the 4.2 um requirement (4.0 um) while leaving a broken 9 um^2 gauge in place wastes massive CapEx without fixing measurement noise!', 'Bẫy đốt 340.000 USD thay máy CNC tốt: Máy hiện tại thực tế đã đạt 4.0 um (tốt hơn ngưỡng 4.2 um); nếu giữ nguyên thước đo lỗi (chiếm 36% phương sai) thì máy mới vẫn bị báo sai!')">A. Duyệt chi 340.000 USD mua máy CNC mới vì phương sai quy trình 16 &mu;m&sup2; vẫn lớn hơn phương sai thước đo 9 &mu;m&sup2;</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0706-7', 'Trap: Doing nothing leaves a broken 36% Gauge Variance distorting every SPC chart, causing false rejects of good parts and missed defects! Upgrading the gauge for 30k fixes the exact root cause!', 'Bẫy không làm gì cả: Để thước đo chiếm tới 36% tổng phương sai sẽ gây bác bỏ nhầm hàng đạt và làm mù biểu đồ SPC; chỉ cần chi 30.000 USD nâng cấp thước đo là giải quyết triệt để!')">B. Không cần đầu tư gì cả vì độ lệch chuẩn thật 4.0 &mu;m đã đạt chuẩn nên cứ tiếp tục dùng chiếc thước đo hiện tại</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0706-7', 'Correct! Pure MBB CapEx discipline: upgrading the defective gauge (30k USD) eliminates the 36% measurement variance and immediately brings observed StDev from 5.0 down to ~4.08 um, saving 310,000 USD Hard Savings!', 'Chính xác! Dừng ngay khoản mua máy CNC 340.000 USD; chỉ đầu tư 30.000 USD nâng cấp hệ thống đo để triệt tiêu 36% phương sai nhiễu đo lường, đưa s quan sát về đạt chuẩn và tiết kiệm 310.000 USD!')">C. Dừng mua máy CNC 340.000 USD, chỉ chi 30.000 USD nâng cấp thước đo để xóa 36% phương sai nhiễu và tiết kiệm 310.000 USD</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0706-7', 'Trap: Measuring each part once with 100% inspection using the SAME noisy 9 um^2 gauge still leaves 36% measurement error contaminating every single acceptance decision! Fix the gauge itself!', 'Bẫy tăng kiểm tra 100% trên chính chiếc thước đo lỗi: Đo nhiều hơn bằng thước sai số 36% phương sai chỉ làm tốn nhân công và tăng phế phẩm ảo; phải nâng cấp chính hệ thống đo lường!')">D. Giữ nguyên máy CNC và thước đo cũ nhưng tuyển thêm công nhân kiểm tra 100% toàn bộ sản phẩm cuối dây chuyền</button>
+      </div>
+      <div id="fb-bs0706-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Kiểm Soát Hiểu Nhầm Về Tác Động Của Việc Nhân / Cộng Hằng Số Lên Phương Sai</span>
+      <div class="quiz-question">Câu 8: Nhiệt độ lò sấy có phương sai mẫu <strong><code>s<sup>2</sup> = 4.0 (&deg;C)<sup>2</sup></code></strong> (<code>s = 2.0&deg;C</code>). Kỹ sư điều khiển tăng toàn bộ dải nhiệt độ lò lên thêm <strong><code>+10&deg;C</code></strong> (dịch tâm) nhưng đồng thời hệ thống cảm biến mới quy đổi đơn vị sang độ F bằng cách nhân hệ số <strong><code>1.8</code></strong> (<code>&Delta;F = 1.8 &times; &Delta;C</code>). Phương sai mới tính theo <code>(&deg;F)<sup>2</sup></code> bằng bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0706-8', 'Correct! Shifting every value by +10 changes the Mean ONLY and leaves Variance 100% unchanged! Multiplying by constant a = 1.8 scales Variance by a^2 = 1.8^2 = 3.24 => new Variance = 4.0 x 3.24 = 12.96 (deg F)^2!', 'Chính xác! Cộng hằng số (+10) chỉ dịch tâm mà KHÔNG đổi Phương sai; nhân hệ số tỷ lệ a = 1.8 làm Phương sai nhân với a^2 = 1.8^2 = 3.24 &rArr; Phương sai mới = 4.0 x 3.24 = 12.96 (độ F)^2!')">A. Dịch tâm +10&deg;C không đổi phương sai; nhân hệ số 1.8 làm phương sai nhân với 1.8&sup2; = 3.24, ra 12.96 (&deg;F)&sup2;</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0706-8', 'Trap: 7.20 multiplied Variance linearly by 1.8 instead of 1.8^2 = 3.24! Standard Deviation scales by 1.8 (2.0 x 1.8 = 3.6 deg F), so Variance scales by 1.8^2 = 3.24 (3.6^2 = 12.96)!', 'Bẫy nhân tuyến tính Phương sai với 1.8 (4.0 x 1.8 = 7.20): Chỉ Độ lệch chuẩn mới nhân với 1.8 (ra 3.6 độ F); còn Phương sai phải nhân với 1.8^2 = 3.24 &rArr; 4.0 x 3.24 = 12.96 (độ F)^2!')">B. Dịch tâm +10&deg;C không đổi phương sai; nhân hệ số 1.8 làm phương sai nhân tuyến tính với 1.8, ra 7.20 (&deg;F)&sup2;</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0706-8', 'Trap: Adding +10 to every reading shifts ALL points and X-bar equally, so (X + 10) - (X-bar + 10) = X - X-bar is ZERO change to Variance! Only the scale factor 1.8^2 = 3.24 changes it -> 12.96!', 'Bẫy cộng thêm 10^2 = 100 vào Phương sai: Cộng +10 vào mọi điểm đo làm cả X và X-bar cùng tăng 10 nên độ lệch (X - X-bar) hoàn toàn không đổi! Chỉ hệ số 1.8^2 = 3.24 tác động &rArr; 12.96!')">C. Cộng thêm 10&deg;C làm phương sai tăng thêm 10&sup2; = 100, sau đó nhân tiếp 1.8&sup2; tạo phương sai mới 336.96 (&deg;F)&sup2;</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0706-8', 'Trap: Changing measurement units from Celsius to Fahrenheit DOES change the numerical Variance by the square of the scale factor (1.8^2 = 3.24): 4.0 x 3.24 = 12.96 (deg F)^2!', 'Bẫy tưởng đổi đơn vị không đổi Phương sai: Chỉ phép cộng tịnh tiến mới giữ nguyên phương sai, còn đổi thang đo nhân 1.8 làm Phương sai tăng theo bình phương hệ số (4.0 x 3.24 = 12.96)!')">D. Phương sai vẫn giữ nguyên bằng đúng 4.0 vì cả phép cộng +10 lẫn đổi đơn vị độ F đều không đổi phân tán thực</button>
+      </div>
+      <div id="fb-bs0706-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Chân Lý Cốt Lõi Của Bài 06 (Variance)</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem chuẩn định nghĩa Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Công thức &amp; kết quả <strong>Phương sai mẫu (<code>s<sup>2</sup></code>)</strong> và <strong>Độ lệch chuẩn (<code>s</code>)</strong> cho <code>{1, 2, 3, 4, 5}</code> (Slide 6)?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><code>SS = 10</code>, <code>n &minus; 1 = 4</code> &rArr; <strong><code>s<sup>2</sup> = 10 / 4 = 2.5</code></strong> (đơn vị bình phương) &rArr; <strong><code>s = &radic;2.5 = 1.58</code></strong> (khôi phục đơn vị tuyến tính)!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Khác biệt cốt tử giữa <strong><code>=VAR.S()</code></strong> và <strong><code>=VAR.P()</code></strong> trên Excel?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong><code>=VAR.S()</code></strong> chia cho <code>n &minus; 1</code> (Hiệu chỉnh Bessel không chệch &mdash; dùng 99% cho mẫu quy trình); <strong><code>=VAR.P()</code></strong> chia cho <code>N</code> (chỉ dùng khi nắm 100% quần thể đóng)!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q"><strong>Định luật cộng Phương sai</strong> cho 2 nguồn biến động độc lập (MSA / Tolerance Stack-Up)?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong><code>&sigma;<sup>2</sup><sub>Total</sub> = &sigma;<sup>2</sup><sub>1</sub> + &sigma;<sup>2</sup><sub>2</sub></code></strong> &rArr; <strong><code>&sigma;<sub>Total</sub> = &radic;(&sigma;<sub>1</sub><sup>2</sup> + &sigma;<sub>2</sub><sup>2</sup>)</code></strong>! Tuyệt đối không bao giờ cộng thẳng <code>&sigma;<sub>1</sub> + &sigma;<sub>2</sub></code>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Khi cộng hằng số <code>+b</code> và nhân hệ số <code>a</code> vào toàn bộ dữ liệu (<code>Y = aX + b</code>), <strong>Phương sai</strong> thay đổi ra sao?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong><code>Var(aX + b) = a<sup>2</sup> &middot; Var(X)</code></strong>! Cộng hằng số <code>+b</code> (dịch tâm) KHÔNG làm đổi Phương sai; nhân hệ số <code>a</code> làm Phương sai nhân với <strong><code>a<sup>2</sup></code></strong>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Tại sao <strong>Phương sai (<code>s<sup>2</sup></code>)</strong> vẫn là chỉ số không thể thiếu dù đơn vị bị bình phương?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Vì chỉ ở tầng Phương sai ta mới <strong>cộng/tách tuyến tính được các nguồn biến động</strong> (MSA Gage R&amp;R <code>%Contribution</code>, ANOVA Mean Square, Tolerance Stack-Up) và chuẩn hóa sạch ảnh hưởng của cỡ mẫu <code>n</code>!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước vận dụng Phương sai s&sup2; và Định luật cộng Phương sai vào thẩm định MSA &amp; tối ưu CapEx</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1 (Kiểm Toán Hàm <code>=VAR.S()</code> vs <code>=VAR.P()</code> Trên Toàn Bộ Template Báo Cáo):</strong> Rà soát mọi file Excel tính năng lực máy của nhà máy và nhà cung cấp; thay thế toàn bộ <code>=VAR.P() / =STDEV.P()</code> đang dùng nhầm trên mẫu nhỏ bằng <code>=VAR.S() / =STDEV.S()</code>!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2 (Tách Ngược Phương Sai Đo Lường Trước Khi Đầu Tư Máy Mới):</strong> Trước mọi đề xuất CapEx sửa/mua máy vì lý do &ldquo;phân tán cao&rdquo;, chạy MSA tính <code>&sigma;<sup>2</sup><sub>Gauge</sub></code> và trừ khỏi <code>&sigma;<sup>2</sup><sub>Observed</sub></code> để biết máy thật sự lỗi hay thước đo đang đánh lừa!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3 (Áp Dụng Cộng Phương Sai Cho Bài Toán Dung Sai Lắp Ráp):</strong> Khi phối hợp với phòng R&amp;D thiết kế cụm nhiều chi tiết, chuyển từ cộng tuyến tính cực đoan (Worst-Case) sang mô hình cộng phương sai (RSS: <code>&radic;&Sigma;&sigma;<sub>i</sub><sup>2</sup></code>) để tránh siết dung sai quá mức gây đội giá gia công!</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

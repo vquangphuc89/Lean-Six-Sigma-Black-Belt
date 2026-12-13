@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 01: Các Loại Biến Số Hiệu Suất Chính Của Six Sigma — Hệ Thống Phân Cấp Nhân Quả BOP (CTS/CTV &rarr; CTQ &rarr; CTP) — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 960px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .math-card {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 20px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.25);
+  }
+  .math-card .title {
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--emerald-mint);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .math-equation {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-family: 'Cambria Math', Georgia, serif;
+    font-size: 1.16rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 8px 0 14px;
+    line-height: 1.4;
+  }
+  .math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    padding: 0 8px;
+  }
+  .math-num {
+    border-bottom: 2px solid var(--emerald-mint);
+    padding-bottom: 4px;
+    color: #ffffff;
+    font-size: 1.0rem;
+  }
+  .math-den {
+    padding-top: 4px;
+    color: var(--emerald-mint);
+    font-size: 1.0rem;
+  }
+  .math-var { font-style: italic; color: #ffffff; }
+  .math-card .desc {
+    font-size: 0.92rem;
+    color: #d1fae5;
+    margin-top: 10px;
+    line-height: 1.6;
+    border-top: 1px dashed rgba(110,231,183,0.3);
+    padding-top: 10px;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+  .math-card .desc strong { color: #ffffff; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 13px 14px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.77rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 16px 18px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.04rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.91rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) { background: #f1f5f9; border-color: var(--emerald); color: var(--wood-dark); }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard { height: 225px; perspective: 1000px; cursor: pointer; }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.05rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.91rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Basic Statistics &bull; Performance Variables &bull; Lesson 01</div>
+    <h1 class="hero-title">BÀI 01: CÁC LOẠI BIẾN SỐ HIỆU SUẤT CHÍNH CỦA SIX SIGMA &mdash; HỆ THỐNG PHÂN CẤP NHÂN QUẢ BOP (CTS/CTV &rarr; CTQ &rarr; CTP)</h1>
+    <div class="hero-title-en">Key Types of Six Sigma Performance Variables</div>
+    <p class="hero-desc">Nền móng tối thượng của thống kê ứng dụng trong Six Sigma theo <strong>Slide 1 &amp; VTT 01 SSMI</strong>: phân tách rạch ròi giữa <strong>Biến số (Variables)</strong> và <strong>Hằng số (Constants)</strong>, đồng thời giải mã kim tự tháp <strong>B&ndash;O&ndash;P (Business &ndash; Operations &ndash; Process)</strong> kết nối <strong>CTS/CTV</strong> (nhận thức giá trị của cả Khách hàng lẫn Nhà cung cấp) xuống <strong>CTQ</strong> (đặc tính sản phẩm/dịch vụ) và tận các núm vặn <strong>CTP</strong> (nhiệt độ, áp suất, điện áp, tốc độ) trong chuỗi nhân quả phân tầng <code>Y = f(X)</code>, <code>X = f(Z)</code>!</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 • TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Kiến Trúc Phân Tầng Biến Số Hiệu Suất Six Sigma</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Biến Số (Variable) Đối Lập Với Hằng Số (Constant) Theo Cách Ta Xử Lý:</strong> Biến số có khả năng dao động dọc theo thang đo (như nhiệt độ lò), còn hằng số bị khóa cố định không tự do biến thiên (như số <code>&pi; &approx; 3.14</code>). Dr. Harry nhấn mạnh: ngay cả yếu tố con người (nếu <code>Mary</code> <em>luôn luôn</em> vận hành máy, không bao giờ là <code>Fred</code> hay <code>Sue</code>) hoặc nhiệt độ bị khóa cứng trong thí nghiệm đều trở thành <strong>hằng số vận hành</strong>!</li>
+        <li><strong>Hệ Thống Phân Cấp Nhân Quả Theo Tầng B&ndash;O&ndash;P (A Cascading System of Causation):</strong> Ở đỉnh <strong>Business (B)</strong> là <strong>CTS</strong> (<em>Critical to Satisfaction</em>) và <strong>CTV</strong> (<em>Critical to Value</em>) trong mắt cả <strong>Khách hàng (Customer)</strong> lẫn <strong>Nhà cung cấp (Provider)</strong>; xuống tầng <strong>Operations (O)</strong> là <strong>CTQ</strong> (<em>Critical to Quality</em> &mdash; tính năng/tiêu chuẩn của sản phẩm, dịch vụ hay giao dịch); và dưới đáy <strong>Process (P)</strong> là <strong>CTP</strong> (<em>Critical to Process</em> &mdash; các &ldquo;núm vặn&rdquo; kiểm soát từng công đoạn <code>1 &rarr; 2 &rarr; 3</code>).</li>
+        <li><strong>Ranh Giới Bất Di Bất Dịch &ldquo;Sản Phẩm Là Hàm Của Quy Trình&rdquo;:</strong> <strong>CTQ thuộc về Sản phẩm/Dịch vụ</strong> (khoảng cách thu tín hiệu, độ ồn, điện năng tiêu thụ; hoặc trong dịch vụ mát-xa là cảm giác dễ chịu, thời lượng, kỹ thuật bấm huyệt), còn <strong>CTP thuộc về Quy trình</strong> (nhiệt độ, áp suất, điện áp, tốc độ băng tải). Bạn <em>không thể</em> vặn trực tiếp CTQ; bạn chỉ có thể vặn các núm CTP để tạo ra CTQ!</li>
+        <li><strong>Đòn Bẩy Tài Chính P&amp;L Từ Cây Biến Số Hiệu Suất (Performance Variable Tree):</strong> Từ <code>Total Experience</code> phân rã thành <code>CTV<sub>1</sub>..CTV<sub>n</sub> &rarr; CTQ<sub>1</sub>..CTQ<sub>n</sub> &rarr; CTP<sub>1</sub>..CTP<sub>n</sub></code> như chiếc đèn treo tầng của trẻ nhỏ. Mọi dự án Black Belt tạo ra <code>Hard Savings</code> bền vững đều phải khoanh đúng vài núm <strong>CTP sống còn (Vital Few)</strong> thay vì đốt tiền kiểm tra 100% đầu ra CTQ!</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight &mdash; Đừng Quên Giá Trị Phía Nhà Cung Cấp!)</div>
+      <p class="pro-tip-desc"><strong>Bẫy tư duy làm phá sản doanh nghiệp mà Dr. Mikel J. Harry cảnh báo trong VTT 01:</strong> Rất nhiều nhóm dự án chỉ nhìn <strong>CTV trong mắt Khách hàng</strong> (giao siêu nhanh, dung sai siêu chặt, giá siêu rẻ) mà quên mất vế thứ hai trên Slide 1: <strong>CTV trong mắt Nhà cung cấp (Provider)</strong> &mdash; tức biên lợi nhuận EBITDA, chi phí đơn vị và hoàn vốn ROIC! Một cải tiến CTQ khiến khách hàng mỉm cười nhưng làm biên lợi nhuận nhà cung cấp âm là một dự án Six Sigma thất bại toàn tập!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">4 Trụ Cột Phân Loại Biến Số Hiệu Suất Trong Mô Hình BOP (Slide 1 &amp; VTT 01)</h3>
+    <div class="grid-4">
+      <div class="trait-card">
+        <span class="trait-badge">TẦNG B &bull; BUSINESS</span>
+        <h4 class="trait-title">CTS &amp; CTV (Giá Trị &amp; Hài Lòng)</h4>
+        <p class="trait-desc">Tổng trải nghiệm (<code>Total Experience</code>) và nhận thức giá trị của cả <strong>Khách hàng</strong> lẫn <strong>Nhà cung cấp</strong> ở đỉnh kim tự tháp BOP.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">TẦNG O &bull; OPERATIONS</span>
+        <h4 class="trait-title">CTQ (Tính Năng Sản Phẩm)</h4>
+        <p class="trait-desc">Đặc tính thiết kế &amp; tiêu chuẩn hiệu suất của sản phẩm, dịch vụ hay giao dịch (tín hiệu, công suất, thời lượng, kỹ thuật).</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">TẦNG P &bull; PROCESS</span>
+        <h4 class="trait-title">CTP (Núm Vặn Quy Trình)</h4>
+        <p class="trait-desc">Các biến điều khiển tại từng công đoạn <code>1 &rarr; 2 &rarr; 3</code> như nhiệt độ, áp suất, điện áp, tốc độ trực tiếp sinh ra CTQ.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">ĐIỀU KHIỂN &bull; DESIGN</span>
+        <h4 class="trait-title">Variables vs. Constants</h4>
+        <p class="trait-desc">Biến số tự do dao động (<code>Var &gt; 0</code>) đối lập với Hằng số bị khóa cố định (<code>Var = 0</code>, như <code>&pi; = 3.14</code> hay ca chỉ có riêng <code>Mary</code>).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: PURE CSS MATH CARDS, EXACT SLIDE 1 SVG, DATA TABLE & TOOL RECIPE (ARCHETYPE A) -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; PHƯƠNG TRÌNH NHÂN QUẢ PHÂN TẦNG &amp; TÁI HIỆN CHÍNH XÁC SLIDE 1</span>
+    <h2 class="section-heading">Mô Hình Hóa Chuỗi Nhân Quả Y = f(X), X = f(Z) &amp; Cây Biến Số Hiệu Suất SSMI</h2>
+    <div class="section-subheading">Từ định nghĩa toán học về Biến số/Hằng số đến ánh xạ định lượng CTV &rarr; CTQ &rarr; CTP trong sản xuất và dịch vụ</div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 1: Hệ Thống Nhân Quả Phân Tầng (Hierarchical Cascading System of Causation)</div>
+      <div class="math-equation">
+        <span class="math-var">Y</span> = <span class="math-var">f</span>(<span class="math-var">X</span>)
+        <span style="margin:0 10px; color:var(--emerald-mint);">&and;</span>
+        <span class="math-var">X</span> = <span class="math-var">f</span>(<span class="math-var">Z</span>)
+        <span style="margin:0 12px; color:#fef08a;">&rArr;</span>
+        <span class="math-var">CTV</span> = <span class="math-var">f</span>(<span class="math-var">CTQ</span><sub>1</sub>, &hellip;, <span class="math-var">CTQ<sub>k</sub></span>)
+        <span style="margin:0 8px; color:var(--emerald-mint);">|</span>
+        <span class="math-var">CTQ</span> = <span class="math-var">f</span>(<span class="math-var">CTP</span><sub>1</sub>, &hellip;, <span class="math-var">CTP<sub>m</sub></span>)
+      </div>
+      <div class="desc">
+        <strong>Bản chất nhân quả 2 tầng của Dr. Mikel J. Harry:</strong> Đầu ra ở cấp dưới chính là đầu vào ở cấp ngay trên nó! Cụ thể: các núm quy trình <strong><code>CTP</code></strong> quyết định đặc tính sản phẩm <strong><code>CTQ</code></strong> (<code>Product = f(Process)</code>), rồi tập hợp các đặc tính <strong><code>CTQ</code></strong> lại quyết định nhận thức giá trị và sự hài lòng <strong><code>CTV/CTS</code></strong> của khách hàng cùng nhà cung cấp.
+      </div>
+    </div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 2: Phân Biệt Định Lượng Giữa Biến Số (Variable) &amp; Hằng Số (Constant) + Bùng Nổ Cây Hiệu Suất</div>
+      <div class="math-equation">
+        <span class="math-var">Constant</span>: &sigma;<sup>2</sup>(<span class="math-var">c</span>) = <strong>0</strong>
+        <span style="margin:0 12px; color:var(--emerald-mint);">|</span>
+        <span class="math-var">Variable</span>: &sigma;<sup>2</sup>(<span class="math-var">X</span>) &gt; <strong>0</strong>
+        <span style="margin:0 12px; color:#fef08a;">|</span>
+        <span class="math-var">N<sub>CTP</sub></span> = <span class="math-var">n<sub>CTV</sub></span> &times; <span class="math-var">k<sub>CTQ/CTV</sub></span> &times; <span class="math-var">m<sub>CTP/CTQ</sub></span>
+      </div>
+      <div class="desc">
+        <strong>Ý nghĩa kiểm soát thử nghiệm (DOE &amp; MSA):</strong> Một yếu tố như <em>Người vận hành (Operator)</em> nếu bị giữ cố định chỉ có duy nhất <code>Mary</code> thì phương sai bằng <code>0</code> (Hằng số) &mdash; bạn <strong>không thể</strong> phát hiện sai lệch giữa các nhân viên! Ngược lại, trong Cây Biến Số Hiệu Suất, chỉ cần <code>3</code> mục tiêu <code>CTV</code> &times; <code>4</code> đặc tính <code>CTQ</code> &times; <code>5</code> núm <code>CTP</code> đã tạo ra <strong><code>3 &times; 4 &times; 5 = 60</code> núm vặn CTP</strong> cần sàng lọc tìm nhóm sống còn!
+      </div>
+    </div>
+
+    <!-- CUSTOM INLINE SVG: EXACT RECREATION OF PERFORMANCE VARIABLES SLIDE 1 -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Tái Hiện Chính Xác Slide 1 SSMI: Kim Tự Tháp BOP (CTS/CTV &rarr; CTQ &rarr; CTP), Quy Trình 1&rarr;2&rarr;3 &amp; Cây Biến Số Hiệu Suất
+      </div>
+      <svg viewBox="0 0 980 480" width="100%" style="min-width:740px; display:block; margin:0 auto;" role="img" aria-label="Exact recreation of SSMI Performance Variables Slide 1: Left side displays BOP triangle (Business, Operations, Process) with CTS label, smiley customer and provider CTV cascading via red arrows to CTQ Features/Product and CTP Knobs/Process, plus Process flow steps 1 to 2 to 3 below. Right side displays Variables & Constants header above the Performance Variable Tree cascading from Total Experience to CTV1..CTVn, CTQ1..CTQn, and CTP1..CTPn. Bottom bar quotes A cascading system of causation.">
+        <defs>
+          <marker id="arrRed01" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171"/>
+          </marker>
+          <marker id="arrGrn01" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#6ee7b7"/>
+          </marker>
+        </defs>
+
+        <!-- LEFT PANEL: BOP PYRAMID & CASCADING -->
+        <rect x="14" y="14" width="548" height="410" rx="10" fill="#082f49" stroke="#38bdf8" stroke-width="1.6"/>
+        <text x="288" y="38" fill="#fef08a" font-size="11.5" font-weight="900" text-anchor="middle">1. MÔ HÌNH PHÂN CẤP B&ndash;O&ndash;P &amp; CHUỖI CTV &rarr; CTQ &rarr; CTP</text>
+
+        <!-- CTS's Label -->
+        <text x="58" y="96" fill="#93c5fd" font-size="16" font-weight="900" text-anchor="middle">CTS&rsquo;s</text>
+
+        <!-- BOP Pyramid -->
+        <polygon points="154,66 44,296 264,296" fill="#064e3b" stroke="#fde68a" stroke-width="3.2"/>
+        <line x1="117" y1="143" x2="191" y2="143" stroke="#fde68a" stroke-width="2"/>
+        <line x1="80" y1="220" x2="228" y2="220" stroke="#fde68a" stroke-width="2"/>
+        <text x="154" y="128" fill="#ffffff" font-size="24" font-weight="900" text-anchor="middle">B</text>
+        <text x="154" y="193" fill="#ffffff" font-size="24" font-weight="900" text-anchor="middle">O</text>
+        <text x="154" y="272" fill="#ffffff" font-size="24" font-weight="900" text-anchor="middle">P</text>
+
+        <!-- Smiley Face (Customer Satisfaction) -->
+        <circle cx="288" cy="84" r="22" fill="#facc15" stroke="#fef08a" stroke-width="2"/>
+        <circle cx="280" cy="79" r="3" fill="#022c22"/>
+        <circle cx="296" cy="79" r="3" fill="#022c22"/>
+        <path d="M 277 91 Q 288 101 299 91" fill="none" stroke="#022c22" stroke-width="2.5" stroke-linecap="round"/>
+        <text x="326" y="80" fill="#ffffff" font-size="14" font-weight="900">Customer</text>
+        <text x="326" y="102" fill="#fde68a" font-size="14" font-weight="900">Provider</text>
+
+        <!-- CTV -> CTQ -> CTP with curved red arrows -->
+        <text x="278" y="138" fill="#6ee7b7" font-size="19" font-weight="900" text-anchor="middle">CTV</text>
+        <path d="M 312 130 Q 345 135 332 164" fill="none" stroke="#f87171" stroke-width="4" marker-end="url(#arrRed01)"/>
+
+        <text x="296" y="198" fill="#6ee7b7" font-size="19" font-weight="900" text-anchor="middle">CTQ</text>
+        <text x="372" y="182" fill="#ffffff" font-size="14.5" font-weight="900">Features</text>
+        <text x="448" y="204" fill="#93c5fd" font-size="14" font-style="italic" font-weight="700">Product / Service</text>
+
+        <path d="M 332 195 Q 368 202 355 232" fill="none" stroke="#f87171" stroke-width="4" marker-end="url(#arrRed01)"/>
+
+        <text x="322" y="264" fill="#6ee7b7" font-size="19" font-weight="900" text-anchor="middle">CTP</text>
+        <text x="394" y="252" fill="#ffffff" font-size="14.5" font-weight="900">Knobs</text>
+        <text x="456" y="274" fill="#93c5fd" font-size="14" font-style="italic" font-weight="700">Process</text>
+
+        <!-- Process Flow 1 -> 2 -> 3 -->
+        <rect x="44" y="320" width="490" height="88" rx="8" fill="#022c22" stroke="#10b981" stroke-width="1.4"/>
+        <text x="194" y="342" fill="#fef08a" font-size="12" font-weight="900" text-anchor="middle">Process (Các công đoạn mang núm vặn CTP)</text>
+        <circle cx="96" cy="376" r="20" fill="#0ea5e9" stroke="#e0f2fe" stroke-width="1.8"/>
+        <text x="96" y="382" fill="#ffffff" font-size="14" font-weight="900" text-anchor="middle">1</text>
+        <line x1="120" y1="376" x2="156" y2="376" stroke="#6ee7b7" stroke-width="3" marker-end="url(#arrGrn01)"/>
+        <circle cx="182" cy="376" r="20" fill="#0ea5e9" stroke="#e0f2fe" stroke-width="1.8"/>
+        <text x="182" y="382" fill="#ffffff" font-size="14" font-weight="900" text-anchor="middle">2</text>
+        <line x1="206" y1="376" x2="242" y2="376" stroke="#6ee7b7" stroke-width="3" marker-end="url(#arrGrn01)"/>
+        <circle cx="268" cy="376" r="20" fill="#0ea5e9" stroke="#e0f2fe" stroke-width="1.8"/>
+        <text x="268" y="382" fill="#ffffff" font-size="14" font-weight="900" text-anchor="middle">3</text>
+        <line x1="292" y1="376" x2="328" y2="376" stroke="#6ee7b7" stroke-width="3" marker-end="url(#arrGrn01)"/>
+        <rect x="336" y="354" width="184" height="44" rx="6" fill="#064e3b" stroke="#fef08a" stroke-width="1.3"/>
+        <text x="428" y="373" fill="#fef08a" font-size="10.2" font-weight="900" text-anchor="middle">Đầu Ra: Sản Phẩm / Dịch Vụ</text>
+        <text x="428" y="389" fill="#d1fae5" font-size="9" text-anchor="middle">CTQ = f(Nhiệt, Áp, Điện áp, Tốc độ)</text>
+
+        <!-- RIGHT PANEL: VARIABLES & CONSTANTS + TREE -->
+        <rect x="576" y="14" width="390" height="410" rx="10" fill="#052e23" stroke="#10b981" stroke-width="1.6"/>
+        <text x="771" y="42" fill="#fef08a" font-size="14" font-weight="900" text-anchor="middle">2. VARIABLES &amp; CONSTANTS</text>
+        <text x="771" y="64" fill="#a7f3d0" font-size="10" text-anchor="middle">Biến số (dao động) vs. Hằng số (&pi; = 3.14; chỉ riêng Mary)</text>
+
+        <!-- Performance Variable Tree -->
+        <rect x="656" y="88" width="230" height="42" rx="6" fill="#082f49" stroke="#38bdf8" stroke-width="1.8"/>
+        <text x="771" y="114" fill="#ffffff" font-size="14" font-weight="900" text-anchor="middle">Total Experience</text>
+
+        <!-- Stem to CTV -->
+        <line x1="771" y1="130" x2="771" y2="150" stroke="#fef08a" stroke-width="2.2"/>
+        <line x1="658" y1="150" x2="884" y2="150" stroke="#fef08a" stroke-width="2.2"/>
+        <line x1="658" y1="150" x2="658" y2="168" stroke="#fef08a" stroke-width="2.2"/>
+        <line x1="884" y1="150" x2="884" y2="168" stroke="#fef08a" stroke-width="2.2"/>
+
+        <rect x="602" y="168" width="112" height="42" rx="6" fill="#064e3b" stroke="#6ee7b7" stroke-width="1.5"/>
+        <text x="658" y="195" fill="#ffffff" font-size="15" font-weight="900" text-anchor="middle">CTV<tspan baseline-shift="sub" font-size="10.5">1</tspan></text>
+        <text x="771" y="195" fill="#fef08a" font-size="22" font-weight="900" text-anchor="middle">&bull; &bull; &bull;</text>
+        <rect x="828" y="168" width="112" height="42" rx="6" fill="#064e3b" stroke="#6ee7b7" stroke-width="1.5"/>
+        <text x="884" y="195" fill="#ffffff" font-size="15" font-weight="900" text-anchor="middle">CTV<tspan baseline-shift="sub" font-size="10.5">n</tspan></text>
+
+        <!-- Stem to CTQ -->
+        <line x1="658" y1="210" x2="658" y2="254" stroke="#6ee7b7" stroke-width="2.2"/>
+        <line x1="658" y1="232" x2="884" y2="232" stroke="#6ee7b7" stroke-width="2.2"/>
+        <line x1="884" y1="232" x2="884" y2="254" stroke="#6ee7b7" stroke-width="2.2"/>
+
+        <rect x="602" y="254" width="112" height="42" rx="6" fill="#047857" stroke="#a7f3d0" stroke-width="1.5"/>
+        <text x="658" y="281" fill="#ffffff" font-size="15" font-weight="900" text-anchor="middle">CTQ<tspan baseline-shift="sub" font-size="10.5">1</tspan></text>
+        <text x="771" y="281" fill="#fef08a" font-size="22" font-weight="900" text-anchor="middle">&bull; &bull; &bull;</text>
+        <rect x="828" y="254" width="112" height="42" rx="6" fill="#047857" stroke="#a7f3d0" stroke-width="1.5"/>
+        <text x="884" y="281" fill="#ffffff" font-size="15" font-weight="900" text-anchor="middle">CTQ<tspan baseline-shift="sub" font-size="10.5">n</tspan></text>
+
+        <!-- Stem to CTP -->
+        <line x1="658" y1="296" x2="658" y2="340" stroke="#38bdf8" stroke-width="2.2"/>
+        <line x1="658" y1="318" x2="884" y2="318" stroke="#38bdf8" stroke-width="2.2"/>
+        <line x1="884" y1="318" x2="884" y2="340" stroke="#38bdf8" stroke-width="2.2"/>
+
+        <rect x="602" y="340" width="112" height="42" rx="6" fill="#0284c7" stroke="#bae6fd" stroke-width="1.5"/>
+        <text x="658" y="367" fill="#ffffff" font-size="15" font-weight="900" text-anchor="middle">CTP<tspan baseline-shift="sub" font-size="10.5">1</tspan></text>
+        <text x="771" y="367" fill="#fef08a" font-size="22" font-weight="900" text-anchor="middle">&bull; &bull; &bull;</text>
+        <rect x="828" y="340" width="112" height="42" rx="6" fill="#0284c7" stroke="#bae6fd" stroke-width="1.5"/>
+        <text x="884" y="367" fill="#ffffff" font-size="15" font-weight="900" text-anchor="middle">CTP<tspan baseline-shift="sub" font-size="10.5">n</tspan></text>
+
+        <text x="771" y="408" fill="#d1fae5" font-size="9.5" font-style="italic" text-anchor="middle">Cây Biến Số Hiệu Suất (Performance Variable Tree &mdash; Hình kim tự tháp phân rã)</text>
+
+        <!-- BOTTOM MAXIM BAR -->
+        <rect x="14" y="436" width="952" height="32" rx="8" fill="#064e3b" stroke="#fef08a" stroke-width="1.6"/>
+        <text x="490" y="457" fill="#fef08a" font-size="11.5" font-weight="900" text-anchor="middle">Slide 1 SSMI: &ldquo;A cascading system of causation...&rdquo; &mdash; Y = f(X), X = f(Z): Kiểm soát núm CTP để tạo CTQ &amp; CTV bền vững!</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng Ma Trận Phân Loại Biến Số Hiệu Suất Theo Mô Hình B&ndash;O&ndash;P (Slide 1 &amp; VTT 01)</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Tầng BOP &amp; Ký Hiệu<span class="th-vi">BOP Level &amp; Notation</span></th>
+            <th>Bản Chất Cốt Lõi<span class="th-vi">Core Meaning</span></th>
+            <th>Ví Dụ Sản Xuất &amp; Dịch Vụ (VTT 01)<span class="th-vi">Product &amp; Service Examples</span></th>
+            <th>Tác Động P&amp;L &amp; Vai Trò Black Belt<span class="th-vi">P&amp;L &amp; BB Ownership</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>B &mdash; Business</strong><br><code>CTS / CTV</code></td>
+            <td>Nhận thức giá trị &amp; sự hài lòng của cả <strong>Khách hàng</strong> lẫn <strong>Nhà cung cấp</strong>.</td>
+            <td>Trải nghiệm tổng thể (<code>Total Experience</code>), tỷ lệ khách mua lặp lại, biên lợi nhuận ròng, thị phần.</td>
+            <td>Xác định phạm vi tài chính (<code>Business Case</code>) cùng CFO &amp; Champion trước khi mở dự án.</td>
+          </tr>
+          <tr>
+            <td><strong>O &mdash; Operations</strong><br><code>CTQ</code> (<code>Y</code>)</td>
+            <td>Tính năng &amp; tiêu chuẩn chất lượng của <strong>Sản phẩm / Dịch vụ / Giao dịch</strong>.</td>
+            <td>Khoảng cách thu tín hiệu, độ ồn, điện năng tiêu thụ; dịch vụ mát-xa: mức êm ái, thời lượng, kỹ thuật.</td>
+            <td>Đo lường năng lực quy trình (<code>Cpk</code>, <code>DPMO</code>, <code>COPQ</code>); là mục tiêu đầu ra <code>Y</code> cần cải thiện.</td>
+          </tr>
+          <tr>
+            <td><strong>P &mdash; Process</strong><br><code>CTP</code> (<code>X</code>)</td>
+            <td>Các <strong>&ldquo;núm vặn&rdquo; (Knobs)</strong> điều khiển tại từng công đoạn <code>1 &rarr; 2 &rarr; 3</code>.</td>
+            <td>Nhiệt độ lò, áp suất ép, điện áp cấp, tốc độ chuyền, lực nhấn tay và trình tự thao tác.</td>
+            <td>Điểm tác động trực tiếp của Black Belt: khóa chặt núm <code>CTP</code> sống còn để sinh <code>Hard Savings</code>!</td>
+          </tr>
+          <tr>
+            <td><strong>Constant vs. Variable</strong><br><code>&sigma;<sup>2</sup> = 0</code> vs. <code>&gt; 0</code></td>
+            <td>Hằng số không tự do biến thiên; Biến số tự do dao động trên thang đo.</td>
+            <td><code>&pi; = 3.14</code> (hằng toán học); ca chỉ có riêng <code>Mary</code> vận hành (hằng vận hành) vs. nhiệt độ dao động.</td>
+            <td>Phải chủ động quyết định yếu tố nào được giữ làm hằng số và yếu tố nào được thả biến thiên trong thực nghiệm!</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Black Belt Tool Recipe: Lập Ma Trận Phân Tầng CTV &rarr; CTQ &rarr; CTP (Cause-and-Effect Matrix) Trên Excel &amp; Minitab</div>
+      <p><strong>1. Trên Microsoft Excel (Ma trận Nhân Quả X&ndash;Y chấm điểm ưu tiên CTP):</strong> Đặt trọng số khách hàng <code>CTQ</code> (thang <code>1&ndash;10</code>) tại hàng <code>$B$2:$E$2</code> và điểm tương quan <code>CTP &rarr; CTQ</code> (<code>0, 1, 3, 9</code>) cho từng núm <code>CTP</code> ở các hàng <code>3..20</code>; dùng công thức <code>=SUMPRODUCT($B$2:$E$2, B3:E3)</code> tại cột <code>F</code> để xếp hạng tự động các núm <strong>CTP có đòn bẩy lớn nhất</strong>, kèm <code>=VAR.S($B$3:$B$20)</code> để phát hiện yếu tố nào đang bị khóa cứng như hằng số (<code>Var = 0</code>)!</p>
+      <p><strong>2. Trên Minitab / Workspace:</strong> Dùng <code>Stat &gt; Quality Tools &gt; Cause-and-Effect...</code> để vẽ cây nhân quả phân rã từ <code>CTQ</code> (đầu cá) về các nhánh <code>CTP</code> (xương cá), sau đó dùng <code>Stat &gt; Quality Tools &gt; Pareto Chart...</code> trên cột tổng điểm <code>SUMPRODUCT</code> nhằm khóa chặt nguyên tắc 80/20 chọn đúng nhóm <code>Vital Few CTP</code>!</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY GEMBA &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Chặn Đứng Thất Thoát 420.000 USD/Năm Khi Nhầm Lẫn Giữa CTQ Sản Phẩm &amp; CTP Quy Trình</h2>
+    <div class="section-subheading">Tại sao tăng gấp đôi nhân sự kiểm tra cuối chuyền không bao giờ sửa được lỗi thu phát tín hiệu của thiết bị điện tử?</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Nhà máy sản xuất bộ thu phát không dây bị khách hàng OEM trả về <code>8.4%</code> sản phẩm do không đạt khoảng cách thu tín hiệu (<code>CTQ</code>) và quá mức tiêu thụ điện năng (<code>CTQ</code>), gây thiệt hại <code>420.000 USD/năm</code>!</h4>
+      <p><strong>Cách làm sai truyền thống (Đánh vào triệu chứng CTQ):</strong> Giám đốc sản xuất thuê thêm <code>12</code> nhân viên QC kiểm tra 100% khoảng cách thu tín hiệu ở cuối dây chuyền. Tỷ lệ hàng lọt ra khách hàng có giảm nhẹ, nhưng tỷ lệ tái chế/hủy bỏ nội bộ vẫn giữ nguyên <code>8.4%</code> &mdash; tức nhà máy vẫn đốt đều <code>420.000 USD/năm</code> tiền phế phẩm cộng thêm lương kiểm tra! Tệ hơn nữa, nhóm kỹ sư thử nghiệm lại luôn giao máy hàn cho duy nhất một kỹ thuật viên kỳ cựu (biến người vận hành thành <strong>hằng số</strong> kiểu &ldquo;chỉ có Mary&rdquo;), nên bỏ lọt hoàn toàn sai khác thao tác của 2 ca đêm!</p>
+      <p><strong>Can thiệp chuẩn Master Black Belt theo Slide 1:</strong> Black Belt vẽ ngay <strong>Cây Biến Số Hiệu Suất BOP</strong>: đỉnh <code>CTV</code> gồm <em>Độ tin cậy khách hàng</em> và <em>Biên lợi nhuận nhà cung cấp</em>; tầng <code>CTQ</code> là <em>Khoảng cách thu sóng &ge; 50m</em> và <em>Công suất &le; 1.2W</em>; tầng <code>CTP</code> phân rã xuống <code>3</code> công đoạn hàn &ndash; phủ keo &ndash; nạp mạch gồm <em>Nhiệt độ lò hàn, Áp suất phun keo, Điện áp hiệu chuẩn</em>. Khi thả biến thiên đúng thực tế cả 3 ca và khóa chặt hai núm <strong>CTP sống còn</strong> (nhiệt độ vùng 3 &amp; điện áp cấp), tỷ lệ lỗi sập từ <code>8.4%</code> xuống <code>0.4%</code>, thu về <code>385.000 USD/năm Hard Savings</code> được CFO kiểm toán!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Tư Duy Kiểm Tra Đầu Ra (Mù Biến Số)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Cố gắng &ldquo;điều chỉnh trực tiếp CTQ&rdquo; bằng cách tăng nhân sự QC nhặt lỗi cuối chuyền mà bỏ mặc các núm <code>CTP</code> trôi tự do.</li>
+          <li>Chỉ tối ưu <code>CTV</code> của khách hàng bằng mọi giá mà bỏ quên <code>CTV</code> của nhà cung cấp (biên lợi nhuận và chi phí).</li>
+          <li>Vô tình khóa yếu tố gây nhiễu thành hằng số khi lấy mẫu thử (chỉ đo một người vận hành), khiến kết quả lệch thực tế xưởng!</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Hệ Thống Phân Cấp Nhân Quả BOP (SSMI)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Tách bạch <code>Product = f(Process)</code>: dùng ma trận phân tầng truy ngược mọi <code>CTQ</code> về đúng các núm vặn <code>CTP</code> tại công đoạn.</li>
+          <li>Cân bằng đồng thời <code>CTV</code> cho cả <strong>Customer</strong> và <strong>Provider</strong> để cải tiến chất lượng đi đôi với tăng EBITDA.</li>
+          <li>Chủ động phân định rõ yếu tố nào được giữ làm hằng số (<code>&sigma;<sup>2</sup> = 0</code>) và yếu tố nào phải đo biến thiên thực tế (<code>&sigma;<sup>2</sup> &gt; 0</code>)!</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định tư duy phân biệt Variable/Constant, hệ thống BOP (CTS/CTV &rarr; CTQ &rarr; CTP), bài toán cây biến số và xung đột Gemba</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Phân Biệt Biến Số (Variable) &amp; Hằng Số (Constant) Theo Ví Dụ Của Dr. Harry</span>
+      <div class="quiz-question">Câu 1: Trong <strong>VTT 01</strong>, khi giải thích sự khác nhau giữa <strong>Biến số (Variable)</strong> và <strong>Hằng số (Constant)</strong>, Dr. Mikel J. Harry nêu ví dụ nếu <code>Mary</code> <em>luôn luôn</em> là người duy nhất vận hành máy (không bao giờ là <code>Fred</code> hay <code>Sue</code>), thì yếu tố &ldquo;Người vận hành (Operator)&rdquo; được phân loại là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0101-1', 'Trap: A continuous variable fluctuates across a numerical scale like temperature! When Mary is always the sole operator and never changes, operator has zero variation and behaves as a Constant!', 'Bẫy nhầm sang biến liên tục: Khi chỉ có duy nhất Mary luôn vận hành máy mà không đổi sang Fred hay Sue, yếu tố Người vận hành không thay đổi nên đóng vai trò là Hằng số (Constant)!')">A. Một biến số liên tục vì năng suất lao động của Mary luôn thay đổi theo từng giờ làm việc</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0101-1', 'Correct! Exact VTT 01 insight: just like pi = 3.14, if Mary is ALWAYS the operator (never Fred or Sue), the factor does not vary and therefore acts as a Constant in that study!', 'Chính xác! Đúng 100% ví dụ của Dr. Mikel J. Harry trong VTT 01: vì Mary luôn là người duy nhất vận hành mà không thay đổi, yếu tố Người vận hành không tự do biến thiên nên là một Hằng số (Constant)!')">B. Một hằng số (Constant) bởi vì yếu tố người vận hành bị cố định và không tự do thay đổi</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0101-1', 'Trap: Operator is a process-side factor, NOT a customer-facing CTV or product-side CTQ! Moreover, because it never changes from Mary, it behaves as a Constant!', 'Bẫy nhầm sang tầng kinh doanh CTV: Người vận hành không phải đặc tính giá trị khách hàng (CTV); và vì luôn cố định là Mary nên đây là Hằng số (Constant)!')">C. Một đặc tính CTV cấp độ kinh doanh vì quyết định trực tiếp trải nghiệm tổng thể khách hàng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0101-1', 'Trap: A dependent CTQ variable is a product or service output feature! A fixed single operator who never changes is treated mathematically as a Constant with zero variance!', 'Bẫy nhầm sang biến phụ thuộc CTQ: CTQ là tính năng đầu ra sản phẩm/dịch vụ, còn yếu tố vận hành luôn cố định duy nhất một người Mary là Hằng số (Constant)!')">D. Một biến phụ thuộc CTQ thuộc tầng vận hành vì nằm ngay trong các công đoạn tạo sản phẩm</button>
+      </div>
+      <div id="fb-bs0101-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Phân Tách Đúng Ranh Giới Sản Phẩm (CTQ) &amp; Quy Trình (CTP) Trên Slide 1</span>
+      <div class="quiz-question">Câu 2: Theo mô hình phân cấp <strong>B&ndash;O&ndash;P</strong> trên <strong>Slide 1 &amp; VTT 01</strong>, cặp định nghĩa nào dưới đây phân tách <em>chính xác tuyệt đối</em> giữa đặc tính <strong><code>CTQ</code></strong> và biến số <strong><code>CTP</code></strong>?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0101-2', 'Trap: Reversed definitions! CTQ belongs to Product/Service features (Operations level), while CTP represents Process knobs like temperature, pressure, voltage, and speed (Process level)!', 'Bẫy đảo ngược CTQ và CTP: CTQ là đặc tính của sản phẩm/dịch vụ (tầng O), còn CTP mới là các núm vặn của quy trình như nhiệt độ, áp suất, điện áp, tốc độ (tầng P)!')">A. CTQ là các núm vặn điều khiển tại công đoạn quy trình, còn CTP là tính năng sản phẩm đầu ra</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0101-2', 'Trap: CTV/CTS sit at the Business level for Customer and Provider perception! CTQ is NOT financial ROI, and CTP is NOT external customer perception!', 'Bẫy nhầm tầng Business (CTV) với tầng Operations/Process: CTV mới là nhận thức giá trị khách hàng và nhà cung cấp, còn CTQ là tính năng sản phẩm và CTP là núm vặn quy trình!')">B. CTQ là chỉ số nhận thức hài lòng của khách hàng, còn CTP là biên lợi nhuận của nhà cung cấp</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0101-2', 'Trap: Dr. Harry explicitly illustrates with a massage example that CTQ applies to BOTH products AND services/transactions (e.g., pleasure/pain, duration, technique)!', 'Bẫy hiểu hẹp chỉ cho nhà máy: Dr. Harry nêu ví dụ dịch vụ mát-xa để chứng minh CTQ và CTP áp dụng cho cả sản phẩm hữu hình lẫn dịch vụ và giao dịch thương mại!')">C. CTQ chỉ tồn tại trong sản xuất công nghiệp, còn CTP chỉ áp dụng riêng cho giao dịch dịch vụ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0101-2', 'Correct! Exact Slide 1 mapping: CTQ = Product/Service Features at the Operations level (signal distance, loudness, duration); CTP = Process Knobs at the Process level (temperature, pressure, voltage, speed)!', 'Chính xác! Đúng nguyên văn Slide 1 & VTT 01: CTQ là các tính năng/tiêu chuẩn của sản phẩm hoặc dịch vụ (tầng O), còn CTP là các núm vặn kiểm soát quy trình (tầng P) tạo ra CTQ!')">D. CTQ là các tính năng đặc trưng của sản phẩm hoặc dịch vụ, còn CTP là các núm vặn của quy trình</button>
+      </div>
+      <div id="fb-bs0101-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Định Lượng Quy Mô Cây Biến Số Hiệu Suất (Performance Variable Tree)</span>
+      <div class="quiz-question">Câu 3: Một dự án sản xuất bộ điều khiển nguồn xây dựng <strong>Cây Biến Số Hiệu Suất</strong> theo đúng <strong>Slide 1</strong> gồm <code>2</code> mục tiêu <code>CTV</code> cấp kinh doanh; mỗi <code>CTV</code> phân rã thành <code>3</code> đặc tính sản phẩm <code>CTQ</code> độc lập; mỗi <code>CTQ</code> chịu chi phối bởi <code>5</code> núm vặn quy trình <code>CTP</code> riêng biệt. Hỏi tầng đáy của cây có tổng cộng bao nhiêu biến <code>CTP</code> và có bao nhiêu cấp nút kể từ <code>Total Experience</code>?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0101-3', 'Correct! Multiplication rule down the Performance Variable Tree: 2 CTVs x 3 CTQs/CTV x 5 CTPs/CTQ = 30 CTP knobs across 4 hierarchy levels (Total Experience -> CTV -> CTQ -> CTP)!', 'Chính xác! Theo quy tắc nhân phân nhánh kim tự tháp: 2 CTV x 3 CTQ x 5 CTP = 30 núm vặn CTP ở tầng đáy, trải qua đúng 4 tầng nút (Total Experience -> CTV -> CTQ -> CTP)!')">A. Tổng cộng 30 biến số CTP ở tầng đáy và gồm 4 tầng nút (Total Experience &rarr; CTV &rarr; CTQ &rarr; CTP)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0101-3', 'Trap: 10 mistakenly ADDED 2 + 3 + 5 instead of multiplying down the cascading tree! Each of 2 CTVs has 3 CTQs (6 total), and each CTQ has 5 CTPs -> 6 x 5 = 30 CTPs!', 'Bẫy cộng tuyến tính 2 + 3 + 5 = 10 thay vì nhân phân nhánh cây: 2 CTV tạo 6 CTQ, mỗi CTQ phân rã 5 CTP nên tổng tầng đáy phải là 2 x 3 x 5 = 30 biến CTP!')">B. Tổng cộng 10 biến số CTP ở tầng đáy và gồm 3 tầng nút (CTV &rarr; CTQ &rarr; CTP theo phép cộng thẳng)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0101-3', 'Trap: 15 only multiplied 3 CTQs x 5 CTPs and forgot the 2 top-level CTV branches! 2 x 3 x 5 = 30 CTPs across 4 levels including Total Experience!', 'Bẫy quên nhân với 2 nhánh CTV ở tầng trên: 3 x 5 = 15 chỉ là số CTP của một nhánh CTV; cả 2 nhánh CTV tạo ra 2 x 3 x 5 = 30 biến CTP qua 4 tầng nút!')">C. Tổng cộng 15 biến số CTP ở tầng đáy và gồm 3 tầng nút (Total Experience &rarr; CTQ &rarr; CTP trực tiếp)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0101-3', 'Trap: 38 summed ALL nodes across CTV (2) + CTQ (6) + CTP (30) instead of counting ONLY the bottom CTP layer (30)! Always verify which level the question asks for!', 'Bẫy cộng dồn cả các nút CTV (2) và CTQ (6) vào tầng CTP: Đề hỏi riêng tổng số biến CTP ở tầng đáy, kết quả chính xác là 2 x 3 x 5 = 30 biến CTP!')">D. Tổng cộng 38 biến số CTP ở tầng đáy và gồm 4 tầng nút do cộng gộp tất cả các nút trên toàn cây</button>
+      </div>
+      <div id="fb-bs0101-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Chấm Điểm Đòn Bẩy CTP Bằng Công Thức SUMPRODUCT Trên Ma Trận X&ndash;Y</span>
+      <div class="quiz-question">Câu 4: Trên ma trận phân tầng <code>CTQ &rarr; CTP</code>, hai đặc tính sản phẩm <code>CTQ<sub>1</sub></code> (trọng số <code>10</code>) và <code>CTQ<sub>2</sub></code> (trọng số <code>6</code>) chịu tác động của hai núm quy trình: <code>CTP<sub>A</sub></code> (Nhiệt độ lò: điểm tương quan <code>9</code> với <code>CTQ<sub>1</sub></code> và <code>3</code> với <code>CTQ<sub>2</sub></code>) và <code>CTP<sub>B</sub></code> (Áp suất nén: điểm <code>3</code> với <code>CTQ<sub>1</sub></code> và <code>9</code> với <code>CTQ<sub>2</sub></code>). Theo chuẩn ưu tiên <code>SUMPRODUCT</code>, điểm tổng của từng núm và núm ưu tiên số 1 là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0101-4', 'Trap: Adding unweighted scores (9+3 = 12 for both) ignores customer CTQ priority weights (10 vs 6)! Weighted SUMPRODUCT gives CTP_A = 10x9 + 6x3 = 108 vs CTP_B = 10x3 + 6x9 = 84!', 'Bẫy bỏ quên trọng số khách hàng: Nếu cộng thô 9+3=12 thì hai núm bằng nhau! Nhân trọng số SUMPRODUCT cho CTP_A = 10x9 + 6x3 = 108 vượt trội hơn CTP_B = 84!')">A. Cả CTP<sub>A</sub> và CTP<sub>B</sub> đều đạt 12 điểm ngang nhau nên không thể phân định thứ tự ưu tiên</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0101-4', 'Trap: 84 vs 108 swapped the weights (multiplied 10 with 3 and 6 with 9 for CTP_A)! Correct math: CTP_A = 10(9) + 6(3) = 108, CTP_B = 10(3) + 6(9) = 84 -> prioritize CTP_A!', 'Bẫy nhân chéo nhầm trọng số giữa hai CTQ: Tính đúng CTP_A = 10x9 + 6x3 = 108 điểm, còn CTP_B = 10x3 + 6x9 = 84 điểm, nên ưu tiên số 1 là CTP_A!')">B. CTP<sub>A</sub> đạt 84 điểm và CTP<sub>B</sub> đạt 108 điểm nên ưu tiên kiểm soát áp suất CTP<sub>B</sub> trước</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0101-4', 'Correct! SUMPRODUCT math: CTP_A = (10 x 9) + (6 x 3) = 90 + 18 = 108 points; CTP_B = (10 x 3) + (6 x 9) = 30 + 54 = 84 points! Therefore, Temperature (CTP_A) is the #1 leverage knob!', 'Chính xác! Áp dụng SUMPRODUCT: CTP_A = (10x9) + (6x3) = 108 điểm, CTP_B = (10x3) + (6x9) = 84 điểm! Vậy Nhiệt độ lò (CTP_A) là núm đòn bẩy số 1 cần kiểm soát trước!')">C. CTP<sub>A</sub> đạt 108 điểm và CTP<sub>B</sub> đạt 84 điểm nên ưu tiên kiểm soát nhiệt độ CTP<sub>A</sub> trước</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0101-4', 'Trap: 192 summed both knobs together (108 + 84), and 96 took their average! Each CTP must be scored individually: CTP_A = 108 vs CTP_B = 84!', 'Bẫy cộng gộp hoặc lấy trung bình hai núm: Cần tính riêng từng núm bằng SUMPRODUCT, kết quả chính xác là CTP_A = 108 điểm và CTP_B = 84 điểm!')">D. CTP<sub>A</sub> đạt 192 điểm và CTP<sub>B</sub> đạt 96 điểm nên ưu tiên kiểm soát đồng thời cả hai núm</button>
+      </div>
+      <div id="fb-bs0101-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Bài Toán Cân Bằng CTV Khách Hàng &amp; CTV Nhà Cung Cấp (Provider Value)</span>
+      <div class="quiz-question">Câu 5: Một đề xuất cải tiến nhằm giảm thời gian giao hàng (<code>CTQ</code>) giúp tăng doanh thu ròng thêm <code>120.000 USD/năm</code> (tăng <code>CTV</code> khách hàng), nhưng đòi hỏi chạy thêm ca đêm làm chi phí vận hành tăng <code>155.000 USD/năm</code>. Nếu một phương án khác tối ưu núm <code>CTP</code> chuyển đổi khuôn tốn <code>25.000 USD/năm</code> và mang lại <code>105.000 USD/năm</code> doanh thu tăng thêm, hãy tính tác động ròng lên <code>CTV</code> nhà cung cấp (EBITDA) của hai phương án!</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0101-5', 'Trap: Focusing ONLY on gross revenue (120k vs 105k) ignores Provider CTV! Option 1 loses -35,000 USD/year (120k - 155k), while Option 2 generates +80,000 USD/year net EBITDA!', 'Bẫy chỉ nhìn doanh thu gộp mà quên CTV Nhà cung cấp: Phương án 1 lỗ ròng -35.000 USD/năm (120k - 155k), trong khi Phương án 2 lãi ròng +80.000 USD/năm!')">A. Phương án 1 thắng thế với +120.000 USD doanh thu gộp vượt trội hơn +105.000 USD của phương án 2</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0101-5', 'Correct! Exact Provider CTV math: Option 1 net = 120k - 155k = -35,000 USD/yr (destroys provider value!); Option 2 net = 105k - 25k = +80,000 USD/yr (wins for BOTH customer & provider)!', 'Chính xác! Phương án 1 làm CTV nhà cung cấp âm -35.000 USD/năm (120k - 155k), còn Phương án 2 tạo +80.000 USD/năm EBITDA ròng (105k - 25k), thỏa mãn cả Khách hàng lẫn Nhà cung cấp!')">B. Phương án 1 âm &minus;35.000 USD/năm, phương án 2 dương +80.000 USD/năm nên chọn tối ưu CTP chuyển khuôn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0101-5', 'Trap: +35,000 reversed the subtraction sign (155k - 120k)! Because cost (155k) exceeds revenue (120k), Option 1 is NEGATIVE -35,000 USD/yr, whereas Option 2 is +80,000 USD/yr!', 'Bẫy trừ ngược dấu chi phí và doanh thu: Do chi phí 155k lớn hơn doanh thu 120k nên Phương án 1 lỗ ròng -35.000 USD/năm, không thể dương +35.000 USD/năm!')">C. Phương án 1 dương +35.000 USD/năm và phương án 2 dương +80.000 USD/năm nên triển khai cả hai</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0101-5', 'Trap: Summing costs and revenues (+275k vs +130k) violates basic P&L accounting! Net impact = Revenue Gain minus Operating Cost: Option 1 = -35k USD, Option 2 = +80k USD!', 'Bẫy cộng gộp doanh thu với chi phí: Tác động ròng lên EBITDA phải lấy Doanh thu trừ Chi phí, cho Phương án 1 = -35.000 USD và Phương án 2 = +80.000 USD!')">D. Phương án 1 đạt +275.000 USD tổng luân chuyển so với +130.000 USD nên ưu tiên chạy thêm ca đêm</button>
+      </div>
+      <div id="fb-bs0101-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Xử Lý Sai Lầm &ldquo;Đo Một Người Vận Hành&rdquo; Biến Biến Số Thành Hằng Số Tại Gemba</span>
+      <div class="quiz-question">Câu 6: Trong buổi họp kiểm định giai đoạn Measure, trưởng nhóm kỹ thuật báo cáo rằng <em>&ldquo;Yếu tố Người vận hành hoàn toàn không ảnh hưởng đến lỗi rò rỉ van&rdquo;</em>. Khi kiểm tra bảng dữ liệu gốc, bạn phát hiện toàn bộ <code>60</code> mẫu thử đều được thu thập trong ca sáng của duy nhất công nhân lành nghề <code>Mary</code>. Với tư cách Master Black Belt, bạn phản biện thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0101-6', 'Trap: Accepting a study where operator was held constant (only Mary) hides real shift-to-shift operator variation across the plant! You cannot declare a constant non-significant as a variable!', 'Bẫy chấp nhận kết luận vô căn cứ: Khi chỉ thu dữ liệu từ duy nhất Mary, yếu tố Người vận hành đã bị biến thành Hằng số nên hoàn toàn không thể kết luận nó vô hại!')">A. Chấp nhận báo cáo vì 60 mẫu là cỡ mẫu đủ lớn để khẳng định yếu tố người vận hành không gây lỗi</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0101-6', 'Trap: Collecting 60 MORE samples from Mary still holds Operator at zero variance (a Constant)! To test Operator as a variable, you must sample across Fred, Sue, and all actual operators!', 'Bẫy tăng cỡ mẫu sai hướng: Lấy thêm 60 mẫu vẫn từ riêng Mary thì Người vận hành vẫn là Hằng số (phương sai bằng 0); bắt buộc phải lấy mẫu đại diện trên tất cả công nhân khác nhau!')">B. Yêu cầu thu thập thêm 60 mẫu nữa từ đúng ca làm việc của Mary để nâng tổng cỡ mẫu lên 120</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0101-6', 'Trap: Removing Operator from the Control Plan without testing multi-operator variation exposes the plant to huge defect spikes on night shifts! Re-sample across all operators first!', 'Bẫy loại bỏ sớm yếu tố tiềm ẩn rủi ro: Xóa Người vận hành khỏi kế hoạch kiểm soát khi chưa đo biến thiên giữa các công nhân sẽ để lọt phế phẩm bùng phát ở các ca khác!')">C. Đưa ngay yếu tố người vận hành ra khỏi phạm vi dự án để tiết kiệm ngân sách thử nghiệm cho xưởng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0101-6', 'Correct! Exact VTT 01 lesson: sampling only Mary turned Operator into a Constant (zero variation)! You must collect stratified data across all operators (Mary, Fred, Sue) before judging its impact!', 'Chính xác! Áp dụng trọn vẹn bài học của Dr. Harry trong VTT 01: chỉ đo riêng Mary đã biến Người vận hành thành Hằng số; phải thu thập lại dữ liệu phân tầng qua nhiều công nhân để đánh giá thật!')">D. Bác bỏ kết luận vì đo riêng Mary đã biến yếu tố này thành hằng số; yêu cầu đo đủ trên nhiều công nhân</button>
+      </div>
+      <div id="fb-bs0101-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Ứng Dụng Hệ Thống BOP Cho Doanh Nghiệp Dịch Vụ &amp; Giao Dịch</span>
+      <div class="quiz-question">Câu 7: Giám đốc Khối Tín dụng Ngân hàng cho rằng mô hình <code>CTV &rarr; CTQ &rarr; CTP</code> chỉ dành cho nhà máy cơ khí có nhiệt độ và áp suất, còn quy trình phê duyệt hồ sơ vay của ông <em>&ldquo;thuần túy là dịch vụ con người&rdquo;</em> nên không áp dụng được. Master Black Belt hóa giải sự phản kháng này theo đúng <strong>VTT 01</strong> như thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0101-7', 'Correct! Just like Dr. Harry massage service example in VTT 01, transactional services have clear CTV (satisfaction & profit), CTQ (approval turnaround time, accuracy), and CTP knobs (checklist rules, credit score cutoff, handoff queues)!', 'Chính xác! Đúng tinh thần ví dụ dịch vụ mát-xa trong VTT 01: dịch vụ tín dụng vẫn có CTV (hài lòng & biên lãi), CTQ (thời gian duyệt, độ chuẩn xác) và các núm CTP (quy tắc thẩm định, phân luồng hồ sơ)!')">A. Chỉ rõ dịch vụ vẫn có CTV (hài lòng &amp; lãi ròng), CTQ (thời gian duyệt) và núm CTP (quy tắc thẩm định)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0101-7', 'Trap: Conceding that BOP does not work in services contradicts Dr. Harry explicit VTT 01 teaching (product or service or transaction) and abandons massive transactional COPQ savings!', 'Bẫy đầu hàng trước định kiến ngành dịch vụ: Dr. Harry khẳng định rõ mô hình BOP áp dụng cho cả sản phẩm, dịch vụ lẫn giao dịch; bỏ qua dịch vụ là đánh mất mỏ vàng Hard Savings!')">B. Thừa nhận BOP chỉ hợp nhà máy sản xuất và chuyển hẳn khối tín dụng sang đào tạo kỹ năng mềm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0101-7', 'Trap: Measuring ONLY customer satisfaction surveys (CTV) without cascading to CTQ and CTP leaves managers with zero actionable levers to fix slow loan approvals!', 'Bẫy dừng ở tầng đỉnh CTV: Chỉ làm khảo sát sự hài lòng mà không phân rã xuống CTQ và các núm quy trình CTP thì ngân hàng không biết phải sửa khâu nào để rút ngắn thời gian duyệt vay!')">C. Bỏ qua hai tầng CTQ và CTP, chỉ đo duy nhất điểm khảo sát hài lòng CTV của khách hàng vay vốn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0101-7', 'Trap: Treating loan approval time (CTQ) as a CTP process knob confuses output with input! Approval time is an outcome (CTQ) driven by upstream CTP process steps and decision rules!', 'Bẫy đánh đồng đầu ra với đầu vào: Thời gian duyệt hồ sơ là đặc tính dịch vụ đầu ra (CTQ), không phải núm vặn đầu vào (CTP) có thể tự ý vặn mà không thay đổi quy trình!')">D. Gán trực tiếp thời gian duyệt hồ sơ là một núm vặn CTP để ban giám đốc ra lệnh cắt giảm ngay</button>
+      </div>
+      <div id="fb-bs0101-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Giải Quyết Xung Đột Giữa Giám Đốc Chất Lượng &amp; Quản Đốc Sản Xuất Về Hướng Đầu Tư</span>
+      <div class="quiz-question">Câu 8: Trước tình trạng lỗi ngoại quan bề mặt (<code>CTQ</code>) tăng vọt lên <code>6%</code>, Giám đốc Chất lượng đề xuất chi <code>180.000 USD</code> mua thêm máy soi tự động kiểm tra 100% cuối chuyền, còn Black Belt đề xuất chi <code>45.000 USD</code> lắp cảm biến điều khiển kín nhiệt độ và tốc độ phun sơn (<code>CTP</code>) tại công đoạn 2. Bạn trình bày với Champion theo nguyên lý <strong><code>Product = f(Process)</code></strong> ra sao?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0101-8', 'Trap: Buying a 180,000 USD end-of-line inspection machine only sorts bad CTQ parts AFTER defects are already made — it fixes zero root-cause CTPs and never stops scrap generation!', 'Bẫy đầu tư vào kiểm tra sau sự cố: Máy soi 180.000 USD chỉ nhặt lỗi CTQ sau khi phế phẩm đã sinh ra, hoàn toàn không chặn gốc rễ tại các núm quy trình CTP!')">A. Ủng hộ mua máy soi 180.000 USD vì kiểm tra 100% sản phẩm là cách nhanh nhất nâng chất lượng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0101-8', 'Trap: Approving both wastes 180,000 USD of CAPEX! Once upstream CTP knobs (temperature and spray speed) are tightly controlled to prevent defects, 100% end-of-line sorting becomes redundant waste!', 'Bẫy lãng phí vốn đầu tư CAPEX: Nếu đã khóa chặt núm CTP chặn lỗi ngay từ gốc với 45.000 USD thì chi thêm 180.000 USD mua máy soi 100% trở thành lãng phí kiểm tra thừa!')">B. Đề nghị Champion duyệt cả hai phương án tổng 225.000 USD để giữ hòa khí giữa hai phòng ban</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0101-8', 'Correct! Product (CTQ) is a function of Process (CTP)! Controlling temperature and spray speed at Step 2 prevents defects at the source for 45k USD instead of spending 180k USD just sorting scrap!', 'Chính xác! Vì Sản phẩm (CTQ) là hàm của Quy trình (CTP), đầu tư 45.000 USD kiểm soát kín nhiệt độ và tốc độ tại công đoạn 2 ngăn phế phẩm từ gốc thay vì đốt 180.000 USD chỉ để nhặt lỗi!')">C. Chọn đầu tư 45.000 USD kiểm soát kín các núm CTP tại công đoạn 2 để triệt tiêu lỗi ngay từ gốc</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0101-8', 'Trap: Widening customer CTQ tolerance limits without customer agreement destroys Customer CTV and triggers warranty claims or lost contracts! Fix the CTP process capability instead!', 'Bẫy nới lỏng tiêu chuẩn chất lượng: Tự ý mở rộng dung sai CTQ để hợp thức hóa hàng lỗi sẽ phá hủy CTV khách hàng và gây mất hợp đồng; phải nâng năng lực quy trình qua các núm CTP!')">D. Đề nghị phòng kinh doanh thương lượng nới lỏng tiêu chuẩn ngoại quan CTQ để giữ nguyên máy cũ</button>
+      </div>
+      <div id="fb-bs0101-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Chân Lý Cốt Lõi Về Biến Số Hiệu Suất Six Sigma (Slide 1)</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem chuẩn định nghĩa Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Sự khác biệt cốt lõi giữa <strong>Biến số (Variable)</strong> và <strong>Hằng số (Constant)</strong> trong VTT 01?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>Biến số</strong> có khả năng dao động dọc thang đo (<code>&sigma;<sup>2</sup> &gt; 0</code>, như nhiệt độ); <strong>Hằng số</strong> không tự do thay đổi (<code>&sigma;<sup>2</sup> = 0</code>, như <code>&pi; = 3.14</code> hoặc ca chỉ có duy nhất <code>Mary</code> vận hành)!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Cấu trúc 3 tầng của mô hình <strong>B&ndash;O&ndash;P</strong> tương ứng với các loại biến số hiệu suất nào?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>B (Business):</strong> <code>CTS &amp; CTV</code> (Giá trị &amp; Hài lòng) &rarr; <strong>O (Operations):</strong> <code>CTQ</code> (Tính năng sản phẩm/dịch vụ) &rarr; <strong>P (Process):</strong> <code>CTP</code> (Các núm vặn kiểm soát quy trình)!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Tại sao <strong>CTV (Critical to Value)</strong> trên Slide 1 luôn gắn liền với cả <strong>Customer</strong> lẫn <strong>Provider</strong>?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Vì Six Sigma kiến tạo giá trị hai chiều: sản phẩm/dịch vụ vừa làm <strong>Khách hàng</strong> hài lòng (nhận thức giá trị cao), vừa đảm bảo <strong>Nhà cung cấp</strong> sinh lời bền vững (EBITDA, Hard Savings)!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Phân biệt nhanh <strong>CTQ</strong> và <strong>CTP</strong> qua khẩu quyết <em>&ldquo;Product vs. Process&rdquo;</em> của Dr. Harry?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>CTQ = Product/Service Features</strong> (khoảng cách thu sóng, công suất, thời lượng dịch vụ); <strong>CTP = Process Knobs</strong> (nhiệt độ, áp suất, điện áp, tốc độ tại từng bước <code>1 &rarr; 2 &rarr; 3</code>)!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q"><strong>Cây Biến Số Hiệu Suất (Performance Variable Tree)</strong> minh họa nguyên lý nhân quả nào?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>&ldquo;A cascading system of causation&rdquo;</strong> (<code>Y = f(X)</code> và <code>X = f(Z)</code>): phân rã từ <code>Total Experience &rarr; CTV<sub>1..n</sub> &rarr; CTQ<sub>1..n</sub> &rarr; CTP<sub>1..n</sub></code> theo hình kim tự tháp ngược!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước áp dụng ngay mô hình BOP &amp; Cây Biến Số Hiệu Suất vào dự án DMAIC hiện hành tại doanh nghiệp</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1 (Vẽ Cây BOP Cho Dự Án Đang Chạy):</strong> Mở hồ sơ Project Charter, viết rõ 2 mục tiêu <code>CTV</code> (1 cho Khách hàng, 1 cho Nhà cung cấp/CFO), sau đó phân rã xuống đúng <code>2&ndash;3</code> chỉ số <code>CTQ</code> đo được của sản phẩm/dịch vụ và liệt kê đủ các núm <code>CTP</code> tại từng công đoạn!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2 (Kiểm Toán Biến Số vs. Hằng Số Trong Kế Hoạch Thu Thập Dữ Liệu):</strong> Rà soát toàn bộ yếu tố đầu vào dự định đo (ca làm việc, người vận hành, nhà cung cấp vật tư, máy móc) để chắc chắn bạn không vô tình khóa biến số sống còn thành hằng số kiểu &ldquo;chỉ đo riêng Mary&rdquo;!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3 (Xếp Hạng Núm CTP Đòn Bẩy Bằng Ma Trận X&ndash;Y):</strong> Lập bảng Excel dùng hàm <code>=SUMPRODUCT</code> chấm tương quan <code>CTP &rarr; CTQ</code> cùng Champion và kỹ sư quy trình để khoanh vùng đúng top 20% núm <code>CTP</code> tạo ra 80% tác động chất lượng và dòng tiền!</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

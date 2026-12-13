@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 16: Các Loại Phép Biến Đổi Dữ Liệu Phổ Biến (Quy Luật X&#75; &harr; Y^(1/K), Thang Lũy Thừa Tukey &amp; Box-Cox / Johnson) — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 960px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .math-card {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 20px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.25);
+  }
+  .math-card .title {
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--emerald-mint);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .math-equation {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-family: 'Cambria Math', Georgia, serif;
+    font-size: 1.16rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 8px 0 14px;
+    line-height: 1.4;
+  }
+  .math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    padding: 0 8px;
+  }
+  .math-num {
+    border-bottom: 2px solid var(--emerald-mint);
+    padding-bottom: 4px;
+    color: #ffffff;
+    font-size: 1.0rem;
+  }
+  .math-den {
+    padding-top: 4px;
+    color: var(--emerald-mint);
+    font-size: 1.0rem;
+  }
+  .math-var { font-style: italic; color: #ffffff; }
+  .math-card .desc {
+    font-size: 0.92rem;
+    color: #d1fae5;
+    margin-top: 10px;
+    line-height: 1.6;
+    border-top: 1px dashed rgba(110,231,183,0.3);
+    padding-top: 10px;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+  .math-card .desc strong { color: #ffffff; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 13px 14px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.77rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 16px 18px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.04rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.91rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) { background: #f1f5f9; border-color: var(--emerald); color: var(--wood-dark); }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard { height: 225px; perspective: 1000px; cursor: pointer; }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.05rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.91rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Basic Statistics &bull; Distribution Analysis &bull; Lesson 16 (Capstone)</div>
+    <h1 class="hero-title">BÀI 16: CÁC LOẠI PHÉP BIẾN ĐỔI DỮ LIỆU PHỔ BIẾN (QUY LUẬT <code>X<sup>K</sup> &harr; Y<sup>1/K</sup></code>, THANG TUKEY &amp; BOX-COX / JOHNSON)</h1>
+    <div class="hero-title-en">General Types of Common Data Transformations</div>
+    <p class="hero-desc">Khép lại chuyên đề <strong>Distribution Analysis</strong> bằng bản đồ tổng thể các phép biến đổi dữ liệu của Dr. Mikel J. Harry trong <strong>VTT 16 SSMI</strong>: từ thí nghiệm triệt để <strong><code>X<sup>5</sup></code> (10 tỷ!) &harr; <code>Y<sup>1/5</sup></code> (sai số <code>0.000000</code>)</strong> trên 500 điểm chuẩn, tổng quát hóa sang quy luật <strong><code>X<sup>K</sup> &harr; Y<sup>1/K</sup></code></strong>, các hàm lượng giác (<code>sin, cos, tan, arctan, arcsin(&radic;p)</code>), <strong>Thang Lũy Thừa Tukey (<code>&lambda; = &minus;2, &minus;1, &minus;0.5, 0 [ln], 0.5, 1, 2</code>) &amp; Box-Cox / Johnson</strong>, đến cách tự xây dựng <strong>Bộ Sưu Tập So Khớp Hình Dạng (Excel Transformation Atlas)</strong> cho Black Belt thực chiến!</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 • TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Bản Đồ Tổng Thể Các Phép Biến Đổi Dữ Liệu</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Thí Nghiệm Triệt Để <code>X<sup>5</sup></code> &harr; <code>Y<sup>1/5</sup></code> Trong VTT 16:</strong> Dr. Harry sao chép đủ 500 điểm chuẩn <code>N(100, 10)</code> từ Minitab sang Excel, nâng lên lũy thừa 5 (<code>=A1^5 &approx; 10<sup>10</sup></code> &mdash; 10 tỷ!) tạo ra biểu đồ lệch phải cực đoan <em>&ldquo;không ai trên đời nhầm được là chuẩn&rdquo;</em>; sau đó lấy nghịch đảo <code>=B1^(1/5)</code> và kiểm chứng phép trừ <code>Col C &minus; Col A = 0.000000</code> chính xác tuyệt đối tới nhiều chữ số thập phân!</li>
+        <li><strong>Quy Luật Tổng Quát <code>X<sup>K</sup> &harr; Y<sup>1/K</sup></code> &amp; Thang Lũy Thừa Tukey (Tukey Ladder of Powers):</strong> Tổng quát hóa lên mọi số mũ <code>&lambda;</code> trong họ <strong>Box-Cox (<code>&lambda; = &minus;2, &minus;1, &minus;0.5, 0 [ln], +0.5, +1, +2</code>)</strong>: bước <strong>xuống bậc thang (<code>&lambda; &lt; 1</code>)</strong> nén dần các đuôi <strong>Lệch Phải</strong> từ nhẹ (<code>&radic;Y</code>) &rarr; vừa/mạnh (<code>ln Y</code>) &rarr; rất nặng (<code>&minus;1/&radic;Y, &minus;1/Y, &minus;1/Y&sup2;</code>); bước <strong>lên bậc thang (<code>&lambda; &gt; 1</code>)</strong> giãn đuôi để chữa <strong>Lệch Trái</strong> (<code>Y&sup2;, Y&sup3;</code>)!</li>
+        <li><strong>Hệ Sinh Thái Hàm Biến Đổi Toàn Diện (Lũy Thừa, Lượng Giác &amp; Johnson):</strong> Ngoài họ lũy thừa/logarit, VTT 16 mở rộng sang nhóm hàm lượng giác (<code>sin, cos, tan, arctan</code> &mdash; đặc biệt <strong><code>arcsin(&radic;p)</code></strong> chuyên ổn định phương sai cho dữ liệu tỷ lệ phần trăm <code>0%&ndash;100%</code> nhị thức!). Và khi dữ liệu có số âm/số 0 hoặc Box-Cox thất bại, Minitab cung cấp lưới an toàn cuối cùng: <strong>Phép biến đổi Johnson (<code>S<sub>B</sub>, S<sub>L</sub>, S<sub>U</sub></code>)</strong>!</li>
+        <li><strong>Vũ Khí Thực Chiến Của MBB &mdash; Bộ Sưu Tập So Khớp Trong Excel (Transformation Atlas):</strong> Lời khuyên đắt giá cuối VTT 16: Hãy giữ một tệp Excel cá nhân chứa sẵn các biểu đồ ép từ Chuẩn qua nhiều phép biến đổi khác nhau để khi gặp dữ liệu thực tế bất kỳ ngoài Gemba, bạn <strong>so khớp hình dạng trong 10 giây</strong> và gọi ra ngay phép biến đổi chuẩn nhất cho phân tích DOE, ANOVA hay năng lực P&amp;L!</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight &mdash; Đừng Quên Dấu Trừ &ldquo;<code>&minus;</code>&rdquo; Khi <code>&lambda; &lt; 0</code> Để Bảo Toàn Thứ Tự!)</div>
+      <p class="pro-tip-desc"><strong>Cái bẫy đảo chiều chết người khi dùng phép Nghịch đảo (<code>1/Y</code>, <code>1/Y&sup2;</code>):</strong> Nếu bạn biến đổi thời gian lọc <code>Y</code> (giây) thành <code>1/Y</code> (lít/giây &mdash; tốc độ lọc), thứ tự giá trị bị <strong>đảo ngược 180 độ</strong>: điểm lớn nhất biến thành nhỏ nhất, và <strong><code>USL</code> biến thành <code>LSL' = 1/USL</code></strong>! Trong Thang Lũy Thừa Tukey và công thức Box-Cox chuẩn <code>(Y<sup>&lambda;</sup> &minus; 1) / &lambda;</code>, khi <code>&lambda; &lt; 0</code> mẫu số <code>&lambda;</code> mang dấu âm nên tự động gắn dấu <strong><code>&minus;1/Y</code></strong> để <strong>giữ nguyên chiều tăng từ trái sang phải</strong>! Nếu bạn tự gõ <code>1/Y</code> không dấu trừ trong Excel, hãy luôn nhớ đổi ngược <code>USL &harr; LSL</code> trước khi tính <code>C<sub>pk</sub></code>!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">4 Nguyên Lý Tối Thượng Của Phép Biến Đổi Dữ Liệu (VTT 16 Capstone)</h3>
+    <div class="grid-4">
+      <div class="trait-card">
+        <span class="trait-badge">NGUYÊN LÝ 1 &bull; X^K &harr; Y^(1/K)</span>
+        <h4 class="trait-title">Cặp Nghịch Đảo Tổng Quát</h4>
+        <p class="trait-desc">Dữ liệu phát sinh theo quy luật lũy thừa <code>X<sup>K</sup></code> (như <code>X<sup>5</sup></code>) sẽ trở về chuẩn chính xác 100% qua căn bậc <code>Y<sup>1/K</sup></code>.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">NGUYÊN LÝ 2 &bull; TUKEY LADDER</span>
+        <h4 class="trait-title">Xuống Chữa Phải, Lên Chữa Trái</h4>
+        <p class="trait-desc"><code>&lambda; &lt; 1</code> (<code>&radic;Y, ln Y, &minus;1/Y, &minus;1/Y&sup2;</code>) kéo đuôi <strong>lệch phải</strong>; <code>&lambda; &gt; 1</code> (<code>Y&sup2;, Y&sup3;</code>) kéo đuôi <strong>lệch trái</strong>!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">NGUYÊN LÝ 3 &bull; ARCSIN &amp; JOHNSON</span>
+        <h4 class="trait-title">Hàm Lượng Giác &amp; Dự Phòng</h4>
+        <p class="trait-desc">Tỷ lệ <code>p &isin; [0,1]</code> dùng <code>arcsin(&radic;p)</code>; khi dữ liệu có số âm/0 hoặc Box-Cox <code>P &le; 0.05</code> thì chuyển sang <strong>Johnson</strong>!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">NGUYÊN LÝ 4 &bull; PHYSICAL MEANING</span>
+        <h4 class="trait-title">Ưu Tiên Ý Nghĩa Vật Lý</h4>
+        <p class="trait-desc">Luôn ưu tiên <code>&lambda;</code> tròn đẹp trong khoảng tin cậy 95% của Box-Cox (như <code>0</code>, <code>0.5</code>, <code>&minus;1</code>) thay vì <code>&lambda; = 0.137</code> khó giải thích!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: PURE CSS MATH CARDS, TUKEY LADDER & X^5 SVG, MASTER MATRIX TABLE & TOOL RECIPE -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; QUY LUẬT <code>X<sup>K</sup> &harr; Y<sup>1/K</sup></code>, PHƯƠNG TRÌNH BOX-COX &amp; THANG LŨY THỪA TUKEY</span>
+    <h2 class="section-heading">Phương Trình Biến Đổi Tổng Quát Box-Cox, Thí Nghiệm <code>X<sup>5</sup></code> VTT 16 &amp; Thang Lũy Thừa Tukey Trực Quan</h2>
+    <div class="section-subheading">Hợp nhất toàn bộ các phép biến đổi phổ biến trong một hệ tọa độ toán học duy nhất cho Black Belt</div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 1: Quy Luật Nghịch Đảo <code>X<sup>K</sup> &harr; Y<sup>1/K</sup></code> (VTT 16) &amp; Họ Biến Đổi Box-Cox Tổng Quát</div>
+      <div class="math-equation">
+        VTT 16: (<span class="math-var">X<sup>K</sup></span>)<sup>1/<span class="math-var">K</span></sup> = <span class="math-var">X</span>
+        <span style="margin:0 12px; color:var(--emerald-mint);">|</span>
+        Box-Cox: <span class="math-var">Y</span>(&lambda;) =
+        <div class="math-frac">
+          <span class="math-num"><span class="math-var">Y<sup>&lambda;</sup></span> &minus; 1</span>
+          <span class="math-den">&lambda;</span>
+        </div>
+        (với &lambda; &ne; 0)
+        <span style="margin:0 8px; color:var(--emerald-mint);">;</span>
+        ln(<span class="math-var">Y</span>) (với &lambda; = 0)
+      </div>
+      <div class="math-equation" style="margin-top:4px; font-size:1.02rem;">
+        Thử nghiệm VTT 16 (X ~ N(100, 10), K = 5):
+        70<sup>5</sup> = <strong>1.68 &times; 10<sup>9</sup></strong> (&minus;83%)
+        <span style="margin:0 10px; color:var(--emerald-mint);">vs</span>
+        100<sup>5</sup> = <strong>1.00 &times; 10<sup>10</sup></strong>
+        <span style="margin:0 10px; color:var(--emerald-mint);">vs</span>
+        130<sup>5</sup> = <strong>3.71 &times; 10<sup>10</sup></strong> (+271%!)
+      </div>
+      <div class="desc">
+        <strong>Chứng minh cú lệch khổng lồ của <code>X<sup>5</sup></code> trong VTT 16:</strong> Chỉ đi <code>&plusmn;3&sigma;</code> quanh tâm <code>100</code>, cực đại <code>130<sup>5</sup></code> vọt lên <strong>37.1 tỷ (+271% trên tâm)</strong> trong khi cực tiểu <code>70<sup>5</sup></code> chỉ giảm về <strong>1.68 tỷ (&minus;83%)</strong> &mdash; tạo ra chiếc đuôi phải dài khủng khiếp không thể nhầm với phân phối chuẩn! Nhưng ngay khi lấy <strong><code>Y<sup>1/5</sup> = Y<sup>0.20</sup></code></strong>, toàn bộ 500 điểm trở về chính xác từng chữ số thập phân với <code>N(100, 10)</code>!
+      </div>
+    </div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 2: Phép Biến Đổi Lượng Giác (<code>arcsin &radic;p</code>) Cho Dữ Liệu Tỷ Lệ &amp; Quy Tắc Đọc Khoảng Tin Cậy Box-Cox</div>
+      <div class="math-equation">
+        Tỷ lệ Nhị thức (<span class="math-var">p</span> &isin; [0, 1]):
+        <span class="math-var">Y'</span> = arcsin(&radic;<span class="math-var">p</span>)
+        <span style="margin:0 12px; color:var(--emerald-mint);">|</span>
+        Box-Cox 95% CI cho &lambda;: Chứa <strong>1</strong> &rArr; <strong>Không cần biến đổi!</strong>
+      </div>
+      <div class="desc">
+        <strong>Nguyên tắc tối giản (Parsimony Rule) của Master Black Belt:</strong> Khi chạy <code>Box-Cox Transformation</code> trên Minitab, nếu <strong><code>&lambda; = 1</code> nằm trong khoảng tin cậy 95%</strong> thì dữ liệu gốc đã đủ chuẩn &mdash; tuyệt đối không biến đổi thừa! Nếu <code>&lambda; = 1</code> nằm ngoài 95% CI, hãy chọn <strong>một bậc thang Tukey tròn đẹp nằm trong 95% CI</strong> (<code>&minus;2, &minus;1, &minus;0.5, 0, +0.5, +2</code>) để dễ giải thích vật lý cho kỹ sư và CFO (ví dụ <code>&lambda; = &minus;1</code> là Tốc độ = 1/Thời gian)!
+      </div>
+    </div>
+
+    <!-- CUSTOM INLINE SVG: TUKEY LADDER OF POWERS + VTT 16 X^5 <-> Y^(1/5) ATLAS -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Thang Lũy Thừa Tukey (&lambda; = &minus;2 &hellip; +2) &amp; Bản Đồ So Khớp Biến Đổi VTT 16 SSMI (Bao Gồm Thí Nghiệm X<sup>5</sup> &harr; Y<sup>1/5</sup>)
+      </div>
+      <svg viewBox="0 0 980 462" width="100%" style="min-width:740px; display:block; margin:0 auto;" role="img" aria-label="Tukey Ladder of Powers and SSMI VTT 16 General Transformations Atlas: Horizontal axis spans lambda = -2 (-1/Y^2, severe right skew), -1 (-1/Y, reciprocal rate), -0.5 (-1/sqrt(Y)), 0 (ln(Y), Lognormal/Cycle Time), +0.2 (Y^(1/5), VTT 16 inverse of X^5), +0.5 (sqrt(Y), mild right skew/Poisson), +1 (Y, Normal baseline - no transform), and +2 (Y^2, left skew like OEE/Yield). Bottom callout compares VTT 16 radical X^5 histogram (1.68B to 37.1B extreme right tail) returning to exact Normal via Y^(1/5), alongside Trigonometric arcsin(sqrt(p)) and Johnson Transformation fallback.">
+        <!-- MAIN LADDER CONTAINER -->
+        <rect x="16" y="14" width="948" height="252" rx="10" fill="#052e23" stroke="#10b981" stroke-width="2"/>
+        <text x="490" y="38" fill="#6ee7b7" font-size="12.4" font-weight="900" text-anchor="middle">THANG LŨY THỪA TUKEY &amp; HỌ BOX-COX (TUKEY&rsquo;S LADDER OF POWERS)</text>
+
+        <!-- Direction Arrows above Ladder -->
+        <rect x="34" y="48" width="600" height="24" rx="5" fill="#7c2d12" stroke="#f59e0b" stroke-width="1.2"/>
+        <text x="334" y="64" fill="#fef08a" font-size="10" font-weight="900" text-anchor="middle">&larr;&larr; ĐI XUỐNG (&lambda; &lt; 1): KÉO NÉN ĐUÔI PHẢI (CHỮA LỆCH PHẢI TỪ NHẸ ĐẾN CỰC NẶNG)</text>
+
+        <rect x="782" y="48" width="164" height="24" rx="5" fill="#082f49" stroke="#38bdf8" stroke-width="1.2"/>
+        <text x="864" y="64" fill="#7dd3fc" font-size="10" font-weight="900" text-anchor="middle">ĐI LÊN (&lambda; &gt; 1): LỆCH TRÁI &rarr;</text>
+
+        <!-- Horizontal Ladder Spine -->
+        <line x1="48" y1="142" x2="932" y2="142" stroke="#94a3b8" stroke-width="3"/>
+
+        <!-- RUNG 1: lambda = -2 -->
+        <rect x="34" y="88" width="108" height="108" rx="7" fill="#450a0a" stroke="#ef4444" stroke-width="1.8"/>
+        <text x="88" y="108" fill="#fca5a5" font-size="11.5" font-weight="900" text-anchor="middle">&lambda; = &minus;2</text>
+        <text x="88" y="132" fill="#ffffff" font-size="12" font-weight="900" text-anchor="middle">&minus;1 / Y&sup2;</text>
+        <text x="88" y="156" fill="#fecaca" font-size="8.6" text-anchor="middle">Nghịch đảo</text>
+        <text x="88" y="169" fill="#fecaca" font-size="8.6" text-anchor="middle">bình phương</text>
+        <text x="88" y="185" fill="#fde68a" font-size="8.2" font-weight="800" text-anchor="middle">Lệch phải cực đại</text>
+
+        <!-- RUNG 2: lambda = -1 -->
+        <rect x="152" y="88" width="108" height="108" rx="7" fill="#7c2d12" stroke="#f97316" stroke-width="1.8"/>
+        <text x="206" y="108" fill="#fdba74" font-size="11.5" font-weight="900" text-anchor="middle">&lambda; = &minus;1</text>
+        <text x="206" y="132" fill="#ffffff" font-size="12" font-weight="900" text-anchor="middle">&minus;1 / Y</text>
+        <text x="206" y="156" fill="#ffedd5" font-size="8.6" text-anchor="middle">Nghịch đảo</text>
+        <text x="206" y="169" fill="#ffedd5" font-size="8.6" text-anchor="middle">(Tốc độ / Tỷ suất)</text>
+        <text x="206" y="185" fill="#fde68a" font-size="8.2" font-weight="800" text-anchor="middle">Lệch phải rất nặng</text>
+
+        <!-- RUNG 3: lambda = -0.5 -->
+        <rect x="270" y="88" width="108" height="108" rx="7" fill="#78350f" stroke="#f59e0b" stroke-width="1.8"/>
+        <text x="324" y="108" fill="#fde68a" font-size="11.5" font-weight="900" text-anchor="middle">&lambda; = &minus;0.5</text>
+        <text x="324" y="132" fill="#ffffff" font-size="12" font-weight="900" text-anchor="middle">&minus;1 / &radic;Y</text>
+        <text x="324" y="156" fill="#fef3c7" font-size="8.6" text-anchor="middle">Nghịch đảo căn</text>
+        <text x="324" y="169" fill="#fef3c7" font-size="8.6" text-anchor="middle">(Nặng hơn Log)</text>
+        <text x="324" y="185" fill="#fde68a" font-size="8.2" font-weight="800" text-anchor="middle">Lệch phải nặng</text>
+
+        <!-- RUNG 4: lambda = 0 (LOG) -->
+        <rect x="388" y="84" width="114" height="116" rx="7" fill="#064e3b" stroke="#fef08a" stroke-width="2.4"/>
+        <text x="445" y="106" fill="#fef08a" font-size="12" font-weight="900" text-anchor="middle">&lambda; = 0</text>
+        <text x="445" y="132" fill="#ffffff" font-size="13" font-weight="900" text-anchor="middle">ln(Y)</text>
+        <text x="445" y="154" fill="#a7f3d0" font-size="8.8" font-weight="700" text-anchor="middle">Logarit (Bài 14)</text>
+        <text x="445" y="168" fill="#d1fae5" font-size="8.4" text-anchor="middle">Cycle Time ABB,</text>
+        <text x="445" y="182" fill="#fef08a" font-size="8.4" font-weight="800" text-anchor="middle">Lognormal chuẩn!</text>
+
+        <!-- RUNG 5: lambda = +0.5 (SQRT) -->
+        <rect x="512" y="88" width="122" height="108" rx="7" fill="#065f46" stroke="#6ee7b7" stroke-width="1.8"/>
+        <text x="573" y="108" fill="#6ee7b7" font-size="11.5" font-weight="900" text-anchor="middle">&lambda; = +0.5</text>
+        <text x="573" y="132" fill="#ffffff" font-size="12.5" font-weight="900" text-anchor="middle">&radic;Y</text>
+        <text x="573" y="154" fill="#d1fae5" font-size="8.6" text-anchor="middle">Căn bậc 2 (Bài 15)</text>
+        <text x="573" y="168" fill="#d1fae5" font-size="8.6" text-anchor="middle">Đếm Poisson DPU,</text>
+        <text x="573" y="184" fill="#fef08a" font-size="8.2" font-weight="800" text-anchor="middle">Lệch phải nhẹ&ndash;vừa</text>
+
+        <!-- VTT 16 Marker between 0 and 0.5: lambda = 0.2 = Y^(1/5) -->
+        <rect x="446" y="210" width="136" height="44" rx="6" fill="#022c22" stroke="#fef08a" stroke-width="1.6"/>
+        <line x1="506" y1="196" x2="506" y2="210" stroke="#fef08a" stroke-width="1.8"/>
+        <text x="514" y="228" fill="#fef08a" font-size="9.5" font-weight="900" text-anchor="middle">VTT 16: &lambda; = 0.2 (Y^1/5)</text>
+        <text x="514" y="244" fill="#a7f3d0" font-size="8.5" text-anchor="middle">Nghịch đảo chính xác của X^5!</text>
+
+        <!-- RUNG 6: lambda = +1 (ORIGIN NORMAL) -->
+        <rect x="646" y="84" width="122" height="116" rx="7" fill="#022c22" stroke="#10b981" stroke-width="2.6"/>
+        <text x="707" y="106" fill="#10b981" font-size="12" font-weight="900" text-anchor="middle">&lambda; = +1</text>
+        <text x="707" y="132" fill="#ffffff" font-size="13" font-weight="900" text-anchor="middle">Y (Gốc)</text>
+        <text x="707" y="156" fill="#6ee7b7" font-size="8.8" font-weight="800" text-anchor="middle">KHÔNG BIẾN ĐỔI</text>
+        <text x="707" y="172" fill="#d1fae5" font-size="8.4" text-anchor="middle">Dữ liệu đã Chuẩn</text>
+        <text x="707" y="186" fill="#6ee7b7" font-size="8.4" font-weight="800" text-anchor="middle">đối xứng! ✅</text>
+
+        <!-- RUNG 7: lambda = +2 (SQUARE) -->
+        <rect x="782" y="88" width="164" height="108" rx="7" fill="#082f49" stroke="#38bdf8" stroke-width="2"/>
+        <text x="864" y="108" fill="#7dd3fc" font-size="11.5" font-weight="900" text-anchor="middle">&lambda; = +2 (hoặc +3)</text>
+        <text x="864" y="132" fill="#ffffff" font-size="12.5" font-weight="900" text-anchor="middle">Y&sup2; (Y&sup3;)</text>
+        <text x="864" y="154" fill="#e0f2fe" font-size="8.6" text-anchor="middle">Bình phương (Bài 15)</text>
+        <text x="864" y="168" fill="#e0f2fe" font-size="8.6" text-anchor="middle">OEE %, Yield sát 100%</text>
+        <text x="864" y="184" fill="#fef08a" font-size="8.2" font-weight="800" text-anchor="middle">Chữa lệch trái (âm)!</text>
+
+        <!-- BOTTOM TWO CARDS: VTT 16 X^5 DEMO (LEFT) + TRIG & JOHNSON FALLBACK (RIGHT) -->
+        <rect x="16" y="280" width="466" height="134" rx="10" fill="#082f49" stroke="#f59e0b" stroke-width="1.8"/>
+        <text x="249" y="302" fill="#fef08a" font-size="11.4" font-weight="900" text-anchor="middle">THÍ NGHIỆM TRIỆT ĐỂ VTT 16: C1 = N(100, 10) &rarr; X^5 &rarr; Y^(1/5)</text>
+        <!-- Extreme right-skewed mini curve -->
+        <line x1="36" y1="378" x2="216" y2="378" stroke="#94a3b8" stroke-width="1.5"/>
+        <path d="M 42 377 C 48 310, 56 306, 70 330 C 90 364, 134 374, 210 377" fill="#ef4444" fill-opacity="0.45" stroke="#fbbf24" stroke-width="2.2"/>
+        <text x="126" y="394" fill="#fca5a5" font-size="8.6" font-weight="800" text-anchor="middle">X^5: 1.68 tỷ &rarr; 37.1 tỷ (Lệch cực độ!)</text>
+        <text x="242" y="352" fill="#6ee7b7" font-size="11" font-weight="900" text-anchor="middle">Y^(1/5) &rarr;</text>
+        <!-- Restored Bell curve -->
+        <line x1="278" y1="378" x2="462" y2="378" stroke="#94a3b8" stroke-width="1.5"/>
+        <path d="M 294 377 C 324 375, 346 314, 370 310 C 394 314, 416 375, 446 377" fill="#10b981" fill-opacity="0.42" stroke="#6ee7b7" stroke-width="2.2"/>
+        <text x="370" y="394" fill="#6ee7b7" font-size="8.6" font-weight="800" text-anchor="middle">Khôi phục 100%: Col C &minus; Col A = 0.000!</text>
+
+        <rect x="498" y="280" width="466" height="134" rx="10" fill="#052e23" stroke="#6ee7b7" stroke-width="1.8"/>
+        <text x="731" y="302" fill="#6ee7b7" font-size="11.4" font-weight="900" text-anchor="middle">HỆ SINH THÁI MỞ RỘNG (LƯỢNG GIÁC, JOHNSON &amp; EXCEL ATLAS)</text>
+        <text x="516" y="328" fill="#ffffff" font-size="9.6" font-weight="700">&bull; Lượng giác (VTT 16): sin, cos, tan, arctan &amp; arcsin(&radic;p) cho tỷ lệ [0..1]</text>
+        <text x="516" y="350" fill="#fef08a" font-size="9.6" font-weight="700">&bull; Khi Box-Cox thất bại (P &le; 0.05) hoặc dữ liệu có số âm/0: dùng Johnson!</text>
+        <text x="516" y="372" fill="#a7f3d0" font-size="9.6" font-weight="700">&bull; Lưu Bộ Sưu Tập So Khớp (Excel Transformation Atlas) như Dr. Harry dạy</text>
+        <text x="516" y="394" fill="#fca5a5" font-size="9.4" font-weight="800">&bull; Nếu có 2 đỉnh (Bimodal): Phân tầng trước &mdash; KHÔNG phép nào gộp được!</text>
+
+        <!-- BOTTOM BAR -->
+        <rect x="16" y="424" width="948" height="28" rx="6" fill="#064e3b" stroke="#fef08a" stroke-width="1.3"/>
+        <text x="490" y="442" fill="#fef08a" font-size="10.2" font-weight="900" text-anchor="middle">CHÂN LÝ TỔNG KẾT DISTRIBUTION ANALYSIS: Vẽ đồ thị trước &rarr; Phân tầng nếu đa đỉnh &rarr; Chọn &lambda; tròn đẹp (Box-Cox) &rarr; Kiểm AD &rarr; Hoàn chuyển!</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Ma Trận Lựa Chọn Phép Biến Đổi Tổng Thể Cho Master Black Belt (Transformation Master Matrix)</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Phép Biến Đổi &amp; Bậc <code>&lambda;</code><span class="th-vi">Transform &amp; Ladder Rung</span></th>
+            <th>Mục Tiêu Hình Dạng<span class="th-vi">Target Non-Normal Shape</span></th>
+            <th>Ví Dụ Thực Chiến Six Sigma<span class="th-vi">Gemba / Industrial Examples</span></th>
+            <th>Lưu Ý Chiều Thứ Tự &amp; Miền Giá Trị<span class="th-vi">Order &amp; Domain Guardrail</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong><code>&minus;1 / Y&sup2;</code> (<code>&lambda; = &minus;2</code>)</strong></td>
+            <td>Lệch phải cực đoan nhất.</td>
+            <td>Độ nhớt phi tuyến nặng, dữ liệu đột biến cực đại.</td>
+            <td>Cần <code>Y &gt; 0</code>; dùng dấu <code>&minus;</code> để giữ nguyên chiều tăng!</td>
+          </tr>
+          <tr>
+            <td><strong><code>&minus;1 / Y</code> (<code>&lambda; = &minus;1</code>)</strong></td>
+            <td>Lệch phải rất nặng (hàm nghịch đảo).</td>
+            <td>Thời gian hoàn thành 1 đơn vị &harr; <strong>Tốc độ / Thông lượng (Rate)</strong>, thời gian lọc <code>V/Q</code>.</td>
+            <td>Cần <code>Y &gt; 0</code>; nếu dùng <code>+1/Y</code> bắt buộc <strong>đảo <code>USL &harr; LSL</code></strong>!</td>
+          </tr>
+          <tr>
+            <td><strong><code>ln(Y)</code> (<code>&lambda; = 0</code>)</strong></td>
+            <td>Lệch phải mạnh (Lognormal).</td>
+            <td><strong>Cycle Time ABB (VTT 14)</strong>, công nợ DSO, doanh thu, tích nhiều yếu tố.</td>
+            <td>Cần <code>Y &gt; 0</code>; đổi đồng bộ <code>ln(USL)</code> và hoàn chuyển <code>e<sup>Y'</sup></code>.</td>
+          </tr>
+          <tr>
+            <td><strong><code>Y<sup>1/K</sup></code> (VTT 16, VD <code>Y<sup>1/5</sup></code>)</strong></td>
+            <td>Dữ liệu phát sinh từ hàm lũy thừa <code>X<sup>K</sup></code>.</td>
+            <td>Hiện tượng vật lý bậc cao (bức xạ nhiệt <code>T<sup>4</sup></code>, khí động học, thử nghiệm <code>X<sup>5</sup></code>).</td>
+            <td>Kiểm chứng khứ hồi <code>(X<sup>K</sup>)<sup>1/K</sup> &minus; X = 0</code>!</td>
+          </tr>
+          <tr>
+            <td><strong><code>&radic;Y</code> (<code>&lambda; = +0.5</code>)</strong></td>
+            <td>Lệch phải nhẹ đến vừa.</td>
+            <td><strong>Đếm lỗi Poisson (DPU)</strong>, năng lượng bậc hai <code>I&sup2;R</code> (VTT 15).</td>
+            <td>Chấp nhận <code>Y &ge; 0</code> (dùng <code>&radic;(Y + 0.5)</code> khi có nhiều số 0).</td>
+          </tr>
+          <tr>
+            <td><strong><code>Y&sup2;</code> (<code>&lambda; = +2</code>)</strong></td>
+            <td><strong>Lệch trái</strong> vừa phải.</td>
+            <td>Hiệu suất <code>OEE %</code>, <code>FPY %</code>, điểm chất lượng sát trần 100%.</td>
+            <td>Cần <code>Y &ge; 0</code>; dịch dương trước nếu có số âm!</td>
+          </tr>
+          <tr>
+            <td><strong><code>arcsin(&radic;p)</code> (Lượng giác)</strong></td>
+            <td>Dữ liệu tỷ lệ phần trăm <code>p &isin; [0, 1]</code>.</td>
+            <td>Tỷ lệ phế phẩm từng lô, tỷ lệ chuyển đổi đơn hàng (<code>p &lt; 0.1</code> hoặc <code>p &gt; 0.9</code>).</td>
+            <td>Ổn định phương sai Nhị thức <code>p(1&minus;p)/n</code> cho ANOVA / DOE!</td>
+          </tr>
+          <tr>
+            <td><strong>Johnson (<code>S<sub>B</sub>, S<sub>L</sub>, S<sub>U</sub></code>)</strong></td>
+            <td>Mọi hình dạng đơn đỉnh phức tạp mà Box-Cox bó tay.</td>
+            <td>Dữ liệu chứa <strong>số âm / số 0</strong>, hoặc Box-Cox tối ưu vẫn <code>P &le; 0.05</code>.</td>
+            <td>Mạnh nhất trên Minitab, nhưng công thức phức tạp &rarr; chỉ dùng khi Box-Cox thất bại!</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Black Belt Tool Recipe: Tìm &lambda; Tối Ưu Bằng Box-Cox / Johnson Trên Minitab &amp; Xây Excel Transformation Atlas</div>
+      <p><strong>1. Trên Minitab (Tự động tìm phép biến đổi tối ưu &amp; dự phòng Johnson):</strong> (a) Chạy <code>Stat &gt; Control Charts &gt; Box-Cox Transformation</code> (đặt <code>Subgroup size = 1</code> cho dữ liệu cá thể): đọc ngay <strong>Optimal &lambda;</strong>, <strong>Rounded &lambda;</strong> và kiểm tra xem <code>&lambda; = 1</code> có nằm trong khoảng tin cậy 95% hay không! (b) Nếu dữ liệu có giá trị <code>&le; 0</code> hoặc Box-Cox vẫn không đạt <code>AD P &gt; 0.05</code>, chạy ngay <code>Stat &gt; Quality Tools &gt; Johnson Transformation</code> (Minitab tự động quét 3 họ <code>S<sub>B</sub>, S<sub>L</sub>, S<sub>U</sub></code> và chọn hàm có <code>P-Value</code> cao nhất vượt <code>0.10</code>)!</p>
+      <p><strong>2. Trên Microsoft Excel (Tái hiện VTT 16 <code>X<sup>5</sup> &harr; Y<sup>1/5</sup></code> &amp; Lập Bộ Sưu Tập So Khớp Cá Nhân):</strong> Cột <code>A2:A501</code> chứa 500 điểm chuẩn <code>=NORM.INV(RAND(),100,10)</code>; Cột <code>B2</code> gõ <code>=A2^5</code> (hình lệch cực độ); Cột <code>C2</code> gõ <code>=B2^(1/5)</code>; Cột kiểm chứng <code>D2</code> gõ <code>=C2-A2</code> (đạt <code>0.000000000</code>!). Thêm các cột <code>=EXP($A$2/10)</code>, <code>=1/$A$2</code>, <code>=ASIN(SQRT(E2))</code> cùng biểu đồ Histogram lưu thành tệp <code>Transformation_Atlas.xlsx</code> đúng lời khuyên của Dr. Harry!</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY GEMBA &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Phá Bẫy &ldquo;Lạm Dụng Logarit&rdquo; Tại Nhà Máy Dược Phẩm: Chọn Đúng Nghịch Đảo <code>&lambda; = &minus;1</code> (Tốc Độ Lọc) &amp; Tiết Kiệm 520,000 USD/Năm</h2>
+    <div class="section-subheading">Tại sao ép hàm <code>ln(Y)</code> vào biến thời gian lọc <code>Time = Volume / Flow</code> lại làm mờ tín hiệu DOE, trong khi Box-Cox <code>&lambda; = &minus;1</code> giải mã ngay bài toán?</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Nhà máy dược phẩm chạy thử nghiệm tối ưu quy trình lọc dung dịch vô trùng với CTQ là <strong>Thời gian lọc 1 mẻ 1,000 lít (<code>Time</code>, phút; <code>USL = 45 phút</code>)</strong>. Dữ liệu thô lệch phải rất nặng (<code>Skewness = +2.35</code>, <code>AD P &lt; 0.005</code>), mỗi mẻ lọc quá 45 phút bị giảm hoạt tính phải tái chế tốn <code>13,000 USD/mẻ</code>.</h4>
+      <p><strong>Cái bẫy dùng duy nhất <code>ln(Y)</code> theo quán tính:</strong> Black Belt thấy chữ &ldquo;Thời gian&rdquo; liền lập tức lấy <code>ln(Time)</code> mà không kiểm tra Box-Cox! Kết quả trên miền <code>ln(Time)</code> vẫn còn lệch phải (<code>AD P = 0.008 &lt; 0.05</code>), phần dư DOE méo mó khiến yếu tố <em>Áp suất chênh màng lọc</em> bị ẩn mất (<code>P = 0.09</code>) &mdash; nhóm suýt kết luận sai là áp suất không ảnh hưởng!</p>
+      <p><strong>Đột phá chuẩn Master Black Belt theo VTT 16:</strong> MBB chạy ngay <strong>Box-Cox Transformation</strong>: đường cong phương sai chỉ đích danh <strong><code>Optimal &lambda; = &minus;0.94</code></strong> (khoảng tin cậy 95% là <code>[&minus;1.28, &minus;0.61]</code> &mdash; hoàn toàn loại trừ <code>&lambda; = 0 [Log]</code> nhưng ôm gọn <strong><code>Rounded &lambda; = &minus;1</code></strong>!). Biến đổi sang <strong><code>&minus;1 / Time</code></strong> (bản chất vật lý chính là <strong>Lưu lượng lọc <code>Flow = 1,000 / Time</code></strong> tuân theo phân phối Chuẩn!), <code>AD P-Value</code> nhảy vọt lên <strong><code>0.64</code></strong>! Chạy lại DOE trên <code>Flow</code> phát hiện ngay <em>Áp suất chênh màng lọc</em> là biến <code>X</code> quyết định (<code>P = 0.0002</code>, <code>R&sup2; = 89%</code>), tối ưu áp suất cắt 40 mẻ tái chế/năm và mang về <strong><code>520,000 USD/năm</code></strong> Hard Savings!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Mò Mẫm Thủ Công &amp; Bỏ Qua Ý Nghĩa Vật Lý</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Thấy dữ liệu lệch phải là chỉ biết mỗi <code>ln(Y)</code>, không kiểm tra xem <code>&lambda; = 0</code> có nằm trong khoảng tin cậy Box-Cox hay không!</li>
+          <li>Chấp nhận các số mũ lẻ kỳ dị (như <code>Y<sup>0.137</sup></code>) dù <code>&lambda; = 0</code> hoặc <code>0.5</code> nằm ngay trong 95% CI, khiến kỹ sư hiện trường không hiểu!</li>
+          <li>Dùng <code>+1/Y</code> (<code>&lambda; = &minus;1</code>) mà quên đảo chiều giới hạn <code>USL &harr; LSL</code>, làm sai dấu toàn bộ chỉ số năng lực!</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Hệ Thống Hóa Bằng Tukey, Box-Cox &amp; Johnson</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Dùng <strong>Box-Cox</strong> định vị chính xác <code>&lambda;</code> trên Thang Tukey, chỉ biến đổi khi <code>&lambda; = 1</code> nằm ngoài 95% CI!</li>
+          <li>Chọn <strong><code>Rounded &lambda;</code> có ý nghĩa vật lý rõ ràng</strong> (<code>&minus;1 = Tốc độ</code>, <code>0 = Log</code>, <code>0.5 = Căn bậc hai</code>, <code>2 = Bình phương</code>).</li>
+          <li>Chỉ chuyển sang <strong>Johnson Transformation</strong> (hoặc kiểm định phi tham số) khi dữ liệu có giá trị <code>&le; 0</code> hoặc Box-Cox thất bại!</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định quy luật X^K &harr; Y^(1/K), Thang Lũy Thừa Tukey, Box-Cox 95% CI, bẫy dấu nghịch đảo và lựa chọn Johnson</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Quy Luật Nghịch Đảo Tổng Quát <code>X<sup>K</sup> &harr; Y<sup>1/K</sup></code> &amp; Thí Nghiệm <code>X<sup>5</sup></code> (VTT 16)</span>
+      <div class="quiz-question">Câu 1: Trong thí nghiệm triệt để ở <strong>VTT 16</strong>, Dr. Mikel J. Harry lấy 500 điểm chuẩn <code>N(100, 10)</code> nâng lên mũ 5 (<code>=A1^5</code>) trong Excel để tạo phân phối lệch phải cực độ. Công thức nghịch đảo chính xác đưa cột kết quả (<code>Col B</code>) trở về dữ liệu chuẩn gốc (sai số <code>0.000000</code>) và quy luật tổng quát là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0516-1', 'Trap: Dividing B1 by 5 only scales linearly (leaving extreme right-skewness completely intact)! To invert a power K = 5, you MUST raise B1 to the fractional exponent 1/5: =B1^(1/5)!', 'Bẫy chia tuyến tính cho 5: Chia cho 5 chỉ thu nhỏ tỷ lệ chứ hoàn toàn không sửa được độ lệch do lũy thừa 5; phải lấy lũy thừa phân số =B1^(1/5) (tổng quát Y^(1/K))!')">A. Chia cột kết quả cho 5 (=B1/5), theo quy luật tổng quát chia cho hệ số mũ K để khử toàn bộ độ lệch phải</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0516-1', 'Correct! Exact VTT 16 formula: =B1^(1/5), returning Col C - Col A = 0.000000 to many decimal places! Generalized law: if raw data behaves like X^K, apply Y^(1/K) to restore exact Normality!', 'Chính xác! Đúng công thức Excel trong VTT 16: =B1^(1/5) trả về sai số tuyệt đối 0.000000; tổng quát hóa nếu dữ liệu sinh theo lũy thừa X^K thì lấy Y^(1/K) để quay về phân phối chuẩn!')">B. Nâng cột kết quả lên lũy thừa 1/5 (=B1^(1/5)), theo quy luật tổng quát lấy Y^(1/K) để hoàn chuẩn chính xác 100%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0516-1', 'Trap: Taking =B1^(-5) computes 1 / X^25 (minus 25th power!), making numbers virtually zero instead of restoring X! The inverse of exponent K is 1/K (reciprocal exponent), NOT -K!', 'Bẫy nhầm số mũ nghịch đảo (1/K) thành số mũ đối (-K): Lấy =B1^(-5) sẽ biến X^5 thành 1/X^25 gần bằng 0! Phép nghịch đảo của mũ K là mũ 1/K, tức =B1^(1/5)!')">C. Nâng cột kết quả lên lũy thừa âm &minus;5 (=B1^(-5)), theo quy luật tổng quát đổi dấu số mũ thành &minus;K để hoàn chuẩn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0516-1', 'Trap: Taking LN(B1) gives 5*ln(X), which does NOT equal the original normal X (Col C - Col A is NOT zero, and ln(X) slightly left-skews a Normal variable)! The exact inverse of X^5 is B1^(1/5)!', 'Bẫy dùng hàm LN cho hàm lũy thừa X^5: Lấy ln(X^5) = 5*ln(X) hoàn toàn không trả về giá trị gốc X (sai số không bằng 0); phép nghịch đảo chính xác của X^5 là =B1^(1/5)!')">D. Lấy logarit tự nhiên (=LN(B1)), vì hàm logarit luôn khôi phục chính xác 100% giá trị gốc cho mọi phép nâng lũy thừa</button>
+      </div>
+      <div id="fb-bs0516-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Thứ Tự Sức Mạnh Trên Thang Lũy Thừa Tukey (Tukey Ladder of Powers)</span>
+      <div class="quiz-question">Câu 2: Trên <strong>Thang Lũy Thừa Tukey</strong> (<code>&lambda; = &minus;2, &minus;1, &minus;0.5, 0, +0.5, +1, +2</code>), chiều di chuyển nào tương ứng với việc <strong>tăng dần cường độ nén đuôi Lệch Phải</strong> từ dữ liệu gốc (<code>&lambda; = 1</code>)?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0516-2', 'Correct! Stepping DOWN the Tukey Ladder from lambda = 1 increases right-tail compression step by step: +0.5 (sqrt Y) -> 0 (ln Y) -> -0.5 (-1/sqrt Y) -> -1 (-1/Y) -> -2 (-1/Y^2)!', 'Chính xác! Đi XUỐNG bậc thang từ &lambda; = 1 tăng dần lực nén đuôi phải theo đúng thứ tự: +0.5 (&radic;Y) &rarr; 0 (ln Y) &rarr; &minus;0.5 (&minus;1/&radic;Y) &rarr; &minus;1 (&minus;1/Y) &rarr; &minus;2 (&minus;1/Y&sup2;)!')">A. Đi xuống từ &lambda; = 1: Căn bậc hai (+0.5) &rarr; Logarit (0) &rarr; Nghịch đảo căn (&minus;0.5) &rarr; Nghịch đảo (&minus;1) &rarr; Nghịch đảo bình phương (&minus;2)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0516-2', 'Trap: Going UP from lambda = 1 to +2, +3, +5 makes RIGHT skewness vastly WORSE (as VTT 15 & VTT 16 proved with X^2 and X^5)! Stepping UP fixes LEFT skewness!', 'Bẫy đi ngược lên bậc thang: Tăng &lambda; lên +2, +3, +5 làm LỆCH PHẢI nặng gấp bội (đã chứng minh ở Bài 15 và 16); bước lên chỉ dùng để chữa LỆCH TRÁI!')">B. Đi lên từ &lambda; = 1: Bình phương (+2) &rarr; Lập phương (+3) &rarr; Mũ năm (+5) để kéo phẳng dần chiếc đuôi lệch phải</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0516-2', 'Trap: Square Root (+0.5) is WEAKER than Log (0), and Log (0) is WEAKER than Reciprocal (-1)! You scrambled the monotonic order of Tukey Ladder!', 'Bẫy xếp lộn thứ tự sức mạnh: Logarit (&lambda; = 0) nén mạnh hơn Căn bậc hai (&lambda; = +0.5), và Nghịch đảo (&lambda; = -1) nén mạnh hơn cả Logarit!')">C. Đi từ Logarit (0) &rarr; Căn bậc hai (+0.5) &rarr; Bình phương (+2) &rarr; Nghịch đảo (&minus;1) theo mức nén đuôi phải tăng dần</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0516-2', 'Trap: Negative lambdas (-0.5, -1, -2) are the STRONGEST right-skew compressors, NOT left-skew fixers! Left skewness is cured exclusively by going UP (lambda > 1: Y^2, Y^3)!', 'Bẫy nhầm bậc âm chữa lệch trái: Các bậc âm (&minus;0.5, &minus;1, &minus;2) là nhóm nén LỆCH PHẢI mạnh nhất trên thang Tukey; còn chữa lệch trái phải đi lên bậc dương (&lambda; &gt; 1)!')">D. Các bậc âm (&minus;0.5, &minus;1, &minus;2) chuyên dùng chữa lệch trái nặng, còn chỉ duy nhất bậc 0 (Log) mới dùng chữa lệch phải</button>
+      </div>
+      <div id="fb-bs0516-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính Toán <code>Z<sub>USL</sub></code> Khi Dùng Phép Nghịch Đảo Không Dấu Trừ (<code>Y' = 1 / Y</code>)</span>
+      <div class="quiz-question">Câu 3: Dữ liệu thời gian lọc <code>T</code> (phút, yêu cầu càng nhỏ càng tốt với <strong><code>USL = 50 phút</code></strong>) được biến đổi thành tốc độ lọc <strong><code>Y' = 1 / T</code></strong> (không gắn dấu trừ), thu được phân phối chuẩn <code>Y' ~ N(&mu;' = 0.050, &sigma;' = 0.010)</code>. Hãy xác định đúng loại giới hạn quy đổi và tính chính xác <strong><code>Z</code></strong> (cùng tỷ lệ lỗi)!</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0516-3', 'Trap: Because 1/T REVERSES order (larger T = smaller 1/T!), USL = 50 min becomes a LOWER spec limit LSL_prime = 1/50 = 0.020! Thus Z = (0.050 - 0.020) / 0.010 = +3.00 (NOT -3.00)!', 'Bẫy quên đảo chiều khi dùng +1/T: Thời gian T <= 50 phút tương đương tốc độ 1/T >= 0.020 (biến thành giới hạn DƯỚI LSL = 0.020)! Do đó Z = (0.050 - 0.020) / 0.010 = +3.00 (rất tốt, chỉ 0.135% lỗi)!')">A. USL giữ nguyên là giới hạn trên 0.020; tính được Z = (0.020 &minus; 0.050) / 0.010 = &minus;3.00 (99.86% số mẻ bị lỗi!)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0516-3', 'Trap: Subtracting 0.050 from raw USL = 50 min mixes minutes with 1/minutes! Always transform USL to LSL_prime = 1/50 = 0.020 => Z = (0.050 - 0.020) / 0.010 = +3.00!', 'Bẫy quên nghịch đảo USL = 50 phút thành 1/50 = 0.020: Không thể lấy 50 phút thô trừ đi 0.050 (1/phút)! Phải đổi USL thành LSL mới = 0.020 để tính ra Z = +3.00!')">B. Giữ nguyên USL = 50 phút; tính được Z = (50 &minus; 0.050) / 0.010 = 4,995 (năng lực tuyệt đối hoàn hảo không lỗi)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0516-3', 'Trap: 1/50 = 0.020 (NOT 0.002!), and USL flips to LSL_prime = 0.020 => Z = (0.050 - 0.020) / 0.010 = +3.00 (NOT +4.80)!', 'Bẫy bấm nhầm 1/50 thành 0.002: 1 chia 50 bằng đúng 0.020; suy ra LSL mới = 0.020 và Z = (0.050 - 0.020) / 0.010 = +3.00 (0.135% lỗi)!')">C. USL đảo thành giới hạn dưới LSL = 0.002; tính được Z = (0.050 &minus; 0.002) / 0.010 = +4.80 (hầu như bằng 0% lỗi)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0516-3', 'Correct! Master-level guardrail: T <= 50 min is algebraically equivalent to 1/T >= 1/50 = 0.020! So USL flips to LSL_prime = 0.020, giving Z_LSL = (0.050 - 0.020) / 0.010 = +3.00 (Cpu/Cpl = 1.00, 0.135% defect rate)!', 'Chính xác! Đẳng cấp Master Black Belt: Vì +1/T đảo chiều thứ tự, T <= 50 phút trở thành 1/T >= 0.020 (giới hạn dưới LSL mới = 0.020); suy ra Z = (0.050 - 0.020) / 0.010 = +3.00 (0.135% lỗi)!')">D. Vì +1/T đảo chiều, USL = 50 thành giới hạn dưới LSL = 0.020; tính được Z = (0.050 &minus; 0.020) / 0.010 = +3.00 (0.135% lỗi)</button>
+      </div>
+      <div id="fb-bs0516-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Đọc Khoảng Tin Cậy 95% Của Box-Cox &amp; Nguyên Tắc Chọn <code>Rounded &lambda;</code> Tối Giản</span>
+      <div class="quiz-question">Câu 4: Khi chạy <code>Box-Cox Transformation</code> trên Minitab cho một biến quy trình dương (<code>N = 120</code>), đồ thị trả về <strong><code>Optimal &lambda; = 0.62</code></strong> với khoảng tin cậy 95% là <strong><code>[0.18, 1.12]</code></strong>. Dựa theo chuẩn thực chiến Six Sigma, bạn ra quyết định nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0516-4', 'Trap: Look closely at the 95% CI [0.18, 1.12] — it CONTAINS lambda = 1 (no transformation needed)! Never force a messy exponent like Y^0.62 when lambda = 1 is statistically plausible!', 'Bẫy chỉ nhìn Optimal lambda = 0.62 mà quên soi khoảng tin cậy 95%: Vì khoảng [0.18, 1.12] CHỨA NGAY &lambda; = 1 (không biến đổi), dữ liệu gốc đã đủ chuẩn — không cần biến đổi thừa!')">A. Bắt buộc biến đổi toàn bộ cột dữ liệu theo đúng số mũ tối ưu Y^0.62 để tối đa hóa P-Value trên báo cáo kiểm định</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0516-4', 'Trap: lambda = 0 (Log) is actually OUTSIDE the 95% CI [0.18, 1.12], while lambda = 1 (Raw data) IS INSIDE! Do NOT apply Log when 0 is excluded and 1 is included!', 'Bẫy chọn &lambda; = 0 nằm ngoài khoảng tin cậy: Mốc 0 nằm ngoài [0.18, 1.12] trong khi mốc &lambda; = 1 nằm gọn bên trong — vì vậy giữ nguyên dữ liệu gốc là quyết định chuẩn xác nhất!')">B. Bỏ qua số lẻ 0.62 và ép sử dụng phép biến đổi Logarit (&lambda; = 0) vì Logarit là phép biến đổi phổ biến nhất</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0516-4', 'Correct! Golden Box-Cox Parsimony Rule: Because lambda = 1 lies INSIDE the 95% confidence interval [0.18, 1.12], there is NO statistically significant benefit to transforming — keep the raw original data (lambda = 1)!', 'Chính xác! Quy tắc tối giản Box-Cox: Vì &lambda; = 1 nằm gọn bên trong khoảng tin cậy 95% [0.18, 1.12], biến đổi không tạo cải thiện có ý nghĩa thống kê — hãy GIỮ NGUYÊN dữ liệu gốc!')">C. Giữ nguyên dữ liệu gốc (&lambda; = 1) không cần biến đổi, vì mốc &lambda; = 1 nằm gọn trong khoảng tin cậy 95% [0.18, 1.12]</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0516-4', 'Trap: Johnson transformation is ONLY a fallback when Box-Cox fails (and lambda = 1 is excluded)! Here lambda = 1 is already inside the 95% CI, meaning raw data is fine as-is!', 'Bẫy dùng dao mổ trâu giết gà: Khi &lambda; = 1 đã nằm trong 95% CI của Box-Cox, dữ liệu gốc đã ổn định để phân tích thẳng — tuyệt đối không cần gọi đến phép biến đổi Johnson phức tạp!')">D. Chuyển ngay sang chạy phép biến đổi Johnson vì khoảng tin cậy Box-Cox rộng từ 0.18 đến 1.12 chứng tỏ Box-Cox thất bại</button>
+      </div>
+      <div id="fb-bs0516-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Chọn Phép Biến Đổi Lượng Giác Chuẩn Mực Cho Dữ Liệu Tỷ Lệ Nhị Thức (<code>p &isin; [0, 1]</code>)</span>
+      <div class="quiz-question">Câu 5: Trong thiết kế thí nghiệm DOE đánh giá <strong>tỷ lệ sản phẩm đạt chất lượng <code>p</code></strong> của 16 lần chạy (<code>p</code> biến thiên từ <code>0.02</code> đến <code>0.98</code>, phương sai phụ thuộc tỷ lệ <code>p(1&minus;p)/n</code> nên vi phạm đồng nhất phương sai ở gần 0% và 100%). Nhóm hàm lượng giác nào trong hệ sinh thái <strong>VTT 16</strong> được sinh ra chuyên biệt để ổn định phương sai cho tỷ lệ <code>p</code>?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0516-5', 'Correct! The Angular / Arcsine Square-Root transformation Y_prime = arcsin(sqrt(p)) stretches both boundaries near 0 and 1, stabilizing Binomial variance to ~1/(4n) for valid ANOVA and DOE!', 'Chính xác! Phép biến đổi lượng giác góc arcsin(&radic;p) giãn đều cả hai biên sát 0% và 100%, ổn định phương sai Nhị thức về hằng số ~1/(4n) giúp chạy ANOVA và DOE hoàn toàn hợp lệ!')">A. Phép biến đổi góc arcsin(&radic;p), giúp giãn đều hai biên gần 0% và 100% để ổn định phương sai Nhị thức cho DOE</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0516-5', 'Trap: cos(p) is decreasing on [0, 1] and does NOT stabilize Binomial p(1-p)/n variance at both ends! The exact classical trigonometric variance-stabilizer for proportions is arcsin(sqrt(p))!', 'Bẫy chọn nhầm hàm lượng giác: cos(p) nghịch biến trên [0, 1] và không ổn định được phương sai Nhị thức ở hai đầu biên; công thức chuẩn quốc tế là arcsin(&radic;p)!')">B. Phép biến đổi cos(p), giúp nén cả hai biên 0% và 100% lại gần tâm 0.50 để thu nhỏ sai số chuẩn trong phân tích DOE</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0516-5', 'Trap: Squaring p (p^2) only addresses left skew near 1 and compresses values near 0, failing to stabilize variance at BOTH boundaries! Use arcsin(sqrt(p)) (or Logit ln(p/(1-p)))!', 'Bẫy dùng p^2 cho tỷ lệ trải rộng hai biên: Bình phương chỉ giãn gần 1 nhưng lại bóp nghẹt gần 0; chỉ có arcsin(&radic;p) (hoặc Logit) mới cân bằng phương sai đồng thời cả hai biên 0 và 1!')">C. Phép bình phương p&sup2;, giúp kéo đồng thời cả hai biên sát 0% và 100% về dạng phân phối chuẩn có phương sai bằng nhau</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0516-5', 'Trap: Reciprocal 1/p explodes to infinity near p = 0 (and fails completely if any run has p = 0%)! Arcsine square-root arcsin(sqrt(p)) handles both p = 0 and p = 1 cleanly!', 'Bẫy chia cho 0 với 1/p: Khi p tiến về 0%, hàm 1/p bùng nổ ra vô cực; còn arcsin(&radic;p) xử lý gọn gàng cả hai giá trị biên p = 0 và p = 1!')">D. Phép nghịch đảo 1/p, giúp loại bỏ hoàn toàn sự phụ thuộc giữa phương sai và trung bình ở mọi tỷ lệ từ 0% đến 100%</button>
+      </div>
+      <div id="fb-bs0516-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Chiến Lược Chuyển Đổi Khi Box-Cox Thất Bại (Dữ Liệu Có Số Âm Hoặc Hình Dạng Phức Tạp)</span>
+      <div class="quiz-question">Câu 6: Bạn đang tính năng lực <code>C<sub>pk</sub></code> cho biến <strong>sai lệch nhiệt độ buồng sấy <code>&Delta;T</code></strong> (đơn đỉnh, không có hỗn hợp nhóm, nhưng chứa cả giá trị âm từ <code>&minus;6.5&deg;C</code> đến <code>+18.2&deg;C</code> và đuôi phải dày). Khi chạy Box-Cox trên Minitab, phần mềm báo lỗi <em>&ldquo;Box-Cox requires all values &gt; 0&rdquo;</em>; kể cả sau khi dịch dương cộng <code>+10</code>, Box-Cox tối ưu vẫn chỉ cho <code>AD P = 0.012</code>. Bước đi tối ưu tiếp theo của Master Black Belt là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0516-6', 'Trap: Deleting all negative readings (&Delta;T <= 0) falsifies the lower side of the temperature distribution and ruins Cpk accuracy! Use Johnson Transformation or Non-Normal Distribution Fitting!', 'Bẫy xóa toàn bộ số âm: Cắt bỏ các phép đo <= 0 làm mất một nửa sự thật của quy trình sấy; hãy chuyển sang phép biến đổi Johnson (hỗ trợ cả số âm/0) hoặc khớp họ phân phối phi chuẩn!')">A. Xóa sạch toàn bộ các phép đo nhiệt độ âm và bằng 0 để Box-Cox chạy không bị báo lỗi rồi tính Cpk trên phần dương</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0516-6', 'Trap: Ignoring AD P = 0.012 and using raw Normal Cpk on a heavy right-tailed temperature dataset severely misestimates scrap rates! Use Johnson Transformation (which supports negative data directly) or Distribution ID!', 'Bẫy nhắm mắt chạy Normal thô khi P = 0.012: Tính Cpk cực kỳ nhạy ở hai đuôi; khi Box-Cox thất bại trên dữ liệu đơn đỉnh có số âm, công cụ chuẩn của Minitab là Johnson Transformation!')">B. Bỏ qua cảnh báo P = 0.012 và chạy thẳng Cpk chuẩn trên dữ liệu thô vì nhiệt độ luôn tuân theo phân phối chuẩn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0516-6', 'Trap: Raising negative numbers to X^5 or Y^(1/5) without fixing the shape failure still ignores Minitabs dedicated Johnson Transformation family (SB, SL, SU), built specifically for negative/complex unimodal data!', 'Bẫy thử mò mũ 5 thủ công: Khi Box-Cox tổng quát toàn trục số mũ đã không đạt P > 0.05, việc nâng mũ thủ công cũng sẽ thất bại; phải dùng Johnson Transformation (3 họ SB/SL/SU) hoặc Non-Normal Capability!')">C. Nâng toàn bộ dữ liệu sai lệch nhiệt độ lên lũy thừa 5 (=A1^5) để ép đồ thị trở về dạng chuẩn trước khi tính Cpk</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0516-6', 'Correct! Textbook MBB escalation path: When data is unimodal (no mixture) yet contains <= 0 values or Box-Cox fails to reach P > 0.05, run Minitabs Johnson Transformation (SB/SL/SU, works directly on negative data!) or Individual Distribution Identification for Non-Normal Capability!', 'Chính xác! Lộ trình leo thang chuẩn MBB: Khi dữ liệu đơn đỉnh sạch (không trộn nhóm) nhưng có số âm/0 hoặc Box-Cox không đạt P > 0.05, chuyển ngay sang Johnson Transformation (hỗ trợ trực tiếp số âm) hoặc khớp phân phối phi chuẩn!')">D. Chuyển sang chạy Johnson Transformation trên Minitab (hỗ trợ trực tiếp số âm với 3 họ S_B/S_L/S_U) hoặc khớp phân phối phi chuẩn</button>
+      </div>
+      <div id="fb-bs0516-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Kiểm Soát Cái Bẫy &ldquo;Thần Thánh Hóa Biến Đổi&rdquo; Khi Trình Bày Với Ban Điều Hành &amp; Hiện Trường</span>
+      <div class="quiz-question">Câu 7: Một Black Belt trẻ vừa học xong <strong>VTT 16</strong> liền biến đổi mọi biến KPI trên bảng điều khiển hàng ngày của nhà máy bằng <strong>Johnson <code>S<sub>U</sub></code></strong> phức tạp (<code>0.42 + 1.18 &times; arcsinh((Y &minus; 12.4)/3.1)</code>) và yêu cầu tổ trưởng đọc biểu đồ kiểm soát <code>I-MR</code> hàng giờ trên trục <code>Z<sub>Johnson</sub></code> thay vì mm hay phút. Master Black Belt điều chỉnh chiến lược triển khai thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0516-7', 'Trap: Forcing shop-floor operators to calculate arcsinh hourly destroys Gemba usability and guarantees chart abandonment! Keep shop-floor charts intuitive (back-transformed limits or simple lambda like ln/sqrt/1/Y)!', 'Bẫy hàn lâm hóa hiện trường: Bắt công nhân vận hành bấm công thức arcsinh mỗi giờ sẽ làm bảng SPC bị bỏ xó ngay tuần sau! Phải giữ giao diện hiện trường trực quan theo đơn vị thật!')">A. Đưa toàn bộ công nhân dây chuyền đi học lại giải tích ngược arcsinh để họ tự tính tay và chấm điểm kiểm soát Johnson trên bảng mỗi giờ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0516-7', 'Trap: Banning ALL transformations throws away valid statistical power when capability or ANOVA truly requires normalization! The right balance is simple meaningful Box-Cox + back-transformed Gemba limits!', 'Bẫy cực đoan cấm tiệt biến đổi: Không cần cấm biến đổi mà phải biết tách bạch: tính toán thống kê trên miền chuẩn (ưu tiên &lambda; đơn giản), còn hiển thị hiện trường bằng giới hạn đã hoàn chuyển!')">B. Ban hành lệnh cấm tuyệt đối mọi phép biến đổi dữ liệu trong toàn nhà máy vì công nhân hiện trường sẽ không bao giờ hiểu và áp dụng được</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0516-7', 'Correct! Master Black Belt golden deployment standard: Prefer simple physically meaningful transforms (Box-Cox rounded lambda) ONLY when needed, keep math inside Minitab/MES backend, and back-transform control/action limits back into real units (mm, min) for shop-floor visual management!', 'Chính xác! Chuẩn triển khai Gemba của MBB: Chỉ biến đổi khi thật cần và ưu tiên bậc Box-Cox đơn giản có ý nghĩa vật lý; giấu phép tính trong hệ thống nền và hoàn chuyển giới hạn cảnh báo về đơn vị thật (mm, phút) cho tổ trưởng!')">C. Chỉ biến đổi khi cần (ưu tiên &lambda; đơn giản có ý nghĩa vật lý), chạy ngầm trong phần mềm và hoàn chuyển ngưỡng cảnh báo về đơn vị thật</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0516-7', 'Trap: Replacing Johnson with X^5 makes numbers explode into tens of billions (10^10), making shop-floor reading even worse! Always back-transform limits into real operating units!', 'Bẫy thay Johnson bằng mũ 5: Nâng lên mũ 5 tạo ra con số hàng chục tỷ còn khó đọc gấp bội; giải pháp đúng là hoàn chuyển các ngưỡng kiểm soát về đơn vị đo thực tế tại hiện trường!')">D. Thay phép biến đổi Johnson bằng phép nâng lũy thừa bậc 5 (=Y^5) vì phép nhân lũy thừa quen thuộc và dễ bấm trực tiếp trên máy tính cầm tay</button>
+      </div>
+      <div id="fb-bs0516-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Áp Dụng Toàn Diện Quy Trình Khép Kín Của Chuyên Đề Distribution Analysis (Bài 01&ndash;16)</span>
+      <div class="quiz-question">Câu 8: Bạn nhận một bộ dữ liệu CTQ liên tục hoàn toàn mới từ hiện trường (<code>N = 300</code>) để đánh giá năng lực quy trình <code>C<sub>pk</sub></code> và chuẩn bị chạy <code>ANOVA</code> giữa 3 dây chuyền. Trình tự <strong>chuẩn mực Master Black Belt</strong> tổng hợp trọn vẹn tinh hoa từ Bài 12 đến Bài 16 là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0516-8', 'Trap: Running Johnson FIRST before graphing and stratifying can blindly hide Bimodal line differences, Special Cause outliers, or data entry typos! Always Graph & Stratify FIRST!', 'Bẫy biến đổi mù trước khi nhìn đồ thị: Chạy Johnson ngay từ bước 1 sẽ che lấp lỗi nhập liệu, ngoại lai Special Cause và sự khác biệt hai đỉnh giữa 3 dây chuyền! Phải vẽ đồ thị và phân tầng trước tiên!')">A. Chạy ngay Johnson Transformation ở bước 1 &rarr; Xóa toàn bộ các dấu * vượt rào trên Boxplot &rarr; Tính Cpk và chạy ANOVA một lần duy nhất</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0516-8', 'Correct! The complete Distribution Analysis Capstone protocol: (1) Graph first (3-graph triad + Stratified Boxplot by line); (2) Verify outliers/bimodality physically; (3) If unimodal non-normal, apply simple Box-Cox/Tukey transform (or Johnson fallback) + verify AD P > 0.05; (4) Transform specs synchronously & back-transform conclusions for P&L!', 'Chính xác! Quy trình đỉnh cao tổng kết toàn chuyên đề: (1) Vẽ Tam giác 3 đồ thị + Boxplot phân tầng theo 3 dây chuyền; (2) Soi ngoại lai & tách đa đỉnh; (3) Chọn biến đổi Tukey/Box-Cox (hoặc Johnson) + kiểm AD P > 0.05; (4) Đổi đồng bộ USL/LSL và hoàn chuyển kết quả cho lãnh đạo!')">B. Vẽ 3 đồ thị + Boxplot phân tầng 3 chuyền &rarr; Xử lý ngoại lai/đa đỉnh &rarr; Biến đổi Tukey/Box-Cox (AD P &gt; 0.05) &rarr; Đổi USL &amp; hoàn chuyển</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0516-8', 'Trap: Skipping graphical inspection and blindly running ANOVA + raw Normal Cpk violates every single rule from VTT 12–16 and risks catastrophic Cpk / SLA miscalculation!', 'Bẫy bỏ qua toàn bộ phân tích phân phối: Chạy thẳng ANOVA và Cpk thô rồi chỉ vẽ đồ thị khi Cpk thấp là sai nguyên tắc cốt lõi của Dr. Harry (&ldquo;Always first graph our data!&rdquo;)!')">C. Chạy thẳng ANOVA và Cpk chuẩn trên dữ liệu gốc để tiết kiệm tối đa thời gian; chỉ vẽ thêm Histogram nếu chỉ số Cpk thấp hơn 1.00</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0516-8', 'Trap: Applying LN(Y) blindly to every CTQ fails on left-skewed data (OEE/Yield), zero-containing Poisson counts, and reciprocal rate data (lambda = -1)! Always diagnose shape and check Box-Cox first!', 'Bẫy đóng khung hàm Log cho mọi dữ liệu: Áp mù LN(Y) sẽ làm hỏng dữ liệu lệch trái, lỗi số 0 trên đếm Poisson và bỏ lỡ phép nghịch đảo &lambda; = &minus;1! Phải luôn chẩn đoán hình dạng trước!')">D. Mặc định biến đổi toàn bộ 300 dòng bằng hàm LN(Y) ngay từ đầu &rarr; Tính Cpk với USL gốc &rarr; Báo cáo kết quả trực tiếp trên đơn vị ln</button>
+      </div>
+      <div id="fb-bs0516-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Chân Lý Cốt Lõi Về Các Phép Biến Đổi Tổng Quát (VTT 16)</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem chuẩn định nghĩa Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Quy luật nghịch đảo tổng quát của Dr. Mikel J. Harry trong <strong>VTT 16</strong> (minh họa qua <code>X<sup>5</sup></code>) là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Nếu dữ liệu lệch phát sinh theo quy luật lũy thừa <strong><code>X<sup>K</sup></code></strong> (như <code>A1^5</code>), thì phép nâng lên mũ phân số <strong><code>Y<sup>1/K</sup></code></strong> (<code>=B1^(1/5)</code>) sẽ đưa nó trở về phân phối chuẩn gốc chính xác tuyệt đối (sai số <code>0.000000</code>)!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Thứ tự 7 nấc chuẩn trên <strong>Thang Lũy Thừa Tukey (<code>&lambda;</code>)</strong> và quy tắc hướng đi?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><code>&minus;2 (&minus;1/Y&sup2;)</code>, <code>&minus;1 (&minus;1/Y)</code>, <code>&minus;0.5 (&minus;1/&radic;Y)</code>, <code>0 (ln Y)</code>, <code>+0.5 (&radic;Y)</code>, <strong><code>+1 (Gốc)</code></strong>, <code>+2 (Y&sup2;)</code>. <strong>Xuống dưới 1</strong> = chữa lệch phải; <strong>Lên trên 1</strong> = chữa lệch trái!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Bẫy sống còn khi dùng phép nghịch đảo <strong><code>+1 / Y</code></strong> (không có dấu trừ) để tính <code>C<sub>pk</sub></code> là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><code>+1 / Y</code> <strong>đảo ngược 180&deg; thứ tự giá trị</strong>: giới hạn trên <code>USL</code> biến thành <strong>giới hạn dưới <code>LSL' = 1 / USL</code></strong> (và ngược lại)! Dùng <code>&minus;1 / Y</code> như chuẩn Box-Cox sẽ giữ nguyên chiều tăng!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Khi nào <strong>Box-Cox</strong> bảo ta <em>&ldquo;Không cần biến đổi&rdquo;</em> và khi nào phải chuyển sang <strong>Johnson</strong>?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Nếu <strong><code>&lambda; = 1</code> nằm trong khoảng tin cậy 95%</strong> &rArr; giữ nguyên dữ liệu gốc! Chỉ chuyển sang <strong>Johnson (<code>S<sub>B</sub>, S<sub>L</sub>, S<sub>U</sub></code>)</strong> khi dữ liệu đơn đỉnh có số <code>&le; 0</code> hoặc Box-Cox tối ưu vẫn <code>AD P &le; 0.05</code>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q"><strong>&ldquo;Excel Transformation Atlas&rdquo;</strong> mà Dr. Harry khuyên mỗi Black Belt tự xây cuối VTT 16 là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Một tệp Excel mẫu ép 500 điểm chuẩn qua các hàm (<code>X&sup2;, X<sup>5</sup>, e<sup>X</sup>, 1/X, sin, arctan...</code>) kèm biểu đồ kết quả để <strong>so khớp hình dạng</strong> với dữ liệu thực tế và gọi ra ngay phép nghịch đảo chuẩn xác!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước hoàn thiện bộ công cụ biến đổi dữ liệu chuẩn Master Black Belt cho mọi dự án DMAIC</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1 (Tự Xây Tệp <code>Transformation_Atlas.xlsx</code> Theo Đúng Lời Khuyên VTT 16):</strong> Tạo 1 bảng Excel gồm 500 dòng chuẩn <code>N(100,10)</code> và chạy thử 6 phép ép (<code>X&sup2;, X<sup>5</sup>, e<sup>X/20</sup>, 1/X, &radic;X, arcsin(&radic;p)</code>) kèm biểu đồ đối chiếu để làm cẩm nang so khớp hình dạng cá nhân!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2 (Áp Dụng Quy Trình Quyết Định 4 Cổng Box-Cox &rarr; Johnson Cho Dự Án Hiện Tại):</strong> Cổng 1: Vẽ Tam giác 3 đồ thị + phân tầng; Cổng 2: Chạy Box-Cox kiểm tra xem <code>&lambda; = 1</code> có trong 95% CI không; Cổng 3: Chọn <code>Rounded &lambda;</code> tròn đẹp có ý nghĩa vật lý; Cổng 4: Chỉ dùng Johnson nếu Box-Cox thất bại!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3 (Thiết Lập Quy Tắc Bảo Vệ Hiện Trường &amp; Báo Cáo P&amp;L):</strong> Luôn kiểm tra kỹ dấu khi <code>&lambda; &lt; 0</code> (đảo <code>USL &harr; LSL</code> nếu dùng <code>+1/Y</code>) và hoàn chuyển toàn bộ giới hạn kiểm soát / khoảng tin cậy về đơn vị đo thực tế (phút, mm, USD) trước khi bàn giao cho Process Owner!</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

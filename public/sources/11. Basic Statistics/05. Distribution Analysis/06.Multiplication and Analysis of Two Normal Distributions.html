@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 06: Phép Nhân &amp; Phân Tích Hai Phân Phối Chuẩn (Biến Đổi Phi Tuyến, Lệch Phải &amp; Hội Tụ Lognormal) — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 960px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .math-card {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 20px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.25);
+  }
+  .math-card .title {
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--emerald-mint);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .math-equation {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-family: 'Cambria Math', Georgia, serif;
+    font-size: 1.16rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 8px 0 14px;
+    line-height: 1.4;
+  }
+  .math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    padding: 0 8px;
+  }
+  .math-num {
+    border-bottom: 2px solid var(--emerald-mint);
+    padding-bottom: 4px;
+    color: #ffffff;
+    font-size: 1.0rem;
+  }
+  .math-den {
+    padding-top: 4px;
+    color: var(--emerald-mint);
+    font-size: 1.0rem;
+  }
+  .math-var { font-style: italic; color: #ffffff; }
+  .math-card .desc {
+    font-size: 0.92rem;
+    color: #d1fae5;
+    margin-top: 10px;
+    line-height: 1.6;
+    border-top: 1px dashed rgba(110,231,183,0.3);
+    padding-top: 10px;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+  .math-card .desc strong { color: #ffffff; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 13px 14px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.77rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 16px 18px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.04rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.91rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) { background: #f1f5f9; border-color: var(--emerald); color: var(--wood-dark); }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard { height: 225px; perspective: 1000px; cursor: pointer; }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.05rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.91rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Basic Statistics &bull; Distribution Analysis &bull; Lesson 06</div>
+    <h1 class="hero-title">BÀI 06: PHÉP NHÂN &amp; PHÂN TÍCH HAI PHÂN PHỐI CHUẨN (BIẾN ĐỔI PHI TUYẾN, LỆCH PHẢI &amp; HỘI TỤ LOGNORMAL)</h1>
+    <div class="hero-title-en">Multiplication and Analysis of Two Normal Distributions</div>
+    <p class="hero-desc">Giải mã cơ chế <strong>phi tuyến (Multiplicative Function)</strong> trong <strong>VTT 06 SSMI</strong> của Dr. Mikel J. Harry khi nhân <code>Y1a ~ N(100, 10)</code> với <code>Y1b ~ N(100, 10)</code> &rarr; <code>Multiply = Y1a * Y1b</code>: vì sao <strong>trung bình bằng tích chéo (<code>100 &times; 100 = 10,000</code>)</strong>, <strong>độ lệch chuẩn tăng vọt lên <code>1,417.7</code> (mẫu Minitab VTT 06: <code>1,423</code> &mdash; hoàn toàn khác <code>14.14</code>!)</strong>, vì sao tích hai cực đại tạo ra <strong>độ lệch phải (Right Skewness) &amp; tiến về Lognormal</strong> khi nhân nhiều yếu tố, và cách đối chiếu với phép cộng trong thực chiến Six Sigma!</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 • TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Phép Nhân Hai Phân Phối Chuẩn (Vì Sao Không Còn Chuẩn?)</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Cú Sốc Phi Tuyến Của Phép Nhân <code>Y<sub>prod</sub> = Y<sub>1a</sub> &times; Y<sub>1b</sub></code> (VTT 06):</strong> Rất nhiều kỹ sư lầm tưởng nhân hai phân phối chuẩn cũng ra phân phối chuẩn giống phép cộng! Dr. Harry chỉ ra nguyên nhân vật lý cực sắc sảo: <em>&ldquo;Tích của hai giá trị cực đại lớn đi cùng nhau lớn hơn rất nhiều so với mức sụt giảm khi nhân hai giá trị nhỏ cùng nhau!&rdquo;</em> (ở mốc <code>&plusmn;3&sigma;</code>: <code>130 &times; 130 = 16,900 [+6,900]</code> trong khi <code>70 &times; 70 = 4,900 [&minus;5,100]</code>!) &rArr; phá vỡ tính đối xứng và <strong>tạo độ lệch phải (Right Skewness / Non-Normal)</strong>!</li>
+        <li><strong>Quy Luật Tham Số Exact Của Phép Nhân Hai Biến Chuẩn Độc Lập:</strong> (1) <strong>Trung bình bằng tích chéo:</strong> <code>&mu;<sub>prod</sub> = &mu;<sub>1</sub> &times; &mu;<sub>2</sub> = 100 &times; 100 = 10,000</code>; (2) <strong>Độ lệch chuẩn KHÔNG phải <code>&radic;(&sigma;<sub>1</sub><sup>2</sup> + &sigma;<sub>2</sub><sup>2</sup>)</code>!</strong> Công thức đúng là <code>&sigma;<sub>prod</sub> = &radic;(&mu;<sub>1</sub><sup>2</sup>&sigma;<sub>2</sub><sup>2</sup> + &mu;<sub>2</sub><sup>2</sup>&sigma;<sub>1</sub><sup>2</sup> + &sigma;<sub>1</sub><sup>2</sup>&sigma;<sub>2</sub><sup>2</sup>) = 1,417.74</code> (mẫu Minitab trong VTT 06 hiển thị <strong><code>1,423</code></strong>!).</li>
+        <li><strong>Hiệu Ứng Nhân Nhiều Nhân Tử &rarr; Hội Tụ Về Phân Phối Lognormal:</strong> Dr. Harry chỉ rõ trong VTT 06: <em>&ldquo;Độ lệch phải càng trở nên rõ rệt hơn khi ta nhân thêm nhiều yếu tố vào tích!&rdquo;</em> Về toán học, lấy logarit biến tích thành tổng: <code>ln(Y<sub>1</sub>&middot;Y<sub>2</sub>&cdots;Y<sub>k</sub>) = &sum;ln(Y<sub>i</sub>)</code> &rArr; theo Định lý Giới hạn Trung tâm nhân tính, tích nhiều biến dương độc lập hội tụ tự nhiên về <strong>Phân phối Lognormal</strong>!</li>
+        <li><strong>Ứng Dụng Thực Chiến &amp; Kiểm Toán P&amp;L:</strong> Phép cộng tuyến tính là công cụ chủ lực trong dung sai cơ khí; còn phép nhân xuất hiện sống còn trong <strong>Doanh thu (<code>Giá &times; Sản lượng</code>), Diện tích/Thể tích (<code>L &times; W &times; H</code>), Công suất điện (<code>V &times; I</code>) và Năng suất lũy kế (<code>RTY = Y<sub>1</sub> &times; Y<sub>2</sub> &cdots; Y<sub>k</sub></code>)</strong> &mdash; đòi hỏi <strong>mô phỏng Monte Carlo</strong> hoặc mô hình <strong>Lognormal</strong> thay vì áp mù quáng công thức Normal!</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight &mdash; Giải Mã Chi Tiết Phụ Đề &ldquo;14 23&rdquo; Trong VTT 06!)</div>
+      <p class="pro-tip-desc"><strong>Kiểm chứng toán học sắc bén giúp học viên không bao giờ sập bẫy:</strong> Khi xem VTT 06, Dr. Harry đọc kết quả Minitab của phép nhân <code>Y1a * Y1b</code> (<code>&mu; = 100, &sigma; = 10</code>) là <em>&ldquo;fourteen twenty-three&rdquo;</em> (tức <strong><code>1,423</code></strong>, đôi khi phụ đề tự động gõ nhầm thành <code>14.23</code>!). Kiểm chứng ngay bằng công thức phương sai tích: <code>&radic;(100<sup>2</sup>&middot;10<sup>2</sup> + 100<sup>2</sup>&middot;10<sup>2</sup> + 10<sup>2</sup>&middot;10<sup>2</sup>) = &radic;(2,010,000) = 1,417.74</code> &mdash; hoàn toàn khớp sát <strong><code>1,423</code></strong> (gấp đúng 100 lần độ lệch chuẩn phép cộng <code>14.24</code>)! Quy tắc vàng MBB: <em>Luôn đối chiếu đơn vị và bậc độ lớn (order of magnitude) trước khi tin vào bất kỳ con số báo cáo nào!</em></p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">4 Chân Lý Cốt Lõi Của Phép Nhân Hai Phân Phối Chuẩn (VTT 06 SSMI)</h3>
+    <div class="grid-4">
+      <div class="trait-card">
+        <span class="trait-badge">CHÂN LÝ 1 &bull; MEAN</span>
+        <h4 class="trait-title">&mu;<sub>prod</sub> = &mu;<sub>1</sub> &times; &mu;<sub>2</sub></h4>
+        <p class="trait-desc">Với 2 biến độc lập, trung bình tích bằng đúng tích chéo hai trung bình: <code>100 &times; 100 = 10,000</code>.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">CHÂN LÝ 2 &bull; STDEV</span>
+        <h4 class="trait-title">&sigma;<sub>prod</sub> = 1,417.7 (&ne; 14.14!)</h4>
+        <p class="trait-desc">Phương sai tích gồm 3 số hạng <code>&mu;<sub>1</sub><sup>2</sup>&sigma;<sub>2</sub><sup>2</sup> + &mu;<sub>2</sub><sup>2</sup>&sigma;<sub>1</sub><sup>2</sup> + &sigma;<sub>1</sub><sup>2</sup>&sigma;<sub>2</sub><sup>2</sup></code> &mdash; hoàn toàn không dùng công thức cộng RSS!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">CHÂN LÝ 3 &bull; RIGHT SKEW</span>
+        <h4 class="trait-title">Phá Vỡ Đối Xứng Chuẩn</h4>
+        <p class="trait-desc">Tích hai cực đại (<code>+6,900</code>) kéo đuôi phải dài hơn hẳn tích hai cực tiểu (<code>&minus;5,100</code>) &rArr; lệch phải rõ rệt!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">CHÂN LÝ 4 &bull; LOGNORMAL</span>
+        <h4 class="trait-title">Hội Tụ Về Lognormal</h4>
+        <p class="trait-desc">Nhân càng nhiều nhân tử (hoặc <code>CV = &sigma;/&mu;</code> càng lớn), phân phối càng tiến mạnh về <strong>Lognormal</strong> &rArr; cần Monte Carlo!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: PURE CSS MATH CARDS, ADDITIVE VS MULTIPLICATIVE SVG, COMPARISON TABLE & TOOL RECIPE -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; PHƯƠNG TRÌNH PHƯƠNG SAI TÍCH, CHỨNG MINH LỆCH PHẢI &amp; ĐỐI CHIẾU CỘNG VS NHÂN</span>
+    <h2 class="section-heading">Phương Trình Phép Nhân Hai Phân Phối Chuẩn, Quy Tắc Cộng CV<sup>2</sup> &amp; So Sánh Trực Quan VTT 05 vs VTT 06</h2>
+    <div class="section-subheading">Hiểu rõ ranh giới giữa Biến đổi Tuyến tính (Cộng = Chuẩn) và Biến đổi Phi tuyến (Nhân = Lệch phải / Lognormal)</div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 1: Trung Bình &amp; Độ Lệch Chuẩn Chính Xác Của Tích Hai Biến Độc Lập (Exact Product Variance)</div>
+      <div class="math-equation">
+        <span class="math-var">&mu;<sub>X&middot;Y</sub></span> = <span class="math-var">&mu;<sub>X</sub></span> &middot; <span class="math-var">&mu;<sub>Y</sub></span>
+        <span style="margin:0 12px; color:var(--emerald-mint);">|</span>
+        <span class="math-var">&sigma;<sub>X&middot;Y</sub></span> = &radic;( <span class="math-var">&mu;<sub>X</sub></span><sup>2</sup><span class="math-var">&sigma;<sub>Y</sub></span><sup>2</sup> + <span class="math-var">&mu;<sub>Y</sub></span><sup>2</sup><span class="math-var">&sigma;<sub>X</sub></span><sup>2</sup> + <span class="math-var">&sigma;<sub>X</sub></span><sup>2</sup><span class="math-var">&sigma;<sub>Y</sub></span><sup>2</sup> )
+      </div>
+      <div class="math-equation" style="margin-top:4px; font-size:1.02rem;">
+        Thay số VTT 06 (&mu;<sub>1</sub>=&mu;<sub>2</sub>=100, &sigma;<sub>1</sub>=&sigma;<sub>2</sub>=10):
+        &mu; = <strong>10,000</strong> |
+        &sigma; = &radic;(10<sup>6</sup> + 10<sup>6</sup> + 10<sup>4</sup>) = &radic;(2,010,000) = <strong>1,417.74</strong> (Minitab: <strong>1,423</strong>)
+      </div>
+      <div class="desc">
+        <strong>Mẹo tính nhanh cho Black Belt bằng Hệ số Biến thiên (<code>CV = &sigma; / &mu;</code>):</strong> Chia cả hai vế cho <code>&mu;<sub>X</sub>&middot;&mu;<sub>Y</sub></code>, ta thu được công thức siêu đẹp: <strong><code>CV<sub>X&middot;Y</sub> = &radic;(CV<sub>X</sub><sup>2</sup> + CV<sub>Y</sub><sup>2</sup> + CV<sub>X</sub><sup>2</sup>&middot;CV<sub>Y</sub><sup>2</sup>)</code></strong>! Với <code>CV<sub>1</sub> = CV<sub>2</sub> = 10%</code> &rArr; <code>CV<sub>prod</sub> = &radic;(0.01 + 0.01 + 0.0001) = 14.18%</code> &rArr; <code>&sigma; = 14.18% &times; 10,000 = 1,418</code>!
+      </div>
+    </div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 2: Chứng Minh Độ Lệch Phải &amp; Cơ Chế Hội Tụ Lognormal Khi Nhân Nhiều Yếu Tố</div>
+      <div class="math-equation">
+        Tại &minus;3&sigma;: 70 &times; 70 = 4,900 (<strong>&minus;5,100</strong> dưới tâm)
+        <span style="margin:0 12px; color:var(--emerald-mint);">&ne;</span>
+        Tại +3&sigma;: 130 &times; 130 = 16,900 (<strong>+6,900</strong> trên tâm!)
+      </div>
+      <div class="math-equation" style="margin-top:4px; font-size:1.02rem;">
+        Nhân <span class="math-var">k</span> yếu tố: ln(<span class="math-var">Y<sub>1</sub></span> &middot; <span class="math-var">Y<sub>2</sub></span> &cdots; <span class="math-var">Y<sub>k</sub></span>) = ln(<span class="math-var">Y<sub>1</sub></span>) + ln(<span class="math-var">Y<sub>2</sub></span>) + &hellip; + ln(<span class="math-var">Y<sub>k</sub></span>) &rArr; <strong>Lognormal!</strong>
+      </div>
+      <div class="desc">
+        <strong>Bản chất bất đối xứng:</strong> Chênh lệch biên độ <code>+6,900</code> so với <code>&minus;5,100</code> (lệch thêm <code>+1,800</code> về phía đuôi phải!) giải thích hoàn hảo câu nói của Dr. Harry trong VTT 06. Và khi số nhân tử tăng lên (ví dụ <code>k = 3, 4, 5</code> trong tính thể tích <code>L&times;W&times;H</code>, doanh thu hay <code>RTY</code>) hoặc khi <code>CV &gt; 20%</code>, đuôi phải phình kéo dài rõ rệt thành phân phối <strong>Lognormal</strong> &mdash; nếu vẫn dùng bảng <code>Z</code> chuẩn sẽ dự báo sai hoàn toàn xác suất vượt <code>USL</code>!
+      </div>
+    </div>
+
+    <!-- CUSTOM INLINE SVG: SIDE-BY-SIDE ADDITIVE (NORMAL) VS MULTIPLICATIVE (RIGHT-SKEWED) -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Đối Chiếu Trực Quan VTT 05 vs VTT 06 SSMI: Phép Cộng Tuyến Tính (Y1a + Y1b = Chuẩn) vs Phép Nhân Phi Tuyến (Y1a &times; Y1b = Lệch Phải / Lognormal)
+      </div>
+      <svg viewBox="0 0 980 442" width="100%" style="min-width:740px; display:block; margin:0 auto;" role="img" aria-label="Side-by-side comparison of SSMI VTT 05 Additive Normal vs VTT 06 Multiplicative Normal for Y1a and Y1b ~ N(100,10): Left panel shows Y1a + Y1b as a perfectly symmetric Normal bell curve with Mean 200 and StDev 14.14 (symmetric +/- 3 sigma at 157.6 and 242.4). Right panel shows Y1a * Y1b as a positively right-skewed non-normal curve with Mean 10,000, StDev 1,418 (Minitab 1,423), Mode left of Mean, and asymmetric +/- 3 sigma product extremes (70x70 = 4,900 is -5,100 below mean, whereas 130x130 = 16,900 is +6,900 above mean), converging to Lognormal as more factors multiply.">
+        <!-- LEFT PANEL: ADDITIVE CASE (LINEAR -> SYMMETRIC NORMAL) -->
+        <rect x="16" y="14" width="456" height="378" rx="10" fill="#052e23" stroke="#10b981" stroke-width="2"/>
+        <text x="244" y="38" fill="#6ee7b7" font-size="12.5" font-weight="900" text-anchor="middle">1. PHÉP CỘNG: Y1a + Y1b (BIẾN ĐỔI TUYẾN TÍNH)</text>
+        <text x="244" y="55" fill="#d1fae5" font-size="10.5" font-weight="700" text-anchor="middle">Phân phối kết quả: CHUẨN ĐỐI XỨNG 100% ✅</text>
+
+        <!-- Axes -->
+        <line x1="48" y1="230" x2="440" y2="230" stroke="#e2e8f0" stroke-width="2"/>
+        <!-- Symmetric Bell Curve -->
+        <path d="M 64 228 C 110 225, 148 188, 182 132 C 208 90, 226 76, 244 76 C 262 76, 280 90, 306 132 C 340 188, 378 225, 424 228" fill="#10b981" fill-opacity="0.38" stroke="#6ee7b7" stroke-width="3"/>
+        <!-- Mean line -->
+        <line x1="244" y1="68" x2="244" y2="236" stroke="#fef08a" stroke-width="2.2"/>
+        <text x="244" y="254" fill="#fef08a" font-size="11.5" font-weight="900" text-anchor="middle">&mu; = 200</text>
+        <!-- Symmetric +/- 3s distances -->
+        <line x1="94" y1="204" x2="240" y2="204" stroke="#93c5fd" stroke-width="1.6" stroke-dasharray="3,2"/>
+        <line x1="248" y1="204" x2="394" y2="204" stroke="#93c5fd" stroke-width="1.6" stroke-dasharray="3,2"/>
+        <text x="167" y="198" fill="#93c5fd" font-size="10" font-weight="800" text-anchor="middle">&minus;42.4 (&minus;3&sigma;)</text>
+        <text x="321" y="198" fill="#93c5fd" font-size="10" font-weight="800" text-anchor="middle">+42.4 (+3&sigma;)</text>
+        <text x="94" y="252" fill="#d1fae5" font-size="10" text-anchor="middle">157.6</text>
+        <text x="394" y="252" fill="#d1fae5" font-size="10" text-anchor="middle">242.4</text>
+
+        <!-- Stats Card Left -->
+        <rect x="40" y="272" width="408" height="104" rx="8" fill="#022c22" stroke="#6ee7b7" stroke-width="1.3"/>
+        <text x="244" y="294" fill="#fef08a" font-size="11" font-weight="900" text-anchor="middle">THÔNG SỐ PHÉP CỘNG (DÙNG NHIỀU NHẤT SIX SIGMA)</text>
+        <text x="244" y="316" fill="#ffffff" font-size="11" font-weight="700" text-anchor="middle">&mu; = 100 + 100 = 200 | &sigma; = &radic;(10&sup2;+10&sup2;) = 14.14 (Minitab: 14.24)</text>
+        <text x="244" y="338" fill="#6ee7b7" font-size="10.5" font-weight="700" text-anchor="middle">Hai cực trị đối xứng tuyệt đối (&minus;42.4 = +42.4)</text>
+        <text x="244" y="360" fill="#a7f3d0" font-size="10" text-anchor="middle">Ứng dụng: Dung sai lắp ghép RSS, tổng thời gian chu kỳ</text>
+
+        <!-- RIGHT PANEL: MULTIPLICATIVE CASE (NON-LINEAR -> RIGHT SKEWED) -->
+        <rect x="492" y="14" width="472" height="378" rx="10" fill="#082f49" stroke="#f59e0b" stroke-width="2"/>
+        <text x="728" y="38" fill="#fef08a" font-size="12.5" font-weight="900" text-anchor="middle">2. PHÉP NHÂN: Y1a &times; Y1b (BIẾN ĐỔI PHI TUYẾN)</text>
+        <text x="728" y="55" fill="#fca5a5" font-size="10.5" font-weight="800" text-anchor="middle">Phân phối kết quả: LỆCH PHẢI (NON-NORMAL / LOGNORMAL) ⚠️</text>
+
+        <!-- Axes -->
+        <line x1="520" y1="230" x2="938" y2="230" stroke="#e2e8f0" stroke-width="2"/>
+        <!-- Right-Skewed Curve (peak shifted left of Mean=10,000, long right tail!) -->
+        <path d="M 556 228 C 584 222, 608 170, 634 110 C 652 74, 672 72, 694 96 C 728 134, 774 188, 836 214 C 876 226, 906 228, 932 229" fill="#f59e0b" fill-opacity="0.38" stroke="#fbbf24" stroke-width="3.2"/>
+        <!-- Highlight Long Right Tail -->
+        <path d="M 796 196 C 832 214, 876 226, 932 229 L 932 230 L 796 230 Z" fill="#ef4444" fill-opacity="0.72"/>
+
+        <!-- Mode & Mean Lines -->
+        <line x1="666" y1="74" x2="666" y2="234" stroke="#38bdf8" stroke-width="1.6" stroke-dasharray="3,2"/>
+        <text x="646" y="70" fill="#7dd3fc" font-size="9.5" font-weight="800" text-anchor="end">Đỉnh Mode</text>
+        <line x1="696" y1="68" x2="696" y2="236" stroke="#fef08a" stroke-width="2.2"/>
+        <text x="710" y="70" fill="#fef08a" font-size="10.5" font-weight="900" text-anchor="start">&mu; = 10,000</text>
+
+        <!-- Asymmetric Extremes Callout: 70x70=4,900 (-5,100) vs 130x130=16,900 (+6,900) -->
+        <line x1="566" y1="204" x2="692" y2="204" stroke="#93c5fd" stroke-width="1.6" stroke-dasharray="3,2"/>
+        <line x1="700" y1="204" x2="914" y2="204" stroke="#fca5a5" stroke-width="1.8" stroke-dasharray="3,2"/>
+        <text x="628" y="197" fill="#93c5fd" font-size="9.8" font-weight="900" text-anchor="middle">&minus;5,100 (Ngắn)</text>
+        <text x="812" y="197" fill="#fca5a5" font-size="10.2" font-weight="900" text-anchor="middle">+6,900 (Kéo dài đuôi phải!)</text>
+
+        <text x="566" y="252" fill="#d1fae5" font-size="9.6" text-anchor="middle">4,900</text>
+        <text x="566" y="264" fill="#93c5fd" font-size="8.6" text-anchor="middle">(70&times;70)</text>
+        <text x="696" y="252" fill="#fef08a" font-size="10.5" font-weight="900" text-anchor="middle">10,000</text>
+        <text x="908" y="252" fill="#fca5a5" font-size="9.6" font-weight="800" text-anchor="middle">16,900</text>
+        <text x="908" y="264" fill="#fca5a5" font-size="8.6" text-anchor="middle">(130&times;130)</text>
+
+        <!-- Stats Card Right -->
+        <rect x="514" y="272" width="428" height="104" rx="8" fill="#022c22" stroke="#f59e0b" stroke-width="1.3"/>
+        <text x="728" y="294" fill="#fef08a" font-size="11" font-weight="900" text-anchor="middle">THÔNG SỐ PHÉP NHÂN (PHI TUYẾN &rarr; LỆCH PHẢI)</text>
+        <text x="728" y="316" fill="#ffffff" font-size="11" font-weight="700" text-anchor="middle">&mu; = 100 &times; 100 = 10,000 | &sigma; = 1,417.7 (Minitab VTT 06: 1,423)</text>
+        <text x="728" y="338" fill="#fca5a5" font-size="10.5" font-weight="800" text-anchor="middle">Thêm nhân tử (Y1&times;Y2&times;Y3...) &rArr; Hội tụ Lognormal!</text>
+        <text x="728" y="360" fill="#fde68a" font-size="10" text-anchor="middle">Ứng dụng: Doanh thu (P&times;Q), Diện tích (L&times;W), Công suất (V&times;I), RTY</text>
+
+        <!-- BOTTOM BAR -->
+        <rect x="16" y="402" width="948" height="28" rx="6" fill="#064e3b" stroke="#fef08a" stroke-width="1.3"/>
+        <text x="490" y="420" fill="#fef08a" font-size="10.6" font-weight="900" text-anchor="middle">VTT 06 SSMI: Cộng = Tuyến tính (Chuẩn, &sigma; = 14.14) | Nhân = Phi tuyến (Lệch phải, &sigma; = 1,418, dùng Monte Carlo / Lognormal)!</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng So Sánh Toàn Diện: Phép Cộng (VTT 05) vs Phép Nhân (VTT 06) Hai Phân Phối Chuẩn</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Tiêu Chí Phân Tích<span class="th-vi">Comparison Dimension</span></th>
+            <th>Phép Cộng: <code>Y<sub>1</sub> + Y<sub>2</sub></code> (VTT 05)<span class="th-vi">Additive Normal Case</span></th>
+            <th>Phép Nhân: <code>Y<sub>1</sub> &times; Y<sub>2</sub></code> (VTT 06)<span class="th-vi">Multiplicative Normal Case</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Bản chất toán học</strong></td>
+            <td><strong>Biến đổi tuyến tính</strong> (Linear Transformation).</td>
+            <td><strong>Biến đổi phi tuyến</strong> (Non-linear / Multiplicative Function).</td>
+          </tr>
+          <tr>
+            <td><strong>Trung bình kết quả (<code>&mu;</code>)</strong></td>
+            <td><code>&mu;<sub>1</sub> + &mu;<sub>2</sub></code> (<code>100 + 100 = 200</code>).</td>
+            <td><code>&mu;<sub>1</sub> &times; &mu;<sub>2</sub></code> (<code>100 &times; 100 = 10,000</code>).</td>
+          </tr>
+          <tr>
+            <td><strong>Độ lệch chuẩn kết quả (<code>&sigma;</code>)</strong></td>
+            <td><code>&radic;(&sigma;<sub>1</sub><sup>2</sup> + &sigma;<sub>2</sub><sup>2</sup>)</code> = <strong><code>14.14</code></strong> (Minitab: <code>14.24</code>).</td>
+            <td><code>&radic;(&mu;<sub>1</sub><sup>2</sup>&sigma;<sub>2</sub><sup>2</sup> + &mu;<sub>2</sub><sup>2</sup>&sigma;<sub>1</sub><sup>2</sup> + &sigma;<sub>1</sub><sup>2</sup>&sigma;<sub>2</sub><sup>2</sup>)</code> = <strong><code>1,417.7</code></strong> (Minitab: <code>1,423</code>).</td>
+          </tr>
+          <tr>
+            <td><strong>Hình dạng phân phối kết quả</strong></td>
+            <td><strong>Luôn Chuẩn đối xứng 100%</strong> bất kể cộng bao nhiêu biến.</td>
+            <td><strong>Bắt đầu lệch phải (Non-Normal)</strong>; nhân càng nhiều biến (hoặc <code>CV</code> lớn) càng tiến rõ về <strong>Lognormal</strong>!</td>
+          </tr>
+          <tr>
+            <td><strong>Công cụ phân tích rủi ro đuôi</strong></td>
+            <td>Dùng thẳng công thức chuẩn hóa <code>Z</code> và bảng Normal / RSS.</td>
+            <td>Dùng <strong>Mô phỏng Monte Carlo</strong>, biến đổi Logarit (<code>ln</code>) hoặc mô hình <strong>Lognormal</strong>!</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Black Belt Tool Recipe: Mô Phỏng Phép Nhân Hai Phân Phối Chuẩn Trên Minitab &amp; Excel Monte Carlo</div>
+      <p><strong>1. Trên Minitab (Tái hiện VTT 06):</strong> Vào <code>Calc &gt; Calculator</code>, lưu vào cột <code>C4 (Multiply)</code> với biểu thức <code>Y1a * Y1b</code>. Chạy ngay <code>Graph &gt; Histogram &gt; With Fit</code> và <code>Stat &gt; Basic Statistics &gt; Normality Test</code> (nhớ quy tắc Dr. Harry: <em>&ldquo;Always first graph our data!&rdquo;</em>) để quan sát trực diện đuôi phải dài ra và <code>StDev &approx; 1,418–1,423</code>! Thử nhân thêm cột <code>Y1c</code> (<code>Y1a * Y1b * Y1c</code>) sẽ thấy đuôi lệch phải bùng nổ sang Lognormal!</p>
+      <p><strong>2. Trên Microsoft Excel (Tính nhanh Exact Product StDev &amp; Monte Carlo 1,000 dòng):</strong> Với <code>&mu;<sub>1</sub>, &sigma;<sub>1</sub></code> tại <code>$B$2, $C$2</code> và <code>&mu;<sub>2</sub>, &sigma;<sub>2</sub></code> tại <code>$B$3, $C$3</code>: Trung bình tích dùng <code>=$B$2*$B$3</code>; Độ lệch chuẩn tích chính xác dùng <code>=SQRT(($B$2*$C$3)^2+($B$3*$C$2)^2+($C$2*$C$3)^2)</code>. Để mô phỏng Monte Carlo 1,000 lần kiểm tra rủi ro đuôi phải vượt <code>USL</code>: gõ <code>=NORM.INV(RAND(),$B$2,$C$2)*NORM.INV(RAND(),$B$3,$C$3)</code> kéo 1,000 dòng rồi đếm tỷ lệ vượt <code>USL</code> bằng <code>=COUNTIF($E$2:$E$1001,"&gt;"&amp;$B$5)/1000</code>!</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY GEMBA &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Bóc Trần Sai Số Dự Báo Quá Tải Công Suất Điện (P = V &times; I) &amp; Ngăn Chặn Cháy Biến Áp 280,000 USD</h2>
+    <div class="section-subheading">Tại sao áp giả định đối xứng Normal cho tích hai biến chuẩn (Điện áp &times; Dòng điện) lại bỏ lọt cơn bão quá tải ở đuôi phải?</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Trạm nguồn nhà máy bán dẫn có điện áp độc lập <code>V ~ N(220 V, 11 V)</code> (<code>CV = 5%</code>) và dòng tải độc lập <code>I ~ N(50 A, 10 A)</code> (<code>CV = 20%</code>). Công suất tức thời là hàm nhân <code>P = V &times; I</code>, ngưỡng quá tải gây ngắt cầu dao tự động là <code>USL = 16,000 W</code> (mỗi lần sập nguồn hỏng lô wafer tốn <code>70,000 USD</code>).</h4>
+      <p><strong>Cái bẫy tuyến tính hóa ngây thơ:</strong> Kỹ sư điện chỉ nhân trung bình <code>220 &times; 50 = 11,000 W</code>, rồi áp công thức Normal đối xứng với <code>&sigma;<sub>P</sub> = &radic;(220<sup>2</sup>&middot;10<sup>2</sup> + 50<sup>2</sup>&middot;11<sup>2</sup> + 11<sup>2</sup>&middot;10<sup>2</sup>) = 2,270 W</code> &rArr; tính <code>Z = (16,000 &minus; 11,000)/2,270 = +2.20</code>, dự báo rủi ro quá tải chỉ là <code>1.39%</code> và chủ quan không nâng cấp tụ bù ổn áp!</p>
+      <p><strong>Phân tích chuẩn Master Black Belt theo VTT 06:</strong> Vì dòng tải có <code>CV = 20%</code> khá lớn và công suất là <strong>hàm nhân phi tuyến <code>V &times; I</code></strong>, MBB lập tức chạy <strong>Mô phỏng Monte Carlo 10,000 điểm</strong> (và Distribution ID Plot): phân phối công suất <code>P</code> bị <strong>lệch phải rõ rệt</strong> (tích hai cực đại <code>V<sub>max</sub> &times; I<sub>max</sub></code> đẩy đuôi phải phình xa hơn hẳn dự báo Normal!). Xác suất vượt <code>16,000 W</code> thực tế lên tới <strong><code>2.35%</code></strong> (cao hơn 69% so với dự báo Normal &mdash; tương đương thêm 4 sự cố sập nguồn/năm = <strong><code>280,000 USD</code></strong> tổn thất wafer!). Doanh nghiệp lập tức lắp bộ ổn áp cắt <code>&sigma;<sub>V</sub></code> xuống <code>2 V</code>, triệt tiêu hoàn toàn đuôi quá tải!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Đánh Đồng Phép Nhân Với Phép Cộng Chuẩn</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Lầm tưởng <code>&sigma;(X&times;Y) = &radic;(&sigma;<sub>X</sub><sup>2</sup> + &sigma;<sub>Y</sub><sup>2</sup>)</code> (quên hẳn ảnh hưởng nhân khuếch đại từ <code>&mu;<sub>X</sub></code> và <code>&mu;<sub>Y</sub></code>!).</li>
+          <li>Giả định tích <code>Price &times; Volume</code> hay <code>V &times; I</code> là phân phối Chuẩn đối xứng, bỏ sót đuôi phải nặng gây vỡ ngưỡng an toàn!</li>
+          <li>Không vẽ đồ thị dữ liệu trước khi tính (vi phạm quy tắc <em>&ldquo;Always first graph our data!&rdquo;</em> của Dr. Harry).</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Kiểm Soát Hàm Nhân Phi Tuyến Chuẩn SSMI</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Dùng công thức chính xác <code>&sigma;<sub>X&middot;Y</sub> = &radic;(&mu;<sub>X</sub><sup>2</sup>&sigma;<sub>Y</sub><sup>2</sup> + &mu;<sub>Y</sub><sup>2</sup>&sigma;<sub>X</sub><sup>2</sup> + &sigma;<sub>X</sub><sup>2</sup>&sigma;<sub>Y</sub><sup>2</sup>)</code> và kiểm chứng ngay bậc độ lớn đơn vị!</li>
+          <li>Vẽ Histogram / Probability Plot để soi mức độ lệch phải (đặc biệt khi nhân &ge; 3 biến hoặc <code>CV &gt; 15%</code>).</li>
+          <li>Áp dụng <strong>Mô phỏng Monte Carlo</strong> hoặc biến đổi Logarit / <strong>Lognormal</strong> để định lượng chính xác rủi ro đuôi phải P&amp;L!</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định bản chất phi tuyến phép nhân hai phân phối chuẩn, công thức phương sai tích, lệch phải Lognormal và mô phỏng thực chiến</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Cơ Chế Gây Lệch Phải Khi Nhân Hai Phân Phối Chuẩn (VTT 06)</span>
+      <div class="quiz-question">Câu 1: Trong <strong>VTT 06</strong>, Dr. Mikel J. Harry giải thích vì sao tích của hai phân phối chuẩn độc lập dương (<code>Y<sub>1a</sub> &times; Y<sub>1b</sub></code>) lại bắt đầu <strong>bị lệch phải (right-skewed / non-normal)</strong> thay vì giữ đối xứng như phép cộng?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0506-1', 'Trap: Minitab Calculator does NOT round or truncate products to cause skewness! The right skew is an inherent mathematical property of multiplying random extremes!', 'Bẫy đổ lỗi cho phần mềm: Độ lệch phải là bản chất toán học tất yếu của phép nhân phi tuyến chứ không hề do lỗi làm tròn của máy tính hay Minitab!')">A. Vì công cụ Calculator của phần mềm Minitab tự động làm tròn các số nhỏ gây ra sai lệch đồ thị về bên phải</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0506-1', 'Correct! Exact VTT 06 explanation: multiplying two large extremes together yields a much larger upward jump than the downward drop from multiplying two small extremes, breaking linear symmetry!', 'Chính xác! Đúng giải thích VTT 06: Phép nhân hai giá trị cực đại lớn với nhau tạo bước nhảy lên vượt xa khoảng hụt khi nhân hai giá trị nhỏ với nhau, làm vỡ tính đối xứng tuyến tính!')">B. Vì phép nhân hai cực đại lớn cùng xảy ra tạo giá trị nhảy vọt lớn hơn nhiều so với tích của hai cực tiểu nhỏ</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0506-1', 'Trap: Multiplication of two positive normals produces a RIGHT-skewed (not left-skewed) distribution, and the mean IS the cross product mu_1 x mu_2!', 'Bẫy nhầm chiều lệch và trung bình: Tích hai biến dương chuẩn luôn có trung bình bằng mu1 x mu2 và kéo dài đuôi PHẢI (lệch phải), không bao giờ kéo đuôi trái xuống số âm!')">C. Vì phép nhân làm giảm giá trị trung bình xuống nhỏ hơn tổng hai trung bình và kéo dài đuôi trái về phía âm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0506-1', 'Trap: Multiplication is a NON-LINEAR transformation! Only ADDITION (linear transformation) preserves exact Normality!', 'Bẫy đảo ngược tuyến tính và phi tuyến: Chính phép CỘNG mới là biến đổi tuyến tính giữ chuẩn; còn phép NHÂN là biến đổi phi tuyến nên sinh ra độ lệch phải!')">D. Vì phép nhân là một phép biến đổi tuyến tính giống hệt phép cộng nhưng làm đảo chiều hai đuôi của hình chuông</button>
+      </div>
+      <div id="fb-bs0506-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Hiệu Ứng Khi Nhân Thêm Nhiều Phân Phối Chuẩn &amp; Ứng Dụng Trong Six Sigma (VTT 06)</span>
+      <div class="quiz-question">Câu 2: Theo <strong>VTT 06</strong>, điều gì sẽ xảy ra với hình dạng phân phối khi ta <strong>nhân thêm nhiều nhân tử dương độc lập hơn vào tích</strong> (<code>Y<sub>1</sub> &times; Y<sub>2</sub> &times; Y<sub>3</sub> &cdots; Y<sub>k</sub></code>), và trường hợp nào (cộng vs nhân) được sử dụng thường xuyên nhất trong Six Sigma?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0506-2', 'Trap: Multiplying MORE factors makes right-skewness STRONGER (converging toward Lognormal), NOT more Normal! Additive CLT gives Normal; Multiplicative CLT gives Lognormal!', 'Bẫy nhầm Định lý Giới hạn Trung tâm cộng sang nhân: Cộng nhiều biến hội tụ về Chuẩn, còn NHÂN càng nhiều biến dương thì độ lệch phải càng rõ rệt và hội tụ về Lognormal!')">A. Độ lệch sẽ tự triệt tiêu để quay về hình chuông chuẩn, và trường hợp nhân được dùng phổ biến nhất Six Sigma</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0506-2', 'Trap: Multiplying positive factors does NOT create a Uniform flat distribution, and Dr. Harry explicitly stated the ADDITIVE case is used far more often in Six Sigma!', 'Bẫy sai phân phối hội tụ và tần suất dùng: Tích nhiều biến dương hội tụ về Lognormal lệch phải (không phải phân phối Đều), và phép cộng mới được dùng nhiều nhất trong Six Sigma!')">B. Phân phối sẽ trải phẳng thành hình chữ nhật Đều (Uniform), và trường hợp nhân được dùng nhiều hơn phép cộng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0506-2', 'Trap: While the additive case IS used most often, multiplying more factors makes right-skewness MORE pronounced (converging to Lognormal), NOT bimodal!', 'Bẫy sai hình dạng hội tụ: Tích nhiều nhân tử độc lập không tạo ra 2 đỉnh rời nhau mà kéo dài đuôi phải càng lúc càng rõ để hội tụ sang phân phối Lognormal!')">C. Phân phối sẽ tách đôi thành dạng hai đỉnh cân xứng, nhưng trường hợp cộng mới được dùng nhiều nhất Six Sigma</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0506-2', 'Correct! Exact VTT 06 synthesis: Multiplying more factors makes right-skewness increasingly pronounced (converging to Lognormal via ln-sum CLT), while the ADDITIVE case is used most often in Six Sigma!', 'Chính xác! Đúng tổng kết VTT 06: Càng nhân nhiều nhân tử, độ lệch phải càng hiện rõ (hội tụ về Lognormal do logarit biến tích thành tổng), và trường hợp CỘNG là phổ biến nhất trong Six Sigma!')">D. Độ lệch phải ngày càng rõ rệt và hội tụ về Lognormal, còn trường hợp cộng mới được dùng nhiều nhất Six Sigma</button>
+      </div>
+      <div id="fb-bs0506-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính Trung Bình &amp; Độ Lệch Chuẩn Chính Xác Của Tích Hai Biến Độc Lập (Area = L &times; W)</span>
+      <div class="quiz-question">Câu 3: Một tấm kính hình chữ nhật có chiều dài <code>L ~ N(&mu;<sub>L</sub> = 20 cm, &sigma;<sub>L</sub> = 1 cm)</code> và chiều rộng độc lập <code>W ~ N(&mu;<sub>W</sub> = 10 cm, &sigma;<sub>W</sub> = 1 cm)</code>. Hãy tính <strong>diện tích trung bình <code>&mu;<sub>A</sub></code></strong> và <strong>độ lệch chuẩn diện tích <code>&sigma;<sub>A</sub></code></strong> theo công thức phương sai tích chính xác!</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0506-3', 'Trap: 1.41 cm^2 mistakenly applied the ADDITIVE RSS formula sqrt(1^2 + 1^2) to a PRODUCT! Use sqrt(mu_L^2*sigma_W^2 + mu_W^2*sigma_L^2 + sigma_L^2*sigma_W^2) = sqrt(400 + 100 + 1) = 22.38 cm^2!', 'Bẫy áp công thức cộng RSS căn(1^2 + 1^2) = 1.41 cho phép nhân: Phải nhân kèm bình phương trung bình căn(20^2*1^2 + 10^2*1^2 + 1^2*1^2) = căn(501) = 22.38 cm2!')">A. Diện tích trung bình bằng 200 cm&sup2; và độ lệch chuẩn diện tích bằng 1.41 cm&sup2; (theo công thức căn 1&sup2; + 1&sup2;)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0506-3', 'Trap: 1.00 cm^2 simply multiplied sigma_L x sigma_W (1 x 1)! You missed the two dominant cross-terms mu_L^2*sigma_W^2 (400) + mu_W^2*sigma_L^2 (100)! Correct sigma = sqrt(501) = 22.38 cm^2!', 'Bẫy chỉ nhân hai độ lệch chuẩn (1 x 1 = 1.00): Phép nhân thiếu hoàn toàn 2 số hạng chủ lực muL^2*sigmaW^2 (400) và muW^2*sigmaL^2 (100); đáp án đúng là căn(501) = 22.38 cm2!')">B. Diện tích trung bình bằng 200 cm&sup2; và độ lệch chuẩn diện tích bằng 1.00 cm&sup2; (lấy tích hai độ lệch chuẩn 1 &times; 1)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0506-3', 'Correct! mu_A = 20 x 10 = 200 cm^2; Var(A) = (20x1)^2 + (10x1)^2 + (1x1)^2 = 400 + 100 + 1 = 501 => sigma_A = sqrt(501) = 22.38 cm^2!', 'Chính xác! Trung bình = 20 x 10 = 200 cm2; phương sai tích = (20x1)^2 + (10x1)^2 + (1x1)^2 = 400 + 100 + 1 = 501, khai căn bậc hai ra đúng 22.38 cm2!')">C. Diện tích trung bình bằng 200 cm&sup2; và độ lệch chuẩn diện tích bằng 22.38 cm&sup2; (căn bậc hai của 400 + 100 + 1)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0506-3', 'Trap: 30.00 cm^2 linearly added (20x1) + (10x1) instead of taking the root-sum-of-squares! Independent product terms combine quadratically: sqrt(400 + 100 + 1) = 22.38 cm^2!', 'Bẫy cộng tuyến tính hai số hạng (20 + 10 = 30.00): Vì L và W độc lập, các số hạng biến động cộng theo bình phương phương sai căn(400 + 100 + 1) = 22.38 cm2!')">D. Diện tích trung bình bằng 200 cm&sup2; và độ lệch chuẩn diện tích bằng 30.00 cm&sup2; (cộng thẳng 20 &times; 1 cộng 10 &times; 1)</button>
+      </div>
+      <div id="fb-bs0506-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; So Sánh Biên Độ Bất Đối Xứng Tại &plusmn;3&sigma; Của Phép Nhân Hai Biến Chuẩn</span>
+      <div class="quiz-question">Câu 4: Doanh thu ngày được tính bằng <code>Rev = Price &times; Qty</code> với hai biến chuẩn độc lập: <code>Price ~ N(50 USD, 5 USD)</code> và <code>Qty ~ N(100 đơn, 10 đơn)</code> (trung bình <code>&mu;<sub>Rev</sub> = 5,000 USD</code>). So sánh khoảng cách từ tâm <code>5,000 USD</code> đến <strong>cực tiểu đồng thời (&minus;3&sigma;)</strong> với <strong>cực đại đồng thời (+3&sigma;)</strong>!</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0506-4', 'Correct! At -3 sigma: 35 x 70 = 2,450 (-2,550 below 5,000). At +3 sigma: 65 x 130 = 8,450 (+3,450 above 5,000)! The upper extreme stretches 900 USD farther, proving positive right-skewness!', 'Chính xác! Tại -3 sigma: 35 x 70 = 2,450 USD (thấp hơn tâm 2,550 USD); tại +3 sigma: 65 x 130 = 8,450 USD (cao hơn tâm 3,450 USD &mdash; kéo xa hơn tới 900 USD chứng minh lệch phải rõ rệt)!')">A. Cực tiểu 2,450 USD (cách tâm &minus;2,550 USD), còn cực đại 8,450 USD (cách tâm +3,450 USD &mdash; xa hơn 900 USD)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0506-4', 'Trap: 2,000 USD and 8,000 USD assumed symmetric +/- 3,000 USD distances around 5,000! Compute the actual products: 35 x 70 = 2,450 (-2,550) vs 65 x 130 = 8,450 (+3,450)!', 'Bẫy giả định đối xứng (+/- 3,000 USD): Phải tính tích thực tế ở +/- 3 sigma: (50-15)x(100-30) = 2,450 (-2,550) và (50+15)x(100+30) = 8,450 (+3,450), lệch phải rõ rệt!')">B. Cực tiểu 2,000 USD (cách tâm &minus;3,000 USD) và cực đại 8,000 USD (cách tâm +3,000 USD &mdash; đối xứng hoàn toàn)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0506-4', 'Trap: 4,050 and 6,050 only used +/- 1 sigma (45 x 90 = 4,050 and 55 x 110 = 6,050)! The question asks for +/- 3 sigma: 35 x 70 = 2,450 vs 65 x 130 = 8,450!', 'Bẫy chỉ tính ở mốc +/- 1 sigma (45x90 = 4,050 và 55x110 = 6,050): Đề bài yêu cầu mốc +/- 3 sigma nên phải nhân 35x70 = 2,450 (-2,550) và 65x130 = 8,450 (+3,450)!')">C. Cực tiểu 4,050 USD (cách tâm &minus;950 USD), còn cực đại 6,050 USD (cách tâm +1,050 USD &mdash; xa hơn 100 USD)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0506-4', 'Trap: 3,200 and 7,200 used +/- 2 sigma (40 x 80 = 3,200 and 60 x 120 = 7,200)! At +/- 3 sigma, the exact extremes are 35 x 70 = 2,450 (-2,550) and 65 x 130 = 8,450 (+3,450)!', 'Bẫy tính ở mốc +/- 2 sigma (40x80 = 3,200 và 60x120 = 7,200): Tại đúng +/- 3 sigma, hai cực trị là 2,450 (-2,550) và 8,450 (+3,450, lệch xa hơn 900 USD)!')">D. Cực tiểu 3,200 USD (cách tâm &minus;1,800 USD), còn cực đại 7,200 USD (cách tâm +2,200 USD &mdash; xa hơn 400 USD)</button>
+      </div>
+      <div id="fb-bs0506-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Kiểm Toán Lỗi Bậc Độ Lớn Trên Báo Cáo Độ Lệch Chuẩn Phép Nhân (VTT 06 Reality Check)</span>
+      <div class="quiz-question">Câu 5: Một thực tập sinh phân tích doanh thu từng đơn hàng <code>R = UnitPrice &times; Quantity</code> với <code>UnitPrice ~ N(100 USD, 10 USD)</code> và <code>Quantity ~ N(100 cái, 10 cái)</code> độc lập, rồi nộp báo cáo ghi <code>Mean = 10,000 USD</code> và <code>StDev = 14.23 USD</code>. Bạn nhận diện ngay lỗi gì bằng công thức <code>CV</code>?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0506-5', 'Trap: 14.23 USD is off by a factor of 100x! With CV_1 = CV_2 = 10%, CV_prod = 14.18% of 10,000 = 1,418 USD (Minitab sample 1,423 USD)! Always sanity-check order of magnitude!', 'Bẫy tin số vô lý: Với CV mỗi biến bằng 10% thì CV của tích phải là 14.18%, tức độ lệch chuẩn khoảng 1,418 USD (1,423 USD), nên con số 14.23 USD đã bị nhỏ đi đúng 100 lần!')">A. Báo cáo hoàn toàn chính xác vì căn bậc hai của 10 bình phương cộng 10 bình phương xấp xỉ 14.23 USD</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0506-5', 'Trap: The Mean IS 100 x 100 = 10,000 USD (correct!), NOT 200 USD! The error is exclusively in StDev (14.23 instead of ~1,418–1,423 USD)!', 'Bẫy sửa sai chỗ: Trung bình tích 100 x 100 = 10,000 USD là hoàn toàn đúng; lỗi nằm ở độ lệch chuẩn bị sai dấu thập phân/áp công thức cộng thành 14.23 thay vì ~1,418–1,423 USD!')">B. Độ lệch chuẩn 14.23 USD là đúng, nhưng trung bình doanh thu phải sửa lại thành 100 + 100 = 200 USD</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0506-5', 'Trap: 100 USD is just sigma_1 x sigma_2 (10 x 10), which ignores the dominant mu*sigma cross-terms! Correct product StDev is 14.18% x 10,000 = 1,418 USD!', 'Bẫy sửa sang 10 x 10 = 100 USD: Tích hai độ lệch chuẩn bỏ quên hai số hạng trung bình; công thức đúng CV_prod = 14.18% nhân 10,000 ra ~1,418 USD (1,423 USD)!')">C. Độ lệch chuẩn bị sai, giá trị đúng phải bằng tích hai độ lệch chuẩn thành phần 10 &times; 10 = 100 USD</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0506-5', 'Correct! Each factor has CV = 10%, so CV_prod = sqrt(0.1^2 + 0.1^2 + 0.01^2) = 14.18% => true StDev = 14.18% x 10,000 = 1,418 USD (~1,423 USD)! 14.23 is off by 100x (decimal/additive mistake)!', 'Chính xác! Mỗi biến có CV = 10% nên CV của tích là 14.18%, suy ra StDev đúng phải là 1,418 USD (mẫu Minitab ~1,423 USD); con số 14.23 USD đã bị sai dấu chấm thập phân 100 lần!')">D. Độ lệch chuẩn sai lệch 100 lần (nhầm dấu chấm thập phân); với CV tích = 14.18%, StDev đúng là ~1,418 USD</button>
+      </div>
+      <div id="fb-bs0506-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Kiểm Toán Mô Hình Tài Chính Dự Báo Doanh Thu Đa Nhân Tử (Price &times; Volume &times; FX Rate)</span>
+      <div class="quiz-question">Câu 6: Phòng Tài chính xây mô hình dự báo doanh thu xuất khẩu <code>Revenue = Volume &times; Price &times; FX_Rate</code> (3 biến chuẩn độc lập đều có <code>CV = 15%</code>), nhưng lại dùng công thức đối xứng Normal (<code>&mu; &plusmn; 1.96&sigma;</code>) để lập hạn mức tín dụng và cảnh báo rủi ro dòng tiền. Master Black Belt góp ý nâng cấp mô hình thế nào trước CFO?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0506-6', 'Trap: Multiplying THREE variables each with CV = 15% creates strong right-skewness (converging to Lognormal)! Normal +/- 1.96 sigma misprices both downside cash floor and upside working-capital spikes!', 'Bẫy bảo thủ giữ mô hình tuyến tính: Nhân 3 biến đều có CV = 15% tạo độ lệch phải rất mạnh (hội tụ Lognormal); dùng +/- 1.96 sigma đối xứng sẽ định sai hoàn toàn biên rủi ro dòng tiền!')">A. Giữ nguyên mô hình Normal đối xứng vì cả 3 đầu vào đều tuân theo phân phối chuẩn nên tích của chúng chắc chắn chuẩn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0506-6', 'Correct! Product of 3 independent variables with 15% CV produces strong right-skewness approaching Lognormal! Run Monte Carlo simulation (or Lognormal fit) to extract exact P5 downside cash floor and P95 upside capital requirement!', 'Chính xác! Tích 3 biến có CV = 15% bị lệch phải mạnh tiến về Lognormal; phải chạy Mô phỏng Monte Carlo (hoặc khớp Lognormal) để lấy chính xác phân vị P5 rủi ro đáy và P95 nhu cầu vốn lưu động!')">B. Chỉ rõ tích 3 biến lệch phải mạnh về Lognormal; thay &plusmn;1.96&sigma; bằng Mô phỏng Monte Carlo để lấy đúng phân vị P5 và P95</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0506-6', 'Trap: Adding 3 variables of different units (Volume + Price + FX Rate) is dimensionally nonsensical! You must keep the physical multiplicative formula and model its skewed output properly!', 'Bẫy sửa công thức kinh doanh vô nghĩa: Không thể cộng sản lượng với giá bán và tỷ giá; phải giữ nguyên công thức nhân vật lý và xử lý phân phối lệch phải bằng Monte Carlo hoặc Logarit!')">C. Chuyển công thức tính doanh thu từ phép nhân sang phép cộng ba biến để phân phối đầu ra quay về dạng chuẩn đối xứng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0506-6', 'Trap: Fixing FX Rate and Volume at static averages completely erases real-world market volatility from the CFO risk stress-test!', 'Bẫy triệt tiêu rủi ro trên giấy: Cố định tỷ giá và sản lượng thành hằng số sẽ che khuất hoàn toàn rủi ro biến động thị trường mà CFO đang cần lượng hóa!')">D. Giữ cố định Tỷ giá và Sản lượng bằng giá trị trung bình cố định để chỉ còn duy nhất 1 biến giá bán tuân theo chuẩn</button>
+      </div>
+      <div id="fb-bs0506-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Ứng Dụng Phép Biến Đổi Logarit Để Tuyến Tính Hóa Hàm Nhân Trong Cải Tiến Quy Trình</span>
+      <div class="quiz-question">Câu 7: Trong một dự án tối ưu công suất tỏa nhiệt <code>Heat = I<sup>2</sup> &times; R &times; t</code> (hàm nhân nhiều biến biến động mạnh gây phân phối đầu ra lệch phải nặng), kỹ sư muốn áp dụng phân tích phương sai / hồi quy tuyến tính chuẩn để định lượng phần trăm đóng góp của từng biến <code>I, R, t</code>. Chiêu thức toán học tinh gọn nhất của Master Black Belt là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0506-7', 'Correct! Taking natural log transforms multiplication into pure ADDITION: ln(Heat) = 2*ln(I) + ln(R) + ln(t)! Now additive variance decomposition and normal linear regression apply cleanly!', 'Chính xác! Lấy logarit tự nhiên biến hàm nhân phi tuyến thành tổng tuyến tính thuần túy: ln(Heat) = 2*ln(I) + ln(R) + ln(t), mở khóa ngay phân tích phương sai cộng và hồi quy chuẩn!')">A. Lấy logarit tự nhiên hai vế để biến phép nhân thành tổng tuyến tính 2&middot;ln(I) + ln(R) + ln(t), rồi phân tích phương sai chuẩn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0506-7', 'Trap: Running naive additive RSS (sigma_I^2 + sigma_R^2 + sigma_t^2) directly on a multiplicative product mixes incompatible units (Amps^2 + Ohms^2 + Seconds^2)!', 'Bẫy cộng đơn vị vô nghĩa: Không thể áp công thức cộng phương sai trực tiếp cho biến có đơn vị khác nhau (Ampe, Ohm, Giây) đang nhân với nhau!')">B. Áp thẳng công thức cộng phương sai RSS trực tiếp cho ba độ lệch chuẩn của dòng điện I, điện trở R và thời gian t</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0506-7', 'Trap: Trimming the high-heat upper tail deletes the exact overheating failures that burn out components! Never delete right-tail data to fake symmetry!', 'Bẫy xóa đuôi quá nhiệt: Cắt bỏ phần đuôi phải nhiệt độ cao nhất là vứt đi chính những sự cố cháy hỏng nguy hiểm nhất của hệ thống!')">C. Xóa bỏ 10% giá trị công suất tỏa nhiệt cao nhất ở đuôi phải để biểu đồ đầu ra đối xứng lại rồi mới chạy hồi quy chuẩn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0506-7', 'Trap: Replacing I^2 with I fundamentally alters Joule heating physics! Log transformation preserves the exact physics (exponent 2 simply becomes linear coefficient 2)!', 'Bẫy sửa sai định luật vật lý: Bỏ bình phương của I sẽ phá vỡ hoàn toàn định luật tỏa nhiệt Joule; lấy logarit giữ nguyên 100% vật lý và chuyển số mũ 2 thành hệ số nhân tuyến tính 2!')">D. Bỏ số mũ bình phương của dòng điện I để đơn giản hóa phương trình tỏa nhiệt thành tích bậc nhất trước khi chạy phân tích</button>
+      </div>
+      <div id="fb-bs0506-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Nhận Diện Khi Nào Tích Hai Biến Chuẩn Vẫn Có Thể Xấp Xỉ &ldquo;Tương Đối Chuẩn&rdquo; (Small-CV Rule)</span>
+      <div class="quiz-question">Câu 8: Nhóm kỹ sư đo diện tích vi mạch bán dẫn <code>Area = L &times; W</code> với <code>L ~ N(10.000 mm, 0.010 mm)</code> và <code>W ~ N(5.000 mm, 0.005 mm)</code> (cả hai đều có hệ số biến thiên siêu nhỏ <code>CV = 0.1%</code>). Khi chạy <code>Normality Test</code> cho cột <code>Area</code> (<code>N = 500</code>), Minitab trả về <code>P-Value = 0.72</code>. Một kỹ sư thắc mắc: <em>&ldquo;Tưởng nhân hai phân phối chuẩn là phải phi chuẩn chứ?&rdquo;</em>. Master Black Belt giải thích ra sao?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0506-8', 'Trap: Minitab did NOT malfunction! The product of two normals is theoretically skewed, but when CV = 0.1% (tiny!), the skewness is near zero so it is practically indistinguishable from Normal!', 'Bẫy đổ lỗi phần mềm: Minitab chạy hoàn toàn chính xác! Về lý thuyết tích có lệch phải, nhưng khi CV siêu nhỏ (0.1%) thì độ lệch thực tế gần bằng 0 nên gần như khớp hoàn hảo với chuẩn!')">A. Phần mềm Minitab bị lỗi thuật toán vì tích của hai biến chuẩn bắt buộc phải luôn có P-Value nhỏ hơn 0.05 ở mọi CV</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0506-8', 'Trap: Units (mm vs cm) NEVER change CV or distribution shape! Scaling both L and W by 10 leaves CV = 0.1% and P-Value = 0.72 completely unchanged!', 'Bẫy đổ lỗi đơn vị đo: Đổi từ mm sang cm hay mét không hề làm thay đổi hệ số biến thiên CV hay hình dạng phân phối; yếu tố quyết định là tỷ số CV = sigma/mu quá nhỏ!')">B. Do đơn vị tính bằng milimét quá nhỏ nên làm mất độ lệch; nếu đổi sang đơn vị mét thì P-Value lập tức tụt dưới 0.05</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0506-8', 'Correct! Brilliant MBB insight: Product skewness scales with CV = sigma/mu! When CV is tiny (0.1%), the nonlinear cross-term sigma_L*sigma_W is negligible (10^-6), so Area is practically Normal (P = 0.72) — linear approximation works cleanly!', 'Chính xác! Tầm nhìn Master Black Belt: Độ lệch phải của phép nhân tỷ lệ thuận với hệ số biến thiên CV = sigma/mu; khi CV siêu nhỏ (0.1%), số hạng phi tuyến không đáng kể nên Area gần như chuẩn tuyệt đối (P = 0.72)!')">C. Độ lệch phải của phép nhân tỷ lệ thuận với CV (&sigma;/&mu;); khi CV siêu nhỏ (0.1%), số hạng phi tuyến không đáng kể nên Area gần như chuẩn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0506-8', 'Trap: Even with P = 0.72 and tiny CV = 0.1%, forcing an Exponential distribution on tight semiconductor chip dimensions would be completely wrong!', 'Bẫy ép phân phối cực đoan: Với CV = 0.1% và P = 0.72, diện tích vi mạch gần như chuẩn hoàn hảo; ép sang Exponential (đòi CV = 100%) sẽ phá hỏng toàn bộ bài toán năng lực!')">D. Dù P = 0.72 vẫn phải bác bỏ phân phối chuẩn và ép toàn bộ dữ liệu diện tích vi mạch sang phân phối Mũ (Exponential)</button>
+      </div>
+      <div id="fb-bs0506-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Chân Lý Cốt Lõi Về Phép Nhân Hai Phân Phối Chuẩn (VTT 06)</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem chuẩn định nghĩa Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Công thức chính xác tính <strong><code>&mu;<sub>X&middot;Y</sub></code></strong> và <strong><code>&sigma;<sub>X&middot;Y</sub></code></strong> của tích hai biến độc lập là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><code>&mu;<sub>X&middot;Y</sub> = &mu;<sub>X</sub>&middot;&mu;<sub>Y</sub></code> và <strong><code>&sigma;<sub>X&middot;Y</sub> = &radic;(&mu;<sub>X</sub><sup>2</sup>&sigma;<sub>Y</sub><sup>2</sup> + &mu;<sub>Y</sub><sup>2</sup>&sigma;<sub>X</sub><sup>2</sup> + &sigma;<sub>X</sub><sup>2</sup>&sigma;<sub>Y</sub><sup>2</sup>)</code></strong>. Với <code>N(100, 10) &times; N(100, 10)</code>: <code>&mu; = 10,000</code>, <code>&sigma; = 1,417.7</code> (Minitab: <code>1,423</code>)!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Tại sao tích hai phân phối chuẩn dương lại <strong>lệch phải (Right-Skewed)</strong>?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Vì phép nhân là <strong>biến đổi phi tuyến</strong>: tích hai cực đại (<code>130 &times; 130 = 16,900 [+6,900]</code>) vọt xa tâm hơn hẳn mức giảm của tích hai cực tiểu (<code>70 &times; 70 = 4,900 [&minus;5,100]</code>)!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Khi nhân ngày càng nhiều nhân tử dương độc lập (<code>Y<sub>1</sub> &times; Y<sub>2</sub> &cdots; Y<sub>k</sub></code>), phân phối hội tụ về đâu?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Hội tụ về <strong>Phân phối Lognormal</strong>! Vì lấy logarit biến tích thành tổng (<code>ln(&prod;Y<sub>i</sub>) = &sum;ln(Y<sub>i</sub>)</code>), tổng này hội tụ về Chuẩn theo Định lý Giới hạn Trung tâm &rArr; bản thân tích là <strong>Lognormal</strong>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Mẹo tính nhanh độ lệch chuẩn phép nhân bằng <strong>Hệ số biến thiên <code>CV = &sigma; / &mu;</code></strong>?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong><code>CV<sub>X&middot;Y</sub> = &radic;(CV<sub>X</sub><sup>2</sup> + CV<sub>Y</sub><sup>2</sup> + CV<sub>X</sub><sup>2</sup>&middot;CV<sub>Y</sub><sup>2</sup>)</code></strong>, sau đó nhân với <code>&mu;<sub>X&middot;Y</sub></code>! Và khi <code>CV</code> rất nhỏ (<code>&lt; 2%</code>), tích vẫn xấp xỉ khá sát phân phối Chuẩn!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Quy tắc vàng đầu tiên Dr. Harry nhắc lại trong <strong>VTT 06</strong> trước khi phân tích bất kỳ hàm nào?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><em>&ldquo;As a rule, we always first want to graph our data!&rdquo;</em> &mdash; Luôn <strong>vẽ đồ thị (Histogram / Probability Plot) trước tiên</strong> để soi trực quan độ lệch đuôi phải trước khi áp công thức xác suất!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước kiểm toán các hàm nhân phi tuyến trong dự báo tài chính, công suất kỹ thuật và năng suất RTY</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1 (Rà Soát Các Hàm Nhân Có <code>CV &gt; 10%</code> Trong Bảng Dự Báo P&amp;L):</strong> Tìm ngay các chỉ tiêu dạng tích (<code>Doanh thu = Giá &times; Lượng</code>, <code>Chi phí năng lượng = Công suất &times; Giờ chạy</code>, <code>Diện tích/Thể tích</code>) và kiểm tra xem nhóm có đang áp sai công thức đối xứng Normal không!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2 (Chạy Nhanh Mô Phỏng Monte Carlo 1,000 Dòng Trong Excel):</strong> Với 1 bài toán hàm nhân quan trọng có giới hạn trên <code>USL</code> (quá tải, ngân sách trần), chạy ngay 1,000 dòng <code>=NORM.INV(RAND(),...)</code> nhân nhau để đo xác suất đuôi phải thật so với con số Normal cũ!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3 (Dùng Phép Biến Đổi Logarit <code>LN()</code> Khi Cần Phân Tích Phương Sai Hàm Nhân):</strong> Nếu cần tách đóng góp phương sai của từng nhân tử trong mô hình nhân phức tạp (như <code>I<sup>2</sup>&middot;R&middot;t</code> hay chuỗi <code>RTY</code>), áp dụng ngay <code>LN()</code> để chuyển về bài toán cộng tuyến tính chuẩn mực!</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

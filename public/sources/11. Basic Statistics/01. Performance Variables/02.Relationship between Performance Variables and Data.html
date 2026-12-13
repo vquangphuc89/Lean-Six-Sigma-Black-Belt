@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 02: Mối Quan Hệ Giữa Biến Số Hiệu Suất &amp; Dữ Liệu — Vòng Lặp Kiến Tạo Giá Trị (Creation) &amp; Chuỗi Data &rarr; Stats &rarr; Info — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 960px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .math-card {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 20px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.25);
+  }
+  .math-card .title {
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--emerald-mint);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .math-equation {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-family: 'Cambria Math', Georgia, serif;
+    font-size: 1.16rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 8px 0 14px;
+    line-height: 1.4;
+  }
+  .math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    padding: 0 8px;
+  }
+  .math-num {
+    border-bottom: 2px solid var(--emerald-mint);
+    padding-bottom: 4px;
+    color: #ffffff;
+    font-size: 1.0rem;
+  }
+  .math-den {
+    padding-top: 4px;
+    color: var(--emerald-mint);
+    font-size: 1.0rem;
+  }
+  .math-var { font-style: italic; color: #ffffff; }
+  .math-card .desc {
+    font-size: 0.92rem;
+    color: #d1fae5;
+    margin-top: 10px;
+    line-height: 1.6;
+    border-top: 1px dashed rgba(110,231,183,0.3);
+    padding-top: 10px;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+  .math-card .desc strong { color: #ffffff; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 13px 14px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.77rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 16px 18px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.04rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.91rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) { background: #f1f5f9; border-color: var(--emerald); color: var(--wood-dark); }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard { height: 225px; perspective: 1000px; cursor: pointer; }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.05rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.91rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Basic Statistics &bull; Performance Variables &bull; Lesson 02</div>
+    <h1 class="hero-title">BÀI 02: MỐI QUAN HỆ GIỮA BIẾN SỐ HIỆU SUẤT &amp; DỮ LIỆU &mdash; QUÁ TRÌNH KIẾN TẠO (CREATION) &amp; CHUỖI DATA &rarr; STATS &rarr; INFO</h1>
+    <div class="hero-title-en">Relationship between Performance Variables and Data</div>
+    <p class="hero-desc">Khép lại vòng tuần hoàn thống kê quản trị theo <strong>Slide 2 &amp; VTT 02 SSMI</strong>: kết nối dòng phân rã từ trên xuống (<code>CTV &rarr; CTQ &rarr; CTP</code>) với dòng <strong>Kiến Tạo từ dưới lên (Creation: <code>CTP &rarr; CTQ &rarr; CTV</code>)</strong>, đồng thời chuyển hóa các phép đo thô (<code>Measurements</code> như <code>26.5, 14.2...</code>) thành <strong>Dữ liệu (Data) &rarr; Thống kê (Stats) &rarr; Thông tin ra quyết định (Info)</strong> chính xác, kịp thời và đáng tin cậy để điều hành doanh nghiệp!</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 • TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Vòng Tuần Hoàn Đo Lường &mdash; Thống Kê &mdash; Điều Hành</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Hai Chiều Đối Xứng Trên Kim Tự Tháp BOP (Slide 2):</strong> Chiều đi xuống (mũi tên đỏ) là <strong>Phân rã yêu cầu</strong> (<code>CTV &rarr; CTQ &rarr; CTP</code>); chiều đi lên (mũi tên xanh dương &mdash; <strong><code>Creation</code></strong>) là <strong>Quá trình kiến tạo giá trị</strong>: chính các núm <strong><code>CTP</code> đòn bẩy</strong> được kiểm soát chặt mới <em>tạo ra</em> <code>CTQ</code> đạt chuẩn, từ đó kiến tạo <code>CTV</code> (sự hài lòng và lợi nhuận) cho cả Khách hàng lẫn Nhà cung cấp!</li>
+        <li><strong>Phép Đo (Measurements) Cấu Thành Dữ Liệu (Data) Phản Ánh Hành Vi CTP:</strong> Ta không &ldquo;đoán&rdquo; hành vi của các núm <code>CTP</code>; các phép đo vật lý/giao dịch (<code>26.5, 14.2...</code>) cấu thành tập <strong>Dữ liệu (Data)</strong>, rồi qua bảng biểu và biểu đồ báo cáo trung thực trạng thái vận hành của <code>CTP</code> tại từng thời điểm.</li>
+        <li><strong>Động Cơ Xử Lý <code>Data &rarr; Stats &rarr; Info</code> (Cốt Lõi Thống Kê Ứng Dụng):</strong> Dữ liệu thô tự nó chưa tạo ra quyết định! Bằng việc áp dụng <strong>Thống kê (Stats)</strong> &mdash; trung bình (Mean), trung vị (Median), mốt (Mode), độ lệch chuẩn (Standard Deviation), biểu đồ Histogram và kiểm định sự khác biệt giữa hai tập dữ liệu &mdash; Black Belt biến tập số rời rạc thành <strong>Thông tin ra quyết định (Decision Information)</strong>!</li>
+        <li><strong>4 Tiêu Chuẩn Vàng Quản Trị Doanh Nghiệp Của Dr. Mikel J. Harry:</strong> Mục tiêu tối hậu của việc kết nối hệ phân cấp biến số hiệu suất với dữ liệu và thống kê là cung cấp cho C-Suite thông tin <strong>tốt hơn (better), kịp thời hơn (more timely), chính xác hơn (more accurate) và đáng tin cậy hơn (more reliable)</strong> để cắt giảm COPQ và tăng EBITDA!</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight &mdash; Hội Chứng &ldquo;Giàu Dữ Liệu Nhưng Nghèo Thông Tin&rdquo;)</div>
+      <p class="pro-tip-desc"><strong>Cảnh báo sống còn tại các nhà máy số hóa hiện nay:</strong> Nhiều doanh nghiệp đổ hàng trăm nghìn USD mua cảm biến ERP/MES thu thập hàng triệu dòng <strong>Data</strong> mỗi ngày, nhưng vẫn ra quyết định bằng cảm tính vì thiếu đúng mắt xích giữa là <strong>Stats</strong>! Dữ liệu thô chưa qua phân tích thống kê (trung bình, phân tán, tương quan nhân quả <code>CTP &rarr; CTQ</code>) chỉ là chi phí lưu trữ máy chủ &mdash; chỉ có chuỗi <strong><code>Data &rarr; Stats &rarr; Info</code></strong> gắn chặt với các <code>CTP</code> đòn bẩy mới chuyển hóa thành tiền mặt trên báo cáo P&amp;L!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">4 Mắt Xích Bất Khả Tách Rời Từ Hiện Trường Đến Phòng Họp C-Suite (Slide 2 &amp; VTT 02)</h3>
+    <div class="grid-4">
+      <div class="trait-card">
+        <span class="trait-badge">MẮT XÍCH 1 &bull; MEASURE</span>
+        <h4 class="trait-title">Phép Đo &rarr; Dữ Liệu (Data)</h4>
+        <p class="trait-desc">Ghi nhận các giá trị thực tế <code>X</code> (<code>26.5, 14.2...</code>) của biến <code>CTP</code> &amp; <code>CTQ</code> thành tập dữ liệu có cấu trúc.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">MẮT XÍCH 2 &bull; CRUNCH</span>
+        <h4 class="trait-title">Phân Tích Thống Kê (Stats)</h4>
+        <p class="trait-desc">Tính Mean, Median, Mode, Standard Deviation, dựng Histogram và kiểm định khác biệt thống kê giữa các tập dữ liệu.</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">MẮT XÍCH 3 &bull; DECIDE</span>
+        <h4 class="trait-title">Thông Tin Quyết Định (Info)</h4>
+        <p class="trait-desc">Chuyển hóa chỉ số thống kê thành kết luận hành động: núm <code>CTP</code> nào đang lệch tâm, cần chỉnh bao nhiêu?</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">MẮT XÍCH 4 &bull; CREATE</span>
+        <h4 class="trait-title">Kiến Tạo (CTP &rarr; CTQ &rarr; CTV)</h4>
+        <p class="trait-desc">Đặt kiểm soát chặt lên các <strong>Leverage CTP</strong> để tạo <code>CTQ</code> chuẩn mục tiêu, nâng <code>CTV</code> cho cả Khách hàng &amp; Nhà cung cấp.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: PURE CSS MATH CARDS, EXACT SLIDE 2 SVG, DATA TABLE & TOOL RECIPE (ARCHETYPE A) -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; CHUỖI CHUYỂN HÓA DATA &rarr; STATS &rarr; INFO &amp; TÁI HIỆN CHÍNH XÁC SLIDE 2</span>
+    <h2 class="section-heading">Định Lượng Bộ Chỉ Số Thống Kê Nền Tảng Từ Các Phép Đo X Trên Slide 2</h2>
+    <div class="section-subheading">Minh họa trực tiếp từ hai phép đo 26.5 và 14.2 trong 4 ô đo trên Slide 2 SSMI tới chỉ số thống kê ra quyết định</div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 1: Chuỗi Giá Trị Quản Trị Thống Kê (Statistical Governance Value Chain)</div>
+      <div class="math-equation">
+        <span class="math-var">Measurements</span> (<span class="math-var">X<sub>i</sub></span>)
+        <span style="color:var(--emerald-mint);">&rarr;</span>
+        <strong>Data</strong>
+        <span style="color:var(--emerald-mint);">&rarr;</span>
+        <strong>Stats</strong> (<span class="math-var">X&#772;</span>, <span class="math-var">Median</span>, <span class="math-var">Mode</span>, <span class="math-var">s</span>)
+        <span style="color:var(--emerald-mint);">&rarr;</span>
+        <strong>Decision Info</strong>
+        <span style="color:#fef08a;">&rArr;</span>
+        Control <span class="math-var">CTP</span> &rarr; <span class="math-var">CTQ</span> &rarr; <span class="math-var">CTV</span>
+      </div>
+      <div class="desc">
+        <strong>Nguyên tắc phân tách 2 chiều của Slide 2:</strong> Chiều thiết kế đi từ <code>CTV &rarr; CTQ &rarr; CTP</code>; nhưng chiều tạo ra giá trị thực (<strong><code>Creation</code></strong>) lại đi ngược từ dưới lên: đo <code>CTP</code> bằng <code>Measurements</code> &rarr; gom thành <code>Data</code> &rarr; tính <code>Stats</code> &rarr; rút ra <code>Info</code> để kiểm soát chặt <code>CTP</code> đòn bẩy!
+      </div>
+    </div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 2: Bấm Số Minh Họa 4 Ô Phép Đo X Trên Slide 2 (Khởi Đầu Với X<sub>1</sub> = 26.5, X<sub>2</sub> = 14.2)</div>
+      <div class="math-equation">
+        Giả sử 4 ô đo <span class="math-var">X</span> = {<strong>26.5</strong>, <strong>14.2</strong>, 20.1, 19.2}:
+        <span style="margin:0 8px; color:var(--emerald-mint);">|</span>
+        <span class="math-var">X&#772;</span> =
+        <div class="math-frac">
+          <span class="math-num">26.5 + 14.2 + 20.1 + 19.2</span>
+          <span class="math-den">4</span>
+        </div>
+        =
+        <div class="math-frac">
+          <span class="math-num">80.0</span>
+          <span class="math-den">4</span>
+        </div>
+        = <strong>20.00</strong>
+      </div>
+      <div class="math-equation" style="margin-top:4px;">
+        <span class="math-var">Median</span> =
+        <div class="math-frac">
+          <span class="math-num">19.2 + 20.1</span>
+          <span class="math-den">2</span>
+        </div>
+        = <strong>19.65</strong>
+        <span style="margin:0 10px; color:var(--emerald-mint);">|</span>
+        <span class="math-var">Range</span> = 26.5 &minus; 14.2 = <strong>12.3</strong>
+        <span style="margin:0 10px; color:var(--emerald-mint);">|</span>
+        <span class="math-var">s</span> = &radic;<span style="border-top:2px solid var(--emerald-mint); padding:2px 6px 0;"><div class="math-frac" style="padding:0 4px;"><span class="math-num">76.54</span><span class="math-den">3</span></div></span>
+        = <strong>5.05</strong>
+      </div>
+      <div class="desc">
+        <strong>Chuyển từ Data sang Decision Info:</strong> Nếu chỉ nhìn hai con số rời rạc <code>26.5</code> và <code>14.2</code>, quản đốc không biết quy trình đang ổn hay bất thường. Khi xử lý <strong>Stats</strong> (<code>X&#772; = 20.00</code>, <code>s = 5.05</code>) so với ngưỡng kiểm soát mục tiêu <code>20 &plusmn; 3</code>, ta lập tức có <strong>Decision Info</strong>: trung bình đang đúng tâm <code>20.00</code> nhưng độ phân tán <code>s = 5.05</code> quá rộng (<code>6s = 30.3</code> vượt xa chiều rộng dung sai <code>6.0</code>)!
+      </div>
+    </div>
+
+    <!-- CUSTOM INLINE SVG: EXACT RECREATION OF PERFORMANCE VARIABLES SLIDE 2 -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Tái Hiện Chính Xác Slide 2 SSMI: Statistical Analysis &mdash; Hai Chiều BOP (Creation), Phép Đo X (26.5, 14.2) &amp; Chuỗi Data &rarr; Stats &rarr; Info
+      </div>
+      <svg viewBox="0 0 980 480" width="100%" style="min-width:740px; display:block; margin:0 auto;" role="img" aria-label="Exact recreation of SSMI Performance Variables Slide 2: Left shows BOP pyramid with red downward arrows CTV to CTQ to CTP, blue upward Creation arrows CTP to CTQ to CTV, and green feedback loop CTP to Data from Measurements. Right shows four measurement circles under X with values 26.5 and 14.2 grouped by a curly brace labeled Stats, and below it the bold blue chain Data to Stats to Info. Bottom bar quotes Dr. Mikel J. Harry exact Slide 2 maxim.">
+        <defs>
+          <marker id="arrRed02" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171"/>
+          </marker>
+          <marker id="arrBlue02" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+          </marker>
+          <marker id="arrGrn02" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#4ade80"/>
+          </marker>
+        </defs>
+
+        <!-- LEFT PANEL: TWO-WAY BOP & MEASUREMENT LOOP -->
+        <rect x="14" y="14" width="546" height="404" rx="10" fill="#082f49" stroke="#38bdf8" stroke-width="1.6"/>
+        <text x="287" y="38" fill="#fef08a" font-size="11.5" font-weight="900" text-anchor="middle">1. VÒNG TUẦN HOÀN BOP: PHÂN RÃ (ĐỎ), KIẾN TẠO (XANH) &amp; ĐO LƯỜNG (LỤC)</text>
+
+        <!-- BOP Pyramid -->
+        <polygon points="134,64 38,266 230,266" fill="#064e3b" stroke="#fde68a" stroke-width="3"/>
+        <line x1="102" y1="131" x2="166" y2="131" stroke="#fde68a" stroke-width="2"/>
+        <line x1="70" y1="199" x2="198" y2="199" stroke="#fde68a" stroke-width="2"/>
+        <text x="134" y="118" fill="#ffffff" font-size="22" font-weight="900" text-anchor="middle">B</text>
+        <text x="134" y="176" fill="#ffffff" font-size="22" font-weight="900" text-anchor="middle">O</text>
+        <text x="134" y="244" fill="#ffffff" font-size="22" font-weight="900" text-anchor="middle">P</text>
+
+        <!-- CTV -> CTQ -> CTP Red Downward -->
+        <text x="272" y="96" fill="#fca5a5" font-size="20" font-weight="900" text-anchor="middle">CTV</text>
+        <path d="M 306 88 Q 340 94 328 124" fill="none" stroke="#f87171" stroke-width="4" marker-end="url(#arrRed02)"/>
+
+        <text x="296" y="162" fill="#fca5a5" font-size="20" font-weight="900" text-anchor="middle">CTQ</text>
+        <path d="M 332 154 Q 366 162 352 192" fill="none" stroke="#f87171" stroke-width="4" marker-end="url(#arrRed02)"/>
+
+        <text x="322" y="226" fill="#fca5a5" font-size="20" font-weight="900" text-anchor="middle">CTP</text>
+
+        <!-- Blue Upward Creation Arrows -->
+        <path d="M 378 224 Q 422 204 382 164" fill="none" stroke="#38bdf8" stroke-width="5" marker-end="url(#arrBlue02)"/>
+        <path d="M 366 146 Q 412 118 358 84" fill="none" stroke="#38bdf8" stroke-width="5" marker-end="url(#arrBlue02)"/>
+        <rect x="418" y="162" width="124" height="36" rx="6" fill="#0284c7" stroke="#bae6fd" stroke-width="1.4"/>
+        <text x="480" y="185" fill="#ffffff" font-size="14" font-weight="900" text-anchor="middle">Creation</text>
+        <text x="480" y="214" fill="#bae6fd" font-size="9" text-anchor="middle">CTP tạo ra CTQ &rarr; CTV</text>
+
+        <!-- Green Measurement -> Data -> CTP -->
+        <path d="M 358 232 Q 400 248 378 286" fill="none" stroke="#4ade80" stroke-width="4.5" marker-end="url(#arrGrn02)"/>
+        <text x="348" y="314" fill="#6ee7b7" font-size="20" font-weight="900" text-anchor="middle">Data</text>
+        <path d="M 326 376 Q 284 366 306 328" fill="none" stroke="#4ade80" stroke-width="4.5" marker-end="url(#arrGrn02)"/>
+        <text x="434" y="388" fill="#6ee7b7" font-size="18.5" font-weight="900" text-anchor="middle">Measurements</text>
+        <text x="150" y="352" fill="#a7f3d0" font-size="9.5" text-anchor="middle">Phép đo cấu thành Dữ liệu,</text>
+        <text x="150" y="368" fill="#a7f3d0" font-size="9.5" text-anchor="middle">báo cáo trung thực hành vi CTP</text>
+
+        <!-- RIGHT PANEL: X CIRCLES (26.5, 14.2) -> STATS & DATA -> STATS -> INFO -->
+        <rect x="576" y="14" width="390" height="404" rx="10" fill="#052e23" stroke="#10b981" stroke-width="1.6"/>
+        <text x="771" y="38" fill="#fef08a" font-size="11.5" font-weight="900" text-anchor="middle">2. ĐỘNG CƠ PHÂN TÍCH THỐNG KÊ (STATISTICAL ANALYSIS)</text>
+
+        <text x="652" y="70" fill="#fef08a" font-size="20" font-weight="900" text-anchor="middle">X</text>
+
+        <!-- 4 Measurement Circles -->
+        <circle cx="652" cy="102" r="24" fill="#022c22" stroke="#6ee7b7" stroke-width="2.4"/>
+        <text x="652" y="107" fill="#a7f3d0" font-size="11" font-weight="800" text-anchor="middle">X<tspan baseline-shift="sub" font-size="8">1</tspan></text>
+        <text x="726" y="108" fill="#4ade80" font-size="20" font-weight="900" text-anchor="middle">26.5</text>
+
+        <circle cx="652" cy="158" r="24" fill="#022c22" stroke="#6ee7b7" stroke-width="2.4"/>
+        <text x="652" y="163" fill="#a7f3d0" font-size="11" font-weight="800" text-anchor="middle">X<tspan baseline-shift="sub" font-size="8">2</tspan></text>
+        <text x="726" y="164" fill="#4ade80" font-size="20" font-weight="900" text-anchor="middle">14.2</text>
+
+        <circle cx="652" cy="214" r="24" fill="#022c22" stroke="#6ee7b7" stroke-width="2.4"/>
+        <text x="652" y="219" fill="#94a3b8" font-size="11" font-weight="800" text-anchor="middle">X<tspan baseline-shift="sub" font-size="8">3</tspan></text>
+        <text x="726" y="220" fill="#94a3b8" font-size="13" text-anchor="middle">...</text>
+
+        <circle cx="652" cy="270" r="24" fill="#022c22" stroke="#6ee7b7" stroke-width="2.4"/>
+        <text x="652" y="275" fill="#94a3b8" font-size="11" font-weight="800" text-anchor="middle">X<tspan baseline-shift="sub" font-size="8">n</tspan></text>
+        <text x="726" y="276" fill="#94a3b8" font-size="13" text-anchor="middle">...</text>
+
+        <!-- Curly Brace to Stats -->
+        <path d="M 776 74 Q 798 74 798 100 L 798 164 Q 798 184 818 184 Q 798 184 798 204 L 798 272 Q 798 298 776 298" fill="none" stroke="#fef08a" stroke-width="2.6"/>
+        <text x="888" y="174" fill="#ffffff" font-size="20" font-weight="900" text-anchor="middle">Stats</text>
+        <text x="888" y="198" fill="#a7f3d0" font-size="9.5" text-anchor="middle">Mean, Median, Mode</text>
+        <text x="888" y="214" fill="#a7f3d0" font-size="9.5" text-anchor="middle">Std Dev, Histogram</text>
+        <text x="888" y="230" fill="#a7f3d0" font-size="9.5" text-anchor="middle">Hypothesis Test</text>
+
+        <!-- Data -> Stats -> Info Chain Box -->
+        <rect x="596" y="326" width="350" height="74" rx="8" fill="#082f49" stroke="#fef08a" stroke-width="1.6"/>
+        <text x="646" y="362" fill="#38bdf8" font-size="18" font-weight="900" text-anchor="middle">Data</text>
+        <line x1="680" y1="356" x2="716" y2="356" stroke="#fef08a" stroke-width="4" marker-end="url(#arrBlue02)"/>
+        <text x="764" y="362" fill="#fef08a" font-size="18" font-weight="900" text-anchor="middle">Stats</text>
+        <line x1="802" y1="356" x2="838" y2="356" stroke="#fef08a" stroke-width="4" marker-end="url(#arrBlue02)"/>
+        <text x="884" y="362" fill="#6ee7b7" font-size="18" font-weight="900" text-anchor="middle">Info</text>
+        <text x="771" y="388" fill="#d1fae5" font-size="9.2" text-anchor="middle">Tốt hơn &bull; Kịp thời hơn &bull; Chính xác hơn &bull; Đáng tin cậy hơn</text>
+
+        <!-- BOTTOM MAXIM BAR -->
+        <rect x="14" y="432" width="952" height="36" rx="8" fill="#064e3b" stroke="#fef08a" stroke-width="1.6"/>
+        <text x="490" y="455" fill="#fef08a" font-size="11.2" font-weight="900" text-anchor="middle">Slide 2 SSMI: &ldquo;Statistics are used to analyze the measurements and get information needed to make decisions to run the business.&rdquo;</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng Chuyển Hóa 5 Tầng: Từ Phép Đo Hiện Trường Đến Quyết Sách Điều Hành (Slide 2 &amp; VTT 02)</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Tầng Chuyển Hóa<span class="th-vi">Transformation Stage</span></th>
+            <th>Đầu Vào &amp; Công Cụ<span class="th-vi">Input &amp; Mechanism</span></th>
+            <th>Sản Phẩm Đầu Ra<span class="th-vi">Concrete Output</span></th>
+            <th>Lỗi Phổ Biến Phải Tránh<span class="th-vi">Common Executive Trap</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. Measurements</strong><br>(Phép đo)</td>
+            <td>Cảm biến, thước đo, nhật ký hệ thống ghi nhận <code>CTP</code> &amp; <code>CTQ</code>.</td>
+            <td>Các giá trị rời rạc như <code>26.5</code>, <code>14.2</code>...</td>
+            <td>Đo không hiệu chuẩn (MSA kém) tạo ra &ldquo;rác đầu vào &rarr; rác đầu ra&rdquo;.</td>
+          </tr>
+          <tr>
+            <td><strong>2. Data</strong><br>(Dữ liệu)</td>
+            <td>Tập hợp có hệ thống các phép đo theo thời gian, ca, máy.</td>
+            <td>Bảng số liệu sạch, biểu đồ chuỗi thời gian phản ánh hành vi <code>CTP</code>.</td>
+            <td>Cất dữ liệu trong file rời rạc, không gắn nhãn <code>CTP</code> với <code>CTQ</code> tương ứng.</td>
+          </tr>
+          <tr>
+            <td><strong>3. Stats</strong><br>(Thống kê)</td>
+            <td>Mean, Median, Mode, Std Dev, Histogram, Kiểm định giả thuyết.</td>
+            <td>Tâm phân phối, độ biến thiên và bằng chứng tương quan/khác biệt có ý nghĩa.</td>
+            <td>Chỉ nhìn số trung bình mà bỏ qua độ lệch chuẩn <code>s</code> và hình dạng phân phối.</td>
+          </tr>
+          <tr>
+            <td><strong>4. Info</strong><br>(Thông tin quyết định)</td>
+            <td>Diễn giải thống kê đối chiếu với giới hạn dung sai và mục tiêu tài chính.</td>
+            <td>Quyết định hành động rõ ràng: chỉnh núm <code>CTP</code> nào, đặt cảnh báo ở đâu?</td>
+            <td>Trình bày bảng <code>p-value</code> hàn lâm cho CEO thay vì kết luận hành động &amp; tiền!</td>
+          </tr>
+          <tr>
+            <td><strong>5. Creation (BOP)</strong><br>(Kiến tạo giá trị)</td>
+            <td>Khóa kiểm soát <code>Leverage CTP</code> &rarr; tạo <code>CTQ</code> &rarr; nâng <code>CTV</code>.</td>
+            <td>Giảm phế phẩm <code>COPQ</code>, tăng độ hài lòng khách hàng &amp; biên lợi nhuận <code>EBITDA</code>.</td>
+            <td>Biết <code>CTP</code> đòn bẩy nhưng không đặt cơ chế kiểm soát (<code>Control Plan</code>) duy trì.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Black Belt Tool Recipe: Biến Tập Phép Đo X Thành Bộ Chỉ Số Stats Trên Excel &amp; Minitab Trong 15 Giây</div>
+      <p><strong>1. Trên Microsoft Excel (với dữ liệu phép đo <code>X</code> tại <code>A2:A5</code> gồm <code>26.5, 14.2, 20.1, 19.2</code>):</strong> Gọi đồng bộ bộ 5 hàm mô tả cơ bản: Trung bình <code>=AVERAGE($A$2:$A$5)</code> (<code>20.00</code>), Trung vị <code>=MEDIAN($A$2:$A$5)</code> (<code>19.65</code>), Mốt <code>=MODE.SNGL($A$2:$A$5)</code>, Độ lệch chuẩn mẫu <code>=STDEV.S($A$2:$A$5)</code> (<code>5.05</code>), và Khoảng biến thiên <code>=MAX($A$2:$A$5)-MIN($A$2:$A$5)</code> (<code>12.3</code>); hoặc bật <code>Data &gt; Data Analysis &gt; Descriptive Statistics</code> để xuất trọn bảng trong 1 lần bấm!</p>
+      <p><strong>2. Trên Minitab (Graphical Summary chuẩn Black Belt):</strong> Đưa cột phép đo <code>X</code> vào <code>C1</code> &rarr; vào <code>Stat &gt; Basic Statistics &gt; Graphical Summary...</code> (hoặc <code>Display Descriptive Statistics...</code>) &rarr; chọn <code>Variables = C1</code> &rarr; bấm <code>OK</code> để nhận đồng thời <strong>Histogram, Boxplot, Mean, Median, StDev, Anderson-Darling Normality Test</strong> và khoảng tin cậy 95% trên cùng một khung hình!</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY GEMBA &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Cắt Giảm 310.000 USD/Năm Phế Phẩm Ép Nhựa Nhờ Đóng Mạch Chuỗi Data &rarr; Stats &rarr; Info</h2>
+    <div class="section-subheading">Tại sao nhà máy có hệ thống SCADA ghi 50.000 dòng dữ liệu mỗi ngày vẫn bị khách hàng khiếu nại độ cong vênh sản phẩm?</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Nhà máy ép phun linh kiện ô tô có hệ thống cảm biến tự động lưu nhiệt độ khuôn (<code>CTP</code>) và áp suất giữ (<code>CTP</code>) mỗi <code>10</code> giây, nhưng tỷ lệ linh kiện cong vênh vượt dung sai (<code>CTQ</code>) vẫn đứng cứng ở <code>5.8%</code>, gây thiệt hại <code>310.000 USD/năm</code>!</h4>
+      <p><strong>Đứt gãy mắt xích Stats &rarr; Info:</strong> Dữ liệu cảm biến được xuất ra hàng trăm file CSV khổng lồ cất trên máy chủ mà không ai chạy phân tích thống kê liên kết với <code>CTQ</code>! Mỗi buổi họp giao ban, quản đốc chỉ nhìn con số trung bình ca thấy <em>&ldquo;Áp suất giữ trung bình vẫn đạt 85 bar&rdquo;</em> rồi kết luận quy trình ổn, bỏ qua thực tế độ lệch chuẩn <code>s</code> tăng gấp 3 lần vào khung giờ đổi lô hạt nhựa!</p>
+      <p><strong>Can thiệp chuẩn Master Black Belt theo Slide 2:</strong> Black Belt ghép cặp tập <code>Data</code> áp suất giữ (<code>CTP</code>) với độ cong vênh thành phẩm (<code>CTQ</code>), chạy <strong>Stats</strong> (<code>Graphical Summary</code>, kiểm định khác biệt hai mẫu và tương quan) cho thấy mỗi khi độ lệch chuẩn áp suất vượt <code>2.8 bar</code> thì tỷ lệ cong vênh vọt lên <code>14%</code>. Từ <strong>Decision Info</strong> sắc bén này, đội ngũ đặt khóa cảnh báo thống kê tự động lên đúng <code>Leverage CTP</code> áp suất giữ &rarr; hoàn thiện vòng <strong>Creation (<code>CTP &rarr; CTQ &rarr; CTV</code>)</strong>, hạ phế phẩm xuống <code>0.7%</code> và giải phóng <code>272.000 USD/năm Hard Savings</code>!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Tích Trữ Dữ Liệu Chết (Data Graveyard)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Thu thập hàng triệu phép đo rời rạc nhưng không dùng <code>Stats</code> để phát hiện biến thiên và quan hệ nhân quả <code>CTP &rarr; CTQ</code>.</li>
+          <li>Báo cáo quản trị chỉ đưa mỗi con số trung bình thô, che lấp hoàn toàn các cụm dữ liệu ngoại lệ và độ lệch chuẩn phình to.</li>
+          <li>Không đặt cơ chế kiểm soát lên <code>Leverage CTP</code> nên lỗi tái diễn lặp đi lặp lại mỗi khi đổi ca hoặc đổi lô vật tư!</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Quản Trị Bằng Chuỗi Data &rarr; Stats &rarr; Info (SSMI)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Mọi phép đo đều phục vụ trực tiếp việc phản ánh hành vi <code>CTP</code> có liên kết nhân quả đã kiểm chứng với <code>CTQ</code>.</li>
+          <li>Sử dụng đồng bộ Mean, Median, Std Dev, Histogram và kiểm định khác biệt để tạo thông tin chính xác, kịp thời, đáng tin cậy.</li>
+          <li>Khép kín chiều <strong>Creation</strong> (<code>CTP &rarr; CTQ &rarr; CTV</code>): kiểm soát chặt núm đòn bẩy để liên tục tạo giá trị cho cả hai phía!</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định vòng kiến tạo Creation, chuỗi Data &rarr; Stats &rarr; Info, tính toán chỉ số thống kê và xử lý khủng hoảng dữ liệu Gemba</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Bản Chất Quá Trình Kiến Tạo (Creation) Trên Slide 2 &amp; VTT 02</span>
+      <div class="quiz-question">Câu 1: Trên <strong>Slide 2 &amp; VTT 02</strong>, mũi tên màu xanh dương mang nhãn <strong><code>Creation</code></strong> (Kiến tạo) đi ngược lên trên kim tự tháp BOP thể hiện quy luật nhân quả cốt lõi nào của Dr. Mikel J. Harry?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0102-1', 'Trap: CTV -> CTQ -> CTP is the top-down red cascading requirement translation, NOT the blue upward Creation flow! Creation goes upward from CTP controls to CTQ to CTV!', 'Bẫy nhầm chiều đỏ đi xuống với chiều xanh dương đi lên: Phân rã CTV -> CTQ -> CTP là chiều chuyển hóa yêu cầu, còn chiều Creation (xanh dương) đi từ kiểm soát CTP tạo ra CTQ và CTV!')">A. Khách hàng tự xác định CTV trước để tự động làm giảm biến thiên của các núm vặn CTP bên dưới</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0102-1', 'Trap: Measurements and raw data report on CTP behavior, but raw data alone does NOT magically create CTV without statistical analysis and physical CTP controls!', 'Bẫy thần thánh hóa dữ liệu thô: Chỉ thu thập phép đo không tự tạo ra giá trị; chính việc xác định và kiểm soát các CTP đòn bẩy mới tạo ra CTQ và CTV!')">B. Chỉ cần ghi chép thật nhiều phép đo thô ở hiện trường là tự động tạo ra giá trị CTV cho hãng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0102-1', 'Correct! Exact VTT 02 Creation principle: we identify leverage CTPs and put adequate controls on them so CTPs create the required CTQs, which ultimately create CTV satisfaction for customer & provider!', 'Chính xác! Đúng 100% học thuyết Creation trên Slide 2: xác định và kiểm soát chặt các CTP đòn bẩy để tạo ra các CTQ đạt chuẩn, từ đó kiến tạo CTV cho cả Khách hàng lẫn Nhà cung cấp!')">C. Kiểm soát chặt các CTP đòn bẩy sẽ tạo ra các CTQ đạt chuẩn, qua đó kiến tạo CTV cho cả hai phía</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0102-1', 'Trap: CTQ features are product outputs produced BY the process; CTQ cannot create CTP knobs! The causal arrow of creation ALWAYS flows from Process (CTP) upward to Product (CTQ)!', 'Bẫy đảo ngược nhân quả: Sản phẩm (CTQ) không thể tạo ra quy trình (CTP); dòng kiến tạo luôn đi từ các núm vặn quy trình CTP lên đặc tính sản phẩm CTQ rồi lên CTV!')">D. Các đặc tính sản phẩm CTQ tạo ngược ra các núm quy trình CTP thông qua việc phân loại cuối chuyền</button>
+      </div>
+      <div id="fb-bs0102-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Chuỗi Chuyển Hóa Data &rarr; Stats &rarr; Info &amp; Mục Đích Của Thống Kê</span>
+      <div class="quiz-question">Câu 2: Theo khẩu quyết cuối <strong>Slide 2 &amp; VTT 02</strong> (<em>&ldquo;Statistics are used to analyze the measurements...&rdquo;</em>), trình tự chuyển hóa đúng và 4 phẩm chất của thông tin đầu ra phục vụ quản trị doanh nghiệp là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0102-2', 'Correct! Exact Slide 2 & VTT 02 chain: Measurements -> Data -> Stats -> Decision Info, delivering better, more timely, more accurate, and more reliable information to govern the business!', 'Chính xác! Đúng nguyên văn VTT 02: Phép đo -> Data -> Stats -> Info, cung cấp thông tin tốt hơn, kịp thời hơn, chính xác hơn và đáng tin cậy hơn để điều hành doanh nghiệp!')">A. Chuỗi Data &rarr; Stats &rarr; Info nhằm tạo thông tin tốt hơn, kịp thời hơn, chính xác và đáng tin cậy hơn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0102-2', 'Trap: Reversed sequence! You cannot generate Stats before collecting Data, nor extract Info before analyzing Data with Stats! The exact SSMI sequence is Data -> Stats -> Info!', 'Bẫy đảo lộn thứ tự chuỗi giá trị: Không thể có Thông tin hay Thống kê trước khi có Dữ liệu; trình tự bất biến trên Slide 2 là Data -> Stats -> Info!')">B. Chuỗi Info &rarr; Data &rarr; Stats nhằm chứng minh trực giác quản trị của lãnh đạo là hoàn toàn đúng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0102-2', 'Trap: Putting Stats after Info defeats the entire purpose of statistical analysis! Stats is the analytical engine sitting between raw Data and actionable Decision Info!', 'Bẫy đặt Stats sau Info: Thống kê (Stats) phải là bộ lọc xử lý nằm giữa Dữ liệu thô (Data) và Thông tin ra quyết định (Info), không phải công cụ trang trí báo cáo sau cùng!')">C. Chuỗi Data &rarr; Info &rarr; Stats nhằm dùng biểu đồ thống kê minh họa thêm cho các quyết định có sẵn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0102-2', 'Trap: Dr. Harry emphasizes better, more timely, more accurate, and more reliable decision info — NOT eliminating human leadership or running factories without operational standards!', 'Bẫy cực đoan hóa thống kê: Mục tiêu của chuỗi Data -> Stats -> Info là trang bị thông tin tốt hơn, kịp thời, chính xác và tin cậy hơn cho lãnh đạo ra quyết định, không phải thay thế con người!')">D. Chuỗi Stats &rarr; Data &rarr; Info nhằm loại bỏ hoàn toàn vai trò ra quyết định của ban lãnh đạo xưởng</button>
+      </div>
+      <div id="fb-bs0102-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính Toán Trọn Bộ Chỉ Số Stats Từ 4 Ô Phép Đo X Khởi Đầu Với Slide 2</span>
+      <div class="quiz-question">Câu 3: Tiếp nối hai con số trên <strong>Slide 2</strong> (<code>26.5</code> và <code>14.2</code>), giả sử cả <code>4</code> phép đo trong tập dữ liệu <code>X</code> là <code>{26.5, 14.2, 20.1, 19.2}</code>. Hãy tính chính xác <strong>Trung bình mẫu (<code>X&#772;</code>)</strong>, <strong>Trung vị (<code>Median</code>)</strong> và <strong>Khoảng biến thiên (<code>Range</code>)</strong> của tập dữ liệu này!</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0102-3', 'Trap: Median = 17.15 took the average of the UNSORTED middle two values (14.2 and 20.1)! You MUST sort ascending first (14.2, 19.2, 20.1, 26.5) -> Median = (19.2 + 20.1)/2 = 19.65!', 'Bẫy quên sắp xếp tăng dần trước khi tính Trung vị: (14.2 + 20.1)/2 = 17.15 là sai! Phải xếp {14.2, 19.2, 20.1, 26.5} rồi lấy (19.2 + 20.1)/2 = 19.65!')">A. Trung bình X&#772; bằng 20.00, trung vị Median bằng 17.15 và khoảng biến thiên Range bằng 12.3</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0102-3', 'Trap: 20.35 only averaged the first two numbers (26.5 and 14.2)! Summing all 4 numbers gives 80.0 -> Mean = 80.0 / 4 = 20.00, Median = 19.65, and Range = 26.5 - 14.2 = 12.3!', 'Bẫy chỉ tính trung bình 2 số đầu (26.5 và 14.2 cho 20.35): Tổng đủ 4 số bằng 80.0 nên X-bar = 20.00, Median = 19.65 và Range = 12.3!')">B. Trung bình X&#772; bằng 20.35, trung vị Median bằng 19.65 và khoảng biến thiên Range bằng 12.3</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0102-3', 'Trap: Range = 7.3 subtracted first minus last in unsorted order (26.5 - 19.2)! Range is ALWAYS Max minus Min = 26.5 - 14.2 = 12.3!', 'Bẫy lấy số đầu trừ số cuối chưa sắp xếp (26.5 - 19.2 = 7.3): Khoảng biến thiên Range luôn bằng Max trừ Min = 26.5 - 14.2 = 12.3!')">C. Trung bình X&#772; bằng 20.00, trung vị Median bằng 19.65 và khoảng biến thiên Range bằng 7.3</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0102-3', 'Correct! Sum = 80.0 -> Mean = 80.0 / 4 = 20.00! Sorted {14.2, 19.2, 20.1, 26.5} -> Median = (19.2 + 20.1)/2 = 19.65! Range = Max - Min = 26.5 - 14.2 = 12.3!', 'Chính xác! Tổng 4 số bằng 80.0 cho X-bar = 20.00; sắp xếp tăng dần cho Trung vị (19.2 + 20.1)/2 = 19.65; và Range = 26.5 - 14.2 = 12.3!')">D. Trung bình X&#772; bằng 20.00, trung vị Median bằng 19.65 và khoảng biến thiên Range bằng 12.3</button>
+      </div>
+      <div id="fb-bs0102-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Phát Hiện Bẫy &ldquo;Trung Bình Đẹp Nhưng Độ Lệch Chuẩn Chết Người&rdquo;</span>
+      <div class="quiz-question">Câu 4: Hai nhà cung cấp thép tấm (<code>CTP</code> độ dày yêu cầu <code>20.0 &plusmn; 3.0 mm</code>, tức <code>LSL = 17.0</code>, <code>USL = 23.0</code>) gửi dữ liệu mẫu: Nhà cung cấp A có <code>X&#772; = 20.0 mm</code>, <code>s = 5.05 mm</code>; Nhà cung cấp B có <code>X&#772; = 20.2 mm</code>, <code>s = 0.60 mm</code>. Dựa trên quy tắc <code>&plusmn;3s</code> (chiều rộng quy trình <code>6s</code>) và <strong><code>Data &rarr; Stats &rarr; Info</code></strong>, nhận định định lượng nào đúng?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0102-4', 'Trap: Choosing Supplier A just because Mean = 20.00 is dead-center ignores its massive spread 6s = 30.3 mm (5x wider than the 6.0 mm tolerance)! Supplier B has 6s = 3.6 mm cleanly inside [17, 23]!', 'Bẫy chỉ nhìn số trung bình (Mean Trap): Nhà cung cấp A đúng tâm 20.0 nhưng dải 6s = 30.3 mm rộng gấp 5 lần dung sai 6.0 mm! Nhà cung cấp B có 6s = 3.6 mm nằm gọn trong chuẩn!')">A. Chọn Nhà cung cấp A vì trung bình 20.0 mm trùng khớp tuyệt đối với mục tiêu thiết kế 20.0 mm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0102-4', 'Correct! Tolerance width = 23 - 17 = 6.0 mm! Supplier A spread 6s = 30.3 mm (massive scrap!), whereas Supplier B spread 6s = 3.6 mm (20.2 +/- 1.8 = [18.4, 22.0] comfortably inside [17.0, 23.0])!', 'Chính xác! Bề rộng dung sai bằng 6.0 mm: Nhà cung cấp A có dải 6s = 30.3 mm gây phế phẩm khổng lồ, còn Nhà cung cấp B có dải 6s = 3.6 mm (18.4 đến 22.0 mm) nằm gọn trong [17, 23]!')">B. Chọn Nhà cung cấp B vì dải 6s bằng 3.6 mm nằm gọn trong dung sai 6.0 mm, còn A rộng tới 30.3 mm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0102-4', 'Trap: Using 1s instead of 6s underestimates process spread by 6x! Supplier A natural 6-sigma spread is 6 x 5.05 = 30.3 mm (severe out-of-spec defects), NOT 5.05 mm!', 'Bẫy dùng 1s thay vì 6s so với chiều rộng dung sai: Dải tự nhiên của quy trình là 6s = 30.3 mm (vượt xa dung sai 6.0 mm), không thể lấy 5.05 mm đi so sánh với 6.0 mm!')">C. Cả hai nhà cung cấp đều đạt chuẩn vì độ lệch chuẩn s của cả A (5.05) lẫn B (0.60) đều nhỏ hơn 6.0</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0102-4', 'Trap: Mixing both suppliers increases overall variance and injects Supplier A defective sheets (up to 35 mm and down to 5 mm!) directly into production! Select Supplier B only!', 'Bẫy pha trộn hai nguồn vật tư: Trộn Nhà cung cấp A (dải 6s = 30.3 mm) với B sẽ kéo phế phẩm từ A tràn vào dây chuyền; quyết định chuẩn là chỉ chọn Nhà cung cấp B!')">D. Mua 50% từ A và 50% từ B để trung bình hỗn hợp về sát 20.1 mm đồng thời giảm rủi ro nguồn cung</button>
+      </div>
+      <div id="fb-bs0102-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính Toán Độ Lệch Chuẩn Mẫu (s) Với Mẫu Số (n &minus; 1) Cho Bộ 4 Số Slide 2</span>
+      <div class="quiz-question">Câu 5: Với <code>4</code> phép đo mẫu <code>X = {26.5, 14.2, 20.1, 19.2}</code> (đã biết <code>X&#772; = 20.00</code> và tổng bình phương độ lệch <code>&Sigma;(X<sub>i</sub> &minus; X&#772;)<sup>2</sup> = 76.54</code>), một kỹ sư tính <strong>Độ lệch chuẩn mẫu (<code>s</code>)</strong> bằng hai cách chia cho <code>n = 4</code> và chia cho <code>n &minus; 1 = 3</code>. Kết quả chuẩn của <code>STDEV.S</code> là bao nhiêu và sai số do chia nhầm cho <code>n</code> bằng bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0102-5', 'Trap: 25.51 is the SAMPLE VARIANCE (s^2 = 76.54 / 3), NOT the standard deviation! Always take the square root: s = sqrt(25.513) = 5.05!', 'Bẫy quên lấy căn bậc hai: 76.54 / 3 = 25.51 là Phương sai mẫu (s^2), chưa phải Độ lệch chuẩn mẫu! Lấy căn bậc hai mới ra s = 5.05!')">A. Độ lệch chuẩn mẫu s bằng 25.51 đơn vị và nếu chia nhầm cho 4 sẽ tụt xuống còn 19.14 đơn vị</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0102-5', 'Trap: 4.37 is the POPULATION formula (STDEV.P dividing by n = 4), which underestimates sample variation by 13.5%! For sample data (n = 4), STDEV.S divides by df = n - 1 = 3 -> s = 5.05!', 'Bẫy dùng nhầm công thức quần thể STDEV.P (chia cho n = 4 cho 4.37): Với dữ liệu mẫu n = 4, phải dùng bậc tự do n - 1 = 3 nên STDEV.S = căn(76.54/3) = 5.05!')">B. Độ lệch chuẩn mẫu s bằng 4.37 đơn vị và chia cho n &minus; 1 = 3 sẽ bị thổi phồng quá mức lên 5.05</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0102-5', 'Correct! Sample SD (STDEV.S) = sqrt(76.54 / (4 - 1)) = sqrt(25.513) = 5.05! Dividing mistakenly by n = 4 yields sqrt(19.135) = 4.37, underestimating dispersion by 0.68 units (13.5%)!', 'Chính xác! Độ lệch chuẩn mẫu STDEV.S = căn(76.54 / 3) = 5.05; nếu chia nhầm cho n = 4 sẽ ra 4.37, làm đánh giá thấp độ phân tán đi 0.68 đơn vị (13.5%)!')">C. Độ lệch chuẩn mẫu s bằng 5.05 đơn vị và chia nhầm cho n = 4 ra 4.37 làm thiếu hụt 0.68 đơn vị</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0102-5', 'Trap: 8.75 took sqrt(76.54) without dividing by degrees of freedom (n - 1 = 3) at all! Remember: divide SS by (n - 1) FIRST, then take the square root -> sqrt(76.54 / 3) = 5.05!', 'Bẫy quên chia cho bậc tự do (n - 1 = 3): Căn(76.54) = 8.75 là chưa chia cho 3! Phải chia cho n - 1 = 3 trước rồi mới lấy căn để được đúng s = 5.05!')">D. Độ lệch chuẩn mẫu s bằng 8.75 đơn vị và chia cho n &minus; 1 = 3 làm giảm sai lệch xuống 5.05 đơn vị</button>
+      </div>
+      <div id="fb-bs0102-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Giải Cứu Dự Án &ldquo;Bội Thực Dữ Liệu&rdquo; Tại Nhà Máy Số Hóa MES</span>
+      <div class="quiz-question">Câu 6: Một nhà máy đầu tư <code>250.000 USD</code> lắp hệ thống MES ghi tự động <code>120</code> thông số máy mỗi phút, nhưng sau 6 tháng tỷ lệ phế phẩm vẫn không giảm <code>0.1%</code> nào. Ban giám đốc đổ lỗi rằng <em>&ldquo;Dữ liệu không giúp ích gì cho sản xuất&rdquo;</em> và định tắt hệ thống. Theo <strong>Slide 2</strong>, Master Black Belt chẩn đoán lỗ hổng nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0102-6', 'Correct! Classic Data Graveyard: the plant stopped at Measurements -> Data and skipped Stats -> Decision Info linking leverage CTPs to CTQs! Run statistical analysis to isolate the vital few CTPs and close the Creation loop!', 'Chính xác! Nhà máy mới dừng ở bước thu gom Data mà bỏ trống hoàn toàn mắt xích Stats -> Info và chưa liên kết nhân quả CTP -> CTQ; cần chạy thống kê lọc ra vài CTP đòn bẩy để đặt kiểm soát!')">A. Nhà máy dừng ở khâu tích trữ Data mà thiếu bộ lọc Stats &rarr; Info để khóa đúng vài CTP đòn bẩy</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0102-6', 'Trap: Collecting even MORE high-frequency data (every second!) without statistical analysis only worsens the Data Graveyard and increases server costs without solving defects!', 'Bẫy thu thập thêm dữ liệu vô ích: Tăng tần suất lưu lên mỗi giây khi chưa có phân tích Stats -> Info chỉ làm phình chi phí máy chủ chứ không hạ nổi 1% phế phẩm!')">B. Do tần suất ghi 1 phút/lần quá chậm nên cần nâng cấp máy chủ ghi đủ 120 thông số mỗi giây một lần</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0102-6', 'Trap: Shutting down MES destroys the Measurement -> Data foundation! The right fix is NOT throwing away data, but adding the Stats -> Info analytical bridge to control leverage CTPs!', 'Bẫy đập bỏ công cụ đo: Tắt hệ thống MES làm mất luôn nền tảng Measurements -> Data; cách sửa đúng là bổ sung lớp phân tích Stats -> Info gắn trực tiếp vào các CTP đòn bẩy!')">C. Đồng ý tắt hệ thống MES ngay để tiết kiệm điện năng và quay lại ghi chép thủ công bằng sổ giấy</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0102-6', 'Trap: Displaying all 120 raw numbers on a factory TV screen causes severe information overload! Operators need statistical alerts on the 2-3 verified leverage CTPs, not 120 raw flickering numbers!', 'Bẫy gây quá tải thông tin tại hiện trường: Chiếu cả 120 con số thô lên TV xưởng khiến công nhân rối loạn; cần dùng Stats cô đọng thành cảnh báo hành động cho đúng 2-3 CTP sống còn!')">D. Chiếu toàn bộ 120 thông số dữ liệu thô trực tiếp lên màn hình lớn trong xưởng để công nhân tự theo dõi</button>
+      </div>
+      <div id="fb-bs0102-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Đối Đầu Với Báo Cáo &ldquo;Cảm Tính Không Có Kiểm Định Khác Biệt Thống Kê&rdquo;</span>
+      <div class="quiz-question">Câu 7: Sau 1 tuần thử nghiệm nguyên liệu mới rẻ hơn <code>5%</code>, trưởng phòng mua hàng trình CFO bảng <code>2</code> con số trung bình: tỷ lệ lỗi vật liệu cũ <code>2.1%</code>, vật liệu mới <code>2.4%</code>, rồi tuyên bố <em>&ldquo;Chênh nhau có 0.3% là không đáng kể, ký hợp đồng 1 triệu USD ngay!&rdquo;</em>. Master Black Belt yêu cầu kiểm chứng điều gì theo <strong>VTT 02</strong>?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0102-7', 'Trap: Approving a 1M USD contract based on eyeball comparison of two means ignores both statistical significance and financial COPQ impact (a 0.3% defect jump on high-value parts can wipe out the 5% purchase savings)!', 'Bẫy nhìn bằng mắt thường: Chênh lệch 0.3% có thể có ý nghĩa thống kê rất mạnh và tạo chi phí bảo hành COPQ nuốt trọn khoản chiết khấu 5% mua hàng!')">A. Đồng ý ký hợp đồng ngay vì mức chênh lệch 0.3% nhỏ hơn rất nhiều so với khoản chiết khấu 5% vật tư</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0102-7', 'Trap: Rejecting solely because 2.4% > 2.1% WITHOUT a statistical significance test could also be wrong if the difference is just random noise on a tiny sample! Run proper Stats first!', 'Bẫy bác bỏ cảm tính không qua kiểm định: Nếu cỡ mẫu quá nhỏ thì chênh lệch 0.3% có thể chỉ là nhiễu ngẫu nhiên; phải dùng thống kê kiểm định khác biệt thật sự trước khi quyết!')">B. Bác bỏ hoàn toàn vật liệu mới ngay lập tức mà không cần chạy bất kỳ phân tích thống kê bổ sung nào</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0102-7', 'Trap: Checking only the Mode or Median of pass/fail defect rates does NOT test whether two populations differ significantly or calculate net P&L impact!', 'Bẫy chọn sai công cụ thống kê: Với bài toán so sánh tỷ lệ lỗi giữa hai lô vật tư, phải chạy kiểm định giả thuyết hai tập dữ liệu kết hợp quy đổi COPQ, không phải chỉ xem Mốt!')">C. Chỉ cần yêu cầu phòng mua hàng tính thêm giá trị Mốt (Mode) của dữ liệu lỗi trong tuần thử nghiệm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0102-7', 'Correct! Exact VTT 02 rigor: test whether there is a statistically significant difference between the two data sets AND translate that defect shift into net P&L COPQ vs. the 5% material savings before signing!', 'Chính xác! Đúng kỷ luật VTT 02: phải chạy kiểm định thống kê xem hai tập dữ liệu có khác biệt thực sự không, đồng thời quy đổi mức tăng lỗi sang COPQ ròng so với 5% tiết kiệm mua hàng!')">D. Chạy kiểm định khác biệt thống kê giữa hai tập dữ liệu và quy đổi chênh lệch lỗi ra COPQ so với 5%</button>
+      </div>
+      <div id="fb-bs0102-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Thiết Kế Dashboard C-Suite Đáp Ứng 4 Tiêu Chuẩn Thông Tin Của Dr. Harry</span>
+      <div class="quiz-question">Câu 8: CFO phàn nàn rằng báo cáo chất lượng hiện nay gửi chậm <code>25</code> ngày sau khi chốt tháng, chứa <code>40</code> trang số thô mâu thuẫn giữa các nhà máy nên không thể dùng để điều hành. Để tái thiết kế hệ thống báo cáo theo đúng <strong>Slide 2 &amp; VTT 02</strong>, Master Black Belt thiết lập kiến trúc nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0102-8', 'Trap: Sending 40 pages of raw contradictory tables 25 days earlier still fails Accuracy, Reliability, and Stats -> Info distillation! Speeding up garbage data only accelerates bad decisions!', 'Bẫy đẩy nhanh rác dữ liệu: Gửi sớm hơn 40 trang số thô mâu thuẫn nhau vẫn vi phạm tính chính xác và tin cậy; phải chuẩn hóa phép đo và chạy Stats -> Info trước!')">A. Giữ nguyên 40 trang số liệu thô nhưng ép phòng kế toán phải gửi báo cáo sớm hơn vào ngày mùng 2</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0102-8', 'Correct! Solves all 4 Dr. Harry criteria (better, more timely, more accurate, more reliable): standardize measurement definitions (MSA), automate Data -> Stats -> Info, and link leverage CTP dashboards directly to CTQ/CTV!', 'Chính xác! Giải quyết trọn 4 tiêu chuẩn của Dr. Harry (tốt hơn, kịp thời, chính xác, tin cậy): chuẩn hóa hệ đo lường (MSA), tự động hóa chuỗi Data -> Stats -> Info và gắn thẳng CTP đòn bẩy vào CTQ/CTV!')">B. Chuẩn hóa phép đo liên nhà máy, tự động hóa chuỗi Data &rarr; Stats &rarr; Info theo thời gian thực gắn CTP&ndash;CTV</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0102-8', 'Trap: Replacing objective statistical reports with verbal weekly summaries destroys Accuracy and Reliability, dragging the company backward into opinion-based management!', 'Bẫy quay lại quản trị bằng lời nói cảm tính: Bỏ số liệu để báo cáo miệng phá hủy hoàn toàn tính chính xác và độ tin cậy của thông tin điều hành!')">C. Cắt bỏ hoàn toàn các chỉ số thống kê và thay bằng bản tóm tắt nhận định định tính dài một trang</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0102-8', 'Trap: Letting each plant invent its own KPI formulas permanently breaks Reliability and makes cross-plant comparison impossible! Measurement definitions must be unified before aggregation!', 'Bẫy phân mảnh tiêu chuẩn đo: Để mỗi nhà máy tự chế công thức riêng sẽ duy trì vĩnh viễn sự mâu thuẫn số liệu, không thể xây dựng thông tin đáng tin cậy cho CFO!')">D. Cho phép từng nhà máy tự chọn công thức tính riêng rồi ghép chung toàn bộ biểu đồ vào một tập tin</button>
+      </div>
+      <div id="fb-bs0102-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Chân Lý Cốt Lõi Về Biến Số Hiệu Suất &amp; Dữ Liệu (Slide 2)</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem chuẩn định nghĩa Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Sự khác biệt giữa <strong>mũi tên đỏ đi xuống</strong> và <strong>mũi tên xanh dương Creation đi lên</strong> trên Slide 2?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Mũi tên đỏ là <strong>phân rã yêu cầu</strong> (<code>CTV &rarr; CTQ &rarr; CTP</code>); mũi tên xanh dương <strong><code>Creation</code></strong> là chiều <strong>kiến tạo giá trị thực</strong>: kiểm soát <code>CTP</code> đòn bẩy tạo ra <code>CTQ</code> đạt chuẩn và sinh <code>CTV</code>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Mối quan hệ giữa <strong>Measurements</strong>, <strong>Data</strong> và <strong>CTP</strong> trong vòng lặp màu xanh lục trên Slide 2?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Các phép đo (<code>Measurements</code>) cấu thành <strong>Dữ liệu (Data)</strong>; ngược lại, khi được trình bày qua biểu đồ và bảng số liệu, <code>Data</code> báo cáo trung thực hành vi vận hành của các <code>CTP</code>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Chuỗi 3 mắt xích chuyển hóa dữ liệu kinh điển ở góc phải dưới <strong>Slide 2 SSMI</strong> là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong><code>Data &rarr; Stats &rarr; Info</code></strong>: xử lý dữ liệu thô bằng thống kê (Mean, Median, Mode, Std Dev, Histogram, kiểm định khác biệt) để rút ra thông tin phục vụ ra quyết định điều hành!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">4 phẩm chất của thông tin quản trị mà Dr. Mikel J. Harry nhấn mạnh cuối <strong>VTT 02</strong>?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>(1) Better</strong> (tốt hơn), <strong>(2) More timely</strong> (kịp thời hơn), <strong>(3) More accurate</strong> (chính xác hơn), và <strong>(4) More reliable</strong> (đáng tin cậy hơn) để lãnh đạo quản trị doanh nghiệp!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Vì sao một báo cáo chỉ trình bày <strong>Mean (Trung bình)</strong> mà thiếu <strong>Std Dev (Độ lệch chuẩn)</strong> là cực kỳ nguy hiểm?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Một quy trình có trung bình đúng tâm <code>20.0</code> nhưng <code>s = 5.05</code> (dải <code>6s = 30.3</code>) vẫn tạo phế phẩm tràn lan ngoài dung sai <code>[17, 23]</code>; chỉ <strong>Stats đầy đủ</strong> mới lộ ra sự thật!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước biến kho dữ liệu thô tại doanh nghiệp thành động cơ ra quyết định Data &rarr; Stats &rarr; Info chuẩn SSMI</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1 (Kiểm Toán Báo Cáo Tuần Theo Chuỗi Data &rarr; Stats &rarr; Info):</strong> Chọn một báo cáo sản xuất/dịch vụ trọng yếu đang chỉ hiển thị số thô hoặc trung bình đơn lẻ; bổ sung ngay <code>Median</code>, <code>STDEV.S</code> và <code>Histogram</code> (Graphical Summary) để lộ rõ hình hài biến thiên!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2 (Gắn Dữ Liệu CTP Với Đầu Ra CTQ Có Kiểm Chứng Nhân Quả):</strong> Kiểm tra xem từng chỉ số đang đo trên hệ thống ERP/MES có thực sự liên kết với một <code>CTQ</code> và <code>CTV</code> cụ thể hay không; mạnh tay cắt bỏ các bảng đo vô ích không dẫn tới quyết định hành động nào!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3 (Khép Kín Vòng Creation Bằng Kiểm Soát Leverage CTP):</strong> Với mỗi <code>CTP</code> đòn bẩy đã chứng minh tác động mạnh lên <code>CTQ</code>, thiết lập ngưỡng cảnh báo thống kê trực quan ngay tại công đoạn để đội vận hành chỉnh sửa kịp thời trước khi phế phẩm xuất hiện!</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

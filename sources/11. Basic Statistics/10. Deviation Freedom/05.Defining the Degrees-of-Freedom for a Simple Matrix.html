@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 05: Xác Định Bậc Tự Do Cho Một Ma Trận Đơn Giản (R &times; C) — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 960px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .math-card {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 20px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.25);
+  }
+  .math-card .title {
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--emerald-mint);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .math-equation {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-family: 'Cambria Math', Georgia, serif;
+    font-size: 1.14rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 8px 0 14px;
+    line-height: 1.4;
+  }
+  .math-var { font-style: italic; color: #ffffff; }
+  .math-card .desc {
+    font-size: 0.92rem;
+    color: #d1fae5;
+    margin-top: 10px;
+    line-height: 1.6;
+    border-top: 1px dashed rgba(110,231,183,0.3);
+    padding-top: 10px;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+  .math-card .desc strong { color: #ffffff; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 13px 14px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.77rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 16px 18px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.04rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.91rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) { background: #f1f5f9; border-color: var(--emerald); color: var(--wood-dark); }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard { height: 225px; perspective: 1000px; cursor: pointer; }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.05rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.91rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Basic Statistics &bull; Deviation Freedom &bull; Lesson 05</div>
+    <h1 class="hero-title">BÀI 05: XÁC ĐỊNH BẬC TỰ DO CHO MỘT MA TRẬN ĐƠN GIẢN (R &times; C)</h1>
+    <div class="hero-title-en">Defining the Degrees-of-Freedom for a Simple Matrix</div>
+    <p class="hero-desc">Giải phẫu tận gốc <strong>Ma trận <code>2 &times; 2</code> trên bảng tính Excel của VTT 05</strong> (ô <code>D2:F4</code>, Tổng chung <strong><code>F4 = 20</code></strong>, ba ô <code>{1, 5, 8}</code> và các tổng biên <code>{9, 11}</code>, <code>{6, 14}</code> khóa chặt ô <code>E3 = 6</code>) &amp; nguyên lý xác suất đồng thời (<em>Joint Occurrence of Independent Events</em>) dẫn thẳng tới công thức vạn năng <strong><code>dF = (R &minus; 1) &times; (C &minus; 1)</code></strong> cho cả Kiểm định Chi-Square lẫn Tương tác 2 yếu tố trong Two-Way ANOVA!</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 • TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Giải Phẫu Tổng Biên (Marginal Totals) &amp; Nguyên Lý Nhân (R &minus; 1)(C &minus; 1)</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Cấu trúc bảng tính Ma trận <code>2 &times; 2</code> (VTT 05, <code>F4 = 20</code>):</strong> Gồm <code>R = 2</code> hàng (<code>Row 2, Row 3</code>) và <code>C = 2</code> cột (<code>Col D, Col E</code>) với tổng <code>4</code> ô. Khi biết <code>D2 = 1</code>, <code>D3 = 5</code>, <code>E2 = 8</code>, các <strong>Tổng biên (Marginal Sums)</strong> lập tức hình thành: Cột 1 <code>D4 = 1 + 5 = 6</code>, Hàng 1 <code>F2 = 1 + 8 = 9</code> &rArr; suy ngược <code>F3 = 20 &minus; 9 = 11</code>, <code>E4 = 20 &minus; 6 = 14</code> và khóa cứng <strong><code>E3 = 11 &minus; 5 = 6</code></strong> (khớp chéo <code>8 + 6 = 14</code>)!</li>
+        <li><strong>Tại sao Ma trận lại NHÂN <code>(R &minus; 1) &times; (C &minus; 1)</code> (Chân lý VTT 05):</strong> Trong một luồng tuyến tính 1 chiều (chỉ 1 hàng hoặc 1 cột), bậc tự do cổ điển là <code>n &minus; 1</code>. Khi mở rộng thành lưới 2 chiều (Hàng &amp; Cột xảy ra đồng thời &mdash; <em>joint occurrence of independent events</em>), ta <strong>nhân bậc tự do của hàng <code>(R &minus; 1)</code> với bậc tự do của cột <code>(C &minus; 1)</code></strong>!</li>
+        <li><strong>Phân biệt sắc bén 2 kịch bản ràng buộc trong VTT 05:</strong> Nếu <strong>chỉ cố định Tổng chung <code>20</code></strong> (các tổng biên tự chạy theo khi gõ số vào <code>D2, D3, E2</code> như lúc Dr. Harry thử đổi thành <code>7 &rarr; 0</code> hay <code>22 &rarr; &minus;15</code>), bạn khóa <code>1</code> ô cuối; nhưng khi <strong>cố định TẤT CẢ các Tổng biên (<code>9, 11</code> và <code>6, 14</code>)</strong> như trong kiểm định bảng chéo, bảng <code>2 &times; 2</code> chỉ có đúng <strong><code>(2 &minus; 1)(2 &minus; 1) = 1 dF</code></strong> (bảng <code>3 &times; 3</code> có <strong><code>2 &times; 2 = 4 dF</code></strong>)!</li>
+        <li><strong>Ứng dụng kép trong Black Belt (Chi-Square &amp; Two-Way ANOVA Interaction):</strong> Công thức <code>(R &minus; 1)(C &minus; 1)</code> không chỉ quyết định bậc tự do của bảng chéo <strong>Chi-Square</strong> mà còn chính là bậc tự do của <strong>hiệu ứng Tương tác hai yếu tố (<code>A &times; B Interaction dF</code>)</strong> trong <strong>Two-Way ANOVA</strong> và <strong>Thiết kế Thí nghiệm DOE</strong>!</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight &mdash; Một Công Thức, Hai Vũ Khí Thống Kê Quyền Lực Nhất!)</div>
+      <p class="pro-tip-desc">Khi bạn bước sang giai đoạn <strong>Analyze &amp; Improve</strong>, công thức <strong><code>(R &minus; 1)(C &minus; 1)</code></strong> sẽ xuất hiện ở hai nơi cực kỳ quan trọng: (1) <strong>Kiểm định Chi-Square</strong> cho dữ liệu đếm định tính (ví dụ <code>3</code> Nhà cung cấp &times; <code>4</code> Loại lỗi &rArr; <code>6 dF</code>), và (2) <strong>Bậc tự do Tương tác <code>A &times; B</code> trong Two-Way ANOVA / DOE</strong> (ví dụ yếu tố Nhiệt độ có <code>3</code> mức và Áp suất có <code>4</code> mức &rArr; <code>dF<sub>Nhiệt &times; Áp</sub> = (3 &minus; 1)(4 &minus; 1) = 6 dF</code>)! Hiểu thấu ma trận hôm nay là bạn đã chiếm sẵn 50% sức mạnh của ANOVA 2 chiều!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">4 Điểm Neo Kỹ Thuật Từ Bảng Tính VTT 05</h3>
+    <div class="grid-4">
+      <div class="trait-card">
+        <span class="trait-badge">TỔNG BIÊN (MARGINALS)</span>
+        <h4 class="trait-title">F2=9, F3=11 | D4=6, E4=14</h4>
+        <p class="trait-desc">Từ <code>F4 = 20</code> và 1 tổng biên suy ngược ngay tổng biên kia bằng phép trừ: <code>20 &minus; 9 = 11</code>!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">Ô KHÓA ĐẠI SỐ E3</span>
+        <h4 class="trait-title">11 &minus; 5 = 6 (= 14 &minus; 8)</h4>
+        <p class="trait-desc">Ô <code>E3</code> bị khóa kép cả theo hàng 2 lẫn cột 2; đổi dữ liệu làm <code>E3</code> ép về <code>0</code> hoặc <code>&minus;15</code>!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">NGUYÊN LÝ NHÂN</span>
+        <h4 class="trait-title">(R &minus; 1) &times; (C &minus; 1)</h4>
+        <p class="trait-desc">Sự xuất hiện đồng thời của 2 chiều độc lập: nhân bậc tự do Hàng với bậc tự do Cột!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">MỞ RỘNG 3 &times; 3 &amp; ANOVA</span>
+        <h4 class="trait-title">2&times;2 &rarr; 1 dF | 3&times;3 &rarr; 4 dF</h4>
+        <p class="trait-desc">Dùng đồng thời cho bảng chéo <strong>Chi-Square</strong> và <strong>Tương tác A &times; B</strong> trong Two-Way ANOVA!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: PURE CSS MATH CARDS, VTT 05 MATRIX EXCEL SVG, COMPARISON TABLE & TOOL RECIPE -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; PHƯƠNG TRÌNH MA TRẬN &amp; TÁI HIỆN CHÍNH XÁC BẢNG EXCEL D2:F4 (VTT 05)</span>
+    <h2 class="section-heading">Phép Trừ Tổng Biên Trên Excel (F4 = 20) &amp; Mở Rộng Từ Bảng 2 &times; 2 Lên Ma Trận R &times; C</h2>
+    <div class="section-subheading">Kiểm chứng đồng thời theo cả hai chiều Hàng và Cột — chìa khóa không bao giờ sai bậc tự do ma trận</div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 1: Bậc Tự Do Ma Trận Hai Chiều Theo Nguyên Lý Xuất Hiện Đồng Thời (VTT 05)</div>
+      <div class="math-equation">
+        <span class="math-var" style="color:#fef08a;">dF<sub>Matrix</sub></span> =
+        <span style="color:#6ee7b7;">dF<sub>Row</sub></span> &times; <span style="color:#38bdf8;">dF<sub>Column</sub></span> =
+        (<span class="math-var" style="color:#6ee7b7;">R</span> &minus; 1) &times; (<span class="math-var" style="color:#38bdf8;">C</span> &minus; 1)
+      </div>
+      <div class="desc">
+        <strong>Giải thích trực diện từ VTT 05:</strong> Mỗi hàng đơn lẻ có <code>(C &minus; 1)</code> ô tự do trước khi ô cuối bị khóa bởi Tổng Hàng; mỗi cột đơn lẻ có <code>(R &minus; 1)</code> ô tự do trước khi ô cuối bị khóa bởi Tổng Cột. Vùng giao nhau duy nhất còn tự do đồng thời theo cả hai chiều là hình chữ nhật con góc trên bên trái kích thước <strong><code>(R &minus; 1) &times; (C &minus; 1)</code></strong>!
+      </div>
+    </div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 2: Phân Rã Đầy Đủ Tổng Số Ô Của Một Ma Trận R &times; C Có Các Tổng Biên Cố Định</div>
+      <div class="math-equation">
+        <span class="math-var" style="color:#fef08a;">R &times; C</span> =
+        <span style="color:#6ee7b7;">(R &minus; 1)(C &minus; 1)</span><sub>Ô Tự Do (dF)</sub> +
+        <span style="color:#38bdf8;">(R &minus; 1)</span><sub>Biên Hàng</sub> +
+        <span style="color:#bae6fd;">(C &minus; 1)</span><sub>Biên Cột</sub> +
+        <span style="color:#fca5a5;">1</span><sub>Tổng Chung</sub>
+      </div>
+      <div class="desc">
+        <strong>Kiểm chứng đại số tuyệt đẹp:</strong> Khai triển vế phải: <code>(RC &minus; R &minus; C + 1) + (R &minus; 1) + (C &minus; 1) + 1 = RC</code>! Trong Two-Way ANOVA (1 mẫu/ô), đúng 4 số hạng trên tương ứng chính xác với <strong><code>Interaction + Factor A + Factor B + Grand Mean = Total</code></strong>!
+      </div>
+    </div>
+
+    <!-- CUSTOM INLINE SVG: RECREATING EXACT VTT 05 EXCEL MATRIX D2:F4 (TOTAL=20) + 2x2 vs 3x3 JOINT FREE ZONE -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Tái Hiện Chính Xác Ma Trận Excel D2:F4 Trong VTT 05 (Tổng = 20) &amp; Vùng Tự Do Đồng Thời (R &minus; 1)(C &minus; 1)
+      </div>
+      <svg viewBox="0 0 980 445" width="100%" style="min-width:740px; display:block; margin:0 auto;" role="img" aria-label="SSMI VTT 05 Simple Matrix Degrees of Freedom: Left panel recreates the exact Excel 2x2 matrix in cells D2:F4 with D2=1, E2=8, D3=5, locked E3=6, row marginals F2=9 and F3=20-9=11, column marginals D4=6 and E4=20-6=14, and grand total F4=20. Right panel visualizes the joint occurrence principle (R-1)(C-1) comparing 2x2 (1 green free cell, 3 red locked cells) and 3x3 (4 green free cells, 5 red locked cells) plus its dual link to Chi-Square and Two-Way ANOVA interaction.">
+        <defs>
+          <marker id="arrowGold5" markerWidth="8" markerHeight="8" refX="6" refY="3.5" orient="auto">
+            <path d="M0,0 L7,3.5 L0,7 Z" fill="#fef08a"/>
+          </marker>
+        </defs>
+
+        <!-- LEFT PANEL: EXACT VTT 05 EXCEL MATRIX D2:F4 (GRAND TOTAL = 20) -->
+        <rect x="16" y="14" width="490" height="384" rx="10" fill="#082f49" stroke="#38bdf8" stroke-width="1.6"/>
+        <text x="261" y="37" fill="#fef08a" font-size="11.2" font-weight="900" text-anchor="middle">1. BẢNG EXCEL MA TRẬN 2 &times; 2 TRONG VTT 05 (F4 = 20)</text>
+        <text x="261" y="54" fill="#bae6fd" font-size="9.2" text-anchor="middle">Xác định Tổng biên bằng phép trừ &amp; khóa cứng ô E3 = 6</text>
+
+        <!-- Excel Column Headers D, E, F -->
+        <g font-size="10" font-weight="900" text-anchor="middle">
+          <rect x="34" y="68" width="36" height="24" fill="#1e293b" stroke="#64748b"/>
+          <rect x="70" y="68" width="128" height="24" fill="#064e3b" stroke="#10b981"/><text x="134" y="84" fill="#6ee7b7">Cột D (Col 1)</text>
+          <rect x="198" y="68" width="128" height="24" fill="#064e3b" stroke="#10b981"/><text x="262" y="84" fill="#6ee7b7">Cột E (Col 2)</text>
+          <rect x="326" y="68" width="160" height="24" fill="#7c2d12" stroke="#f59e0b"/><text x="406" y="84" fill="#fef08a">Cột F (Biên Hàng)</text>
+        </g>
+
+        <!-- Row 2: D2=1 | E2=8 | F2=9 (=D2+E2) -->
+        <g font-size="12" text-anchor="middle">
+          <rect x="34" y="92" width="36" height="58" fill="#1e293b" stroke="#475569"/><text x="52" y="125" fill="#94a3b8" font-weight="800">2</text>
+          <rect x="70" y="92" width="128" height="58" fill="#047857" stroke="#6ee7b7" stroke-width="2"/><text x="134" y="122" fill="#ffffff" font-size="18" font-weight="900">1</text><text x="134" y="141" fill="#a7f3d0" font-size="8.6">D2 (Tự do)</text>
+          <rect x="198" y="92" width="128" height="58" fill="#052e23" stroke="#94a3b8" stroke-width="1.5"/><text x="262" y="122" fill="#ffffff" font-size="18" font-weight="900">8</text><text x="262" y="141" fill="#bae6fd" font-size="8.6">E2</text>
+          <rect x="326" y="92" width="160" height="58" fill="#451a03" stroke="#f59e0b"/><text x="406" y="120" fill="#fef08a" font-size="16" font-weight="900">9</text><text x="406" y="140" fill="#fde68a" font-family="Consolas,monospace" font-size="8.8">F2 = D2+E2</text>
+
+          <!-- Row 3: D3=5 | E3=6 (LOCKED RED!) | F3=11 (=F4-F2) -->
+          <rect x="34" y="150" width="36" height="62" fill="#1e293b" stroke="#475569"/><text x="52" y="185" fill="#94a3b8" font-weight="800">3</text>
+          <rect x="70" y="150" width="128" height="62" fill="#052e23" stroke="#94a3b8" stroke-width="1.5"/><text x="134" y="182" fill="#ffffff" font-size="18" font-weight="900">5</text><text x="134" y="201" fill="#bae6fd" font-size="8.6">D3</text>
+          <rect x="198" y="150" width="128" height="62" fill="#991b1b" stroke="#fef08a" stroke-width="2.6"/><text x="262" y="180" fill="#fef08a" font-size="19" font-weight="900">6</text><text x="262" y="201" fill="#fecaca" font-size="8.4" font-weight="900">E3 KHÓA (=11&minus;5)</text>
+          <rect x="326" y="150" width="160" height="62" fill="#451a03" stroke="#f59e0b"/><text x="406" y="179" fill="#fef08a" font-size="16" font-weight="900">11</text><text x="406" y="200" fill="#fde68a" font-family="Consolas,monospace" font-size="8.8">F3 = F4&minus;F2 (20&minus;9)</text>
+
+          <!-- Row 4: D4=6 | E4=14 (=F4-D4) | F4=20 (KNOWN TOTAL) -->
+          <rect x="34" y="212" width="36" height="52" fill="#1e293b" stroke="#475569"/><text x="52" y="242" fill="#94a3b8" font-weight="800">4</text>
+          <rect x="70" y="212" width="128" height="52" fill="#451a03" stroke="#f59e0b"/><text x="134" y="236" fill="#fef08a" font-size="15" font-weight="900">6</text><text x="134" y="255" fill="#fde68a" font-family="Consolas,monospace" font-size="8.6">D4 = D2+D3</text>
+          <rect x="198" y="212" width="128" height="52" fill="#451a03" stroke="#f59e0b"/><text x="262" y="236" fill="#fef08a" font-size="15" font-weight="900">14</text><text x="262" y="255" fill="#fde68a" font-family="Consolas,monospace" font-size="8.6">E4 = F4&minus;D4 (20&minus;6)</text>
+          <rect x="326" y="212" width="160" height="52" fill="#022c22" stroke="#fef08a" stroke-width="2"/><text x="406" y="237" fill="#fef08a" font-size="17" font-weight="900">20</text><text x="406" y="256" fill="#6ee7b7" font-size="8.6" font-weight="900">F4 (GRAND TOTAL)</text>
+        </g>
+
+        <!-- Cross-Check Box Left -->
+        <rect x="34" y="278" width="452" height="106" rx="8" fill="#022c22" stroke="#6ee7b7" stroke-width="1.4"/>
+        <text x="260" y="300" fill="#fef08a" font-size="10.4" font-weight="900" text-anchor="middle">KIỂM CHỨNG KHÓA ĐẠI SỐ 2 CHIỀU TRONG VTT 05:</text>
+        <text x="260" y="321" fill="#6ee7b7" font-size="9.5" font-weight="800" text-anchor="middle">&bull; Theo Hàng 3: 5 + 6 = 11  |  Theo Cột E: 8 + 6 = 14  |  Tổng: 9 + 11 = 6 + 14 = 20!</text>
+        <text x="260" y="343" fill="#fca5a5" font-size="9.2" text-anchor="middle">&bull; Thử đổi số VTT 05: đặt 7 &rarr; ô cuối buộc về 0; đặt 22 &rarr; ô cuối ép về &minus;15!</text>
+        <text x="260" y="366" fill="#bae6fd" font-size="9.2" font-weight="800" text-anchor="middle">&bull; Khóa toàn bộ Tổng Biên (9, 11 và 6, 14) &rArr; chỉ còn ĐÚNG 1 ô tự do (dF = 1)!</text>
+
+        <!-- RIGHT PANEL: JOINT OCCURRENCE VISUALIZER (2x2 vs 3x3 vs 3x4) -->
+        <rect x="520" y="14" width="444" height="384" rx="10" fill="#052e23" stroke="#10b981" stroke-width="1.6"/>
+        <text x="742" y="37" fill="#fef08a" font-size="11.2" font-weight="900" text-anchor="middle">2. NGUYÊN LÝ NHÂN: dF = (R &minus; 1) &times; (C &minus; 1)</text>
+        <text x="742" y="54" fill="#a7f3d0" font-size="9.2" text-anchor="middle">Vùng xanh = Tự do chọn | Hàng cuối &amp; Cột cuối đỏ = Khóa biên!</text>
+
+        <!-- Mini Grid 2x2 -->
+        <text x="612" y="82" fill="#fef08a" font-size="10.4" font-weight="900" text-anchor="middle">2 &times; 2 &rArr; 1 dF</text>
+        <rect x="568" y="92" width="44" height="40" fill="#047857" stroke="#6ee7b7" stroke-width="2"/><text x="590" y="117" fill="#fff" font-size="11" font-weight="900" text-anchor="middle">F1</text>
+        <rect x="612" y="92" width="44" height="40" fill="#7f1d1d" stroke="#f87171"/><text x="634" y="117" fill="#fca5a5" font-size="10" font-weight="900" text-anchor="middle">X</text>
+        <rect x="568" y="132" width="44" height="40" fill="#7f1d1d" stroke="#f87171"/><text x="590" y="157" fill="#fca5a5" font-size="10" font-weight="900" text-anchor="middle">X</text>
+        <rect x="612" y="132" width="44" height="40" fill="#7f1d1d" stroke="#f87171"/><text x="634" y="157" fill="#fca5a5" font-size="10" font-weight="900" text-anchor="middle">X</text>
+        <text x="612" y="190" fill="#a7f3d0" font-size="8.8" text-anchor="middle">(2&minus;1)(2&minus;1) = 1&times;1</text>
+
+        <!-- Mini Grid 3x3 -->
+        <text x="836" y="82" fill="#fef08a" font-size="10.4" font-weight="900" text-anchor="middle">3 &times; 3 &rArr; 4 dF</text>
+        <g font-size="9.5" font-weight="900" text-anchor="middle">
+          <rect x="776" y="92" width="40" height="30" fill="#047857" stroke="#6ee7b7" stroke-width="1.8"/><text x="796" y="111" fill="#fff">F1</text>
+          <rect x="816" y="92" width="40" height="30" fill="#047857" stroke="#6ee7b7" stroke-width="1.8"/><text x="836" y="111" fill="#fff">F2</text>
+          <rect x="856" y="92" width="40" height="30" fill="#7f1d1d" stroke="#f87171"/><text x="876" y="111" fill="#fca5a5">X</text>
+
+          <rect x="776" y="122" width="40" height="30" fill="#047857" stroke="#6ee7b7" stroke-width="1.8"/><text x="796" y="141" fill="#fff">F3</text>
+          <rect x="816" y="122" width="40" height="30" fill="#047857" stroke="#6ee7b7" stroke-width="1.8"/><text x="836" y="141" fill="#fff">F4</text>
+          <rect x="856" y="122" width="40" height="30" fill="#7f1d1d" stroke="#f87171"/><text x="876" y="141" fill="#fca5a5">X</text>
+
+          <rect x="776" y="152" width="40" height="30" fill="#7f1d1d" stroke="#f87171"/><text x="796" y="171" fill="#fca5a5">X</text>
+          <rect x="816" y="152" width="40" height="30" fill="#7f1d1d" stroke="#f87171"/><text x="836" y="171" fill="#fca5a5">X</text>
+          <rect x="856" y="152" width="40" height="30" fill="#7f1d1d" stroke="#f87171"/><text x="876" y="171" fill="#fca5a5">X</text>
+        </g>
+        <text x="836" y="198" fill="#a7f3d0" font-size="8.8" text-anchor="middle">(3&minus;1)(3&minus;1) = 2&times;2 = 4</text>
+
+        <!-- Dual Black Belt Application Box -->
+        <rect x="536" y="216" width="412" height="168" rx="8" fill="#082f49" stroke="#f59e0b" stroke-width="1.5"/>
+        <text x="742" y="238" fill="#fef08a" font-size="10.6" font-weight="900" text-anchor="middle">ỨNG DỤNG KÉP CỦA dF = (R &minus; 1)(C &minus; 1) TRONG SIX SIGMA</text>
+
+        <rect x="550" y="250" width="184" height="118" rx="6" fill="#022c22" stroke="#6ee7b7"/>
+        <text x="642" y="270" fill="#6ee7b7" font-size="9.6" font-weight="900" text-anchor="middle">1. CHI-SQUARE BẢNG CHÉO</text>
+        <text x="642" y="290" fill="#d1fae5" font-size="8.8" text-anchor="middle">Đếm lỗi định tính (Đạt/Lỗi)</text>
+        <text x="642" y="307" fill="#d1fae5" font-size="8.8" text-anchor="middle">theo R Hàng &times; C Cột</text>
+        <text x="642" y="328" fill="#fef08a" font-size="9.4" font-weight="900" text-anchor="middle">Ví dụ: 3 Ca &times; 4 Lỗi</text>
+        <text x="642" y="348" fill="#6ee7b7" font-size="10.2" font-weight="900" text-anchor="middle">&rArr; (3&minus;1)(4&minus;1) = 6 dF</text>
+
+        <rect x="750" y="250" width="184" height="118" rx="6" fill="#022c22" stroke="#38bdf8"/>
+        <text x="842" y="270" fill="#38bdf8" font-size="9.6" font-weight="900" text-anchor="middle">2. TWO-WAY ANOVA / DOE</text>
+        <text x="842" y="290" fill="#bae6fd" font-size="8.8" text-anchor="middle">Bậc tự do Tương Tác A &times; B</text>
+        <text x="842" y="307" fill="#bae6fd" font-size="8.8" text-anchor="middle">giữa 2 yếu tố (a mức &times; b mức)</text>
+        <text x="842" y="328" fill="#fef08a" font-size="9.4" font-weight="900" text-anchor="middle">Ví dụ: 3 Nhiệt &times; 4 Áp suất</text>
+        <text x="842" y="348" fill="#38bdf8" font-size="10.2" font-weight="900" text-anchor="middle">&rArr; dF<sub>A&times;B</sub> = 2&times;3 = 6 dF</text>
+
+        <!-- BOTTOM MAXIM BAR -->
+        <rect x="16" y="408" width="948" height="26" rx="7" fill="#064e3b" stroke="#fef08a" stroke-width="1.4"/>
+        <text x="490" y="425" fill="#fef08a" font-size="10.4" font-weight="900" text-anchor="middle">Dr. Mikel J. Harry (VTT 05): &ldquo;A matrix is the joint occurrence of independent row and column events &mdash; multiply (R &minus; 1) &times; (C &minus; 1)!&rdquo;</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng Phân Tách Bậc Tự Do Của Ma Trận Hai Yếu Tố (Two-Way ANOVA &amp; Chi-Square)</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Thành Phần Nguồn Biến Thiên<span class="th-vi">Source of Variation</span></th>
+            <th>Công Thức Bậc Tự Do<span class="th-vi">dF Formula</span></th>
+            <th>Ma Trận 2 &times; 2<span class="th-vi">R = 2, C = 2</span></th>
+            <th>Ma Trận 3 &times; 4<span class="th-vi">R = 3, C = 4</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Hàng (Factor A / Row Effect)</strong></td>
+            <td><code>R &minus; 1</code></td>
+            <td><code>1 dF</code></td>
+            <td><code>2 dF</code></td>
+          </tr>
+          <tr>
+            <td><strong>Cột (Factor B / Column Effect)</strong></td>
+            <td><code>C &minus; 1</code></td>
+            <td><code>1 dF</code></td>
+            <td><code>3 dF</code></td>
+          </tr>
+          <tr>
+            <td><strong>Tương Tác / Độc Lập Ma Trận (<code>A &times; B</code> / Chi-Sq)</strong></td>
+            <td><strong><code>(R &minus; 1)(C &minus; 1)</code></strong></td>
+            <td><strong><code>1 dF</code></strong></td>
+            <td><strong><code>6 dF</code></strong></td>
+          </tr>
+          <tr>
+            <td><strong>Tổng Bậc Tự Do Các Ô (<code>Total = RC &minus; 1</code>)</strong></td>
+            <td><code>(R &minus; 1) + (C &minus; 1) + (R &minus; 1)(C &minus; 1)</code></td>
+            <td><code>1 + 1 + 1 = 3 dF</code></td>
+            <td><code>2 + 3 + 6 = 11 dF</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Black Belt Tool Recipe: Thiết Lập Kiểm Tra Chéo Ma Trận VTT 05 Trên Excel &amp; Minitab</div>
+      <p><strong>1. Trên Microsoft Excel (Đúng tọa độ VTT 05):</strong> Nhập <code>D2 = 1</code>, <code>E2 = 8</code>, <code>D3 = 5</code>, <code>F4 = 20</code>; thiết lập <code>F2: =D2+E2</code> (ra <code>9</code>), <code>D4: =D2+D3</code> (ra <code>6</code>), <code>F3: =$F$4-F2</code> (ra <code>11</code>), <code>E4: =$F$4-D4</code> (ra <code>14</code>), và ô khóa <strong><code>E3: =F3-D3</code></strong> (ra <code>6</code>). Thêm ô kiểm chứng <code>=IF(E2+E3=E4,"KHỚP 100%","LỖI BIÊN")</code> và ô <code>dF</code>: <strong><code>=(ROWS($D$2:$E$3)-1)*(COLUMNS($D$2:$E$3)-1)</code></strong>!</p>
+      <p><strong>2. Trên Minitab:</strong> Với bảng chéo định tính chọn <code>Stat &gt; Tables &gt; Cross Tabulation and Chi-Square</code>; với thí nghiệm hai yếu tố liên tục chọn <code>Stat &gt; ANOVA &gt; General Linear Model &gt; Fit General Linear Model</code> &mdash; kiểm tra dòng <strong><code>A*B</code></strong> trong bảng ANOVA luôn có <code>DF = (a &minus; 1)(b &minus; 1)</code>!</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY GEMBA &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Bóc Trần Sai Lầm Thiếu Lặp (0 Error dF) Trong Thí Nghiệm Ma Trận 3 Nhiệt Độ &times; 4 Tốc Độ</h2>
+    <div class="section-subheading">Khi kỹ sư không biết cách phân rã <code>11 = 2 + 3 + 6</code> làm mất hoàn toàn bậc tự do sai số trong Two-Way ANOVA!</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Kỹ sư quy trình hàn sóng chạy thí nghiệm ma trận <strong><code>3 mức Nhiệt độ &times; 4 mức Tốc độ băng tải</code></strong> (12 tổ hợp), nhưng để tiết kiệm bo mạch thử, anh ta chỉ chạy <strong>đúng 1 bo mạch cho mỗi ô (không lặp lại, <code>N = 12</code>)</strong> rồi đưa vào Two-Way ANOVA có cả hiệu ứng tương tác <code>Nhiệt độ &times; Tốc độ</code>. Minitab lập tức in dấu sao <code>*</code> trắng toàn bộ cột <code>F-Value</code> và <code>P-Value</code> khiến cuộc họp đánh giá bị đình trệ!</h4>
+      <p><strong>Can thiệp chuẩn Master Black Belt (VTT 05 &mdash; Phân rã Ma trận <code>R &times; C</code>):</strong> Master Black Belt viết ngay phương trình bậc tự do ma trận lên bảng: Tổng bậc tự do <code>dF<sub>Total</sub> = 12 &minus; 1 = 11</code>; nhưng Nhiệt độ đã tiêu <code>3 &minus; 1 = 2 dF</code>, Tốc độ tiêu <code>4 &minus; 1 = 3 dF</code>, và <strong>Tương tác <code>Nhiệt &times; Tốc độ</code> tiêu trọn <code>(3 &minus; 1)(4 &minus; 1) = 6 dF</code></strong>! Tổng đã tiêu = <code>2 + 3 + 6 = 11 dF</code> &rArr; <strong><code>dF<sub>Error</sub> = 11 &minus; 11 = 0 dF</code></strong>! Không có bậc tự do sai số nên Minitab không thể tính kiểm định <code>F</code>! MBB chỉ đạo chạy lặp tối thiểu <code>2</code> bo mạch/ô (<code>N = 24</code>, tạo ra <code>12 dF<sub>Error</sub></code> sạch), phát hiện ngay tương tác cực mạnh giữa Nhiệt cao và Tốc độ chậm gây rỗ thiếc &mdash; cắt giảm <code>68%</code> lỗi hàn, tiết kiệm <code>175.000 USD/năm</code>!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Nhầm Cộng Thay Vì Nhân &amp; Quên Tách dF Tương Tác</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Cộng bậc tự do hàng và cột <code>(R &minus; 1) + (C &minus; 1)</code> thay vì nhân <code>(R &minus; 1)(C &minus; 1)</code> cho ma trận bảng chéo / tương tác.</li>
+          <li>Chạy thí nghiệm ma trận <code>R &times; C</code> chỉ có 1 mẫu/ô rồi đòi tính kiểm định <code>p-value</code> cho cả tương tác (gây <code>0 dF<sub>Error</sub></code>!).</li>
+          <li>Không kiểm tra chéo đồng thời cả Tổng Hàng lẫn Tổng Cột khi xây dựng bảng chéo số liệu sản xuất.</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Chuẩn Thực Chiến Ma Trận R &times; C (VTT 05)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Nhớ chắc nguyên lý xuất hiện đồng thời: <strong><code>dF<sub>Matrix</sub> = (R &minus; 1) &times; (C &minus; 1)</code></strong> cho Chi-Square &amp; Tương tác ANOVA.</li>
+          <li>Luôn lập ngân sách <code>dF</code> trước khi chạy DOE/ANOVA hai yếu tố: muốn ước lượng tương tác bắt buộc phải có lặp (<code>n &ge; 2</code>/ô)!</li>
+          <li>Dùng công thức khóa biên kiểm tra chéo hai chiều để phát hiện ngay lỗi nhập liệu sai tổng biên trong báo cáo nhà máy!</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định bảng tính Excel D2:F4 (VTT 05), nguyên lý nhân (R &minus; 1)(C &minus; 1) và ứng dụng Two-Way ANOVA / Chi-Square</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Lý Giải Nguyên Lý Nhân (R &minus; 1) &times; (C &minus; 1) Trong VTT 05 Của Dr. Mikel J. Harry</span>
+      <div class="quiz-question">Câu 1: Ở đoạn kết của <strong>VTT 05</strong>, Dr. Mikel J. Harry giải thích vì sao bậc tự do của một ma trận <code>R &times; C</code> lại dùng <strong>phép NHÂN <code>(R &minus; 1) &times; (C &minus; 1)</code></strong> thay vì phép cộng hay <code>n &minus; 1</code> đơn thuần?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1005-1', 'Trap: Multiplying is NOT just a trick to make dF larger! In fact, for a 2x2 matrix, (2-1)*(2-1) = 1 is SMALLER than adding (1 + 1 = 2)! We multiply because a matrix represents the joint occurrence of independent row and column dimensions!', 'Bẫy tưởng nhân để số to hơn: Với bảng 2x2 thì phép nhân (1 x 1 = 1) còn NHỎ HƠN phép cộng (1 + 1 = 2)! Ta nhân vì ma trận biểu diễn sự xuất hiện đồng thời của hai chiều Hàng và Cột độc lập!')">A. Vì phép nhân luôn tạo ra con số bậc tự do lớn hơn phép cộng giúp kiểm định thống kê trở nên chặt chẽ hơn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs1005-1', 'Correct! Exact VTT 05 explanation: a matrix represents the joint occurrence of independent row and column events — just like multiplying probabilities of independent events, we multiply row dF (R - 1) by column dF (C - 1)!', 'Chính xác! Đúng giải thích VTT 05: Ma trận là sự xuất hiện đồng thời (joint occurrence) của hai chiều Hàng và Cột độc lập — nên ta nhân bậc tự do hàng (R - 1) với bậc tự do cột (C - 1)!')">B. Vì ma trận thể hiện sự xuất hiện đồng thời của hai chiều Hàng và Cột độc lập nên nhân bậc tự do hàng với bậc tự do cột</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1005-1', 'Trap: Subtracting 1 from rows and columns is NOT removing header text rows! Headers are never counted in R or C; we subtract 1 from R and 1 from C because each row total and column total locks its final cell!', 'Bẫy tưởng trừ 1 để bỏ dòng tiêu đề chữ: R và C chỉ đếm các hàng/cột dữ liệu số; ta trừ 1 ở mỗi chiều vì các tổng biên khóa chặt ô cuối cùng của từng hàng và từng cột!')">C. Vì bảng tính Excel luôn mất 1 hàng tiêu đề chữ ở trên cùng và 1 cột nhãn bên trái nên phải trừ 1 rồi nhân lại</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1005-1', 'Trap: (R - 1)(C - 1) does NOT measure the sample size of a single column! A single linear stream uses classic (n - 1), whereas the 2D matrix expands it via the joint product (R - 1) * (C - 1)!', 'Bẫy nhầm với chuỗi 1 chiều: Một cột hay hàng đơn lẻ dùng (n - 1) cổ điển; chỉ khi ghép thành ma trận 2 chiều xảy ra đồng thời mới nhân (R - 1) với (C - 1)!')">D. Vì mọi bảng dữ liệu hình chữ nhật đều có số quan sát mỗi cột bằng nhau nên bắt buộc nhân kích thước hai chiều lại</button>
+      </div>
+      <div id="fb-bs1005-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Thuật Ngữ &ldquo;Marginal Sums / Marginal Totals&rdquo; &amp; Quy Tắc Trừ Biên (VTT 05)</span>
+      <div class="quiz-question">Câu 2: Trong bảng Excel ma trận <code>2 &times; 2</code> của <strong>VTT 05</strong> (Tổng chung <code>F4 = 20</code>, tổng biên hàng 1 <code>F2 = 9</code>, tổng biên cột 1 <code>D4 = 6</code>), hai <strong>Tổng biên còn lại (<code>F3</code> và <code>E4</code>)</strong> được xác định như thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1005-2', 'Trap: You do NOT need to measure cell E3 first! Because Grand Total F4 = 20 and marginals F2 = 9, D4 = 6 are known, F3 = 20 - 9 = 11 and E4 = 20 - 6 = 14 are determined immediately by subtraction!', 'Bẫy tưởng phải biết ô E3 trước: Khi đã biết Tổng chung F4 = 20 và một biên (F2 = 9, D4 = 6), ta tìm ngay lập tức hai biên kia bằng phép trừ: F3 = 20 - 9 = 11 và E4 = 20 - 6 = 14!')">A. Không thể tính được F3 và E4 cho tới khi đo trực tiếp xong giá trị của ô góc dưới bên phải E3 trước</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1005-2', 'Trap: F3 and E4 are NOT equal to 10 (half of 20)! Marginals do NOT have to be symmetric — they must satisfy F2 + F3 = 20 (=> F3 = 11) and D4 + E4 = 20 (=> E4 = 14)!', 'Bẫy chia đôi tổng 20 thành 10 và 10: Các tổng biên hoàn toàn không cần bằng nhau — bắt buộc phải trừ trực tiếp từ tổng 20 để ra F3 = 20 - 9 = 11 và E4 = 20 - 6 = 14!')">B. Chia đôi đều tổng chung 20 để gán F3 = 10 và E4 = 10 nhằm đảm bảo ma trận hoàn toàn đối xứng hai chiều</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1005-2', 'Trap: Adding 20 + 9 = 29 exceeds the Grand Total of 20! Marginals are subsets of the Grand Total, so they are always found by SUBTRACTION from F4: F3 = 20 - 9 = 11 and E4 = 20 - 6 = 14!', 'Bẫy cộng thay vì trừ (ra 29 và 26 vượt cả tổng 20!): Tổng biên luôn nhỏ hơn hoặc bằng Tổng chung nên bắt buộc tìm bằng phép TRỪ: F3 = 20 - 9 = 11 và E4 = 20 - 6 = 14!')">C. Tính bằng phép cộng với tổng chung F4: F3 = 20 + 9 = 29 và E4 = 20 + 6 = 26 để bảo toàn dữ liệu biên</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs1005-2', 'Correct! Exact VTT 05 formulas: F3 = F4 - F2 = 20 - 9 = 11 (since 9 + 11 = 20) and E4 = F4 - D4 = 20 - 6 = 14 (since 6 + 14 = 20) — then locked E3 = 11 - 5 = 6 (= 14 - 8)!', 'Chính xác! Đúng công thức VTT 05: Tìm bằng phép trừ từ Tổng chung F4 = 20: F3 = 20 - 9 = 11 và E4 = 20 - 6 = 14, từ đó khóa cứng ô E3 = 11 - 5 = 6 (khớp chéo 14 - 8 = 6)!')">D. Xác định trực tiếp bằng phép trừ từ tổng chung F4: F3 = 20 &minus; 9 = 11 và E4 = 20 &minus; 6 = 14, từ đó khóa ô E3 = 6</button>
+      </div>
+      <div id="fb-bs1005-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Giải Ma Trận 2 &times; 2 Khi Thay Đổi Dữ Liệu (Mô Phỏng Phép Thử Âm Trong VTT 05)</span>
+      <div class="quiz-question">Câu 3: Trong đúng bảng Excel <code>2 &times; 2</code> của <strong>VTT 05</strong> (Tổng chung cố định <strong><code>F4 = 20</code></strong>), nếu giữ <code>D2 = 1</code>, <code>D3 = 12</code> và đổi <code>E2 = 22</code> (tương tự phép thử số lớn trong VTT 05), giá trị bắt buộc của tổng biên <code>F3</code> và ô khóa <strong><code>E3</code></strong> là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs1005-3', 'Correct! Row 1 marginal F2 = 1 + 22 = 23 => Row 2 marginal F3 = 20 - 23 = -3 => Locked E3 = F3 - D3 = -3 - 12 = -15! Cross-check Col E: D4 = 1 + 12 = 13 => E4 = 20 - 13 = 7 => 22 + (-15) = 7! Exact match!', 'Chính xác! Biên hàng 1 F2 = 1 + 22 = 23 => F3 = 20 - 23 = -3 => Ô khóa E3 = -3 - 12 = -15! Kiểm chéo cột E: D4 = 13 => E4 = 7 và 22 + (-15) = 7 khớp 100% (chính là số -15 trong VTT 05!)')">A. Tổng biên F3 = &minus;3 (tính bằng 20 trừ 23) và ô khóa E3 bắt buộc bằng &minus;15 (kiểm chéo tổng 1 + 22 + 12 &minus; 15 = 20)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1005-3', 'Trap: Check the grand sum with E3 = +15: 1 + 22 + 12 + 15 = 50 (violates F4 = 20)! Because 1 + 22 + 12 = 35 already exceeds 20 by 15, locked E3 MUST be -15 (and F3 = 20 - 23 = -3)!', 'Bẫy sai dấu (+15): Nếu E3 = +15 thì tổng 4 ô lên tới 50 (sai với tổng 20)! Vì 3 ô đầu đã có tổng 35 nên E3 bắt buộc là 20 - 35 = -15 và F3 = 20 - 23 = -3!')">B. Tổng biên F3 = +3 (tính bằng 23 trừ 20) và ô khóa E3 bắt buộc bằng +15 để bảo đảm mọi ô ma trận đều là số dương</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1005-3', 'Trap: Setting E3 = 0 makes total = 35 (breaks F4 = 20)! Just like VTT 05 line 183 demonstrates verbatim, when the sum of three cells hits 35 under total 20, the locked cell MUST become -15!', 'Bẫy cho E3 = 0: Nếu E3 = 0 thì tổng bảng bị sai thành 35! Chính VTT 05 đã thử trực tiếp số 22 và chỉ ra ô cuối bắt buộc nhảy thành -15 (với F3 = -3) để bảo toàn tổng 20!')">C. Tổng biên F3 = 12 và ô khóa E3 buộc phải bằng 0 vì tổng ba ô đầu đã lớn hơn 20 nên Excel ngừng trừ tiếp</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1005-3', 'Trap: F3 = -3 is correct, but -3 + 12 = +9 forgets to SUBTRACT D3 = 12! Formula is E3 = F3 - D3 = -3 - 12 = -15 (check: 1 + 22 + 12 - 15 = 20)!', 'Bẫy cộng nhầm D3 thay vì trừ (-3 + 12 = +9 làm tổng hàng 2 thành 21 chứ không phải -3!): Phải lấy F3 - D3 = -3 - 12 = -15 mới khớp cả hàng lẫn cột!')">D. Tổng biên F3 = &minus;3 (20 trừ 23) và ô khóa E3 bắt buộc bằng +9 (lấy &minus;3 cộng với ô D3 = 12 trên cùng hàng 3)</button>
+      </div>
+      <div id="fb-bs1005-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Phân Rã Toàn Diện Bậc Tự Do Cho Ma Trận Thí Nghiệm Hai Yếu Tố 4 &times; 6</span>
+      <div class="quiz-question">Câu 4: Trong một thiết kế thí nghiệm Two-Way ANOVA có <strong>Yếu tố A gồm <code>4</code> mức</strong> (hàng) và <strong>Yếu tố B gồm <code>6</code> mức</strong> (cột), bộ 3 bậc tự do cho <strong>Hiệu ứng chính A (<code>dF<sub>A</sub></code>)</strong>, <strong>Hiệu ứng chính B (<code>dF<sub>B</sub></code>)</strong> và <strong>Tương tác <code>A &times; B</code> (<code>dF<sub>A&times;B</sub></code>)</strong> lần lượt là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1005-4', 'Trap: 4, 6, and 24 forgot to subtract 1 from every factor! Main effects always lose 1 dF for the grand mean (a - 1 = 3, b - 1 = 5), and interaction is their product (a - 1)(b - 1) = 3 * 5 = 15 dF!', 'Bẫy quên trừ 1 ở cả ba hạng mục (ra 4, 6, 24): Hiệu ứng chính A có 4 - 1 = 3 dF, B có 6 - 1 = 5 dF và Tương tác A x B có (4 - 1)(6 - 1) = 15 dF (tổng 3 + 5 + 15 = 23 = 24 - 1)!')">A. dF<sub>A</sub> = 4, dF<sub>B</sub> = 6 và dF<sub>A&times;B</sub> = 24 (bằng đúng số mức của từng yếu tố và tích số ô của ma trận)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1005-4', 'Trap: Interaction dF is NOT the sum (3 + 5 = 8)! By the matrix multiplication rule (VTT 05), dF(A*B) = dF(A) * dF(B) = 3 * 5 = 15 dF! Verify total cell dF: 3 + 5 + 15 = 23 = 24 - 1!', 'Bẫy cộng 3 + 5 = 8 cho Tương tác: Tương tác ma trận dùng phép NHÂN (4 - 1)(6 - 1) = 3 x 5 = 15 dF! Kiểm tra cộng tính: 3 + 5 + 15 = 23 đúng bằng 24 ô trừ 1!')">B. dF<sub>A</sub> = 3, dF<sub>B</sub> = 5 và dF<sub>A&times;B</sub> = 8 (lấy bậc tự do của A cộng với bậc tự do của B để tránh trùng lặp)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs1005-4', 'Correct! dF_A = 4 - 1 = 3; dF_B = 6 - 1 = 5; dF_(A*B) = (4 - 1)(6 - 1) = 3 * 5 = 15! Perfect check: 3 + 5 + 15 = 23 = (4 * 6) - 1 total cell degrees of freedom!', 'Chính xác! dF_A = 4 - 1 = 3; dF_B = 6 - 1 = 5; và tương tác dF_(A x B) = 3 x 5 = 15! Kiểm chứng cộng tính hoàn hảo: 3 + 5 + 15 = 23 = 24 - 1!')">C. dF<sub>A</sub> = 3, dF<sub>B</sub> = 5 và dF<sub>A&times;B</sub> = 15 (tính bằng 3 nhân 5; kiểm tra cộng lại 3 + 5 + 15 = 23 = 24 &minus; 1)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1005-4', 'Trap: 23 is the TOTAL cell dF (24 - 1), NOT the interaction dF! Subtracting dF_A = 3 and dF_B = 5 from 23 leaves exactly 23 - 3 - 5 = 15 dF for the A*B interaction!', 'Bẫy nhầm Total dF = 23 sang Tương tác: 23 là TỔNG bậc tự do của cả A, B và Tương tác cộng lại! Trừ đi 3 (của A) và 5 (của B) thì Tương tác A x B chỉ có đúng 15 dF!')">D. dF<sub>A</sub> = 3, dF<sub>B</sub> = 5 và dF<sub>A&times;B</sub> = 23 (tính bằng tổng 24 ô của ma trận trừ đi 1 bậc tự do trung bình chung)</button>
+      </div>
+      <div id="fb-bs1005-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Bài Toán Tính Số Lặp Tối Thiểu Để Tạo Đủ Error dF Trong Ma Trận 3 &times; 4</span>
+      <div class="quiz-question">Câu 5: Bạn thiết kế thí nghiệm <strong><code>3 máy ép &times; 4 khuôn đúc</code></strong> (12 tổ hợp ô) và muốn kiểm định đủ cả hiệu ứng chính lẫn tương tác <code>Máy &times; Khuôn</code> với yêu cầu phải có ít nhất <strong><code>24</code> bậc tự do sai số (<code>dF<sub>Error</sub> &ge; 24</code>)</strong>. Số lần lặp tối thiểu <code>k</code> cho <strong>mỗi ô</strong> (<code>N = 12k</code>) là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs1005-5', 'Correct! Each of the 12 cells with k replicates contributes (k - 1) Error dF => Total Error dF = 12 * (k - 1)! Solving 12 * (k - 1) >= 24 gives k - 1 >= 2 => k = 3 replicates per cell (N = 36 total runs)!', 'Chính xác! Mỗi ô lặp k lần đóng góp (k - 1) bậc tự do sai số => Tổng dF_Error = 12 x (k - 1) >= 24 => k - 1 >= 2 => cần tối thiểu k = 3 lần lặp/ô (tổng cộng N = 36 mẫu)!')">A. Tối thiểu k = 3 lần lặp mỗi ô (tổng N = 36 mẫu) vì dF<sub>Error</sub> = 12 &times; (k &minus; 1) đạt vừa tròn đúng 24 bậc tự do sai số</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1005-5', 'Trap: With k = 2 replicates per cell (N = 24), total dF is 23 and model uses 2 + 3 + 6 = 11 dF => Error dF = 23 - 11 = 12 dF (ONLY HALF of the required 24 dF)! You need k = 3 replicates (Error dF = 24)!', 'Bẫy chọn k = 2 (N = 24): Với k = 2, mỗi ô chỉ đóng góp 2 - 1 = 1 dF sai số nên tổng dF_Error = 12 x 1 = 12 (chỉ bằng một nửa yêu cầu 24 dF)! Phải tăng lên k = 3 lần lặp/ô!')">B. Tối thiểu k = 2 lần lặp mỗi ô (tổng N = 24 mẫu) vì 24 mẫu đã tạo ra vừa đủ đúng 24 bậc tự do sai số cho bảng ANOVA</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1005-5', 'Trap: With k = 1 replicate per cell (N = 12), total dF = 11 and model consumes 2 + 3 + 6 = 11 dF => Error dF = 0 (cannot compute ANY p-value)! You need k = 3 replicates per cell to hit Error dF = 24!', 'Bẫy chọn k = 1: Chạy 1 mẫu/ô thì tổng 11 dF bị mô hình (2 + 3 + 6 = 11) đốt sạch, còn dF_Error = 0 (không tính được p-value)! Cần k = 3 lần lặp/ô mới đạt 24 dF sai số!')">C. Chỉ cần k = 1 lần lặp mỗi ô (tổng N = 12 mẫu) vì ma trận 3&times;4 đã có sẵn nhiều tổ hợp để phần mềm tự tính sai số</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1005-5', 'Trap: With k = 4 replicates per cell (N = 48), Error dF = 12 * (4 - 1) = 36 dF (overspending 12 extra runs unnecessarily)! The exact MINIMUM to reach 24 Error dF is k = 3 (12 * 2 = 24)!', 'Bẫy chọn dư thừa k = 4 (N = 48): Với k = 4, dF_Error lên tới 12 x 3 = 36 (lãng phí thêm 12 mẫu thử không cần thiết); mức TỐI THIỂU vừa tròn 24 dF là k = 3 lần lặp/ô!')">D. Tối thiểu k = 4 lần lặp mỗi ô (tổng N = 48 mẫu) vì mỗi ô bị trừ đi 2 ràng buộc hàng cột nên chỉ còn 2 dF sai số/ô</button>
+      </div>
+      <div id="fb-bs1005-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Giải Quyết Xung Đột Bảng ANOVA Trắng Xóa Dấu Sao (*) Khi Không Có Lặp Trong Ma Trận 3 &times; 3</span>
+      <div class="quiz-question">Câu 6: Một kỹ sư chỉ có ngân sách chạy đúng <strong><code>N = 9</code> mẫu</strong> cho ma trận <strong><code>3 Nhiệt độ &times; 3 Áp suất</code></strong> (1 mẫu/ô). Khi đưa cả <code>Nhiệt độ</code>, <code>Áp suất</code> và <code>Tương tác Nhiệt &times; Áp</code> vào Minitab, toàn bộ cột <code>p-value</code> hiện dấu <code>*</code>! Nếu thực sự chưa thể chạy lặp ngay, phương án thống kê hợp lệ duy nhất để phân tích tạm trên 9 mẫu đó là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1005-6', 'Trap: Duplicating the exact same 9 numbers to fabricate N = 18 is severe statistical fraud (zero artificial variance -> fake p-value = 0.000)! Never copy-paste data; pool the interaction into error instead!', 'Bẫy copy-paste nhân đôi 9 số cũ thành 18 số: Đó là hành vi gian lận dữ liệu nghiêm trọng (tạo sai số giả = 0 làm mọi p-value = 0.000 ảo)! Phải gộp bậc tự do Tương tác vào Error nếu chấp nhận giả định không có tương tác!')">A. Sao chép nhân đôi bảng dữ liệu 9 mẫu đó thành 18 mẫu để đánh lừa Minitab tạo thêm 9 bậc tự do sai số cho bảng ANOVA</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1005-6', 'Trap: Switching from ANOVA to Chi-Square is invalid for continuous measurements (like strength or thickness) and does NOT fix 0 Error dF! To recover Error dF on 9 runs, fit the main-effects-only model (pooling the 4 interaction dF into Error)!', 'Bẫy chuyển dữ liệu đo liên tục sang Chi-Square: Sai hoàn toàn loại dữ liệu (Chi-Square chỉ dành cho dữ liệu đếm định tính)! Cách hợp lệ duy nhất trên 9 mẫu không lặp là bỏ số hạng Tương tác để giải phóng 4 dF cho Error!')">B. Chuyển toàn bộ 9 số liệu đo liên tục đó sang chạy kiểm định Chi-Square bảng chéo 3&times;3 để lấy ra p-value thay thế</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1005-6', 'Trap: Deleting 1 temperature level shrinks the matrix to 2x3 (6 runs), STILL 1 run/cell => 1 + 2 + 2 = 5 = 6 - 1 => STILL 0 Error dF! Removing rows never creates replicates; pooling the interaction term releases 4 Error dF!', 'Bẫy xóa bớt 1 mức Nhiệt độ thành bảng 2x3: Với 6 ô không lặp thì 1 + 2 + 2 = 5 vẫn đốt sạch 6 - 1 = 5 dF (Error dF vẫn bằng 0)! Chỉ có gỡ số hạng Tương tác (hoặc chạy thêm lặp) mới tạo ra Error dF!')">C. Xóa bớt 1 mức Nhiệt độ để thu nhỏ ma trận thành 2&times;3 rồi chạy lại mô hình đầy đủ cả hiệu ứng chính lẫn tương tác</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs1005-6', 'Correct! Removing the interaction term from the model pools its (3 - 1)(3 - 1) = 4 dF into Residual Error (allowing p-values for main effects under a no-interaction assumption) while flagging a follow-up replicate run!', 'Chính xác! Tạm gỡ số hạng Tương tác (chấp nhận giả định chưa có tương tác mạnh) để giải phóng đúng (3 - 1)(3 - 1) = 4 dF về cho Sai số dư giúp tính p-value hai hiệu ứng chính, đồng thời lên kế hoạch chạy lặp xác nhận!')">D. Tạm bỏ số hạng Tương tác để giải phóng (3 &minus; 1)(3 &minus; 1) = 4 dF cho Sai số dư (Error) nhằm kiểm định hai hiệu ứng chính</button>
+      </div>
+      <div id="fb-bs1005-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Kiểm Toán Chéo Sai Lệch Số Liệu Trong Báo Cáo Ma Trận 2 &times; 2 Từ Hiện Trường</span>
+      <div class="quiz-question">Câu 7: Trưởng ca nộp bảng báo cáo lỗi hàn <code>2 &times; 2</code> (Tổng chung = <code>100</code>, Tổng Ca Ngày = <code>60</code>, Tổng Lỗi = <code>12</code>) với 4 ô bên trong ghi là: <code>Ngày&ndash;Đạt = 54</code>, <code>Ngày&ndash;Lỗi = 6</code>, <code>Đêm&ndash;Đạt = 32</code>, <code>Đêm&ndash;Lỗi = 6</code>. Áp dụng phép khóa biên của <strong>VTT 05</strong>, lỗi bất hợp lý nào bị phát hiện tức thì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1005-7', 'Trap: Night-Defect = 6 matches Total Defects (6 + 6 = 12)! The discrepancy is in Night-Pass (32 instead of 34): Night Total = 100 - 60 = 40, so Night-Pass MUST be 40 - 6 = 34 (total is missing 2 units: 54 + 6 + 32 + 6 = 98)!', 'Bẫy chỉ sai chỗ: Số Đêm-Lỗi = 6 khớp Tổng Lỗi (6 + 6 = 12); chỗ lệch nằm ở Đêm-Đạt = 32 vì Tổng Ca Đêm = 100 - 60 = 40 nên Đêm-Đạt bắt buộc phải là 40 - 6 = 34 (báo cáo đang mất tích 2 sản phẩm)!')">A. Ô Đêm&ndash;Lỗi bị sai phải sửa thành 8 vì tổng 4 ô hiện chỉ đạt 98 sản phẩm thay vì đúng tổng chung 100 sản phẩm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs1005-7', 'Correct! By marginal subtraction (VTT 05): Night Total = 100 - 60 = 40 and Total Pass = 100 - 12 = 88 => Night-Pass MUST equal 40 - 6 = 34 (= 88 - 54)! Writing 32 leaks 2 missing units — halt and audit the shift log!', 'Chính xác! Phép trừ biên VTT 05 chỉ ngay lỗi: Tổng Ca Đêm = 100 - 60 = 40 và Tổng Đạt = 100 - 12 = 88 => Ô Đêm-Đạt bắt buộc là 40 - 6 = 34 (khớp 88 - 54 = 34)! Ghi 32 chứng tỏ thất thoát 2 sản phẩm chưa hạch toán!')">B. Tổng Ca Đêm = 40 và Tổng Đạt = 88 khóa cứng ô Đêm&ndash;Đạt phải bằng 34 (không thể là 32); yêu cầu truy vết 2 sản phẩm mất tích</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1005-7', 'Trap: Never silently alter Grand Total to 98 to cover up an audit discrepancy! Two missing parts could be hidden scrap or miscounted defects — always audit the raw Gemba tally sheet before running Chi-Square!', 'Bẫy sửa lén Tổng chung xuống 98 cho khớp: Hai sản phẩm biến mất rất có thể là phế phẩm bị giấu đi! Master Black Belt không bao giờ sửa tổng cho đẹp mà bắt buộc kiểm toán lại sổ ghi ca hiện trường!')">C. Chỉ cần sửa lại Tổng chung từ 100 xuống còn 98 cho khớp tổng 4 ô bên trong rồi tiến hành chạy kiểm định Chi-Square bình thường</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1005-7', 'Trap: Day-Pass = 54 + Day-Defect = 6 = 60 (perfectly matches Day Total = 60)! The violated cell is Night-Pass (32 instead of 34), which breaks BOTH the Night row marginal (40) and Pass column marginal (88)!', 'Bẫy đổ sai cho Ca Ngày: Ca Ngày 54 + 6 = 60 hoàn toàn khớp biên 60; chính ô Đêm-Đạt = 32 làm vỡ đồng thời biên Ca Đêm (32 + 6 = 38 khác 40) và biên Tổng Đạt (54 + 32 = 86 khác 88)!')">D. Ô Ngày&ndash;Đạt bị ghi sai phải tăng lên 56 để kéo tổng toàn bảng lên đúng 100 sản phẩm trước khi báo cáo lên Giám đốc</button>
+      </div>
+      <div id="fb-bs1005-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Hiểu Rõ Khác Biệt Giữa Khóa Tổng Chung (3 Ô Tự Do) Vs. Khóa Toàn Bộ Tổng Biên (1 dF) Trong Bảng 2 &times; 2</span>
+      <div class="quiz-question">Câu 8: Một học viên tinh mắt thắc mắc khi xem <strong>VTT 05</strong>: <em>&ldquo;Trên Excel, khi Dr. Harry giữ <code>F4 = 20</code>, tôi thấy thầy đổi được cả 3 ô <code>D2, D3, E2</code> mà ô <code>E3</code> mới tự nhảy; vậy sao kết luận lại là <code>1 dF</code> chứ không phải <code>3 dF</code>?&rdquo;</em> Câu trả lời chuẩn Master Black Belt giải tỏa triệt để điểm này là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1005-8', 'Trap: Dr. Harry did NOT make an error! In his Excel sheet, changing D2, D3, E2 caused the marginals (F2, F3, D4, E4) to SLIDE freely (only Grand Total = 20 was locked => 3 cells vary). Once all marginals are FIXED (Chi-Square), only (2-1)(2-1) = 1 cell varies!', 'Bẫy cho rằng công thức sai: Trong bảng Excel VTT 05, khi đổi 3 ô thì các Tổng biên tự trượt theo (mới khóa 1 tổng chung => 3 ô đổi); còn khi khóa CỐ ĐỊNH toàn bộ Tổng biên hàng/cột (chuẩn bảng chéo) thì chỉ còn đúng 1 dF!')">A. Do công thức (R &minus; 1)(C &minus; 1) chỉ là phép xấp xỉ gần đúng cho ma trận lớn, còn với ma trận 2&times;2 thực tế vẫn có 3 bậc tự do</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1005-8', 'Trap: Cells D3 and E2 are NOT forbidden to change in general — they become locked ONLY when row and column marginals are held fixed! Clearly distinguish 1 constraint (Grand Total -> 3 dF) vs. all marginals fixed (Chi-Square -> 1 dF)!', 'Bẫy giải thích mơ hồ là 2 ô bị cấm nhập: Hai ô D3 và E2 chỉ bị khóa khi ta cố định CẢ tổng hàng lẫn tổng cột! Phải tách rõ: khóa mỗi Tổng chung thì còn 3 dF, còn khóa toàn bộ Tổng biên thì còn (2-1)(2-1) = 1 dF!')">B. Vì trong bảng tính Excel chuẩn Six Sigma, hai ô D3 và E2 thực chất bị khóa mật khẩu chỉ đọc chứ không được phép nhập số</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs1005-8', 'Correct! Crystal-clear MBB distinction: fixing ONLY Grand Total = 20 lets marginals slide (leaving 4 - 1 = 3 free inputs); fixing ALL row & column marginals (contingency matrix / interaction test) locks 3 cells, leaving exactly (2 - 1)(2 - 1) = 1 dF!', 'Chính xác! Phân định đẳng cấp MBB: Khóa MỖI Tổng chung 20 (các tổng biên tự trượt theo) thì có 4 - 1 = 3 ô nhập tự do; nhưng khi khóa CỐ ĐỊNH toàn bộ Tổng biên hàng & cột (bảng chéo Chi-Square) thì chỉ còn đúng (2 - 1)(2 - 1) = 1 dF!')">C. Khóa mỗi Tổng chung 20 (biên tự trượt) thì đổi được 3 ô (4 &minus; 1); khi khóa cố định mọi Tổng biên (bảng chéo) chỉ còn đúng 1 dF</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs1005-8', 'Trap: Degrees of freedom do NOT change depending on whether the numbers are negative or positive! The exact reason is constraint count: 1 constraint (Grand Total only) leaves 3 dF, while fixed row & column marginals leave (2-1)(2-1) = 1 dF!', 'Bẫy đổ cho số âm: Dấu dương hay âm không bao giờ làm thay đổi bậc tự do! Khác biệt nằm ở số ràng buộc: khóa 1 tổng chung thì còn 3 dF, còn khóa cả tổng biên hàng và cột thì còn (2 - 1)(2 - 1) = 1 dF!')">D. Vì khi cho phép nhập số âm thì có 3 bậc tự do, còn khi giới hạn chỉ nhập số nguyên dương trong nhà máy thì tụt xuống 1 dF</button>
+      </div>
+      <div id="fb-bs1005-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Chân Lý Cốt Lõi Của Bài 05 (Ma Trận Đơn Giản R &times; C)</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem chuẩn định nghĩa Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Tại sao bậc tự do của ma trận <code>R &times; C</code> lại là tích <strong><code>(R &minus; 1) &times; (C &minus; 1)</code></strong> (VTT 05)?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Vì ma trận biểu diễn <strong>sự xuất hiện đồng thời của hai chiều độc lập</strong> (<em>joint occurrence of independent events</em>) &mdash; ta nhân bậc tự do hàng <code>(R &minus; 1)</code> với bậc tự do cột <code>(C &minus; 1)</code>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Bộ số gốc trong bảng Excel <code>2 &times; 2</code> của <strong>VTT 05</strong> (<code>F4 = 20</code>) là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Hàng 1: <code>[1, 8 | Biên 9]</code>; Hàng 2: <code>[5, 6* | Biên 11]</code>; Biên cột: <code>[6, 14 | Tổng 20]</code> &mdash; ô <code>E3 = 6</code> bị khóa kép theo cả hàng 2 (<code>11 &minus; 5</code>) và cột 2 (<code>14 &minus; 8</code>)!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Phân biệt <strong>khóa mỗi Tổng chung</strong> vs. <strong>khóa toàn bộ Tổng biên</strong> trong bảng <code>2 &times; 2</code>?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Chỉ khóa Tổng chung (biên tự trượt): <code>4 &minus; 1 = 3</code> ô tự do. Khóa toàn bộ Tổng biên hàng &amp; cột (Chi-Square): <strong><code>(2 &minus; 1)(2 &minus; 1) = 1 dF</code></strong>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Hai ứng dụng quyền lực nhất của công thức <strong><code>(R &minus; 1)(C &minus; 1)</code></strong> trong lộ trình Black Belt?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">1) Bậc tự do kiểm định <strong>Chi-Square bảng chéo <code>R &times; C</code></strong>.<br>2) Bậc tự do <strong>Tương tác hai yếu tố (<code>A &times; B</code>)</strong> trong <strong>Two-Way ANOVA &amp; DOE</strong>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Tại sao thí nghiệm Two-Way ANOVA <code>R &times; C</code> chỉ có <strong>1 mẫu/ô (không lặp)</strong> lại không tính được <code>p-value</code> khi đưa Tương tác vào?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Vì <code>(R &minus; 1) + (C &minus; 1) + (R &minus; 1)(C &minus; 1) = RC &minus; 1</code> đã đốt sạch 100% tổng bậc tự do &rArr; <strong><code>dF<sub>Error</sub> = 0</code></strong>! Bắt buộc phải chạy lặp (<code>k &ge; 2</code> mẫu/ô) để tạo Error dF!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước triển khai kiểm soát ma trận 2 chiều vào báo cáo lỗi hiện trường và thiết kế thí nghiệm ANOVA</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1 (Dựng Bảng Kiểm Toán Chéo Tổng Biên Tự Động Trên Excel):</strong> Gắn công thức kiểm tra chéo 2 chiều (giống <code>D2:F4</code> trong VTT 05) vào toàn bộ bảng báo cáo phế phẩm theo Ca &times; Loại lỗi để tự động bôi đỏ mọi sai lệch thiếu hụt số lượng ngay khi trưởng ca nhập liệu!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2 (Lập Ngân Sách Bậc Tự Do Trước Mọi Thí Nghiệm Hai Yếu Tố):</strong> Trước khi xuống xưởng chạy thử nghiệm <code>R &times; C</code>, luôn viết sẵn bảng phân rã <code>dF<sub>A</sub> = R &minus; 1</code>, <code>dF<sub>B</sub> = C &minus; 1</code>, <code>dF<sub>A&times;B</sub> = (R &minus; 1)(C &minus; 1)</code> và chốt số lần lặp <code>k</code> sao cho <code>dF<sub>Error</sub> = RC(k &minus; 1) &ge; 12</code>!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3 (Thực Hành Tách Bạch Ràng Buộc Tổng Chung Vs. Tổng Biên):</strong> Trong buổi họp nhóm cải tiến tuần này, mở lại file Excel <code>2 &times; 2</code> tổng <code>20</code> và trình diễn 2 kịch bản (biên trượt = 3 ô nhập vs. biên cố định = <code>1 dF</code>) để đội dự án nắm chắc bản chất kiểm định bảng chéo!</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

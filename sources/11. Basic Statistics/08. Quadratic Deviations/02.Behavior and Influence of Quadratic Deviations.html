@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 02: Hành Vi và Tác Động Trọng Số Của Độ Lệch Bậc Hai Lên Phương Sai — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 960px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .math-card {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 20px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.25);
+  }
+  .math-card .title {
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--emerald-mint);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .math-equation {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-family: 'Cambria Math', Georgia, serif;
+    font-size: 1.14rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 8px 0 14px;
+    line-height: 1.4;
+  }
+  .math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    padding: 0 8px;
+  }
+  .math-num {
+    border-bottom: 2px solid var(--emerald-mint);
+    padding-bottom: 4px;
+    color: #ffffff;
+    font-size: 1.0rem;
+  }
+  .math-den {
+    padding-top: 4px;
+    color: var(--emerald-mint);
+    font-size: 1.0rem;
+  }
+  .math-var { font-style: italic; color: #ffffff; }
+  .math-card .desc {
+    font-size: 0.92rem;
+    color: #d1fae5;
+    margin-top: 10px;
+    line-height: 1.6;
+    border-top: 1px dashed rgba(110,231,183,0.3);
+    padding-top: 10px;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+  .math-card .desc strong { color: #ffffff; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 13px 14px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.77rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 16px 18px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.04rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.91rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) { background: #f1f5f9; border-color: var(--emerald); color: var(--wood-dark); }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard { height: 225px; perspective: 1000px; cursor: pointer; }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.05rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.91rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Basic Statistics &bull; Quadratic Deviations &bull; Lesson 02</div>
+    <h1 class="hero-title">BÀI 02: HÀNH VI VÀ TÁC ĐỘNG TRỌNG SỐ CỦA ĐỘ LỆCH BẬC HAI LÊN PHƯƠNG SAI</h1>
+    <div class="hero-title-en">Behavior and Influence of Quadratic Deviations</div>
+    <p class="hero-desc">Giải phẫu tận gốc hành vi số học trong <strong>VTT 02</strong> của Dr. Mikel J. Harry: đối chiếu trực diện <strong>tập Monte Carlo <code>n = 5</code></strong> (<code>{105.9, 101.5, 105.0, 112.8, 82.2}</code> &mdash; nơi duy nhất điểm thấp <code>82.2</code> nuốt trọn <strong><code>70%</code></strong> tổng <code>SS = 531.8</code>!) với <strong>tập chuẩn hóa <code>{5, 4, 3, 2, 1}</code></strong> (<code>s<sup>2</sup> = 2.5</code> là <em>Độ lệch bậc hai điển hình</em>, <code>s = 1.58 &approx; 1.6</code> là <em>Độ lệch tuyến tính điển hình</em>), giúp Black Belt kiểm soát đòn bẩy của cực trị lên quy mô Phương sai!</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 • TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Cơ Chế Thống Trị Của Điểm Cực Đoan Lên Phương Sai (s&sup2;) &amp; Độ Lệch Chuẩn (s)</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Hiệu Ứng &ldquo;Nổi Lên Tiền Cảnh&rdquo; Trên Bộ Dữ Liệu Monte Carlo (VTT 02):</strong> Trở lại 5 phép đo chuẩn <code>N(100, 10)</code> (từ <code>82.2</code> đến <code>112.8</code>, <code>X&#772; = 101.5</code>, <code>s = 11.5</code>): chỉ riêng điểm thấp <code>82.2</code> (<code>d = &minus;19.3</code>) tạo ra <strong><code>d<sup>2</sup> = 371.7</code></strong>, chiếm tới <strong><code>70.0%</code></strong> toàn bộ <code>SS = 531.8</code> &mdash; minh chứng sống động cách bình phương đẩy điểm cực đoan lên vị trí chi phối quy mô Phương sai!</li>
+        <li><strong>Ghi Đè Bộ Số Sạch <code>{5, 4, 3, 2, 1}</code> Để Soi Cơ Chế Trọng Số (VTT 02):</strong> Với <code>X&#772; = 3</code>, độ lệch <code>{+2, +1, 0, &minus;1, &minus;2}</code> biến thành độ lệch bậc hai <strong><code>{4, 1, 0, 1, 4}</code></strong> (<code>SS = 10</code>): hai điểm biên <code>&plusmn;2</code> một mình đóng góp <strong><code>8 / 10 = 80%</code></strong> tổng <code>SS</code>, còn hai điểm gần tâm <code>&plusmn;1</code> chỉ đóng góp <strong><code>20%</code></strong>!</li>
+        <li><strong>Cặp Khái Niệm Trực Giác Vàng Của Dr. Harry:</strong> Hãy đọc <strong>Phương sai <code>s<sup>2</sup> = SS / (n &minus; 1) = 2.5</code></strong> là <strong><em>&ldquo;Độ lệch bậc hai điển hình&rdquo; (Typical Quadratic Deviation)</em></strong>, và khi lấy căn bậc hai <strong><code>s = &radic;2.5 = 1.58 &approx; 1.6</code></strong> chính là <strong><em>&ldquo;Độ lệch tuyến tính điển hình / chuẩn hóa&rdquo; (Typical Linear Deviation)</em></strong>; tính ngược lại <code>s<sup>2</sup></code> quay về đúng Phương sai!</li>
+        <li><strong>Ứng Dụng Vận Hành &amp; Bảo Vệ P&amp;L:</strong> Khi 1 điểm duy nhất đã gánh <code>60&ndash;80%</code> tổng phương sai của cả lô, cải tiến dàn trải lên 80% dữ liệu gần tâm gần như <strong>không làm <code>s</code> giảm đáng kể</strong> &mdash; Black Belt bắt buộc khoanh vùng và triệt tiêu nguyên nhân đặc biệt (Special Cause) tạo ra điểm đuôi đó để kéo <code>C<sub>pk</sub></code> vọt lên ngay lập tức!</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight &mdash; Tại Sao Độ Lệch Chuẩn s LUÔN Lớn Hơn Hoặc Bằng Độ Lệch Tuyệt Đối Trung Bình MAD?)</div>
+      <p class="pro-tip-desc"><strong>Một quy luật bất biến từ bất đẳng thức Cauchy-Schwarz:</strong> Trên tập <code>{5, 4, 3, 2, 1}</code>, trung bình các độ lệch tuyệt đối <code>{|+2|, |+1|, 0, |-1|, |-2|}</code> là <strong><code>MAD = 6 / 5 = 1.20</code></strong>, nhưng <strong>Độ lệch chuẩn mẫu là <code>s = 1.58 (&approx; 1.6)</code></strong> (và <code>&sigma; = 1.41</code> &gt; <code>1.20</code>)! Vì phép bình phương kéo mạnh về phía các độ lệch lớn hơn (và còn chia cho <code>n &minus; 1</code>), <strong><code>s</code> luôn lớn hơn <code>MAD</code></strong> (trên phân phối chuẩn, <code>s &approx; 1.253 &times; MAD</code>). Khoảng chênh giữa <code>s</code> và <code>1.253 &times; MAD</code> càng lớn chứng tỏ dữ liệu càng chứa nhiều điểm ngoại lai ở vùng đuôi!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">4 Cơ Chế Hành Vi Của Độ Lệch Bậc Hai (VTT 02)</h3>
+    <div class="grid-4">
+      <div class="trait-card">
+        <span class="trait-badge">1 &bull; FOREGROUND</span>
+        <h4 class="trait-title">Đẩy Cực Trị Lên Tiền Cảnh</h4>
+        <p class="trait-desc">Điểm <code>82.2</code> (<code>d = &minus;19.3</code>) chỉ là 1/5 mẫu (20% số lượng) nhưng chiếm trọn <strong><code>70%</code></strong> tổng <code>SS = 531.8</code>!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">2 &bull; 80/20 SPLIT</span>
+        <h4 class="trait-title">Quy Luật 80% Của {5..1}</h4>
+        <p class="trait-desc">Trên <code>{5, 4, 3, 2, 1}</code>, hai điểm biên <code>&plusmn;2</code> chiếm <code>8/10 = 80%</code> của <code>SS</code>, còn 3 điểm giữa chỉ chiếm <code>20%</code>!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">3 &bull; TYPICAL QUAD</span>
+        <h4 class="trait-title">s&sup2; = 2.5 (Bậc Hai Điển Hình)</h4>
+        <p class="trait-desc">Chia <code>SS</code> cho <code>df = n &minus; 1</code> biến tổng bình phương thành độ lệch bậc hai điển hình cho mỗi bậc tự do!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">4 &bull; TYPICAL LINEAR</span>
+        <h4 class="trait-title">s = 1.58 &approx; 1.6 (Tuyến Tính)</h4>
+        <p class="trait-desc">Lấy căn bậc hai <code>&radic;2.5 = 1.58</code> khôi phục độ lệch tuyến tính điển hình; bình phương ngược lại trả về đúng <code>s<sup>2</sup> = 2.5</code>!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: PURE CSS MATH CARDS, DUAL-DATASET LEVERAGE SVG, BREAKDOWN TABLE & TOOL RECIPE -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; PHƯƠNG TRÌNH TỶ TRỌNG %SS, TRỰC QUAN HÓA HAI TẬP DỮ LIỆU VTT 02 &amp; BẢNG GIẢI PHẪU</span>
+    <h2 class="section-heading">Định Lượng Sức Ảnh Hưởng (%SS) &amp; Vòng Khép Kín s&sup2; = 2.5 &harr; s = 1.58</h2>
+    <div class="section-subheading">Soi từng phần trăm đóng góp vào Phương sai trên cả tập Monte Carlo 5 mẫu lẫn tập sạch {5, 4, 3, 2, 1}</div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 1: Tỷ Trọng Ảnh Hưởng Của Từng Điểm Đo Lên Tổng Phương Sai (%SS Leverage)</div>
+      <div class="math-equation">
+        %Influence<sub>i</sub> =
+        <div class="math-frac">
+          <span class="math-num">(<span class="math-var">X</span><sub>i</sub> &minus; <span class="math-var">X&#772;</span>)<sup>2</sup></span>
+          <span class="math-den">&Sigma;(<span class="math-var">X</span><sub>k</sub> &minus; <span class="math-var">X&#772;</span>)<sup>2</sup></span>
+        </div>
+        &times; 100%
+        <span style="margin:0 12px; color:#fef08a;">&rArr;</span>
+        Điểm 82.2:
+        <div class="math-frac">
+          <span class="math-num">(&minus;19.3)<sup>2</sup></span>
+          <span class="math-den">531.8</span>
+        </div>
+        =
+        <div class="math-frac">
+          <span class="math-num">371.7</span>
+          <span class="math-den">531.8</span>
+        </div>
+        = <strong style="color:#fca5a5;">69.9% &approx; 70%!</strong>
+      </div>
+      <div class="desc">
+        <strong>Bài học thực chiến cực mạnh từ VTT 02:</strong> Khi cả 4 điểm còn lại (<code>105.9, 101.5, 105.0, 112.8</code>) cộng gộp lại mới chỉ tạo ra <code>160.1</code> (<code>30.1%</code> của <code>SS</code>), thì duy nhất điểm <code>82.2</code> kéo <code>SS</code> vọt lên <code>531.8</code> (<code>s = 11.5</code>). Nếu không có điểm ngoại lai <code>82.2</code> đó, 4 điểm còn lại chỉ có <code>s = 4.7</code> (giảm quá một nửa độ phân tán)!
+      </div>
+    </div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 2: Vòng Khép Kín Độ Lệch Bậc Hai Điển Hình (s&sup2;) &harr; Độ Lệch Tuyến Tính Điển Hình (s &mdash; VTT 02)</div>
+      <div class="math-equation">
+        <span class="math-var">s</span><sup>2</sup> =
+        <div class="math-frac">
+          <span class="math-num">&delta;<sub>1</sub><sup>2</sup> + &delta;<sub>2</sub><sup>2</sup> + &hellip; + &delta;<sub>n</sub><sup>2</sup></span>
+          <span class="math-den"><span class="math-var">n</span> &minus; 1</span>
+        </div>
+        =
+        <div class="math-frac">
+          <span class="math-num">4 + 1 + 0 + 1 + 4</span>
+          <span class="math-den">4</span>
+        </div>
+        = <strong style="color:#6ee7b7;">2.5</strong>
+        <span style="margin:0 10px; color:#fef08a;">&hArr;</span>
+        <span class="math-var">s</span> = &radic;2.5 = <strong style="color:#fef08a;">1.58 (&approx; 1.6)</strong>
+      </div>
+      <div class="desc">
+        <strong>Liên hệ hai chiều chuẩn VTT 02:</strong> Xuôi chiều: lấy <strong><code>&radic;s<sup>2</sup> = s</code></strong> để dịch <em>Độ lệch bậc hai điển hình (<code>2.5</code>)</em> thành <em>Độ lệch tuyến tính điển hình (<code>1.58 &approx; 1.6</code>)</em>. Ngược chiều: bình phương <strong><code>s</code></strong> lập tức quay lại Phương sai <code>s<sup>2</sup> = 2.5</code>!
+      </div>
+    </div>
+
+    <!-- CUSTOM INLINE SVG: SIDE-BY-SIDE %SS LEVERAGE COMPARISON OF BOTH VTT 02 DATASETS -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Tái Hiện Trực Quan VTT 02: Phân Rã Tỷ Trọng Đóng Góp Vào Phương Sai (%SS) Trên Hai Bộ Dữ Liệu Kinh Điển
+      </div>
+      <svg viewBox="0 0 980 435" width="100%" style="min-width:740px; display:block; margin:0 auto;" role="img" aria-label="VTT 02 leverage visualization: Left panel shows the 5-point Monte Carlo dataset (105.9, 101.5, 105.0, 112.8, 82.2) with X-bar=101.5, SS=531.8, s=11.5 where horizontal %SS bars prove that single extreme point 82.2 (d=-19.3, d^2=371.7) dominates 69.9% of total SS. Right panel shows the clean override dataset {5,4,3,2,1} with X-bar=3, SS=10, s^2=2.5, s=1.58 where the two outer points +/-2 contribute 80% of SS while inner points +/-1 contribute only 20%.">
+        <!-- LEFT PANEL: MONTE CARLO DATASET (X-bar = 101.5, s = 11.5) -->
+        <rect x="14" y="14" width="468" height="376" rx="10" fill="#082f49" stroke="#38bdf8" stroke-width="1.5"/>
+        <text x="248" y="38" fill="#fef08a" font-size="11.2" font-weight="900" text-anchor="middle">1. BỘ MONTE CARLO N(100,10): X&#x0304; = 101.5 | s = 11.5 | SS = 531.8</text>
+
+        <!-- Bar chart rows for 5 observations -->
+        <g font-size="10.2" font-weight="800">
+          <!-- Row 1: 105.9, d=+4.4, d2=19.5 (3.7%) -->
+          <text x="30" y="78" fill="#d1fae5">X&#x2081; = 105.9 (d = +4.4)</text>
+          <rect x="190" y="64" width="236" height="20" rx="4" fill="#022c22" stroke="#1e293b"/>
+          <rect x="190" y="64" width="9" height="20" rx="3" fill="#10b981"/>
+          <text x="208" y="78" fill="#6ee7b7">d&sup2; = 19.5 (3.7%)</text>
+
+          <!-- Row 2: 101.5, d=0.0, d2=0.0 (0.0%) -->
+          <text x="30" y="116" fill="#d1fae5">X&#x2082; = 101.5 (d = 0.0)</text>
+          <rect x="190" y="102" width="236" height="20" rx="4" fill="#022c22" stroke="#1e293b"/>
+          <rect x="190" y="102" width="2" height="20" rx="1" fill="#94a3b8"/>
+          <text x="202" y="116" fill="#94a3b8">d&sup2; = 0.0 (0.0%)</text>
+
+          <!-- Row 3: 105.0, d=+3.5, d2=12.4 (2.3%) -->
+          <text x="30" y="154" fill="#d1fae5">X&#x2083; = 105.0 (d = +3.5)</text>
+          <rect x="190" y="140" width="236" height="20" rx="4" fill="#022c22" stroke="#1e293b"/>
+          <rect x="190" y="140" width="6" height="20" rx="3" fill="#10b981"/>
+          <text x="205" y="154" fill="#6ee7b7">d&sup2; = 12.4 (2.3%)</text>
+
+          <!-- Row 4: 112.8, d=+11.3, d2=128.1 (24.1%) -->
+          <text x="30" y="192" fill="#fef08a">X&#x2084; = 112.8 (d = +11.3)</text>
+          <rect x="190" y="178" width="236" height="20" rx="4" fill="#022c22" stroke="#1e293b"/>
+          <rect x="190" y="178" width="57" height="20" rx="3" fill="#f59e0b"/>
+          <text x="255" y="192" fill="#fef08a">d&sup2; = 128.1 (24.1%)</text>
+
+          <!-- Row 5: 82.2, d=-19.3, d2=371.7 (69.9%) -->
+          <rect x="24" y="212" width="448" height="44" rx="6" fill="rgba(239,68,68,0.18)" stroke="#f87171" stroke-width="1.5"/>
+          <text x="32" y="238" fill="#fca5a5" font-weight="900">X&#x2085; = 82.2 (d = &minus;19.3)</text>
+          <rect x="190" y="224" width="236" height="22" rx="4" fill="#022c22" stroke="#f87171"/>
+          <rect x="190" y="224" width="165" height="22" rx="3" fill="#ef4444"/>
+          <text x="272" y="239" fill="#ffffff" font-weight="900" text-anchor="middle">d&sup2; = 371.7 (69.9%!)</text>
+        </g>
+
+        <!-- Summary Insight Box Left -->
+        <rect x="30" y="274" width="436" height="100" rx="8" fill="#022c22" stroke="#f87171" stroke-width="1.4"/>
+        <text x="248" y="295" fill="#fca5a5" font-size="10.4" font-weight="900" text-anchor="middle">ĐÒN BẨY THỐNG TRỊ CỦA 1 ĐIỂM ĐUÔI XA (82.2)</text>
+        <text x="248" y="315" fill="#ffffff" font-size="9.6" text-anchor="middle">Tổng SS = 531.8 &rArr; s&sup2; = 531.8 / 4 = 132.9 &rArr; s = &radic;132.9 = 11.5</text>
+        <text x="248" y="335" fill="#fef08a" font-size="9.6" font-weight="800" text-anchor="middle">Chỉ riêng 1 điểm 82.2 chiếm 70% SS (gấp 30 lần điểm 105.0)!</text>
+        <text x="248" y="357" fill="#6ee7b7" font-size="9.2" font-weight="700" text-anchor="middle">Xóa lỗi tạo ra điểm 82.2 &rArr; s lập tức sụt từ 11.5 xuống còn 4.7!</text>
+
+        <!-- RIGHT PANEL: OVERRIDE CLEAN DATASET {5, 4, 3, 2, 1} -->
+        <rect x="498" y="14" width="468" height="376" rx="10" fill="#052e23" stroke="#10b981" stroke-width="1.5"/>
+        <text x="732" y="38" fill="#fef08a" font-size="11.2" font-weight="900" text-anchor="middle">2. GHI ĐÈ BỘ SẠCH {5, 4, 3, 2, 1}: X&#x0304; = 3 | s&sup2; = 2.5 | s = 1.58</text>
+
+        <!-- Clean 5 bars -->
+        <g font-size="10.2" font-weight="800">
+          <!-- X=5: d=+2, d2=4 (40%) -->
+          <text x="516" y="78" fill="#fef08a">X = 5 (d = +2)</text>
+          <rect x="646" y="64" width="230" height="20" rx="4" fill="#022c22" stroke="#1e293b"/>
+          <rect x="646" y="64" width="92" height="20" rx="3" fill="#f97316"/>
+          <text x="748" y="78" fill="#fef08a">d&sup2; = 4 (40% SS)</text>
+
+          <!-- X=4: d=+1, d2=1 (10%) -->
+          <text x="516" y="116" fill="#6ee7b7">X = 4 (d = +1)</text>
+          <rect x="646" y="102" width="230" height="20" rx="4" fill="#022c22" stroke="#1e293b"/>
+          <rect x="646" y="102" width="23" height="20" rx="3" fill="#10b981"/>
+          <text x="679" y="116" fill="#6ee7b7">d&sup2; = 1 (10% SS)</text>
+
+          <!-- X=3: d=0, d2=0 (0%) -->
+          <text x="516" y="154" fill="#cbd5e1">X = 3 (d = 0)</text>
+          <rect x="646" y="140" width="230" height="20" rx="4" fill="#022c22" stroke="#1e293b"/>
+          <rect x="646" y="140" width="2" height="20" rx="1" fill="#94a3b8"/>
+          <text x="658" y="154" fill="#94a3b8">d&sup2; = 0 (0% SS)</text>
+
+          <!-- X=2: d=-1, d2=1 (10%) -->
+          <text x="516" y="192" fill="#6ee7b7">X = 2 (d = &minus;1)</text>
+          <rect x="646" y="178" width="230" height="20" rx="4" fill="#022c22" stroke="#1e293b"/>
+          <rect x="646" y="178" width="23" height="20" rx="3" fill="#10b981"/>
+          <text x="679" y="192" fill="#6ee7b7">d&sup2; = 1 (10% SS)</text>
+
+          <!-- X=1: d=-2, d2=4 (40%) -->
+          <text x="516" y="230" fill="#fef08a">X = 1 (d = &minus;2)</text>
+          <rect x="646" y="216" width="230" height="20" rx="4" fill="#022c22" stroke="#1e293b"/>
+          <rect x="646" y="216" width="92" height="20" rx="3" fill="#f97316"/>
+          <text x="748" y="230" fill="#fef08a">d&sup2; = 4 (40% SS)</text>
+        </g>
+
+        <!-- Dual-box conversion Typical Quadratic <-> Typical Linear -->
+        <rect x="514" y="262" width="204" height="112" rx="8" fill="#022c22" stroke="#38bdf8" stroke-width="1.5"/>
+        <text x="616" y="282" fill="#38bdf8" font-size="9.5" font-weight="900" text-anchor="middle">TYPICAL QUADRATIC DEV</text>
+        <text x="616" y="308" fill="#ffffff" font-size="14.5" font-weight="900" text-anchor="middle">s&sup2; = 10 / 4 = 2.5</text>
+        <text x="616" y="330" fill="#bae6fd" font-size="8.8" text-anchor="middle">Phương sai (Độ lệch bậc hai</text>
+        <text x="616" y="344" fill="#bae6fd" font-size="8.8" text-anchor="middle">điển hình trên mỗi bậc tự do)</text>
+        <text x="616" y="364" fill="#fef08a" font-size="8.8" font-weight="800" text-anchor="middle">2 điểm biên chiếm 80%!</text>
+
+        <text x="732" y="310" fill="#fef08a" font-size="13" font-weight="900" text-anchor="middle">&radic; &rarr;</text>
+        <text x="732" y="330" fill="#6ee7b7" font-size="11" font-weight="900" text-anchor="middle">&larr; x&sup2;</text>
+
+        <rect x="748" y="262" width="202" height="112" rx="8" fill="#064e3b" stroke="#fef08a" stroke-width="1.6"/>
+        <text x="849" y="282" fill="#fef08a" font-size="9.5" font-weight="900" text-anchor="middle">TYPICAL LINEAR DEV</text>
+        <text x="849" y="308" fill="#ffffff" font-size="14.5" font-weight="900" text-anchor="middle">s = &radic;2.5 = 1.58</text>
+        <text x="849" y="330" fill="#d1fae5" font-size="8.8" text-anchor="middle">Độ lệch chuẩn (Độ lệch tuyến</text>
+        <text x="849" y="344" fill="#d1fae5" font-size="8.8" text-anchor="middle">tính chuẩn hóa &approx; 1.6)</text>
+        <text x="849" y="364" fill="#6ee7b7" font-size="8.8" font-weight="800" text-anchor="middle">Lớn hơn MAD = 1.20!</text>
+
+        <!-- BOTTOM MAXIM BAR -->
+        <rect x="14" y="400" width="952" height="26" rx="7" fill="#064e3b" stroke="#fef08a" stroke-width="1.4"/>
+        <text x="490" y="417" fill="#fef08a" font-size="10.6" font-weight="900" text-anchor="middle">Dr. Mikel J. Harry (VTT 02): &ldquo;Typical quadratic deviation is 2.5; typical linear deviation is 1.6 &mdash; we bring larger deviations to the foreground!&rdquo;</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng Giải Phẫu Hành Vi Từng Điểm Đo Trong Bộ Dữ Liệu Monte Carlo (VTT 02 &amp; Slide 10)</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>STT<span class="th-vi">Index</span></th>
+            <th>Giá Trị Đo (X)<span class="th-vi">Observed Value</span></th>
+            <th>Độ Lệch (d = X &minus; X&#772;)<span class="th-vi">Linear Deviation</span></th>
+            <th>Độ Lệch Bậc Hai (d&sup2;)<span class="th-vi">Quadratic Deviation</span></th>
+            <th>% Tổng Trị Tuyệt Đối<span class="th-vi">% of &Sigma;|d| = 38.5</span></th>
+            <th>% Tổng Bình Phương SS<span class="th-vi">% of SS = 531.8</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1</strong></td>
+            <td><code>105.9</code></td>
+            <td><code>+4.4</code></td>
+            <td><code>19.5</code></td>
+            <td><code>11.4%</code></td>
+            <td><code>3.7%</code> (bị thu nhỏ tỷ trọng!)</td>
+          </tr>
+          <tr>
+            <td><strong>2</strong></td>
+            <td><code>101.5</code></td>
+            <td><code>0.0</code></td>
+            <td><code>0.0</code></td>
+            <td><code>0.0%</code></td>
+            <td><code>0.0%</code> (nằm ngay tâm)</td>
+          </tr>
+          <tr>
+            <td><strong>3</strong></td>
+            <td><code>105.0</code></td>
+            <td><code>+3.5</code></td>
+            <td><code>12.4</code></td>
+            <td><code>9.1%</code></td>
+            <td><code>2.3%</code> (ảnh hưởng rất nhỏ)</td>
+          </tr>
+          <tr>
+            <td><strong>4</strong></td>
+            <td><code>112.8</code></td>
+            <td><code>+11.3</code></td>
+            <td><code>128.1</code></td>
+            <td><code>29.4%</code></td>
+            <td><code>24.1%</code> (đuôi trên trung bình)</td>
+          </tr>
+          <tr style="background:#fef2f2;">
+            <td><strong>5 (Đuôi Xa)</strong></td>
+            <td><strong><code>82.2</code></strong></td>
+            <td><strong><code>&minus;19.3</code></strong></td>
+            <td><strong><code>371.7</code></strong></td>
+            <td><code>50.1%</code></td>
+            <td><strong><code>69.9%</code> (Chi phối áp đảo!)</strong></td>
+          </tr>
+          <tr style="background:#f0fdf4;">
+            <td><strong>Tổng / Chỉ Số</strong></td>
+            <td><strong><code>X&#772; = 101.5</code></strong></td>
+            <td><strong><code>&Sigma;d = 0.0</code></strong></td>
+            <td><strong><code>SS = 531.8</code></strong></td>
+            <td><code>MAD = 7.7</code></td>
+            <td><strong><code>s&sup2; = 132.9 &rArr; s = 11.5</code></strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Black Belt Tool Recipe: Tạo Bảng Soi %SS Leverage Trên Excel &amp; Kiểm Tra Ảnh Hưởng Điểm Đuôi Trong Minitab</div>
+      <p><strong>1. Trên Microsoft Excel (Đúng chuẩn VTT 02):</strong> Nhập 5 giá trị vào <code>C4:C8</code>, tính <code>X&#772;</code> tại <code>C10</code> bằng <code>=AVERAGE($C$4:$C$8)</code>. Cột D tính độ lệch thô <code>=C4-$C$10</code>, cột E tính độ lệch bậc hai <strong><code>=D4^2</code></strong>, cột F tính tỷ trọng ảnh hưởng <strong><code>=E4/SUM($E$4:$E$8)</code></strong> định dạng <code>%</code>. Sau đó thử ghi đè <code>C4:C8</code> bằng <code>5, 4, 3, 2, 1</code> như Dr. Harry làm trong video để thấy ngay bảng tự động cập nhật <code>s<sup>2</sup> = 2.5</code> và <code>s = 1.58</code>!</p>
+      <p><strong>2. Trên Minitab:</strong> Vào <code>Calc &gt; Calculator</code> để tạo nhanh cột <code>QuadDev = (C1 - MEAN(C1))**2</code> và cột <code>PctSS = QuadDev / SUM(QuadDev) * 100</code>. Sau đó chạy <code>Graph &gt; Bar Chart</code> hoặc <code>Stat &gt; Quality Tools &gt; Pareto Chart</code> trên cột <code>QuadDev</code> để chỉ thẳng mặt <code>20%</code> điểm đuôi đang gây ra <code>70&ndash;80%</code> phương sai của cả dây chuyền!</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY GEMBA &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Khai Thác Bản Đồ %SS Giải Cứu Dây Chuyền Ép Nhôm &mdash; Giảm 55% Độ Lệch Chuẩn Chỉ Bằng Cách Chữa 1 Ca Đổi Khuôn</h2>
+    <div class="section-subheading">Tại sao cải tiến 80% lô hàng bình thường gần như vô ích trong khi khóa đúng 1 nguyên nhân đuôi xa lại cắt đôi &sigma;?</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Một dây chuyền ép thanh nhôm định hình có độ lệch chuẩn độ dày vách <code>s = 11.5 &mu;m</code> (vượt chuẩn khách hàng <code>&le; 6.0 &mu;m</code>). Suốt 4 tháng, đội kỹ sư cố gắng tinh chỉnh tốc độ ép trên toàn dây chuyền (làm <code>80%</code> sản phẩm tốt quanh tâm mượt thêm chút ít) nhưng độ lệch chuẩn chỉ giảm từ <code>11.5 &mu;m</code> xuống <code>10.9 &mu;m</code> &mdash; dự án bế tắc!</h4>
+      <p><strong>Can thiệp chuẩn Master Black Belt (VTT 02 &mdash; %SS Forensics):</strong> Thay vì nhìn con số <code>s = 11.5 &mu;m</code> chung chung, Black Belt chạy bảng phân rã tỷ trọng độ lệch bậc hai <strong><code>%SS<sub>i</sub> = d<sub>i</sub><sup>2</sup> / SS</code></strong> cho <code>100</code> mẫu theo thứ tự thời gian và phát hiện một cú sốc: chỉ <strong><code>6</code> thanh nhôm đầu tiên ngay sau mỗi lần gia nhiệt đổi khuôn</strong> (tương tự điểm <code>82.2</code> trong VTT 02!) đang chiếm tới <strong><code>72%</code> tổng <code>SS</code></strong> của toàn bộ <code>100</code> thanh! Nhà máy chỉ cần bổ sung quy trình gia nhiệt khuôn chuẩn trước khi chạy và cài cảm biến nhiệt khóa liên động (chi phí <code>12.000 USD</code>) &mdash; lập tức xóa sổ nhóm điểm đuôi xa, kéo <code>s</code> rơi thẳng từ <code>11.5 &mu;m</code> xuống <strong><code>5.1 &mu;m</code></strong> (giảm <strong><code>55%</code></strong>!) và mang về <strong><code>190.000 USD/năm</code></strong> Hard Savings!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Đọc s Như Khối Đen &amp; Cải Tiến Dàn Trải</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Chỉ nhìn con số tổng <code>s = 11.5</code> mà không bóc tách xem những điểm đo nào đang đóng góp lớn nhất vào <code>SS</code>!</li>
+          <li>Tốn hàng tháng tinh chỉnh nhóm sản phẩm vốn nằm gần tâm (chỉ chiếm <code>5&ndash;10%</code> của <code>SS</code>) nên <code>s</code> gần như không nhúc nhích!</li>
+          <li>Lầm tưởng giảm 1 điểm gần tâm (<code>d = 2 &rarr; 0</code>) có tác dụng ngang với giảm 1 điểm đuôi xa (<code>d = 20 &rarr; 18</code>)!</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Chuẩn Giải Phẫu %SS SSMI (VTT 02)</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Luôn tính cột <strong><code>%SS<sub>i</sub> = (X<sub>i</sub> &minus; X&#772;)<sup>2</sup> / SS</code></strong> để phơi bày những điểm đuôi đang chi phối quy mô Phương sai!</li>
+          <li>Tập trung 100% hỏa lực DMAIC vào nguyên nhân tạo ra nhóm điểm chiếm <code>60&ndash;80%</code> của <code>SS</code> để cắt giảm <code>s</code> thần tốc!</li>
+          <li>Đọc thông thạo mối liên hệ hai chiều giữa <code>s<sup>2</sup></code> (độ lệch bậc hai điển hình) và <code>s = &radic;s<sup>2</sup></code> (độ lệch tuyến tính điển hình)!</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định hành vi chi phối %SS, vòng chuyển đổi s&sup2; &harr; s, bất đẳng thức s &ge; MAD và chiến lược săn điểm đuôi</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Ý Nghĩa Trực Giác Của Phương Sai (s&sup2;) &amp; Độ Lệch Chuẩn (s) Trong VTT 02</span>
+      <div class="quiz-question">Câu 1: Trong bài giảng <strong>VTT 02</strong> trên tập <code>{5, 4, 3, 2, 1}</code> (<code>s<sup>2</sup> = 2.5, s = 1.58 &approx; 1.6</code>), Dr. Mikel J. Harry định nghĩa trực giác cặp chỉ số <strong><code>s<sup>2</sup> = 2.5</code></strong> và <strong><code>s = 1.6</code></strong> lần lượt là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0802-1', 'Correct! Dr. Harry explicitly frames Variance s^2 = 2.5 as the Typical Quadratic Deviation (SS/df) and Standard Deviation s = 1.58 (~1.6) as the Typical Linear (normalized) Deviation!', 'Chính xác! Dr. Harry ví Phương sai s^2 = 2.5 là Độ lệch bậc hai điển hình (Typical Quadratic Deviation) và Độ lệch chuẩn s = 1.58 (~1.6) là Độ lệch tuyến tính điển hình (Typical Linear Deviation)!')">A. s&sup2; = 2.5 là độ lệch bậc hai điển hình (Typical Quadratic Deviation), còn s = 1.6 là độ lệch tuyến tính điển hình</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0802-1', 'Trap: That SWAPPED them! Variance s^2 = 2.5 is in SQUARED units (Typical Quadratic Deviation), while Standard Deviation s = sqrt(2.5) = 1.58 is in LINEAR units (Typical Linear Deviation)!', 'Bẫy đảo ngược hai định nghĩa: Phương sai s^2 = 2.5 mới là Độ lệch bậc hai điển hình (đơn vị bình phương), còn lấy căn ra s = 1.58 (~1.6) mới là Độ lệch tuyến tính điển hình!')">B. s&sup2; = 2.5 là độ lệch tuyến tính điển hình của mẫu, còn s = 1.6 là độ lệch bậc hai điển hình sau khi đã chia bậc tự do</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0802-1', 'Trap: Neither 2.5 nor 1.6 is the Range (Range = 5 - 1 = 4) or the Mean (X-bar = 3)! Variance 2.5 is the typical quadratic deviation and s = 1.58 (~1.6) is the typical linear deviation!', 'Bẫy nhầm sang Range và Trung bình: Trên {5,4,3,2,1}, Range = 4 và Trung bình = 3; còn 2.5 là độ lệch bậc hai điển hình và 1.6 là độ lệch tuyến tính điển hình!')">C. s&sup2; = 2.5 là khoảng biến thiên trung bình của mẫu, còn s = 1.6 là giá trị trung vị chuẩn hóa nằm giữa 1 và 5</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0802-1', 'Trap: 2.5 is NOT MAD (MAD = 6/5 = 1.20) and 1.6 is NOT the Sum of Squares (SS = 10)! Variance s^2 = 10/4 = 2.5 is the typical quadratic deviation, and sqrt(2.5) = 1.58 (~1.6) is the typical linear deviation!', 'Bẫy nhầm sang MAD và SS: MAD của {5,4,3,2,1} là 1.20 và SS là 10; chính s^2 = 2.5 là độ lệch bậc hai điển hình còn s = 1.6 là độ lệch tuyến tính điển hình!')">D. s&sup2; = 2.5 là độ lệch tuyệt đối trung bình (MAD), còn s = 1.6 là tổng bình phương sai lệch chia cho số lượng mẫu</button>
+      </div>
+      <div id="fb-bs0802-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Quan Hệ Giữa Độ Lệch Chuẩn (s) &amp; Độ Lệch Tuyệt Đối Trung Bình (MAD)</span>
+      <div class="quiz-question">Câu 2: Trên cùng một tập dữ liệu có ít nhất hai giá trị khác nhau (ví dụ <code>{5, 4, 3, 2, 1}</code> trong VTT 02), mối quan hệ độ lớn giữa <strong>Độ lệch chuẩn mẫu (<code>s</code>)</strong> và <strong>Độ lệch tuyệt đối trung bình (<code>MAD</code>)</strong> luôn tuân theo quy luật nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0802-2', 'Trap: Standard deviation s is NEVER smaller than MAD! On {5,4,3,2,1}, s = 1.58 while MAD = 1.20. Because squaring weights larger deviations more heavily (and divides by n - 1), s > MAD!', 'Bẫy ngược chiều toán học: Trên {5,4,3,2,1}, s = 1.58 lớn hơn hẳn MAD = 1.20; do phép bình phương kéo về phía độ lệch lớn (và chia n - 1), s luôn lớn hơn MAD!')">A. Độ lệch chuẩn s luôn nhỏ hơn MAD vì phép lấy căn bậc hai cuối cùng sẽ kéo độ lớn của chỉ số s xuống thấp hơn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0802-2', 'Trap: s and MAD are ONLY equal when every single deviation has the exact same magnitude (on population sigma) or all values equal X-bar (both 0)! For normal data, s is roughly 1.253 * MAD!', 'Bẫy tưởng s và MAD bằng nhau trên phân phối đối xứng: Ngay cả trên {5,4,3,2,1} đối xứng hoàn hảo, s = 1.58 vẫn lớn hơn MAD = 1.20 (và trên phân phối chuẩn s xấp xỉ 1.253 x MAD)!')">B. Độ lệch chuẩn s và MAD luôn bằng nhau tuyệt đối trên mọi tập dữ liệu có phân bố đối xứng như tập {5, 4, 3, 2, 1}</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0802-2', 'Correct! Due to quadratic weighting of larger deviations (Cauchy-Schwarz inequality) plus dividing by (n - 1), sample Standard Deviation s is ALWAYS larger than MAD (e.g., 1.58 vs 1.20 on {5..1})!', 'Chính xác! Vì bình phương gán trọng số nặng cho độ lệch lớn (bất đẳng thức Cauchy-Schwarz) kèm mẫu số (n - 1), Độ lệch chuẩn mẫu s luôn lớn hơn MAD (VD 1.58 so với 1.20 trên {5..1})!')">C. Độ lệch chuẩn mẫu s luôn lớn hơn MAD vì trọng số bậc hai kéo chỉ số về phía các độ lệch cực đoan (VD 1.58 &gt; 1.20)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0802-2', 'Trap: s is strictly GREATER than MAD regardless of whether outliers sit on the positive right tail or negative left tail — squaring is symmetric and amplifies BOTH tails identically!', 'Bẫy tưởng phụ thuộc dấu của đuôi: Bình phương hoàn toàn đối xứng nên dù điểm cực đoan nằm ở đuôi âm hay đuôi dương thì s vẫn luôn lớn hơn MAD!')">D. Độ lệch chuẩn s chỉ lớn hơn MAD khi dữ liệu bị lệch dương sang phải, còn khi lệch âm sang trái thì MAD lớn hơn s</button>
+      </div>
+      <div id="fb-bs0802-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính % Đóng Góp Vào Tổng Bình Phương (%SS) Của Hai Điểm Biên Trên {5, 4, 3, 2, 1}</span>
+      <div class="quiz-question">Câu 3: Trên tập dữ liệu sạch <strong><code>{5, 4, 3, 2, 1}</code></strong> trong <strong>VTT 02</strong> (<code>X&#772; = 3</code>), hãy tính chính xác tỷ lệ phần trăm đóng góp của <strong>2 điểm biên <code>{5, 1}</code></strong> vào <strong>Tổng độ lệch tuyệt đối (<code>&Sigma;|d|</code>)</strong> so với tỷ lệ đóng góp của chúng vào <strong>Tổng bình phương (<code>SS</code>)</strong>!</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0802-3', 'Trap: 40% is merely the COUNT fraction (2 out of 5 points)! By magnitude, {5, 1} contribute (2+2)/(2+1+0+1+2) = 4/6 = 66.7% of Sum|d|, and jump to (4+4)/(4+1+0+1+4) = 8/10 = 80.0% of SS!', 'Bẫy lấy tỷ lệ đếm số lượng (2/5 = 40%): Về độ lớn, {5, 1} chiếm 4/6 = 66.7% tổng |d|, nhưng khi bình phương tỷ trọng vọt lên tới (4 + 4)/10 = 80.0% tổng SS!')">A. Hai điểm biên chiếm đúng 40.0% tổng độ lệch tuyệt đối (2/5 mẫu) và giữ nguyên đúng 40.0% tổng bình phương SS</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0802-3', 'Correct! Sum|d| = 2+1+0+1+2 = 6, so {5, 1} contribute 4/6 = 66.7% linearly! In SS = 4+1+0+1+4 = 10, {5, 1} leap to 8/10 = 80.0% — proving quadratic weighting pushes extremes to the foreground!', 'Chính xác! Tổng |d| = 6 nên {5, 1} đóng góp 4/6 = 66.7%; nhưng khi bình phương lên SS = 10 thì {5, 1} vọt lên chiếm tới 8/10 = 80.0%, chứng tỏ cực trị thống trị Phương sai!')">B. Hai điểm biên chiếm 66.7% tổng độ lệch tuyệt đối (4/6) nhưng nhảy vọt lên chiếm tới 80.0% tổng bình phương SS (8/10)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0802-3', 'Trap: That REVERSED the shift! Squaring ALWAYS INCREASES the relative share of the largest deviations (from 66.7% up to 80.0%), while shrinking the share of inner points (+/-1 drop from 33.3% to 20.0%)!', 'Bẫy ngược chiều dịch chuyển: Bình phương LUÔN đẩy tỷ trọng của cực trị TĂNG LÊN (từ 66.7% lên 80.0%), còn tỷ trọng của các điểm nhỏ bên trong (+/-1) bị ép giảm từ 33.3% xuống 20.0%!')">C. Hai điểm biên chiếm 80.0% tổng độ lệch tuyệt đối (8/10) nhưng giảm xuống chỉ còn 66.7% tổng bình phương SS (4/6)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0802-3', 'Trap: 50.0% ignores that points {4, 2} only have |d| = 1 while {5, 1} have |d| = 2! Exact calculation gives 4/6 = 66.7% for Sum|d| and 8/10 = 80.0% for SS!', 'Bẫy chia đôi 50%: Hai điểm {5, 1} có độ lệch gấp đôi {4, 2}, nên ở tuyến tính chúng đã chiếm 4/6 = 66.7% và ở bậc hai chúng tăng vọt lên chiếm 8/10 = 80.0% tổng SS!')">D. Hai điểm biên chiếm 50.0% tổng độ lệch tuyệt đối và chiếm 50.0% tổng bình phương SS do tập số hoàn toàn đối xứng</button>
+      </div>
+      <div id="fb-bs0802-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính Đòn Bẩy Thay Đổi Cận Biên Khi Dịch 1 Đơn Vị Ở Gần Tâm vs. Ở Đuôi Xa</span>
+      <div class="quiz-question">Câu 4: Trong một quy trình đang ổn định tại tâm <code>X&#772; = 100</code>, có <strong>Điểm A</strong> đang lệch <code>+1</code> (<code>X = 101</code>) và <strong>Điểm B</strong> đang lệch <code>+10</code> (<code>X = 110</code>). Giả sử mỗi điểm bị đẩy ra xa tâm thêm đúng <strong><code>+1 đơn vị nữa</code></strong> (A thành <code>+2</code>, B thành <code>+11</code>). Độ lệch bậc hai <code>d<sup>2</sup></code> của điểm A và điểm B tăng thêm lần lượt là bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0802-4', 'Trap: +1 and +1 only looked at the linear step (1^2 = 1) and forgot the cross term 2*d! Moving from 1->2 adds 4 - 1 = +3, while moving from 10->11 adds 121 - 100 = +21 (7 times bigger)!', 'Bẫy tưởng thêm 1 đơn vị chỉ tăng 1^2 = +1 cho mọi điểm: Khai triển (d+1)^2 - d^2 = 2d + 1 cho thấy 1->2 tăng +3 (4 - 1), còn 10->11 tăng tới +21 (121 - 100, gấp 7 lần)!')">A. Cả Điểm A lẫn Điểm B đều chỉ tăng thêm đúng +1 đơn vị vào tổng bình phương SS vì cả hai đều dịch đúng 1 đơn vị</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0802-4', 'Trap: +2 and +20 forgot the +1 term in (d+1)^2 - d^2 = 2d + 1! Exact increments are 2^2 - 1^2 = 4 - 1 = +3 for Point A and 11^2 - 10^2 = 121 - 100 = +21 for Point B!', 'Bẫy tính thiếu số hạng +1 trong 2d + 1 (ra +2 và +20): Chính xác phải là 2^2 - 1^2 = +3 cho Điểm A và 11^2 - 10^2 = +21 cho Điểm B!')">B. Điểm A tăng thêm +2 đơn vị còn Điểm B tăng thêm +20 đơn vị vào tổng bình phương SS theo đạo hàm tuyến tính 2d</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0802-4', 'Trap: 4 and 121 are the NEW total squared deviations, NOT the incremental increases! Subtract the starting squares: 4 - 1 = +3 for Point A and 121 - 100 = +21 for Point B!', 'Bẫy lấy luôn giá trị bình phương mới (4 và 121) thay vì phần TĂNG THÊM: Phải trừ đi giá trị cũ &rArr; Điểm A tăng 4 - 1 = +3 và Điểm B tăng 121 - 100 = +21!')">C. Điểm A tăng thêm +4 đơn vị (2&sup2;) còn Điểm B tăng thêm +121 đơn vị (11&sup2;) vào tổng bình phương SS của mẫu</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0802-4', 'Correct! Increment = (d+1)^2 - d^2 = 2d + 1: Point A increases by 2^2 - 1^2 = +3, while Point B increases by 11^2 - 10^2 = +21 (7x greater marginal penalty for the exact same 1-unit slip)!', 'Chính xác! Mức tăng biên = (d + 1)^2 - d^2 = 2d + 1: Điểm A tăng 4 - 1 = +3, còn Điểm B tăng tới 121 - 100 = +21 (cùng trượt thêm 1 đơn vị nhưng ở đuôi xa bị phạt nặng gấp 7 lần)!')">D. Điểm A tăng thêm +3 đơn vị (4 &minus; 1), còn Điểm B tăng thêm tới +21 đơn vị (121 &minus; 100, nặng gấp 7 lần Điểm A)</button>
+      </div>
+      <div id="fb-bs0802-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính Ngược Tổng Bình Phương SS &amp; Phương Sai Từ Độ Lệch Chuẩn (VTT 02)</span>
+      <div class="quiz-question">Câu 5: Một bảng báo cáo chỉ ghi <code>n = 9</code> phép đo và độ lệch chuẩn mẫu <strong><code>s = 4.0 mm</code></strong>. Áp dụng phép tính ngược <em>working backwards</em> của Dr. Harry trong <strong>VTT 02</strong>, hãy tìm chính xác <strong>Phương sai mẫu (<code>s<sup>2</sup></code>)</strong> và <strong>Tổng bình phương sai lệch (<code>SS</code>)</strong> ẩn phía sau báo cáo này!</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0802-5', 'Trap: SS = 144 multiplied s^2 = 16 by n = 9 instead of df = n - 1 = 8! Remember s^2 = SS / (n - 1), so working backwards gives SS = s^2 * (n - 1) = 16 * 8 = 128.0 mm^2!', 'Bẫy nhân ngược với n = 9 (16 x 9 = 144): Vì s^2 = SS / (n - 1) nên tính ngược lại phải nhân với bậc tự do df = n - 1 = 8 &rArr; SS = 16.0 x 8 = 128.0 mm^2!')">A. Phương sai mẫu s&sup2; = 16.0 mm&sup2; và tổng bình phương sai lệch SS = 16.0 &times; 9 = 144.0 mm&sup2;</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0802-5', 'Trap: s^2 = 8.0 doubled 4.0 instead of squaring 4.0^2 = 16.0! Squaring s = 4.0 gives s^2 = 16.0 mm^2, and multiplying by df = 8 gives exact SS = 128.0 mm^2!', 'Bẫy nhân đôi s = 4.0 thành 8.0 thay vì bình phương: Phải bình phương 4.0^2 = 16.0 mm^2 cho Phương sai, rồi nhân df = 8 ra tổng bình phương SS = 128.0 mm^2!')">B. Phương sai mẫu s&sup2; = 8.0 mm&sup2; và tổng bình phương sai lệch SS = 8.0 &times; 8 = 64.0 mm&sup2;</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0802-5', 'Correct! Working backwards: Variance s^2 = 4.0^2 = 16.0 mm^2, and since s^2 = SS / (n - 1) with df = 9 - 1 = 8, exact SS = 16.0 * 8 = 128.0 mm^2 (same trick used in Template 02: VAR * df)!', 'Chính xác! Tính ngược: Phương sai mẫu s^2 = 4.0^2 = 16.0 mm^2; nhân với bậc tự do df = 9 - 1 = 8 thu được chính xác SS = 16.0 x 8 = 128.0 mm^2!')">C. Phương sai mẫu s&sup2; = 16.0 mm&sup2; và tổng bình phương sai lệch SS = 16.0 &times; (9 &minus; 1) = 128.0 mm&sup2;</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0802-5', 'Trap: 32.0 multiplied linear s = 4.0 by df = 8 without squaring s first! Always square s into Variance (16.0) BEFORE multiplying by df = 8 to get SS = 128.0 mm^2!', 'Bẫy nhân thẳng s = 4.0 với df = 8 mà quên bình phương s: Luôn phải bình phương s thành s^2 = 16.0 mm^2 trước khi nhân df = 8 để ra đúng SS = 128.0 mm^2!')">D. Phương sai mẫu s&sup2; = 16.0 mm&sup2; và tổng bình phương sai lệch SS = 4.0 &times; (9 &minus; 1) = 32.0 mm&sup2;</button>
+      </div>
+      <div id="fb-bs0802-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Chẩn Đoán Tỷ Số s / MAD Bất Thường Để Bắt Sống Điểm Ngoại Lai Ẩn</span>
+      <div class="quiz-question">Câu 6: Trên hai dây chuyền cùng đo chiều dài chi tiết: <strong>Chuyền 1</strong> có <code>s = 2.50 mm</code> và <code>MAD = 2.00 mm</code> (tỷ số <code>s / MAD = 1.25</code>); <strong>Chuyền 2</strong> cũng có <code>MAD = 2.00 mm</code> nhưng <code>s = 5.40 mm</code> (tỷ số <strong><code>s / MAD = 2.70</code></strong>!). Không cần nhìn bảng dữ liệu thô, Master Black Belt lập tức chẩn đoán điều gì ở Chuyền 2?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0802-6', 'Trap: A normal bell curve has s / MAD close to 1.253 (Line 1)! Line 2 with s / MAD = 2.70 is far from normal — it screams heavy tails or extreme outliers dominating SS!', 'Bẫy đọc ngược hoàn toàn: Chính Chuyền 1 (tỷ số 1.25) mới khớp phân phối chuẩn (1.253); Chuyền 2 có tỷ số vọt lên 2.70 là dấu hiệu rõ rệt của điểm ngoại lai cực đoan!')">A. Chuyền 2 có phân phối chuẩn hình chuông lý tưởng hơn Chuyền 1 vì tỷ số s / MAD lớn hơn mốc 1.25</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0802-6', 'Correct! For normal data, s / MAD is ~1.253 (Line 1). A spike to s / MAD = 2.70 at identical MAD proves Line 2 contains severe extreme outliers whose squared deviations are inflating s dramatically!', 'Chính xác! Phân phối chuẩn có tỷ số s / MAD xấp xỉ 1.253 (Chuyền 1); Chuyền 2 có tỷ số vọt lên 2.70 dù cùng MAD chứng tỏ đang ẩn chứa các điểm ngoại lai cực đoan khuếch đại mạnh SS!')">B. Chuyền 2 đang chứa các điểm ngoại lai cực đoan ở vùng đuôi làm độ lệch bậc hai SS và s bị kéo vọt bất thường</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0802-6', 'Trap: Equal MAD = 2.00 does NOT mean equal capability! Line 2 has s = 5.40 mm (more than 2x worse capability and massive tail scrap risk!), which must be investigated immediately!', 'Bẫy tin vào MAD bằng nhau mà bỏ qua s = 5.40 mm: Độ lệch chuẩn Chuyền 2 tệ hơn gấp đôi Chuyền 1, đồng nghĩa năng lực Cpk giảm hơn một nửa và rủi ro phế phẩm đuôi rất lớn!')">C. Hai dây chuyền có năng lực quy trình hoàn toàn ngang nhau vì cùng có độ lệch tuyệt đối trung bình MAD = 2.00 mm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0802-6', 'Trap: s / MAD = 2.70 is mathematically valid whenever extreme outliers exist — it does NOT indicate a software bug! Immediately plot Line 2 data (Run Chart / Boxplot) to locate those outliers!', 'Bẫy đổ lỗi cho phần mềm tính sai: Khi có điểm ngoại lai cực lớn, tỷ số s / MAD hoàn toàn có thể vượt 2.5; việc cần làm là vẽ Run Chart và soi bảng %SS để tìm thủ phạm ngay!')">D. Chắc chắn có lỗi công thức tính trên phần mềm vì theo toán học tỷ số s / MAD không bao giờ được vượt quá 1.50</button>
+      </div>
+      <div id="fb-bs0802-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Ra Quyết Định Cải Tiến Dựa Trên Bảng Phân Rã %SS Tại Nhà Máy</span>
+      <div class="quiz-question">Câu 7: Bảng phân rã <code>%SS</code> của <code>100</code> mẻ hóa chất cho thấy: <code>95</code> mẻ chạy bình thường chỉ đóng góp <code>28%</code> tổng <code>SS</code>, còn <strong><code>5</code> mẻ ngay sau khi thay lô nguyên liệu mới</strong> đóng góp tới <strong><code>72%</code> tổng <code>SS</code></strong>. Trưởng phòng Sản xuất muốn duyệt chi <code>180.000 USD</code> đại tu toàn bộ bồn khuấy để làm mịn <code>95</code> mẻ bình thường. Quyết sách chuẩn MBB là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0802-7', 'Trap: Spending 180,000 USD to polish the 95 normal batches (only 28% of SS!) leaves 72% of total variance untouched — even cutting those 95 batches to ZERO variance only drops s by ~15%!', 'Bẫy đốt 180.000 USD sửa phần chỉ chiếm 28% phương sai: Kể cả kéo phương sai 95 mẻ đó về 0 thì 72% SS còn lại vẫn giữ s ở mức căn(0.72) = 85% mức cũ (giảm chưa nổi 15%)!')">A. Duyệt chi 180.000 USD đại tu bồn khuấy vì 95 mẻ chiếm tới 95% tổng sản lượng nhà máy nên mang lại tác động lớn nhất</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0802-7', 'Trap: Simply discarding the 5 changeover batches every cycle wastes 5% of raw materials forever (huge COPQ)! Fix the changeover/material-verification SOP to eliminate that 72% SS at the root!', 'Bẫy chấp nhận đổ bỏ vĩnh viễn 5% sản lượng: Làm vậy đốt tiền nguyên liệu (COPQ) dài hạn; giải pháp Black Belt là chuẩn hóa quy trình chuyển lô và kiểm soát đầu vào để xóa gốc 72% SS!')">B. Không cần sửa gì cả, chỉ cần quy định hủy bỏ vĩnh viễn 5 mẻ đầu sau mỗi lần thay nguyên liệu để báo cáo s luôn đẹp</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0802-7', 'Trap: Increasing sample size from 100 to 500 batches will still keep the exact same 5% changeover rate and the exact same 72% SS dominance! More sampling measures the pain, it does NOT cure it!', 'Bẫy lấy thêm mẫu lên 500 mẻ để pha loãng: Tỷ lệ 5% mẻ chuyển lô vẫn giữ nguyên nên 72% phương sai không hề mất đi; lấy thêm dữ liệu không bao giờ tự chữa được lỗi quy trình!')">C. Tăng cỡ mẫu kiểm tra từ 100 lên 500 mẻ mỗi tháng để pha loãng tỷ trọng của 5 mẻ chuyển lô xuống mức không đáng kể</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0802-7', 'Correct! Stop the 180,000 USD CapEx immediately! Fixing the 5 raw-material changeover batches eliminates 72% of total SS, slashing s nearly in half (sqrt(0.28) = 53% of original s) at minimal cost!', 'Chính xác! Dừng ngay khoản chi 180.000 USD; tập trung chuẩn hóa quy trình đổi lô nguyên liệu cho 5 mẻ đuôi để xóa 72% tổng SS, lập tức kéo s giảm gần một nửa (còn căn(0.28) = 53%)!')">D. Dừng ngay khoản chi 180.000 USD; tập trung chuẩn hóa quy trình đổi lô nguyên liệu cho 5 mẻ đuôi để xóa 72% tổng SS</button>
+      </div>
+      <div id="fb-bs0802-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Giải Mã Hiệu Ứng Toán Học Khi Tách Bỏ 1 Điểm Ngoại Lai (Như Điểm 82.2 Trong VTT 02)</span>
+      <div class="quiz-question">Câu 8: Trong tập <code>5</code> mẫu của <strong>VTT 02</strong> (<code>{105.9, 101.5, 105.0, 112.8, 82.2}</code>), điểm <code>82.2</code> chiếm <code>70%</code> tổng <code>SS</code> và sau khi điều tra Gemba xác nhận đó là lỗi mất điện cảm biến (Assignable Special Cause). Khi tách điểm <code>82.2</code> ra phân tích riêng quy trình bình thường, ngoài việc <code>SS</code> giảm mạnh, điều gì còn xảy ra với <strong><code>X&#772;</code></strong> và <strong><code>s</code></strong> của <code>4</code> điểm còn lại?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0802-8', 'Correct! Removing the extreme low 82.2 pulls the Mean UP from 101.5 to 106.3 AND collapses Standard Deviation s by more than half (from 11.5 down to 4.7) — revealing true inherent machine capability!', 'Chính xác! Tách điểm cực thấp 82.2 kéo Trung bình tăng từ 101.5 lên 106.3 đồng thời làm Độ lệch chuẩn s giảm hơn một nửa (từ 11.5 xuống còn 4.7), phơi bày năng lực nội tại thật của máy!')">A. Trung bình X&#772; dịch lên từ 101.5 thành 106.3 và độ lệch chuẩn s giảm sâu hơn một nửa từ 11.5 xuống còn khoảng 4.7</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0802-8', 'Trap: Removing a low point (82.2) CANNOT leave the Mean unchanged at 101.5! Because 82.2 was pulling X-bar downward, removing it shifts X-bar UP to 106.3 and cuts s from 11.5 to 4.7!', 'Bẫy tưởng Trung bình giữ nguyên ở 101.5: Điểm cực thấp 82.2 trước đó đang kéo trung bình đi xuống; khi tách nó ra thì X-bar lập tức tăng lên 106.3 và s giảm mạnh từ 11.5 xuống 4.7!')">B. Trung bình X&#772; giữ nguyên ở mức 101.5 còn độ lệch chuẩn s chỉ giảm nhẹ từ 11.5 xuống khoảng 9.8 do mất 1 bậc tự do</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0802-8', 'Trap: Losing 1 degree of freedom (4 -> 3) is tiny compared to removing 70% of SS! Even after recalculating around the new Mean 106.3, s plummets from 11.5 down to 4.7 (NEVER increases)!', 'Bẫy tưởng giảm mẫu số (n - 1) làm s tăng lên: Mất 1 bậc tự do (4 còn 3) là rất nhỏ so với việc xóa bỏ hơn 85% tổng SS quanh tâm mới 106.3 &rArr; s sụt mạnh xuống 4.7!')">C. Độ lệch chuẩn s sẽ tăng lên cao hơn 11.5 vì cỡ mẫu n giảm từ 5 xuống 4 làm mẫu số bậc tự do (n &minus; 1) nhỏ đi</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0802-8', 'Trap: Removing an extreme LOW point shifts the Mean UP (101.5 -> 106.3), NEVER down! And removing a verified sensor-outage special cause reduces s drastically to 4.7 (always documenting the event)!', 'Bẫy ngược chiều dịch chuyển trung bình: Tách một điểm cực thấp (82.2) phải làm Trung bình TĂNG lên (106.3) chứ không thể giảm xuống 98.0!')">D. Trung bình X&#772; giảm xuống khoảng 98.0 còn độ lệch chuẩn s giữ nguyên 11.5 vì 4 điểm còn lại vẫn biến thiên lớn</button>
+      </div>
+      <div id="fb-bs0802-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Chân Lý Cốt Lõi Của Bài 02 (Behavior &amp; Influence)</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem chuẩn định nghĩa Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Trên tập Monte Carlo 5 mẫu trong <strong>VTT 02</strong>, điểm <code>82.2</code> chiếm bao nhiêu <strong><code>%SS</code></strong>?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Với <code>X&#772; = 101.5</code>, điểm <code>82.2</code> có <code>d = &minus;19.3 &rArr; d<sup>2</sup> = 371.7</code>, chiếm tới <strong><code>371.7 / 531.8 = 69.9% (&approx; 70%)</code></strong> toàn bộ <code>SS</code> của cả 5 mẫu!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Cặp định nghĩa trực giác của <strong><code>s<sup>2</sup> = 2.5</code></strong> và <strong><code>s = 1.58 (&approx; 1.6)</code></strong> trên <code>{5, 4, 3, 2, 1}</code>?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong><code>s<sup>2</sup> = 2.5</code></strong> là <em>Typical Quadratic Deviation</em> (Độ lệch bậc hai điển hình); <strong><code>s = &radic;2.5 = 1.58 (&approx; 1.6)</code></strong> là <em>Typical Linear Deviation</em> (Độ lệch tuyến tính điển hình)!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Công thức tính nhanh <strong>mức tăng cận biên của <code>d<sup>2</sup></code></strong> khi độ lệch tăng thêm <code>+1</code> đơn vị?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong><code>(d + 1)<sup>2</sup> &minus; d<sup>2</sup> = 2d + 1</code></strong>! Dịch từ <code>1 &rarr; 2</code> chỉ tăng <code>+3</code>, nhưng dịch từ <code>10 &rarr; 11</code> tăng tới <strong><code>+21</code></strong> (phạt nặng gấp <code>7 lần</code>)!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Công thức tính ngược (<em>Working Backwards</em>) từ Độ lệch chuẩn <code>s</code> về Tổng bình phương <strong><code>SS</code></strong>?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Bình phương <code>s</code> thành Phương sai <code>s<sup>2</sup></code> rồi nhân bậc tự do <code>(n &minus; 1)</code>: <strong><code>SS = s<sup>2</sup> &middot; (n &minus; 1)</code></strong> (trên Excel: <code>=VAR.S(range)*(n-1)</code>)!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Dấu hiệu chẩn đoán nhanh điểm ngoại lai ẩn từ tỷ số <strong><code>s / MAD</code></strong>?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Trên phân phối chuẩn lý tưởng, <strong><code>s / MAD &approx; 1.253</code></strong>. Nếu tỷ số <code>s / MAD</code> vọt cao (VD <code>&gt; 1.8&ndash;2.5</code>), chắc chắn tập dữ liệu có <strong>điểm đuôi cực đoan</strong> đang thống trị <code>SS</code>!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước triển khai giải phẫu %SS để cắt đôi độ lệch chuẩn quy trình mà không đốt CapEx</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1 (Thêm Cột <code>%SS</code> Vào Mọi Bảng Dữ Liệu Baseline Measure):</strong> Với mỗi chỉ tiêu CTQ đang có <code>s</code> cao, tính ngay <code>(X &minus; X&#772;)<sup>2</sup> / SS</code> cho từng quan sát và gắn thẻ thời gian/ca/máy để nhận diện Top <code>10%</code> điểm đang chiếm <code>60&ndash;80%</code> tổng phương sai!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2 (Cài Chỉ Báo Săn Đuôi <code>=STDEV.S()/AVEDEV()</code> Trên Dashboard QC):</strong> Thiết lập cảnh báo tự động mỗi khi tỷ số <code>s / MAD &gt; 1.6</code> để kỹ sư lập tức kiểm tra điểm đuôi đặc biệt (Special Cause) thay vì chờ cuối tháng mới thấy <code>C<sub>pk</sub></code> sụt giảm!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3 (Khóa Nguyên Tắc Điều Tra Trước Khi Tách Điểm Ngoại Lai):</strong> Mọi điểm đuôi chiếm tỷ trọng <code>%SS</code> cao (như <code>82.2</code>) chỉ được tách ra để ước lượng năng lực nội tại sau khi đã điều tra tận Gemba tìm ra Special Cause và lập biện pháp ngăn ngừa tái diễn!</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

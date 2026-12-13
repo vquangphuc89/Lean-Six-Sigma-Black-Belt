@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 05: Mối Liên Kết Giữa Cỡ Mẫu &amp; Độ Phân Tán (Phần A) — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 960px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .math-card {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 20px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.25);
+  }
+  .math-card .title {
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--emerald-mint);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .math-equation {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-family: 'Cambria Math', Georgia, serif;
+    font-size: 1.14rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 8px 0 14px;
+    line-height: 1.4;
+  }
+  .math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    padding: 0 8px;
+  }
+  .math-num {
+    border-bottom: 2px solid var(--emerald-mint);
+    padding-bottom: 4px;
+    color: #ffffff;
+    font-size: 1.0rem;
+  }
+  .math-den {
+    padding-top: 4px;
+    color: var(--emerald-mint);
+    font-size: 1.0rem;
+  }
+  .math-var { font-style: italic; color: #ffffff; }
+  .math-card .desc {
+    font-size: 0.92rem;
+    color: #d1fae5;
+    margin-top: 10px;
+    line-height: 1.6;
+    border-top: 1px dashed rgba(110,231,183,0.3);
+    padding-top: 10px;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+  .math-card .desc strong { color: #ffffff; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 13px 14px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.77rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 16px 18px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.04rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.91rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) { background: #f1f5f9; border-color: var(--emerald); color: var(--wood-dark); }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard { height: 225px; perspective: 1000px; cursor: pointer; }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.05rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.91rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Basic Statistics &bull; Location Indices &bull; Lesson 05</div>
+    <h1 class="hero-title">BÀI 05: MỐI LIÊN KẾT GIỮA CỠ MẪU &amp; ĐỘ PHÂN TÁN (PHẦN A)</h1>
+    <div class="hero-title-en">Links between Sample Size and Spread - Part A</div>
+    <p class="hero-desc">Trải nghiệm trực quan thí nghiệm mô phỏng ngẫu nhiên kinh điển <strong><code>Sampling Distribution 1.0.avi</code></strong> trên <strong>Slide 5 &amp; VTT 05</strong> của Dr. Mikel J. Harry: giải mã bản chất vật lý của Trung bình như <strong>Điểm Tựa Cân Bằng (Fulcrum &mdash; <code>&Sigma;(x<sub>i</sub> &minus; x&#772;) = 0</code>)</strong>, đối chứng biên độ dao động &ldquo;cửa sổ băng thông&rdquo; của mũi tên đỏ khi nhảy cỡ mẫu từ <strong><code>n = 2</code></strong> lên <strong><code>n = 100</code></strong> trên phân phối đều <strong><code>Uniform (0 &rarr; 1)</code></strong>, và nắm vững <strong>Quy luật Căn Bậc Hai <code>1 / &radic;n</code></strong> để tối ưu chi phí lấy mẫu phá hủy!</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 • TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Điểm Tựa Cân Bằng &ndash; Quy Luật Co Hẹp Băng Thông Theo Cỡ Mẫu</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Bản Chất Vật Lý Của Trung Bình &mdash; Điểm Tựa Cân Bằng (Fulcrum &mdash; VTT 05):</strong> Trung bình cộng là đỉnh tam giác đỡ chiếc thanh ngang mang các quả nặng dữ liệu (quả nặng xanh bên trái, quả nặng đỏ bên phải): mọi độ lệch dương trên trung bình cân bằng tuyệt đối với mọi độ lệch âm dưới trung bình &rArr; <strong><code>&Sigma;(x<sub>i</sub> &minus; x&#772;) = 0</code></strong>!</li>
+        <li><strong>Thí Nghiệm Mô Phỏng Trên Phân Phối Đều <code>Uniform (0 &rarr; 1)</code> (Slide 5):</strong> Khi rút ngẫu nhiên <strong><code>n = 2</code></strong> điểm đo (VD một điểm gần <code>0</code>, một điểm gần <code>0.36</code>), mũi tên đỏ (điểm cân bằng <code>x&#772;</code>) nhảy múa dữ dội từ mẫu này sang mẫu khác trên băng thông cực rộng (<code>0.18 &rarr; 0.78</code>)!</li>
+        <li><strong>Hiệu Ứng Khóa Chặt Băng Thông Ở <code>n = 100</code> (Khẩu Quyết Slide 5):</strong> Khi tăng cỡ mẫu lên <strong><code>n = 100</code></strong> (dạng biểu đồ cột trên thang <code>0 &rarr; 1</code>), mũi tên đỏ vẫn dao động nhẹ quanh <code>0.50</code> nhưng <strong>biên độ di chuyển (Range / Bandwidth) co hẹp gấp <code>&radic;(100/2) = 7.07</code> lần</strong> &mdash; <em>&ldquo;Khi cỡ mẫu tăng lên, phạm vi dao động của trung bình giảm xuống!&rdquo;</em></li>
+        <li><strong>Đòn Bẩy Tài Chính P&amp;L &amp; Lợi Ích Giảm Dần (Diminishing Returns):</strong> Vì sai số chuẩn co theo <strong><code>1 / &radic;n</code></strong> chứ không theo <code>1 / n</code>, muốn <strong>giảm một nửa sai số ước lượng (50%)</strong>, doanh nghiệp phải <strong>tăng gấp 4 lần cỡ mẫu (<code>4n</code>)</strong> &mdash; nắm chắc quy luật này giúp Black Belt tránh đốt hàng trăm nghìn USD vào thử nghiệm phá hủy dư thừa!</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight &mdash; Đừng Nhầm &ldquo;Tăng Cỡ Mẫu&rdquo; Với &ldquo;Giảm Biến Động Sản Phẩm&rdquo;!)</div>
+      <p class="pro-tip-desc">Một ngộ nhận cực phổ biến khi xem Slide 5 là tưởng rằng tăng cỡ mẫu từ <code>n = 2</code> lên <code>n = 100</code> sẽ làm &ldquo;bản thân dây chuyền sản xuất ổn định hơn&rdquo;! <strong>Hoàn toàn sai!</strong> Độ lệch chuẩn thực của từng sản phẩm cá thể (<code>&sigma; = 0.2887</code> trên <code>Uniform [0,1]</code>) <strong>KHÔNG HỀ THAY ĐỔI</strong> dù bạn đo 2 hay 2.000 mẫu! Tăng <code>n</code> chỉ giúp <strong>mũi tên đỏ ước lượng tâm (<code>X&#772;</code>)</strong> đứng vững và chính xác hơn &mdash; muốn giảm biến động thực tế của sản phẩm, bạn phải cải tiến kỹ thuật quy trình (DMAIC Improve) chứ không phải đo nhiều hơn!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">4 Chân Lý Cốt Lõi Của Mô Phỏng Slide 5 SSMI</h3>
+    <div class="grid-4">
+      <div class="trait-card">
+        <span class="trait-badge">VẬT LÝ &bull; FULCRUM</span>
+        <h4 class="trait-title">Tổng Độ Lệch Bằng Không</h4>
+        <p class="trait-desc"><code>&Sigma;(x<sub>i</sub> &minus; x&#772;) = 0</code> luôn đúng với mọi tập số &mdash; lý do vì sao không thể cộng trực tiếp độ lệch để đo phân tán!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">MẪU NHỎ &bull; n = 2</span>
+        <h4 class="trait-title">Băng Thông Nhảy Múa Rộng</h4>
+        <p class="trait-desc">Ở <code>n = 2</code>, chỉ cần 2 điểm rơi gần cực trị là <code>x&#772;</code> văng tận <code>0.20</code> hoặc <code>0.78</code> &mdash; rủi ro ra quyết định sai cực cao!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">MẪU LỚN &bull; n = 100</span>
+        <h4 class="trait-title">Băng Thông Co Hẹp Sắc Nét</h4>
+        <p class="trait-desc">Ở <code>n = 100</code>, <code>&sigma;<sub>X&#772;</sub></code> giảm <code>7.07</code> lần (từ <code>0.204</code> xuống <code>0.029</code>), khóa chặt mũi tên đỏ quanh tâm thật <code>0.50</code>!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">CHI PHÍ &bull; QUY LUẬT 4&times;</span>
+        <h4 class="trait-title">Giảm 50% Sai Số = Tốn 4&times; Mẫu</h4>
+        <p class="trait-desc">Quy luật <code>1 / &radic;n</code> tạo đường cong lợi ích giảm dần: biết dừng đúng điểm tối ưu giữa độ chính xác và chi phí kiểm tra!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: PURE CSS MATH CARDS, SLIDE 5 SVG, SCALING TABLE & TOOL RECIPE (ARCHETYPE A) -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; ĐẲNG THỨC ĐIỂM CÂN BẰNG, QUY LUẬT 1/&radic;n &amp; TÁI HIỆN SLIDE 5</span>
+    <h2 class="section-heading">Đẳng Thức Điểm Tựa Cân Bằng, Phân Phối Đều Uniform (0&rarr;1) &amp; Quy Luật Co Hẹp Băng Thông</h2>
+    <div class="section-subheading">Định lượng chính xác thí nghiệm n = 2 vs. n = 100 trên trình mô phỏng Sampling Distribution 1.0.avi</div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 1: Đẳng Thức Điểm Cân Bằng Vật Lý (Balance Point / Fulcrum Identity &mdash; VTT 05)</div>
+      <div class="math-equation">
+        &Sigma;<sub>i=1..n</sub> ( <span class="math-var">x<sub>i</sub></span> &minus; <span class="math-var">x&#772;</span> ) = <strong style="color:#6ee7b7;">0</strong>
+        <span style="margin:0 14px; color:#fef08a;">&bull;</span>
+        <strong>Phân phối Uniform [a, b] = [0, 1]:</strong>&nbsp;
+        <span class="math-var">&mu;</span> =
+        <div class="math-frac">
+          <span class="math-num">a + b</span>
+          <span class="math-den">2</span>
+        </div>
+        = 0.50
+        <span style="margin:0 8px; color:#fef08a;">,</span>
+        <span class="math-var">&sigma;</span> =
+        <div class="math-frac">
+          <span class="math-num">b &minus; a</span>
+          <span class="math-den">&radic;12</span>
+        </div>
+        &approx; <strong style="color:#fef08a;">0.2887</strong>
+      </div>
+      <div class="desc">
+        <strong>Kết nối trực tiếp VTT 05:</strong> Do tổng các độ lệch quanh trung bình luôn triệt tiêu bằng đúng <code>0</code> (thanh ngang cân bằng đứng yên tại đỉnh tam giác!), khi học sang chuyên đề <em>Dispersion Indices (Độ phân tán)</em> ta buộc phải <strong>bình phương độ lệch <code>(x<sub>i</sub> &minus; x&#772;)<sup>2</sup></code></strong> để tính Phương sai và Độ lệch chuẩn!
+      </div>
+    </div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 2: Tỷ Lệ Co Hẹp Băng Thông (Bandwidth Shrinkage Ratio) Từ n<sub>1</sub> = 2 Lên n<sub>2</sub> = 100</div>
+      <div class="math-equation">
+        <div class="math-frac">
+          <span class="math-num">&sigma;<sub>X&#772;</sub> (n<sub>1</sub>)</span>
+          <span class="math-den">&sigma;<sub>X&#772;</sub> (n<sub>2</sub>)</span>
+        </div>
+        = &radic;
+        <div class="math-frac">
+          <span class="math-num">n<sub>2</sub></span>
+          <span class="math-den">n<sub>1</sub></span>
+        </div>
+        <span style="margin:0 12px; color:#fef08a;">&rArr;</span>
+        <div class="math-frac">
+          <span class="math-num">0.2041 (n = 2)</span>
+          <span class="math-den">0.0289 (n = 100)</span>
+        </div>
+        = &radic;(100 / 2) = &radic;50 &approx; <strong style="color:#6ee7b7;">7.07 lần hẹp hơn!</strong>
+      </div>
+      <div class="desc">
+        <strong>Quy tắc tính nhanh cho Black Belt:</strong> Trên Slide 5, nhảy từ <code>n = 2</code> lên <code>n = 100</code> tăng cỡ mẫu gấp <code>50 lần</code>, làm băng thông dao động của mũi tên đỏ co nhỏ đúng <code>&radic;50 &approx; 7.07 lần</code> (vùng <code>&plusmn;2 SE</code> thu gọn từ <code>[0.09, 0.91]</code> ở <code>n = 2</code> xuống chỉ còn <code>[0.44, 0.56]</code> ở <code>n = 100</code>)!
+      </div>
+    </div>
+
+    <!-- CUSTOM INLINE SVG: RECREATING SSMI SLIDE 5 (FULCRUM + UNIFORM n=2 vs n=100 BANDWIDTH) -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Tái Hiện Slide 5 SSMI (VTT 05): Điểm Tựa Cân Bằng &amp; Mô Phỏng Uniform (0&rarr;1) Tại n = 2 vs. n = 100
+      </div>
+      <svg viewBox="0 0 980 475" width="100%" style="min-width:740px; display:block; margin:0 auto;" role="img" aria-label="SSMI Slide 5 Links between Sample Size and Spread Part A: Top banner illustrates the fulcrum balance point where blue and red weights cancel out (sum of deviations equals zero). Left panel reproduces Uniform (0 to 1) simulation at n = 2 across 6 trials with red balance arrows swinging widely from 0.20 to 0.78 and a wide red bracket. Right panel reproduces Uniform (0 to 1) simulation at n = 100 across 6 dense bar-chart trials with red arrows tightly clustered around 0.44 to 0.56 and a narrow red bracket.">
+        <!-- TOP MINI BANNER: FULCRUM BALANCE POINT (VTT 05) -->
+        <rect x="16" y="10" width="948" height="72" rx="9" fill="#082f49" stroke="#38bdf8" stroke-width="1.4"/>
+        <text x="200" y="34" fill="#fef08a" font-size="11" font-weight="900" text-anchor="middle">ĐIỂM CÂN BẰNG (FULCRUM &mdash; VTT 05)</text>
+        <text x="200" y="54" fill="#d1fae5" font-size="9.5" text-anchor="middle">Độ lệch trái (&minus;) cân bằng tuyệt đối độ lệch phải (+)</text>
+        <text x="200" y="70" fill="#6ee7b7" font-size="10.2" font-weight="900" text-anchor="middle">&Sigma;(x<tspan dy="2" font-size="7.5">i</tspan><tspan dy="-2"> &minus; x&#772;) = 0</tspan></text>
+
+        <!-- Seesaw beam drawing -->
+        <line x1="430" y1="44" x2="770" y2="44" stroke="#f8fafc" stroke-width="4" stroke-linecap="round"/>
+        <polygon points="600,46 584,72 616,72" fill="#ef4444" stroke="#fef08a" stroke-width="1.4"/>
+        <rect x="466" y="22" width="32" height="20" rx="3" fill="#38bdf8" stroke="#ffffff" stroke-width="1.2"/>
+        <text x="482" y="36" fill="#022c22" font-size="9.5" font-weight="900" text-anchor="middle">&minus;d</text>
+        <rect x="702" y="22" width="32" height="20" rx="3" fill="#f97316" stroke="#ffffff" stroke-width="1.2"/>
+        <text x="718" y="36" fill="#ffffff" font-size="9.5" font-weight="900" text-anchor="middle">+d</text>
+        <text x="600" y="32" fill="#fef08a" font-size="10" font-weight="900" text-anchor="middle">x&#772; (Balance Point)</text>
+        <text x="866" y="42" fill="#bae6fd" font-size="9.5" font-weight="800" text-anchor="middle">Thang Uniform [0, 1]</text>
+        <text x="866" y="60" fill="#6ee7b7" font-size="9.5" font-weight="800" text-anchor="middle">&mu; = 0.50 &bull; &sigma; = 0.289</text>
+
+        <!-- LEFT PANEL: n = 2 SIMULATION (EXACT SLIDE 5 LEFT WINDOW) -->
+        <rect x="16" y="94" width="462" height="334" rx="10" fill="#022c22" stroke="#f97316" stroke-width="1.8"/>
+        <rect x="28" y="106" width="438" height="32" rx="6" fill="#082f49" stroke="#f97316" stroke-width="1.2"/>
+        <text x="150" y="126" fill="#e0f2fe" font-size="10.2" font-weight="800" text-anchor="middle">Population: Uniform (0 to 1)</text>
+        <rect x="306" y="111" width="148" height="22" rx="4" fill="#7c2d12" stroke="#ef4444" stroke-width="1.8"/>
+        <text x="380" y="126" fill="#fef08a" font-size="11" font-weight="900" text-anchor="middle">Sample size: n = 2</text>
+
+        <!-- 6 Trials for n = 2 (scale 0..1 from x=52 to x=442, width=390) -->
+        <!-- Trial 1: arrow at 0.72 => x = 52 + 0.72*390 = 333 -->
+        <g font-size="8.2" fill="#cbd5e1" text-anchor="middle">
+          <line x1="52" y1="162" x2="442" y2="162" stroke="#94a3b8" stroke-width="1.5"/>
+          <rect x="294" y="154" width="6" height="8" fill="#38bdf8"/><rect x="366" y="154" width="6" height="8" fill="#38bdf8"/>
+          <polygon points="333,163 328,173 338,173" fill="#ef4444"/>
+
+          <!-- Trial 2: arrow at 0.48 => x = 239 -->
+          <line x1="52" y1="200" x2="442" y2="200" stroke="#94a3b8" stroke-width="1.5"/>
+          <rect x="88" y="192" width="6" height="8" fill="#38bdf8"/><rect x="384" y="192" width="6" height="8" fill="#38bdf8"/>
+          <polygon points="239,201 234,211 244,211" fill="#ef4444"/>
+
+          <!-- Trial 3: arrow at 0.20 => x = 130 (VTT 05: 0 & 0.36) -->
+          <line x1="52" y1="238" x2="442" y2="238" stroke="#94a3b8" stroke-width="1.5"/>
+          <rect x="64" y="230" width="6" height="8" fill="#38bdf8"/><rect x="190" y="230" width="6" height="8" fill="#38bdf8"/>
+          <polygon points="130,239 125,249 135,249" fill="#ef4444"/>
+
+          <!-- Trial 4: arrow at 0.76 => x = 348 -->
+          <line x1="52" y1="276" x2="442" y2="276" stroke="#94a3b8" stroke-width="1.5"/>
+          <rect x="280" y="268" width="6" height="8" fill="#38bdf8"/><rect x="410" y="268" width="6" height="8" fill="#38bdf8"/>
+          <polygon points="348,277 343,287 353,287" fill="#ef4444"/>
+
+          <!-- Trial 5: arrow at 0.62 => x = 294 -->
+          <line x1="52" y1="314" x2="442" y2="314" stroke="#94a3b8" stroke-width="1.5"/>
+          <rect x="176" y="306" width="6" height="8" fill="#38bdf8"/><rect x="406" y="306" width="6" height="8" fill="#38bdf8"/>
+          <polygon points="294,315 289,325 299,325" fill="#ef4444"/>
+
+          <!-- Trial 6: arrow at 0.19 => x = 126 -->
+          <line x1="52" y1="352" x2="442" y2="352" stroke="#94a3b8" stroke-width="1.5"/>
+          <rect x="60" y="344" width="6" height="8" fill="#38bdf8"/><rect x="186" y="344" width="6" height="8" fill="#38bdf8"/>
+          <polygon points="126,353 121,363 131,363" fill="#ef4444"/>
+
+          <!-- Bottom axis ticks -->
+          <text x="52" y="376">0</text><text x="130" y="376">.2</text><text x="208" y="376">.4</text><text x="247" y="376" fill="#fef08a" font-weight="900">.5</text><text x="286" y="376">.6</text><text x="364" y="376">.8</text><text x="442" y="376">1.0</text>
+        </g>
+
+        <!-- Wide Red Bracket under n = 2 -->
+        <path d="M126,384 L126,396 L348,396 L348,384 M237,396 L237,406" fill="none" stroke="#ef4444" stroke-width="3.2"/>
+        <text x="237" y="420" fill="#fca5a5" font-size="10.2" font-weight="900" text-anchor="middle">Băng thông RỘNG: [0.19 &rarr; 0.76] (&sigma;<tspan dy="2" font-size="7.5">X&#772;</tspan><tspan dy="-2"> = 0.204)</tspan></text>
+
+        <!-- RIGHT PANEL: n = 100 SIMULATION (EXACT SLIDE 5 RIGHT WINDOW) -->
+        <rect x="502" y="94" width="462" height="334" rx="10" fill="#022c22" stroke="#10b981" stroke-width="1.8"/>
+        <rect x="514" y="106" width="438" height="32" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.2"/>
+        <text x="636" y="126" fill="#d1fae5" font-size="10.2" font-weight="800" text-anchor="middle">Population: Uniform (0 to 1)</text>
+        <rect x="792" y="111" width="148" height="22" rx="4" fill="#059669" stroke="#fef08a" stroke-width="1.8"/>
+        <text x="866" y="126" fill="#ffffff" font-size="11" font-weight="900" text-anchor="middle">Sample size: n = 100</text>
+
+        <!-- 6 Trials for n = 100 (scale 0..1 from x=538 to x=928, width=390; center 0.50 = 733) -->
+        <g font-size="8.2" fill="#cbd5e1" text-anchor="middle">
+          <!-- Trial 1: dense uniform bars, arrow at 0.54 => 749 -->
+          <line x1="538" y1="162" x2="928" y2="162" stroke="#94a3b8" stroke-width="1.5"/>
+          <path d="M542,162 V153 H556 V157 H572 V150 H592 V155 H614 V149 H640 V156 H668 V151 H698 V154 H728 V148 H758 V155 H788 V150 H820 V156 H852 V149 H886 V155 H922 V162" fill="rgba(16,185,129,0.35)" stroke="#6ee7b7" stroke-width="1.2"/>
+          <polygon points="749,163 744,173 754,173" fill="#ef4444"/>
+
+          <!-- Trial 2: arrow at 0.49 => 729 -->
+          <line x1="538" y1="200" x2="928" y2="200" stroke="#94a3b8" stroke-width="1.5"/>
+          <path d="M542,200 V190 H564 V195 H588 V188 H618 V194 H650 V189 H684 V195 H716 V189 H750 V194 H784 V190 H818 V195 H854 V191 H890 V195 H922 V200" fill="rgba(16,185,129,0.35)" stroke="#6ee7b7" stroke-width="1.2"/>
+          <polygon points="729,201 724,211 734,211" fill="#ef4444"/>
+
+          <!-- Trial 3: arrow at 0.47 => 721 -->
+          <line x1="538" y1="238" x2="928" y2="238" stroke="#94a3b8" stroke-width="1.5"/>
+          <path d="M542,238 V227 H568 V233 H598 V226 H630 V232 H664 V228 H698 V233 H732 V227 H766 V233 H802 V229 H838 V234 H876 V230 H922 V238" fill="rgba(16,185,129,0.35)" stroke="#6ee7b7" stroke-width="1.2"/>
+          <polygon points="721,239 716,249 726,249" fill="#ef4444"/>
+
+          <!-- Trial 4: arrow at 0.55 => 752 -->
+          <line x1="538" y1="276" x2="928" y2="276" stroke="#94a3b8" stroke-width="1.5"/>
+          <path d="M542,276 V268 H572 V271 H604 V266 H638 V270 H674 V265 H710 V269 H748 V264 H786 V268 H826 V264 H866 V269 H900 V265 H922 V276" fill="rgba(16,185,129,0.35)" stroke="#6ee7b7" stroke-width="1.2"/>
+          <polygon points="752,277 747,287 757,287" fill="#ef4444"/>
+
+          <!-- Trial 5: arrow at 0.51 => 737 -->
+          <line x1="538" y1="314" x2="928" y2="314" stroke="#94a3b8" stroke-width="1.5"/>
+          <path d="M542,314 V304 H568 V309 H600 V303 H634 V308 H670 V304 H706 V309 H744 V303 H782 V308 H822 V304 H860 V309 H896 V304 H922 V314" fill="rgba(16,185,129,0.35)" stroke="#6ee7b7" stroke-width="1.2"/>
+          <polygon points="737,315 732,325 742,325" fill="#ef4444"/>
+
+          <!-- Trial 6: arrow at 0.45 => 714 -->
+          <line x1="538" y1="352" x2="928" y2="352" stroke="#94a3b8" stroke-width="1.5"/>
+          <path d="M542,352 V341 H570 V346 H602 V340 H636 V345 H672 V342 H708 V347 H746 V343 H784 V347 H824 V343 H862 V348 H898 V344 H922 V352" fill="rgba(16,185,129,0.35)" stroke="#6ee7b7" stroke-width="1.2"/>
+          <polygon points="714,353 709,363 719,363" fill="#ef4444"/>
+
+          <!-- Bottom axis ticks -->
+          <text x="538" y="376">0</text><text x="616" y="376">.2</text><text x="694" y="376">.4</text><text x="733" y="376" fill="#fef08a" font-weight="900">.5</text><text x="772" y="376">.6</text><text x="850" y="376">.8</text><text x="928" y="376">1.0</text>
+        </g>
+
+        <!-- Narrow Red Bracket under n = 100 -->
+        <path d="M712,384 L712,396 L754,396 L754,384 M733,396 L733,406" fill="none" stroke="#10b981" stroke-width="3.2"/>
+        <text x="733" y="420" fill="#6ee7b7" font-size="10.2" font-weight="900" text-anchor="middle">Băng thông HẸP GẤP 7.07&times;: [0.45 &rarr; 0.55] (&sigma;<tspan dy="2" font-size="7.5">X&#772;</tspan><tspan dy="-2"> = 0.029)</tspan></text>
+
+        <!-- BOTTOM MAXIM BAR -->
+        <rect x="16" y="438" width="948" height="26" rx="7" fill="#064e3b" stroke="#fef08a" stroke-width="1.4"/>
+        <text x="490" y="455" fill="#fef08a" font-size="10.8" font-weight="900" text-anchor="middle">Dr. Mikel J. Harry (Slide 5): &ldquo;As Sample size increases, the Range over which the average moves decreases.&rdquo;</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng Quy Luật Lợi Ích Giảm Dần Của Cỡ Mẫu Trên Uniform [0, 1] (&sigma; = 0.2887)</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Cỡ Mẫu (n)<span class="th-vi">Sample Size</span></th>
+            <th>Hệ Số Chia (&radic;n)<span class="th-vi">Square Root Factor</span></th>
+            <th>Sai Số Chuẩn (&sigma;<sub>X&#772;</sub>)<span class="th-vi">Standard Error</span></th>
+            <th>Băng Thông &plusmn;2&sigma;<sub>X&#772;</sub> (~95%)<span class="th-vi">Operating Bandwidth</span></th>
+            <th>Hiệu Suất Chi Phí / Độ Chính Xác<span class="th-vi">Cost-Precision Tradeoff</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong><code>n = 2</code> (Slide 5 trái)</strong></td>
+            <td><code>1.414</code></td>
+            <td><code>0.2041</code></td>
+            <td><code>[0.092 ; 0.908]</code> (rộng <code>0.816</code>)</td>
+            <td>Rẻ nhất nhưng cực kỳ nhiễu; dễ kết luận sai tâm quy trình</td>
+          </tr>
+          <tr>
+            <td><strong><code>n = 8</code> (4&times; mẫu)</strong></td>
+            <td><code>2.828</code></td>
+            <td><code>0.1021</code></td>
+            <td><code>[0.296 ; 0.704]</code> (rộng <code>0.408</code>)</td>
+            <td><strong>Điểm lợi cao:</strong> tốn thêm 6 mẫu đã cắt gọn <strong>50%</strong> băng thông!</td>
+          </tr>
+          <tr>
+            <td><strong><code>n = 25</code></strong></td>
+            <td><code>5.000</code></td>
+            <td><code>0.0577</code></td>
+            <td><code>[0.385 ; 0.615]</code> (rộng <code>0.231</code>)</td>
+            <td>Độ chính xác công nghiệp rất tốt cho nghiên cứu năng lực</td>
+          </tr>
+          <tr>
+            <td><strong><code>n = 100</code> (Slide 5 phải)</strong></td>
+            <td><code>10.000</code></td>
+            <td><code>0.0289</code></td>
+            <td><code>[0.442 ; 0.558]</code> (rộng <code>0.115</code>)</td>
+            <td>Gấp <code>4&times;</code> chi phí của <code>n = 25</code> để giảm thêm <code>50%</code> sai số</td>
+          </tr>
+          <tr>
+            <td><strong><code>n = 400</code></strong></td>
+            <td><code>20.000</code></td>
+            <td><code>0.0144</code></td>
+            <td><code>[0.471 ; 0.529]</code> (rộng <code>0.058</code>)</td>
+            <td>Lợi ích biên giảm mạnh: tốn thêm <code>300</code> mẫu chỉ thu hẹp thêm <code>0.014</code>!</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Black Belt Tool Recipe: Mô Phỏng Băng Thông Uniform (n = 2 vs. n = 100) Trên Excel &amp; Minitab</div>
+      <p><strong>1. Trên Microsoft Excel:</strong> Tại vùng <code>$A$2:$B$51</code> điền hàm <code>=RAND()</code> (50 thử nghiệm, mỗi hàng <code>n = 2</code>), tính trung bình hàng bằng <code>=AVERAGE(A2:B2)</code> rồi đo độ rộng băng thông bằng <code>=MAX($C$2:$C$51)-MIN($C$2:$C$51)</code> và <code>=STDEV.S($C$2:$C$51)</code>! Lặp lại với <code>n = 100</code> cột và bấm phím <code>F9</code> để quan sát trực tiếp băng thông co hẹp đúng <code>7.07</code> lần!</p>
+      <p><strong>2. Trên Minitab:</strong> Vào <code>Calc &gt; Random Data &gt; Uniform...</code> (nhập <code>Lower = 0</code>, <code>Upper = 1</code>) để sinh <code>100</code> cột mẫu ngẫu nhiên, sau đó dùng <code>Calc &gt; Row Statistics &gt; Mean</code> và vẽ <code>Graph &gt; Dotplot / Histogram</code> với cùng thang trục ngang <code>[0, 1]</code> để so sánh trực tiếp độ co hẹp băng thông giữa <code>n = 2</code> và <code>n = 100</code>!</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY GEMBA &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Chặn Đứng Dự Án Đốt 108.000 USD Thử Nghiệm Kéo Đứt Bu-lông Nhờ Quy Luật 1/&radic;n</h2>
+    <div class="section-subheading">Tại sao tăng cỡ mẫu phá hủy gấp 8 lần không bao giờ tăng độ chính xác gấp 8 lần?</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Một nhà máy sản xuất bu-lông hàng không thực hiện kiểm tra kéo đứt phá hủy (chi phí <code>120 USD/bu-lông</code>). Hiện tại mỗi tháng phòng QC kéo thử <code>n = 25</code> bu-lông/lô cho sai số chuẩn lực kéo trung bình <code>&sigma;<sub>X&#772;</sub> = 5.0 / &radic;25 = 1.0 MPa</code> (biên <code>&plusmn;2 SE = &plusmn;2.0 MPa</code>). Khách hàng yêu cầu độ chính xác ước lượng tâm lô siết xuống <strong><code>&plusmn;1.0 MPa</code></strong> (tức giảm sai số đi một nửa!). Trưởng phòng QC tưởng rằng muốn chính xác hơn phải nhân mạnh cỡ mẫu lên <code>n = 200</code> bu-lông/lô (<code>8&times;</code> số lượng cũ) cho <code>10</code> lô/năm &mdash; làm đội chi phí phá hủy thêm tới <strong><code>210.000 USD/năm</code></strong>!</h4>
+      <p><strong>Can thiệp chuẩn Master Black Belt (VTT 05):</strong> Black Belt trình bày phương trình <code>&sigma;<sub>X&#772;</sub> = &sigma; / &radic;n</code> ngay tại bàn họp: để giảm sai số chuẩn từ <code>1.0 MPa</code> xuống <strong><code>0.5 MPa</code></strong> (giảm <code>50%</code>), chỉ cần tăng cỡ mẫu gấp <strong><code>2<sup>2</sup> = 4 lần</code></strong> từ <code>n = 25</code> lên đúng <strong><code>n = 100</code> bu-lông/lô</strong>! Việc kéo thêm từ <code>100</code> lên <code>200</code> (tốn thêm <code>100 bu-lông &times; 120 USD &times; 9 lô = 108.000 USD/năm</code>) chỉ cải thiện thêm chút ít không cần thiết vì đã đi sâu vào vùng lợi ích giảm dần! Giải pháp <code>n = 100</code> đáp ứng 100% yêu cầu kỹ thuật khách hàng và bảo toàn ngay <strong><code>108.000 USD/năm</code> Hard Savings</strong>!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Tư Duy Tuyến Tính Về Cỡ Mẫu &amp; Đo Lường</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Lầm tưởng tăng cỡ mẫu gấp đôi (<code>2n</code>) sẽ cắt giảm một nửa sai số ước lượng (bỏ quên dấu căn bậc hai trong <code>&sigma;/&radic;n</code>).</li>
+          <li>Tin rằng lấy mẫu nhỏ <code>n = 2</code> là đủ để kết luận dây chuyền đã trôi tâm, dẫn đến chỉnh máy liên tục (Tampering) do băng thông <code>X&#772;</code> quá rộng!</li>
+          <li>Ngộ nhận rằng chỉ cần tăng cỡ mẫu kiểm tra từ 25 lên 200 sẽ làm giảm độ phân tán thực tế (<code>&sigma;</code>) của sản phẩm trên dây chuyền.</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Chuẩn Tối Ưu Cỡ Mẫu SSMI Của Black Belt</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Áp dụng chính xác <strong>Quy luật Căn Bậc Hai <code>1/&radic;n</code></strong>: muốn giảm sai số đi <code>k</code> lần thì cỡ mẫu phải tăng đúng <code>k<sup>2</sup></code> lần!</li>
+          <li>Tính rõ điểm dừng tối ưu giữa <strong>chi phí đo/phá hủy</strong> và <strong>độ hẹp băng thông <code>X&#772;</code></strong> cần thiết trước khi ký kế hoạch lấy mẫu.</li>
+          <li>Tách bạch: tăng <code>n</code> chỉ siết sai số ước lượng <code>&sigma;<sub>X&#772;</sub></code>; muốn giảm <code>&sigma;</code> sản phẩm phải tìm và khóa nguyên nhân gốc <code>X</code>!</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định điểm tựa cân bằng, mô phỏng Uniform n = 2 vs. n = 100 (Slide 5), quy luật 4&times; và tối ưu chi phí thử nghiệm</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Bản Chất Điểm Tựa Cân Bằng Của Trung Bình (Fulcrum &mdash; VTT 05)</span>
+      <div class="quiz-question">Câu 1: Trong phần mở đầu <strong>VTT 05</strong>, Dr. Mikel J. Harry minh họa thanh ngang cân bằng trên đỉnh tam giác với các quả nặng dữ liệu xanh và đỏ ở hai bên trung bình. Tính chất toán học nào luôn đúng tuyệt đối với mọi tập dữ liệu khi lấy tổng các độ lệch quanh trung bình?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0605-1', 'Correct! Exact VTT 05 fulcrum law: Positive deviations above the mean always cancel negative deviations below the mean, so the sum of deviations around the arithmetic mean ALWAYS equals exactly zero!', 'Chính xác! Đúng chân lý điểm tựa cân bằng VTT 05: Mọi độ lệch dương phía trên trung bình luôn triệt tiêu hoàn toàn độ lệch âm phía dưới, nên tổng đại số các độ lệch quanh trung bình luôn bằng 0!')">A. Các độ lệch dương và âm quanh trung bình luôn tự triệt tiêu lẫn nhau nên tổng &Sigma;(x<sub>i</sub> &minus; x&#772;) luôn bằng đúng 0</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0605-1', 'Trap: The sum of raw deviations NEVER equals the population standard deviation sigma — it ALWAYS collapses to exactly 0, which is why variance must SQUARE each deviation first!', 'Bẫy nhầm tổng độ lệch với độ lệch chuẩn: Tổng đại số các độ lệch quanh trung bình luôn bằng 0 (bất kể dữ liệu rộng hay hẹp), nên muốn đo độ phân tán ta bắt buộc phải bình phương các độ lệch!')">B. Tổng tất cả các độ lệch quanh trung bình luôn bằng đúng độ lệch chuẩn &sigma; giúp đo trực tiếp biên độ phân tán dữ liệu</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0605-1', 'Trap: Sum(x_i - x-bar) = 0 holds for EVERY finite dataset regardless of shape — Normal, Uniform, Skewed, or Bimodal! It is an algebraic identity of the arithmetic mean, not a property of Normal curves alone!', 'Bẫy cho rằng tổng độ lệch bằng 0 chỉ đúng với phân phối chuẩn: Thực tế đẳng thức Sigma(x_i - x-bar) = 0 là hằng đẳng thức đại số luôn đúng với MỌI tập dữ liệu bất kể lệch hay chuẩn!')">C. Tổng độ lệch quanh trung bình chỉ bằng 0 khi dữ liệu có phân phối chuẩn hoàn hảo, còn lệch thì khác 0</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0605-1', 'Trap: Equal counts on each side describes the MEDIAN (50% above, 50% below), NOT the Mean! The Mean balances the SUM OF DISTANCES (torques), so one heavy outlier on the right balances many small points on the left!', 'Bẫy nhầm tính chất Mean với Median: Số lượng điểm hai bên bằng nhau là của Median, còn Mean là điểm cân bằng MÔ-MEN KHOẢNG CÁCH nên tổng đại số độ lệch hai bên luôn triệt tiêu về 0!')">D. Số lượng điểm dữ liệu bên trái trung bình luôn bằng đúng số lượng điểm bên phải để thanh không nghiêng</button>
+      </div>
+      <div id="fb-bs0605-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Kết Luận Cốt Lõi Của Mô Phỏng Uniform n = 2 vs. n = 100 (Slide 5)</span>
+      <div class="quiz-question">Câu 2: Khi chạy trình mô phỏng <strong><code>Sampling Distribution 1.0.avi</code></strong> trên tổng thể <code>Uniform (0 &rarr; 1)</code> ở <strong>Slide 5</strong> và tăng cỡ mẫu từ <code>n = 2</code> lên <code>n = 100</code>, hiện tượng nào xảy ra với <strong>mũi tên đỏ (trung bình mẫu <code>X&#772;</code>)</strong> và <strong>độ lệch chuẩn cá thể gốc (<code>&sigma;</code>)</strong>?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0605-2', 'Trap: Increasing sample size NEVER shrinks the underlying population standard deviation sigma of individual units! Individual measurements still span Uniform [0, 1] with sigma = 0.2887; only the bandwidth of X-bar shrinks!', 'Bẫy ngộ nhận tăng cỡ mẫu làm giảm độ phân tán cá thể gốc: Các cá thể Uniform [0, 1] vẫn trải đều từ 0 đến 1 với sigma = 0.289 không đổi; chỉ băng thông dao động của trung bình mẫu X-bar bị co hẹp lại!')">A. Cả băng thông dao động của trung bình mẫu X&#772; lẫn độ lệch chuẩn thực &sigma; của từng cá thể gốc đều co nhỏ xuống gần 0</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0605-2', 'Trap: Reversed! Increasing sample size from n = 2 to n = 100 REDUCES the operating range (bandwidth) of the sample average — it NEVER widens the range of X-bar!', 'Bẫy ngược chiều hoàn toàn: Khi cỡ mẫu tăng từ n = 2 lên n = 100, các giá trị cao và thấp triệt tiêu nhau nhiều hơn nên băng thông dao động của X-bar phải THU HẸP mạnh, không bao giờ mở rộng!')">B. Băng thông dao động của trung bình mẫu X&#772; mở rộng ra phủ kín đoạn [0, 1] vì có thêm tới 98 điểm đo mới xuất hiện</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0605-2', 'Correct! Exact Slide 5 insight: As sample size jumps from 2 to 100, the bandwidth (range) over which the sample mean moves shrinks dramatically around 0.50, while the underlying population sigma stays unchanged!', 'Chính xác! Đúng tinh hoa Slide 5: Khi n tăng từ 2 lên 100, băng thông dao động của trung bình mẫu X-bar co hẹp rõ rệt quanh tâm 0.50, trong khi độ phân tán cá thể gốc sigma của tổng thể vẫn giữ nguyên!')">C. Băng thông dao động của trung bình mẫu X&#772; co hẹp rõ rệt quanh tâm 0.50, còn độ phân tán cá thể gốc &sigma; vẫn không đổi</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0605-2', 'Trap: Even at n = 100, the red arrow STILL moves slightly from sample to sample (within roughly [0.44, 0.56])! Sampling variability never hits absolute zero for any finite sample size n!', 'Bẫy tưởng n = 100 là mũi tên đỏ đứng chết cứng tại 0.50: Với mọi cỡ mẫu hữu hạn, trung bình mẫu vẫn dao động nhẹ quanh 0.50 (chỉ có băng thông nhỏ hơn rất nhiều so với n = 2)!')">D. Mũi tên đỏ đứng im tuyệt đối tại đúng mốc 0.50 ở mọi lần mô phỏng n = 100 và hoàn toàn triệt tiêu mọi sai số lấy mẫu</button>
+      </div>
+      <div id="fb-bs0605-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Bài Toán Quy Luật 4&times; Để Cắt Giảm Một Nửa Sai Số Ước Lượng</span>
+      <div class="quiz-question">Câu 3: Một thí nghiệm hiện đang lấy cỡ mẫu <strong><code>n<sub>1</sub> = 25</code></strong> cho sai số chuẩn của trung bình là <strong><code>&sigma;<sub>X&#772;</sub> = 4.0 đơn vị</code></strong>. Để thu hẹp băng thông sai số chuẩn xuống còn đúng một nửa (<strong><code>2.0 đơn vị</code></strong>), cỡ mẫu mới <strong><code>n<sub>2</sub></code></strong> phải bằng bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0605-3', 'Trap: Doubling n from 25 to 50 only reduces standard error by 1/sqrt(2) = 0.707 (to 2.83 units), NOT by half! To cut standard error in half (factor of 2), you MUST quadruple n: 4 x 25 = 100!', 'Bẫy tuyến tính nhân đôi n = 50: Tăng mẫu gấp đôi chỉ giảm sai số xuống 4.0 / căn 2 = 2.83 đơn vị (giảm 29%), chưa được một nửa! Muốn giảm một nửa sai số bắt buộc tăng cỡ mẫu gấp 4 lần: 4 x 25 = 100!')">A. Đúng n<sub>2</sub> = 50 mẫu vì chỉ cần tăng cỡ mẫu lên gấp đôi thì sai số chuẩn của trung bình sẽ giảm xuống còn một nửa</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0605-3', 'Correct! Because sigma_Xbar = sigma / sqrt(n), cutting standard error by a factor of 2 requires multiplying n by 2^2 = 4 => n_2 = 4 x 25 = 100 samples (sigma = 20, so 20 / sqrt(100) = 2.0)!', 'Chính xác! Theo quy luật căn bậc hai sigma / căn n, muốn giảm sai số chuẩn đi 2 lần phải tăng cỡ mẫu lên gấp 2 bình phương = 4 lần &rArr; n_2 = 4 x 25 = 100 mẫu (20 / căn 100 = 2.0 đơn vị)!')">B. Đúng n<sub>2</sub> = 100 mẫu vì theo quy luật 1/&radic;n, muốn giảm sai số đi 2 lần bắt buộc phải tăng cỡ mẫu lên gấp 4 lần</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0605-3', 'Trap: n_2 = 75 (3x larger) only cuts standard error by 1/sqrt(3) = 0.577 (giving 2.31 units), falling short of 2.0 units! Exact requirement for a 50% reduction is 2^2 = 4x => n_2 = 100!', 'Bẫy tăng 3 lần lên n_2 = 75: Khi n = 75 thì sai số chuẩn vẫn còn 4.0 / căn 3 = 2.31 đơn vị (chưa đạt 2.0); muốn chia đôi chính xác phải nhân 4 lần lên đúng n_2 = 100 mẫu!')">C. Đúng n<sub>2</sub> = 75 mẫu vì tăng cỡ mẫu thêm gấp ba lần sẽ bù đủ độ cong căn bậc hai và kéo sai số chuẩn về 2.0 đơn vị</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0605-3', 'Trap: n_2 = 225 (9x larger) cuts standard error by 3x (to 1.33 units), wasting 125 extra samples beyond the target 2.0 units! Cutting error by 2x requires exactly 2^2 = 4x => n_2 = 100!', 'Bẫy tăng quá mức lên 9 lần (n_2 = 225): Với 225 mẫu thì sai số giảm gấp 3 lần xuống 1.33 đơn vị gây lãng phí lớn; chỉ cần tăng đúng 4 lần lên n_2 = 100 mẫu là đạt chính xác 2.0 đơn vị!')">D. Đúng n<sub>2</sub> = 225 mẫu vì phải tăng cỡ mẫu lên gấp chín lần mới đủ lực triệt tiêu một nửa độ phân tán của trung bình</button>
+      </div>
+      <div id="fb-bs0605-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Bài Toán Tính Tỷ Lệ Thu Hẹp Băng Thông Giữa Hai Cỡ Mẫu Trên Slide 5</span>
+      <div class="quiz-question">Câu 4: Trong thí nghiệm mô phỏng phân phối đều <code>Uniform (0 &rarr; 1)</code> trên <strong>Slide 5</strong>, khi chuyển cỡ mẫu từ <strong><code>n<sub>1</sub> = 2</code></strong> lên <strong><code>n<sub>2</sub> = 100</code></strong> (tăng <code>50 lần</code> số mẫu), sai số chuẩn <strong><code>&sigma;<sub>X&#772;</sub></code></strong> thu hẹp đi bao nhiêu lần và giá trị <code>&sigma;<sub>X&#772;</sub></code> ở <code>n = 100</code> gần đúng bằng bao nhiêu (biết <code>&sigma;<sub>Uniform</sub> &approx; 0.2887</code>)?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0605-4', 'Trap: 50 times narrower forgot the square root! Shrinkage ratio is sqrt(100 / 2) = sqrt(50) = 7.07 times, and at n = 100, sigma_Xbar = 0.2887 / sqrt(100) = 0.2887 / 10 = 0.0289!', 'Bẫy quên căn bậc hai (tưởng tăng 50 lần mẫu thì hẹp 50 lần): Tỷ lệ co hẹp đúng là căn bậc hai của (100/2) = căn 50 &approx; 7.07 lần, và tại n = 100 thì sigma_Xbar = 0.2887 / 10 = 0.0289!')">A. Hẹp hơn đúng 50.0 lần (theo tỷ số 100/2) và sai số chuẩn tại n = 100 giảm xuống khoảng 0.0029</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0605-4', 'Trap: 10.0 times is the shrinkage from n = 1 to n = 100 (sqrt(100/1) = 10), NOT from n = 2 to n = 100! Comparing n = 2 vs n = 100 gives sqrt(100 / 2) = sqrt(50) = 7.07 times, with sigma_Xbar = 0.0289!', 'Bẫy so n = 100 với n = 1 thay vì n = 2 (căn 100 = 10 lần): Khi so giữa n = 2 và n = 100 trên Slide 5, tỷ lệ co hẹp là căn(100/2) = căn 50 &approx; 7.07 lần và sigma_Xbar tại n = 100 là 0.0289!')">B. Hẹp hơn đúng 10.0 lần (bằng căn của 100) và sai số chuẩn tại n = 100 đạt xấp xỉ khoảng 0.0577</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0605-4', 'Trap: 25.0 times wrongly divided 50 by 2 instead of taking sqrt(50) = 7.07! Also at n = 100, 0.2887 / sqrt(100) = 0.0289 (not 0.0115)!', 'Bẫy lấy 50 chia đôi thành 25 lần thay vì khai căn bậc hai: Phải lấy căn bậc hai của 50 &approx; 7.07 lần, còn tại n = 100 thì 0.2887 / căn 100 = 0.0289!')">C. Hẹp hơn đúng 25.0 lần (nửa hệ số tăng 50) và sai số chuẩn tại n = 100 giảm xuống khoảng 0.0115</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0605-4', 'Correct! Shrinkage factor = sqrt(100 / 2) = sqrt(50) = 7.07x narrower! And at n = 100, sigma_Xbar = 0.2887 / sqrt(100) = 0.2887 / 10 = 0.0289 (vs. 0.2041 at n = 2)!', 'Chính xác! Hệ số co hẹp = căn(100 / 2) = căn 50 &approx; 7.07 lần; tại n = 100, sai số chuẩn sigma_Xbar = 0.2887 / căn 100 = 0.0289 (so với 0.2041 ở n = 2)!')">D. Hẹp hơn khoảng 7.07 lần (&radic;50) và sai số chuẩn tại n = 100 bằng 0.2887 / &radic;100 &approx; 0.0289</button>
+      </div>
+      <div id="fb-bs0605-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Kiểm Tra Đẳng Thức Điểm Tựa Cân Bằng &Sigma;(x<sub>i</sub> &minus; x&#772;) = 0 Trên Dữ Liệu Xưởng</span>
+      <div class="quiz-question">Câu 5: Kỹ sư đo <code>n = 5</code> thanh thép thu được <code>{9.4, 9.7, 10.0, 10.2, 10.7} mm</code> với trung bình <strong><code>x&#772; = 10.0 mm</code></strong>. Nếu tính 4 độ lệch đầu tiên <code>(x<sub>i</sub> &minus; x&#772;)</code> là <code>{-0.6, -0.3, 0.0, +0.2}</code>, độ lệch thứ 5 phải bằng bao nhiêu để đảm bảo cân bằng điểm tựa và tổng độ lệch của cả 5 thanh bằng bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0605-5', 'Correct! First 4 deviations sum to -0.6 - 0.3 + 0.0 + 0.2 = -0.7 mm, so the 5th deviation is 10.7 - 10.0 = +0.7 mm, making the grand sum of all 5 deviations equal to exactly 0.0 mm!', 'Chính xác! Tổng 4 độ lệch đầu bằng -0.6 - 0.3 + 0.0 + 0.2 = -0.7 mm, nên độ lệch thứ 5 là 10.7 - 10.0 = +0.7 mm để tổng 5 độ lệch cân bằng tuyệt đối về đúng 0.0 mm!')">A. Độ lệch thứ 5 bằng +0.7 mm (10.7 &minus; 10.0) và tổng tất cả năm độ lệch quanh trung bình bằng chính xác 0.0 mm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0605-5', 'Trap: 1.8 mm is the sum of ABSOLUTE deviations (0.6 + 0.3 + 0 + 0.2 + 0.7), NOT the signed sum of deviations! Signed deviations around the mean ALWAYS balance to 0.0 mm!', 'Bẫy cộng trị tuyệt đối các độ lệch (ra 1.8 mm): Đẳng thức cân bằng điểm tựa VTT 05 xét độ lệch CÓ DẤU (x_i - x-bar), nên độ lệch thứ 5 là +0.7 mm và tổng có dấu luôn bằng đúng 0.0 mm!')">B. Độ lệch thứ 5 bằng +0.7 mm và tổng tất cả năm độ lệch quanh trung bình cộng dồn lại bằng chính xác 1.8 mm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0605-5', 'Trap: -0.7 mm has the wrong sign! 10.7 sits ABOVE 10.0 (+0.7 mm), which exactly cancels the net -0.7 mm from the first four bars so the fulcrum beam balances at 0.0 mm!', 'Bẫy ngược dấu của độ lệch thứ 5: Giá trị 10.7 lớn hơn 10.0 nên độ lệch là +0.7 mm (không phải -0.7 mm), triệt tiêu chính xác phần âm -0.7 mm của 4 thanh đầu để tổng bằng 0.0 mm!')">C. Độ lệch thứ 5 bằng &minus;0.7 mm và tổng tất cả năm độ lệch quanh trung bình kéo lệch về phía âm bằng &minus;1.4 mm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0605-5', 'Trap: +0.36 mm is an arbitrary number (looks like 1.8/5 MAD), NOT the 5th deviation! The 5th bar is 10.7 - 10.0 = +0.7 mm and the sum of all 5 signed deviations MUST equal 0.0 mm!', 'Bẫy nhầm độ lệch trung bình tuyệt đối (0.36 mm) vào độ lệch thứ 5: Thanh thứ 5 lệch +0.7 mm so với tâm 10.0 và tổng 5 độ lệch có dấu luôn bắt buộc bằng đúng 0.0 mm!')">D. Độ lệch thứ 5 bằng +0.36 mm và tổng tất cả năm độ lệch quanh trung bình chia đều lại bằng đúng +0.36 mm</button>
+      </div>
+      <div id="fb-bs0605-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Chặn Đứng Lãng Phí 108.000 USD Do Thiết Kế Cỡ Mẫu Phá Hủy Dư Thừa</span>
+      <div class="quiz-question">Câu 6: Trong bài toán thử kéo đứt phá hủy bu-lông (<code>120 USD/cái</code>, <code>&sigma; = 5.0 MPa</code>), QC đang đo <code>n = 25</code> cái/lô (<code>&sigma;<sub>X&#772;</sub> = 1.0 MPa</code>). Khách hàng chỉ cần <strong><code>&sigma;<sub>X&#772;</sub> &le; 0.5 MPa</code></strong>, nhưng Trưởng phòng QC đòi tăng lên <strong><code>n = 200</code> cái/lô</strong> cho &ldquo;chắc chắn tuyệt đối&rdquo;. Master Black Belt phản biện thế nào trước CFO?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0605-6', 'Trap: Approving n = 200 burns 100 extra destroyed bolts per lot (12,000 USD/lot!) just to push SE from 0.50 to 0.35 MPa — deep in diminishing returns with zero incremental customer value!', 'Bẫy đồng thuận tăng dư lên n = 200: Từ n = 100 lên n = 200 đốt thêm 100 bu-lông/lô (lãng phí hàng trăm nghìn USD) trong khi n = 100 đã đạt chính xác yêu cầu sigma_Xbar = 0.50 MPa!')">A. Ủng hộ ngay phương án n = 200 bu-lông mỗi lô vì trong ngành hàng không càng phá hủy nhiều mẫu càng giảm rủi ro tuyệt đối</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0605-6', 'Trap: n = 50 only gives sigma_Xbar = 5.0 / sqrt(50) = 0.71 MPa, which FAILS the customer requirement of <= 0.50 MPa! Exact sample size to halve standard error from 25 is 4 x 25 = 100!', 'Bẫy giảm quá tay về n = 50: Tại n = 50, sai số chuẩn vẫn là 5.0 / căn 50 = 0.71 MPa (không đạt ngưỡng <= 0.50 MPa của khách hàng); điểm tối ưu chính xác phải là n = 100!')">B. Đề nghị chỉ tăng lên đúng n = 50 bu-lông mỗi lô vì gấp đôi cỡ mẫu là đủ giảm sai số chuẩn từ 1.0 xuống 0.50 MPa</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0605-6', 'Correct! By sigma / sqrt(n), n = 100 achieves exact target 5.0 / sqrt(100) = 0.50 MPa! Jumping from 100 to 200 wastes 100 destroyed bolts/lot inside severe diminishing returns — lock n = 100 to save hard cash!', 'Chính xác! Áp dụng 5.0 / căn 100 = 0.50 MPa đạt đúng chuẩn khách hàng; tăng tiếp từ 100 lên 200 rơi vào vùng lợi ích giảm dần gây đốt tiền phá hủy vô ích — chốt chuẩn n = 100!')">C. Chứng minh n = 100 đã đạt chính xác 0.50 MPa (5.0/&radic;100), cắt bỏ 100 mẫu thừa mỗi lô do lợi ích giảm dần để cứu P&amp;L</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0605-6', 'Trap: Keeping n = 25 leaves sigma_Xbar = 1.0 MPa (double the customer limit of 0.5 MPa), violating the contract! Always calculate the exact required n = (sigma / SE_target)^2 = (5.0 / 0.5)^2 = 100!', 'Bẫy giữ nguyên n = 25 và từ chối yêu cầu khách hàng: Tại n = 25 sai số vẫn gấp đôi cam kết (1.0 vs 0.5 MPa); giải pháp đúng là tính chuẩn n = (5.0 / 0.5)^2 = 100 bu-lông/lô!')">D. Giữ nguyên mức n = 25 bu-lông mỗi lô và thuyết phục khách hàng rằng tăng cỡ mẫu không hề làm giảm sai số chuẩn của trung bình</button>
+      </div>
+      <div id="fb-bs0605-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Ngăn Chặn Hành Vi Chỉnh Máy Hoang Mang (Tampering) Khi Lấy Mẫu Quá Nhỏ n = 2</span>
+      <div class="quiz-question">Câu 7: Một vận hành viên ép nhựa chỉ lấy <strong><code>n = 2</code> chi tiết/giờ</strong> để tính trung bình rồi chỉnh lại nhiệt độ máy mỗi khi thấy <code>X&#772;</code> lệch nhẹ khỏi mục tiêu. Hậu quả là sản phẩm ngày càng loạn nhịp! Liên hệ với mô phỏng <strong><code>n = 2</code> trên Slide 5</strong>, nguyên nhân gốc rễ là gì và cách sửa chuẩn là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0605-7', 'Trap: Reducing sample size further to n = 1 makes sampling noise even WORSE (bandwidth widens by sqrt(2) = 1.41x more!), fueling even more destructive machine tampering!', 'Bẫy giảm cỡ mẫu xuống n = 1: Ở n = 1 nhiễu dao động còn rộng hơn cả n = 2 gấp 1.41 lần, khiến vận hành viên càng chỉnh máy loạn hơn; phải tăng cỡ mẫu phân nhóm và dùng giới hạn SPC!')">A. Giảm cỡ mẫu xuống còn n = 1 chi tiết mỗi giờ để loại bỏ phép chia trung bình và chỉnh máy nhanh hơn sau từng lần đo</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0605-7', 'Correct! At n = 2 (Slide 5 left), X-bar swings wildly from pure random sampling noise — adjusting the machine after every swing is classic Tampering! Increase subgroup size (e.g., n = 5) and adjust ONLY on out-of-control SPC signals!', 'Chính xác! Như Slide 5 trái, ở n = 2 mũi tên trung bình nhảy rất rộng chỉ do nhiễu ngẫu nhiên nên chỉnh máy theo từng nhịp là Tampering! Phải tăng cỡ nhóm (VD n = 5) và chỉ chỉnh khi vượt giới hạn SPC!')">B. Do ở n = 2 băng thông dao động ngẫu nhiên của X&#772; quá rộng nên chỉnh máy gây Tampering; tăng nhóm lên n = 5 và dùng SPC</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0605-7', 'Trap: Turning off all process monitoring leaves real tool wear or temperature drifts undetected! The cure for Tampering is NOT blindness — it is proper subgroup sizing (n = 4..5) plus Statistical Process Control limits!', 'Bẫy ngừng đo lường hoàn toàn tại máy: Không đo sẽ mù thông tin khi khuôn mòn thật; cách chuẩn Six Sigma là nâng cỡ phân nhóm lên n = 4..5 để thu hẹp băng thông và khóa quy tắc chỉnh máy theo SPC!')">C. Dừng toàn bộ hoạt động đo kiểm định kỳ theo giờ trên máy ép nhựa và chỉ kiểm tra lại vào cuối tháng khi tổng kết phế phẩm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0605-7', 'Trap: Keeping n = 2 while switching from Mean to Range does not stabilize location estimation — the operator is chasing random location noise! Use n = 4..5 subgroups with Xbar-R control limits!', 'Bẫy giữ nguyên n = 2 và chỉnh nhiệt độ theo Median: Với n = 2 thì Median trùng hệt Mean (cùng là trung bình 2 số) nên băng thông vẫn rộng y nguyên! Phải nâng cỡ phân nhóm và gắn giới hạn kiểm soát SPC!')">D. Giữ nguyên cỡ mẫu n = 2 mỗi giờ nhưng yêu cầu vận hành viên chỉnh nhiệt độ máy dựa theo chỉ số Median thay vì chỉ số Mean</button>
+      </div>
+      <div id="fb-bs0605-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Đánh Giá Đề Xuất &ldquo;Tăng Cỡ Mẫu Lên 500 Để Giảm Phế Phẩm Dưới Dung Sai&rdquo;</span>
+      <div class="quiz-question">Câu 8: Một dây chuyền tiện đang có tỷ lệ phế phẩm <code>8%</code> vì độ lệch chuẩn sản phẩm cá thể <code>&sigma;</code> quá rộng so với dung sai. Sau khi nghe bài <em>Links between Sample Size and Spread</em>, quản đốc đề xuất: <em>&ldquo;Hãy tăng cỡ mẫu kiểm tra từ 5 lên 500 chi tiết để thu hẹp độ phân tán và xóa sổ 8% phế phẩm!&rdquo;</em> Master Black Belt phản hồi ra sao?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0605-8', 'Trap: Sampling 500 parts NEVER changes the physical process standard deviation sigma! The 8% scrap rate stays right at 8% — you just spend 100x more labor measuring the exact same defective process!', 'Bẫy đồng ý tăng cỡ mẫu lên 500 để giảm phế phẩm: Đo nhiều hơn không hề sửa được trục chính hay dao cắt của máy tiện — 8% phế phẩm vẫn nằm nguyên đó, chỉ có chi phí kiểm tra tăng vọt!')">A. Chấp thuận ngay đề xuất nâng lên n = 500 vì tăng cỡ mẫu lên gấp 100 lần sẽ nén độ lệch chuẩn sản phẩm xuống 10 lần</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0605-8', 'Trap: Even n = 5,000 parts cannot shrink individual process variation sigma! Increasing n shrinks ONLY the sampling error of X-bar (sigma / sqrt(n)), NEVER the physical spread of products delivered to customers!', 'Bẫy đòi tăng tiếp lên n = 5.000: Dù đo 5.000 hay 5 triệu sản phẩm cũng chỉ thu hẹp sai số ước lượng trung bình, không bao giờ cải thiện được năng lực vật lý của dây chuyền!')">B. Nhận xét n = 500 vẫn chưa đủ lớn và đề nghị tăng hẳn lên n = 5.000 chi tiết để giảm tỷ lệ phế phẩm về dưới 0.1%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0605-8', 'Trap: Cutting sample size to n = 2 does NOT fix the 8% scrap either — it just blinds you to the true process mean! You must separate measurement precision (n) from physical root-cause reduction of sigma!', 'Bẫy cho rằng giảm ngược cỡ mẫu về n = 2 sẽ giải quyết vấn đề: Giảm mẫu chỉ làm ước lượng tâm kém chính xác hơn; muốn giảm 8% phế phẩm bắt buộc cải tiến các biến đầu vào X trên máy tiện!')">C. Đề nghị giảm ngược cỡ mẫu kiểm tra xuống n = 2 vì đo ít hơn sẽ cắt chi phí kiểm tra và tự động cải thiện độ ổn định máy</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0605-8', 'Correct! Increasing n shrinks ONLY the spread of the sample mean (sigma / sqrt(n)), NOT the physical spread sigma of individual parts! To eliminate the 8% scrap, you must execute DMAIC root-cause improvement on process Xs!', 'Chính xác! Tăng cỡ mẫu n chỉ co hẹp độ phân tán của TRUNG BÌNH MẪU (sigma/căn n), KHÔNG làm giảm độ phân tán vật lý sigma của sản phẩm! Muốn xóa 8% phế phẩm phải cải tiến nguyên nhân gốc X trên máy tiện!')">D. Bác bỏ ngay vì tăng n chỉ co hẹp sai số ước lượng X&#772; (&sigma;/&radic;n), không giảm &sigma; sản phẩm; phải cải tiến gốc quy trình</button>
+      </div>
+      <div id="fb-bs0605-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Chân Lý Cốt Lõi Của Bài 05 (Sample Size &amp; Spread &mdash; Phần A)</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem chuẩn định nghĩa Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Đẳng thức toán học mô tả bản chất <strong>Điểm tựa cân bằng (Fulcrum)</strong> của trung bình trong VTT 05 là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong><code>&Sigma;(x<sub>i</sub> &minus; x&#772;) = 0</code></strong>! Mọi độ lệch dương phía trên trung bình luôn cân bằng tuyệt đối với mọi độ lệch âm phía dưới, đúng như thanh ngang đứng yên trên đỉnh tam giác!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Khẩu quyết nguyên văn trên <strong>Slide 5 SSMI</strong> về mối liên kết giữa Cỡ mẫu và Băng thông dao động của trung bình?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><em>&ldquo;As Sample size increases, the Range over which the average moves decreases.&rdquo;</em> &mdash; Cỡ mẫu càng lớn, cửa sổ băng thông (bandwidth) di chuyển của trung bình mẫu càng hẹp!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Khi nhảy cỡ mẫu từ <strong><code>n = 2</code></strong> lên <strong><code>n = 100</code></strong> (Slide 5), băng thông <code>&sigma;<sub>X&#772;</sub></code> hẹp hơn bao nhiêu lần?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Hẹp hơn đúng <strong><code>&radic;(100 / 2) = &radic;50 &approx; 7.07 lần</code></strong> (trên <code>Uniform [0,1]</code>, <code>&sigma;<sub>X&#772;</sub></code> rơi từ <code>0.2041</code> xuống chỉ còn <code>0.0289</code>)!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q"><strong>Quy luật 4&times; (Square-Root Law)</strong> trong thiết kế kế hoạch lấy mẫu Six Sigma phát biểu ra sao?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Vì <code>&sigma;<sub>X&#772;</sub> = &sigma; / &radic;n</code>, muốn <strong>giảm một nửa (50%)</strong> sai số ước lượng trung bình, bạn bắt buộc phải <strong>tăng cỡ mẫu lên gấp 4 lần (<code>2<sup>2</sup> = 4</code>)</strong>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Tăng cỡ mẫu kiểm tra <code>n</code> có làm giảm <strong>độ lệch chuẩn thực (<code>&sigma;</code>) của sản phẩm</strong> ngoài dây chuyền không?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>KHÔNG BAO GIỜ!</strong> Tăng <code>n</code> chỉ thu hẹp sai số ước lượng của <code>X&#772;</code> (<code>&sigma;/&radic;n</code>). Muốn giảm biến động thực <code>&sigma;</code> của sản phẩm, bắt buộc cải tiến nguyên nhân gốc <code>X</code> trong quy trình!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước áp dụng quy luật 1/&radic;n để tối ưu chi phí lấy mẫu và chấm dứt chỉnh máy theo cảm tính</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1 (Kiểm Toán Cỡ Mẫu Các Phép Thử Phá Hủy Đắt Tiền):</strong> Liệt kê toàn bộ hạng mục thử phá hủy tại phòng Lab/QC, tính <code>n = (&sigma; / SE<sub>mục tiêu</sub>)<sup>2</sup></code> để cắt ngay phần cỡ mẫu thừa rơi vào vùng lợi ích giảm dần và chuyển hóa trực tiếp thành Hard Savings!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2 (Xóa Sổ Hành Vi Chỉnh Máy Tampering Từ Mẫu Nhỏ n = 1..2):</strong> Kiểm tra các công đoạn vận hành viên đang tự chỉnh thông số dựa trên 1&ndash;2 sản phẩm đo lẻ; nâng cỡ phân nhóm lên <code>n = 4..5</code> và ban hành quy chuẩn chỉ chỉnh máy khi điểm <code>X&#772;</code> vượt biên giới hạn kiểm soát SPC!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3 (Demo Trực Quan Băng Thông n = 2 vs. n = 100 Cho Đội Ngũ QC Trong 5 Phút):</strong> Mở file Excel mô phỏng <code>=RAND()</code> bấm phím <code>F9</code> cho đội QC thấy tận mắt độ nhảy của mũi tên đỏ tại <code>n = 2</code> vs. <code>n = 100</code>, giúp thống nhất ngôn ngữ xác suất toàn xưởng!</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

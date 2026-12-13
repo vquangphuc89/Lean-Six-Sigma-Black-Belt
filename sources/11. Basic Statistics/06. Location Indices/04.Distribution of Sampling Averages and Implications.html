@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 04: Phân Phối Trung Bình Mẫu &amp; Định Lý Giới Hạn Trung Tâm (CLT) — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 960px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .math-card {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 20px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.25);
+  }
+  .math-card .title {
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--emerald-mint);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .math-equation {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-family: 'Cambria Math', Georgia, serif;
+    font-size: 1.14rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 8px 0 14px;
+    line-height: 1.4;
+  }
+  .math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    padding: 0 8px;
+  }
+  .math-num {
+    border-bottom: 2px solid var(--emerald-mint);
+    padding-bottom: 4px;
+    color: #ffffff;
+    font-size: 1.0rem;
+  }
+  .math-den {
+    padding-top: 4px;
+    color: var(--emerald-mint);
+    font-size: 1.0rem;
+  }
+  .math-var { font-style: italic; color: #ffffff; }
+  .math-card .desc {
+    font-size: 0.92rem;
+    color: #d1fae5;
+    margin-top: 10px;
+    line-height: 1.6;
+    border-top: 1px dashed rgba(110,231,183,0.3);
+    padding-top: 10px;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+  .math-card .desc strong { color: #ffffff; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 13px 14px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.77rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 16px 18px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.04rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.91rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) { background: #f1f5f9; border-color: var(--emerald); color: var(--wood-dark); }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard { height: 225px; perspective: 1000px; cursor: pointer; }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.05rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.91rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Basic Statistics &bull; Location Indices &bull; Lesson 04</div>
+    <h1 class="hero-title">BÀI 04: PHÂN PHỐI TRUNG BÌNH MẪU &amp; ĐỊNH LÝ GIỚI HẠN TRUNG TÂM (CLT)</h1>
+    <div class="hero-title-en">Distribution of Sampling Averages and Implications</div>
+    <p class="hero-desc">Khám phá viên đá tảng toán học tối thượng của toàn bộ vũ trụ Lean Six Sigma trên <strong>Slide 4 &amp; VTT 04</strong> của Dr. Mikel J. Harry: khi lấy liên tục các phân nhóm <code>G<sub>1</sub>, G<sub>2</sub>, &hellip;, G<sub>N</sub></code> và vẽ biểu đồ tần suất của các trung bình mẫu <strong><code>X&#772;</code></strong>, phân phối của <code>X&#772;</code> sẽ luôn hội tụ về <strong>Đường Cong Chuẩn (Normal Bell Curve)</strong> bất kể dữ liệu gốc lệch phải, lệch trái, hình vuông (Uniform) hay hình tam giác (Triangular) &mdash; đó chính là <strong>Central Limit Theorem (CLT)</strong>, động cơ của <code>SPC Control Charts</code>, <code>ANOVA</code> và <code>DOE</code>!</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 • TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Quyền Năng Của Định Lý Giới Hạn Trung Tâm (CLT)</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Cơ Chế Tạo Phân Phối Trung Bình Mẫu (Slide 4 &amp; VTT 04):</strong> Với mỗi phân nhóm <code>G<sub>1</sub>, G<sub>2</sub>, G<sub>3</sub>, G<sub>4</sub> &hellip; G<sub>N</sub></code> gồm <code>n = 4</code> phép đo cá thể <code>X</code>, ta tính trung bình nhóm <code>X&#772;<sub>1</sub>, X&#772;<sub>2</sub>, X&#772;<sub>3</sub>, X&#772;<sub>4</sub>&hellip;</code> rồi vẽ <strong>Histogram của chính các <code>X&#772;</code></strong>! Khi số lượng trung bình tiến ra vô cùng (<code>X&#772; &rarr; &infin;</code>), đường nối đỉnh Histogram trở thành <strong>Đường cong hình chuông chuẩn (Normal Bell Curve)</strong>!</li>
+        <li><strong>Phát Biểu Vàng Của Central Limit Theorem (CLT):</strong> <em>Phân phối của các trung bình mẫu (<code>X&#772;</code>) sẽ luôn tiến về Phân phối Chuẩn bất kể hình dạng phân phối gốc của các phép đo cá thể (<code>X</code>)</em> &mdash; dù cá thể gốc bị <strong>lệch phải</strong>, <strong>lệch trái</strong>, <strong>phân phối đều hình chữ nhật (Uniform)</strong> hay <strong>hình tam giác (Triangular)</strong>!</li>
+        <li><strong>Hai Tham Số Toán Học Bất Biến Của Phân Phối <code>X&#772;</code>:</strong> Tâm phân phối trung bình mẫu luôn trùng khít tâm tổng thể (<strong><code>&mu;<sub>X&#772;</sub> = &mu;</code></strong>), còn độ lệch chuẩn của trung bình mẫu (Standard Error of the Mean) co nhỏ đúng bằng <strong><code>&sigma;<sub>X&#772;</sub> = &sigma; / &radic;n</code></strong>!</li>
+        <li><strong>Ý Nghĩa Sống Còn Trong Six Sigma &amp; P&amp;L:</strong> Nhờ CLT, Black Belt có thể dùng các công cụ kiểm định tham số chuẩn như <strong>Biểu đồ Kiểm soát <code>Xbar-R</code></strong>, <strong>Kiểm định giả thuyết (<code>t-test, ANOVA</code>)</strong> và <strong>Thiết kế Thí nghiệm (<code>DOE</code>)</strong> ngay cả trên các quy trình dịch vụ/sản xuất vốn có dữ liệu gốc không chuẩn &mdash; giúp phát hiện sớm trôi lệch quy trình trước khi phát sinh hàng trăm nghìn USD phế phẩm!</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight &mdash; Tuyệt Đối Không Nhầm CLT Của X&#772; Với Khách Hàng!)</div>
+      <p class="pro-tip-desc"><strong>Cảnh báo chết người số 1 của ngành thống kê công nghiệp:</strong> CLT chỉ biến phân phối của <strong>các Trung bình mẫu (<code>X&#772;</code>)</strong> thành hình chuông chuẩn &mdash; nó <strong>KHÔNG BAO GIỜ</strong> biến các sản phẩm cá thể (<code>X</code>) thành chuẩn! Khách hàng mua từng sản phẩm riêng lẻ <code>X</code> chứ không mua &ldquo;trung bình 4 sản phẩm <code>X&#772;</code>&rdquo;! Do đó, <strong>CẤM tuyệt đối</strong> đem đường cong <code>X&#772;</code> hay <code>&sigma;<sub>X&#772;</sub></code> so với dung sai khách hàng <code>LSL/USL</code> để tính <code>C<sub>pk</sub></code> &mdash; làm vậy sẽ thổi phồng năng lực quy trình lên gấp <code>&radic;n</code> lần và xuất hàng lỗi hàng loạt!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">4 Trụ Cột Ứng Dụng Của CLT Trong Hệ Sinh Thái Six Sigma</h3>
+    <div class="grid-4">
+      <div class="trait-card">
+        <span class="trait-badge">HÌNH DẠNG &bull; BẤT BIẾN</span>
+        <h4 class="trait-title">Vượt Mọi Dạng Phân Phối Gốc</h4>
+        <p class="trait-desc">Dù cá thể gốc lệch phải, lệch trái, vuông hay tam giác (Slide 4), trung bình phân nhóm <code>X&#772;</code> vẫn hội tụ mạnh về hình chuông!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">PHƯƠNG TRÌNH &bull; &sigma;/&radic;n</span>
+        <h4 class="trait-title">Độ Co Chuẩn Của Sai Số</h4>
+        <p class="trait-desc">Tâm giữ nguyên <code>&mu;<sub>X&#772;</sub> = &mu;</code>, nhưng độ rộng co nhỏ đúng tỷ lệ <code>1 / &radic;n</code> &mdash; tăng độ nhạy bắt lệch tâm của <code>Xbar</code>!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">CÔNG CỤ &bull; SPC &amp; DOE</span>
+        <h4 class="trait-title">Động Cơ Của Control Charts</h4>
+        <p class="trait-desc">Giải thích vì sao giới hạn kiểm soát <code>X&#772;&#772; &plusmn; 3&sigma;/&radic;n</code> hoạt động chính xác với cỡ mẫu <code>n = 4..5</code> ngay cả khi dữ liệu gốc lệch nhẹ!</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">RANH GIỚI &bull; SPEC LIMITS</span>
+        <h4 class="trait-title">Khách Hàng Cảm Nhận Cá Thể X</h4>
+        <p class="trait-desc">CLT áp dụng cho <code>X&#772;</code> (giám sát trung bình); còn đánh giá năng lực <code>C<sub>pk</sub> / P<sub>pk</sub></code> với <code>USL/LSL</code> phải kiểm tra trực tiếp phân phối cá thể <code>X</code>!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: PURE CSS MATH CARDS, SLIDE 4 SVG, COMPARISON TABLE & TOOL RECIPE (ARCHETYPE A) -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; PHƯƠNG TRÌNH CLT, BẢN VẼ SLIDE 4 &amp; RANH GIỚI X&#772; VS. X</span>
+    <h2 class="section-heading">Định Lý Giới Hạn Trung Tâm (CLT), Sai Số Chuẩn &sigma;<sub>X&#772;</sub> &amp; Sơ Đồ Slide 4 SSMI</h2>
+    <div class="section-subheading">Từ bảng phân nhóm G<sub>1</sub>..G<sub>N</sub> đến biểu đồ hình chuông hội tụ bất chấp 4 hình dạng dữ liệu gốc</div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 1: Định Lý Giới Hạn Trung Tâm (Central Limit Theorem &mdash; CLT)</div>
+      <div class="math-equation">
+        <span class="math-var">&mu;<sub>X&#772;</sub></span> = <span class="math-var">&mu;</span>
+        <span style="margin:0 14px; color:#fef08a;">&bull;</span>
+        <span class="math-var">&sigma;<sub>X&#772;</sub></span> =
+        <div class="math-frac">
+          <span class="math-num">&sigma;</span>
+          <span class="math-den">&radic;n</span>
+        </div>
+        <span style="margin:0 14px; color:#fef08a;">&rArr;</span>
+        <span class="math-var">X&#772;</span> &sim; Normal
+        ( <span class="math-var">&mu;</span> ,
+        <div class="math-frac">
+          <span class="math-num">&sigma;<sup>2</sup></span>
+          <span class="math-den">n</span>
+        </div> )
+      </div>
+      <div class="desc">
+        <strong>Đọc hiểu chuẩn Master Black Belt:</strong> Dù tổng thể gốc <code>X</code> có hình dạng bất kỳ với trung bình <code>&mu;</code> và độ lệch chuẩn hữu hạn <code>&sigma;</code>, trung bình mẫu <code>X&#772;</code> của các phân nhóm cỡ <code>n</code> vẫn có kỳ vọng bằng đúng <code>&mu;</code>, sai số chuẩn bằng <strong><code>&sigma;<sub>X&#772;</sub> = &sigma; / &radic;n</code></strong>, và hình dạng tiến dần về Phân phối Chuẩn (với dữ liệu lệch nhẹ, <code>n = 4..5</code> đã rất gần chuẩn; với dữ liệu lệch rất mạnh, <code>n &ge; 30</code> đảm bảo chuẩn gần như tuyệt đối)!
+      </div>
+    </div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 2: Kiểm Định Chuẩn Z Cho Trung Bình Mẫu X&#772; &amp; Đường Giới Hạn Kiểm Soát Xbar</div>
+      <div class="math-equation">
+        <span class="math-var">Z<sub>X&#772;</sub></span> =
+        <div class="math-frac">
+          <span class="math-num">X&#772; &minus; &mu;</span>
+          <span class="math-den">&sigma; / &radic;n</span>
+        </div>
+        <span style="margin:0 14px; color:#fef08a;">&bull;</span>
+        <strong>Giới hạn kiểm soát SPC (3&sigma;):</strong>&nbsp;
+        UCL / LCL<sub>X&#772;</sub> = <span class="math-var">&mu;</span> &plusmn; 3 &middot;
+        <div class="math-frac">
+          <span class="math-num">&sigma;</span>
+          <span class="math-den">&radic;n</span>
+        </div>
+      </div>
+      <div class="desc">
+        <strong>Ví dụ bấm số ngay:</strong> Quy trình có <code>&mu; = 50.0</code>, <code>&sigma; = 6.0</code>. Nếu lấy phân nhóm <code>n = 4</code> (như Slide 4): <strong><code>&sigma;<sub>X&#772;</sub> = 6.0 / &radic;4 = 3.0</code></strong> &rArr; giới hạn kiểm soát <code>3&sigma;</code> của trung bình nhóm là <strong><code>50.0 &plusmn; 3(3.0) = [41.0, 59.0]</code></strong> (hẹp đúng gấp đôi so với dải <code>3&sigma;</code> của từng sản phẩm cá thể <code>[32.0, 68.0]</code>!).
+      </div>
+    </div>
+
+    <!-- CUSTOM INLINE SVG: RECREATING SSMI SLIDE 4 (GROUPS TABLE + 4 NON-NORMAL SHAPES -> NORMAL CLT CURVE) -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Tái Hiện Slide 4 SSMI (VTT 04): Từ Phân Nhóm G<sub>1</sub>..G<sub>N</sub> &amp; 4 Dạng Phân Phối Gốc Đến Đường Cong Chuẩn CLT
+      </div>
+      <svg viewBox="0 0 980 460" width="100%" style="min-width:740px; display:block; margin:0 auto;" role="img" aria-label="SSMI Slide 4 Distribution of Samples/Groups: Top-left shows table of groups G1 through G4 down to GN with four individual measurements X and subgroup mean X-bar 1 through X-bar 4. Bottom-left displays four non-normal individual distributions (right-skewed, left-skewed, uniform rectangle, triangular) pointing toward the right panel. Right panel shows X-bar approaching infinity forming a normal bell curve fitted over a histogram, labeled Central Limit Theorem (CLT).">
+        <!-- TOP-LEFT: SUBGROUP MATRIX G1..G4..GN -->
+        <rect x="16" y="14" width="430" height="205" rx="10" fill="#082f49" stroke="#38bdf8" stroke-width="1.5"/>
+        <text x="231" y="36" fill="#fef08a" font-size="11" font-weight="900" text-anchor="middle">1. MA TRẬN PHÂN NHÓM MẪU (n = 4 / NHÓM)</text>
+
+        <!-- Table rows G1..G4 -->
+        <g font-size="12.5" font-weight="900" text-anchor="middle">
+          <!-- Row 1 -->
+          <rect x="30" y="46" width="60" height="28" fill="#0284c7" stroke="#bae6fd"/><text x="60" y="65" fill="#fff">G<tspan dy="3" font-size="9">1</tspan></text>
+          <rect x="90" y="46" width="66" height="28" fill="#0f2940" stroke="#38bdf8"/><text x="123" y="65" fill="#e0f2fe">X</text>
+          <rect x="156" y="46" width="66" height="28" fill="#0f2940" stroke="#38bdf8"/><text x="189" y="65" fill="#e0f2fe">X</text>
+          <rect x="222" y="46" width="66" height="28" fill="#0f2940" stroke="#38bdf8"/><text x="255" y="65" fill="#e0f2fe">X</text>
+          <rect x="288" y="46" width="66" height="28" fill="#0f2940" stroke="#38bdf8"/><text x="321" y="65" fill="#e0f2fe">X</text>
+          <rect x="354" y="46" width="76" height="28" fill="#065f46" stroke="#6ee7b7"/><text x="392" y="65" fill="#fef08a">X&#772;<tspan dy="3" font-size="9">1</tspan></text>
+
+          <!-- Row 2 -->
+          <rect x="30" y="74" width="60" height="28" fill="#0284c7" stroke="#bae6fd"/><text x="60" y="93" fill="#fff">G<tspan dy="3" font-size="9">2</tspan></text>
+          <rect x="90" y="74" width="66" height="28" fill="#0c2236" stroke="#38bdf8"/><text x="123" y="93" fill="#e0f2fe">X</text>
+          <rect x="156" y="74" width="66" height="28" fill="#0c2236" stroke="#38bdf8"/><text x="189" y="93" fill="#e0f2fe">X</text>
+          <rect x="222" y="74" width="66" height="28" fill="#0c2236" stroke="#38bdf8"/><text x="255" y="93" fill="#e0f2fe">X</text>
+          <rect x="288" y="74" width="66" height="28" fill="#0c2236" stroke="#38bdf8"/><text x="321" y="93" fill="#e0f2fe">X</text>
+          <rect x="354" y="74" width="76" height="28" fill="#065f46" stroke="#6ee7b7"/><text x="392" y="93" fill="#fef08a">X&#772;<tspan dy="3" font-size="9">2</tspan></text>
+
+          <!-- Row 3 -->
+          <rect x="30" y="102" width="60" height="28" fill="#0284c7" stroke="#bae6fd"/><text x="60" y="121" fill="#fff">G<tspan dy="3" font-size="9">3</tspan></text>
+          <rect x="90" y="102" width="66" height="28" fill="#0f2940" stroke="#38bdf8"/><text x="123" y="121" fill="#e0f2fe">X</text>
+          <rect x="156" y="102" width="66" height="28" fill="#0f2940" stroke="#38bdf8"/><text x="189" y="121" fill="#e0f2fe">X</text>
+          <rect x="222" y="102" width="66" height="28" fill="#0f2940" stroke="#38bdf8"/><text x="255" y="121" fill="#e0f2fe">X</text>
+          <rect x="288" y="102" width="66" height="28" fill="#0f2940" stroke="#38bdf8"/><text x="321" y="121" fill="#e0f2fe">X</text>
+          <rect x="354" y="102" width="76" height="28" fill="#065f46" stroke="#6ee7b7"/><text x="392" y="121" fill="#fef08a">X&#772;<tspan dy="3" font-size="9">3</tspan></text>
+
+          <!-- Row 4 -->
+          <rect x="30" y="130" width="60" height="28" fill="#0284c7" stroke="#bae6fd"/><text x="60" y="149" fill="#fff">G<tspan dy="3" font-size="9">4</tspan></text>
+          <rect x="90" y="130" width="66" height="28" fill="#0c2236" stroke="#38bdf8"/><text x="123" y="149" fill="#e0f2fe">X</text>
+          <rect x="156" y="130" width="66" height="28" fill="#0c2236" stroke="#38bdf8"/><text x="189" y="149" fill="#e0f2fe">X</text>
+          <rect x="222" y="130" width="66" height="28" fill="#0c2236" stroke="#38bdf8"/><text x="255" y="149" fill="#e0f2fe">X</text>
+          <rect x="288" y="130" width="66" height="28" fill="#0c2236" stroke="#38bdf8"/><text x="321" y="149" fill="#e0f2fe">X</text>
+          <rect x="354" y="130" width="76" height="28" fill="#065f46" stroke="#6ee7b7"/><text x="392" y="149" fill="#fef08a">X&#772;<tspan dy="3" font-size="9">4</tspan></text>
+        </g>
+
+        <!-- Ellipsis & GN -->
+        <circle cx="60" cy="168" r="2.2" fill="#fef08a"/><circle cx="60" cy="176" r="2.2" fill="#fef08a"/>
+        <rect x="30" y="184" width="60" height="24" rx="4" fill="#0284c7" stroke="#bae6fd"/>
+        <text x="60" y="200" fill="#ffffff" font-size="11.5" font-weight="900" text-anchor="middle">G<tspan dy="3" font-size="8">N</tspan></text>
+        <text x="260" y="199" fill="#bae6fd" font-size="9.5" font-weight="700" text-anchor="middle">Lấy liên tục N nhóm (N rất lớn) &rArr; lập Histogram của các X&#772;!</text>
+
+        <!-- BOTTOM-LEFT: 4 NON-NORMAL UNDERLYING DISTRIBUTIONS FROM SLIDE 4 -->
+        <rect x="16" y="230" width="430" height="184" rx="10" fill="#022c22" stroke="#f59e0b" stroke-width="1.4"/>
+        <text x="231" y="252" fill="#fde68a" font-size="10.8" font-weight="900" text-anchor="middle">2. BẤT KỂ PHÂN PHỐI GỐC CỦA CÁ THỂ (X) HÌNH GÌ...</text>
+
+        <!-- Skewed Right & Skewed Left -->
+        <rect x="28" y="264" width="130" height="136" rx="7" fill="#052e23" stroke="#6ee7b7" stroke-width="1"/>
+        <line x1="40" y1="364" x2="148" y2="364" stroke="#cbd5e1" stroke-width="1.5"/>
+        <line x1="40" y1="286" x2="40" y2="364" stroke="#cbd5e1" stroke-width="1.5"/>
+        <!-- Right-skewed curve -->
+        <path d="M44,362 C52,292 66,282 86,324 C104,352 126,360 144,362" fill="none" stroke="#f97316" stroke-width="2.6"/>
+        <!-- Left-skewed curve -->
+        <path d="M52,362 C78,358 102,344 118,302 C128,282 138,308 146,362" fill="none" stroke="#10b981" stroke-width="2.6"/>
+        <text x="93" y="384" fill="#d1fae5" font-size="8.6" font-weight="700" text-anchor="middle">Lệch Phải &amp; Lệch Trái</text>
+
+        <!-- Uniform / Square -->
+        <rect x="166" y="264" width="130" height="136" rx="7" fill="#052e23" stroke="#6ee7b7" stroke-width="1"/>
+        <line x1="178" y1="364" x2="286" y2="364" stroke="#cbd5e1" stroke-width="1.5"/>
+        <line x1="178" y1="286" x2="178" y2="364" stroke="#cbd5e1" stroke-width="1.5"/>
+        <rect x="196" y="308" width="74" height="56" fill="rgba(16,185,129,0.22)" stroke="#10b981" stroke-width="2.6"/>
+        <text x="231" y="384" fill="#d1fae5" font-size="8.6" font-weight="700" text-anchor="middle">Hình Vuông / Đều (Uniform)</text>
+
+        <!-- Triangular -->
+        <rect x="304" y="264" width="130" height="136" rx="7" fill="#052e23" stroke="#6ee7b7" stroke-width="1"/>
+        <line x1="316" y1="364" x2="424" y2="364" stroke="#cbd5e1" stroke-width="1.5"/>
+        <line x1="316" y1="286" x2="316" y2="364" stroke="#cbd5e1" stroke-width="1.5"/>
+        <polygon points="330,364 374,296 418,364" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" stroke-width="2.6"/>
+        <text x="369" y="384" fill="#d1fae5" font-size="8.6" font-weight="700" text-anchor="middle">Hình Tam Giác (Triangular)</text>
+
+        <!-- BIG CONVERSION ARROW -->
+        <line x1="454" y1="220" x2="502" y2="220" stroke="#fef08a" stroke-width="5"/>
+        <polygon points="512,220 494,208 494,232" fill="#fef08a"/>
+        <text x="480" y="198" fill="#fef08a" font-size="13" font-weight="900" text-anchor="middle">X&#772; &rarr; &infin;</text>
+
+        <!-- RIGHT PANEL: HISTOGRAM OF X-BARS + BELL CURVE (CLT) -->
+        <rect x="518" y="14" width="446" height="400" rx="10" fill="#052e23" stroke="#10b981" stroke-width="1.8"/>
+        <text x="741" y="38" fill="#fef08a" font-size="11.5" font-weight="900" text-anchor="middle">3. PHÂN PHỐI CỦA CÁC TRUNG BÌNH MẪU (X&#772;) &mdash; CLT!</text>
+
+        <!-- Histogram Bars -->
+        <line x1="556" y1="238" x2="926" y2="238" stroke="#e2e8f0" stroke-width="2"/>
+        <g fill="#065f46" stroke="#6ee7b7" stroke-width="1.6">
+          <rect x="580" y="220" width="32" height="18"/>
+          <rect x="612" y="196" width="32" height="42"/>
+          <rect x="644" y="156" width="32" height="82"/>
+          <rect x="676" y="110" width="32" height="128"/>
+          <rect x="708" y="76" width="32" height="162" fill="#10b981"/>
+          <rect x="740" y="76" width="32" height="162" fill="#10b981"/>
+          <rect x="772" y="110" width="32" height="128"/>
+          <rect x="804" y="156" width="32" height="82"/>
+          <rect x="836" y="196" width="32" height="42"/>
+          <rect x="868" y="220" width="32" height="18"/>
+        </g>
+
+        <!-- Fitted Normal Bell Curve -->
+        <path d="M566,236 C618,234 652,188 686,120 C710,72 726,64 740,64 C754,64 770,72 794,120 C828,188 862,234 914,236" fill="none" stroke="#fef08a" stroke-width="3.6"/>
+        <line x1="740" y1="64" x2="740" y2="246" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4,3"/>
+        <text x="740" y="262" fill="#38bdf8" font-size="11.5" font-weight="900" text-anchor="middle">&mu;<tspan dy="3" font-size="8.5">X&#772;</tspan><tspan dy="-3"> = &mu;   &bull;   &sigma;</tspan><tspan dy="3" font-size="8.5">X&#772;</tspan><tspan dy="-3"> = &sigma; / &radic;n</tspan></text>
+
+        <!-- CLT Callout Box -->
+        <rect x="542" y="278" width="398" height="122" rx="8" fill="#022c22" stroke="#38bdf8" stroke-width="1.4"/>
+        <text x="741" y="302" fill="#38bdf8" font-size="13.5" font-weight="900" text-anchor="middle">CENTRAL LIMIT THEOREM (CLT)</text>
+        <text x="741" y="324" fill="#ecfdf5" font-size="10.2" font-weight="700" text-anchor="middle">Distribution of Sampling Averages tends toward Normality!</text>
+        <text x="741" y="346" fill="#a7f3d0" font-size="9.4" text-anchor="middle">&bull; Nền móng toán học của Xbar-R/S Control Charts, ANOVA &amp; DOE</text>
+        <text x="741" y="366" fill="#fca5a5" font-size="9.4" font-weight="700" text-anchor="middle">&bull; CẢNH BÁO: CLT chỉ áp dụng cho X&#772;, KHÔNG áp dụng cho cá thể X!</text>
+        <text x="741" y="386" fill="#fef08a" font-size="9.2" text-anchor="middle">Tuyệt đối không vẽ USL/LSL của khách hàng lên đường cong X&#772;!</text>
+
+        <!-- BOTTOM MAXIM BAR -->
+        <rect x="16" y="424" width="948" height="26" rx="7" fill="#064e3b" stroke="#fef08a" stroke-width="1.4"/>
+        <text x="490" y="441" fill="#fef08a" font-size="10.2" font-weight="900" text-anchor="middle">Dr. Mikel J. Harry (Slide 4): &ldquo;As the number of Averages approaches infinity, the distribution approaches a Normal curve, regardless of individuals.&rdquo;</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng Đối Chiếu Sống Còn: Phân Phối Cá Thể (X) vs. Phân Phối Trung Bình Mẫu (X&#772;)</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Tiêu Chí So Sánh<span class="th-vi">Comparison Criterion</span></th>
+            <th>Phân Phối Cá Thể (Individuals &mdash; X)<span class="th-vi">Underlying Individual Units</span></th>
+            <th>Phân Phối Trung Bình Mẫu (Sampling Means &mdash; X&#772;)<span class="th-vi">Distribution of Subgroup Averages</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Hình dạng phân phối</strong></td>
+            <td>Giữ nguyên dạng gốc (có thể lệch mạnh, Uniform, Tam giác, Weibull...)</td>
+            <td><strong>Hội tụ về Đường Cong Chuẩn (Normal)</strong> nhờ Định lý CLT!</td>
+          </tr>
+          <tr>
+            <td><strong>Tâm &amp; Độ lệch chuẩn</strong></td>
+            <td>Tâm <code>&mu;</code>, độ lệch chuẩn <strong><code>&sigma;</code></strong> (rộng hơn gấp <code>&radic;n</code> lần)</td>
+            <td>Tâm <strong><code>&mu;<sub>X&#772;</sub> = &mu;</code></strong>, sai số chuẩn <strong><code>&sigma;<sub>X&#772;</sub> = &sigma; / &radic;n</code></strong> (hẹp sắc nét!)</td>
+          </tr>
+          <tr>
+            <td><strong>Đường biên được phép so sánh</strong></td>
+            <td><strong>Dung sai khách hàng (<code>LSL / USL</code>)</strong> &amp; đánh giá <code>C<sub>pk</sub> / P<sub>pk</sub></code></td>
+            <td><strong>Giới hạn kiểm soát (<code>LCL / UCL</code>)</strong> trên biểu đồ <code>Xbar-R / Xbar-S</code></td>
+          </tr>
+          <tr>
+            <td><strong>Đối tượng chịu tác động trực tiếp</strong></td>
+            <td><strong>Khách hàng cuối cùng</strong> (từng sản phẩm / từng đơn hàng giao tay)</td>
+            <td><strong>Kỹ sư Quy trình / Black Belt</strong> (phát hiện dịch chuyển tâm máy!)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Black Belt Tool Recipe: Kiểm Chứng CLT &amp; Tính Sai Số Chuẩn Trên Excel &amp; Minitab</div>
+      <p><strong>1. Trên Microsoft Excel:</strong> Tạo <code>100</code> hàng phân nhóm (mỗi hàng <code>n = 4</code> ô dùng hàm <code>=RAND()</code> phân phối đều <code>[0,1]</code>), tính trung bình từng hàng ở cột E bằng <code>=AVERAGE(A2:D2)</code> rồi vẽ Histogram cho cột E &mdash; ngay lập tức đường hình chữ nhật phẳng sẽ biến thành hình chuông chuẩn với <code>&mu;<sub>X&#772;</sub> &approx; 0.50</code> và <code>&sigma;<sub>X&#772;</sub> = STDEV.S($E$2:$E$101) &approx; 0.289 / &radic;4 = 0.144</code>!</p>
+      <p><strong>2. Trên Minitab:</strong> Vào <code>Stat &gt; Basic Statistics &gt; Display Descriptive Statistics</code> để đọc ngay chỉ số <strong><code>SE Mean</code></strong> (chính là <code>s / &radic;n</code>!). Để trực quan hóa kiểm định chuẩn cho cả <code>X</code> và <code>X&#772;</code>: vào <code>Stat &gt; Basic Statistics &gt; Normality Test</code> (Anderson-Darling, <code>p-value &ge; 0.05</code> xác nhận phân phối chuẩn)!</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY GEMBA &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Bóc Trần Sai Lầm &ldquo;Đem Đường Cong X&#772; So Với Dung Sai Khách Hàng&rdquo; Tại Trung Tâm Xử Lý Đơn</h2>
+    <div class="section-subheading">Tại sao nhầm lẫn CLT giữa X&#772; và X khiến doanh nghiệp trả 180.000 USD tiền phạt SLA dù báo cáo ghi &ldquo;99.9% Đạt Chuẩn&rdquo;?</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Một trung tâm xử lý đơn hàng e-commerce cam kết <code>USL = 30 phút/đơn</code>. Thời gian xử lý từng đơn (<code>X</code>) thực tế có phân phối <strong>lệch phải mạnh</strong> với <code>&mu; = 20 phút</code>, <code>&sigma; = 10 phút</code>. Một phân tích viên gom mỗi ngày <code>n = 25</code> đơn thành một phân nhóm <code>X&#772;</code>, thấy biểu đồ <code>X&#772;</code> cực kỳ chuẩn (nhờ CLT!) với <strong><code>&sigma;<sub>X&#772;</sub> = 10 / &radic;25 = 2.0 phút</code></strong>! Anh ta đặt <code>USL = 30 phút</code> lên đường cong <code>X&#772;</code>, tính ra <code>Z = (30 - 20) / 2.0 = +5.0&sigma;</code> và báo cáo Ban Giám đốc rằng <em>&ldquo;99.9999% đơn hàng đạt cam kết SLA&rdquo;</em>!</h4>
+      <p><strong>Can thiệp chuẩn Master Black Belt (VTT 04):</strong> Thực tế khách hàng khiếu nại dồn dập và đòi phạt hợp đồng <code>180.000 USD/năm</code>! Black Belt vạch trần ngay lỗi kinh điển: <code>&sigma;<sub>X&#772;</sub> = 2.0 phút</code> chỉ mô tả dao động của <strong>trung bình 25 đơn</strong> (dùng cho biểu đồ <code>Xbar</code>), KHÔNG mô tả trải nghiệm của <strong>từng khách hàng cá thể</strong>! Với từng đơn hàng cá thể (<code>&sigma; = 10 phút</code>, phân phối lệch phải), khoảng <code>16% &ndash; 22%</code> đơn thực sự vượt quá <code>30 phút</code>! Nhờ tách bạch <code>Xbar</code> (giám sát trôi lệch quy trình) và phân tích năng lực phi chuẩn trên dữ liệu cá thể <code>X</code> để triệt tiêu nút thắt cổ chai, dự án cắt giảm lỗi trễ hạn xuống dưới <code>1%</code> và thu hồi trọn vẹn <strong><code>180.000 USD</code> Hard Savings</strong>!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Hiểu Lệch CLT &amp; Trộn Lẫn X&#772; Với X</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Vẽ giới hạn dung sai khách hàng <code>LSL/USL</code> trực tiếp lên biểu đồ <code>Xbar</code> rồi kết luận sai lầm rằng sản phẩm cá thể đạt 5-Sigma.</li>
+          <li>Lầm tưởng rằng chỉ cần lấy mẫu lớn (<code>n = 100</code>) thì bản thân phân phối sản phẩm lỗi ngoài dây chuyền sẽ tự động &ldquo;biến thành phân phối chuẩn&rdquo;.</li>
+          <li>Từ chối dùng biểu đồ <code>Xbar</code> chỉ vì dữ liệu cá thể gốc hơi lệch (quên sức mạnh hội tụ chuẩn của CLT khi nhóm <code>n = 4..5</code>).</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Chuẩn Ứng Dụng CLT Của Master Black Belt</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Khóa chặt ranh giới: <strong><code>LCL/UCL</code></strong> đi với phân phối <strong><code>X&#772;</code></strong> (<code>&sigma;/&radic;n</code>); còn <strong><code>LSL/USL</code></strong> luôn đi với phân phối cá thể <strong><code>X</code></strong> (<code>&sigma;</code>)!</li>
+          <li>Khai thác CLT để vận hành vững chắc <code>Xbar-R/S</code>, <code>t-test</code>, <code>ANOVA</code> và <code>DOE</code> ngay cả khi quy trình gốc không chuẩn tuyệt đối.</li>
+          <li>Kiểm tra phân phối cá thể <code>X</code> bằng <code>Normality Test</code> trước khi chạy Capability; nếu cá thể phi chuẩn, dùng <code>Nonnormal Capability</code> (Weibull / Box-Cox)!</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định Định lý CLT (Slide 4), công thức &sigma;<sub>X&#772;</sub> = &sigma; / &radic;n, giới hạn kiểm soát Xbar và bẫy USL/LSL</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Nội Dung Cốt Lõi Của Định Lý Giới Hạn Trung Tâm (CLT &mdash; Slide 4)</span>
+      <div class="quiz-question">Câu 1: Theo đúng bài giảng <strong>Slide 4 &amp; VTT 04</strong> của Dr. Mikel J. Harry, <strong>Định lý Giới hạn Trung tâm (Central Limit Theorem &mdash; CLT)</strong> khẳng định chân lý cốt lõi nào sau đây?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0604-1', 'Trap: CLT NEVER changes the underlying distribution of INDIVIDUAL measurements X! If individual parts are Uniform or Skewed, collecting more parts still yields a Uniform or Skewed histogram of X!', 'Bẫy hiểu sai đối tượng của CLT: Thu thập thêm nhiều phép đo cá thể không bao giờ biến phân phối của cá thể X thành chuẩn; chỉ có phân phối của các TRUNG BÌNH MẪU X-bar mới hội tụ về chuẩn!')">A. Khi thu thập càng nhiều phép đo cá thể X thì chính bản thân phân phối các cá thể đó sẽ tự động chuyển thành đường cong chuẩn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0604-1', 'Trap: CLT does NOT require the underlying population to already be Normal! Its extraordinary power (Slide 4) is that X-bar converges to Normal even from Skewed, Uniform, or Triangular parents!', 'Bẫy thu hẹp phạm vi định lý: Sức mạnh vĩ đại nhất của CLT trên Slide 4 là phân phối X-bar vẫn hội tụ về chuẩn ngay cả khi tổng thể cá thể gốc bị lệch, hình chữ nhật đều hay hình tam giác!')">B. Phân phối của các trung bình mẫu X&#772; chỉ tiến về đường cong chuẩn khi và chỉ khi dữ liệu cá thể ban đầu đã là chuẩn sẵn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0604-1', 'Correct! Exact Slide 4 & VTT 04 CLT maxim: The distribution of sampling averages (X-bar) tends toward a Normal curve regardless of the underlying distribution of individual measurements (skewed, uniform, triangular)!', 'Chính xác! Đúng nguyên văn Slide 4 & VTT 04: Phân phối của các trung bình mẫu X-bar luôn có xu hướng tiến về phân phối chuẩn bất kể hình dạng phân phối gốc của các phép đo cá thể!')">C. Phân phối của các trung bình mẫu X&#772; luôn hội tụ về đường cong chuẩn bất kể hình dạng phân phối gốc của các phép đo cá thể</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0604-1', 'Trap: CLT governs the sampling distribution of the MEAN (X-bar) — it does NOT assert that Mode and Range become equal, nor that standard deviation of X-bar equals sigma!', 'Bẫy trộn lẫn khái niệm: CLT khẳng định tính chuẩn của phân phối trung bình mẫu X-bar với tâm mu và sai số chuẩn sigma / căn n, không khẳng định Mode bằng Range hay sigma không đổi!')">D. Khi tăng số phân nhóm lên vô cùng thì giá trị Mốt và Biên độ của các nhóm sẽ tự động bằng nhau và triệt tiêu sai lệch</button>
+      </div>
+      <div id="fb-bs0604-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Hai Tham Số Của Phân Phối Trung Bình Mẫu (&mu;<sub>X&#772;</sub> &amp; &sigma;<sub>X&#772;</sub>)</span>
+      <div class="quiz-question">Câu 2: Giả sử tổng thể cá thể <code>X</code> có trung bình <code>&mu;</code> và độ lệch chuẩn <code>&sigma;</code>. Khi lấy các phân nhóm ngẫu nhiên cỡ mẫu <code>n</code>, mối quan hệ đúng về <strong>tâm (<code>&mu;<sub>X&#772;</sub></code>)</strong> và <strong>độ lệch chuẩn (<code>&sigma;<sub>X&#772;</sub></code>)</strong> của phân phối trung bình mẫu <code>X&#772;</code> là gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0604-2', 'Correct! The sampling distribution of X-bar is centered exactly at the population mean (mu_Xbar = mu), while its spread (Standard Error) shrinks strictly by square root of n: sigma_Xbar = sigma / sqrt(n)!', 'Chính xác! Tâm của phân phối trung bình mẫu luôn trùng khít tâm tổng thể (mu_Xbar = mu), còn độ lệch chuẩn của trung bình mẫu co nhỏ đúng theo công thức sigma_Xbar = sigma / căn bậc hai của n!')">A. Tâm phân phối trung bình mẫu giữ nguyên bằng &mu;, còn độ lệch chuẩn co nhỏ theo công thức &sigma;<sub>X&#772;</sub> = &sigma; / &radic;n</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0604-2', 'Trap: Standard deviation shrinks by sqrt(n), NOT linearly by n! Dividing sigma by n (instead of sqrt(n)) is the Variance scaling factor (sigma^2 / n), NOT the Standard Deviation scaling factor!', 'Bẫy quên dấu căn bậc hai ở mẫu số: Phương sai mới chia cho n (sigma bình chia n), còn Độ lệch chuẩn của X-bar bắt buộc chia cho căn bậc hai của n (sigma / căn n), không chia thẳng cho n!')">B. Tâm phân phối trung bình mẫu giữ nguyên bằng &mu;, còn độ lệch chuẩn co nhỏ tuyến tính theo công thức &sigma;<sub>X&#772;</sub> = &sigma; / n</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0604-2', 'Trap: Averaging n observations REDUCES spread, it NEVER multiplies spread by sqrt(n)! Also the mean of X-bar stays at mu, it does NOT shrink by sqrt(n)!', 'Bẫy ngược chiều chia thành nhân: Lấy trung bình n số giúp triệt tiêu bớt sai số ngẫu nhiên nên độ lệch chuẩn phải GIẢM đi (chia cho căn n), còn tâm mu_Xbar luôn giữ nguyên bằng mu!')">C. Tâm phân phối trung bình mẫu giảm theo &mu; / &radic;n, còn độ lệch chuẩn mở rộng thêm theo công thức &sigma;<sub>X&#772;</sub> = &sigma; &times; &radic;n</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0604-2', 'Trap: If sigma_Xbar equaled sigma, sample size would have zero effect on precision! In reality, the variance of X-bar is sigma^2 / n, so its standard deviation is sigma / sqrt(n)!', 'Bẫy tưởng độ lệch chuẩn của X-bar vẫn bằng sigma: Nếu thế thì lấy mẫu lớn sẽ chẳng cải thiện độ chính xác; thực tế sigma_Xbar luôn nhỏ hơn sigma đúng bằng tỷ lệ 1 trên căn bậc hai của n!')">D. Cả tâm lẫn độ lệch chuẩn của trung bình mẫu đều giữ nguyên bằng &mu; và &sigma; bất kể cỡ mẫu n lớn nhỏ</button>
+      </div>
+      <div id="fb-bs0604-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Bài Toán Tính Sai Số Chuẩn &amp; Giới Hạn Kiểm Soát 3&sigma; Trên Biểu Đồ Xbar</span>
+      <div class="quiz-question">Câu 3: Một quy trình rót đóng chai có phân phối cá thể với <code>&mu; = 500.0 ml</code> và <code>&sigma; = 12.0 ml</code>. Kỹ sư lấy các phân nhóm cỡ <strong><code>n = 9</code> chai</strong> để giám sát trên biểu đồ <code>Xbar</code>. Giá trị <strong><code>&sigma;<sub>X&#772;</sub></code></strong> và cặp giới hạn kiểm soát <strong><code>3&sigma; (LCL / UCL)</code></strong> của biểu đồ <code>Xbar</code> bằng bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0604-3', 'Trap: [464.0, 536.0] used the INDIVIDUAL standard deviation sigma = 12.0 ml instead of sigma_Xbar = 12.0 / sqrt(9) = 4.0 ml! Xbar control limits must use sigma / sqrt(n) = 4.0 ml!', 'Bẫy dùng nhầm sigma cá thể (12.0 ml) cho biểu đồ Xbar: Với n = 9, sai số chuẩn sigma_Xbar = 12.0 / căn 9 = 4.0 ml &rArr; giới hạn kiểm soát 3-sigma phải là 500.0 +/- 3(4.0) = [488.0, 512.0] ml!')">A. Sai số chuẩn &sigma;<sub>X&#772;</sub> = 12.0 ml nên cặp giới hạn kiểm soát 3&sigma; trên biểu đồ Xbar là [464.0 ml ; 536.0 ml]</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0604-3', 'Trap: 1.33 ml wrongly divided sigma = 12.0 by n = 9 instead of sqrt(9) = 3! Exact formula: sigma_Xbar = 12.0 / sqrt(9) = 12.0 / 3 = 4.0 ml => LCL/UCL = 500 +/- 12 = [488.0, 512.0] ml!', 'Bẫy quên lấy căn bậc hai của 9 (chia thẳng 12.0 cho 9 ra 1.33 ml): Công thức chuẩn là 12.0 / căn 9 = 12.0 / 3 = 4.0 ml &rArr; giới hạn 3-sigma của Xbar là [488.0 ml ; 512.0 ml]!')">B. Sai số chuẩn &sigma;<sub>X&#772;</sub> = 1.33 ml nên cặp giới hạn kiểm soát 3&sigma; trên biểu đồ Xbar là [496.0 ml ; 504.0 ml]</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0604-3', 'Trap: [492.0, 508.0] multiplied sigma_Xbar = 4.0 ml by 2 instead of 3! Standard Six Sigma Shewhart control charts use +/- 3 standard errors: 500.0 +/- 3(4.0) = [488.0, 512.0] ml!', 'Bẫy chỉ nhân 2 lần sai số chuẩn thay vì 3 lần (500 +/- 8): Biểu đồ kiểm soát chuẩn Six Sigma dùng biên 3-sigma &rArr; 500.0 +/- 3(4.0) = [488.0 ml ; 512.0 ml]!')">C. Sai số chuẩn &sigma;<sub>X&#772;</sub> = 4.0 ml nên cặp giới hạn kiểm soát 3&sigma; trên biểu đồ Xbar là [492.0 ml ; 508.0 ml]</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0604-3', 'Correct! sigma_Xbar = sigma / sqrt(n) = 12.0 / sqrt(9) = 12.0 / 3 = 4.0 ml! Therefore 3-sigma Xbar control limits = 500.0 +/- 3(4.0) = 500.0 +/- 12.0 = [488.0 ml ; 512.0 ml]!', 'Chính xác! Sai số chuẩn sigma_Xbar = 12.0 / căn 9 = 4.0 ml &rArr; cặp giới hạn kiểm soát 3-sigma của biểu đồ Xbar là 500.0 +/- 3(4.0) = [488.0 ml ; 512.0 ml]!')">D. Sai số chuẩn &sigma;<sub>X&#772;</sub> = 4.0 ml nên cặp giới hạn kiểm soát 3&sigma; trên biểu đồ Xbar là [488.0 ml ; 512.0 ml]</button>
+      </div>
+      <div id="fb-bs0604-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Bài Toán Tính Điểm Chuẩn Z<sub>X&#772;</sub> Để Bắt Sống Dịch Chuyển Tâm Quy Trình</span>
+      <div class="quiz-question">Câu 4: Một máy phay CNC đang chạy chuẩn tại <code>&mu; = 100.0 &mu;m</code>, <code>&sigma; = 8.0 &mu;m</code>. Ca chiều lấy một phân nhóm <strong><code>n = 16</code> chi tiết</strong> đo được trung bình <strong><code>X&#772; = 107.0 &mu;m</code></strong>. Điểm chuẩn <strong><code>Z<sub>X&#772;</sub></code></strong> của trung bình mẫu này bằng bao nhiêu và nó có vượt ngưỡng báo động <code>3&sigma;</code> không?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0604-4', 'Trap: +0.875 divided (107 - 100) by individual sigma = 8.0 instead of sigma_Xbar = 8.0 / sqrt(16) = 2.0! A 7-micron shift in a 16-part average is +3.50 standard errors — a clear out-of-control signal!', 'Bẫy chia độ lệch 7 micron cho sigma cá thể (8.0 ra +0.875): Vì đây là trung bình của 16 chi tiết nên mẫu số phải là sigma_Xbar = 8.0 / căn 16 = 2.0 &rArr; Z = 7 / 2.0 = +3.50 (vượt biên 3-sigma)!')">A. Điểm Z = +0.875 (lấy 7 chia 8.0) nên trung bình mẫu vẫn hoàn toàn ổn định trong vùng kiểm soát 3&sigma;</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0604-4', 'Correct! sigma_Xbar = 8.0 / sqrt(16) = 2.0 microns => Z_Xbar = (107.0 - 100.0) / 2.0 = +3.50! Because +3.50 exceeds +3.0, this triggers an immediate out-of-control alarm for an upward mean shift!', 'Chính xác! Sai số chuẩn sigma_Xbar = 8.0 / căn 16 = 2.0 micron &rArr; Z_Xbar = (107.0 - 100.0) / 2.0 = +3.50! Do vượt quá +3.0 nên phát tín hiệu báo động mất kiểm soát dịch tâm lên trên!')">B. Điểm Z = +3.50 (vì &sigma;<sub>X&#772;</sub> = 8.0 / 4 = 2.0) nên đã vượt biên +3&sigma; và phát báo động dịch tâm ngay</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0604-4', 'Trap: +14.0 wrongly divided sigma = 8.0 by n = 16 (getting 0.5) instead of sqrt(16) = 4 (getting 2.0)! Always divide sigma by sqrt(n): 8.0 / 4 = 2.0 => Z = 7 / 2.0 = +3.50!', 'Bẫy quên lấy căn 16 (lấy 8.0 / 16 = 0.5 rồi chia 7 / 0.5 ra +14.0): Phải chia cho căn 16 bằng 4 để ra sigma_Xbar = 2.0 &rArr; Z_Xbar = 7 / 2.0 = +3.50!')">C. Điểm Z = +14.00 (vì &sigma;<sub>X&#772;</sub> = 8.0 / 16 = 0.5) nên báo động máy đã hỏng hoàn toàn và phải hủy cả lô hàng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0604-4', 'Trap: +1.75 mistakenly multiplied by 2 instead of dividing by 2 (or used n = 4 instead of n = 16)! With n = 16, sqrt(n) = 4, sigma_Xbar = 8/4 = 2.0, so Z = (107 - 100)/2.0 = +3.50!', 'Bẫy nhầm căn của 16 thành 2 (ra sigma_Xbar = 4.0 và Z = +1.75): Căn bậc hai của 16 bằng 4 nên sigma_Xbar = 8.0 / 4 = 2.0 &rArr; Z_Xbar = 7.0 / 2.0 = +3.50 vượt ngưỡng +3-sigma!')">D. Điểm Z = +1.75 (vì &sigma;<sub>X&#772;</sub> = 8.0 / 2 = 4.0) nên nằm dưới ngưỡng +2&sigma; và chưa cần can thiệp chỉnh máy</button>
+      </div>
+      <div id="fb-bs0604-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Bài Toán Tính Ngược Độ Lệch Chuẩn Cá Thể (&sigma;) Từ Độ Lệch Chuẩn Của Trung Bình (&sigma;<sub>X&#772;</sub>)</span>
+      <div class="quiz-question">Câu 5: Khi chạy phân tích trên Minitab cho một tập dữ liệu gồm <strong><code>n = 25</code> quan sát</strong>, bảng <code>Display Descriptive Statistics</code> hiển thị <strong><code>SE Mean = 1.60 mm</code></strong>. Độ lệch chuẩn của các phép đo cá thể (<strong><code>s</code></strong>) trong mẫu này bằng bao nhiêu?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0604-5', 'Trap: 0.32 mm divided SE Mean by sqrt(25) instead of multiplying! Since SE Mean = s / sqrt(n), solving backward for s gives s = SE Mean x sqrt(n) = 1.60 x 5 = 8.00 mm!', 'Bẫy chia ngược thay vì nhân lên: Vì SE Mean = s / căn n nên muốn tìm ngược độ lệch chuẩn cá thể s phải nhân lên: s = 1.60 x căn 25 = 1.60 x 5 = 8.00 mm (lớn hơn SE Mean)!')">A. Đúng 0.32 mm vì lấy SE Mean (1.60 mm) chia tiếp cho căn 25 để quy về độ lệch chuẩn từng sản phẩm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0604-5', 'Trap: 40.00 mm multiplied SE Mean by n = 25 instead of sqrt(25) = 5! The exact inverse relation is s = SE Mean x sqrt(n) = 1.60 x 5 = 8.00 mm!', 'Bẫy nhân thẳng với n = 25 mà quên lấy căn bậc hai: Quan hệ chuẩn là s = SE Mean nhân căn bậc hai của n = 1.60 x 5 = 8.00 mm, không phải 40.00 mm!')">B. Đúng 40.00 mm vì lấy SE Mean (1.60 mm) nhân trực tiếp với cỡ mẫu n = 25 để phục hồi độ lệch chuẩn tổng thể</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0604-5', 'Correct! Since SE Mean = s / sqrt(n), multiplying both sides by sqrt(n) recovers the individual standard deviation: s = SE Mean x sqrt(25) = 1.60 x 5 = 8.00 mm!', 'Chính xác! Từ công thức SE Mean = s / căn n, suy ngược ra độ lệch chuẩn cá thể s = SE Mean x căn 25 = 1.60 x 5 = 8.00 mm!')">C. Đúng 8.00 mm vì từ công thức SE Mean = s / &radic;n suy ngược ra s = 1.60 &times; &radic;25 = 1.60 &times; 5 = 8.00 mm</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0604-5', 'Trap: SE Mean (1.60 mm) is NEVER equal to individual s when n > 1! Individual parts vary 5 times wider than averages of 25 parts: s = 1.60 x 5 = 8.00 mm!', 'Bẫy đồng nhất SE Mean với độ lệch chuẩn cá thể s: Khi n = 25, các sản phẩm cá thể biến động rộng gấp 5 lần so với trung bình nhóm 25 sản phẩm &rArr; s = 1.60 x 5 = 8.00 mm!')">D. Đúng 1.60 mm vì SE Mean trên Minitab chính là tên viết tắt của độ lệch chuẩn cá thể mẫu 25 sản phẩm</button>
+      </div>
+      <div id="fb-bs0604-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Bóc Trần Bẫy &ldquo;Đặt USL/LSL Lên Đường Cong X&#772; Của Biểu Đồ Xbar&rdquo;</span>
+      <div class="quiz-question">Câu 6: Trong buổi duyệt Tollgate, một kỹ sư chiếu biểu đồ <code>Xbar</code> (<code>n = 25</code>, <code>&mu; = 20 phút</code>, <code>&sigma;<sub>X&#772;</sub> = 2.0 phút</code>) có toàn bộ điểm nằm lọt thỏm dưới đường <code>USL = 30 phút</code> rồi kết luận: <em>&ldquo;Nhờ CLT, 99.99% đơn hàng của khách đều giao dưới 30 phút!&rdquo;</em> Master Black Belt phản bác thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0604-6', 'Correct! Never compare X-bar (sigma/sqrt(n) = 2.0) against customer USL! Individual orders vary 5x wider (sigma = 10.0 min) and may be skewed — evaluate customer SLA directly on individual X!', 'Chính xác! Cấm so đường cong X-bar (sai số chuẩn 2.0 phút) với USL khách hàng; khách hàng nhận từng đơn cá thể (biến động rộng gấp 5 lần = 10.0 phút và có thể lệch phải), nên phải đo năng lực trên X!')">A. Bác bỏ ngay vì khách hàng nhận từng đơn cá thể X (&sigma; rộng gấp 5 lần = 10 phút), cấm so đường cong X&#772; với USL</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0604-6', 'Trap: Increasing n from 25 to 100 only shrinks sigma_Xbar further to 1.0 min, making the fake capability illusion even worse while real customers STILL wait past 30 minutes!', 'Bẫy tăng cỡ mẫu lên n = 100 để ép X-bar đẹp hơn: Tăng n chỉ thu hẹp đường cong X-bar chứ không hề làm khách hàng chờ nhanh hơn; phải đo tỷ lệ lỗi thật trên từng đơn hàng cá thể X!')">B. Yêu cầu tăng cỡ mẫu phân nhóm từ n = 25 lên n = 100 để đường cong X&#772; càng chuẩn hơn và nâng tỷ lệ đạt SLA lên 6-Sigma</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0604-6', 'Trap: Plotting USL on an Xbar chart is one of the worst SPC sins in Six Sigma! Control limits (LCL/UCL) belong on Xbar; Specification limits (LSL/USL) belong ONLY on Individual distributions!', 'Bẫy chấp thuận vẽ USL lên biểu đồ Xbar: Đây là lỗi sơ đẳng cấm kỵ trong SPC; biểu đồ Xbar chỉ đặt LCL/UCL để bắt lệch tâm quy trình, còn USL/LSL chỉ so với từng cá thể X!')">C. Chấp thuận kết luận 99.99% đạt SLA vì định lý CLT đảm bảo mọi đơn hàng trong nhóm n = 25 đều chuẩn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0604-6', 'Trap: Keeping USL on Xbar and simply dividing USL by sqrt(25) makes no engineering sense! Always compute process capability (Cpk/Ppk or non-normal % out of spec) directly on the individual X data!', 'Bẫy chia USL cho căn 25 để khớp với biểu đồ Xbar: Giới hạn khách hàng không bao giờ chia cho căn n; hãy tách riêng biểu đồ Xbar để theo dõi ổn định và chạy Capability trực tiếp trên dữ liệu cá thể X!')">D. Giữ nguyên biểu đồ Xbar để đánh giá SLA nhưng chia đường USL = 30 phút cho căn bậc hai của 25 để khớp đơn vị sai số</button>
+      </div>
+      <div id="fb-bs0604-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Ứng Dụng CLT Vào Biểu Đồ Kiểm Soát Cho Quy Trình Có Dữ Liệu Gốc Phân Phối Đều / Lệch Nhẹ</span>
+      <div class="quiz-question">Câu 7: Một dây chuyền đóng gói có dữ liệu trọng lượng cá thể hơi lệch (kiểm định chuẩn cá thể có <code>p = 0.02 &lt; 0.05</code>). Nhóm dự án lo lắng rằng <em>&ldquo;dữ liệu cá thể không chuẩn thì không thể dùng biểu đồ kiểm soát <code>Xbar</code> được&rdquo;</em>! Là Master Black Belt, bạn giải thích dựa trên <strong>Slide 4 (CLT)</strong> như thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0604-7', 'Trap: Abandoning Xbar charts whenever individuals show slight skewness throws away the single greatest practical gift of CLT! With rational subgroups of n = 4 or 5, Xbar becomes strongly Normal!', 'Bẫy bỏ hẳn biểu đồ Xbar khi cá thể hơi lệch: Chính nhờ CLT trên Slide 4 mà trung bình phân nhóm n = 4 hoặc n = 5 đã hội tụ rất mạnh về chuẩn, giúp biểu đồ Xbar vận hành chính xác!')">A. Đồng ý hủy bỏ hoàn toàn biểu đồ Xbar vì kiểm định chuẩn trên cá thể có p = 0.02 chứng tỏ mọi biểu đồ trung bình đều sai</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0604-7', 'Trap: Switching from Xbar (n = 5) to an Individuals I-MR chart (n = 1) actually MAKES non-normality worse because n = 1 has ZERO CLT averaging benefit!', 'Bẫy chuyển ngược sang biểu đồ cá thể I-MR (n = 1): Ở n = 1 hoàn toàn KHÔNG có hiệu ứng làm chuẩn của CLT nên biểu đồ I-MR lại nhạy với độ lệch gấp nhiều lần so với Xbar (n = 4..5)!')">B. Đề nghị chuyển ngay từ biểu đồ phân nhóm Xbar sang biểu đồ cá thể đơn lẻ I-MR (n = 1) vì I-MR không cần giả định chuẩn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0604-7', 'Trap: Deleting the skewed tail points until p > 0.05 is outright data falsification! Never delete valid process data — leverage CLT with rational subgrouping (n = 4..5) and verify X-bar normality!', 'Bẫy cắt bỏ các điểm ở đuôi lệch để ép p > 0.05: Xóa dữ liệu thật để ép phân phối chuẩn là gian lận thống kê nghiêm trọng; hãy giữ nguyên dữ liệu gốc và tận dụng CLT qua phân nhóm n = 4..5!')">C. Xóa bớt các điểm đo nằm ở đuôi lệch cho đến khi p-value của dữ liệu cá thể vượt trên 0.05 rồi mới bắt đầu vẽ Xbar</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0604-7', 'Correct! By CLT (Slide 4), subgroup averages of n = 4 to 5 rapidly approach Normality even when individual measurements are mildly skewed — keep Xbar for monitoring and verify normality on the subgroup means!', 'Chính xác! Nhờ CLT (Slide 4), trung bình các phân nhóm n = 4 đến 5 hội tụ rất nhanh về phân phối chuẩn dù cá thể gốc hơi lệch — cứ vận hành Xbar bình thường và kiểm định chuẩn trên chính cột X-bar!')">D. Vẫn dùng tốt biểu đồ Xbar vì nhờ CLT, trung bình phân nhóm n = 4..5 hội tụ rất nhanh về chuẩn dù cá thể gốc hơi lệch</button>
+      </div>
+      <div id="fb-bs0604-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Tối Ưu Hóa Chi Phí Kiểm Soát Khi Chọn Cỡ Mẫu Phân Nhóm Trong Kiểm Định Giả Thuyết / DOE</span>
+      <div class="quiz-question">Câu 8: Nhóm cải tiến cần phát hiện mức giảm thời gian chu kỳ cực nhỏ <code>&Delta; = 1.5 giây</code> trên quy trình có biến động cá thể lớn (<code>&sigma; = 9.0 giây</code>) và phân phối hơi lệch. Dựa vào <strong>CLT (<code>&sigma;<sub>X&#772;</sub> = &sigma; / &radic;n</code>)</strong>, chiến lược thu thập dữ liệu nào vừa đảm bảo tính chuẩn cho kiểm định <code>t-test</code> vừa đủ sắc bén để bắt tín hiệu <code>1.5 giây</code>?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0604-8', 'Trap: At n = 3, sigma_Xbar = 9.0 / sqrt(3) = 5.20 s — more than 3x larger than the 1.5 s signal! The true improvement will be completely drowned in sampling noise (massive Type II Beta error)!', 'Bẫy lấy mẫu quá nhỏ n = 3: Khi n = 3, sai số chuẩn tới 5.20 giây (lớn gấp 3.5 lần tín hiệu 1.5 giây cần bắt) nên kiểm định t-test gần như chắc chắn bỏ sót cải tiến thật!')">A. Chỉ cần lấy mẫu cực nhỏ n = 3 cho mỗi phương án để tiết kiệm chi phí đo, vì CLT luôn đảm bảo t-test phát hiện mọi khác biệt</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0604-8', 'Correct! Increasing sample size (e.g., n >= 36 gives sigma_Xbar = 9/6 = 1.5 s, or power-calculated n) simultaneously guarantees CLT Normality of X-bar AND shrinks standard error enough to detect the 1.5 s improvement!', 'Chính xác! Tính cỡ mẫu đủ lớn (VD n &ge; 36 giúp co sai số chuẩn xuống &le; 1.5 giây theo sigma/căn n) đồng thời đảm bảo tính chuẩn CLT cho t-test lẫn đủ lực thống kê (Power) bắt tín hiệu 1.5 giây!')">B. Tính cỡ mẫu n đủ lớn theo &sigma;/&radic;n (VD n &ge; 36) để vừa đảm bảo chuẩn CLT vừa co sai số chuẩn đủ sắc bắt tín hiệu 1.5 giây</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0604-8', 'Trap: Measuring only 1 cycle before and 1 cycle after (n = 1) has sigma = 9.0 s noise against a 1.5 s target — completely blind to random noise and totally invalid for statistical inference!', 'Bẫy chỉ đo 1 chu kỳ trước và 1 chu kỳ sau: Với nhiễu nền sigma = 9.0 giây, so sánh 2 lần bấm giờ đơn lẻ hoàn toàn là đánh bạc theo may rủi, không có giá trị kiểm định thống kê!')">C. Chỉ đo đúng một chu kỳ trước cải tiến và một chu kỳ sau cải tiến để tránh hiện tượng phân phối trung bình bị co hẹp quá mức</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0604-8', 'Trap: Comparing Medians with n = 3 still suffers huge sampling error and low statistical power! When detecting a small 1.5 s mean shift against sigma = 9.0 s, proper sample-size planning via CLT is mandatory!', 'Bẫy đổi sang so sánh 2 số Median từ mẫu n = 3: Cỡ mẫu n = 3 dù dùng Median hay Mean đều bị nhiễu mẫu cực lớn nhấn chìm tín hiệu 1.5 giây; bắt buộc tăng cỡ mẫu n theo bài toán Power & CLT!')">D. Chuyển sang so sánh trực tiếp hai giá trị Median từ mẫu n = 3 để không cần quan tâm đến độ lớn của độ lệch chuẩn 9.0 giây</button>
+      </div>
+      <div id="fb-bs0604-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Chân Lý Cốt Lõi Của Bài 04 (Central Limit Theorem)</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem chuẩn định nghĩa Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Khẩu quyết nguyên văn của <strong>Central Limit Theorem (CLT)</strong> trên Slide 4 SSMI là gì?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Khi số lượng trung bình mẫu (phân nhóm) tiến đến vô cùng, <strong>phân phối của các trung bình mẫu (<code>X&#772;</code>)</strong> sẽ tiến đến <strong>Đường cong Chuẩn (Normal)</strong>, bất kể phân phối gốc của các phép đo cá thể có hình dạng gì!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">4 dạng phân phối cá thể phi chuẩn nào được Dr. Harry vẽ minh họa hội tụ về Chuẩn trên Slide 4?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Gồm: <strong>(1) Lệch phải (Right-skewed)</strong>, <strong>(2) Lệch trái (Left-skewed)</strong>, <strong>(3) Hình vuông / Đều (Uniform)</strong> và <strong>(4) Hình tam giác (Triangular)</strong> &mdash; tất cả đều cho ra <code>X&#772;</code> dạng hình chuông chuẩn!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Công thức tính <strong>tâm (<code>&mu;<sub>X&#772;</sub></code>)</strong> và <strong>Sai số chuẩn (<code>&sigma;<sub>X&#772;</sub></code>)</strong> của phân phối trung bình mẫu?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong><code>&mu;<sub>X&#772;</sub> = &mu;</code></strong> (không chệch tâm tổng thể) và <strong><code>&sigma;<sub>X&#772;</sub> = &sigma; / &radic;n</code></strong> (Minitab hiển thị là <code>SE Mean</code>)!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Tại sao <strong>CẤM tuyệt đối</strong> đặt dung sai khách hàng <code>LSL/USL</code> lên phân phối <code>X&#772;</code> (biểu đồ <code>Xbar</code>)?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Vì đường cong <code>X&#772;</code> hẹp hơn phân phối sản phẩm cá thể <code>X</code> gấp <strong><code>&radic;n</code> lần</strong>! Khách hàng trải nghiệm từng cá thể <code>X</code>, không trải nghiệm trung bình nhóm <code>X&#772;</code>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Những công cụ thực chiến nào của Six Sigma đứng trực tiếp trên vai của <strong>CLT</strong> (VTT 04)?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Gồm: <strong>Biểu đồ Kiểm soát SPC (<code>Xbar-R, Xbar-S</code>)</strong>, <strong>Kiểm định giả thuyết (<code>1-sample/2-sample t-test, ANOVA</code>)</strong>, <strong>Khoảng tin cậy cho trung bình</strong> và <strong>Thiết kế Thí nghiệm (<code>DOE</code>)</strong>!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước kiểm toán ranh giới X&#772; vs. X và ứng dụng CLT ngay vào hệ thống SPC của nhà máy</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1 (Gỡ Bỏ Ngay Mọi Đường LSL/USL Vẽ Sai Trên Biểu Đồ Xbar):</strong> Rà soát toàn bộ biểu đồ kiểm soát SPC đang treo tại xưởng; đảm bảo biểu đồ <code>Xbar</code> chỉ hiển thị đường tâm <code>X&#772;&#772;</code> và giới hạn kiểm soát <code>LCL/UCL</code> (<code>&plusmn;3&sigma;/&radic;n</code>), tuyệt đối không vẽ đè dung sai khách hàng lên trục <code>Xbar</code>!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2 (Phân Biệt SE Mean Với StDev Trong Báo Cáo Minitab):</strong> Kiểm tra lại mọi báo cáo Capability của đội ngũ Green Belt để chắc chắn không ai dùng nhầm cột <code>SE Mean</code> (<code>s/&radic;n</code>) thay cho <code>StDev</code> (<code>s</code>) khi tính năng lực quy trình <code>C<sub>pk</sub>/P<sub>pk</sub></code>!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3 (Tận Dụng Phân Nhóm n = 4..5 Để Vận Hành Xbar Cho Quy Trình Hơi Lệch):</strong> Với các công đoạn dịch vụ hoặc sản xuất có dữ liệu cá thể hơi lệch, thiết lập phân nhóm hợp lý <code>n = 4..5</code> theo từng giờ/ca để tận dụng sức mạnh hội tụ chuẩn của CLT trên biểu đồ <code>Xbar</code>, đồng thời dùng phân tích phi chuẩn riêng để báo cáo tỷ lệ lỗi cá thể với khách hàng!</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>

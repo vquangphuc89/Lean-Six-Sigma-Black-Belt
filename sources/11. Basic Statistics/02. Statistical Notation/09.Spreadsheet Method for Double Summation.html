@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 09: Phương Pháp Bảng Tính Excel Cho Tích Hai Tổng (ΣY)(ΣX), Đối Chiếu Σ(Y_i X_i) &amp; Cầu Nối S_xy Trong Hồi Quy — Six Sigma Masterclass</title>
+<style>
+  :root {
+    --wood-deep: #022c22;
+    --wood-dark: #064e3b;
+    --wood-forest: #1b4332;
+    --water-ocean: #082f49;
+    --emerald: #059669;
+    --emerald-vibrant: #10b981;
+    --emerald-mint: #6ee7b7;
+    --vi-green: #047857;
+    --vi-green-2: #065f46;
+    --red: #b91c1c;
+    --green: #16a34a;
+    --gold-bg: #fefce8;
+    --gold-border: #d97706;
+    --wood-bark: #78350f;
+    --bg-paper: #f0f7f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-paper);
+    color: #0f241d;
+    line-height: 1.68;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+  a { color: var(--emerald); text-decoration: none; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 55%, var(--water-ocean) 120%);
+    color: #fff;
+    padding: 48px 24px 38px;
+    margin-bottom: 36px;
+    box-shadow: 0 10px 32px rgba(2,44,34,0.35);
+    border-bottom: 4px solid var(--emerald);
+  }
+  .hero-inner { max-width: 1160px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.18);
+    border: 1px solid rgba(110,231,183,0.45);
+    color: var(--emerald-mint);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero-title { font-size: 2.15rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; line-height: 1.2; }
+  .hero-title-en { font-size: 1.15rem; color: var(--emerald-mint); margin: 0 0 16px; font-weight: 500; }
+  .hero-desc { font-size: 1.02rem; color: #d1fae5; max-width: 960px; margin: 0; line-height: 1.6; }
+
+  .section-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 20px rgba(6,78,59,0.07);
+    border-top: 5px solid var(--emerald);
+    border-bottom: 1px solid #d1fae5;
+  }
+  .section-num {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-heading { font-size: 1.55rem; color: var(--wood-dark); margin: 0 0 4px; font-weight: 800; }
+  .section-subheading { font-size: 1.05rem; color: var(--vi-green); font-style: italic; margin: 0 0 20px; font-weight: 600; }
+
+  .exec-summary {
+    background: #f4fbf7;
+    border: 1px solid #d1fae5;
+    border-left: 6px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .exec-summary ul { margin: 8px 0 0; padding-left: 20px; }
+  .exec-summary li { margin-bottom: 10px; font-size: 1rem; color: #0f241d; }
+  .exec-summary strong { color: var(--wood-dark); }
+
+  .pro-tip {
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+    border-left: 6px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 22px 0;
+  }
+  .pro-tip-title { font-size: 0.95rem; font-weight: 800; color: var(--wood-bark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .pro-tip-desc { font-size: 0.96rem; color: #713f12; margin: 0; }
+
+  .math-card {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 20px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.25);
+  }
+  .math-card .title {
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--emerald-mint);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .math-equation {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-family: 'Cambria Math', Georgia, serif;
+    font-size: 1.16rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 8px 0 14px;
+    line-height: 1.4;
+  }
+  .math-op {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.05;
+    margin: 0 2px;
+  }
+  .math-op .op-top { font-size: 0.78rem; color: #fef08a; font-weight: 800; }
+  .math-op .op-sym { font-size: 2.05rem; color: #ffffff; font-weight: 400; line-height: 0.95; }
+  .math-op .op-bot { font-size: 0.76rem; color: var(--emerald-mint); font-weight: 800; }
+  .math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    padding: 0 8px;
+  }
+  .math-num {
+    border-bottom: 2px solid var(--emerald-mint);
+    padding-bottom: 4px;
+    color: #ffffff;
+    font-size: 1.0rem;
+  }
+  .math-den {
+    padding-top: 4px;
+    color: var(--emerald-mint);
+    font-size: 1.0rem;
+  }
+  .math-var { font-style: italic; color: #ffffff; }
+  .math-card .desc {
+    font-size: 0.92rem;
+    color: #d1fae5;
+    margin-top: 10px;
+    line-height: 1.6;
+    border-top: 1px dashed rgba(110,231,183,0.3);
+    padding-top: 10px;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+  .math-card .desc strong { color: #ffffff; }
+
+  .tool-recipe {
+    background: linear-gradient(135deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ecfdf5;
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 22px 0;
+    border: 1.5px solid var(--emerald);
+    box-shadow: 0 4px 16px rgba(2,44,34,0.22);
+  }
+  .tool-recipe .recipe-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--emerald-mint);
+    margin-bottom: 10px;
+  }
+  .tool-recipe p { margin: 0 0 10px; font-size: 0.94rem; color: #d1fae5; }
+  .tool-recipe p:last-child { margin-bottom: 0; }
+  .tool-recipe code {
+    background: rgba(255,255,255,0.12);
+    color: #fef08a;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.9rem;
+  }
+
+  .table-responsive { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid #d1fae5; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    text-align: left;
+    background: #ffffff;
+  }
+  .data-table th {
+    background: linear-gradient(135deg, var(--wood-dark), var(--vi-green));
+    color: #ffffff;
+    padding: 13px 14px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--emerald);
+  }
+  .data-table th .th-vi {
+    display: block;
+    color: #a7f3d0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.77rem;
+    margin-top: 2px;
+  }
+  .data-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    vertical-align: top;
+  }
+  .data-table tr:hover { background: #f0fdf4; }
+
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin: 20px 0; }
+  .trait-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid var(--emerald);
+    border-radius: 8px;
+    padding: 16px 18px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .trait-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+  .trait-badge {
+    display: inline-block;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .trait-title { font-size: 1.04rem; font-weight: 700; color: var(--wood-dark); margin: 0 0 6px; }
+  .trait-desc { font-size: 0.91rem; color: #334155; margin: 0; }
+
+  .case-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid var(--water-ocean);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0 24px;
+  }
+  .case-box h4 { margin: 0 0 8px; color: var(--water-ocean); font-size: 1.08rem; }
+  .case-box p { margin: 0 0 10px; color: #1e293b; font-size: 0.96rem; }
+  .case-box p:last-child { margin-bottom: 0; }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin: 24px 0;
+  }
+  .vs-col { border-radius: 10px; padding: 20px 22px; }
+  .vs-col.bad { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .vs-col.good { background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+  .vs-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .vs-badge.bad { background: #dc2626; color: #fff; }
+  .vs-badge.good { background: #059669; color: #fff; }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--wood-dark);
+    font-size: 1.1rem;
+  }
+  @media (max-width: 768px) {
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+  }
+
+  .quiz-section { margin-top: 30px; }
+  .quiz-card {
+    background: #fdfdfd;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid var(--emerald);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .quiz-tier {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tier-1 { background: #dbeafe; color: #1e40af; }
+  .tier-2 { background: #fef3c7; color: #92400e; }
+  .tier-3 { background: #fee2e2; color: #991b1b; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: var(--wood-deep); margin: 0 0 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover:not(:disabled) { background: #f1f5f9; border-color: var(--emerald); color: var(--wood-dark); }
+  .quiz-btn:disabled { cursor: default; }
+  .quiz-btn.correct { background: #dcfce7 !important; border-color: var(--green) !important; color: #14532d !important; font-weight: 700; }
+  .quiz-btn.wrong { background: #fee2e2 !important; border-color: var(--red) !important; color: #7f1d1d !important; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .quiz-fb.show { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-fb.success { background: var(--wood-deep); color: #ecfdf5; border-left: 4px solid var(--emerald-mint); }
+  .quiz-fb.error { background: #450a0a; color: #fee2e2; border-left: 4px solid #ef4444; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin: 24px 0;
+  }
+  .flashcard { height: 225px; perspective: 1000px; cursor: pointer; }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #a7f3d0;
+    color: var(--wood-deep);
+  }
+  .fc-front .fc-q { font-size: 1.05rem; font-weight: 800; color: var(--wood-dark); margin-bottom: 10px; }
+  .fc-front .fc-hint { font-size: 0.8rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .fc-back {
+    background: linear-gradient(145deg, var(--wood-deep) 0%, var(--wood-dark) 100%);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    border: 2px solid var(--emerald);
+  }
+  .fc-back .fc-a { font-size: 0.91rem; line-height: 1.55; color: #ecfdf5; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .action-item:hover { background: #f0fdf4; border-color: #a7f3d0; }
+  .action-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--emerald);
+    cursor: pointer;
+  }
+  .action-text { font-size: 0.98rem; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Basic Statistics &bull; Statistical Notation &bull; Lesson 09</div>
+    <h1 class="hero-title">BÀI 09: PHƯƠNG PHÁP BẢNG TÍNH EXCEL CHO TÍCH HAI TỔNG (&Sigma;Y)(&Sigma;X), ĐỐI CHIẾU &Sigma;(Y<sub>i</sub>X<sub>i</sub>) &amp; CẦU NỐI S<sub>xy</sub> TRONG HỒI QUY</h1>
+    <div class="hero-title-en">Spreadsheet Method for Double Summation</div>
+    <p class="hero-desc">Khép lại chuyên đề <strong>Statistical Notation (VTT 09 SSMI)</strong> với kỹ thuật kết hợp hai phép tổng nhân nhau <strong><code>(&Sigma;Y)(&Sigma;X)</code></strong> trên <code>3</code> cặp đo thực tế (<code>Y</code> = độ dày chi tiết tại <code>B3:B5</code> tổng <code>B6 = 9</code>; <code>X</code> = nhiệt độ tạo hình tại <code>C3:C5 = 4, 6, 2</code> tổng <code>C6 = 12</code> &rArr; <strong><code>=B6*C6 = 108</code></strong>), phân tách tuyệt đối với tổng tích cặp <code>=SUMPRODUCT()</code> (<code>38</code>) để lắp ghép hoàn chỉnh công thức <strong>Tổng tích chéo <code>S<sub>xy</sub></code></strong> của Tương quan &amp; Hồi quy tuyến tính!</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRỤ CỘT 1: EXECUTIVE BRIEFING -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 1 • TÓM TẮT ĐIỀU HÀNH</span>
+    <h2 class="section-heading">Executive Summary &amp; Tích Của Hai Phép Tổng (&Sigma;Y)(&Sigma;X) Trên Bảng Tính Excel (VTT 09)</h2>
+    <div class="section-subheading">Nắm trọn cốt lõi học thuyết của Dr. Mikel J. Harry trong 60 giây</div>
+
+    <div class="exec-summary">
+      <ul>
+        <li><strong>Bối Cảnh Gemba Của Bộ Dữ Liệu 3 Cặp (X, Y) Trong VTT 09:</strong> Dr. Mikel J. Harry lấy ví dụ thực chiến kinh điển tại nhà máy: <code>3</code> chi tiết sản phẩm đi kèm <code>Y</code> = <strong>tham số sản phẩm (độ dày chi tiết &mdash; CTQ)</strong> tại cột <code>B3:B5</code> (<code>B3 = 2</code>, tổng cột <code>B6 = =SUM(B3:B5) = 9</code>) và <code>X</code> = <strong>tham số quy trình (nhiệt độ sản xuất &mdash; CTP)</strong> tại cột <code>C3:C5</code> (<code>4, 6, 2</code>, tổng cột <code>C6 = =SUM(C3:C5) = 12</code>).</li>
+        <li><strong>Thao Tác Chuẩn Excel Cho Phép Nhân Hai Tổng <code>(&Sigma;Y)(&Sigma;X)</code>:</strong> Khác với tổng kép cộng ma trận (Bài 07), ở VTT 09 (trong video gọi là <em>blending two summations multiplied together</em>), ta cộng riêng từng cột trước rồi mới nhân hai tổng với nhau: <strong><code>=B6*C6 = 9 &times; 12 = 108</code></strong> (hoặc <code>=SUM(B3:B5)*SUM(C3:C5)</code>)!</li>
+        <li><strong>Bất Đẳng Thức Vàng Của Black Belt: <code>(&Sigma;Y)(&Sigma;X) &ne; &Sigma;(Y<sub>i</sub>X<sub>i</sub>)</code>:</strong> Với <code>Y = (2, 4, 3)</code> và <code>X = (4, 6, 2)</code>, <strong>Tích hai tổng</strong> là <code>9 &times; 12 = 108</code> (<code>=B6*C6</code>), còn <strong>Tổng tích cặp</strong> (Bài 05) là <code>(2&times;4) + (4&times;6) + (3&times;2) = 38</code> (<code>=SUMPRODUCT(B3:B5, C3:C5)</code>)! Nhầm hai đại lượng này sẽ phá hủy mọi phương trình hồi quy và tương quan!</li>
+        <li><strong>Mảnh Ghép Cuối Cùng Mở Khóa Hồi Quy &amp; Tương Quan (<code>S<sub>xy</sub></code>):</strong> Tại sao Six Sigma cần tính cả hai số <code>38</code> và <code>108</code>? Bởi vì <strong>Tổng tích chéo độ lệch <code>S<sub>xy</sub></code></strong> (tử số của hệ số tương quan <code>r</code> và độ dốc <code>b<sub>1</sub></code>) chính là <strong><code>&Sigma;(X<sub>i</sub>Y<sub>i</sub>) &minus; [(&Sigma;X<sub>i</sub>)(&Sigma;Y<sub>i</sub>) / n] = 38 &minus; 108/3 = +2.0</code></strong> &mdash; chìa khóa chứng minh <code>Y = f(X)</code> để tối ưu hóa lợi nhuận P&amp;L!</li>
+      </ul>
+    </div>
+
+    <div class="pro-tip">
+      <div class="pro-tip-title">💡 Lời khuyên Master Black Belt (MBB Practical Insight &mdash; Tổng Kết Toàn Bộ 3 Dạng Phép Tổng Từ Bài 07 &rarr; Bài 09)</div>
+      <p class="pro-tip-desc"><strong>Bản đồ phân biệt không bao giờ nhầm lẫn của Dr. Mikel J. Harry ở cuối VTT 09:</strong> Kết thúc chuỗi 9 bài Statistical Notation, hãy khắc cốt ghi tâm <strong>4 cấu trúc nền tảng</strong> sẽ xuất hiện trong 100% các công thức ANOVA, Tương quan, Hồi quy và SPC phía trước: (1) <strong>Tổng đơn <code>&Sigma;X</code></strong> = <code>=SUM(B3:B5)</code>; (2) <strong>Tổng kép ma trận <code>&Sigma;&Sigma;X<sub>ij</sub></code></strong> = <code>=SUM(B3:C5)</code> (cộng các tổng); (3) <strong>Tổng tích cặp <code>&Sigma;(Y<sub>i</sub>X<sub>i</sub>)</code></strong> = <code>=SUMPRODUCT(B3:B5, C3:C5)</code> (nhân từng cặp rồi cộng); và (4) <strong>Tích hai tổng <code>(&Sigma;Y)(&Sigma;X)</code></strong> = <code>=SUM(B3:B5)*SUM(C3:C5)</code> (cộng từng cột rồi nhân)! Nắm vững 4 dòng này, bạn đã sẵn sàng chinh phục toàn bộ khóa Black Belt!</p>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:28px;">4 Cấu Trúc Ký Hiệu &amp; Hàm Excel Cốt Lõi Khép Lại Chuyên Đề Statistical Notation</h3>
+    <div class="grid-4">
+      <div class="trait-card">
+        <span class="trait-badge">1 &bull; SIMPLE SUM</span>
+        <h4 class="trait-title">&Sigma;Y &amp; &Sigma;X</h4>
+        <p class="trait-desc"><code>B6 = =SUM(B3:B5) = 9</code> (độ dày <code>Y</code>) và <code>C6 = =SUM(C3:C5) = 12</code> (nhiệt độ <code>X</code>).</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">2 &bull; PRODUCT OF SUMS</span>
+        <h4 class="trait-title">(&Sigma;Y)(&Sigma;X) = 108</h4>
+        <p class="trait-desc">Cộng xong từng cột rồi nhân hai tổng: <code>=B6*C6 = 9 &times; 12 = 108</code> (đúng thao tác VTT 09).</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">3 &bull; SUM OF PRODUCTS</span>
+        <h4 class="trait-title">&Sigma;(Y<sub>i</sub>X<sub>i</sub>) = 38</h4>
+        <p class="trait-desc">Nhân từng cặp trước rồi cộng: <code>=SUMPRODUCT(B3:B5, C3:C5) = 8 + 24 + 6 = 38</code> (Bài 05).</p>
+      </div>
+      <div class="trait-card">
+        <span class="trait-badge">4 &bull; REGRESSION S_xy</span>
+        <h4 class="trait-title">S<sub>xy</sub> = 38 &minus; 108/3 = +2</h4>
+        <p class="trait-desc">Hội tụ cả Bài 05 &amp; Bài 09 tạo thành tử số chuẩn của hệ số tương quan <code>r</code> và độ dốc <code>b<sub>1</sub></code>!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 2: PURE CSS MATH CARDS, EXACT VTT 09 EXCEL SVG, 4-WAY TABLE & TOOL RECIPE (ARCHETYPE A) -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 2 &bull; TOÁN HỌC TÍCH HAI TỔNG &amp; TÁI HIỆN CHÍNH XÁC BẢNG TÍNH VTT 09</span>
+    <h2 class="section-heading">Phương Trình (&Sigma;Y)(&Sigma;X) = 108, Phản Chứng (&Sigma;Y)(&Sigma;X) &ne; &Sigma;(Y<sub>i</sub>X<sub>i</sub>) &amp; Công Thức Thực Chiến S<sub>xy</sub></h2>
+    <div class="section-subheading">Tại sao dấu ngoặc đơn trong ký hiệu thống kê lại thay đổi hoàn toàn bản chất bài toán và hàm Excel cần dùng?</div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 1: Tích Hai Phép Tổng (&Sigma;Y)(&Sigma;X) Trong VTT 09 vs. Tổng Tích Cặp &Sigma;(Y<sub>i</sub>X<sub>i</sub>)</div>
+      <div class="math-equation">
+        &#40;
+        <span class="math-op">
+          <span class="op-top">3</span>
+          <span class="op-sym">&Sigma;</span>
+          <span class="op-bot">i = 1</span>
+        </span>
+        <span class="math-var">Y<sub>i</sub></span>&#41;
+        &times;
+        &#40;
+        <span class="math-op">
+          <span class="op-top">3</span>
+          <span class="op-sym">&Sigma;</span>
+          <span class="op-bot">i = 1</span>
+        </span>
+        <span class="math-var">X<sub>i</sub></span>&#41;
+        = (2 + 4 + 3) &times; (4 + 6 + 2) = 9 &times; 12 = <strong>108</strong>
+      </div>
+      <div class="math-equation" style="margin-top:4px; font-size:1.02rem;">
+        Đối chiếu trực diện:
+        <code>=B6*C6</code> [(&Sigma;Y)(&Sigma;X) = <strong>108</strong>]
+        <span style="margin:0 8px; color:#fca5a5;">&ne;</span>
+        <code>=SUMPRODUCT(B3:B5, C3:C5)</code> [&Sigma;(Y<sub>i</sub>X<sub>i</sub>) = <strong>38</strong>]
+      </div>
+      <div class="desc">
+        <strong>Bản chất đại số khiến <code>108 &gt; 38</code>:</strong> Khi khai triển <code>(&Sigma;Y)(&Sigma;X)</code> cho <code>n = 3</code>, ta sinh ra tới <code>n&sup2; = 9</code> tích (gồm <code>3</code> tích cùng chỉ số <code>Y<sub>i</sub>X<sub>i</sub></code> cộng thêm <code>6</code> tích chéo khác chỉ số <code>Y<sub>i</sub>X<sub>k</sub></code> với <code>i &ne; k</code>!). Ngược lại, <code>&Sigma;(Y<sub>i</sub>X<sub>i</sub>)</code> chỉ cộng duy nhất <code>3</code> tích ghép cặp cùng chỉ số <code>i</code>!
+      </div>
+    </div>
+
+    <div class="math-card">
+      <div class="title">Phương Trình 2: Cầu Nối Thống Kê Master Black Belt &mdash; Lắp Ráp Tổng Tích Chéo S<sub>xy</sub> &amp; Độ Dốc Hồi Quy b<sub>1</sub></div>
+      <div class="math-equation">
+        <span class="math-var">S<sub>xy</sub></span> =
+        &Sigma;(<span class="math-var">X<sub>i</sub>Y<sub>i</sub></span>) &minus;
+        <div class="math-frac">
+          <span class="math-num">(&Sigma;<span class="math-var">X<sub>i</sub></span>)(&Sigma;<span class="math-var">Y<sub>i</sub></span>)</span>
+          <span class="math-den"><span class="math-var">n</span></span>
+        </div>
+        = 38 &minus;
+        <div class="math-frac">
+          <span class="math-num">108</span>
+          <span class="math-den">3</span>
+        </div>
+        = 38 &minus; 36 = <strong>+2.0</strong>
+        <span style="margin:0 10px; color:var(--emerald-mint);">&rArr;</span>
+        <span class="math-var">b<sub>1</sub></span> =
+        <div class="math-frac">
+          <span class="math-num"><span class="math-var">S<sub>xy</sub></span></span>
+          <span class="math-den"><span class="math-var">S<sub>xx</sub></span></span>
+        </div>
+        =
+        <div class="math-frac">
+          <span class="math-num">2.0</span>
+          <span class="math-den">8.0</span>
+        </div>
+        = <strong>+0.25</strong>
+      </div>
+      <div class="desc">
+        <strong>Kiểm chứng tuyệt đối theo định nghĩa gốc:</strong> Với <code>X&#772; = 12/3 = 4.0</code> và <code>Y&#772; = 9/3 = 3.0</code>, ta có <code>&Sigma;(X<sub>i</sub>&minus;X&#772;)(Y<sub>i</sub>&minus;Y&#772;) = (4&minus;4)(2&minus;3) + (6&minus;4)(4&minus;3) + (2&minus;4)(3&minus;3) = 0 + 2 + 0 = +2.0</code> &mdash; khớp 100.00% với công thức rút gọn <code>38 &minus; 108/3 = +2.0</code>! Đồng thời <code>S<sub>xx</sub> = (4&minus;4)&sup2; + (6&minus;4)&sup2; + (2&minus;4)&sup2; = 8.0</code> nên hệ số góc hồi quy là <code>b<sub>1</sub> = +0.25</code> (tăng 1 đơn vị nhiệt độ làm độ dày tăng trung bình 0.25 đơn vị)!
+      </div>
+    </div>
+
+    <!-- CUSTOM INLINE SVG: EXACT RECREATION OF VTT 09 EXCEL SPREADSHEET + S_xy BRIDGE -->
+    <div style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%); border-radius:12px; padding:22px; margin:22px 0; border:1.5px solid var(--emerald); overflow-x:auto;">
+      <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--emerald-mint); margin-bottom:12px; text-align:center;">
+        Tái Hiện Chính Xác Bảng Tính Excel VTT 09: (&Sigma;Y)(&Sigma;X) = B6*C6 = 108 &amp; Hợp Nhất Với &Sigma;(Y<sub>i</sub>X<sub>i</sub>) = 38 Thành S<sub>xy</sub> = +2.0
+      </div>
+      <svg viewBox="0 0 980 475" width="100%" style="min-width:740px; display:block; margin:0 auto;" role="img" aria-label="Exact recreation of SSMI VTT 09 Excel spreadsheet: 3 paired parts with Y (Thickness in B3:B5 summing to B6=9) and X (Temperature in C3:C5 = 4, 6, 2 summing to C6=12), multiplying the two sums via =B6*C6 = 108. Right panel contrasts (Sigma Y)(Sigma X) = 108 against SUMPRODUCT(B3:B5, C3:C5) = 38 and combines both into Regression Cross-Product S_xy = 38 - 108/3 = +2.0.">
+        <defs>
+          <marker id="arr09" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#fef08a"/>
+          </marker>
+        </defs>
+
+        <!-- LEFT PANEL: EXCEL WORKSHEET EXACT VTT 09 -->
+        <rect x="16" y="14" width="528" height="408" rx="10" fill="#082f49" stroke="#38bdf8" stroke-width="1.6"/>
+        <text x="280" y="38" fill="#fef08a" font-size="11.5" font-weight="900" text-anchor="middle">1. BẢNG TÍNH EXCEL CHUẨN VTT 09 (3 CẶP Y &amp; X)</text>
+
+        <!-- Formula Bar -->
+        <rect x="30" y="50" width="500" height="26" rx="4" fill="#022c22" stroke="#fef08a" stroke-width="1.2"/>
+        <text x="58" y="67" fill="#6ee7b7" font-size="10" font-weight="900" text-anchor="middle">D6</text>
+        <line x1="88" y1="53" x2="88" y2="73" stroke="#6ee7b7"/>
+        <text x="102" y="67" fill="#fef08a" font-size="10.6" font-family="Consolas, monospace" font-weight="900">=B6*C6   (tương đương =SUM(B3:B5)*SUM(C3:C5))</text>
+
+        <!-- Table Headers -->
+        <rect x="30" y="86" width="110" height="34" fill="#064e3b" stroke="#6ee7b7"/>
+        <rect x="140" y="86" width="130" height="34" fill="#064e3b" stroke="#6ee7b7"/>
+        <rect x="270" y="86" width="130" height="34" fill="#064e3b" stroke="#6ee7b7"/>
+        <rect x="400" y="86" width="130" height="34" fill="#047857" stroke="#fef08a"/>
+        <text x="85" y="107" fill="#ffffff" font-size="9.5" font-weight="900" text-anchor="middle">Col A (Part i)</text>
+        <text x="205" y="101" fill="#fef08a" font-size="9.5" font-weight="900" text-anchor="middle">Col B: Y (CTQ)</text>
+        <text x="205" y="114" fill="#a7f3d0" font-size="8.2" text-anchor="middle">Độ dày chi tiết</text>
+        <text x="335" y="101" fill="#6ee7b7" font-size="9.5" font-weight="900" text-anchor="middle">Col C: X (CTP)</text>
+        <text x="335" y="114" fill="#a7f3d0" font-size="8.2" text-anchor="middle">Nhiệt độ tạo hình</text>
+        <text x="465" y="101" fill="#fef08a" font-size="9.5" font-weight="900" text-anchor="middle">Col D (Đối chiếu)</text>
+        <text x="465" y="114" fill="#fde68a" font-size="8.2" text-anchor="middle">Tích cặp Y &times; X</text>
+
+        <!-- Row 3 -->
+        <rect x="30" y="120" width="110" height="42" fill="#022c22" stroke="#6ee7b7"/>
+        <rect x="140" y="120" width="130" height="42" fill="#022c22" stroke="#38bdf8"/>
+        <rect x="270" y="120" width="130" height="42" fill="#022c22" stroke="#38bdf8"/>
+        <rect x="400" y="120" width="130" height="42" fill="#052e23" stroke="#6ee7b7"/>
+        <text x="85" y="145" fill="#d1fae5" font-size="10.2" font-weight="800" text-anchor="middle">Row 3 &bull; Part 1</text>
+        <text x="205" y="146" fill="#ffffff" font-size="13.5" font-weight="900" text-anchor="middle">2</text>
+        <text x="335" y="146" fill="#ffffff" font-size="13.5" font-weight="900" text-anchor="middle">4</text>
+        <text x="465" y="145" fill="#93c5fd" font-size="11" font-weight="800" text-anchor="middle">2 &times; 4 = 8</text>
+
+        <!-- Row 4 -->
+        <rect x="30" y="162" width="110" height="42" fill="#022c22" stroke="#6ee7b7"/>
+        <rect x="140" y="162" width="130" height="42" fill="#022c22" stroke="#38bdf8"/>
+        <rect x="270" y="162" width="130" height="42" fill="#022c22" stroke="#38bdf8"/>
+        <rect x="400" y="162" width="130" height="42" fill="#052e23" stroke="#6ee7b7"/>
+        <text x="85" y="187" fill="#d1fae5" font-size="10.2" font-weight="800" text-anchor="middle">Row 4 &bull; Part 2</text>
+        <text x="205" y="188" fill="#ffffff" font-size="13.5" font-weight="900" text-anchor="middle">4</text>
+        <text x="335" y="188" fill="#ffffff" font-size="13.5" font-weight="900" text-anchor="middle">6</text>
+        <text x="465" y="187" fill="#93c5fd" font-size="11" font-weight="800" text-anchor="middle">4 &times; 6 = 24</text>
+
+        <!-- Row 5 -->
+        <rect x="30" y="204" width="110" height="42" fill="#022c22" stroke="#6ee7b7"/>
+        <rect x="140" y="204" width="130" height="42" fill="#022c22" stroke="#38bdf8"/>
+        <rect x="270" y="204" width="130" height="42" fill="#022c22" stroke="#38bdf8"/>
+        <rect x="400" y="204" width="130" height="42" fill="#052e23" stroke="#6ee7b7"/>
+        <text x="85" y="229" fill="#d1fae5" font-size="10.2" font-weight="800" text-anchor="middle">Row 5 &bull; Part 3</text>
+        <text x="205" y="230" fill="#ffffff" font-size="13.5" font-weight="900" text-anchor="middle">3</text>
+        <text x="335" y="230" fill="#ffffff" font-size="13.5" font-weight="900" text-anchor="middle">2</text>
+        <text x="465" y="229" fill="#93c5fd" font-size="11" font-weight="800" text-anchor="middle">3 &times; 2 = 6</text>
+
+        <!-- Row 6: Column Sums -->
+        <rect x="30" y="246" width="110" height="52" fill="#064e3b" stroke="#fef08a"/>
+        <rect x="140" y="246" width="130" height="52" fill="#064e3b" stroke="#fef08a" stroke-width="1.8"/>
+        <rect x="270" y="246" width="130" height="52" fill="#064e3b" stroke="#fef08a" stroke-width="1.8"/>
+        <rect x="400" y="246" width="130" height="52" fill="#052e23" stroke="#38bdf8" stroke-width="1.6"/>
+        <text x="85" y="276" fill="#fef08a" font-size="10.5" font-weight="900" text-anchor="middle">Row 6 &bull; &Sigma;</text>
+        <text x="205" y="270" fill="#fef08a" font-size="15" font-weight="900" text-anchor="middle">B6 = 9</text>
+        <text x="205" y="288" fill="#a7f3d0" font-size="8.2" text-anchor="middle">=SUM(B3:B5)</text>
+        <text x="335" y="270" fill="#fef08a" font-size="15" font-weight="900" text-anchor="middle">C6 = 12</text>
+        <text x="335" y="288" fill="#a7f3d0" font-size="8.2" text-anchor="middle">=SUM(C3:C5)</text>
+        <text x="465" y="270" fill="#38bdf8" font-size="15" font-weight="900" text-anchor="middle">&Sigma;(YX) = 38</text>
+        <text x="465" y="288" fill="#93c5fd" font-size="8" text-anchor="middle">=SUMPRODUCT()</text>
+
+        <!-- Row 7: VTT 09 Result Banner -->
+        <rect x="30" y="314" width="500" height="92" rx="8" fill="#10b981" stroke="#fef08a" stroke-width="2"/>
+        <text x="280" y="342" fill="#022c22" font-size="12" font-weight="900" text-anchor="middle">KẾT QUẢ CHÍNH XÁC VTT 09: TÍCH HAI TỔNG (&Sigma;Y)(&Sigma;X)</text>
+        <text x="280" y="370" fill="#022c22" font-size="20" font-weight="900" text-anchor="middle">=B6 * C6  =  9 &times; 12  =  108</text>
+        <text x="280" y="394" fill="#064e3b" font-size="9.5" font-weight="800" text-anchor="middle">Lưu ý: 108 (Tích 2 tổng) KHÁC HOÀN TOÀN 38 (Tổng 3 tích cặp)!</text>
+
+        <!-- RIGHT PANEL: COMBINING LESSON 05 + LESSON 09 INTO REGRESSION S_xy -->
+        <rect x="562" y="14" width="402" height="408" rx="10" fill="#052e23" stroke="#10b981" stroke-width="1.6"/>
+        <text x="763" y="38" fill="#fef08a" font-size="11.5" font-weight="900" text-anchor="middle">2. CẦU NỐI TỚI HỒI QUY &amp; TƯƠNG QUAN (Sxy)</text>
+
+        <!-- Box A: From Lesson 05 -->
+        <rect x="582" y="58" width="362" height="84" rx="8" fill="#022c22" stroke="#38bdf8" stroke-width="1.5"/>
+        <text x="763" y="80" fill="#38bdf8" font-size="10.2" font-weight="900" text-anchor="middle">Thành Phần 1 (Từ Bài 05): Tổng Tích Cặp</text>
+        <text x="763" y="105" fill="#ffffff" font-size="14" font-weight="900" text-anchor="middle">&Sigma;(Y<sub>i</sub>X<sub>i</sub>) = SUMPRODUCT = 38</text>
+        <text x="763" y="128" fill="#93c5fd" font-size="9" text-anchor="middle">(2&times;4) + (4&times;6) + (3&times;2) = 8 + 24 + 6</text>
+
+        <!-- Minus sign -->
+        <text x="763" y="164" fill="#fef08a" font-size="18" font-weight="900" text-anchor="middle">&minus;</text>
+
+        <!-- Box B: From Lesson 09 -->
+        <rect x="582" y="176" width="362" height="86" rx="8" fill="#022c22" stroke="#fef08a" stroke-width="1.5"/>
+        <text x="763" y="198" fill="#fef08a" font-size="10.2" font-weight="900" text-anchor="middle">Thành Phần 2 (Từ Bài 09): Hiệu Chỉnh Trung Bình</text>
+        <text x="763" y="224" fill="#ffffff" font-size="14" font-weight="900" text-anchor="middle">(&Sigma;Y)(&Sigma;X) / n  =  108 / 3  =  36</text>
+        <text x="763" y="246" fill="#fde68a" font-size="9" text-anchor="middle">(=B6*C6) / COUNT(B3:B5)</text>
+
+        <!-- Arrow Down -->
+        <line x1="763" y1="266" x2="763" y2="296" stroke="#fef08a" stroke-width="2.6" marker-end="url(#arr09)"/>
+
+        <!-- Result Box: S_xy -->
+        <rect x="582" y="302" width="362" height="104" rx="8" fill="#064e3b" stroke="#6ee7b7" stroke-width="2"/>
+        <text x="763" y="326" fill="#6ee7b7" font-size="10.8" font-weight="900" text-anchor="middle">TỔNG TÍCH CHÉO HỒI QUY (Sxy)</text>
+        <text x="763" y="354" fill="#ffffff" font-size="17" font-weight="900" text-anchor="middle">Sxy = 38 &minus; 36 = +2.0</text>
+        <text x="763" y="378" fill="#fef08a" font-size="9.6" font-weight="800" text-anchor="middle">Độ dốc b1 = Sxy / Sxx = 2.0 / 8.0 = +0.25</text>
+        <text x="763" y="396" fill="#d1fae5" font-size="8.8" text-anchor="middle">Nhiệt độ X tăng &rArr; Độ dày Y tăng thuận chiều!</text>
+
+        <!-- BOTTOM MAXIM BAR -->
+        <rect x="16" y="434" width="948" height="28" rx="7" fill="#064e3b" stroke="#fef08a" stroke-width="1.4"/>
+        <text x="490" y="452" fill="#fef08a" font-size="10.8" font-weight="900" text-anchor="middle">VTT 09 SSMI: (&Sigma;Y)(&Sigma;X) = B6*C6 = 108 (Tích 2 tổng) &ne; &Sigma;(YiXi) = 38 (Tổng 3 tích cặp) &mdash; Hai mảnh ghép của Sxy!</text>
+      </svg>
+    </div>
+
+    <h3 style="color:var(--wood-dark); margin-top:26px;">Bảng Tổng Kết 4 Dạng Phép Tổng &amp; Phép Nhân Toàn Chuyên Đề Statistical Notation</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Dạng Ký Hiệu<span class="th-vi">Symbolic Form</span></th>
+            <th>Tên Gọi &amp; Trình Tự Thực Thi<span class="th-vi">Name &amp; Order of Operations</span></th>
+            <th>Hàm Excel Chuẩn<span class="th-vi">Exact Excel Formula</span></th>
+            <th>Ví Dụ Số Liệu VTT<span class="th-vi">Exact SSMI Value</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong><code>&Sigma;X<sub>i</sub></code></strong></td>
+            <td>Tổng đơn 1 cột (Simple Sum &mdash; Bài 07)</td>
+            <td><code>=SUM($B$3:$B$5)</code></td>
+            <td><code>1 + 3 + 2 = 6.0</code></td>
+          </tr>
+          <tr>
+            <td><strong><code>&Sigma;&Sigma;X<sub>ij</sub></code></strong></td>
+            <td>Tổng kép ma trận 2D (Double Sum &mdash; Bài 07)</td>
+            <td><code>=SUM($B$3:$C$5)</code> hoặc <code>=SUM($D$3:$D$5)</code></td>
+            <td><code>3 + 7 + 5 = 15.0</code></td>
+          </tr>
+          <tr>
+            <td><strong><code>&Pi;Y<sub>i</sub></code></strong></td>
+            <td>Phép nhân nối tiếp (Simple Product &mdash; Bài 08)</td>
+            <td><code>=PRODUCT($B$3:$B$5)</code></td>
+            <td><code>0.9&times;0.7&times;0.8 = 0.504</code> hoặc <code>24</code></td>
+          </tr>
+          <tr>
+            <td><strong><code>&Sigma;(Y<sub>i</sub>X<sub>i</sub>)</code></strong></td>
+            <td>Tổng các tích ghép cặp (Sum of Products &mdash; Bài 05)</td>
+            <td><code>=SUMPRODUCT($B$3:$B$5, $C$3:$C$5)</code></td>
+            <td><code>8 + 24 + 6 = 38</code></td>
+          </tr>
+          <tr>
+            <td><strong><code>(&Sigma;Y<sub>i</sub>)(&Sigma;X<sub>i</sub>)</code></strong></td>
+            <td>Tích của hai tổng riêng biệt (Product of Sums &mdash; Bài 09)</td>
+            <td><code>=B6*C6</code> hoặc <code>=SUM($B$3:$B$5)*SUM($C$3:$C$5)</code></td>
+            <td><code>9 &times; 12 = 108</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tool-recipe">
+      <div class="recipe-title">📊 Black Belt Tool Recipe: Công Thức Excel Kiểm Chứng S<sub>xy</sub> &amp; Hồi Quy Trên Minitab</div>
+      <p><strong>1. Trên Microsoft Excel:</strong> Với cột <code>Y</code> ở <code>$B$3:$B$5</code> (tổng <code>B6 = 9</code>) và cột <code>X</code> ở <code>$C$3:$C$5</code> (tổng <code>C6 = 12</code>): tính <code>(&Sigma;Y)(&Sigma;X)</code> bằng <code>=B6*C6</code> (= <code>108</code>); tính <code>&Sigma;(Y<sub>i</sub>X<sub>i</sub>)</code> bằng <code>=SUMPRODUCT($B$3:$B$5,$C$3:$C$5)</code> (= <code>38</code>); tính ngay <code>S<sub>xy</sub></code> bằng <code>=SUMPRODUCT($B$3:$B$5,$C$3:$C$5)-(B6*C6)/COUNT($B$3:$B$5)</code> (= <code>+2.0</code>), khớp tuyệt đối với hàm tích hợp <code>=COVARIANCE.S($B$3:$B$5,$C$3:$C$5)*(COUNT($B$3:$B$5)-1)</code> và <code>=SLOPE($B$3:$B$5,$C$3:$C$5)</code> (= <code>+0.25</code>)!</p>
+      <p><strong>2. Trên Minitab:</strong> Tính <code>(&Sigma;Y)(&Sigma;X)</code> bằng <code>Calc &gt; Calculator</code> nhập <code>SUM('Y')*SUM('X')</code> (ra <code>108</code>), đối chiếu với <code>SUM('Y'*'X')</code> (ra <code>38</code>); chạy ngay mô hình hồi quy tuyến tính qua <code>Stat &gt; Regression &gt; Fitted Line Plot...</code> (Response <code>Y</code>, Predictor <code>X</code>) để xác nhận độ dốc <code>+0.25</code>!</p>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 3: CASE STUDY & VS COMPARISON GRID -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 3 &bull; CASE STUDY GEMBA &amp; LƯỚI ĐỐI CHIẾU</span>
+    <h2 class="section-heading">Cứu Nguy Hợp Đồng Gia Công 310.000 USD Nhờ Phát Hiện Nhầm (=B6*C6) Với (=SUMPRODUCT) Trong Bảng Tính Giá Thành</h2>
+    <div class="section-subheading">Tại sao nhầm một cặp dấu ngoặc giữa (&Sigma;Y)(&Sigma;X) và &Sigma;(Y<sub>i</sub>X<sub>i</sub>) có thể thổi phồng sai báo giá gấp 3 lần hoặc làm sập mô hình hồi quy?</div>
+
+    <div class="case-box">
+      <h4>📌 Tình huống thực chiến: Một doanh nghiệp ép nhựa chuẩn bị đấu thầu hợp đồng cung cấp <code>3</code> dòng sản phẩm cho hãng xe điện (trị giá <code>310.000 USD</code>), đồng thời phải nộp chứng cứ tương quan nhiệt độ khuôn (<code>X</code>) &rarr; độ dày sản phẩm (<code>Y</code>).</h4>
+      <p><strong>Sai lầm đánh tráo <code>(&Sigma;Y)(&Sigma;X)</code> với <code>&Sigma;(Y<sub>i</sub>X<sub>i</sub>)</code>:</strong> Kỹ sư báo giá tính tổng doanh thu của <code>3</code> dòng sản phẩm (sản lượng <code>Q<sub>i</sub></code> nhân đơn giá <code>P<sub>i</sub></code>) nhưng thay vì bấm <code>=SUMPRODUCT(Q, P)</code> (<code>&Sigma;Q<sub>i</sub>P<sub>i</sub></code>) lại bấm nhầm ô tổng sản lượng nhân ô tổng đơn giá <code>=B6*C6</code> (<code>(&Sigma;Q)(&Sigma;P)</code>), làm tổng giá chào thầu nhảy vọt sai gần <strong><code>3 lần</code></strong> và suýt bị loại khỏi vòng đấu thầu! Cùng lúc đó, trong phụ lục hồi quy, kỹ sư lại nhầm dấu trừ trong công thức <code>S<sub>xy</sub></code> khi dùng <code>108</code> thay vì <code>108 / n = 36</code>!</p>
+      <p><strong>Can thiệp chuẩn Master Black Belt theo VTT 09:</strong> Master Black Belt lập tức kiểm toán hai bảng tính: (1) Sửa công thức tổng doanh thu về chuẩn <strong><code>=SUMPRODUCT()</code></strong> (<code>&Sigma;Q<sub>i</sub>P<sub>i</sub></code>) đưa giá chào thầu về đúng mức cạnh tranh thắng thầu <code>310.000 USD</code>; (2) Hiệu chỉnh phụ lục tương quan đúng công thức <strong><code>S<sub>xy</sub> = &Sigma;(X<sub>i</sub>Y<sub>i</sub>) &minus; (&Sigma;X)(&Sigma;Y)/n</code></strong> kết hợp hài hòa cả <code>SUMPRODUCT</code> lẫn <code>B6*C6/n</code>, giúp khách hàng phê duyệt hồ sơ kỹ thuật ngay vòng thẩm định đầu tiên!</p>
+    </div>
+
+    <div class="vs-grid">
+      <div class="vs-col bad">
+        <span class="vs-badge bad">❌ Đánh Tráo Dấu Ngoặc &amp; Quên Chia n</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#7f1d1d; font-size:0.94rem;">
+          <li>Nhầm lẫn <code>(&Sigma;Y)(&Sigma;X) = B6*C6</code> (tích 2 tổng) với <code>&Sigma;(Y<sub>i</sub>X<sub>i</sub>) = SUMPRODUCT()</code> (tổng các tích cặp).</li>
+          <li>Lấy thẳng <code>&Sigma;(Y<sub>i</sub>X<sub>i</sub>) &minus; (&Sigma;Y)(&Sigma;X)</code> mà quên chia <code>(&Sigma;Y)(&Sigma;X)</code> cho cỡ mẫu <code>n</code>, khiến <code>S<sub>xy</sub></code> âm nặng sai bản chất!</li>
+          <li>Không tách rõ 4 hàm Excel cơ bản: <code>SUM</code>, <code>PRODUCT</code>, <code>SUMPRODUCT</code> và <code>B6*C6</code>.</li>
+        </ul>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-col good">
+        <span class="vs-badge good">✅ Chuẩn Master Black Belt VTT 09 SSMI</span>
+        <ul style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.94rem;">
+          <li>Luôn đọc kỹ vị trí dấu ngoặc đơn: <code>(&Sigma;Y)(&Sigma;X)</code> là cộng riêng rồi nhân (<code>108</code>); <code>&Sigma;(Y<sub>i</sub>X<sub>i</sub>)</code> là nhân cặp rồi cộng (<code>38</code>).</li>
+          <li>Kết hợp chính xác cả hai thành phần qua <code>S<sub>xy</sub> = &Sigma;(Y<sub>i</sub>X<sub>i</sub>) &minus; (&Sigma;Y)(&Sigma;X)/n</code> để tính chuẩn độ dốc và tương quan.</li>
+          <li>Kiểm chứng chéo công thức tự viết với hàm tích hợp <code>=SLOPE()</code> và <code>=CORREL()</code> trước khi trình lãnh đạo!</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 4: INTERACTIVE ARENA (8 MSA QUIZZES + 5 3D FLASHCARDS) -->
+  <section class="section-card quiz-section">
+    <span class="section-num">TRỤ CỘT 4 &bull; ĐẤU TRƯỜNG TÌNH HUỐNG &amp; FLASHCARDS 3D</span>
+    <h2 class="section-heading">Trắc Nghiệm Tình Huống Master Black Belt (8 Kịch Bản)</h2>
+    <div class="section-subheading">Kiểm định thao tác Excel VTT 09 (=B6*C6), phân biệt (&Sigma;Y)(&Sigma;X) vs &Sigma;(Y<sub>i</sub>X<sub>i</sub>), tính S<sub>xy</sub> và kiểm toán lỗi công thức</div>
+
+    <!-- CÂU 1 (Tier 1, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Ý Nghĩa &amp; Công Thức Excel Chính Xác Trong VTT 09</span>
+      <div class="quiz-question">Câu 1: Trong <strong>VTT 09</strong>, Dr. Mikel J. Harry tính tổng cột độ dày <code>Y</code> tại <code>B6 = =SUM(B3:B5) = 9</code> và tổng cột nhiệt độ <code>X</code> tại <code>C6 = =SUM(C3:C5) = 12</code>, rồi lập công thức <strong><code>=B6*C6 = 108</code></strong>. Biểu thức ký hiệu thống kê nào mô tả chính xác phép tính này?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0209-1', 'Trap: Sigma(Y_i X_i) multiplies EACH PAIR first and sums afterwards (giving 38), NOT multiplying the two column totals B6 x C6 = 108!', 'Bẫy nhầm sang Bài 05: Sigma(Y_i X_i) là nhân từng cặp trước rồi cộng tổng (= 38), không phải lấy tổng cột B6 nhân tổng cột C6 (= 108)!')">A. Ký hiệu tổng tích cặp &Sigma;(Y<sub>i</sub>X<sub>i</sub>) tương ứng với hàm Excel =SUMPRODUCT(B3:B5, C3:C5)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0209-1', 'Correct! Exact VTT 09 operation: First sum Y (B6 = 9), sum X (C6 = 12), and then multiply those two sums -> (Sigma Y)(Sigma X) = 9 x 12 = 108!', 'Chính xác! Đúng thao tác VTT 09: Tính tổng cột Y (= 9), tính tổng cột X (= 12) rồi nhân hai tổng lại với nhau — ký hiệu chuẩn là (&Sigma;Y)(&Sigma;X) = 108!')">B. Ký hiệu tích hai tổng (&Sigma;Y)(&Sigma;X) tương ứng với công thức =B6*C6 hoặc =SUM(B3:B5)*SUM(C3:C5)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0209-1', 'Trap: Double summation adds the two column sums (9 + 12 = 21), NOT multiplying them (9 x 12 = 108)!', 'Bẫy nhầm sang tổng kép cộng ma trận (Bài 07): Tổng kép cộng hai tổng cột lại (9 + 12 = 21) chứ không nhân B6*C6 thành 108!')">C. Ký hiệu tổng kép ma trận &Sigma;&Sigma;X<sub>ij</sub> tương ứng với công thức =SUM(B3:C5) trên bảng tính</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0209-1', 'Trap: =PRODUCT(B3:C5) multiplies ALL 6 individual numbers together (2 x 4 x 3 x 4 x 6 x 2 = 1,152), completely different from 9 x 12 = 108!', 'Bẫy nhầm sang hàm =PRODUCT(B3:C5): Hàm PRODUCT nhân cả 6 số đơn lẻ với nhau (2x4x3x4x6x2 = 1,152), khác xa tích hai tổng 9 x 12 = 108!')">D. Ký hiệu tích đơn &Pi;(Y<sub>i</sub>X<sub>i</sub>) tương ứng với công thức =PRODUCT(B3:C5) cho toàn khối</button>
+      </div>
+      <div id="fb-bs0209-1" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 2 (Tier 1, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-1">Tier 1 &bull; Phân Biệt Bản Chất Đại Số Giữa (&Sigma;Y)(&Sigma;X) Và &Sigma;(Y<sub>i</sub>X<sub>i</sub>)</span>
+      <div class="quiz-question">Câu 2: Với <code>n = 3</code> cặp số dương bất kỳ <code>(X<sub>1</sub>, Y<sub>1</sub>)</code>, <code>(X<sub>2</sub>, Y<sub>2</sub>)</code>, <code>(X<sub>3</sub>, Y<sub>3</sub>)</code>, vì sao giá trị của tích hai tổng <strong><code>(&Sigma;Y)(&Sigma;X)</code></strong> luôn <strong>LỚN HƠN</strong> tổng tích cặp <strong><code>&Sigma;(Y<sub>i</sub>X<sub>i</sub>)</code></strong>?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0209-2', 'Trap: =SUMPRODUCT() uses exact arithmetic with zero rounding loss! The gap exists purely algebraically because (Sigma Y)(Sigma X) creates n^2 = 9 terms vs only n = 3 paired terms!', 'Bẫy đổ lỗi cho thuật toán làm tròn Excel: Sự chênh lệch hoàn toàn là bản chất đại số — khai triển (&Sigma;Y)(&Sigma;X) tạo ra tới 9 số hạng thay vì chỉ 3 tích cặp!')">A. Do hàm =SUMPRODUCT() trên Excel tự động chia trước cho cỡ mẫu n = 3 nên luôn cho giá trị nhỏ hơn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0209-2', 'Trap: Both expressions include all 3 rows! (Sigma Y)(Sigma X) does NOT double-count the same pair twice — rather, it adds 6 CROSS-INDEX products (Y_1 X_2, Y_1 X_3, etc.)!', 'Bẫy hiểu sai số hạng thừa: (&Sigma;Y)(&Sigma;X) không nhân đôi 3 cặp gốc mà sinh thêm 6 tích chéo khác chỉ số (Y1X2, Y1X3, Y2X1, Y2X3, Y3X1, Y3X2)!')">B. Do biểu thức (&Sigma;Y)(&Sigma;X) tự động nhân đôi toàn bộ ba tích cặp cùng chỉ số thêm đúng một lần nữa</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0209-2', 'Correct! Expanding (Y1+Y2+Y3)(X1+X2+X3) produces all 9 terms: the 3 matched pairs Sigma(Y_i X_i) PLUS 6 positive cross-index products Y_i X_k (where i != k)!', 'Chính xác! Khi khai triển (Y1+Y2+Y3)(X1+X2+X3), ngoài 3 tích ghép cặp gốc (Y1X1 + Y2X2 + Y3X3) còn sinh thêm 6 tích chéo dương khác chỉ số (Y_i X_k với i khác k)!')">C. Do khai triển (&Sigma;Y)(&Sigma;X) gồm 3 tích ghép cặp gốc cộng thêm 6 tích chéo dương khác chỉ số (i &ne; k)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0209-2', 'Trap: Both expressions are dimensionally identical (unit of Y times unit of X)! The difference is strictly the 6 extra cross-index terms in (Sigma Y)(Sigma X)!', 'Bẫy hiểu sai thứ nguyên đơn vị: Cả hai biểu thức đều có cùng thứ nguyên (đơn vị Y nhân đơn vị X); sự chênh lệch do 6 tích chéo khác chỉ số tạo nên!')">D. Do tích hai tổng có đơn vị bình phương còn tổng tích cặp chỉ giữ nguyên đơn vị bậc nhất của biến Y</button>
+      </div>
+      <div id="fb-bs0209-2" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 3 (Tier 2, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính Chính Xác (&Sigma;Y)(&Sigma;X), &Sigma;(Y<sub>i</sub>X<sub>i</sub>) Và S<sub>xy</sub> Cho Bộ 4 Cặp Mới</span>
+      <div class="quiz-question">Câu 3: Cho <code>n = 4</code> cặp phép đo thực nghiệm giữa áp suất phun <code>X</code> và trọng lượng chi tiết <code>Y</code>: <code>(X, Y) = (1, 2), (2, 4), (3, 5), (4, 9)</code>. Hãy tính chính xác <strong><code>(&Sigma;Y)(&Sigma;X)</code></strong>, <strong><code>&Sigma;(Y<sub>i</sub>X<sub>i</sub>)</code></strong> và <strong>Tổng tích chéo <code>S<sub>xy</sub> = &Sigma;(Y<sub>i</sub>X<sub>i</sub>) &minus; (&Sigma;Y)(&Sigma;X)/n</code></strong>!</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0209-3', 'Trap: -139 forgot to divide (Sigma Y)(Sigma X) = 200 by n = 4! You must subtract 200 / 4 = 50 from 61 to get S_xy = +11.0!', 'Bẫy quên chia cho n = 4 (lấy 61 - 200 = -139): Phải lấy 200 chia cho n = 4 bằng 50, rồi mới trừ: S_xy = 61 - 50 = +11.0!')">A. Tích hai tổng bằng 200, tổng tích cặp bằng 61 và tổng tích chéo S<sub>xy</sub> bằng &minus;139.0</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0209-3', 'Trap: You swapped the two quantities! (Sigma Y)(Sigma X) = 20 x 10 = 200, while Sigma(Y_i X_i) = 1x2 + 2x4 + 3x5 + 4x9 = 2 + 8 + 15 + 36 = 61!', 'Bẫy đảo ngược hai số hạng: Tích hai tổng = 20 x 10 = 200, còn Tổng tích cặp = 2 + 8 + 15 + 36 = 61, dẫn tới S_xy = 61 - 200/4 = +11.0!')">B. Tích hai tổng bằng 61, tổng tích cặp bằng 200 và tổng tích chéo S<sub>xy</sub> bằng +184.75</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0209-3', 'Trap: 111.0 mistakenly added 61 + 50 instead of SUBTRACTING 50 from 61! The exact formula is Sigma(Y_i X_i) MINUS (Sigma Y)(Sigma X)/n = 61 - 50 = +11.0!', 'Bẫy cộng nhầm dấu thay vì trừ (61 + 50 = 111.0): Công thức chuẩn phải TRỪ phần hiệu chỉnh trung bình: S_xy = 61 - 200/4 = +11.0!')">C. Tích hai tổng bằng 200, tổng tích cặp bằng 61 và tổng tích chéo S<sub>xy</sub> bằng +111.0</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0209-3', 'Correct! Sigma X = 1+2+3+4 = 10, Sigma Y = 2+4+5+9 = 20 -> (Sigma Y)(Sigma X) = 200! Sigma(Y_i X_i) = 2 + 8 + 15 + 36 = 61! S_xy = 61 - 200/4 = 61 - 50 = +11.0!', 'Chính xác! Tổng X = 10, Tổng Y = 20 nên (&Sigma;Y)(&Sigma;X) = 200; Tổng tích cặp = 2 + 8 + 15 + 36 = 61; suy ra S_xy = 61 - 200/4 = +11.0!')">D. Tích hai tổng bằng 200, tổng tích cặp bằng 61 và tổng tích chéo S<sub>xy</sub> bằng +11.0</button>
+      </div>
+      <div id="fb-bs0209-3" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 4 (Tier 2, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Tính Toán Nhanh Hệ Số Tương Quan Nghịch (S<sub>xy</sub> &lt; 0) Khi (&Sigma;Y)(&Sigma;X)/n Lớn Hơn &Sigma;(Y<sub>i</sub>X<sub>i</sub>)</span>
+      <div class="quiz-question">Câu 4: Một thí nghiệm có <code>n = 5</code> mẫu cho biết tổng tích cặp <code>=SUMPRODUCT()</code> bằng <code>80</code>, tổng cột <code>Y</code> bằng <code>20</code> và tổng cột <code>X</code> bằng <code>25</code>. Hãy tính giá trị <strong><code>S<sub>xy</sub></code></strong> và xác định chiều hướng tương quan giữa <code>X</code> và <code>Y</code>!</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0209-4', 'Correct! (Sigma Y)(Sigma X)/n = (20 x 25)/5 = 500/5 = 100! S_xy = 80 - 100 = -20.0 (NEGATIVE), proving an inverse/negative correlation (as X rises, Y tends to fall)!', 'Chính xác! (&Sigma;Y)(&Sigma;X)/n = (20 x 25)/5 = 100; suy ra S_xy = 80 - 100 = -20.0 (ÂM), khẳng định X và Y có tương quan nghịch (X tăng thì Y có xu hướng giảm)!')">A. Tổng tích chéo S<sub>xy</sub> bằng &minus;20.0, chứng tỏ X và Y có tương quan nghịch chiều nhau</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0209-4', 'Trap: +20.0 reversed the subtraction order (100 - 80)! Always compute Sigma(Y_i X_i) MINUS (Sigma Y)(Sigma X)/n = 80 - 100 = -20.0 (negative correlation)!', 'Bẫy trừ ngược thứ tự (lấy 100 - 80 = +20.0): Luôn lấy Tổng tích cặp TRỪ đi (&Sigma;Y)(&Sigma;X)/n: 80 - 100 = -20.0 (tương quan nghịch)!')">B. Tổng tích chéo S<sub>xy</sub> bằng +20.0, chứng tỏ X và Y có tương quan thuận chiều nhau</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0209-4', 'Trap: -420.0 forgot to divide 500 by n = 5! Dividing 20 x 25 = 500 by n = 5 gives 100, so S_xy = 80 - 100 = -20.0!', 'Bẫy quên chia cho cỡ mẫu n = 5 (lấy 80 - 500 = -420.0): Phải chia 500 cho 5 ra 100 trước khi trừ để ra đúng S_xy = -20.0!')">C. Tổng tích chéo S<sub>xy</sub> bằng &minus;420.0, chứng tỏ X và Y hoàn toàn không liên hệ tuyến tính</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0209-4', 'Trap: +180.0 mistakenly added 80 + 100 instead of subtracting! True S_xy = 80 - 100 = -20.0 (negative relationship)!', 'Bẫy cộng hai số hạng (80 + 100 = +180.0): Công thức chuẩn của S_xy luôn là phép trừ, cho kết quả -20.0 (tương quan nghịch)!')">D. Tổng tích chéo S<sub>xy</sub> bằng +180.0, chứng tỏ X và Y có mối quan hệ đồng biến rất mạnh</button>
+      </div>
+      <div id="fb-bs0209-4" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 5 (Tier 2, Correct: C) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-2">Tier 2 &bull; Định Lượng Sai Lệch Tài Chính Khi Báo Giá Dùng Nhầm (=B6*C6) Thay Vì (=SUMPRODUCT)</span>
+      <div class="quiz-question">Câu 5: Một lô gồm <code>3</code> dòng sản phẩm với sản lượng <code>Q = (100, 200, 300)</code> (tổng <code>600</code>) và đơn giá <code>P = (10, 20, 30) USD</code> (tổng <code>60 USD</code>). Nếu nhân viên dùng nhầm công thức VTT 09 <strong><code>(&Sigma;Q)(&Sigma;P)</code></strong> thay vì <strong><code>=SUMPRODUCT(Q, P)</code></strong>, doanh thu bị báo khống thêm bao nhiêu tiền?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0209-5', 'Trap: 14,000 USD is the TRUE revenue (=SUMPRODUCT = 1,000 + 4,000 + 9,000), NOT the overstatement! Overstatement = 36,000 - 14,000 = 22,000 USD!', 'Bẫy chọn nhầm doanh thu thật (14,000 USD): Đề hỏi mức bị BÁO KHỐNG THÊM — lấy số sai 36,000 trừ số thật 14,000 ra đúng 22,000 USD!')">A. Doanh thu thực là 14,000 USD và mức bị báo khống thêm cũng đúng bằng 14,000 USD</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0209-5', 'Trap: 36,000 USD is the WRONG total (600 x 60), NOT the excess overstatement! Subtract true revenue 14,000 USD to get exact overstatement = 22,000 USD!', 'Bẫy chọn nhầm tổng số sai (36,000 USD): Phải trừ đi doanh thu thực 14,000 USD mới ra phần bị báo khống thêm là 22,000 USD!')">B. Doanh thu thực là 14,000 USD và mức bị báo khống thêm lên tới đúng 36,000 USD</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0209-5', 'Correct! True revenue = SUMPRODUCT = (100x10)+(200x20)+(300x30) = 14,000 USD; Wrong (Sigma Q)(Sigma P) = 600 x 60 = 36,000 USD -> Overstated by exactly 22,000 USD (+157.1%)!', 'Chính xác! Doanh thu thực = 1,000 + 4,000 + 9,000 = 14,000 USD; công thức sai (&Sigma;Q)(&Sigma;P) = 600 x 60 = 36,000 USD — báo khống thêm đúng 22,000 USD!')">C. Doanh thu thực là 14,000 USD và mức bị báo khống thêm lên tới đúng 22,000 USD</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0209-5', 'Trap: 12,000 USD is (Sigma Q)(Sigma P)/3 = 36,000/3, NOT the true revenue (14,000 USD) or overstatement (22,000 USD)!', 'Bẫy lấy nhầm 36,000/3 = 12,000 USD: Doanh thu thật bằng =SUMPRODUCT() = 14,000 USD và mức báo khống thêm là 36,000 - 14,000 = 22,000 USD!')">D. Doanh thu thực là 12,000 USD và mức bị báo khống thêm lên tới đúng 24,000 USD</button>
+      </div>
+      <div id="fb-bs0209-5" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 6 (Tier 3, Correct: A) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Giải Mã Hiện Tượng S<sub>xy</sub> = 0 Khi Tồn Tại Quan Hệ Phi Tuyến Hình Chữ U (Parabol)</span>
+      <div class="quiz-question">Câu 6: Sau khi tính đúng chuẩn cả <code>&Sigma;(Y<sub>i</sub>X<sub>i</sub>)</code> và <code>(&Sigma;Y)(&Sigma;X)/n</code> cho <code>30</code> mẫu nhiệt độ <code>X</code> và độ bền <code>Y</code>, kết quả <code>S<sub>xy</sub> = 0.0</code> và <code>r = 0.0</code>. Quản đốc kết luận ngay <em>&ldquo;nhiệt độ hoàn toàn không ảnh hưởng đến độ bền, khỏi cần kiểm soát lò nữa!&rdquo;</em> Master Black Belt phản ứng thế nào?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0209-6', 'Correct! S_xy = 0 (and r = 0) ONLY proves zero LINEAR correlation! If temperature has an optimal sweet spot (inverted-U curve: too cold OR too hot hurts strength), S_xy cancels to 0 — MUST plot a Scatter Plot first!', 'Chính xác! S_xy = 0 chỉ chứng minh không có tương quan TUYẾN TÍNH; nếu nhiệt độ có điểm tối ưu (đường cong chữ U ngược: quá lạnh hay quá nóng đều hỏng), S_xy tự triệt tiêu về 0 — bắt buộc vẽ Scatter Plot!')">A. Phản đối ngay vì S<sub>xy</sub> = 0 chỉ phủ nhận tương quan tuyến tính; bắt buộc vẽ Scatter Plot kiểm tra đường cong</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0209-6', 'Trap: Accepting S_xy = 0 as proof of zero causal relationship is a classic Black Belt trap! Non-linear quadratic relationships (optimal temperature) routinely produce S_xy = 0!', 'Bẫy đồng nhất vô tương quan tuyến tính với vô quan hệ nhân quả: Đường cong parabol đối xứng luôn cho S_xy = 0 dù nhiệt độ là yếu tố sống còn!')">B. Đồng ý ngay với quản đốc vì khi S<sub>xy</sub> bằng đúng 0.0 thì nhiệt độ chắc chắn độc lập hoàn toàn với độ bền</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0209-6', 'Trap: Replacing S_xy with (&Sigma;Y)(&Sigma;X) breaks correlation math completely — (&Sigma;Y)(&Sigma;X) is always huge for positive data regardless of relationship!', 'Bẫy thay công thức sai bản chất: Dùng riêng (&Sigma;Y)(&Sigma;X) luôn ra số dương khổng lồ ngay cả khi X và Y hoàn toàn ngẫu nhiên không liên quan!')">C. Bỏ công thức S<sub>xy</sub> đi và chỉ dùng riêng tích hai tổng (&Sigma;Y)(&Sigma;X) để chứng minh nhiệt độ có ảnh hưởng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0209-6', 'Trap: Deleting half of the dataset just to force S_xy away from zero is data cherry-picking! Plot all 30 points in a Scatter Plot and fit a quadratic (X^2) model instead!', 'Bẫy cắt bỏ dữ liệu ép tuyến tính: Xóa nửa tập mẫu để ép S_xy khác 0 là thao túng số liệu; hãy vẽ Scatter Plot cả 30 điểm và chạy hồi quy bậc hai (X^2)!')">D. Xóa bớt một nửa dữ liệu ở vùng nhiệt độ cao để ép hệ số S<sub>xy</sub> chuyển sang dương rồi trình bày kết quả</button>
+      </div>
+      <div id="fb-bs0209-6" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 7 (Tier 3, Correct: D) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Kiểm Toán Lỗi Dữ Liệu Thiếu (Missing Value) Trong Công Thức Thủ Công S<sub>xy</sub> Trên Excel</span>
+      <div class="quiz-question">Câu 7: Trong một bảng tính có <code>50</code> dòng đo <code>(X, Y)</code>, dòng thứ <code>18</code> có giá trị <code>X<sub>18</sub> = 220</code> nhưng ô <code>Y<sub>18</sub></code> bị trống (chưa đo). Một kỹ sư dùng công thức thủ công <code>=SUMPRODUCT(B3:B52,C3:C52) - (SUM(B3:B52)*SUM(C3:C52))/50</code>. Sai lệch chí mạng nào đang xảy ra?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0209-7', 'Trap: Excel does NOT auto-exclude X_18 when you write SUM(C3:C52)! SUM(C3:C52) STILL adds X_18 = 220 while SUMPRODUCT treats blank Y_18 as 0, corrupting S_xy completely!', 'Bẫy tưởng Excel tự khớp cặp bỏ qua X_18: Hàm =SUM(C3:C52) vẫn cộng nguyên X_18 = 220 vào tổng X trong khi =SUMPRODUCT() nhân với 0, làm méo hoàn toàn S_xy!')">A. Không có sai lệch nào vì Excel tự động nhận diện ô Y<sub>18</sub> trống và loại bỏ luôn cả X<sub>18</sub> khỏi tổng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0209-7', 'Trap: Simply replacing /50 with /49 STILL leaves the unpaired X_18 = 220 inside SUM(C3:C52), severely distorting (&Sigma;X)(&Sigma;Y)/49!', 'Bẫy sửa nửa vời: Chỉ đổi mẫu số sang 49 nhưng vẫn để X_18 = 220 nằm trong tổng cột X sẽ làm sai lệch nghiêm trọng tích hai tổng!')">B. Chỉ cần đổi số chia 50 ở cuối công thức thành 49 là kết quả S<sub>xy</sub> tự động chính xác tuyệt đối 100%</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0209-7', 'Trap: Typing 0 into a missing CTQ measurement fabricates an extreme outlier (0 thickness!), destroying regression slope and correlation!', 'Bẫy điền số 0 vào ô thiếu dữ liệu: Nhập 0 cho một phép đo độ dày bị thiếu sẽ tạo ra điểm ngoại lệ giả cực đoan phá hủy toàn bộ độ dốc hồi quy!')">C. Gõ số 0 vào ô Y<sub>18</sub> đang trống để đủ 50 cặp nguyên vẹn giúp công thức không còn lệch số dòng</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0209-7', 'Correct! Unpaired missing data corrupts manual S_xy because SUM(C3:C52) still includes X_18 = 220 while Y_18 is blank! Must listwise-exclude Row 18 (so n = 49 complete pairs) or use Excel =SLOPE() / =CORREL() which handle paired blanks properly!', 'Chính xác! Dòng 18 bị khuyết Y nhưng hàm SUM cột X vẫn cộng X_18 = 220 làm lệch hoàn toàn công thức thủ công; bắt buộc loại trọn cặp dòng 18 (còn 49 cặp đủ) hoặc dùng hàm =SLOPE() / =CORREL() chuẩn!')">D. Tổng cột X vẫn cộng X<sub>18</sub> = 220 dù Y<sub>18</sub> trống làm sai S<sub>xy</sub>; cần lọc bỏ trọn cặp dòng 18 (49 cặp đủ)</button>
+      </div>
+      <div id="fb-bs0209-7" class="quiz-fb"></div>
+    </div>
+
+    <!-- CÂU 8 (Tier 3, Correct: B) -->
+    <div class="quiz-card">
+      <span class="quiz-tier tier-3">Tier 3 &bull; Phản Biện Cỡ Mẫu n = 3 Cặp Khi Trình Dự Án Tối Ưu Hóa Nhiệt Độ Lò Trước Ban Giám Đốc</span>
+      <div class="quiz-question">Câu 8: Dùng đúng bộ <code>3</code> cặp số của <strong>VTT 09</strong> (<code>S<sub>xy</sub> = +2.0</code>, <code>b<sub>1</sub> = +0.25</code>), một kỹ sư lập tức đề xuất chi <code>150.000 USD</code> nâng cấp bộ điều khiển nhiệt độ toàn nhà máy dựa trên phương trình hồi quy rút từ <code>n = 3</code> sản phẩm đó! Đứng ở góc độ Master Black Belt, bạn phê duyệt hay yêu cầu gì?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0209-8', 'Trap: Approving 150,000 USD CAPEX on n = 3 (df = n - 2 = 1!) is reckless — with only 1 residual degree of freedom, random noise easily produces an apparent slope with huge p-value!', 'Bẫy phê duyệt vội trên mẫu siêu nhỏ: Với n = 3 thì bậc tự do hồi quy df = n - 2 chỉ bằng 1 — độ dốc +0.25 hoàn toàn có thể do nhiễu ngẫu nhiên, tuyệt đối không chi 150,000 USD!')">A. Phê duyệt ngay 150,000 USD vì công thức S<sub>xy</sub> = +2.0 và độ dốc b<sub>1</sub> = +0.25 đã được tính chuẩn tuyệt đối</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-bs0209-8', 'Correct! VTT 09 used n = 3 purely to teach notation mechanics; in real CAPEX decisions, n = 3 has df = n - 2 = 1 (zero statistical power, p > 0.5)! Require a proper DOE/sample size (n >= 30) and p-value < 0.05 before approving CAPEX!', 'Chính xác! Bộ n = 3 của VTT 09 chỉ dùng minh họa ký hiệu; ngoài thực tế n = 3 chỉ có df = n - 2 = 1 nên không đủ lực thống kê (p-value rất cao) — bắt buộc lấy đủ cỡ mẫu (n >= 30) hoặc chạy DOE trước khi duyệt CAPEX!')">B. Tạm dừng phê duyệt CAPEX vì n = 3 chỉ có df = 1 (không đủ lực kiểm định); yêu cầu mở rộng cỡ mẫu/DOE</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0209-8', 'Trap: Duplicating the exact same 3 rows 10 times to fake n = 30 is severe pseudo-replication fraud that artificially shrinks p-value without adding a single real observation!', 'Bẫy nhân bản dữ liệu giả (Pseudo-replication): Copy dán lặp lại 3 dòng cũ 10 lần thành 30 dòng là gian lận thống kê làm tụt giả p-value mà không hề có thêm thông tin mới!')">C. Nhân bản lặp lại bộ 3 cặp đo cũ lên 10 lần trên Excel để đạt đủ n = 30 rồi chạy lại hồi quy cho đạt chuẩn</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-bs0209-8', 'Trap: Multiplying all X values by 10 only rescales units (changing b_1 to 0.025) without adding any statistical significance or degrees of freedom!', 'Bẫy đổi đơn vị đo: Nhân cột nhiệt độ X với 10 chỉ đổi thang đo của độ dốc chứ không hề làm tăng bậc tự do hay độ tin cậy thống kê của mô hình!')">D. Nhân toàn bộ giá trị cột nhiệt độ X lên 10 lần để nâng S<sub>xy</sub> từ +2.0 lên +20.0 giúp thuyết phục CFO hơn</button>
+      </div>
+      <div id="fb-bs0209-8" class="quiz-fb"></div>
+    </div>
+
+    <!-- 5 FLASHCARDS 3D -->
+    <h3 style="color:var(--wood-dark); margin-top:34px;">Ôn Tập Phản Xạ 3D: 5 Chân Lý Cốt Lõi Khép Lại Chuyên Đề Statistical Notation (VTT 09)</h3>
+    <div class="section-subheading" style="margin-bottom:14px;">Chạm vào từng thẻ để lật xem chuẩn định nghĩa Master Black Belt</div>
+
+    <div class="flashcard-grid">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Bộ số chính xác và công thức Excel cốt lõi của Dr. Mikel J. Harry trong <strong>VTT 09</strong>?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><code>Y</code> (Độ dày) ở <code>B3:B5</code> tổng <code>B6 = 9</code>; <code>X</code> (Nhiệt độ) ở <code>C3:C5 = (4, 6, 2)</code> tổng <code>C6 = 12</code> &rArr; Tích hai tổng <strong><code>(&Sigma;Y)(&Sigma;X) = =B6*C6 = 108</code></strong>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Phân biệt tức thì <strong><code>(&Sigma;Y)(&Sigma;X)</code></strong> với <strong><code>&Sigma;(Y<sub>i</sub>X<sub>i</sub>)</code></strong> bằng hàm Excel?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong><code>(&Sigma;Y)(&Sigma;X)</code></strong> = <code>=SUM(B3:B5)*SUM(C3:C5)</code> (= <code>108</code>, cộng riêng rồi nhân).<br><strong><code>&Sigma;(Y<sub>i</sub>X<sub>i</sub>)</code></strong> = <code>=SUMPRODUCT(B3:B5, C3:C5)</code> (= <code>38</code>, nhân cặp rồi cộng)!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Hai đại lượng <code>&Sigma;(Y<sub>i</sub>X<sub>i</sub>)</code> (Bài 05) và <code>(&Sigma;Y)(&Sigma;X)</code> (Bài 09) hợp nhất thành công thức nào trong Hồi quy?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a">Tổng tích chéo độ lệch <strong><code>S<sub>xy</sub> = &Sigma;(Y<sub>i</sub>X<sub>i</sub>) &minus; (&Sigma;Y)(&Sigma;X)/n</code></strong> (= <code>38 &minus; 108/3 = +2.0</code>) &mdash; tử số của cả Hệ số tương quan <code>r</code> lẫn Độ dốc hồi quy <code>b<sub>1</sub></code>!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Khi <strong><code>S<sub>xy</sub> = 0</code></strong> (<code>r = 0</code>), có được kết luận <code>X</code> và <code>Y</code> hoàn toàn không liên hệ nhau không?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><strong>TUYỆT ĐỐI KHÔNG!</strong> <code>S<sub>xy</sub> = 0</code> chỉ bác bỏ tương quan <strong>tuyến tính</strong>; quan hệ phi tuyến hình chữ U (như nhiệt độ tối ưu) vẫn cho <code>S<sub>xy</sub> = 0</code> &mdash; luôn vẽ <code>Scatter Plot</code> trước!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="flashcard-inner">
+          <div class="fc-front">
+            <div class="fc-q">Kể tên đủ <strong>4 hàm Excel chuẩn</strong> tương ứng 4 phép toán của chuỗi Bài 05 &rarr; Bài 09?</div>
+            <div class="fc-hint">Chạm để lật mặt sau</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-a"><code>&Sigma;</code> &amp; <code>&Sigma;&Sigma;</code> &rarr; <strong><code>=SUM()</code></strong>; <code>&Pi;</code> &rarr; <strong><code>=PRODUCT()</code></strong>; <code>&Sigma;(Y<sub>i</sub>X<sub>i</sub>)</code> &rarr; <strong><code>=SUMPRODUCT()</code></strong>; <code>(&Sigma;Y)(&Sigma;X)</code> &rarr; <strong><code>=SUM()*SUM()</code></strong>!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRỤ CỘT 5: ACTION CHECKLIST -->
+  <section class="section-card">
+    <span class="section-num">TRỤ CỘT 5 &bull; KẾ HOẠCH HÀNH ĐỘNG</span>
+    <h2 class="section-heading">Action Checklist: Sáng Thứ Hai Làm Gì?</h2>
+    <div class="section-subheading">3 bước áp dụng chuẩn mực ký hiệu thống kê &amp; bảng tính Excel vào dự án Phân tích (Analyze) ngay tuần này</div>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 1 (Kiểm Toán Toàn Bộ Bảng Tính Báo Giá &amp; Tương Quan):</strong> Rà soát mọi công thức nhân hai cột <code>(X, Y)</code> hoặc <code>(Sản lượng, Đơn giá)</code> trong dự án; bảo đảm dùng đúng <code>=SUMPRODUCT()</code> cho tổng tích cặp và chỉ dùng <code>=B6*C6</code> cho tích hai tổng!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 2 (Xây Dựng Sheet Template Đối Chiếu <code>S<sub>xy</sub></code> &amp; <code>Scatter Plot</code>):</strong> Tạo sẵn mẫu Excel tích hợp <code>=SUMPRODUCT()</code>, <code>=B6*C6/n</code>, <code>=SLOPE()</code>, <code>=CORREL()</code> kèm biểu đồ phân tán Scatter Plot bắt buộc để không bao giờ bỏ sót quan hệ phi tuyến!</span>
+    </label>
+
+    <label class="action-item">
+      <input type="checkbox">
+      <span class="action-text"><strong>Bước 3 (Khóa Kỷ Luật Dữ Liệu Khuyết &amp; Cỡ Mẫu Tối Thiểu):</strong> Bổ sung kiểm tra tự động loại bỏ cặp khuyết dữ liệu (<code>Missing Pair</code>) và thiết lập quy tắc cổng Analyze: không phê duyệt đầu tư CAPEX nếu mô hình hồi quy có cỡ mẫu quá nhỏ (<code>df = n &minus; 2</code> không đủ lực kiểm định)!</span>
+    </label>
+  </section>
+
+</main>
+
+<footer>
+  <p style="text-align:center; color:var(--vi-green-2); font-size:0.85rem; padding:30px 0;">
+    &copy; Six Sigma Management Institute (SSMI) &bull; Master Black Belt Executive Curriculum &bull; Dr. Mikel J. Harry Standard
+  </p>
+</footer>
+
+<script>
+function checkQuiz(btn, isCorrect, feedbackId, explanationEn, explanationVi) {
+  var parent = btn.parentElement;
+  var buttons = parent.querySelectorAll('.quiz-btn');
+  buttons.forEach(function(b) {
+    b.disabled = true;
+  });
+
+  var feedbackEl = document.getElementById(feedbackId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedbackEl.className = 'quiz-fb show success';
+    feedbackEl.innerHTML = '<strong>✅ Chính xác! (Master Black Belt Analysis):</strong><br>' + explanationEn + '<br><em style="color:#a7f3d0; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  } else {
+    btn.classList.add('wrong');
+    feedbackEl.className = 'quiz-fb show error';
+    feedbackEl.innerHTML = '<strong>❌ Chưa tối ưu (Common Trap Analysis):</strong><br>' + explanationEn + '<br><em style="color:#fecaca; display:block; margin-top:6px;">' + explanationVi + '</em>';
+  }
+}
+
+function flipCard(card) {
+  card.classList.toggle('flipped');
+}
+</script>
+
+</body>
+</html>
